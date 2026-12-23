@@ -115,6 +115,7 @@ const Rete = (() => {
         cl.forEach(c => c.connected && c.publish(`${st.t}/${dove}`, p, { qos: 0 }));
       },
       sveglia: () => cl.forEach(c => !c.connected && c.reconnect()),
+      quali: () => [...su],
       chiudi: () => cl.forEach(c => c.end(true)),
     };
   };

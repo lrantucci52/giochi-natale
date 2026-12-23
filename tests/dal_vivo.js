@@ -15,6 +15,7 @@ const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
   await att(3000);
   const su = await J(() => Tel.su);
   console.log('server collegati alla TV:', su, 'di 4');
+  console.log(await J(() => Tel.r.quali().join(' ')));
   T('almeno un server', su > 0);
   T('almeno due server, così uno può cadere', su > 1);
   const url = await J(() => indirizzo());

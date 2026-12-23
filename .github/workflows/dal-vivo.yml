@@ -1,8 +1,11 @@
-# Prova il sito pubblicato con i server dei messaggi veri: una TV e sei telefoni, da un computer di GitHub.
+# Una TV e dodici telefoni con i server dei messaggi veri, da un computer di GitHub.
+# A ogni modifica prova il codice appena caricato; dopo la pubblicazione prova il sito vero.
 name: Prova dal vivo
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
   page_build:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,9 +17,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium
         working-directory: tests
-      - run: npx playwright install --with-deps chromium
+      - run: node struttura.js
         working-directory: tests
-      - run: node dal_vivo.js https://lrantucci52.github.io/giochi-natale/
+      - name: Codice appena caricato, server dei messaggi veri
+        if: github.event_name == 'push'
         working-directory: tests
+        run: |
+          node server.js &
+          sleep 3
+          node dal_vivo.js http://localhost:8123/
+      - name: Sito pubblicato
+        if: github.event_name != 'push'
+        working-directory: tests
+        run: node dal_vivo.js https://lrantucci52.github.io/giochi-natale/
