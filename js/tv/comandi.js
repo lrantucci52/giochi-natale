@@ -55,7 +55,9 @@ $('#regole').addEventListener('close', () => {
 document.addEventListener('submit', e => {
   if (e.target.id === 'manF') {
     e.preventDefault();
-    if (votato(S.R.man, $('#manI').value)) S.R.man = null;
+    const testi = [...e.target.querySelectorAll('input')].map(i => i.value),
+      v = S.R.b?.type === 'meme' ? Scritte.riempi(fotoDi(S.R.foto).b, testi) : testi[0];
+    if (votato(S.R.man, v)) S.R.man = null;
     return render({});
   }
   if (e.target.id === 'chiA') {

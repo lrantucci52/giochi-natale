@@ -24,7 +24,7 @@ const memScelte = R => {
 const memScrivi = (R, k) => {
   R.foto = k;
   R.s = 'scrive';
-  apriVoto(R, { type: 'testo', t: 'Scrivi la battuta', ph: 'La tua battuta', who: here(), foto: 1, max: 90 });
+  apriVoto(R, { type: 'meme', t: 'Scrivi la battuta', who: here(), foto: 1 });
   clock(S.mem.t);
 };
 const memLeggi = R => {
@@ -52,12 +52,23 @@ const memFine = R => {
   R.s = 'ris';
   if (lv.length) festa();
 };
-// la foto con la battuta sopra, come un meme vero
-const memVedi = (k, testo = '', c = '') =>
-  `<figure class="meme ${c}">${testo ? `<figcaption class="${testo.length > 55 ? 'lunga' : ''}">${esc(testo)}</figcaption>` : ''}${fotoHtml(k)}</figure>`;
+// la foto con la battuta sopra o con le scritte dentro, come un meme vero
+const memVedi = (k, battuta = '', c = '') => {
+  const { t, b } = typeof battuta === 'string' ? { t: battuta, b: [] } : battuta,
+    x = fotoDi(k),
+    r = x.w / x.h,
+    // mentre uno scrive sulla TV si vede dove finiscono le sue scritte
+    caselle = b === 'vuote' ? Scritte.vuote(x.b).map((q, i) => [...q.slice(0, 6), String(i + 1), 1]) : b;
+  return `<figure class="meme ${c}">${t ? `<figcaption class="${t.length > 55 ? 'lunga' : ''}">${esc(t)}</figcaption>` : ''}<div class="istantanea" style="--r:${fotoR(x)}">${fotoHtml(k)}${caselle
+    .map(q => {
+      const { f, righe } = Scritte.adatta(q[6], q, r);
+      return `<span class="scritta ${q[4]} ${q[7] ? 'vuota' : ''}" style="${Scritte.stile(q, f)}">${esc(righe.join('\n'))}</span>`;
+    })
+    .join('')}</div></figure>`;
+};
 const memVoti = n => `${n} ${n === 1 ? 'voto' : 'voti'}`;
 const memLista = (L, nomi = 1) =>
-  `<div class="dette ${L.length > 5 ? 'due2' : ''}">${L.map(([i, t, v, p], k) => `<div>${nomi ? av(i) : `<b>${k + 1}</b>`}<p><b>${esc(t)}</b>${nomi ? `<small>${N(i)}</small>` : ''}</p>${v ? `<span class="mu">${memVoti(v)}</span>` : ''}${p ? `<b class="piu">+${p}</b>` : ''}</div>`).join('')}</div>`;
+  `<div class="dette ${L.length > 5 ? 'due2' : ''}">${L.map(([i, t, v, p], k) => `<div>${nomi ? av(i) : `<b>${k + 1}</b>`}<p><b>${esc(Scritte.riga(t))}</b>${nomi ? `<small>${N(i)}</small>` : ''}</p>${v ? `<span class="mu">${memVoti(v)}</span>` : ''}${p ? `<b class="piu">+${p}</b>` : ''}</div>`).join('')}</div>`;
 G.meme = {
   n: 'Che meme!',
   sub: 'Una foto, la battuta la mettete voi',
@@ -67,7 +78,7 @@ G.meme = {
   tv: 'Scrivete la battuta per il meme sulla TV.',
   telefoni: 1,
   how: [
-    'Sulla TV appare un meme famoso senza scritte, o una foto vostra. Ognuno scrive la sua battuta dal telefono.',
+    'Sulla TV appare un meme famoso senza scritte, o una foto vostra. Ognuno scrive la sua battuta dal telefono: sopra la foto, oppure dentro, anche in più punti.',
     'La TV le mostra una alla volta sotto forma di meme, senza dire di chi sono.',
     'Si vota la più divertente, mai la propria. Con almeno 6 battute: 3 punti alla prima, 2 alla seconda, 1 alla terza. In pochi conta solo la prima.',
     'Poi si scopre chi le ha scritte. Alla fine si rivedono tutti i meme.',
@@ -164,7 +175,7 @@ G.meme = {
     if (R.s === 'sceglie')
       return `${testa}${mid(`<b>${N(R.chi)}</b> sceglie la foto${tel(R.chi) ? ' dal telefono' : ''}`)}<div class="provini">${R.scelte.map(k => `<button data-a="memK" data-v="${k}" aria-label="${esc(fotoDi(k).t)}">${fotoHtml(k)}</button>`).join('')}</div>${row(R.cambiate ? '' : btn('memG', 'Altre sei', 'sm'), btn('memK', 'Una a caso', 'sm', R.scelte[0]))}`;
     if (R.s === 'scrive')
-      return `${testa}<div class="memedue">${memVedi(R.foto)}<div>${time('breve')}${votoView(R)}${row(Object.keys(R.b.v).length ? '' : btn('memN', 'Altra foto', 'sm'), pausa())}</div></div>`;
+      return `${testa}<div class="memedue">${memVedi(R.foto, R.man ? { b: 'vuote' } : '')}<div>${time('breve')}${votoView(R)}${row(Object.keys(R.b.v).length ? '' : btn('memN', 'Altra foto', 'sm'), pausa())}</div></div>`;
     if (R.s === 'leggi')
       return `${mid(`${R.n + 1} di ${R.let.length}${R.voce ? `, legge <b>${N(R.voce)}</b>` : ''}`, 'mu')}${memVedi(R.foto, R.gio[R.let[R.n]], 'sola cade')}${btn('memP', R.n < R.let.length - 1 ? 'La prossima' : R.let.length > 1 ? 'Si vota' : 'Avanti', 'pri')}`;
     const lista =
@@ -203,7 +214,7 @@ G.meme = {
         v: 'parola',
         k: `ml${R.id}.${R.q}.${R.n}`,
         t: 'Leggi ad alta voce, senza ridere',
-        w: R.gio[R.let[R.n]],
+        w: Scritte.riga(R.gio[R.let[R.n]]),
         b: [['memP', '', R.n < R.let.length - 1 ? 'La prossima' : 'Fatto', 'pri']],
         my: 1,
       };
@@ -292,7 +303,7 @@ Object.assign(ACT, {
       t: 'Qual è la più divertente?',
       li: 1,
       who: here(),
-      o: R.let.map((i, k) => [k, R.gio[i]]),
+      o: R.let.map((i, k) => [k, Scritte.riga(R.gio[i])]),
       mio: Object.fromEntries(R.let.map((i, k) => [i, k])),
     });
   },

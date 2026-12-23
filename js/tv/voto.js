@@ -3,7 +3,7 @@
 const tel = id => !!P(id)?.tel && !P(id).senza,
   conTel = L => L.filter(p => tel(p.id)),
   anyTel = () => conTel(here()).length > 0;
-// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, mio { chi: l'opzione che non può votare }, type scegli|testo|numero
+// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, mio { chi: l'opzione che non può votare }, type scegli|testo|numero|meme (testo sopra o dentro la foto: js/comune/scritte.js)
 const apriVoto = (R, b) => {
   R.b = { type: 'scegli', v: {}, k: 'b' + ++S.bn, ...b, who: b.who.map(p => p.id || p) };
   R.man = null;
@@ -29,6 +29,7 @@ const votato = (id, v) => {
     v = String(v).trim().slice(0, 90);
     if (!v) return false;
   }
+  if (b.type === 'meme' && !(v = Scritte.pulisci(v))) return false;
   if (b.type === 'numero' && !Number.isFinite((v = +v))) return false;
   const gia = id in b.v,
     w = chiVota(b);
@@ -68,14 +69,21 @@ const votoView = R => {
                     `<button class="chip ${b.nomi ? '' : 'nudo'}" style="background:var(--fill)" data-a="manV" data-v="${esc(v)}">${b.nomi ? av(v) : ''}${esc(t)}</button>`,
                 )
                 .join('')}</div>`
-            : `<form id="manF" class="add"><input type="${b.type === 'numero' ? 'number' : 'text'}" step="any" id="manI" maxlength="90" autocomplete="off" aria-label="Risposta di ${N(m)}"><button class="btn pri">Segna</button></form>`
+            : b.type === 'meme' && fotoDi(R.foto).b
+              ? `<form id="manF" class="add piu">${fotoDi(R.foto)
+                  .b.map(
+                    (q, k) =>
+                      `<input type="text" id="manI${k || ''}" maxlength="${Scritte.LETTERE}" autocomplete="off" placeholder="Scritta ${k + 1}" aria-label="Scritta ${k + 1} di ${N(m)}">`,
+                  )
+                  .join('')}<button class="btn pri">Segna</button></form>`
+              : `<form id="manF" class="add"><input type="${b.type === 'numero' ? 'number' : 'text'}" step="any" id="manI" maxlength="90" autocomplete="off" aria-label="Risposta di ${N(m)}"><button class="btn pri">Segna</button></form>`
         }</div>`
       : w.some(i => !tel(i))
         ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui la risposta.</p>'
         : ''
   }
   ${!m && n && manca.length && manca.length < 4 ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`) : ''}
-  ${m ? '' : btn('chiudiV', `${b.type === 'testo' ? 'Andiamo avanti' : 'Chiudi il voto'}: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
+  ${m ? '' : btn('chiudiV', `${b.type === 'testo' || b.type === 'meme' ? 'Andiamo avanti' : 'Chiudi il voto'}: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
 };
 const conta = b => {
   const c = {};

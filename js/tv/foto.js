@@ -85,25 +85,26 @@ const Foto = {
     await Foto.fai('readwrite', a => (k ? a.delete(k) : a.clear())).catch(() => {});
   },
 };
-// da dove si guarda la foto perché la parte vuota resti fuori
-const fuori = (prima = 0, dopo = 0) => (prima + dopo ? Math.round((100 * prima) / (prima + dopo)) : 50) + '%';
 // come si vede sulla TV e sui telefoni: quelle vostre ai telefoni arrivano piccole
 const fotoDi = (k, tel) => {
   const x = typeof k === 'string' ? Foto.mie[k] : TESTI.meme[k];
   if (!x) return { src: '', w: 4, h: 3, t: '' };
-  return typeof k === 'string'
-    ? { src: tel ? x.mini : x.src, w: x.w, h: x.h, t: 'Foto vostra' }
-    : {
-        src: x.f ? `foto/${x.f}` : `https://i.imgflip.com/${x.u}`,
-        w: Math.round(x.w * (1 - (x.x || 0) - (x.z || 0))),
-        h: Math.round(x.h * (1 - (x.y || 0) - (x.g || 0))),
-        t: x.t,
-        ...(x.x || x.z || x.y || x.g ? { p: `${fuori(x.x, x.z)} ${fuori(x.y, x.g)}` } : {}),
-      };
+  if (typeof k === 'string') return { src: tel ? x.mini : x.src, w: x.w, h: x.h, t: 'Foto vostra' };
+  // la parte vuota sopra e sotto si nasconde, tranne dove servono le caselle
+  const { y = 0, g = 0 } = x.b ? {} : x;
+  return {
+    src: x.f ? `foto/${x.f}` : `https://i.imgflip.com/${x.u}`,
+    w: x.w,
+    h: Math.round(x.h * (1 - y - g)),
+    t: x.t,
+    ...(y || g ? { p: `50% ${Math.round((100 * y) / (y + g))}%` } : {}),
+    ...(x.b ? { b: x.b } : {}),
+  };
 };
-const fotoHtml = (k, c = '') => {
+const fotoR = x => (x.w / x.h).toFixed(3);
+const fotoHtml = k => {
   const x = fotoDi(k);
-  return `<img class="${c}" src="${x.src}" width="${x.w}" height="${x.h}" style="--r:${(x.w / x.h).toFixed(3)}${x.p == null ? '' : `;object-position:${x.p}`}" alt="${esc(x.t)}" data-foto="${k}" referrerpolicy="no-referrer">`;
+  return `<img src="${x.src}" width="${x.w}" height="${x.h}" style="${x.p ? `object-position:${x.p}` : ''}" alt="${esc(x.t)}" data-foto="${k}" referrerpolicy="no-referrer">`;
 };
 // le foto che non si sono caricate: non escono più finché la pagina resta aperta
 const fotoRotte = new Set();

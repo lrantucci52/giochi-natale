@@ -193,9 +193,9 @@
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
   }
-  .meme img,
-  .memedue .meme img,
-  .memedue .meme img:only-child {
+  .meme .istantanea,
+  .memedue .meme .istantanea,
+  .memedue .meme .istantanea:only-child {
     --larga: 92vw;
     --alta: 32vh;
   }

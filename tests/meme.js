@@ -66,11 +66,11 @@ const T = (n, c, x = '') => {
     render();
   });
   T('esce spesso la foto vostra', await J(() => typeof S.R.foto === 'string'));
-  await F[0].waitForSelector('.fotina img');
-  T('anche sul telefono, piccola', (await F[0].getAttribute('.fotina img', 'src')).startsWith('data:image/jpeg'));
+  await F[0].waitForSelector('.quadro img');
+  T('anche sul telefono, piccola', (await F[0].getAttribute('.quadro img', 'src')).startsWith('data:image/jpeg'));
   await p.click('[data-a=memN]');
   T('si cambia foto finché nessuno ha scritto', await J(() => typeof S.R.foto === 'number'));
-  await F[0].waitForFunction(() => document.querySelector('.fotina img')?.src.includes('imgflip'));
+  await F[0].waitForFunction(() => document.querySelector('.quadro img')?.src.includes('imgflip'));
   await att(300);
   await p.screenshot({ path: OUT + 'mem_scrive.png' });
   await F[0].screenshot({ path: OUT + 'mem_tel1.png' });
@@ -109,7 +109,7 @@ const T = (n, c, x = '') => {
   await J(b => {
     votato(
       S.people[7].id,
-      S.R.let.findIndex(i => S.R.gio[i] === b),
+      S.R.let.findIndex(i => Scritte.riga(S.R.gio[i]) === b),
     );
     render({});
   }, batt(2));
@@ -142,6 +142,114 @@ const T = (n, c, x = '') => {
   await p.click('[data-a=memR]');
   await att(300);
   await p.screenshot({ path: OUT + 'mem_riep.png' });
+  /* le scritte dentro la foto: Drake nasce con due caselle, le altre si aggiungono e si spostano */
+  await J(() => {
+    start('meme');
+    memScrivi(S.R, 0);
+    render();
+  });
+  await F[0].waitForFunction(() => document.querySelectorAll('.quadro .scritta').length === 2);
+  T('la prima casella è già pronta', (await F[0].getAttribute('#txt', 'placeholder')) === 'Scritta 1');
+  T('vuota non si manda', await F[0].locator('form .pri').isDisabled());
+  await F[0].fill('#txt', 'Fare la dieta a dicembre');
+  await F[0].press('#txt', 'Enter');
+  T('Invio passa alla seconda', (await F[0].getAttribute('#txt', 'placeholder')) === 'Scritta 2');
+  T('e si scrive subito', await F[0].evaluate(() => document.activeElement.id === 'txt'));
+  await F[0].fill('#txt', 'Dire che comincio a gennaio');
+  await F[0].screenshot({ path: OUT + 'mem_caselle.png' });
+  await F[0].press('#txt', 'Enter');
+  const g0 = await fino(() => S.R.b?.v[S.people[0].id]);
+  T('arriva sulla TV', g0, await J(() => JSON.stringify(S.R.b?.v)));
+  // a 320 px: si aggiunge una scritta, si trascina, si ingrandisce, si cambia colore
+  await F[1].waitForSelector('.quadro .scritta');
+  await F[1].click('.schede .piu');
+  T('tre caselle', (await F[1].locator('.quadro .scritta').count()) === 3);
+  await F[1].fill('#txt', 'Io che guardo');
+  const S3 = F[1].locator('.quadro .scritta').nth(2),
+    Q = await F[1].locator('.quadro .istantanea').boundingBox(),
+    r = await S3.boundingBox();
+  await F[1].locator('[aria-label="Più piccola"]').click();
+  await F[1].locator('[aria-label="Più piccola"]').click();
+  await F[1].locator('[aria-label="Scritta nera"]').click();
+  const r2 = await S3.boundingBox();
+  T('più piccola', r2.width < r.width);
+  await F[1].mouse.move(r2.x + r2.width / 2, r2.y + r2.height / 2);
+  await F[1].mouse.down();
+  await F[1].mouse.move(r2.x + r2.width / 2 + 20, r2.y - 30, { steps: 5 });
+  await F[1].mouse.move(r2.x + 900, r2.y - 900, { steps: 5 });
+  await F[1].mouse.up();
+  const r3 = await S3.boundingBox();
+  T('resta dentro la foto', Math.abs(r3.x + r3.width - Q.x - Q.width) < 4 && Math.abs(r3.y - Q.y) < 4, JSON.stringify([Q, r3]));
+  await F[1].screenshot({ path: OUT + 'mem_caselle320.png' });
+  T('a 320 px niente esce di lato', (await F[1].evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await F[1].locator('form .pri').click();
+  T('le vuote non arrivano', await fino(() => S.R.b?.v[S.people[1].id]?.b.length === 1));
+  T(
+    'nera, in alto a destra',
+    await J(() => ((q = S.R.b.v[S.people[1].id].b[0]) => q[4] === 'n' && q[1] === 0 && q[0] + q[2] === 100)()),
+  );
+  T(
+    'il telefono sa che è arrivata',
+    await F[1]
+      .waitForFunction(() => !attesa && /Cambia battuta/.test(document.querySelector('form .pri')?.textContent), null, {
+        timeout: 6000,
+      })
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
+  // un telefono truccato non rompe la TV
+  const male = await J(() => {
+    const P2 = S.people[2].id;
+    return [
+      votato(P2, { b: 'x' }),
+      votato(P2, { t: { a: 1 }, b: [null, 3, [1, 2, 3]] }),
+      votato(P2, {
+        t: '<img src=x onerror=alert(1)>',
+        b: Array(50).fill([1e9, 'a', -5, NaN, '"><b>', 1e9, '<script>' + 'x'.repeat(500)]),
+      }),
+      S.R.b.v[P2],
+    ];
+  });
+  T('testi non validi rifiutati', !male[0] && !male[1] && male[2]);
+  T(
+    'e quelli strani ripuliti',
+    male[3].b.length === 4 &&
+      male[3].b.every(q => q[0] <= 92 && q[2] === 8 && q[3] === 5 && q[4] === 'b' && q[5] === 45 && q[6].length <= 60),
+    JSON.stringify(male[3]),
+  );
+  // senza telefono: una casella per scritta anche sulla TV
+  await p.click('.voce');
+  T('sulla TV due campi', (await p.locator('#manF input').count()) === 2 && (await p.locator('.scritta.vuota').count()) === 2);
+  await p.fill('#manI', 'Panettone');
+  await p.fill('#manI1', 'Pandoro');
+  await p.screenshot({ path: OUT + 'mem_caselletv.png' });
+  await p.click('#manF .btn');
+  T('scritte tutte e due', await J(() => Scritte.riga(S.R.b.v[S.people[7].id]) === 'Panettone / Pandoro'));
+  await J(() => {
+    chiudiVoto();
+    S.R.let = [0, 1, 2, 7].map(i => S.people[i].id);
+    S.R.n = 0;
+    render();
+  });
+  for (const i of [0, 1, 2]) {
+    await att(400);
+    await p.screenshot({ path: OUT + `mem_dentro${i}.png` });
+    if (!i) {
+      T('due scritte dentro la foto', (await p.locator('.meme .scritta').count()) === 2);
+      T(
+        'ogni scritta sta nella sua casella',
+        await J(() =>
+          [...document.querySelectorAll('.meme .scritta')].every(
+            e => e.scrollHeight <= e.clientHeight + 2 && e.scrollWidth <= e.clientWidth + 2,
+          ),
+        ),
+      );
+    }
+    if (i === 2) T('niente codice nelle scritte', await J(() => !document.querySelector('.meme .scritta *, .meme figcaption *')));
+    await p.click('[data-a=memP]');
+  }
   /* la sceglie una persona */
   await J(() => {
     S.mem.s = 'uno';

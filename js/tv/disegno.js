@@ -18,7 +18,11 @@ const ritrova = f => {
       ? document.getElementById(f.id)
       : f.a && [...box.querySelectorAll('[data-a]')].find(b => b.dataset.a === f.a && b.dataset.v === f.v);
   if (!e || e === document.activeElement) return;
-  if (f.val != null && (['nome', 'manI', 'chiN', 'sapI'].includes(f.id) || e.dataset.premio || e.dataset.voto)) e.value = f.val;
+  if (
+    f.val != null &&
+    (['nome', 'chiN', 'sapI'].includes(f.id) || f.id?.startsWith('manI') || e.dataset.premio || e.dataset.voto)
+  )
+    e.value = f.val;
   e.focus({ preventScroll: true });
   if (f.c)
     try {

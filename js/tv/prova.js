@@ -73,7 +73,10 @@ const provaVota = (R, b) => {
           if (S.R?.b !== b || !P(i)?.f || i in b.v) return;
           const o = b.type === 'scegli' && opzioni(b, i),
             es = tx(R)?.es || [];
-          votato(i, o ? o[rnd(o.length)][0] : b.type === 'numero' ? 1 + rnd(100) : es[k] || `Risposta d’esempio ${k + 1}`);
+          const scrive = es[k] || `Risposta d’esempio ${k + 1}`;
+          if (b.type === 'meme')
+            votato(i, Scritte.riempi(fotoDi(R.foto).b, [scrive, es[k + 1] || 'e poi questo', 'e questo', 'e anche questo']));
+          else votato(i, o ? o[rnd(o.length)][0] : b.type === 'numero' ? 1 + rnd(100) : scrive);
           aggiorna();
         },
         900 + k * 700,

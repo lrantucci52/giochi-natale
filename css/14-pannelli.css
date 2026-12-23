@@ -46,6 +46,15 @@
 .add input {
   flex: 1;
 }
+/* un meme con più scritte: due campi per riga */
+.add.piu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.add.piu .btn {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
 #side .pers {
   gap: 0.45rem;
   padding: 0.55rem 0.8rem;

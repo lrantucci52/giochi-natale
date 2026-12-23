@@ -911,18 +911,93 @@ body:has(#mis.giu:not([hidden])) main {
   bottom: calc(env(safe-area-inset-bottom) + 10px);
 }
 /* Che meme! */
-.fotina {
+/* il meme mentre si scrive: la foto con le caselle, sotto dove si scrive */
+h1.corto {
+  font-size: 24px;
+}
+.quadro {
   overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
   border-radius: 18px;
+  background: #fff;
+}
+.quadro .istantanea {
+  width: min(100vw - 40px, 480px, 40vh * var(--r));
+  overflow: hidden;
   background: var(--card);
 }
-.fotina img {
-  display: block;
-  width: min(100%, 38vh * var(--r));
-  height: auto;
-  aspect-ratio: var(--r);
-  margin: 0 auto;
-  object-fit: cover;
+.quadro.rotta .istantanea {
+  background: #8e8e93;
+}
+.quadro .sopra {
+  width: 0;
+  min-width: 100%;
+  padding: 9px 12px;
+  color: #111;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.quadro .scritta {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  touch-action: none;
+  outline: 2px dashed transparent;
+  outline-offset: -1px;
+}
+.quadro .scritta.vuota {
+  outline-color: #8e8e93;
+  opacity: 0.8;
+}
+.quadro .scritta.scelta {
+  outline: 2px solid var(--acf);
+  opacity: 1;
+}
+.battuta {
+  gap: 10px;
+}
+.schede {
+  display: flex;
+  gap: 8px;
+}
+.schede button:not(.btn) {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.schede button[aria-pressed="true"] {
+  background: var(--acf);
+  color: #fff;
+}
+.schede button.piu {
+  color: var(--ac);
+}
+.nota {
+  text-align: center;
+}
+/* telefoni bassi: con gli attrezzi aperti il pulsante Invia resta a vista */
+@media (max-height: 700px) {
+  .quadro .istantanea {
+    width: min(100vw - 40px, 480px, 33vh * var(--r));
+  }
+  .battuta {
+    gap: 8px;
+  }
 }
 .provini {
   display: grid;

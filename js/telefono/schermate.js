@@ -443,7 +443,6 @@ const V = {
   },
   testo: s => [
     el('h1', {}, s.t),
-    s.foto ? fotina(s.foto) : null,
     s.s ? el('p', { class: 's' }, s.s) : null,
     ...info(s),
     modulo(

@@ -1,0 +1,46 @@
+/* Le foto dei meme con le scritte dentro, uguali sulla TV e sul telefono: js/comune/scritte.js. --r sono le proporzioni della foto. */
+.istantanea {
+  position: relative;
+  aspect-ratio: var(--r);
+  container-type: inline-size;
+}
+.istantanea img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scritta {
+  --o: #000;
+  position: absolute;
+  display: grid;
+  align-content: center;
+  color: #fff;
+  font-family: Inter, sans-serif;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: 0;
+  text-align: center;
+  text-shadow:
+    0.05em 0 var(--o),
+    -0.05em 0 var(--o),
+    0 0.05em var(--o),
+    0 -0.05em var(--o),
+    0.04em 0.04em var(--o),
+    -0.04em 0.04em var(--o),
+    0.04em -0.04em var(--o),
+    -0.04em -0.04em var(--o),
+    0 0.02em 0.2em #0009;
+  white-space: pre;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.scritta.n {
+  color: #111;
+  text-shadow: none;
+}
+/* dove finirà quello che si scrive */
+.scritta.vuota {
+  outline: 0.08em dashed #8e8e93;
+  outline-offset: -0.04em;
+}
