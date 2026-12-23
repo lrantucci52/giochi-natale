@@ -1,9 +1,10 @@
 // Gioco: Film in emoji. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/emoji.js.
 G.emoji = {
   n: 'Film in emoji',
+  min: 2,
   sub: 'Il primo che lo urla vince',
   ic: 'clapperboard',
-  c: ['#4c8dff', '#2340a8'],
+  c: '#3d7dff',
   tv: 'Urlate il titolo del film: il primo vince.',
   how: ['Guardate le emoji e urlate il titolo.', '1 punto al primo che indovina.'],
   init: R => (R.i = deal('emoji')),

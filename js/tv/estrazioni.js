@@ -25,10 +25,17 @@ const draw = (key, k, L = here()) => {
   return r;
 };
 const livelli = k => TESTI[k].some(x => x.l === 'h') && TESTI[k].some(x => x.l === 's');
+const haDiff = k => k === 'sapientoni' || !!TESTI[k]?.some(x => x.f); // f = difficoltà: 1 facile, 2 media, 3 difficile
+const adatti = key => {
+  const L = TESTI[key],
+    tutti = L.map((_, i) => i),
+    f = haDiff(key) ? tutti.filter(i => L[i].f === S.diff) : tutti,
+    l = S.liv === 't' || !livelli(key) ? f : f.filter(i => L[i].l === S.liv);
+  return l.length ? l : f.length ? f : tutti;
+};
 const deal = key => {
   // pesca un testo mai uscito, del livello scelto; ricomincia solo quando sono finiti
-  const L = TESTI[key],
-    ok = L.map((_, i) => i).filter(i => S.liv === 't' || !livelli(key) || L[i].l === S.liv),
+  const ok = adatti(key),
     last = S.used[key]?.at(-1);
   let f = ok.filter(i => !(S.used[key] ||= []).includes(i));
   if (!f.length) {

@@ -38,6 +38,14 @@ const ricevi = async o => {
   if (uguale) return stato();
   const s = x.s,
     prima = schermo;
+  if (prenota) {
+    if (!s.me && !s.err) {
+      schermo = s;
+      manda(prenota);
+      return stato();
+    }
+    prenota = null;
+  }
   if (attesa) {
     if (s.k !== attesa.k || JSON.stringify(s.my) === JSON.stringify(attesa.v)) attesa = null;
     else s.my = attesa.v;
@@ -49,12 +57,20 @@ const ricevi = async o => {
       nuovo = false;
     }
   }
+  if (prima?.me && s.me && s.me.id === prima.me.id && s.me.pts !== prima.me.pts) presi(s.me.pts - prima.me.pts);
   schermo = s; // le preferenze restano aperte finché non arriva qualcosa da fare
   stato();
   // mentre si tocca o si scrive la pagina non cambia sotto le dita: si ridisegna appena finito
   const stessa = prima && s.k === prima.k && s.v === prima.v && s.err === prima.err && !s.me === !prima.me;
   if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
   else disegna();
+};
+// punti presi o persi: un segno che sale e sparisce
+const presi = n => {
+  const e = el('div', { class: `presi ${n < 0 ? 'meno' : ''}`, role: 'status' }, `${n > 0 ? '+' : '−'}${Math.abs(n)}`);
+  document.body.append(e);
+  vibra(n > 0 ? [40, 60, 40] : 120);
+  setTimeout(() => e.remove(), 2200);
 };
 const scrive = () => document.activeElement?.tagName === 'INPUT' && document.activeElement.type !== 'range';
 const riprendi = () =>

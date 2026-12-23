@@ -22,20 +22,32 @@ document.addEventListener('click', e => {
   const r = ACT[b.dataset.a](b.dataset.v);
   if (r === 2) return;
   if (r !== 1 && !r?.then) sure = '';
+  if (CONFINI.includes(b.dataset.a)) maybeShot();
   render(b.dataset);
 });
 document.addEventListener('pointerdown', e => e.target.id === 'hold' && hold(1));
 for (const x of ['pointerup', 'pointercancel', 'blur']) addEventListener(x, () => hold(0));
 document.addEventListener('keydown', e => {
+  // Intesa vincente: la barra ferma il tempo, e non tocca mai il pulsante sotto (due colpi non segnano la risposta)
+  if (e.key === ' ' && S.view === 'game' && S.R?.g === 'intesa' && S.R.s === 2 && !side && !shotOn && !$('#regole').open) {
+    e.preventDefault();
+    if (e.repeat || S.R.hold) return;
+    ACT.fermaI();
+    return render({});
+  }
   if (e.target.id === 'hold' && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
     hold(1);
-  } else if (e.key === 'Escape' && side) {
+  } else if (e.target.id === 'cerca' && e.key === 'Enter') $('#elenco .tile')?.click();
+  else if (e.key === 'Escape' && side) {
     ACT.side();
     render({ a: 'side' });
   }
 });
-document.addEventListener('keyup', () => hold(0));
+document.addEventListener('keyup', e => {
+  if (e.key === ' ' && S.view === 'game' && S.R?.g === 'intesa' && S.R.s === 2 && !side && !shotOn) e.preventDefault();
+  hold(0);
+});
 $('#regole').addEventListener('close', () => {
   if (S.R && !S.R.man2 && !side) play();
   render();
@@ -46,34 +58,70 @@ document.addEventListener('submit', e => {
     if (votato(S.R.man, $('#manI').value)) S.R.man = null;
     return render({});
   }
+  if (e.target.id === 'chiA') {
+    e.preventDefault();
+    const i = $('#chiN');
+    if (!i.value.trim()) return;
+    if (!chiAggiungi(i.value)) return say('Se ne possono aggiungere 12: togliete chi volete');
+    i.value = '';
+    render();
+    return $('#chiN')?.focus();
+  }
+  if (e.target.id === 'sapF') {
+    e.preventDefault();
+    sapDoppio(S.R, $('#sapI').value);
+    return render({});
+  }
   if (e.target.id !== 'add') return;
   e.preventDefault();
   const [n, err] = nomeOk($('#nome').value);
   if (err) return say(err);
+  entra(n, nuovoN.b);
+  nuovoN = { t: '', b: false };
   $('#nome').value = '';
-  entra(n, false);
   render();
   $('#nome')?.focus();
 });
 document.addEventListener('input', e => {
   const t = e.target,
     d = t.dataset;
-  if (d.num) S.R.v[d.num] = t.value;
+  if (t.id === 'nome') nuovoN.t = t.value;
+  else if (t.id === 'beveN') nuovoN.b = t.checked;
+  else if (d.num) S.R.v[d.num] = t.value;
   else if (d.team) T(d.team).name = t.value.trim() || 'Squadra';
   else if (d.nome) {
     const [n] = nomeOk(t.value, d.nome);
     if (n) P(d.nome).name = n;
+  } else if (d.punta) S.R.pu[d.punta] = puntata(S.R, d.punta, t.value);
+  else if (t.id === 'cerca') {
+    S.cerca = t.value;
+    $('#elenco').innerHTML = elencoView();
+    app.fatto = '';
   } else if (t.id === 'lib') S.libero.t = t.value;
-  else if (t.id === 'votoR') {
+  else if (t.id === 'vol') {
+    S.vol = +t.value;
+    S.sound = S.vol > 0;
+    beep(700, 0.15);
+  } else if (t.id === 'votoR') {
     S.santa.val = +t.value;
     $('#voto').textContent = t.value;
   } else return;
   save();
 });
+// scritto un campo si ridisegna, ma dopo: chi tocca il campo accanto non lo deve perdere sotto le dita
 document.addEventListener('change', e => {
-  const r = e.target.dataset.voto;
+  const r = e.target.dataset.voto,
+    pr = e.target.dataset.premio,
+    poi = () => {
+      e.target.scritto = e.target.value; // valore già preso: si può mostrare corretto
+      app.fatto = '';
+      aggiorna();
+    };
   if (r) {
     S.santa.v[r].v = Math.min(100, Math.max(1, Math.round(+e.target.value) || 1));
-    render();
-  } else if (e.target.dataset.nome) render();
+    poi();
+  } else if (pr) {
+    premiScrivi(pr, e.target.value);
+    poi();
+  } else if (e.target.dataset.nome || e.target.dataset.punta) poi();
 });

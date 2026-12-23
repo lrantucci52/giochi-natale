@@ -1,9 +1,10 @@
 // Gioco: Quanto mi conosci?. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/conosci.js.
 G.conosci = {
   n: 'Quanto mi conosci?',
-  sub: 'Indovina che cosa risponde',
+  min: 2,
+  sub: 'Che cosa risponde?',
   ic: 'heart-handshake',
-  c: ['#ff6aa9', '#b81d68'],
+  c: '#f0468a',
   tv: 'Uno risponde in segreto, gli altri provano a dire la stessa cosa.',
   how: [
     'Una persona viene estratta e risponde in segreto a una domanda su di sé.',
@@ -29,17 +30,17 @@ G.conosci = {
         )
         .join('')}</div>`;
     return R.s === 0
-      ? `${cast(['Parliamo di'])}${R.own ? mid('Fate una domanda a voce, poi si risponde.') : card(q, info(R), 'l')}${row(btn('voti', 'Si risponde', 'pri'), btn('hint', R.own ? 'Suggerisci' : 'Altra domanda'), R.own ? '' : btn('own', 'La inventiamo noi'))}${livSeg('conosci')}`
+      ? `${cast(['Parliamo di'])}${R.own ? mid('Fate una domanda a voce, poi si risponde.') : card(q, info(R), 'l')}${row(btn('voti', 'Si risponde', 'pri'), btn('hint', R.own ? 'Suggerisci' : 'Altra domanda'), R.own ? '' : btn('own', 'La inventiamo noi'))}${R.giro > 1 ? '' : giroView('conosci', 'Persone da indovinare')}${livSeg('conosci')}`
       : R.s === 2
-        ? `${big(q, 'l')}${R.own || R.b ? '' : op}${R.b ? votoView(R) : `${mid(`${N(a)} pensa la risposta, gli altri dicono la loro. Poi ${N(a)} svela: chi ha indovinato?`)}${pick(others(a))}${btn('conosciM', R.sel.length ? 'Assegna i punti' : 'Nessuno', 'pri')}`}`
+        ? `${big(q, 'l')}${R.own || R.b ? '' : op}${R.b ? votoView(R) : `${mid(`${N(a)} pensa la risposta, gli altri dicono la loro. Poi ${N(a)} svela: chi ha indovinato?`)}${pick(others(a))}${btn('conosciM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}`}`
         : R.s === 3
           ? `${mid(`${N(a)} ha risposto`)}${card(esc(R.vt[a] ?? 'Niente'))}${mid('Tocca chi ha detto la stessa cosa', 'mu')}<div class="risp">${Object.entries(
               R.vt,
             )
               .filter(e => e[0] !== a)
               .map(([i, t]) => `<p>${chip(i, 'sel', R.sel.includes(i))}<br>${esc(t)}</p>`)
-              .join('')}</div>${btn('conosciM', R.sel.length ? 'Assegna i punti' : 'Nessuno', 'pri')}`
-          : `${R.own ? '' : mid(q, 'mu')}${!R.own && R.vt ? (R.giu == null ? mid(`${N(a)} non ha risposto`) : '') + op : big(R.sel.length ? NN(R.sel) : 'Nessuno', 'l')}${R.giro < 3 ? row(btn('conosciN', `Altra domanda su ${N(a)}`, 'pri'), btn('next', 'Cambia persona')) : again('Cambia persona')}`;
+              .join('')}</div>${btn('conosciM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}`
+          : `${R.own ? '' : mid(q, 'mu')}${!R.own && R.vt ? (R.giu == null ? mid(`${N(a)} non ha risposto`) : '') + op : big(R.sel.length ? NN(R.sel) : 'Nessuno', 'l')}${R.giro < 3 ? row(btn('conosciN', `Altra domanda su ${N(a)}`, 'pri'), btn('next', 'Cambia persona')) : giroFine('conosci', 'Prossima persona')}`;
   },
   apri: R => {
     const a = R.ps[0],
@@ -86,6 +87,5 @@ Object.assign(ACT, {
   conosciN: () => {
     const R = S.R;
     Object.assign(R, { s: 0, giro: R.giro + 1, vt: null, giu: null, own: 0, sel: [], i: deal('conosci') });
-    maybeShot();
   },
 });

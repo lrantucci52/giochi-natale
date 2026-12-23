@@ -11,6 +11,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const b = await L.chromium.launch();
   const p = await L.tv(b);
   const visti = new Set();
+  await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   const cod = await p.evaluate(() => S.net.codice);
   const tel = [];
   for (let i = 0; i < NT; i++) {
@@ -38,6 +39,7 @@ fs.mkdirSync(OUT, { recursive: true });
             R.b ? 'voto' : '',
             R.man ? 'man' : '',
             R.hold ? 'hold' : '',
+            R.f || '',
             S.lup && R.g === 'lupus' ? S.lup.modo + (R.s === 'notte' ? R.L.passo : '') : '',
           ].join('_')
         : S.view +
@@ -226,6 +228,74 @@ fs.mkdirSync(OUT, { recursive: true });
         return 'attesa';
       }
     }
+    if (g === 'chi' && st.s === 'gioco' && Math.random() < 0.12) {
+      // si abbassano tante caselle e si tenta: così la partita finisce
+      await p.evaluate(() => {
+        const R = S.R,
+          a = R.sq[R.t];
+        if (R.f !== 'chiede') return;
+        ACT.chiP();
+        chiProva(R, Math.random() < 0.5 ? R.seg[dopo(R, a)] : 0);
+        render({});
+      });
+      return;
+    }
+    if (g === 'navale' && st.s === 'gioco') {
+      // metà dei tiri va a segno, così la partita finisce
+      const fatto = await p.evaluate(() => {
+        const R = S.R;
+        if (R.f !== 'tira' || Math.random() < 0.3) return 0;
+        const b = dopo(R, navTurno(R)),
+          L = R.navi[b].flatMap(n => Flotta.celle(n).map(([x, y]) => y * R.lato + x)).filter(i => !R.tiri[b].includes(i));
+        ACT.navT(Math.random() < 0.7 ? L[0] : rnd(R.lato ** 2));
+        render({});
+        return 1;
+      });
+      if (fatto) return;
+    }
+    if (g === 'sapientoni') {
+      if (st.s === 'doppio' || st.s === 'finP') {
+        for (const i of await p.$$eval('#app input[type=number]', L => L.map(x => x.id)))
+          await p.fill('#' + i, String(10 + Math.floor(Math.random() * 90)));
+        if (st.s === 'doppio') return void (await p.click('#sapF button').catch(() => {}));
+      }
+      const q = has('sapQ');
+      if (q.length) {
+        const x = R(q);
+        await click(x[0], x[1]);
+        return;
+      }
+      if (st.s === 'set' && has('sapC').filter(x => x[3] === 'true').length < 3) {
+        await click('sapL', 1);
+        const x = R(has('sapC').filter(x => x[3] !== 'true'));
+        await click(x[0], x[1]);
+        return;
+      }
+      for (const k of ['sapG', 'sapPr', 'sapS'])
+        if (has(k).length && Math.random() < 0.9) {
+          const x = R(has(k));
+          await click(x[0], x[1]);
+          return;
+        }
+    }
+    if (['chi', 'navale', 'sapientoni'].includes(g) && st.s === 'set' && has('sfida').filter(x => x[3] === 'true').length < 2) {
+      const x = R(has('sfida').filter(x => x[3] !== 'true'));
+      await click(x[0], x[1]);
+      return;
+    }
+    if (['segreti', 'navi'].includes(st.s) && NT && Math.random() < 0.8) {
+      await att(300);
+      return;
+    }
+    if (g === 'bomba' && st.s === 1 && has('bombaP').length && Math.random() < 0.7) {
+      await click('bombaP', has('bombaP')[0][1]);
+      return;
+    }
+    if (g === 'tombola' && st.s === 'vinto' && !has('sel').some(x => x[3] === 'true') && Math.random() < 0.7) {
+      const x = R(has('sel'));
+      await click(x[0], x[1]);
+      return;
+    }
     // giochi a parole continue: qualche risposta, poi tempo
     for (const k of ['hit', 'stress', 'manche', 'passo', 'nuova'])
       if (has(k).length && Math.random() < 0.8) {
@@ -263,7 +333,41 @@ fs.mkdirSync(OUT, { recursive: true });
     }
     const o = A.filter(
       x =>
-        !['swap', 'hint', 'liv', 'meta', 'sec', 'pausa', 'lupM', 'lupN', 'lupi', 'lupR', 'lupC', 'lupA', 'chiudi'].includes(x[0]),
+        ![
+          'swap',
+          'hint',
+          'liv',
+          'meta',
+          'sec',
+          'pausa',
+          'lupM',
+          'lupN',
+          'lupi',
+          'lupR',
+          'lupC',
+          'lupA',
+          'chiudi',
+          'gara',
+          'diff',
+          'caso',
+          'quanti',
+          'volume',
+          'sound',
+          'provaS',
+          'sfidaM',
+          'chiF',
+          'chiX',
+          'chiNoi',
+          'navF',
+          'tomT',
+          'tomP',
+          'tomV',
+          'tomQ',
+          'sapL',
+          'sapP',
+          'sapX',
+          'bombaM',
+        ].includes(x[0]),
     );
     if (o.length) {
       const x = R(o);
@@ -325,7 +429,7 @@ fs.mkdirSync(OUT, { recursive: true });
           await inv(g);
           break;
         }
-        if (++n > (g === 'completa' && !NT ? 40 : 400)) {
+        if (++n > (g === 'completa' && !NT ? 40 : g === 'lupus' ? 1200 : 400)) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;
         }

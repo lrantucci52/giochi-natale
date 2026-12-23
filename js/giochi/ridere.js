@@ -1,9 +1,9 @@
 // Gioco: Prova a non ridere. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/ridere.js.
 G.ridere = {
   n: 'Prova a non ridere',
-  sub: 'Bocca piena d’acqua, faccia seria',
+  sub: 'Chi ride è fuori',
   ic: 'laugh',
-  c: ['#ff7a45', '#bd3300'],
+  c: '#f2662b',
   tv: 'Chi ride è fuori.',
   need: 'Servono bicchieri d’acqua e un asciugamano',
   how: [

@@ -18,15 +18,107 @@ const TILES = [
   'bomba',
   'emoji',
   'numero',
-  'libero',
+  'sapientoni',
+  'chi',
+  'navale',
+  'tombola',
   'santa',
+  'libero',
 ].filter(k => !(k in TESTI) || TESTI[k].length);
 const TINFO = {
-  libero: { n: 'Un gioco vostro', sub: 'Carte, saltacavallo: segna chi vince', ic: 'spade', c: ['#8a8a94', '#45454e'] },
-  santa: { n: 'Secret Santa', sub: 'Chi scarta, e che voto prende', ic: 'gift', c: ['#ff453a', '#0f6b34'] },
+  libero: {
+    n: 'Un gioco vostro',
+    sub: 'Segnate chi vince',
+    cerca: 'carte briscola scopa uno saltacavallo mercante in fiera altro punti',
+    ic: 'spade',
+    c: '#6b6b75',
+  },
+  santa: {
+    n: 'Secret Santa',
+    sub: 'Si scarta e si vota',
+    cerca: 'regali natale pacchi voto',
+    ic: 'gift',
+    c: '#1f8a4c',
+  },
 };
+/* elenco dei giochi: categorie, ricerca, in gara e per svago */
+const CATEGORIE_G = {
+  '': 'Tutti',
+  insieme: 'Tutti insieme',
+  squadre: 'A squadre',
+  sfide: 'Sfide veloci',
+  natale: 'Classici',
+};
+const GRUPPI = {
+  insieme: ['vero', 'probabile', 'conosci', 'completa', 'lati', 'soldi', 'impostore', 'lupus', 'numero'],
+  squadre: ['sapientoni', 'chi', 'navale', 'manche', 'intesa', 'canta'],
+  sfide: ['cinque', 'stress', 'sfide', 'ridere', 'bomba', 'emoji', 'numero'],
+  natale: ['tombola', 'santa', 'libero'],
+};
+const semplice = t =>
+  t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/’/g, "'");
+const elencoView = () => {
+  const q = semplice(S.cerca).trim().split(/\s+/).filter(Boolean),
+    L = TILES.filter(k => {
+      const t = TINFO[k] || G[k];
+      return q.length
+        ? q.every(x => semplice(`${t.n} ${t.sub} ${t.cerca || ''} ${t.tv || ''}`).includes(x))
+        : !S.cat || GRUPPI[S.cat].includes(k);
+    }),
+    tile = k => {
+      const t = TINFO[k] || G[k];
+      return `<button class="tile" style="--g:${t.c}" data-a="${TINFO[k] ? 'go' : 'play'}" data-v="${k}"><span class="icona">${ico(t.ic)}</span><b>${t.n}</b><small>${t.sub}</small></button>`;
+    },
+    svago = k => (k === 'santa' ? true : k === 'libero' ? false : !inGara(k)),
+    gruppo = (t, s, L) =>
+      L.length
+        ? `<section style="--r:${Math.ceil(L.length / 6)}"><h2>${t}<small>${s}</small></h2><div class="tiles">${L.map(tile).join('')}</div></section>`
+        : '';
+  return (
+    gruppo(
+      'In gara',
+      'Danno punti per la classifica della serata',
+      L.filter(k => !svago(k)),
+    ) + gruppo('Per svago', 'Solo per divertirsi, senza classifica', L.filter(svago)) ||
+    `<div class="stage"><p class="mid mu">Nessun gioco trovato</p>${btn('cat', 'Mostra tutti i giochi')}</div>`
+  );
+};
+// barra in fondo mentre si gioca
+const sottoView = () => {
+  const g = S.R.g;
+  if (g === 'lupus' && S.R.s !== 'set' && S.R.s !== 'fine') return '';
+  return `${
+    S.prova
+      ? provaView(g)
+      : seg(
+          'gara',
+          [
+            [1, 'In gara'],
+            [0, 'Per svago'],
+          ],
+          inGara(g) ? 1 : 0,
+        )
+  }${
+    haDiff(g)
+      ? `<span class="row"><span class="mu">Difficoltà</span>${seg(
+          'diff',
+          [
+            [1, 'Facile'],
+            [2, 'Media'],
+            [3, 'Difficile'],
+          ],
+          S.diff,
+        )}</span>`
+      : ''
+  }${app.querySelector('[data-a=caso]') ? '' : btn('caso', ico('dices') + 'Altro gioco a caso')}`;
+};
+let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
-  `<form class="add" id="add"><input type="text" id="nome" placeholder="Aggiungi un nome" maxlength="16" autocomplete="off" aria-label="Nome della persona"><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
+  `<form class="add" id="add"><input type="text" id="nome" placeholder="Aggiungi un nome" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
 const edView = p =>
   `<div class="head"><h2>${esc(p.name)}</h2><button class="tondo" data-a="avE" data-v="${p.id}" aria-label="Torna alle persone">${ico('x')}</button></div><div class="edav" style="margin-top:1rem"><span class="av foto max">${Avatar.svg(p.av)}</span>${row(btn('avR', ico('shuffle') + 'A caso'), btn('avN', 'Solo l’iniziale'), btn('avE', 'Fatto', 'pri', p.id))}<div class="voci">${Avatar.PARTI.map((x, i) => `<button data-a="avT" data-v="${i}" aria-pressed="${avTab === i}">${x[0]}</button>`).join('')}</div><div class="pezzi">${Array.from({ length: Avatar.PARTI[avTab][1] }, (_, i) => `<button data-a="avS" data-v="${i}" aria-pressed="${p.av[avTab] === i}" aria-label="${Avatar.PARTI[avTab][0]} ${i + 1}">${Avatar.svg(p.av.map((x, j) => (j === avTab ? i : x)))}</button>`).join('')}</div></div>`;
 const TIT = {
@@ -36,21 +128,33 @@ const TIT = {
   score: 'Classifica',
   santa: 'Secret Santa',
   libero: 'Un gioco vostro',
+  premi: 'Premi',
   fine: 'Fine della serata',
 };
 const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = here().length,
     t = conTel(here()).length;
-  return `<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n} ${n === 1 ? 'persona' : 'persone'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? btn('regole', ico('book-open') + 'Regole') : S.view === 'home' ? btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'))}${g ? btn('go', ico('x') + 'Esci', '', 'home') : `<button class="tondo" data-a="sound" data-v="" aria-label="${S.sound ? 'Spegni i suoni' : 'Accendi i suoni'}">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="tema" data-v="" aria-label="${S.tema === 'dark' ? 'Aspetto chiaro' : 'Aspetto scuro'}">${ico(S.tema === 'dark' ? 'sun' : 'moon')}</button>`}<button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? btn('regole', ico('book-open') + 'Regole') : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : `<button class="tondo" data-a="tema" data-v="" aria-label="${S.tema === 'dark' ? 'Aspetto chiaro' : 'Aspetto scuro'}">${ico(S.tema === 'dark' ? 'sun' : 'moon')}</button>`}<button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
 };
 const sideView = () =>
   P(avEd)?.av
     ? edView(P(avEd))
     : `<div class="head"><h2>Persone</h2><button class="tondo" data-a="side" data-v="" aria-label="${S.view === 'game' ? 'Torna al gioco' : 'Chiudi'}">${ico('x')}</button></div>
-  ${S.net ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome. Si può fare anche a metà gioco.</p><p>${codice()}</p></div></div>` : ''}<p class="mu">${telStato()}</p>${addForm()}
-  ${S.people.length ? `<div class="lista">${S.people.map(p => `<div class="pers ${p.off ? 'off' : ''}"><button class="avb" data-a="avE" data-v="${p.id}" aria-label="Cambia l’avatar di ${esc(p.name)}">${av(p.id)}</button><input type="text" id="nm${p.id}" data-nome="${p.id}" value="${esc(p.name)}" maxlength="16" aria-label="Cambia il nome di ${esc(p.name)}">${p.tel ? `<button class="btn sm" data-a="stacca" data-v="${p.id}" aria-label="Scollega il telefono di ${esc(p.name)}">${ico('smartphone')}${sure === 's' + p.id ? 'Scollego?' : ''}</button>` : ''}${btn('beve', p.beve ? 'Beve' : 'Non beve', (p.beve ? 'ok' : '') + ' sm', p.id)}${btn('off', p.off ? 'Rientra' : 'Pausa', 'sm', p.id)}<button class="btn sm" data-a="del" data-v="${p.id}" aria-label="Elimina ${esc(p.name)}">${sure === p.id ? 'Elimino?' : ico('x')}</button></div>`).join('')}</div><p class="mu" style="margin-top:.6rem">Chi va via mettilo in pausa: non viene più estratto e i suoi punti restano.</p>` : ''}
-  <h3>Shottino a sorpresa</h3><p class="mu" style="margin-bottom:.7rem">Arriva a caso tra una manche e l’altra, solo a chi ha scelto «Beve», qui o sul telefono.</p>${seg(
+  ${S.net ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome, anche a metà gioco. Chi si è scollegato tocca il suo nome e ritrova tutto.</p><p>${codice()}</p></div></div>` : ''}<p class="mu">${telStato()}</p>${addForm()}
+  ${
+    veri().length
+      ? `<div class="lista">${veri()
+          .map(
+            p =>
+              `<div class="pers ${p.off ? 'off' : ''}"><button class="avb" data-a="avE" data-v="${p.id}" aria-label="Cambia l’avatar di ${esc(p.name)}">${av(p.id)}</button><input type="text" id="nm${p.id}" data-nome="${p.id}" value="${esc(p.name)}" maxlength="16" aria-label="Cambia il nome di ${esc(p.name)}">${p.tel ? `<button class="btn sm" data-a="stacca" data-v="${p.id}" aria-label="Scollega il telefono di ${esc(p.name)}">${ico('smartphone')}${sure === 's' + p.id ? 'Scollego?' : Tel.perso(p) ? 'Scollegato' : ''}</button>` : ''}${btn('beve', p.beve ? 'Beve' : 'Non beve', (p.beve ? 'ok' : '') + ' sm', p.id)}${btn('off', p.off ? 'Rientra' : 'Pausa', 'sm', p.id)}<button class="btn sm" data-a="del" data-v="${p.id}" aria-label="Elimina ${esc(p.name)}">${sure === p.id ? 'Elimino?' : ico('x')}</button></div>`,
+          )
+          .join(
+            '',
+          )}</div><p class="mu" style="margin-top:.6rem">Chi va via mettilo in pausa: non viene più estratto e i suoi punti restano.</p>`
+      : ''
+  }
+  <h3>Shottino a sorpresa</h3><p class="mu" style="margin-bottom:.7rem">Vale in tutti i giochi e nel Secret Santa. Arriva tra un turno e l’altro, solo a chi ha scelto «Beve», qui o sul telefono.</p>${seg(
     'freq',
     Object.entries(FREQ).map(([k, f]) => [k, f[0]]),
     S.freq,
@@ -59,18 +163,22 @@ const sideView = () =>
   ${S.net ? `<h3>Telefoni</h3>${btn('codiceN', sure === 'cod' ? 'Tocca ancora: scollega tutti' : 'Nuovo codice', 'sm')}` : ''}`;
 
 Object.assign(VIEW, {
-  entra:
-    () => `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
+  // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
+  entra: () => {
+    const n = here().length;
+    if (!S.people.length && !S.aggiungi)
+      return `<div class="stage">${big('Giochi di Natale')}<div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
+    return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}${audioView()}</div></div>
     <div class="row many" style="max-width:80rem">${here()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
-      .join(
-        '',
-      )}</div>${here().length > 2 ? btn('go', `Siamo in ${here().length}, andiamo ai giochi`, 'pri', 'home') : S.people.length ? mid('Ne bastano tre per cominciare', 'mu') : ''}</div>`,
+      .join('')}</div>${
+      n > 1
+        ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
+        : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`
+    }</div>`;
+  },
   home: () =>
-    `<div id="gifts">${TILES.map(k => {
-      const t = TINFO[k] || G[k];
-      return `<button class="tile" style="--a:${t.c[0]};--b:${t.c[1]}" data-a="${TINFO[k] ? 'go' : 'play'}" data-v="${k}">${ico(t.ic)}<span style="margin:0"><b>${t.n}</b><span>${t.sub}</span></span></button>`;
-    }).join('')}</div>`,
+    `<div class="filtri">${seg('cat', Object.entries(CATEGORIE_G), S.cat)}<label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca un gioco" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`,
   libero: () => {
     const L = S.libero;
     return !here().length
@@ -86,13 +194,12 @@ Object.assign(VIEW, {
               'Scopa',
               'Uno',
               'Saltacavallo',
-              'Tombola',
               'Mercante in fiera',
             ]),
           ]
             .slice(0, 7)
             .map(x => btn('libN', esc(x), 'sm', x)),
-        )}${mid('Chi ha vinto?')}${pick(here(), 'libS', L.sel)}${row('<span class="mu">Vale</span>', `<button class="tondo" data-a="libP" data-v="-1" aria-label="Un punto in meno">${ico('minus')}</button>`, `<b class="mid">${punti(L.n)}</b>`, `<button class="tondo" data-a="libP" data-v="1" aria-label="Un punto in più">${ico('plus')}</button>`)}${L.sel.length ? btn('libera', 'Segna la vittoria', 'pri') : ''}</div>`;
+        )}${mid('Chi ha vinto?')}${pick(here(), 'libS', L.sel)}${row('<span class="mu">Vale</span>', `<button class="tondo" data-a="libP" data-v="-1" aria-label="Un punto in meno">${ico('minus')}</button>`, `<b class="mid">${L.n ? punti(L.n) : 'Niente, è per svago'}</b>`, `<button class="tondo" data-a="libP" data-v="1" aria-label="Un punto in più">${ico('plus')}</button>`)}${L.sel.length ? btn('libera', 'Segna la vittoria', 'pri') : ''}${btn('go', ico('trophy') + 'Ci sono premi in soldi? Dividili qui', 'sm', 'premi')}</div>`;
   },
   fine: () => {
     const F = S.fin,
@@ -115,9 +222,15 @@ Object.assign(VIEW, {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  aggiungi: () => (S.aggiungi = true),
+  cat: v => {
+    S.cat = v;
+    S.cerca = '';
+  },
   go: v => {
     S.view = v;
     S.R = null;
+    S.visto = true;
   },
   side: () => {
     side = !side;
@@ -136,16 +249,21 @@ Object.assign(ACT, {
   /* fuori dai giochi */
   libN: v => (S.libero.t = v),
   libS: v => toggle(S.libero.sel, v),
-  libP: v => (S.libero.n = Math.min(10, Math.max(1, S.libero.n + +v))),
+  libP: v => (S.libero.n = Math.min(10, Math.max(0, S.libero.n + +v))),
   libera: () => {
-    const L = S.libero;
-    give(
-      L.sel.filter(i => P(i)),
-      L.n,
-    );
-    if (S.log.length) Object.assign(S.log.at(-1), { lib: 1, t: L.t.trim() || 'Gioco vostro' });
+    const L = S.libero,
+      w = L.sel.filter(i => P(i));
+    if (L.n)
+      award(
+        w.map(i => [i, L.n]),
+        L.t.trim() || 'Gioco vostro',
+      );
+    else if (w.length) {
+      say(`Vince ${names(w)}`);
+      jingle();
+    }
+    if (L.n && w.length) Object.assign(S.log.at(-1), { lib: 1, t: L.t.trim() || 'Gioco vostro' });
     L.sel = [];
-    maybeShot();
   },
   avE: v => {
     avEd = avEd === v ? '' : v;
@@ -174,6 +292,7 @@ Object.assign(ACT, {
     S.fin =
       L.length && !all ? { id: z[rnd(z.length)].id, tie: z.length > 1, p: mix(TESTI.finale.map((_, i) => i)).slice(0, 3) } : null;
     S.view = 'fine';
+    festa();
     S.spinF = z.length > 1 && z.map(p => p.name);
     jingle();
   },
@@ -184,9 +303,6 @@ Object.assign(ACT, {
   altre: () => {
     const F = S.fin;
     F.p = mix(TESTI.finale.map((_, i) => i).filter(i => !F.p.includes(i))).slice(0, 3);
-  },
-  sound: () => {
-    S.sound = !S.sound;
   },
   tema: () => {
     S.tema = S.tema === 'dark' ? 'light' : 'dark';

@@ -1,9 +1,9 @@
 // Gioco: Tre manche. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/manche.js.
 G.manche = {
   n: 'Tre manche',
-  sub: 'Spieghi, una parola sola, poi mimi',
+  sub: 'Spieghi, poi mimi',
   ic: 'layers',
-  c: ['#30b0a0', '#0a6158'],
+  c: '#12a08c',
   tv: 'Prima spieghi, poi una parola sola, poi mimi.',
   teams: 1,
   how: [
@@ -13,20 +13,17 @@ G.manche = {
     '1 punto in partita per parola. Alla fine 3 punti in classifica alla squadra vincente e a ognuno dei suoi.',
   ],
   init: R => {
-    R.deck = mix(TESTI.manche.map((_, i) => i).filter(i => !(S.used.manche ||= []).includes(i))).slice(0, 25);
-    if (R.deck.length < 25) {
-      S.used.manche = [...R.deck];
-      R.deck = mix([
-        ...R.deck,
-        ...mix(TESTI.manche.map((_, i) => i).filter(i => !R.deck.includes(i))).slice(0, 25 - R.deck.length),
-      ]);
-    }
-    S.used.manche.push(...R.deck);
-    R.lf = mix(R.deck);
+    manchePesca(R);
     R.r = 1;
     R.pt = {};
     R.q = -1;
     mancheTurn(R);
+  },
+  // si può cambiare finché nessuno ha visto le parole
+  diff: R => {
+    if (R.q || R.s) return false;
+    manchePesca(R);
+    return true;
   },
   view: R => {
     const M = ['', 'Spiega senza dire la parola', 'Una sola parola', 'Solo mimo'][R.r],
@@ -43,7 +40,7 @@ G.manche = {
         : R.s === 2
           ? `${time()}${f ? big(punti(R.n), 'l') : card(TESTI.manche[R.lf[0]].t)}${row(btn('manche', 'Presa', 'ok', 1), R.lf.length > 1 ? btn('manche', 'Salta', '', 0) : '')}${mid(`${M}. Rimaste: ${R.lf.length}`, 'mu')}`
           : R.s === 3
-            ? `${mid(R.fine ? `Manche ${R.r - 1} finita!` : 'Tempo!', 'mu')}${big(punti(R.n))}${mid(`alla squadra ${N(R.team)}`)}${sc}${btn('mancheN', 'Prossima squadra', 'pri')}`
+            ? `${mid(R.fine ? `Manche ${R.r - 1} finita!` : 'Tempo!', 'mu')}${big(punti(R.n))}${mid(`alla squadra ${N(R.team)}`)}${sc}${mid(`Preparatevi, squadra <b>${N(mancheDopo(R))}</b>`, 'mu')}${btn('mancheN', 'Tocca a loro', 'pri')}`
             : `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${sc}${again('Altra partita')}`;
   },
   tel: (R, id) =>
@@ -70,10 +67,18 @@ G.manche = {
     }
   },
 };
-const mancheTurn = R => {
+// 25 parole, le stesse per tutte e tre le manche
+const manchePesca = R => {
+  R.deck = Array.from({ length: 25 }, () => deal('manche'));
+  R.lf = mix(R.deck);
+};
+const mancheDopo = R => {
   const t = S.teams.filter(t => team(t.id).length > 1);
+  return t[(R.q + 1) % t.length]?.id;
+};
+const mancheTurn = R => {
+  R.team = mancheDopo(R);
   R.q++;
-  R.team = t[R.q % t.length].id;
   R.ps = [fair('manche', team(R.team))];
   R.s = 0;
   R.n = 0;
@@ -89,7 +94,6 @@ Object.assign(ACT, {
   },
   mancheN: () => {
     mancheTurn(S.R);
-    maybeShot();
   },
   manche: v => {
     const R = S.R,
@@ -108,7 +112,7 @@ Object.assign(ACT, {
       R.w = S.teams.filter(t => R.pt[t.id] === m).map(t => t.id);
       give(R.w, 3);
       R.s = 9;
-      jingle();
+      vittoria();
     } else {
       R.r++;
       R.lf = mix(R.deck);

@@ -21,11 +21,19 @@ const nomeOk = (n, id) => {
   n = String(n).replace(/\s+/g, ' ').trim().slice(0, 16);
   return !n
     ? [null, 'Scrivi un nome.']
-    : S.people.some(p => p.id !== id && p.name.toLowerCase() === n.toLowerCase())
+    : S.people.some(p => !p.f && p.id !== id && p.name.toLowerCase() === n.toLowerCase())
       ? [null, `«${n}» c’è già: aggiungi un’iniziale.`]
       : [n];
 };
 const entra = (n, beve) => {
+  const posto = S.prova && provaPosto(n);
+  if (posto) {
+    delete posto.f;
+    Object.assign(posto, { name: n, beve, av: null });
+    provaVera();
+    beep(700, 0.08);
+    return posto.id;
+  }
   const id = 'p' + S.n++,
     s = S.santa;
   S.people.push({

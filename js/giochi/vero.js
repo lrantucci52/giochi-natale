@@ -1,9 +1,10 @@
 // Gioco: Vero o falso. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/vero.js.
 G.vero = {
   n: 'Vero o falso',
-  sub: 'Uno racconta, gli altri lo smascherano',
+  min: 2,
+  sub: 'Smascherate chi racconta',
   ic: 'message-circle-question-mark',
-  c: ['#ff5e57', '#c81e3a'],
+  c: '#ff453a',
   tv: 'Racconta una cosa su di te: vera o inventata?',
   how: [
     'Una persona estratta dice una frase su di sé, vera o inventata. Con il telefono segna in segreto se è vera.',
@@ -18,16 +19,18 @@ G.vero = {
     const a = R.ps[0],
       A = N(a);
     return R.s === 0
-      ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Segna sul telefono se la tua frase è vera o falsa' : 'Verità registrata, in segreto', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', 30), btn('hint', R.i == null ? 'Suggerisci' : 'Altro spunto'))}${livSeg('vero')}`
+      ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Segna sul telefono se la tua frase è vera o falsa' : 'Verità registrata, in segreto', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', 30), btn('hint', R.i == null ? 'Suggerisci' : 'Altro spunto'))}${giroView('vero', 'Raccontano in')}${livSeg('vero')}`
       : R.s === 1
         ? `${mid(`Fate domande a <b>${A}</b>`)}${time()}${row(btn('veroV', 'Si vota', 'pri'), pausa())}`
         : R.s === 2
           ? R.b
             ? big('Vero o falso?', 'l') + votoView(R)
-            : `${big('Pollice su o giù?')}${mid(`${A}, svela la verità. Poi toccate chi ha indovinato.`)}${pick(others(a))}${btn('veroM', R.sel.length ? 'Assegna i punti' : 'Non ha indovinato nessuno', 'pri')}`
-          : R.s === 3
-            ? `${mid(`${A}, è il momento della verità`)}${R.ver == null ? row(btn('veroS', 'Era vero', 'pri', 1), btn('veroS', 'Era falso', 'pri', 0)) : btn('veroS', 'Svela', 'pri', R.ver ? 1 : 0)}`
-            : `${R.ver != null ? big(R.ver ? 'Era vero' : 'Era falso') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${R.sel.map(i => tag(i)).join('')}</div>${R.top ? mid(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`) : ''}${again()}`;
+            : `${big('Pollice su o giù?')}${mid(`${A}, svela la verità. Poi toccate chi ha indovinato.`)}${pick(others(a))}${btn('veroM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Non ha indovinato nessuno', 'pri')}`
+          : R.s === 3.5
+            ? `${mid(`La frase di ${A} era`, 'mu')}<p class="big forse"><span>Vera</span><span>Falsa</span></p>`
+            : R.s === 3
+              ? `${mid(`${A}, è il momento della verità`)}${R.ver == null ? row(btn('veroS', 'Era vero', 'pri', 1), btn('veroS', 'Era falso', 'pri', 0)) : btn('veroS', 'Svela', 'pri', R.ver ? 1 : 0)}`
+              : `${R.ver != null ? big(R.ver ? 'Era vero' : 'Era falso') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${R.sel.map(i => tag(i)).join('')}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;
   },
   tel: (R, id) =>
     id === R.ps[0] && R.s < 2
@@ -51,7 +54,7 @@ G.vero = {
     R.vt = b.v;
     R.s = 3;
   },
-  end: R => ACT.veroV(),
+  end: R => (R.s === 3.5 ? ACT.veroF() : ACT.veroV()),
 };
 
 /* azioni dei pulsanti */
@@ -74,6 +77,12 @@ Object.assign(ACT, {
   veroS: v => {
     const R = S.R;
     R.ver = !!+v;
+    R.s = 3.5; // un attimo di suspense, poi veroF
+    clock(1.6);
+    rullo(1.6);
+  },
+  veroF: () => {
+    const R = S.R;
     R.sel = Object.keys(R.vt).filter(i => (R.vt[i] === 'v') === R.ver);
     R.nv = Object.keys(R.vt).length;
     ACT.veroP();

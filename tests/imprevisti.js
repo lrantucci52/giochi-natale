@@ -89,7 +89,7 @@ const T = (n, c, x = '') => {
   // preferenze dal telefono
   await k.click('#h button');
   await k.screenshot({ path: OUT + 'tn3.png' });
-  await k.click('[aria-label="Bevo gli shottini"]');
+  await k.click('[aria-label="Mini sorpresa alcolica"]');
   T('beve dal telefono', await fino(() => S.people.find(x => x.name === 'Nonna').beve));
   await k.fill('#nome', 'Nonna Pina');
   await k.click('form .btn');

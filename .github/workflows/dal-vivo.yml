@@ -3,7 +3,7 @@
 name: Prova dal vivo
 on:
   push:
-    branches: [main]
+    branches: [main, prova]
   page_build:
   workflow_dispatch:
 permissions:

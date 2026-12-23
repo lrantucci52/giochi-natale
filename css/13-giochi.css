@@ -9,6 +9,36 @@
 .clock.fine {
   color: var(--ac);
 }
+.clock.conta {
+  font-size: clamp(110px, 16rem, 560px);
+}
+.tempo {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(100%, 34rem);
+}
+.tempo.breve {
+  width: min(100%, 24rem);
+  gap: 0.6rem;
+}
+.tempo.breve .clock {
+  font-size: 4.2rem;
+}
+.pista {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 99px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.pista i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--g);
+  transform-origin: left;
+}
 .vota {
   display: flex;
   flex-wrap: wrap;
@@ -59,22 +89,63 @@
   outline-offset: 0.12em;
 }
 .cast {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 1.2rem 3.4rem;
+  gap: 1rem;
   justify-content: center;
 }
 .cast > div {
   display: grid;
   justify-items: center;
-  gap: 0.4rem;
+  align-content: start;
+  gap: 0.6rem;
+  background: var(--card);
+  border-radius: 1.9rem;
+  padding: 2rem 2.6rem 1.5rem;
+  min-width: min(100%, 21rem);
 }
 .cast .av {
-  font-size: 2rem;
-  margin-bottom: 0.2rem;
+  font-size: 3.1rem;
+}
+.cast .btn {
+  color: var(--mu);
+}
+.cast.many .av {
+  font-size: 2.5rem;
 }
 .cast.many .big {
   font-size: clamp(26px, 3rem, 140px);
+}
+/* con una frase sotto, chi gioca sta su una riga: volto, nome, cambio */
+.cast:has(~ .card) > div {
+  grid-template-columns: auto minmax(0, auto) auto;
+  gap: 0 1.3rem;
+  justify-items: start;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-radius: 1.5rem;
+}
+.cast:has(~ .card) .av {
+  grid-row: 1 / 3;
+  font-size: 2.1rem;
+}
+.cast:has(~ .card) p {
+  grid-column: 2;
+  text-align: left;
+  line-height: 1.1;
+}
+.cast:has(~ .card) .mu {
+  font-size: 1.15rem;
+  align-self: end;
+}
+.cast:has(~ .card) .big {
+  font-size: clamp(26px, 2.5rem, 120px);
+  align-self: start;
+}
+.cast:has(~ .card) .btn {
+  grid-column: 3;
+  grid-row: 1 / 3;
 }
 .avviso {
   display: inline-flex;
@@ -118,17 +189,17 @@
   width: 100%;
 }
 .halves > div {
-  border-radius: 1.8rem;
-  padding: 2.2rem 1.4rem;
+  border-radius: 1.9rem;
+  padding: 2.8rem 1.6rem;
   color: #fff;
   display: grid;
   gap: 1rem;
   place-content: center;
   justify-items: center;
-  background: linear-gradient(160deg, #0a84ff, #0057c2);
+  background: #0a6fdc;
 }
 .halves > div:last-child {
-  background: linear-gradient(160deg, #e8483f, #b3151f);
+  background: #d3303a;
 }
 .halves .big {
   font-size: clamp(24px, 2.9rem, 130px);
@@ -213,4 +284,403 @@
   font-size: 0.95rem;
   min-height: 0;
   padding: 0.2rem 0.8rem 0.2rem 0.2rem;
+}
+/* bomba */
+.mano {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+}
+.mano .av {
+  font-size: 3.6rem;
+}
+.miccia .i {
+  width: 11rem;
+  height: 11rem;
+  color: var(--ac);
+  stroke-width: 1.5;
+}
+.tic .miccia .i,
+.tic .mano .av {
+  transform: scale(1.07) rotate(-3deg);
+}
+.miccia .i,
+.mano .av {
+  transition: transform 0.09s;
+}
+.partita:has(.miccia, [data-a="bombaP"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 45%, transparent 35%, #e3262e);
+  opacity: var(--tic, 0.1);
+  transition: opacity 0.3s;
+}
+.partita:has(.boom) {
+  --bg: #b3121b;
+  --card: #ffffff26;
+  --fill: #ffffff2e;
+  --mu: #ffe1e1;
+  --tx: #fff;
+  --acf: #fff;
+  --c3: #ffffff55;
+  color: #fff;
+}
+.partita:has(.boom) .pri,
+.partita:has(.boom) .chip[aria-pressed="true"],
+.partita:has(.boom) .seg button[aria-pressed="true"] {
+  background: #fff;
+  color: #8f0b14;
+}
+.big.boom {
+  font-size: clamp(90px, 14rem, 560px);
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+/* tombola */
+.tombola {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.6fr);
+  gap: 2.4rem;
+  align-items: center;
+  width: 100%;
+}
+.tombola .lato,
+.tombola .centro {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+.numero {
+  display: grid;
+  place-items: center;
+  width: 13rem;
+  height: 13rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  border: 0.9rem solid var(--g);
+  font-size: 6.2rem;
+  font-weight: 750;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.nuova .numero {
+  animation: esce 0.5s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+@keyframes esce {
+  from {
+    transform: scale(0.4) rotate(-40deg);
+    opacity: 0;
+  }
+}
+.tabellone {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.tabellone span {
+  display: grid;
+  place-items: center;
+  min-height: min(3.7rem, 5.7vh);
+  border-radius: 0.75rem;
+  background: var(--card);
+  color: var(--mu);
+  font-weight: 600;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.tabellone .si {
+  background: var(--tx);
+  color: var(--bg);
+}
+.tabellone .ora {
+  background: var(--g);
+  color: #fff;
+}
+.tappe {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+.tappe div {
+  background: var(--card);
+  border-radius: 1rem;
+  padding: 0.6rem 1rem;
+  text-align: left;
+  box-shadow: inset 0 0 0 0.14rem transparent;
+}
+.tappe .ora {
+  box-shadow: inset 0 0 0 0.16rem var(--g);
+}
+.tappe b {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.tappe small {
+  display: block;
+  color: var(--mu);
+  font-size: max(13px, 0.9rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tappe .si b::after {
+  content: "";
+}
+/* indovina chi */
+.scacchi {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+.casella {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: min(6.6rem, 11.5vh);
+  padding: 0.5rem 0.6rem;
+  border-radius: 1rem;
+  background: var(--card);
+  text-align: center;
+  position: relative;
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.casella .i {
+  color: var(--mu);
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.casella b {
+  font-size: 1.12rem;
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.casella.giu {
+  opacity: 0.28;
+  transform: scale(0.94);
+}
+.segni {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  display: flex;
+  gap: 0.2rem;
+}
+.segni i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--h);
+}
+.chip.attivo {
+  background: var(--h);
+  color: #fff;
+}
+.chip b {
+  font-variant-numeric: tabular-nums;
+}
+.chip.nudo b {
+  margin-left: 0.5rem;
+}
+.capo2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 0.85em;
+  font-weight: 500;
+  opacity: 0.75;
+}
+/* battaglia navale */
+.mari {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2.6rem;
+  width: min(100%, 92vh, 74rem);
+}
+.mari.n3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 138vh);
+}
+.mari.n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+.mari > div {
+  opacity: 0.45;
+  transition: opacity 0.25s;
+}
+.mari > .mira,
+.mari:not(:has(.mira)) > div {
+  opacity: 1;
+}
+.mari p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 650;
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+/* quiz a tabellone */
+.quiz {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 0.7rem;
+  width: 100%;
+}
+.quiz > div {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-rows: 3.6rem;
+  grid-auto-rows: minmax(3rem, min(6rem, 9vh));
+}
+.quiz b {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 1.3rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.quiz .lungo {
+  font-size: 1.1rem;
+}
+.quiz button,
+.quiz span {
+  border-radius: 1.1rem;
+}
+.quiz button {
+  background: var(--g);
+  color: #fff;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.12s;
+}
+.quiz button:hover {
+  filter: brightness(1.12);
+}
+.quiz button:active {
+  transform: scale(0.96);
+}
+.quiz span {
+  background: var(--card);
+  opacity: 0.5;
+}
+/* suspense prima di svelare */
+.forse {
+  display: grid;
+  justify-items: center;
+}
+.forse span {
+  grid-area: 1 / 1;
+  animation: forse 0.36s infinite steps(1);
+}
+.forse span + span {
+  animation-delay: -0.18s;
+}
+@keyframes forse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+/* gioco a caso */
+.ruota {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  cursor: pointer;
+}
+.ruota > div {
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+  animation: gira 0.12s ease-out;
+}
+.ruota .icona {
+  width: 12rem;
+  height: 12rem;
+  border-radius: 3rem;
+}
+.ruota .icona .i {
+  width: 6.6rem;
+  height: 6.6rem;
+}
+.ruota .fine {
+  animation: esce 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes gira {
+  from {
+    transform: translateY(2.4rem);
+    opacity: 0.2;
+  }
+}
+@keyframes esce {
+  from {
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forse {
+    visibility: hidden;
+  }
+}
+.chip:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.btn.stop {
+  font-size: 3rem;
+  padding: 1.1rem 5rem;
+  border-radius: 1.6rem;
+}
+.prova {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+/* prima pagina: giocare o guardare */
+.scelte {
+  width: min(100%, 58rem);
+  gap: 1.2rem;
+}
+.scelte .opt {
+  padding: 1.8rem;
+  font-size: 1.2rem;
+  color: var(--mu);
+}
+.scelte .opt b {
+  font-size: 1.7rem;
+  color: var(--tx);
+}
+.scelte .icona {
+  width: 4.4rem;
+  height: 4.4rem;
+  margin-bottom: 1.2rem;
+}
+.scelte .icona .i {
+  width: 2.4rem;
+  height: 2.4rem;
 }

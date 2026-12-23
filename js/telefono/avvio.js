@@ -6,6 +6,9 @@ const avvio = async () => {
     D = JSON.parse(localStorage.getItem(K()));
   } catch {}
   if (!D?.priv) {
+    // prima volta qui: il nome si scrive subito, mentre il telefono si collega
+    schermo = { v: 'nome', err: '', libere: [] };
+    disegna();
     D = { id: Rete.caso(12), ...(await Rete.nuoveChiavi()) };
     try {
       localStorage.setItem(K(), JSON.stringify(D));
@@ -25,10 +28,10 @@ const avvio = async () => {
   }, 1000);
   setInterval(() => manda(), 8000);
   setInterval(() => {
-    if (!host) manda();
+    if (!host || prenota) manda(prenota);
   }, 2000);
   setTimeout(() => {
-    if (!visto) {
+    if (!visto && !scrive()) {
       m.className = 'c';
       m.replaceChildren(
         el('h1', {}, 'Non trovo la TV'),

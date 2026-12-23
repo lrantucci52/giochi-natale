@@ -7,7 +7,7 @@ const segna = () => {
     a: a.dataset?.a,
     v: a.dataset?.v,
     box: a.closest('#side,#app,#top,#nav,#shot')?.id,
-    val: a.tagName === 'INPUT' && a.type !== 'range' ? a.value : null,
+    val: a.tagName === 'INPUT' && a.type !== 'range' && a.scritto !== a.value ? a.value : null,
     c: a.type === 'text' ? [a.selectionStart, a.selectionEnd] : null,
   };
 };
@@ -18,7 +18,7 @@ const ritrova = f => {
       ? document.getElementById(f.id)
       : f.a && [...box.querySelectorAll('[data-a]')].find(b => b.dataset.a === f.a && b.dataset.v === f.v);
   if (!e || e === document.activeElement) return;
-  if (f.val != null && ['nome', 'manI'].includes(f.id)) e.value = f.val;
+  if (f.val != null && (['nome', 'manI', 'chiN', 'sapI'].includes(f.id) || e.dataset.premio || e.dataset.voto)) e.value = f.val;
   e.focus({ preventScroll: true });
   if (f.c)
     try {
@@ -37,18 +37,42 @@ const aggiorna = () => {
     render(undefined, true);
   }, 40);
 };
-const premi = on => (premendo = on);
-addEventListener('pointerdown', () => premi(true), true);
-for (const x of ['pointerup', 'pointercancel', 'blur']) addEventListener(x, () => setTimeout(premi, 0, false), true);
+const preme = on => (premendo = on);
+addEventListener('pointerdown', () => preme(true), true);
+for (const x of ['pointerup', 'pointercancel', 'blur']) addEventListener(x, () => setTimeout(preme, 0, false), true);
 const metti = (e, html, leggero) => {
   if (leggero && e.fatto === html) return;
   e.fatto = html;
   e.innerHTML = html;
 };
+// un numero che sale fino al suo valore, con il ticchettio
+const sali = e => {
+  if (!e || calm) return;
+  const n = +e.dataset.conta,
+    t0 = performance.now();
+  let v = 0;
+  const passo = ora => {
+    if (!e.isConnected) return;
+    const k = Math.min(1, (ora - t0) / 1500),
+      x = Math.round(n * (1 - (1 - k) ** 3));
+    if (x !== v) {
+      e.textContent = v = x;
+      beep(300 + x * 6, 0.04, 'square', 0.06);
+    }
+    if (k < 1) requestAnimationFrame(passo);
+    else good();
+  };
+  e.textContent = 0;
+  requestAnimationFrame(passo);
+};
+let passata = '';
 // se una schermata non si può disegnare si torna ai giochi: punti e persone non si perdono
 const vista = () => {
   try {
-    return VIEW[S.view]();
+    const h = VIEW[S.view]();
+    return ['game', 'santa'].includes(S.view)
+      ? `${assentiView()}${S.view === 'santa' && S.prova ? `<div class="assenti">${provaView()}</div>` : ''}${h}`
+      : h;
   } catch (e) {
     console.error(e);
     S.view = 'home';
@@ -57,18 +81,31 @@ const vista = () => {
     return VIEW.home();
   }
 };
+let disegna = false;
+// togliere un campo in cui si sta scrivendo fa partire «change», che chiede un altro disegno: quello aspetta il suo turno
 const render = (from, leggero) => {
+  if (disegna) return aggiorna();
+  disegna = true;
+  try {
+    ridisegna(from, leggero);
+  } finally {
+    disegna = false;
+  }
+};
+const ridisegna = (from, leggero) => {
   if (fermo) return;
   capi();
   clearInterval(tick);
   const f = segna(),
     chiuso = $('#side').hidden;
   if ((S.view === 'game' && !S.R) || !VIEW[S.view]) S.view = 'home';
-  if (!S.people.length && S.view === 'home') S.view = 'entra';
+  if (S.prova && S.view !== 'game' && !(S.view === 'santa' && S.santa?.prova)) provaFine();
+  if (!S.people.length && !S.visto && S.view === 'home') S.view = 'entra';
   let R = S.R;
   const notte = S.view === 'game' && R.g === 'lupus' && ['notte', 'strega', 'ruoli'].includes(R.s);
   document.documentElement.dataset.theme = S.tema;
-  document.body.className = `${['game', 'entra'].includes(S.view) ? 'gioco' : ''} ${notte ? 'notte' : ''}`;
+  document.documentElement.style.setProperty('--g', (S.view === 'game' && G[R.g].c) || '#e3262e');
+  document.body.className = `${{ game: 'gioco partita', entra: 'gioco' }[S.view] || ''} ${notte ? 'notte' : ''}`;
   const nav = [
     ['home', 'Giochi', 'dices'],
     ['teams', 'Squadre', 'users'],
@@ -80,8 +117,13 @@ const render = (from, leggero) => {
         `<button data-a="go" data-v="${k}" aria-label="${t}" ${S.view === k ? 'aria-current="page"' : ''}>${ico(i)}<span>${t}</span></button>`,
     )
     .join('');
-  metti($('#nav'), nav, leggero);
-  metti(app, vista(), leggero); // prima della testata: se la partita si interrompe, la testata cambia
+  const html = vista();
+  metti(app, html, leggero);
+  const ora = [S.view, S.R?.id, S.R?.s, S.R?.i, S.R?.f, S.santa?.k, S.santa?.st, S.cat].join();
+  app.classList.toggle('nuova', ora !== passata); // si muove solo quando la schermata cambia davvero
+  const conta = ora !== passata;
+  passata = ora; // prima del resto: se la partita si interrompe, cambiano anche testata e barra
+  metti($('#nav'), S.view === 'game' ? sottoView() : nav, leggero);
   R = S.R;
   metti($('#top'), topView(), leggero);
   const sd = $('#side'),
@@ -97,6 +139,7 @@ const render = (from, leggero) => {
     ? `<div class="stage"><svg class="b" viewBox="0 0 100 110" aria-hidden="true"><path d="M18 8H82L73 100Q72 106 66 106H34Q28 106 27 100Z" fill="#fff" opacity=".28"/><path d="${q.pen ? 'M26 84H74L73 94H27Z' : 'M21 34H79L73 94H27Z'}" fill="#fff"/></svg><p class="mid">${q.t}</p>${q.ids.length > 1 ? `<div class="facce">${q.ids.map(av).join('')}</div>` : ''}<p class="big draw ${q.ids.length > 3 ? 'l' : ''}">${NN(q.ids)}</p>${q.pen ? `<p class="mid">Scegli chi fa questa penitenza: <b>${q.pen}</b></p>` : ''}<div class="row">${btn('drank', q.pen ? 'Fatto, si continua' : 'Salute, si continua', '', q.pen ? 0 : 1)}${q.pen ? btn('penN', 'Cambia penitenza', 'due2') : btn('drank', 'Stavolta no', 'due2', 0)}</div></div>`
     : '';
   metti(o, shottino, leggero);
+  if (conta) sali(app.querySelector('[data-conta]'));
   const L = [...app.querySelectorAll('.draw')];
   if (q?.spin) {
     q.spin = 0;
@@ -114,6 +157,7 @@ const render = (from, leggero) => {
     if (S.fin) spin(L, S.spinF, [name(S.fin.id)]);
     S.spinF = 0;
   }
+  if (S.view !== 'game' || R.g !== 'bomba' || R.s !== 1) document.body.classList.remove('tic');
   if (S.view === 'game' && R?.end) tick = setInterval(onTick, 100);
   if (from) {
     const box = q ? o : side ? sd : app,

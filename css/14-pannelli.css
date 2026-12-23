@@ -133,3 +133,48 @@
   flex-wrap: wrap;
   justify-content: center;
 }
+.add .spunta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.spunta input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--acf);
+  margin: 0;
+}
+#side .add {
+  flex-wrap: wrap;
+}
+#side .add input[type="text"] {
+  flex: 1 1 60%;
+}
+#side .add .spunta {
+  order: 3;
+}
+/* si aspetta chi ha il telefono scollegato */
+.assenti {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 1rem;
+  background: var(--card);
+  border-radius: 1.1rem;
+  padding: 0.7rem 1.2rem;
+  margin: 0 auto 0.4rem;
+  max-width: 78rem;
+}
+.assenti > .i {
+  color: var(--yw);
+}
+.festa {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}

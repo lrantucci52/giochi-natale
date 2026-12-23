@@ -17,6 +17,7 @@ fs.mkdirSync(O, { recursive: true });
         if (i % 5) P(id).tel = 'X' + i;
         if (i % 4) P(id).av = Avatar.caso();
       });
+      Tel.pazienza = 1e9;
       S.view = 'home';
       render();
     },
@@ -167,6 +168,156 @@ fs.mkdirSync(O, { recursive: true });
     ACT.regole();
   });
   await p.evaluate(() => document.querySelector('#regole').close());
+  // giochi con le caselle
+  await f('40chi', () => {
+    makeTeams(3);
+    start('chi');
+    S.chiMiei = ['Zia Pina', 'Il prof di latino'];
+    render();
+  });
+  await f('41chigriglia', () => {
+    ACT.chiG();
+    render();
+  });
+  await f('42chisegreti', () => {
+    ACT.chiS();
+    render();
+  });
+  await f('43chigioco', () => {
+    ACT.chiVia();
+    const R = S.R;
+    R.via[R.sq[0]] = [1, 4, 5, 9, 17];
+    R.via[R.sq[1]] = [2, 4];
+    ACT.chiH();
+    render();
+  });
+  await f('44chiesito', () => {
+    chiProva(S.R, 3);
+    render();
+  });
+  await f('45navale', () => {
+    start('navale');
+    render();
+  });
+  await f('46navi', () => {
+    S.R.fmt = 1;
+    ACT.navM();
+    render();
+  });
+  await f('47mare', () => {
+    ACT.navV();
+    const R = S.R;
+    for (const i of R.sq) for (let k = 0; k < 24; k++) R.tiri[i].push((k * 7) % 64);
+    R.f = 'tira';
+    render();
+  });
+  await f('48mare2', () => {
+    makeTeams(2);
+    start('navale');
+    S.R.fmt = 2;
+    ACT.navM();
+    ACT.navV();
+    const R = S.R;
+    navSpara(R, Flotta.celle(R.navi[dopo(R, navTurno(R))][0]).map(([x, y]) => y * 10 + x)[0]);
+    render();
+  });
+  await f('50sap', () => {
+    makeTeams(4);
+    start('sapientoni');
+    ACT.sapK();
+    render();
+  });
+  await f('51saptab', () => {
+    S.R.cat = CATEGORIE.map((x, i) => [x.length, i])
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 6)
+      .map(x => x[1]);
+    ACT.sapV();
+    S.R.tab[0].f = [0, 1, 4];
+    S.R.dop = '';
+    render();
+  });
+  await f('52sapdom', () => {
+    ACT.sapQ('1.2');
+    S.R.d.i = TESTI.sapientoni.map((x, i) => [x.t.length, i]).sort((a, b) => b[0] - a[0])[0][1];
+    render();
+  });
+  await f('53sappren', () => {
+    ACT.sapPr(S.R.sq[1]);
+    render();
+  });
+  await f('54sapris', () => {
+    ACT.sapG(1);
+    render();
+  });
+  await f('55sapdoppio', () => {
+    S.R.s = 'tab';
+    S.R.dop = '2.3';
+    ACT.sapQ('2.3');
+    render();
+  });
+  await f('56sapfin', () => {
+    S.R.tab.forEach(c => (c.f = [0, 1, 2, 3, 4]));
+    sapChiude(S.R);
+    render();
+  });
+  await f('57sapfin2', () => {
+    ACT.sapD();
+    basta(S.R);
+    S.R.s = 'finR';
+    S.R.ris[S.R.sq[0]] = 'Una risposta scritta';
+    render();
+  });
+  await f('58sapfine', () => {
+    ACT.sapT();
+    render();
+  });
+  await f('60tom', () => {
+    start('tombola');
+    premi('tombola').on = true;
+    render();
+  });
+  await f('61tomgioco', () => {
+    ACT.tomVia();
+    S.R.q = 0;
+    for (let i = 0; i < 31; i++) tomEstrai(S.R);
+    S.R.w = { 0: ['p1', 'p2', 'p5'] };
+    S.R.liv = 1;
+    render();
+  });
+  await f('62tomvinto', () => {
+    ACT.tomC();
+    S.R.sel = ['p2', 'p4'];
+    render();
+  });
+  await f('63tomfine', () => {
+    S.R.w = { 0: ['p1'], 1: ['p2', 'p4'], 2: ['p3'], 3: ['p1'], 4: ['p6'] };
+    S.R.s = 'fine';
+    render();
+  });
+  await f('64premi', () => {
+    S.view = 'premi';
+    S.R = null;
+    render();
+  });
+  await f('65bomba', () => {
+    start('bomba');
+    S.R.modo = 'tel';
+    ACT.bombaV();
+    render();
+  });
+  await f('66boom', () => {
+    ACT.pausa();
+    G.bomba.end(S.R);
+    basta(S.R);
+    render();
+  });
+  await f('67cerca', () => {
+    S.view = 'home';
+    S.R = null;
+    S.cat = 'squadre';
+    render();
+  });
   await f('33lativoto', () => {
     start('lati');
     ACT.voti();

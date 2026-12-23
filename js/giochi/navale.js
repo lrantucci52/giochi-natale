@@ -1,0 +1,181 @@
+// Gioco: Battaglia navale. Ogni lato spara a quello dopo. Regole delle navi: js/comune/flotta.js. Chi gioca: js/tv/sfidanti.js.
+// R.navi le flotte, R.tiri i colpi ricevuti da ogni lato, R.t di chi è il turno, R.n quale tiro del turno, R.f tira | esito.
+const FORMATI = [
+  { n: 'Veloce', lato: 6, navi: [3, 2, 2] },
+  { n: 'Normale', lato: 8, navi: [4, 3, 3, 2] },
+  { n: 'Classica', lato: 10, navi: [5, 4, 3, 3, 2] },
+];
+const navVede = (R, b, tutto) => Flotta.stato(R.navi[b], R.tiri[b], R.lato, tutto);
+const navGiu = (R, b) => !navVede(R, b, true).includes('n');
+const navTurno = R => R.sq[R.t];
+const navGriglia = (R, b, tocca, tutto) => {
+  const g = navVede(R, b, tutto),
+    n = R.lato,
+    nome = { '.': 'libera', a: 'acqua', c: 'colpita', f: 'affondata', n: 'nave' };
+  return `<div class="mare" style="--n:${n}"><i></i>${[...'ABCDEFGHIJ'.slice(0, n)].map(x => `<i>${x}</i>`).join('')}${[...g]
+    .map(
+      (x, i) =>
+        `${i % n ? '' : `<i>${i / n + 1}</i>`}${tocca && x === '.' ? `<button class="o-" data-a="navT" data-v="${i}" aria-label="Spara in ${Flotta.nome(i, n)}"></button>` : `<span class="${x === '.' ? 'o-' : x} ${R.ult?.b === b && R.ult.i === i ? 'ult' : ''}" role="img" aria-label="${Flotta.nome(i, n)} ${nome[x]}"></span>`}`,
+    )
+    .join('')}</div>`;
+};
+const navAvanti = R => {
+  R.ult = null;
+  if (R.ancora) {
+    R.ancora = 0;
+    R.n++;
+  } else {
+    R.n = 1;
+    if (++R.t >= R.sq.length) {
+      if (R.vinti.length) {
+        R.s = 'fine';
+        basta(R);
+        give(R.vinti, 3);
+        vittoria();
+        return;
+      }
+      R.t = 0;
+    }
+  }
+  R.f = 'tira';
+  R.m = ++R.mosse;
+  clock(30);
+};
+const navSpara = (R, i) => {
+  const a = navTurno(R),
+    b = dopo(R, a),
+    tiri = R.tiri[b];
+  if (R.s !== 'gioco' || R.f !== 'tira' || !Number.isInteger(i) || i < 0 || i >= R.lato * R.lato || tiri.includes(i)) return;
+  tiri.push(i);
+  const x = navVede(R, b)[i];
+  R.ult = { b, i, x };
+  R.f = 'esito';
+  R.pen = x === 'f' ? TESTI.mini[rnd(TESTI.mini.length)].t : '';
+  if (navGiu(R, b)) R.vinti.push(a);
+  R.ancora = x !== 'a' && R.n < 3 && !navGiu(R, b) ? 1 : 0;
+  if (x === 'a') beep(200, 0.4, 'sine', 0.3);
+  else scoppio(x === 'c' ? 0.45 : 1.1);
+  if (x === 'f')
+    basta(R); // c'è una penitenza: si va avanti quando siete pronti
+  else clock(3);
+};
+const navPronte = R => R.sq.every(i => R.vis[i]);
+
+G.navale = {
+  n: 'Battaglia navale',
+  min: 2,
+  sub: 'Affondate la flotta',
+  cerca: 'navi squadre griglia',
+  ic: 'ship',
+  capi: 1,
+  c: '#1a78e6',
+  tv: 'Dite una casella e affondate la flotta avversaria.',
+  how: [
+    'Il capitano di ogni squadra mette le navi dal telefono, a mano o a caso. Senza telefono le mette la TV e non le vede nessuno.',
+    'A turno si dice una casella, per esempio C4. Il capitano la tocca sul telefono, oppure la toccate sulla TV.',
+    'Colpito: si tira ancora, fino a 3 tiri. Acqua: tocca agli altri.',
+    'Chi si fa affondare una nave fa una mini penitenza.',
+    'Vince chi affonda per primo tutta la flotta. Il giro si completa sempre, quindi si può pareggiare.',
+  ],
+  init: R => {
+    sfidaInit(R, 4);
+    R.fmt = 0;
+  },
+  view: R => {
+    if (R.s === 'set')
+      return `<div class="due pari">${sfidaView(R)}<div class="blocco"><h3>Quanto lunga?</h3>${seg(
+        'navF',
+        FORMATI.map((x, i) => [i, `${x.n}, ${x.lato} × ${x.lato}`]),
+        R.fmt,
+      )}<p class="mu">${FORMATI[R.fmt].navi.length} navi a testa, da ${lista(FORMATI[R.fmt].navi.map(String))} caselle</p></div></div>${R.sel.length > 1 ? btn('navM', 'Mettete le navi', 'pri') : ''}`;
+    if (R.s === 'navi') {
+      const ok = navPronte(R);
+      return `${big(ok ? 'Tutti pronti' : 'I capitani mettono le navi', 'l')}${ok ? '' : mid('Dal telefono, in segreto', 'mu')}<div class="row">${R.sq.map(i => latoTag(i, R.vis[i] ? ico('check') : '')).join('')}</div>${btn('navV', ok ? 'Si comincia' : 'Comincia lo stesso', ok ? 'pri' : '')}`;
+    }
+    const a = navTurno(R),
+      b = R.s === 'gioco' && dopo(R, a),
+      mari = tocca =>
+        `<div class="mari n${R.sq.length}">${R.sq.map(i => `<div class="${i === b ? 'mira' : ''}"><p style="--h:${col(i)}"><span class="pallino"></span>${N(i)}</p>${navGriglia(R, i, tocca && i === b, R.s === 'fine')}</div>`).join('')}</div>`;
+    if (R.s === 'fine')
+      return `${mid(R.vinti.length > 1 ? 'Pareggio tra' : 'Vince', 'mu')}${big(NN(R.vinti))}${mari()}${again('Altra partita')}`;
+    if (R.f === 'esito') {
+      const u = R.ult;
+      return `${big({ a: 'Acqua', c: 'Colpito!', f: 'Affondata!' }[u.x], 'l')}${mid(`${N(a)} ha sparato in ${Flotta.nome(u.i, R.lato)}${R.ancora ? ' e tira ancora' : ''}${R.pen ? `. Mini penitenza per <b>${N(b)}</b>: ${R.pen}` : ''}`)}${mari()}${btn('navA', 'Avanti', 'pri')}`;
+    }
+    return `<div class="row"><p class="mid"><b>${N(a)}</b> spara a <b>${N(b)}</b>${R.n > 1 ? `, tiro ${R.n} di 3` : ''}</p><b class="mid cifre" id="clock" role="timer">${left()}</b></div>${mari(true)}${pausa()}`;
+  },
+  tel: (R, id) => {
+    const a = latoDi(R, id),
+      mio = a && capo(a) === id;
+    if (!a || R.s === 'set') return null;
+    if (R.s === 'navi')
+      return mio
+        ? { v: 'flotta', k: 'nf' + R.id, n: R.lato, tipi: FORMATI[R.fmt].navi, navi: R.navi[a], my: R.vis[a] ? R.navi[a] : null }
+        : { v: 'attesa', t: 'Quasi pronti', s: `${name(capo(a))} mette le navi della squadra.` };
+    if (R.s !== 'gioco') return null;
+    const t = navTurno(R),
+      b = dopo(R, t);
+    if (mio && a === t && R.f === 'tira')
+      return {
+        v: 'mira',
+        k: `nt${R.id}.${R.m}`,
+        n: R.lato,
+        g: navVede(R, b),
+        t: `Spara a ${name(b)}`,
+        s: 'Scegliete insieme la casella.',
+      };
+    const u = R.f === 'esito' && R.ult,
+      x = u && { a: 'Acqua', c: 'Colpito!', f: 'Affondata!' }[u.x];
+    return {
+      v: 'attesa',
+      t: x || (a === t ? 'Tocca alla tua squadra' : a === b ? 'Sparano a voi' : 'Battaglia navale'),
+      s: 'Guarda la TV.',
+    };
+  },
+  ruolo: (R, id) => {
+    const a = latoDi(R, id);
+    return a && R.s === 'gioco'
+      ? { b: 'la nostra flotta', l: 'La vostra flotta', w: '', gr: [R.lato, navVede(R, a, true)] }
+      : null;
+  },
+  voto: (R, id, k, v) => {
+    const a = latoDi(R, id);
+    if (!a || capo(a) !== id) return;
+    if (k === 'nf' + R.id && R.s === 'navi' && Flotta.ok(v, R.lato, FORMATI[R.fmt].navi)) {
+      R.navi[a] = v;
+      R.vis[a] = true;
+    }
+    if (R.s === 'gioco' && k === `nt${R.id}.${R.m}` && navTurno(R) === a) navSpara(R, v);
+  },
+  uscito: sfidaUscito,
+  end: R => {
+    if (R.f === 'esito') return navAvanti(R);
+    const g = navVede(R, dopo(R, navTurno(R)));
+    const L = [...g].map((x, i) => (x === '.' ? i : -1)).filter(i => i >= 0);
+    say('Tempo scaduto: colpo a caso');
+    navSpara(R, L[rnd(L.length)]);
+  },
+};
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  navF: v => (S.R.fmt = +v),
+  navM: () => {
+    const R = S.R,
+      f = FORMATI[R.fmt];
+    Object.assign(R, { sq: mix(R.sel), lato: f.lato, navi: {}, tiri: {}, vis: {}, vinti: [], mosse: 0, s: 'navi' });
+    for (const i of R.sq) {
+      R.navi[i] = Flotta.caso(f.lato, f.navi);
+      R.tiri[i] = [];
+      R.vis[i] = !capoTel(i);
+    }
+    if (navPronte(R)) ACT.navV();
+  },
+  navV: () => {
+    const R = S.R;
+    Object.assign(R, { s: 'gioco', t: -1, n: 1, ancora: 0 });
+    navAvanti(R);
+  },
+  navT: v => navSpara(S.R, +v),
+  navA: () => navAvanti(S.R),
+});

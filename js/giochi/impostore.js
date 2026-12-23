@@ -1,9 +1,9 @@
 // Gioco: L’impostore. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/impostore.js.
 G.impostore = {
   n: 'L’impostore',
-  sub: 'Tutti sanno la parola. O quasi',
+  sub: 'Uno non sa la parola',
   ic: 'hat-glasses',
-  c: ['#6e6e78', '#2c2c34'],
+  c: '#6b6b75',
   tv: 'Dite una parola a testa. Qualcuno sta bluffando: scopritelo.',
   min: 4,
   how: [
@@ -23,6 +23,7 @@ G.impostore = {
     R.imp.includes(id)
       ? { l: `Categoria: ${tx(R).c}`, w: 'Sei l’impostore', d: 'Non conosci la parola: ascolta e fai finta di niente.' }
       : { l: 'La parola è', w: tx(R).t, d: 'Non dirla: fai capire che la sai.' },
+  diff: R => R.s === 0 && !Object.keys(R.vis).length,
   view: R => {
     const L = R.ps.map(P).filter(Boolean),
       two = R.imp.length > 1;
@@ -38,7 +39,7 @@ G.impostore = {
               : `${big('Al tre, indicate!')}${mid('Tocca il più votato. In caso di parità rivotate.')}${pick(L, 'impV')}`
             : R.s === 3
               ? `${big(N(R.top))}${mid('era un impostore! Un tentativo per indovinare la parola.')}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
-              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? 'Gli impostori erano' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? 'Assegna i punti' : 'Nessuno', 'pri')}` : again()}`;
+              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? 'Gli impostori erano' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}` : again()}`;
   },
   tel: (R, id) =>
     !R.ps.includes(id)
@@ -52,7 +53,7 @@ G.impostore = {
               s: R.s === 1 ? 'Quando tocca a te, di’ una sola parola collegata.' : 'Discutete: chi sta bluffando?',
             }
           : null,
-  ruolo: (R, id) => (R.s > 0 && R.s < 3 && R.ps.includes(id) ? G.impostore.segreto(R, id) : null),
+  ruolo: (R, id) => (R.s > 0 && R.s < 3 && R.ps.includes(id) ? { b: 'la mia parola', ...G.impostore.segreto(R, id) } : null),
   voto: (R, id, k) => {
     if (k === 'imp' + R.id && R.ps.includes(id)) visto(R, id);
   },

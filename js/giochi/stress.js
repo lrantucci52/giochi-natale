@@ -1,9 +1,10 @@
 // Gioco: Stress quiz. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/stress.js.
 G.stress = {
   n: 'Stress quiz',
-  sub: 'Rispondi mentre ti disturbano',
+  min: 2,
+  sub: 'Rispondi sotto pressione',
   ic: 'zap',
-  c: ['#ffc400', '#b07900'],
+  c: '#e08600',
   tv: 'Cinque domande in trenta secondi, mentre qualcuno ti disturba.',
   how: [
     '5 domande facili in 30 secondi. Se c’è un giudice con il telefono, le legge e segna lui le risposte.',
@@ -18,13 +19,18 @@ G.stress = {
     R.k = 0;
     R.ok = [];
   },
+  diff: R => {
+    if (R.s) return false;
+    R.qs = R.qs.map(() => deal('stress'));
+    return true;
+  },
   view: R => {
     const q = i => TESTI.stress[R.qs[i]];
     return R.s === 0
       ? `${cast(['Risponde', 'Disturba', ...(R.ps[2] ? ['Fa le domande'] : [])])}${btn('timer', 'Via, 30 secondi', 'pri', 30)}`
       : R.s === 1
         ? `${time()}${card(esc(q(R.k).t))}${row(btn('stress', 'Giusta', 'ok', 1), btn('stress', 'Sbagliata', '', 0))}<p class="rule">Domanda ${R.k + 1} di 5${R.k ? `. La risposta di prima era: ${esc(q(R.k - 1).c)}` : ''}</p>`
-        : `${mid(R.s === 2 ? 'Controllate: toccate per correggere' : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Assegna i punti', 'pri') : again()}`;
+        : `${mid(R.s === 2 ? 'Controllate: toccate per correggere' : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', seGara('Assegna i punti', 'Conferma'), 'pri') : again()}`;
   },
   tel: (R, id) =>
     id === R.ps[2] && R.s === 1

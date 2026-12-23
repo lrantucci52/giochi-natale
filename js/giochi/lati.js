@@ -1,9 +1,9 @@
 // Gioco: Questo o quello. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/lati.js.
 G.lati = {
   n: 'Questo o quello',
-  sub: 'Preferiresti… Schieratevi',
+  sub: 'Preferiresti…',
   ic: 'columns-2',
-  c: ['#0a84ff', '#0048a8'],
+  c: '#0a84ff',
   tv: 'Che cosa preferiresti? Scegliete un lato.',
   how: [
     'Appaiono due opzioni. Votate dal telefono, oppure al tre andate a sinistra o a destra della TV.',

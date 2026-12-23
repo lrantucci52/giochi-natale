@@ -1,8 +1,22 @@
 /* TV: adattamento agli schermi piccoli. */
 @media (max-width: 1000px) {
-  #gifts {
+  .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #elenco,
+  #elenco section {
     max-height: none;
+    flex-grow: 0;
+  }
+  .tombola {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mari.n3,
+  .mari.n4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .scacchi {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .due,
   .due.inv {
@@ -16,8 +30,24 @@
   .col2 {
     columns: 1;
   }
-  #gifts {
+  .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cerca {
+    flex: 1 1 100%;
+  }
+  .seg {
+    flex-wrap: wrap;
+  }
+  .scacchi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tappe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .quiz {
+    overflow-x: auto;
+    grid-template-columns: repeat(var(--n), minmax(7rem, 1fr));
   }
   .halves,
   .entra,
@@ -41,7 +71,7 @@
     font-size: 1rem;
   }
 }
-@media (max-height: 720px) and (min-width: 1001px) {
+@media (max-height: 800px) and (min-width: 1001px) {
   .top {
     padding-top: 1rem;
     padding-bottom: 0.5rem;
@@ -53,10 +83,53 @@
     bottom: 0.6rem;
   }
   .tile {
-    padding: 0.75rem 1rem;
+    padding: 0.7rem 0.95rem;
   }
-  #gifts {
-    gap: 0.65rem;
+  .tile {
+    gap: 0.4rem 0.7rem;
+  }
+  .card,
+  .blocco {
+    gap: 0.6rem;
+  }
+  .blocco {
+    padding: 1.1rem 1.5rem;
+  }
+  .many .chip {
+    min-height: 39px;
+  }
+  .premi {
+    gap: 0.6rem;
+  }
+  .podio .p1 {
+    min-height: 8rem;
+  }
+  .podio .p2 {
+    min-height: 6rem;
+  }
+  .podio .p3 {
+    min-height: 4.6rem;
+  }
+  .tiles {
+    gap: 0.6rem;
+  }
+  #elenco {
+    gap: 0.9rem;
+  }
+  .filtri {
+    margin-bottom: 0.7rem;
+  }
+  .card,
+  .cast > div {
+    padding: 1.6rem 2.4rem;
+  }
+  .cast > div {
+    padding-bottom: 1rem;
+  }
+  .numero {
+    width: 10rem;
+    height: 10rem;
+    font-size: 4.8rem;
   }
   .stage {
     gap: 0.9rem;

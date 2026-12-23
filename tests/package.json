@@ -2,5 +2,12 @@
   "name": "giochi-natale-prove",
   "private": true,
   "description": "Prove dei giochi di Natale: vedi README.md",
-  "devDependencies": { "aedes": "^2.0.0", "eslint": "^8.57.0", "html-validate": "^8.0.0", "playwright": "^1.50.0", "ws": "^8.18.0" }
+  "devDependencies": {
+    "aedes": "^2.0.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^8.57.0",
+    "html-validate": "^8.0.0",
+    "playwright": "^1.50.0",
+    "ws": "^8.18.0"
+  }
 }

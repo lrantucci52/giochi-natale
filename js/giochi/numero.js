@@ -1,9 +1,10 @@
 // Gioco: Chi va più vicino. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/numero.js.
 G.numero = {
   n: 'Chi va più vicino',
+  min: 2,
   sub: 'Spara un numero',
   ic: 'target',
-  c: ['#32ade6', '#075f91'],
+  c: '#1f9bd8',
   tv: 'Ognuno dice un numero: vince chi va più vicino.',
   how: [
     'Ognuno scrive il suo numero dal telefono, oppure lo dice e lo segnate accanto al nome.',

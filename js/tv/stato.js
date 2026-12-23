@@ -48,7 +48,7 @@ const COL = [
     'Struffoli',
     'Tombole',
   ];
-const FREQ = { mai: ['Mai', 0, 0, 0], raro: ['Ogni tanto', 6, 9, 15], medio: ['Normale', 3, 5, 8], spesso: ['Spesso', 1, 3, 3] }; // manche minime, massime, minuti tra uno e l'altro
+const FREQ = { mai: ['Mai', 0, 0], raro: ['Raramente', 35, 60], medio: ['Ogni tanto', 20, 35], spesso: ['Spesso', 10, 20] }; // minuti tra uno e l'altro, minimo e massimo
 const fresh = () => ({
   people: [],
   teams: [],
@@ -65,15 +65,28 @@ const fresh = () => ({
   dita: {},
   gara: {},
   meta: 5,
-  freq: 'medio',
-  cap: 3,
-  left: 4,
-  lastAt: 0,
+  freq: 'raro',
+  cap: 2,
+  prossimo: 0, // quando può uscire il prossimo shottino
   lastShot: '',
   sound: true,
+  vol: 80,
   tema: 'dark',
-  liv: 't',
+  liv: 't', // tono delle frasi: s soft, h hard, t tutti e due
+  diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
+  svago: {}, // gioco: true = per svago, false = in gara (se manca vale SVAGO, in js/tv/punti.js)
+  cat: '',
+  cerca: '',
+  casuali: [], // già usciti con «Gioco a caso»
+  quanti: {}, // gioco: quante persone o frasi per giro, se non va bene il numero consigliato
+  giro: 1, // a che punto è il giro
+  casuale: false, // si sta andando avanti a giochi a caso
+  premi: {},
+  chiMiei: [],
   R: null,
+  prova: null, // partita di prova con persone d'esempio (js/tv/prova.js)
+  aggiungi: false, // nella prima pagina si è scelto «Aggiungi giocatori»
+  visto: false, // si è già passati ai giochi: la prima pagina non torna da sola
   santa: null,
   santaT: false, // i regali li votano tutti
   fin: null,

@@ -1,42 +1,102 @@
 /* TV: elenco dei giochi, ingresso, squadre, classifica, podio. */
-#gifts {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: minmax(min-content, 1fr);
-  gap: 0.9rem;
-  max-height: 62rem;
+/* elenco dei giochi: schede tranquille, il colore è solo nell'icona */
+.filtri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.2rem;
+  align-items: center;
+  margin-bottom: 1.1rem;
 }
-.tile {
-  border-radius: 1.4rem;
-  padding: 1.1rem 1.2rem;
-  text-align: left;
-  color: #fff;
-  background: linear-gradient(160deg, var(--a), var(--b));
+.cerca {
+  position: relative;
+  flex: 0 1 19rem;
+  margin-left: auto;
+}
+.cerca .i {
+  position: absolute;
+  left: 0.85em;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mu);
+  pointer-events: none;
+}
+.cerca input {
+  padding-left: 2.7em;
+}
+#elenco {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  transition: transform 0.16s;
+  gap: 1.4rem;
+  max-height: 68rem;
+}
+#elenco section {
+  flex: var(--r) 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: calc(var(--r) * 13rem);
+}
+#elenco h2 {
+  font-size: clamp(20px, 1.55rem, 70px);
+}
+#elenco h2 small {
+  font-size: max(14px, 0.62em);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--mu);
+  margin-left: 0.7em;
+}
+.tiles {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  gap: 0.8rem;
+}
+.tile {
+  border-radius: 1.3rem;
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  background: var(--card);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem 0.8rem;
+  align-items: center;
+  align-content: center;
+  transition:
+    transform 0.18s,
+    background 0.18s;
 }
 .tile:hover {
-  transform: scale(1.025);
+  background: var(--c2);
 }
-.tile .i {
-  width: 2.1rem;
-  height: 2.1rem;
+[data-theme="light"] .tile:hover {
+  background: #e9e9ee;
+}
+.tile:active {
+  transform: scale(0.97);
+}
+.tile .icona {
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.74rem;
+}
+.tile .icona .i {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 .tile b {
-  display: block;
-  font-size: 1.3rem;
-  font-weight: 700;
+  font-size: 1.2rem;
+  font-weight: 650;
   letter-spacing: -0.02em;
-  line-height: 1.15;
+  line-height: 1.12;
 }
-.tile span {
-  display: block;
+.tile small {
+  grid-column: 1 / -1;
   font-size: max(13px, 0.88rem);
   line-height: 1.3;
-  margin-top: 0.2rem;
+  color: var(--mu);
 }
 .lista {
   background: var(--card);
@@ -144,6 +204,24 @@
   background: var(--card);
   border: 0;
 }
+.due.pari {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 1rem;
+  width: min(100%, 76rem);
+}
+.pila {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.pila > * {
+  flex: 1 0 auto;
+}
+.due.pari .blocco {
+  width: 100%;
+  align-content: start;
+}
 .teams {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -164,7 +242,7 @@
   font-weight: 700;
   font-size: 1.3rem;
 }
-.team .chip {
+.team .chip:not([aria-pressed="true"]) {
   background: var(--fill);
 }
 .pallino {
@@ -255,4 +333,45 @@
   gap: 2rem;
   align-items: center;
   text-align: left;
+}
+/* premi: quanti, quanto, a chi */
+.premi {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  width: min(100%, 44rem);
+}
+.premi .cifra {
+  width: 6.4em;
+  text-align: right;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.premi .nomep {
+  background: none;
+  padding-left: 0;
+  font-weight: 600;
+}
+.premi .lista > * {
+  padding-block: 0.35rem;
+}
+.stage > .premi .lista {
+  font-size: 1.15rem;
+}
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(100%, 30rem);
+}
+.volume input {
+  flex: 1;
+}
+#regole .volume {
+  margin: 1rem 0;
+  width: 100%;
+}
+/* la classifica dei regali aspetta che il voto sia salito, per non rovinare la sorpresa */
+.stage:has([data-conta]) .bar {
+  animation: su 0.4s 1.5s both;
 }

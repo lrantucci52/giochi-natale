@@ -1,9 +1,10 @@
 // Gioco: Cinque secondi. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/cinque.js.
 G.cinque = {
   n: 'Cinque secondi',
-  sub: 'Tre risposte, zero dignità',
+  min: 2,
+  sub: 'Tre risposte al volo',
   ic: 'timer',
-  c: ['#ff9f0a', '#cf5a00'],
+  c: '#f27a1a',
   tv: 'Tre risposte in cinque secondi.',
   how: [
     'Appare la frase e una persona la legge ad alta voce. Il tempo è fermo.',
@@ -15,6 +16,7 @@ G.cinque = {
     R.ps = draw('cinque', 2);
     R.i = deal('cinque');
   },
+  diff: R => R.s < 2,
   view: R => {
     const a = N(R.ps[0]),
       g = Object.entries(S.gara)
@@ -94,7 +96,7 @@ Object.assign(ACT, {
       if (S.gara[a] >= S.meta) {
         R.vinta = 1;
         S.gara = {};
-        jingle();
+        vittoria();
       }
     } else R.m = rnd(TESTI.mini.length);
   },

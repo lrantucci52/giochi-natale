@@ -3,14 +3,15 @@ G.intesa = {
   n: 'L’intesa vincente',
   sub: 'Una parola a testa',
   ic: 'link',
-  c: ['#12b5cb', '#00687a'],
+  c: '#0f9fb8',
   tv: 'Una parola a testa per farla indovinare al terzo.',
   how: [
     'In due vedono la parola e costruiscono una domanda, una parola a testa, alternandosi. Il terzo indovina.',
     'Se chi suggerisce ha il telefono la parola appare solo lì. Se no appare sulla TV e chi indovina si gira.',
-    'Chi indovina dice «stop» e ha 3 secondi per rispondere.',
+    'Chi indovina preme Stop dal suo telefono, o dice «stop» e lo premete voi: il tempo si ferma e ha 3 secondi per rispondere.',
+    'A tempo fermo si segna giusta, sbagliata o passo. Poi arriva la parola nuova e il tempo riparte da dov’era.',
     'Vietato dire la parola, un suo pezzo o una sua variante: vale come sbagliata.',
-    'Giusta +1, sbagliata −1, mai sotto zero. 3 passi per turno: sul passo il tempo si ferma. A fine partita 3 punti in classifica al terzetto migliore.',
+    'Giusta +1, sbagliata −1, mai sotto zero. 3 passi per turno. A fine partita 3 punti in classifica al terzetto migliore.',
   ],
   init: R => {
     const ok = S.teams.filter(t => team(t.id).length >= 3);
@@ -19,6 +20,7 @@ G.intesa = {
     R.n = 0;
     R.skip = 3;
   },
+  diff: R => R.s < 2,
   view: R => {
     const f = tel(R.ps[0]) && tel(R.ps[1]);
     return R.s === 0
@@ -38,24 +40,40 @@ G.intesa = {
       : R.s === 1
         ? `${avviso(f ? 'Guardate i telefoni' : 'Chi indovina si gira!', f ? 'smartphone' : 'eye')}${count()}`
         : R.s === 2
-          ? `${R.len ? time() : ''}${R.hold ? `${big('Passo')}${mid('Il tempo è fermo', 'mu')}${btn('nuova', 'Parola nuova', 'pri')}` : `${f ? mid(`${N(R.ps[0])} e ${N(R.ps[1])} hanno la parola sul telefono`, 'mu') : card(esc(tx(R).t))}${row(btn('hit', 'Giusta', 'ok', 1), btn('hit', 'Sbagliata', '', -1), R.skip ? btn('passo', `Passo, ne restano ${R.skip}`) : '')}`}${big(punti(R.n), 'l')}${R.len ? '' : btn('fineT', 'Fine del turno')}`
+          ? `${R.len ? time() : ''}${f ? mid(`${N(R.ps[0])} e ${N(R.ps[1])} hanno la parola sul telefono`, 'mu') : card(esc(tx(R).t))}${
+              R.hold
+                ? `${mid(`Tempo fermo. <b>${N(R.ps[2])}</b>, rispondi!`)}${row(btn('hit', 'Giusta', 'ok', 1), btn('hit', 'Sbagliata', '', -1), R.skip ? btn('passo', `Passo, ne restano ${R.skip}`) : '')}${btn('riparti', ico('play') + 'Riprendi con questa parola', 'sm')}`
+                : `${btn('fermaI', 'Stop', 'pri stop')}<p class="rule">Per rispondere si preme Stop, anche con la barra spaziatrice o dal telefono</p>`
+            }${f && R.prima ? mid(`La parola di prima era <b>${esc(R.prima)}</b>`, 'mu') : ''}${big(punti(R.n), 'l')}${R.len ? '' : btn('fineT', 'Fine del turno')}`
           : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${tabella('intesa')}${again('Prossimo terzetto')}`;
   },
   tel: (R, id) => {
     const i = R.ps.indexOf(id);
     if (i < 0 || R.s > 2) return null;
-    if (i === 2) return { v: 'attesa', t: 'Indovini tu', s: 'Di’ «stop» quando la sai: hai 3 secondi per rispondere.' };
+    if (i === 2)
+      return R.s < 2
+        ? { v: 'attesa', t: 'Indovini tu', s: 'Quando la sai premi Stop: hai 3 secondi per rispondere.' }
+        : R.hold
+          ? { v: 'attesa', t: 'Rispondi!', s: 'Il tempo è fermo. Hai 3 secondi.' }
+          : { ...segreta(R, id, 'Indovini tu', 'La sai?', '', [['fermaI', '', 'Stop', 'pri grande']]), lib: 1 };
     return !(tel(R.ps[0]) && tel(R.ps[1]))
       ? null
       : R.s < 2
         ? { v: 'attesa', t: 'Suggerisci tu', s: 'La parola appare qui. Una parola a testa, alternandovi.' }
-        : R.hold
-          ? segreta(R, id, 'Passo', 'Tempo fermo', '', [['nuova', '', 'Parola nuova', 'pri']])
-          : segreta(R, id, 'Fai indovinare', tx(R).t, punti(R.n), [
-              ['hit', 1, 'Giusta', 'ok'],
-              ['hit', -1, 'Sbagliata', ''],
-              ...(R.skip ? [['passo', '', `Passo (${R.skip})`, '']] : []),
-            ]);
+        : segreta(
+            R,
+            id,
+            R.hold ? 'Tempo fermo: la risposta è…' : 'Fai indovinare',
+            tx(R).t,
+            punti(R.n),
+            R.hold
+              ? [
+                  ['hit', 1, 'Giusta', 'ok'],
+                  ['hit', -1, 'Sbagliata', ''],
+                  ...(R.skip ? [['passo', '', `Passo (${R.skip})`, '']] : []),
+                ]
+              : [['fermaI', '', 'Stop', 'pri']],
+          );
   },
   end: R => {
     if (R.s === 1) {
@@ -70,27 +88,43 @@ G.intesa = {
   },
 };
 
+const intesaNuova = R => {
+  R.prima = tx(R).t;
+  R.i = deal('intesa');
+  ACT.riparti();
+};
+
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  nuova: () => {
-    S.R.hold = 0;
-    S.R.i = deal('intesa');
-    if (S.R.len && !side) play();
+  // chi indovina vuole rispondere: il tempo si ferma finché non si segna com'è andata
+  fermaI: () => {
+    const R = S.R;
+    if (R.g !== 'intesa' || R.s !== 2 || R.hold) return;
+    R.hold = 1;
+    stop();
+    beep(520, 0.25);
   },
   hit: v => {
     const R = S.R;
+    if (!R.hold) return;
     R.n = Math.max(0, R.n + +v);
     +v > 0 ? good() : beep(180, 0.3, 'sawtooth');
-    R.i = deal('intesa');
+    intesaNuova(R);
   },
   passo: () => {
-    S.R.skip--;
-    S.R.hold = 1;
-    stop();
+    const R = S.R;
+    if (!R.hold || !R.skip) return;
+    R.skip--;
+    intesaNuova(R);
+  },
+  riparti: () => {
+    S.R.hold = 0;
+    if (!side) play();
   },
   fineT: () => {
     const R = S.R;
     R.s = 3;
+    R.hold = 0;
     basta(R);
     (S.tab.intesa ||= []).push({ ids: R.ps, n: R.n });
   },

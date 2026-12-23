@@ -2,6 +2,7 @@
 const http = require('http'),
   fs = require('fs'),
   path = require('path'),
+  { gzipSync } = require('zlib'),
   { WebSocketServer, createWebSocketStream } = require('ws');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const TIPI = {
@@ -24,8 +25,13 @@ const TIPI = {
       const f = path.join(ROOT, u.endsWith('/') ? u + 'index.html' : u);
       if (!f.startsWith(ROOT)) return r.writeHead(403).end();
       fs.readFile(f, (e, b) => {
-        r.writeHead(e ? 404 : 200, { 'content-type': TIPI[path.extname(f)] || 'text/plain' });
-        r.end(b);
+        // compresso, come fa GitHub Pages
+        const gz = !e && /gzip/.test(q.headers['accept-encoding']) && /\.(html|js|css|svg)$/.test(f);
+        r.writeHead(e ? 404 : 200, {
+          'content-type': TIPI[path.extname(f)] || 'text/plain',
+          ...(gz ? { 'content-encoding': 'gzip' } : {}),
+        });
+        r.end(gz ? gzipSync(b) : b);
       });
     })
     .listen(8123, '127.0.0.1');

@@ -3,7 +3,8 @@ body {
   display: flex;
   flex-direction: column;
   font-size: 17px;
-  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  padding: max(14px, env(safe-area-inset-top)) 16px
+    max(20px, env(safe-area-inset-bottom));
 }
 header {
   display: flex;
@@ -35,6 +36,12 @@ main {
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
+}
+main.c > :first-child {
+  margin-top: auto;
+}
+main.c > :last-child:not(.ruolo) {
+  margin-bottom: auto;
 }
 main.c {
   justify-content: center;
@@ -68,7 +75,7 @@ h1 {
 .o.g {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.o button {
+.o button:not(.btn) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -82,7 +89,7 @@ h1 {
   overflow-wrap: anywhere;
   transition: transform 0.12s;
 }
-.o button:active {
+.o button:not(.btn):active {
   transform: scale(0.98);
 }
 .o .av {
@@ -100,10 +107,10 @@ h1 {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #fff;
-  background: linear-gradient(160deg, #0a84ff, #0057c2);
+  background: #0a6fdc;
 }
 .o.x button:last-child {
-  background: linear-gradient(160deg, #e8483f, #b3151f);
+  background: #d3303a;
 }
 .o.x button[aria-pressed="true"] {
   outline: 4px solid var(--tx);
@@ -178,6 +185,66 @@ h1 {
 }
 .ruolo {
   margin-top: auto;
+  width: 100%;
+}
+.icona {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: var(--g);
+  color: #fff;
+  animation: su 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.icona .i {
+  width: 42px;
+  height: 42px;
+}
+.posto {
+  margin-top: 10px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--mu);
+  font-weight: 500;
+}
+.posto b {
+  color: var(--tx);
+  font-size: 20px;
+}
+.presi {
+  position: fixed;
+  right: 16px;
+  top: max(16px, env(safe-area-inset-top));
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: var(--gnf);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 750;
+  z-index: 3;
+  animation: su 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.presi.meno {
+  background: var(--acf);
+}
+.o.fitte {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.o.fitte button:not(.btn) {
+  min-height: 50px;
+  padding: 6px 7px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.15;
+  justify-content: center;
+  text-align: center;
+}
+.o.fitte + .btn {
+  position: sticky;
+  bottom: 10px;
 }
 .coppia {
   display: grid;
@@ -211,6 +278,157 @@ h1 {
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
+}
+.parola.lunga {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+}
+.btn.grande {
+  min-height: 190px;
+  border-radius: 28px;
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.riga2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.riga2 span {
+  flex: 1;
+}
+.riga2 b,
+.riga2 small {
+  display: block;
+}
+.riga2 b {
+  font-weight: 600;
+}
+.riga2 small {
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.3;
+}
+/* personaggi abbassati */
+.o.via button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--mu);
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+/* tombola */
+.estratto {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.estratto > b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 6px solid #d6373d;
+  background: #fff;
+  color: #111;
+  font-size: 38px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.estratto h1 {
+  font-size: 24px;
+}
+.cartella {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 8px;
+}
+.cartella span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 0.82;
+  border-radius: 7px;
+  background: var(--fill);
+  font-weight: 700;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.cartella .v {
+  background: none;
+}
+.cartella .si {
+  background: var(--gnf);
+  color: #fff;
+}
+.cartella .ora {
+  background: #d6373d;
+  color: #fff;
+}
+/* quiz: scelta della casella */
+.riga > b {
+  display: block;
+  margin-bottom: 6px;
+}
+.riga > div {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+}
+.riga button,
+.riga span {
+  min-height: 48px;
+  border-radius: 12px;
+}
+.riga button {
+  background: #4a4fe0;
+  color: #fff;
+  font-weight: 700;
+  padding: 0;
+}
+.riga span {
+  background: var(--card);
+  opacity: 0.45;
+}
+.seg2 .mare {
+  width: min(60vw, 250px);
+}
+/* bomba */
+.calda .grande {
+  animation: batte 0.7s infinite alternate ease-in-out;
+}
+@keyframes batte {
+  to {
+    transform: scale(1.03);
+  }
+}
+body:has(.boom) {
+  --bg: #b3121b;
+  --mu: #ffe1e1;
+  color: #fff;
+}
+.boom .parola {
+  font-size: 84px;
+  animation: trema 0.5s;
+}
+@keyframes trema {
+  20%,
+  60% {
+    transform: translateX(-14px);
+  }
+  40%,
+  80% {
+    transform: translateX(14px);
+  }
 }
 @media (max-width: 360px) {
   .o.g button {

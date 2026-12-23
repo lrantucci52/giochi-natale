@@ -13,7 +13,8 @@ const stop = () => {
 };
 const play = () => {
   const R = S.R;
-  if (R && R.rest != null) {
+  // nell'Intesa vincente, dopo lo Stop, il tempo riparte solo quando si è segnata la risposta
+  if (R && R.rest != null && !R.hold) {
     R.end = Date.now() + R.rest;
     R.rest = null;
   }
@@ -25,19 +26,31 @@ const basta = R => {
 const left = () => Math.max(0, Math.ceil((S.R.rest ?? S.R.end - Date.now()) / 1000));
 let lastS = -1;
 const onTick = () => {
+  if (!S.R?.end) return clearInterval(tick); // fermato da un telefono: non è scaduto
   const R = S.R,
     l = left(),
     c = $('#clock');
   if (c) {
-    c.textContent = l;
+    if (c.textContent !== String(l)) {
+      c.textContent = l;
+      if (c.classList.contains('conta') && !calm)
+        c.animate(
+          [
+            { transform: 'scale(1.35)', opacity: 0.2 },
+            { transform: 'none', opacity: 1 },
+          ],
+          260,
+        );
+    }
     c.classList.toggle('fine', l <= 5 && R.len > 5);
   }
   if (l !== lastS) {
     lastS = l;
-    if (R.g === 'bomba') beep(l % 2 ? 900 : 700, 0.05, 'square', 0.12);
-    else if (l && l <= 5) beep(500, 0.08);
+    if (l && l <= 5 && R.len >= 3 && !G[R.g].tic) beep(l === 1 ? 760 : 560, 0.12);
   }
-  if (R.end - Date.now() > 0) return;
+  const barra = $('#barra');
+  if (barra) barra.style.transform = `scaleX(${Math.max(0, (R.end - Date.now()) / (R.len * 1000))})`;
+  if (R.end - Date.now() > 0) return G[R.g].tic?.(R);
   clearInterval(tick);
   basta(R);
   G[R.g].end(R);
@@ -49,7 +62,7 @@ Object.assign(ACT, {
   timer: v => {
     const R = S.R;
     R.s = { impostore: 1.5, lupus: 'giorno', cinque: 2 }[R.g] || 1;
-    clock(v === 'b' ? 20 + rnd(31) : +v);
+    clock(+v);
     if (R.g === 'cinque') beep(880);
   },
   pausa: () => {

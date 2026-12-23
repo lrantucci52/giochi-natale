@@ -1,6 +1,16 @@
 // Punti, annullamenti e schermata Classifica.
 // coppie [id, punti]: i punti di una squadra vanno anche a chi ne fa parte ed è presente
-const award = (pairs, label = S.R ? G[S.R.g].n : 'A mano') => {
+// i giochi per svago si giocano uguale, ma non danno punti alla classifica: si cambia dalla barra in fondo al gioco
+const SVAGO = ['probabile', 'lati', 'ridere', 'navale', 'tombola'];
+const inGara = g => !S.prova && !(S.svago[g] ?? SVAGO.includes(g));
+const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
+const award = (pairs, label) => {
+  if (!label && S.R && !inGara(S.R.g)) {
+    if (pairs.some(x => x[1] > 0)) good();
+    if (S.prova) say('Prova: punti non segnati');
+    return;
+  }
+  label ||= S.R ? G[S.R.g].n : 'A mano';
   const d = {},
     add = (i, n) => (d[i] = (d[i] || 0) + n);
   for (const [id, n] of pairs) {
@@ -27,7 +37,15 @@ const award = (pairs, label = S.R ? G[S.R.g].n : 'A mano') => {
       .join(', '),
   });
   S.log = S.log.slice(-80);
-  say(w.length > 6 ? `Punti assegnati a ${w.length} persone` : S.log.at(-1).x);
+  // l'avviso sta in alto tra titolo e pulsanti: corto, per non coprirli
+  const [[primo, n]] = w;
+  say(
+    w.length > 3
+      ? `Punti a ${w.length} persone`
+      : w.length > 2
+        ? `${name(primo)} ${n > 0 ? '+' : '−'}${Math.abs(n)}, e altri due`
+        : S.log.at(-1).x,
+  );
   if (w[0][1] > 0) good();
 };
 const give = (ids, n) => award(ids.map(i => [i, n]));
@@ -57,7 +75,7 @@ Object.assign(VIEW, {
     if (!S.people.length) return vuoto('La classifica parte con le persone');
     const m = Math.max(...S.people.map(x => x.pts)),
       w = S.people.filter(x => x.pts === m);
-    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${btn('fine', ico('crown') + 'Chiudi la serata', 'pri')}</div><div class="due"><div class="${S.people.length > 12 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre</h3>${bars(S.teams)}` : ''}${
+    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${btn('fine', ico('crown') + 'Chiudi la serata', 'pri')}</div><div class="due"><div class="${S.people.length > 10 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre</h3>${bars(S.teams)}` : ''}${
       S.log.length
         ? `<h3 ${S.teams.length ? '' : 'style="margin-top:0"'}>Ultimi punti</h3><div class="lista">${S.log
             .map(

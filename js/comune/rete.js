@@ -69,56 +69,46 @@ const Rete = (() => {
     const st = await stanza(codice),
       visti = new Set(),
       su = new Set();
-    const cl = SERVER.map(u => {
-      const c = mqtt.connect(u, {
-        clientId: 'gdn' + caso(14),
-        reconnectPeriod: 2500,
-        connectTimeout: 9000,
-        keepalive: 25,
-        clean: true,
-      });
-      c.on('connect', () =>
-        c.subscribe(
-          canale.map(x => `${st.t}/${x}`),
-          e => {
-            if (!e) {
-              su.add(u);
-              stato(su.size);
-            }
+    const cl = SERVER.map(u =>
+      Posta(
+        u,
+        () => 'gdn' + caso(14),
+        canale.map(x => `${st.t}/${x}`),
+        {
+          su: () => {
+            su.add(u);
+            stato(su.size);
           },
-        ),
-      );
-      c.on('close', () => {
-        if (su.delete(u)) stato(su.size);
-      });
-      c.on('error', () => {});
-      c.on('message', async (_, p) => {
-        let o;
-        try {
-          // le copie arrivate dagli altri server hanno gli stessi primi 12 byte: si scartano prima di decifrarle
-          const u = new Uint8Array(p),
-            firma = String.fromCharCode(...u.slice(0, 12));
-          if (visti.has(firma)) return;
-          visti.add(firma);
-          if (visti.size > 1500) visti.delete(visti.values().next().value);
-          o = await apri(st.k, u);
-        } catch {
-          return; // non è un messaggio nostro
-        }
-        ricevi(o);
-      });
-      return c;
-    });
+          giu: () => {
+            if (su.delete(u)) stato(su.size);
+          },
+          arriva: async p => {
+            let o;
+            try {
+              // le copie arrivate dagli altri server hanno gli stessi primi 12 byte: si scartano prima di decifrarle
+              const firma = String.fromCharCode(...p.subarray(0, 12));
+              if (visti.has(firma)) return;
+              visti.add(firma);
+              if (visti.size > 1500) visti.delete(visti.values().next().value);
+              o = await apri(st.k, p);
+            } catch {
+              return; // non è un messaggio nostro
+            }
+            ricevi(o);
+          },
+        },
+      ),
+    );
     return {
       manda: async (dove, o) => {
         const p = await cifra(st.k, o);
-        cl.forEach(c => c.connected && c.publish(`${st.t}/${dove}`, p, { qos: 0 }));
+        cl.forEach(c => c.manda(`${st.t}/${dove}`, p));
       },
-      sveglia: () => cl.forEach(c => !c.connected && c.reconnect()),
+      sveglia: () => cl.forEach(c => c.sveglia()),
       quali: () => [...su],
-      chiudi: () => cl.forEach(c => c.end(true)),
+      chiudi: () => cl.forEach(c => c.chiudi()),
     };
   };
-  const pronta = !!(C?.subtle && self.mqtt);
+  const pronta = !!(C?.subtle && self.WebSocket);
   return { caso, cifra, apri, b64, un64, nuoveChiavi, coppia, collega, pronta };
 })();

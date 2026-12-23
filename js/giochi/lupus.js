@@ -68,7 +68,7 @@ const lupCheck = R => {
     w = R.ps.filter(i => P(i) && sq(i) === v);
   R.vinc = w;
   give(w, { villaggio: 1, lupi: 2, criceto: 3 }[v]);
-  jingle();
+  vittoria();
   return true;
 };
 const nuovaNotte = R => {
@@ -168,9 +168,9 @@ const cacciatore = R =>
     : '';
 G.lupus = {
   n: 'Lupus in fabula',
-  sub: 'I lupi si nascondono tra voi',
+  sub: 'I lupi sono tra voi',
   ic: 'moon',
-  c: ['#4b55d6', '#141a4a'],
+  c: '#4b55d6',
   tv: 'Di notte i lupi colpiscono. Di giorno scoprite chi sono.',
   min: 5,
   how: [
@@ -185,8 +185,8 @@ G.lupus = {
     S.lup ||= { lupi: 1, on: {}, calma: true, narr: null, modo: 'tel', cust: false };
     const c = S.lup;
     if (conTel(here()).length < 5) c.modo = 'narr';
-    else if (!here().some(p => !p.tel)) c.modo = 'tel';
-    if (!P(c.narr) || P(c.narr).off) c.narr = here().find(p => !p.tel)?.id || here()[0].id;
+    else if (!here().some(p => !tel(p.id))) c.modo = 'tel';
+    if (!P(c.narr) || P(c.narr).off) c.narr = here().find(p => !tel(p.id))?.id || here()[0].id;
     R.s = 'set';
     R.vis = {};
     if (!c.cust) lupAuto();
@@ -197,7 +197,7 @@ G.lupus = {
     if (R.s === 'set') {
       if (!c.cust) lupAuto();
       const { n, max, cont } = lupConti(),
-        senza = here().filter(p => !p.tel),
+        senza = here().filter(p => !tel(p.id)),
         t = conTel(here()).length,
         err =
           n < 5

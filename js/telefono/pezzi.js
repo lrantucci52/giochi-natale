@@ -8,7 +8,13 @@ const tieni = (s, testo) => {
       premuto = true;
       box.replaceChildren(
         s.l ? el('span', { class: 's' }, s.l) : '',
-        el('b', {}, s.w),
+        s.w ? el('b', {}, s.w) : '',
+        s.gr
+          ? griglia(
+              s.gr[0],
+              [...s.gr[1]].map(x => el('span', { class: x === '.' ? 'o-' : x })),
+            )
+          : '',
         s.d ? el('span', { class: 's' }, s.d) : '',
       );
     },
@@ -30,7 +36,7 @@ const tieni = (s, testo) => {
   b.addEventListener('contextmenu', e => e.preventDefault());
   return [box, b];
 };
-const modulo = (id, a, testo, invia) => {
+const modulo = (id, a, testo, invia, altro) => {
   const i = el('input', { id, ...a, on: { input: () => (bozza[id] = i.value) } });
   i.value = bozza[id] ?? a.value ?? '';
   return el(
@@ -49,11 +55,8 @@ const modulo = (id, a, testo, invia) => {
       },
     },
     i,
-    el(
-      'button',
-      { class: 'btn pri', style: 'background:var(--acf);color:#fff;justify-content:center;border-radius:99px' },
-      testo,
-    ),
+    altro || null,
+    el('button', { class: 'btn pri' }, testo),
   );
 };
 const inviato = s => el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : s || 'Inviato. Puoi ancora cambiare idea.');

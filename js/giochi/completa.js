@@ -1,9 +1,9 @@
 // Gioco: Completa la frase. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/completa.js.
 G.completa = {
   n: 'Completa la frase',
-  sub: 'Risposte anonime: chi l’ha scritta?',
+  sub: 'Chi l’ha scritta?',
   ic: 'pencil-line',
-  c: ['#7d7aff', '#4340b8'],
+  c: '#5e5ce6',
   tv: 'Ognuno completa la frase in segreto. Poi si indovina chi ha scritto cosa.',
   how: [
     'Appare una frase da completare. Tutti rispondono in segreto dal telefono, oppure su un bigliettino.',
@@ -17,11 +17,11 @@ G.completa = {
     const q = esc(tx(R).t),
       c = R.q?.[R.k];
     return R.s === 0
-      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), btn('hint', 'Altra frase'))}${livSeg('completa')}`
+      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), btn('hint', 'Altra frase'))}${quantiView('completa', 'Frasi da leggere')}${livSeg('completa')}`
       : R.s === 2
-        ? `${card(q, '', 'l')}${R.b ? votoView(R) : `${mid('Mescolate i bigliettini e leggetene uno. Chi ha indovinato l’autore?')}${pick(here())}${row(btn('compM', R.sel.length ? 'Assegna i punti e leggi un altro' : 'Nessuno, leggi un altro', 'pri'), btn('next', 'Frase nuova'))}`}`
+        ? `${card(q, '', 'l')}${R.b ? votoView(R) : `${mid('Mescolate i bigliettini e leggetene uno. Chi ha indovinato l’autore?')}${pick(here())}${row(btn('compM', R.sel.length ? seGara('Assegna i punti e leggi un altro', 'Conferma e leggi un altro') : 'Nessuno, leggi un altro', 'pri'), btn('next', 'Frase nuova'))}`}`
         : R.s === 3
-          ? `${mid(q, 'mu')}<div class="risp ${R.a.length > 12 ? 'fitta' : ''}">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('') || mid('Nessuno ha risposto')}</div>${R.q.length ? btn('compN', 'Chi l’ha scritto? Si indovina', 'pri') : again()}`
+          ? `${mid(q, 'mu')}${R.tot > R.a.length ? mid(`${R.a.length} frasi estratte su ${R.tot}`, 'mu') : ''}<div class="risp ${R.a.length > 12 ? 'fitta' : ''}">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('') || mid('Nessuno ha risposto')}</div>${R.q.length ? btn('compN', 'Chi l’ha scritto? Si indovina', 'pri') : again()}`
           : R.s === 4
             ? `${mid(`Chi ha scritto questa? ${R.k + 1} di ${R.q.length}`, 'mu')}${card(esc(R.vt[c]), '', 'l')}${votoView(R)}`
             : R.s === 5
@@ -41,8 +41,11 @@ G.completa = {
   chiuso: (R, b) => {
     if (R.s === 2) {
       R.vt = b.v;
-      R.a = mix(Object.keys(b.v));
-      R.q = mix(R.a).slice(0, 4);
+      // si leggono solo quelle scelte: prima chi è uscito meno volte
+      const L = Object.keys(b.v).map(P).filter(Boolean);
+      R.a = draw('completaA', Math.min(quanti('completa'), L.length), L);
+      R.q = mix(R.a);
+      R.tot = L.length;
       R.k = -1;
       R.s = 3;
     } else if (R.s === 6) {

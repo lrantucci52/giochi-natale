@@ -54,7 +54,7 @@ const disegna = () => {
       el(
         'div',
         { class: 'o ruolo' },
-        ...(r => [r[1], r[0]])(tieni(s.ruolo, 'Tieni premuto: il mio ruolo')).map(x => {
+        ...(r => [r[1], r[0]])(tieni(s.ruolo, `Tieni premuto: ${s.ruolo.b || 'il mio ruolo'}`)).map(x => {
           if (x.className === 'seg2') {
             x.style.minHeight = '130px';
           } else x.className = 'btn hold';

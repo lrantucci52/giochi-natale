@@ -47,6 +47,25 @@ const squadre = me => [
         ]
       : [])(me.squadre.find(x => x[0] === me.sq)),
 ];
+// pulsanti che comandano la TV: fermi un attimo dopo il tocco, così non si preme due volte
+const pulsanti = (s, classe = '') =>
+  (s.b || []).map(([a, v, l, c]) =>
+    el(
+      'button',
+      {
+        class: `btn ${c || ''} ${classe}`,
+        on: {
+          click: e => {
+            e.currentTarget.parentNode.querySelectorAll('.btn').forEach(x => (x.disabled = true));
+            vibra(15);
+            manda({ t: 'act', k: s.k, a, v });
+            setTimeout(() => m.querySelectorAll('.btn').forEach(x => (x.disabled = false)), 1500);
+          },
+        },
+      },
+      l,
+    ),
+  );
 const V = {
   avatar: s => {
     mioAv ||= Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
@@ -166,18 +185,70 @@ const V = {
       v => {
         if (!s.me) nuovo = true;
         modifica = false;
+        const o = { t: 'nome', v, b: !!bozza.beve };
         bozza = {};
-        manda({ t: 'nome', v });
-        setTimeout(() => manda({ t: 'nome', v }), 1500);
+        if (!host) {
+          prenota = o;
+          m.className = 'c';
+          m.replaceChildren(el('h1', {}, `Ciao ${v.trim()}!`), el('p', { class: 's' }, 'Ti collego alla TV…'));
+          return;
+        }
+        manda(o);
+        setTimeout(() => manda(o), 1500);
       },
+      s.me
+        ? null
+        : el(
+            'label',
+            { class: 'riga2' },
+            el(
+              'span',
+              {},
+              el('b', {}, 'Mini sorpresa alcolica'),
+              el('small', {}, 'Ogni tanto può toccarti uno shottino. Si cambia quando vuoi.'),
+            ),
+            el('input', {
+              type: 'checkbox',
+              class: 'sw',
+              role: 'switch',
+              id: 'beve',
+              checked: bozza.beve ? '' : false,
+              on: { change: e => (bozza.beve = e.target.checked) },
+            }),
+          ),
     ),
     ...(s.libere?.length
       ? [
-          el('p', { class: 's' }, 'Oppure sei già in lista? Tocca il tuo nome.'),
+          el(
+            'p',
+            { class: 's' },
+            s.libere.some(x => x[3])
+              ? 'Stavi già giocando? Tocca il tuo nome: ritrovi punti, squadra e ruolo.'
+              : 'Oppure sei già in lista? Tocca il tuo nome.',
+          ),
           el(
             'div',
             { class: 'o g' },
-            ...s.libere.map(([i, n, a]) => el('button', { on: { click: () => manda({ t: 'sono', v: i }) } }, av(n, i, a), n)),
+            ...s.libere.map(([i, n, a, scollegato]) =>
+              el(
+                'button',
+                {
+                  'aria-pressed': bozza.sono === i,
+                  on: {
+                    click: () => {
+                      // chi stava giocando ha già un ruolo o una parola segreta: si chiede conferma
+                      if (scollegato && bozza.sono !== i) {
+                        bozza.sono = i;
+                        return disegna();
+                      }
+                      manda({ t: 'sono', v: i });
+                    },
+                  },
+                },
+                av(n, i, a),
+                bozza.sono === i ? `Sì, sono ${n}` : n,
+              ),
+            ),
           ),
         ]
       : []),
@@ -219,12 +290,12 @@ const V = {
             el(
               'div',
               {},
-              'Bevo gli shottini',
+              'Mini sorpresa alcolica',
               el('button', {
                 class: 'sw',
                 role: 'switch',
                 'aria-checked': !!s.me.beve,
-                'aria-label': 'Bevo gli shottini',
+                'aria-label': 'Mini sorpresa alcolica',
                 on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
               }),
             ),
@@ -258,9 +329,23 @@ const V = {
         ]
       : []),
   ],
-  attesa: s => ((m.className = 'c'), [el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null]),
+  // si aspetta: di che gioco si parla, a chi tocca, come sto andando
+  attesa: s => {
+    m.className = 'c';
+    const g = s.g && el('span', { class: 'icona', style: `--g:${s.g[1]}` });
+    if (g) g.innerHTML = ico(s.g[0]);
+    return [
+      g,
+      el('h1', {}, s.t),
+      s.s ? el('p', { class: 's' }, s.s) : null,
+      s.me?.pos && !s.ruolo
+        ? el('p', { class: 'posto' }, el('b', {}, `${s.me.pos[0]}°`), ` su ${s.me.pos[1]} in classifica`)
+        : null,
+    ];
+  },
   scegli: s => {
     const nomi = s.o.length > 2 && s.nomi,
+      fitta = nomi || s.fi,
       due = s.o.length === 2 && !s.m,
       my = s.my;
     return [
@@ -270,7 +355,9 @@ const V = {
       ...info(s),
       el(
         'div',
-        { class: `o ${nomi ? 'g' : ''} ${due ? 'x' : ''} ${my != null ? 'f' : ''}` },
+        {
+          class: `o ${fitta ? 'g' : ''} ${s.x ? 'via' : ''} ${due ? 'x' : ''} ${my != null && !s.m ? 'f' : ''} ${s.fi ? 'fitte' : ''}`,
+        },
         ...s.o.map(([v, l, a]) =>
           el(
             'button',
@@ -335,6 +422,7 @@ const V = {
   ],
   numero: s => [
     el('h1', {}, s.t),
+    s.s ? el('p', { class: 's' }, s.s) : null,
     modulo(
       'num',
       {
@@ -383,25 +471,10 @@ const V = {
     (m.className = 'c'),
     [
       el('p', { class: 's' }, s.t),
-      el('p', { class: 'parola' }, s.w),
+      el('p', { class: `parola ${s.w.length > 34 ? 'lunga' : ''}` }, s.w),
       s.s ? el('p', { class: 's' }, s.s) : null,
       ...info(s),
-      ...(s.b || []).map(([a, v, l, c]) =>
-        el(
-          'button',
-          {
-            class: 'btn ' + (c || ''),
-            on: {
-              click: e => {
-                e.currentTarget.parentNode.querySelectorAll('.btn').forEach(x => (x.disabled = true));
-                manda({ t: 'act', k: s.k, a, v });
-                setTimeout(() => m.querySelectorAll('.btn').forEach(x => (x.disabled = false)), 1500);
-              },
-            },
-          },
-          l,
-        ),
-      ),
+      ...pulsanti(s),
     ]
   ),
 };

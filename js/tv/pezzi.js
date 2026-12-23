@@ -17,7 +17,7 @@ const seg = (a, L, on) =>
   `<div class="seg">${L.map(([v, t]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${String(on) === String(v)}">${t}</button>`).join('')}</div>`;
 const livSeg = k =>
   livelli(k)
-    ? seg(
+    ? `<div class="row"><span class="mu">Tono delle frasi</span>${seg(
         'liv',
         [
           ['s', 'Soft'],
@@ -25,7 +25,7 @@ const livSeg = k =>
           ['t', 'Tutti e due'],
         ],
         S.liv,
-      )
+      )}</div>`
     : '';
 // punto info accanto alla frase: 1 o 2 esempi, chiusi finché non si tocca la «i»
 const info = R => {
@@ -35,13 +35,33 @@ const info = R => {
     ? `<button class="inf" data-a="info" data-v="" aria-expanded="${on}" aria-label="${on ? 'Nascondi gli esempi' : 'Mostra un esempio'}">i</button>${on ? `<div class="es"><b>Per esempio</b>${e.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''}`
     : '';
 };
-const time = () => `<div class="clock" id="clock" role="timer">${left()}</div>`,
-  count = () => `<div class="clock" style="font-size:clamp(90px,13rem,460px)" id="clock">${left()}</div>`;
+const time = (c = '') =>
+    `<div class="tempo ${c}"><div class="clock" id="clock" role="timer">${left()}</div><div class="pista"><i id="barra" style="transform:scaleX(${Math.min(1, left() / (S.R.len || 1))})"></i></div></div>`,
+  count = () => `<div class="clock conta" id="clock">${left()}</div>`;
 const pausa = () => btn('pausa', S.R.rest != null ? ico('play') + 'Riprendi' : ico('pause') + 'Ferma il tempo', 'sm');
 const avviso = (t, i = 'eye') => `<p class="avviso">${ico(i)}${t}</p>`;
 const cast = roles =>
   `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(S.R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(S.R.ps[i])}</p>${btn('swap', 'Cambia', 'sm', i)}</div>`).join('')}</div>`;
-const again = (t = 'Avanti') => row(btn('next', t, 'pri'), btn('go', 'Cambia gioco', '', 'home'));
+// a fine turno; se si sta andando avanti a caso, il pulsante principale pesca un altro gioco
+const again = (t = 'Avanti') =>
+  row(
+    S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : '',
+    btn('next', t, S.casuale ? '' : 'pri'),
+    btn('go', 'Tutti i giochi', '', 'home'),
+  );
+// giochi dove tocca a uno alla volta: in tanti non si fanno passare tutti, si sceglie quanti all'inizio.
+// Chi esce si estrae, con la precedenza a chi non è ancora uscito.
+const quanti = g => {
+  const n = here().length;
+  return Math.min(n, S.quanti[g] || (n < 6 ? n : n < 13 ? 4 : 5));
+};
+const quantiView = (g, testo) =>
+  `<div class="row"><span class="mu">${testo}</span><button class="tondo" data-a="quanti" data-v="${g}|-1" ${quanti(g) < 2 ? 'disabled' : ''} aria-label="Uno in meno">${ico('minus')}</button><b class="mid cifre">${quanti(g)}</b><button class="tondo" data-a="quanti" data-v="${g}|1" ${quanti(g) >= here().length ? 'disabled' : ''} aria-label="Uno in più">${ico('plus')}</button><span class="mu">su ${here().length}</span></div>`;
+const giroView = (g, testo) => (S.giro > 1 ? mid(`${S.giro} di ${quanti(g)}`, 'mu') : quantiView(g, testo));
+const giroFine = (g, t) =>
+  S.giro < quanti(g)
+    ? again(`${t}, ${S.giro + 1} di ${quanti(g)}`)
+    : `${mid('Giro finito!', 'mu')}${row(S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : btn('go', 'Tutti i giochi', 'pri', 'home'), btn('next', 'Un altro giro'))}`;
 const vuoto = (t, b = btn('side', 'Aggiungi persone', 'pri')) => `<div class="stage"><h2>${t}</h2>${b}</div>`;
 /* azioni */
 const toggle = (a, v) => {

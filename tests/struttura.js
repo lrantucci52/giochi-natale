@@ -1,4 +1,4 @@
-// Controllo veloce, senza browser: elenchi dei file, versioni uguali, errori di scrittura, testi in ordine.
+// Controllo veloce, senza browser: elenchi dei file, file pronti aggiornati, errori di scrittura, testi in ordine.
 const fs = require('fs'),
   path = require('path'),
   { execFileSync } = require('child_process');
@@ -12,25 +12,24 @@ const bin = n =>
     .map(d => path.join(d, n, 'bin', n + '.js'))
     .find(f => fs.existsSync(f)); // eslint e html-validate
 const leggi = f => fs.readFileSync(path.join(R, f), 'utf8'),
-  usati = new Set(),
-  versioni = new Set();
-const pagine = {};
-for (const p of ['index.html', 't.html']) {
-  const L = [...leggi(p).matchAll(/(?:src|href)="((?:css|js|lib)\/[^"?]+)(?:\?v=(\d+))?"/g)];
-  pagine[p] = L.map(x => x[1]);
-  for (const [, f, v] of L) {
+  usati = new Set();
+const elenco = JSON.parse(leggi('js/elenco.json')),
+  pagine = { 'index.html': [...elenco.tv.css, ...elenco.tv.js], 't.html': [...elenco.telefono.css, ...elenco.telefono.js] };
+for (const p in pagine)
+  for (const f of pagine[p]) {
     if (!fs.existsSync(path.join(R, f))) no.push(`${p}: manca ${f}`);
-    if (!v) no.push(`${p}: ${f} senza versione`);
     usati.add(f);
-    versioni.add(v);
   }
-}
-if (versioni.size !== 1) no.push('versioni diverse: ' + [...versioni]);
 const giro = d =>
   fs
     .readdirSync(path.join(R, d), { withFileTypes: true })
     .flatMap(x => (x.isDirectory() ? giro(d + '/' + x.name) : d + '/' + x.name));
-for (const f of [...giro('js'), ...giro('css')]) if (!usati.has(f)) no.push('file mai caricato: ' + f);
+for (const f of [...giro('js'), ...giro('css')]) if (!usati.has(f) && f !== 'js/elenco.json') no.push('file mai caricato: ' + f);
+try {
+  execFileSync('node', [path.join(__dirname, 'costruisci.js'), 'controlla'], { stdio: 'pipe' });
+} catch (e) {
+  no.push(`${e.stdout}${e.stderr}`.trim() + ' (node tests/costruisci.js)');
+}
 // tutti i file di una pagina insieme, come li vede il browser
 for (const p in pagine) {
   const f = path.join(O, p.replace('.html', '.tutto.js'));

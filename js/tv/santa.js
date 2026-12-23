@@ -15,9 +15,10 @@ const santaNext = () => {
   good();
 };
 const santaRank = () => {
-  const v = Object.entries(S.santa?.v || {}).sort((a, b) => b[1].v - a[1].v);
+  const v = Object.entries(S.santa?.v || {}).sort((a, b) => b[1].v - a[1].v),
+    due = v.length > 9;
   return v.length
-    ? `<div class="${v.length > 12 ? 'col2' : ''}" style="width:min(100%,${v.length > 12 ? 90 : 60}rem);text-align:left">${v.map(([r, x]) => `<div class="bar" style="--h:${x.g ? col(x.g) : '#8e8e93'}"><span class="p"><span>${x.g ? N(x.g) : 'Regalo misterioso'}<small>scartato da ${N(r)}${x.n > 1 ? `, ${x.n} voti` : ''}</small></span></span><i style="width:${x.v}%"></i><input type="number" min="1" max="100" id="v${r}" data-voto="${r}" value="${x.v}" aria-label="Voto al regalo scartato da ${N(r)}"></div>`).join('')}</div>`
+    ? `<div class="${due ? 'col2' : ''}" style="width:min(100%,${due ? 90 : 60}rem);text-align:left">${v.map(([r, x]) => `<div class="bar" style="--h:${x.g ? col(x.g) : '#8e8e93'}"><span class="p"><span>${x.g ? N(x.g) : 'Regalo misterioso'}<small>scartato da ${N(r)}${x.n > 1 ? `, ${x.n} voti` : ''}</small></span></span><i style="width:${x.v}%"></i><input type="number" min="1" max="100" id="v${r}" data-voto="${r}" value="${x.v}" aria-label="Voto al regalo scartato da ${N(r)}"></div>`).join('')}</div>`
     : '';
 };
 // voti di tutti a un regalo: chi l'ha portato non conta, il risultato è la media
@@ -102,20 +103,18 @@ const santaTutti = (s, id) => {
     m = P(s.man) && !P(s.man).off ? s.man : null;
   return `${big(`Che voto date al regalo scartato da ${N(id)}?`, 'l')}<div class="vota">${L.map(p => {
     const c = p.id in s.vt ? 'si' : '';
-    return p.tel
+    return tel(p.id)
       ? `<div class="${c}">${av(p.id)}${N(p.id)}</div>`
       : `<button class="voce ${c}" data-a="santaM" data-v="${p.id}" aria-pressed="${m === p.id}" aria-label="${N(p.id)}, senza telefono: segna il voto">${av(p.id)}${N(p.id)}</button>`;
   }).join('')}</div>${
     m
       ? `<div class="card" style="width:min(100%,46rem)">${mid(`Il voto di ${N(m)}`)}<p class="clock" id="voto">${s.val}</p><input type="range" id="votoR" min="1" max="100" value="${s.val}" aria-label="Voto di ${N(m)}, da 1 a 100">${btn('santaS', 'Segna', 'pri')}</div>`
-      : `${L.some(p => !p.tel) ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui il voto.</p>' : ''}${btn('santaVoto', `Chiudi il voto: ${n} di ${L.length}`, n === L.length ? 'pri' : '')}`
+      : `${L.some(p => !tel(p.id)) ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui il voto.</p>' : ''}${btn('santaVoto', `Chiudi il voto: ${n} di ${L.length}`, n === L.length ? 'pri' : '')}`
   }`;
 };
 const santaView = () => {
   const s = S.santa,
     bye = btn('santa', sure === 'santa' ? 'Tocca ancora: si cancellano voti ed estrazione' : 'Ricomincia da capo', 'sm');
-  if (here().length < 3 && !s)
-    return `<div class="stage"><h2>Per il Secret Santa servono almeno tre persone</h2>${btn('side', 'Aggiungi persone', 'pri')}</div>`;
   if (!s)
     return `<div class="stage"><h2>Come fate il Secret Santa?</h2><div class="opts">${[
       [
@@ -178,7 +177,7 @@ const santaView = () => {
                 'santaG',
                 [],
               )}${btn('santaG', 'Non si sa', '', '')}`
-            : `${big(s.v[id].v + ' su 100')}${mid(s.v[id].g ? `al regalo di <b>${N(s.v[id].g)}</b>` : 'al regalo misterioso')}${s.v[id].n > 1 ? mid(`Media di ${s.v[id].n} voti`, 'mu') : ''}${btn('santaNext', more ? 'Estrai ancora' : 'Vedi la classifica finale', 'pri')}`
+            : `${big(`<span data-conta="${s.v[id].v}">${s.v[id].v}</span> su 100`)}${mid(s.v[id].g ? `al regalo di <b>${N(s.v[id].g)}</b>` : 'al regalo misterioso')}${s.v[id].n > 1 ? mid(`Media di ${s.v[id].n} voti`, 'mu') : ''}${btn('santaNext', more ? 'Estrai ancora' : 'Vedi la classifica finale', 'pri')}`
   }
     ${s.st === 3 ? santaRank() : ''}<p class="rule">Pacco ${s.k + 1} di ${s.o.length}</p>${bye}</div>`;
 };
@@ -194,11 +193,13 @@ Object.assign(ACT, {
       S.santa = null;
       return;
     }
+    if (here().length < 3) provaInizia(6);
     const c = mix(here()).map(p => p.id),
       from = v === 'ordine' ? null : {};
     if (from) c.forEach((x, i) => (from[x] = c[(i + 1) % c.length]));
     S.santa = {
       id: ++S.bn,
+      ...(S.prova ? { prova: 1 } : {}),
       m: v,
       o: mix(c),
       from,
@@ -235,7 +236,6 @@ Object.assign(ACT, {
       s.v[id] = { ...x, g, vt: s.vt };
     } else s.v[id] = { v: s.val, g };
     s.st = s.from ? 3 : 2;
-    good();
   },
   santaG: v => {
     const s = S.santa;

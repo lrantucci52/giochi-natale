@@ -1,11 +1,13 @@
 // Voti segreti, dal telefono o a voce sulla TV.
-const tel = id => !!P(id)?.tel,
-  conTel = L => L.filter(p => p.tel),
-  anyTel = () => here().some(p => p.tel);
+// «senza»: ha il telefono scollegato e si è deciso di andare avanti sulla TV; finisce da solo quando il telefono torna
+const tel = id => !!P(id)?.tel && !P(id).senza,
+  conTel = L => L.filter(p => tel(p.id)),
+  anyTel = () => conTel(here()).length > 0;
 // b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, type scegli|testo|numero
 const apriVoto = (R, b) => {
   R.b = { type: 'scegli', v: {}, k: 'b' + ++S.bn, ...b, who: b.who.map(p => p.id || p) };
   R.man = null;
+  provaVota(R, R.b);
 };
 const gente = L => L.map(p => [p.id, p.name]);
 const opzioni = (b, id) => b.o?.filter(([v]) => !(b.noself && v === id));
@@ -28,14 +30,20 @@ const votato = (id, v) => {
     if (!v) return false;
   }
   if (b.type === 'numero' && !Number.isFinite((v = +v))) return false;
+  const gia = id in b.v,
+    w = chiVota(b);
   b.v[id] = v;
-  if (chiVota(b).every(i => i in b.v))
+  const n = w.filter(i => i in b.v).length;
+  if (!gia && n < w.length) beep(420 + (n / w.length) * 480, 0.09, 'sine', 0.2); // si sente che arrivano i voti
+  if (n === w.length) {
+    rullo(0.8);
     setTimeout(() => {
       if (S.R?.b === b && S.view === 'game' && !side) {
         chiudiVoto();
         render({});
       }
     }, 800);
+  }
   return true;
 };
 // se chi non ha votato va via, il voto si chiude da solo
@@ -46,7 +54,8 @@ const finito = () => {
 const votoView = R => {
   const b = R.b,
     w = chiVota(b),
-    n = w.filter(i => i in b.v).length,
+    manca = w.filter(i => !(i in b.v)),
+    n = w.length - manca.length,
     m = R.man;
   return `<div class="vota">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
   ${
@@ -65,6 +74,7 @@ const votoView = R => {
         ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui la risposta.</p>'
         : ''
   }
+  ${!m && n && manca.length && manca.length < 4 ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`) : ''}
   ${m ? '' : btn('chiudiV', `Chiudi il voto: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
 };
 const conta = b => {

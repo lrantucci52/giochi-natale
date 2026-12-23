@@ -1,0 +1,44 @@
+// Unisce e comprime i file di js/elenco.json in «pronti/»: la TV e il telefono caricano un file di stile e uno di codice.
+// Da rifare dopo ogni modifica a css/ e js/: node tests/costruisci.js  (con «controlla» dice solo se è già tutto aggiornato).
+// Mette da sé nelle pagine il numero di versione, che cambia quando cambia il contenuto.
+const fs = require('fs'),
+  path = require('path'),
+  { createHash } = require('crypto'),
+  { transformSync } = require('esbuild');
+const R = path.join(__dirname, '..'),
+  controlla = process.argv[2] === 'controlla',
+  leggi = f => fs.readFileSync(path.join(R, f), 'utf8'),
+  vecchi = [];
+const scrivi = (f, testo) => {
+  if (fs.existsSync(path.join(R, f)) && leggi(f) === testo) return;
+  vecchi.push(f);
+  if (!controlla) fs.writeFileSync(path.join(R, f), testo);
+};
+const TESTATA = '/* Fatto da tests/costruisci.js: non modificare qui, i sorgenti sono in js/ e css/ */\n';
+fs.mkdirSync(path.join(R, 'pronti'), { recursive: true });
+for (const [nome, pagina] of [
+  ['tv', 'index.html'],
+  ['telefono', 't.html'],
+]) {
+  const elenco = JSON.parse(leggi('js/elenco.json'))[nome];
+  let html = leggi(pagina);
+  for (const tipo of ['css', 'js']) {
+    const f = `pronti/${nome}.${tipo}`,
+      { code } = transformSync(elenco[tipo].map(leggi).join('\n'), {
+        loader: tipo,
+        minify: true,
+        target: tipo === 'js' ? 'es2022' : undefined,
+        charset: 'utf8',
+        legalComments: 'none',
+      }),
+      testo = TESTATA + code;
+    scrivi(f, testo);
+    html = html.replace(new RegExp(`${f}\\?v=[^"]*`), `${f}?v=${createHash('sha256').update(testo).digest('hex').slice(0, 8)}`);
+  }
+  scrivi(pagina, html);
+}
+if (controlla && vecchi.length) {
+  console.log('da ricostruire: ' + vecchi.join(', '));
+  process.exit(1);
+}
+if (!controlla) console.log(vecchi.length ? 'fatti: ' + vecchi.join(', ') : 'già aggiornati');

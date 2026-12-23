@@ -1,9 +1,10 @@
 // Gioco: Sfide lampo. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/sfide.js.
 G.sfide = {
   n: 'Sfide lampo',
-  sub: 'Un minuto, oggetti di casa, tifo',
+  min: 2,
+  sub: 'Un minuto, uno contro uno',
   ic: 'trophy',
-  c: ['#c86bff', '#7421ad'],
+  c: '#a94be0',
   tv: 'Uno contro uno, un minuto.',
   need: 'Servono oggetti di casa: cambia prova se manca qualcosa',
   how: [

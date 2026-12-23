@@ -1,9 +1,10 @@
 // Gioco: Canticchiala. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/canta.js.
 G.canta = {
   n: 'Canticchiala',
+  min: 2,
   sub: 'Solo «mmm», niente parole',
   ic: 'music',
-  c: ['#ff4f7b', '#a80f3e'],
+  c: '#e8416f',
   tv: 'Canticchia a bocca chiusa: gli altri indovinano il titolo.',
   how: [
     'Una persona vede il titolo e canticchia a bocca chiusa per 30 secondi. Con il telefono lo vede solo lei, senza gli altri girati.',
@@ -16,11 +17,12 @@ G.canta = {
     R.ps = draw('canta', 1, R.team ? team(R.team) : here());
     R.i = deal('canta');
   },
+  diff: R => R.s < 2,
   view: R => {
     const x = tx(R),
       f = tel(R.ps[0]);
     return R.s === 0
-      ? `${cast(['Canticchia'])}${avviso(f ? 'Il titolo appare solo sul suo telefono' : R.team ? `Squadra ${N(R.team)}, di spalle alla TV` : 'Tutti gli altri di spalle alla TV', f ? 'smartphone' : 'eye')}${btn('timer', 'Via, 30 secondi', 'pri', 3)}`
+      ? `${cast(['Canticchia'])}${avviso(f ? 'Il titolo appare solo sul suo telefono' : R.team ? `Squadra ${N(R.team)}, di spalle alla TV` : 'Tutti gli altri di spalle alla TV', f ? 'smartphone' : 'eye')}${R.team && f ? mid(`Deve indovinare la squadra <b>${N(R.team)}</b>`) : ''}${btn('timer', 'Via, 30 secondi', 'pri', 3)}`
       : R.s === 1
         ? `${avviso(f ? 'Pronti!' : 'Giratevi!')}${count()}`
         : R.s < 5
