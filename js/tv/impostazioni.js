@@ -1,28 +1,29 @@
-// Impostazioni della serata: sorprese, suoni e aspetto, telefoni, dati salvati e «Ricomincia da zero».
+// Impostazioni della serata: schermo e suoni, sorprese, dati salvati, telefoni e «Ricomincia da zero».
 const impoView = () => {
   const riga = (t, s, c) => `<div><span class="g">${t}${s ? `<small>${s}</small>` : ''}</span>${c}</div>`,
     prima = salvata('prima');
   return `<div class="head"><h2>Impostazioni</h2><button class="tondo" data-a="side" data-v="" aria-label="Chiudi">${ico('x')}</button></div>
-  <h3>Contenuti</h3><div class="lista">${seraRiga()}</div>
-  <h3>Shottino a sorpresa</h3><p class="mu sotto">Vale in tutti i giochi e nel Secret Santa. Arriva tra un turno e l’altro, solo a chi ha scelto «Beve».</p>${seg(
+  <h3>Schermo e suoni</h3><div class="lista"><div>${audioView()}</div>${riga('Schermo intero', 'Per la TV. Si esce con Esc', interoBtn())}${riga('Aspetto', '', seg('tema', ASPETTI, S.tema))}</div>
+  <h3>La serata</h3><div class="lista">${seraRiga()}
+  <div class="larga"><span class="g">Shottino a sorpresa<small>Tra un turno e l’altro, solo a chi ha scelto «Beve»</small></span>${seg(
     'freq',
     Object.entries(FREQ).map(([k, f]) => [k, f[0]]),
     S.freq,
-  )}
-  <div class="row l" style="margin-top:.8rem"><span>Massimo a testa</span><button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>${btn('shot', 'Fallo uscire adesso', 'sm')}</div>
-  <h3>Missione segreta</h3><p class="mu sotto">${MIS_INFO}</p><div class="lista">${riga('Accesa', 'Servono almeno tre persone e due telefoni', sw('misO', S.mis.on, 'Missione segreta'))}${
+  )}</div>
+  ${riga('Shottini a testa', 'Al massimo, in tutta la serata', `<button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>`)}
+  ${riga('Fallo uscire adesso', '', btn('shot', 'Shottino', 'sm'))}
+  ${riga('Missione segreta', MIS_INFO, sw('misO', S.mis.on, 'Missione segreta'))}${
     S.mis.on
-      ? riga('Quanto spesso', '', seg('misF', MIS_FREQ, S.mis.ogni)) +
-        riga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Parti', 'sm'))
+      ? riga('Quanto spesso', 'Servono almeno tre persone e due telefoni', seg('misF', MIS_FREQ, S.mis.ogni)) +
+        riga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Missione', 'sm'))
       : ''
   }</div>
-  <h3>Dati della serata</h3><p class="mu sotto">Si salvano da soli su questo computer a ogni mossa: se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
-  <div class="lista">${riga('Copia su file', 'Per continuare su un altro computer', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
-  ${riga('Azzera i punti', 'Restano persone, squadre e telefoni', btn('zero', sure === 'zero' ? 'Tocca ancora' : 'Azzera', 'sm'))}
+  <h3>Dati</h3><p class="mu sotto">Si salvano da soli a ogni mossa. Se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
+  <div class="lista">${riga('Azzera i punti', 'Restano persone, squadre e telefoni', btn('zero', sure === 'zero' ? 'Tocca ancora' : 'Azzera', 'sm'))}
   ${riga('Ricomincia da zero', 'Cancella persone, squadre, punti, Secret Santa e partite', btn('reset', 'Ricomincia', 'sm rosso'))}
-  ${prima ? riga('Serata di prima', descrivi(prima), btn('prima', sure === 'prima' ? 'Tocca ancora' : 'Riprendi', 'sm')) : ''}</div>
-  <h3>Schermo e suoni</h3><div class="lista">${riga('Aspetto', '', seg('tema', ASPETTI, S.tema))}<div>${audioView()}</div></div>
-  ${S.net ? `<h3>Telefoni</h3><div class="lista">${riga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm'))}</div>` : ''}`;
+  ${prima ? riga('Serata di prima', descrivi(prima), btn('prima', sure === 'prima' ? 'Tocca ancora' : 'Riprendi', 'sm')) : ''}
+  ${riga('Copia su file', 'Per continuare su un altro computer', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
+  ${S.net ? riga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm')) : ''}</div>`;
 };
 // Soft o Normale: si chiede quando si aggiungono i giocatori e si cambia da qui, anche a metà di un gioco
 const seraRiga = () =>

@@ -45,6 +45,13 @@
 .prima .lista > * {
   padding: 0.85rem 1.3rem;
 }
+.prima .altre .i {
+  transform: rotate(90deg);
+  color: var(--mu);
+}
+.prima .altre:hover {
+  background: var(--fill);
+}
 .prima .lista b {
   font-size: max(15px, 1.12rem);
 }

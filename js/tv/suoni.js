@@ -91,9 +91,10 @@ for (const x of ['pointerdown', 'keydown'])
     },
     true,
   );
-// volume e prova: all'ingresso, nella Bomba e nel pannello dell'altoparlante
+// volume e prova: all'ingresso, nella Bomba e nelle impostazioni
 const audioView = () =>
   `<div class="volume"><button class="tondo" data-a="sound" data-v="" aria-label="${S.sound ? 'Spegni i suoni' : 'Accendi i suoni'}" aria-pressed="${!S.sound}">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><input type="range" id="vol" min="0" max="100" step="5" value="${S.sound ? S.vol : 0}" aria-label="Volume dei suoni">${btn('provaS', ico('play') + 'Prova il suono', 'sm')}</div>`;
+const interoBtn = () => btn('full', ico('maximize') + 'Schermo intero', 'sm');
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
@@ -104,21 +105,11 @@ Object.assign(ACT, {
       if (uscita) uscita.gain.value = 0;
       parla('');
     }
-    if ($('#regole').open) ACT.volumeV();
   },
-  volume: () => {
-    const d = $('#regole');
-    d.innerHTML = `<h2>Volume</h2>${audioView()}<p class="mu">Se non si sente, controllate che sulla TV sia scelto l’audio del computer.</p><form method="dialog"><button class="btn pri">Fatto</button></form>`;
-    stop();
-    d.showModal();
-    return 2;
-  },
-  volumeV: () => ($('#regole .volume').outerHTML = audioView()),
   provaS: () => {
     S.sound = true;
     S.vol = Math.max(S.vol, 30);
     jingle();
-    if ($('#regole').open) ACT.volumeV();
     say('Non si sente? Alzate il volume del computer e della TV');
   },
 });

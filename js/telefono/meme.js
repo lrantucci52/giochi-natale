@@ -22,8 +22,8 @@ const quadroDi = f => {
 };
 // dove nascono le caselle aggiunte: in basso, in alto, poi al centro
 const NUOVE = [
-  [5, 72, 90, 24, 'b', 0, ''],
-  [5, 4, 90, 24, 'b', 0, ''],
+  [4, 80, 92, 18, 'b', 0, ''],
+  [4, 2, 92, 18, 'b', 0, ''],
   [15, 38, 70, 24, 'b', 0, ''],
   [25, 55, 50, 18, 'b', 0, ''],
 ];
@@ -117,7 +117,7 @@ Object.assign(V, {
       id: 'txt',
       type: 'text',
       autocomplete: 'off',
-      maxlength: q ? Scritte.LETTERE : Scritte.SOPRA,
+      maxlength: q ? Scritte.lettere(q, f.w / f.h) : Scritte.SOPRA,
       placeholder: q ? `Scritta ${B.su + 1}` : 'La tua battuta',
       'aria-label': q ? `Scritta ${B.su + 1} dentro la foto` : 'La battuta sopra la foto',
       on: {

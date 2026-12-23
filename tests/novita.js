@@ -160,6 +160,9 @@ const T = (n, c, x = '') => {
     S.view = 'home';
     S.R = null;
     render();
+    S.cat = 'bluff';
+    render();
+    S.cat = '';
     document.querySelector('[data-v=vero]').click();
     document.querySelector('[data-a=avvia]').click();
   });
@@ -220,7 +223,14 @@ const T = (n, c, x = '') => {
   await p.fill('#cerca', 'jeop');
   T('la ricerca trova anche con altre parole', (await p.locator('.tile').count()) === 1);
   await p.fill('#cerca', '');
-  T('svuotata, tornano tutti', (await p.locator('.tile').count()) === (await J(() => TILES.length)));
+  T('svuotata, tornano gli otto «Per voi»', (await p.locator('.tile').count()) === 8);
+  await p.click('[data-a=cat][data-v=tutti]');
+  T('«Tutti» li ha tutti', (await p.locator('.tile').count()) === (await J(() => TILES.length)));
+  T(
+    'ogni gioco sta in un tipo solo e ha la sua frase',
+    await J(() => new Set(TILES).size === TILES.length && Object.keys(G).every(k => TILES.includes(k) && FRASI_G[k])),
+  );
+  await p.click('[data-a=cat][data-v=""]');
 
   /* tombola */
   T(
@@ -322,7 +332,7 @@ const T = (n, c, x = '') => {
   await q.click('text=Dai un’occhiata');
   T(
     'si entra anche con zero persone',
-    await K(() => S.view === 'home' && !S.people.length && document.querySelectorAll('.tile').length > 20),
+    await K(() => S.view === 'home' && !S.people.length && document.querySelectorAll('.tile').length === 8),
   );
   const aperti = await K(
     () =>
@@ -336,6 +346,7 @@ const T = (n, c, x = '') => {
       }).length,
   );
   T('ogni gioco si apre in prova e non lascia tracce', aperti === (await K(() => TILES.filter(g => G[g]).length)), aperti);
+  await q.click('[data-a=cat][data-v=quiz]');
   await q.click('[data-v=emoji]');
   await q.click('text=Avvia partita');
   await q.click('text=Mostra il titolo');

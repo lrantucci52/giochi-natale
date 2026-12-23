@@ -71,15 +71,24 @@ const primaOpz = g => {
     ]);
   return [...r, ...(o.opz?.() || [])];
 };
+// una pagina leggera: i primi tre punti delle regole e, se le scelte sono tante, le prime tre. Il resto è a un tocco
 const primaView = R => {
   const o = G[R.g],
-    L = primaOpz(R.g),
+    tutte = primaOpz(R.g),
+    poche = !R.altre && (tutte.length > 5 || tutte.some(x => x[3])),
+    L = poche ? tutte.slice(0, 3) : tutte,
+    nascoste = poche ? tutte.slice(3).map((x, i) => (i ? x[0][0].toLowerCase() + x[0].slice(1) : x[0])) : [],
     qrQui = S.net && !anyTel() && ((o.parola && S.segreti !== 'gira') || o.telefoni),
     sq = o.teams && S.teams.filter(t => team(t.id).length);
-  return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${o.need ? `<p class="mu">${o.need}.</p>` : ''}${o.crediti ? `<p class="crediti">${o.crediti}</p>` : ''}</div>
+  return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how
+    .slice(0, 3)
+    .map(x => `<li>${x}</li>`)
+    .join(
+      '',
+    )}</ol>${o.how.length > 3 ? `<div>${btn('regole', ico('book-open') + 'Tutte le regole', 'sm')}</div>` : ''}${o.need ? `<p class="mu">${o.need}.</p>` : ''}${o.crediti ? `<p class="crediti">${o.crediti}</p>` : ''}</div>
   <div>${
     L.length
-      ? `<div class="lista">${L.map(([t, s, c, sotto]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}${sotto ? `<div class="sottoz">${sotto}</div>` : ''}</div>`).join('')}</div>`
+      ? `<div class="lista">${L.map(([t, s, c, sotto]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}${sotto ? `<div class="sottoz">${sotto}</div>` : ''}</div>`).join('')}${nascoste.length ? `<button class="altre" data-a="altreS" data-v=""><span class="g"><b>Altre scelte</b><small>${lista(nascoste)}</small></span>${ico('chevron-right')}</button>` : ''}</div>`
       : ''
   }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;<b>${team(t.id).length}</b></span>`).join('')}${btn('go', 'Cambia', 'sm', 'teams')}</div>` : ''}${
     qrQui
@@ -98,8 +107,12 @@ Object.assign(ACT, {
   avvia: () => {
     const g = S.R.g;
     S.giro = 1;
+    if (!S.prova && !S.fatti.includes(g)) S.fatti.push(g);
     if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
     start(g);
+  },
+  altreS: () => {
+    S.R.altre = 1;
   },
   segreti: v => (S.segreti = v),
   diff: v => {

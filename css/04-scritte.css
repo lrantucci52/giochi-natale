@@ -20,6 +20,7 @@
   font-weight: 800;
   line-height: 1.06;
   letter-spacing: 0;
+  text-rendering: geometricPrecision;
   text-align: center;
   text-shadow:
     0.05em 0 var(--o),

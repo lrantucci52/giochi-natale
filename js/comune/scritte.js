@@ -2,7 +2,7 @@
 // Una casella è [x, y, larghezza, altezza, colore, gradi, testo]: percentuali della foto, dall'angolo in alto a sinistra;
 // colore «b» bianco con il bordo nero, «n» nero per le parti chiare. Una battuta è { t: sopra la foto, b: [caselle] }.
 const Scritte = {
-  MAX: 4,
+  MAX: 5,
   LETTERE: 60,
   SOPRA: 90,
   misura: null,
@@ -11,9 +11,13 @@ const Scritte = {
     c.font = '800 100px Inter, sans-serif';
     return c.measureText(testo).width;
   },
+  // sotto il 3,2% dell'altezza della foto non si legge più dal divano
+  minima: r => 3.2 / r,
+  // quante lettere stanno in una casella senza diventare illeggibili
+  lettere: ([, , l, a], r) => Math.max(12, Math.min(Scritte.LETTERE, Math.round((l * a) / r / (Scritte.minima(r) ** 2 * 0.62)))),
   // la scritta più grande che sta nella casella: { f: altezza del carattere in centesimi della larghezza della foto, righe }
   adatta(testo, [, , l, a], r) {
-    const parole = testo.toUpperCase().split(' '),
+    const parole = testo.split(' '),
       alta = a / r, // tutto in centesimi della larghezza della foto
       spazio = Scritte.larga('A A') - Scritte.larga('AA'),
       W = parole.map(p => Scritte.larga(p)),
@@ -22,17 +26,17 @@ const Scritte = {
         let x = 0;
         parole.forEach((p, i) => {
           const w = (W[i] * f) / 100;
-          if (righe.at(-1).length && x + w + (spazio * f) / 100 > l) {
+          if (righe.at(-1).length && x + w + (spazio * f) / 100 > l * 0.98) {
             righe.push([]);
             x = 0;
           }
           x += w + (righe.at(-1).length ? (spazio * f) / 100 : 0);
           righe.at(-1).push(p);
         });
-        return { f, righe: righe.map(q => q.join(' ')), sta: righe.length * f * 1.06 <= alta && Math.max(...W) * f <= l * 100 };
+        return { f, righe: righe.map(q => q.join(' ')), sta: righe.length * f * 1.06 <= alta && Math.max(...W) * f <= l * 98 };
       },
-      minimo = Math.min(4.5 / r, 5);
-    let f = Math.min(alta / 1.06, 14);
+      minimo = Scritte.minima(r);
+    let f = Math.min(alta / 1.06, 14 / r);
     while (f > minimo && !prova(f).sta) f *= 0.95;
     return prova(Math.max(f, minimo));
   },

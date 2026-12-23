@@ -115,6 +115,7 @@
       "js/giochi/lingua.js",
       "js/giochi/mai.js",
       "js/giochi/tombola.js",
+      "js/tv/elenco-giochi.js",
       "js/tv/pagine.js",
       "js/tv/impostazioni.js",
       "js/tv/telefoni.js",

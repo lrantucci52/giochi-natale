@@ -229,3 +229,10 @@ h3 small {
   width: min(100%, 40rem);
   text-align: left;
 }
+/* una scelta con tante voci va sotto la sua scritta */
+#side .larga {
+  flex-wrap: wrap;
+}
+#side .larga .g {
+  flex: 1 1 100%;
+}

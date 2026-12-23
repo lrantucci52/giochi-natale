@@ -16,16 +16,27 @@
   flex: none;
   white-space: nowrap;
 }
+/* i tipi di gioco: su schermi stretti scorrono di lato */
+.scorri {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  border-radius: 0.8rem;
+  scrollbar-width: none;
+}
+.scorri .seg {
+  flex-wrap: nowrap;
+}
 .filtri {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.7rem 1.2rem;
   align-items: center;
   margin-bottom: 1.1rem;
 }
 .cerca {
   position: relative;
-  flex: 0 1 19rem;
+  flex: 0 1 13rem;
+  min-width: 8rem;
   margin-left: auto;
 }
 .cerca .i {
@@ -47,11 +58,10 @@
   max-height: 68rem;
 }
 #elenco section {
-  flex: var(--r) 1 auto;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  max-height: calc(var(--r) * 13rem);
 }
 #elenco h2 {
   font-size: clamp(20px, 1.55rem, 70px);
@@ -92,6 +102,55 @@
 }
 .tile:active {
   transform: scale(0.97);
+}
+/* poche schede e grandi: nome, che cosa si fa, eventuale nota in fondo */
+.tiles.grandi {
+  --c: 4;
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.tiles.grandi.n1,
+.tiles.grandi.n2,
+.tiles.grandi.n4 {
+  --c: 2;
+}
+.tiles.grandi.n3,
+.tiles.grandi.n5,
+.tiles.grandi.n6 {
+  --c: 3;
+}
+.grandi .tile {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  gap: 0.5rem;
+  align-items: start;
+  align-content: start;
+  min-height: 12rem;
+  padding: 1.5rem;
+  border-radius: 1.6rem;
+}
+.grandi .tile .icona {
+  width: 3.6rem;
+  height: 3.6rem;
+  margin-bottom: 0.5rem;
+  border-radius: 1rem;
+}
+.grandi .tile .icona .i {
+  width: 2rem;
+  height: 2rem;
+}
+.grandi .tile b {
+  font-size: 1.7rem;
+}
+.grandi .tile small {
+  font-size: max(14px, 1.22rem);
+  text-wrap: pretty;
+}
+.grandi .note {
+  align-self: end;
+  font-size: max(13px, 0.95rem);
+  font-weight: 600;
+  color: var(--mu);
 }
 .tile .icona {
   width: 2.7rem;
@@ -383,10 +442,6 @@
 }
 .volume input {
   flex: 1;
-}
-#regole .volume {
-  margin: 1rem 0;
-  width: 100%;
 }
 /* la classifica dei regali aspetta che il voto sia salito, per non rovinare la sorpresa */
 .stage:has([data-conta]) .bar {

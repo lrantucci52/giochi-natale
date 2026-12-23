@@ -1,120 +1,10 @@
-// Schermate fuori dai giochi: ingresso, elenco dei giochi, gioco vostro, fine serata, testata e pannello Persone.
-const TILES = [
-  'trivia',
-  'disegna',
-  'carte',
-  'meme',
-  'lingua',
-  'vero',
-  'mai',
-  'probabile',
-  'conosci',
-  'completa',
-  'lati',
-  'soldi',
-  'cinque',
-  'impostore',
-  'lupus',
-  'intesa',
-  'manche',
-  'canta',
-  'ridere',
-  'stress',
-  'sfide',
-  'bomba',
-  'emoji',
-  'numero',
-  'sapientoni',
-  'chi',
-  'navale',
-  'tombola',
-  'santa',
-  'libero',
-].filter(k => !(k in TESTI) || TESTI[k].length);
-const TINFO = {
-  libero: {
-    n: 'Un gioco vostro',
-    sub: 'Segnate chi vince',
-    cerca: 'carte briscola scopa uno saltacavallo mercante in fiera altro punti',
-    ic: 'spade',
-    c: '#6b6b75',
-  },
-  santa: {
-    n: 'Secret Santa',
-    sub: 'Si scarta e si vota',
-    cerca: 'regali natale pacchi voto',
-    ic: 'gift',
-    c: '#1f8a4c',
-  },
-};
-/* elenco dei giochi: categorie, ricerca, in gara e per svago */
-const CATEGORIE_G = {
-  '': 'Tutti',
-  insieme: 'Tutti insieme',
-  squadre: 'A squadre',
-  sfide: 'Sfide veloci',
-  natale: 'Classici',
-};
-const GRUPPI = {
-  insieme: [
-    'trivia',
-    'disegna',
-    'carte',
-    'meme',
-    'lingua',
-    'vero',
-    'mai',
-    'probabile',
-    'conosci',
-    'completa',
-    'lati',
-    'soldi',
-    'impostore',
-    'lupus',
-    'numero',
-  ],
-  squadre: ['sapientoni', 'chi', 'navale', 'manche', 'intesa', 'canta'],
-  sfide: ['trivia', 'lingua', 'cinque', 'stress', 'sfide', 'ridere', 'bomba', 'emoji', 'numero'],
-  natale: ['tombola', 'santa', 'libero'],
-};
-const semplice = t =>
-  t
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/’/g, "'");
-const elencoView = () => {
-  const q = semplice(S.cerca).trim().split(/\s+/).filter(Boolean),
-    L = TILES.filter(k => {
-      const t = TINFO[k] || G[k];
-      return q.length
-        ? q.every(x => semplice(`${t.n} ${t.sub} ${t.cerca || ''} ${t.tv || ''}`).includes(x))
-        : !S.cat || GRUPPI[S.cat].includes(k);
-    }),
-    tile = k => {
-      const t = TINFO[k] || G[k];
-      return `<button class="tile" style="--g:${t.c}" data-a="${TINFO[k] ? 'go' : 'play'}" data-v="${k}"><span class="icona">${ico(t.ic)}</span><b>${t.n}</b><small>${t.sub}</small></button>`;
-    },
-    svago = k => (k === 'santa' ? true : k === 'libero' ? false : !inGara(k)),
-    gruppo = (t, s, L) =>
-      L.length
-        ? `<section style="--r:${Math.ceil(L.length / 6)}"><h2>${t}<small>${s}</small></h2><div class="tiles">${L.map(tile).join('')}</div></section>`
-        : '';
-  return (
-    gruppo(
-      'In gara',
-      'Danno punti per la classifica della serata',
-      L.filter(k => !svago(k)),
-    ) + gruppo('Per svago', 'Solo per divertirsi, senza classifica', L.filter(svago)) ||
-    `<div class="stage"><p class="mid mu">Nessun gioco trovato</p>${btn('cat', 'Mostra tutti i giochi')}</div>`
-  );
-};
+// Schermate fuori dai giochi: ingresso, gioco vostro, fine serata, testata e pannello Persone.
 // barra in fondo: a partita avviata resta vuota, le scelte si fanno prima
 const sottoView = () => {
   const R = S.R,
     prima = R.s === 'prima';
   if (R.g === 'lupus' && !prima && !['chi', 'set', 'fine'].includes(R.s)) return '';
-  return `${S.prova ? provaView(R.g) : ''}${prima || app.querySelector('[data-a=next]') ? (app.querySelector('[data-a=caso]') ? '' : btn('caso', ico('dices') + 'Altro gioco a caso')) : ''}`;
+  return `${S.prova ? provaView(R.g) : ''}${S.casuale && (prima || app.querySelector('[data-a=next]')) && !app.querySelector('[data-a=caso]') ? btn('caso', ico('dices') + 'Altro gioco a caso') : ''}`;
 };
 let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
@@ -135,7 +25,7 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = here().length,
     t = conTel(here()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button><button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
 };
 const sideView = () =>
   P(avEd)?.av
@@ -169,7 +59,7 @@ Object.assign(VIEW, {
     const n = here().length;
     if (!S.people.length && !S.aggiungi)
       return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
-    return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}${audioView()}</div></div>
+    return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}<div class="row l">${audioView()}${interoBtn()}</div></div></div>
     <div class="row many" style="max-width:80rem">${here()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join(
@@ -181,7 +71,7 @@ Object.assign(VIEW, {
     }</div>`;
   },
   home: () =>
-    `${consiglio()}${nuovaV ? `<div class="fascia"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}<div class="filtri">${seg('cat', Object.entries(CATEGORIE_G), S.cat)}<label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca un gioco" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`,
+    `${consiglio()}${nuovaV ? `<div class="fascia"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}${giochiView()}`,
   libero: () => {
     const L = S.libero;
     return !here().length
@@ -235,10 +125,6 @@ Object.assign(ACT, {
     return 2;
   },
   aggiungi: () => (S.aggiungi = true),
-  cat: v => {
-    S.cat = v;
-    S.cerca = '';
-  },
   go: v => {
     S.view = v;
     S.R = null;

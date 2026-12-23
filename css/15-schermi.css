@@ -20,6 +20,9 @@
   }
 }
 @media (max-width: 1180px) {
+  .scorri .seg button {
+    padding-inline: 0.8rem;
+  }
   .top {
     flex-wrap: nowrap;
   }
@@ -279,9 +282,7 @@
   }
 }
 @media (max-width: 640px) {
-  .top .icona,
-  .top [data-a="volume"],
-  .top [data-a="full"] {
+  .top .icona {
     display: none;
   }
   .tile b {
@@ -462,5 +463,67 @@
   .cast:has(~ .card) .big,
   .cast .big {
     font-size: 23px;
+  }
+}
+/* pagina «Giochi»: due colonne di schede grandi su tablet in verticale, una lista sui telefoni */
+@media (max-width: 1000px) {
+  .tiles.grandi[class] {
+    --c: 2;
+  }
+  .grandi .tile {
+    min-height: 0;
+  }
+}
+@media (max-width: 640px) {
+  .filtri {
+    flex-wrap: wrap;
+  }
+  .scorri .seg {
+    width: max-content;
+  }
+  .tiles.grandi[class] {
+    --c: 1;
+    gap: 0.6rem;
+  }
+  .grandi .tile {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.15rem 0.9rem;
+    padding: 0.9rem 1rem;
+    border-radius: 1.2rem;
+  }
+  .grandi .tile .icona {
+    grid-row: 1 / span 3;
+    width: 2.8rem;
+    height: 2.8rem;
+    margin: 0;
+    align-self: center;
+  }
+  .grandi .tile b {
+    font-size: 17px;
+  }
+  .grandi .tile small,
+  .grandi .note {
+    grid-column: 2;
+    font-size: 14px;
+  }
+}
+@media (max-height: 500px) and (min-width: 641px) {
+  .tiles.grandi[class] {
+    --c: 2;
+    gap: 0.6rem;
+  }
+  .grandi .tile {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.1rem 0.9rem;
+    min-height: 0;
+    padding: 0.8rem 1rem;
+  }
+  .grandi .tile .icona {
+    grid-row: 1 / span 3;
+    margin: 0;
+  }
+  .grandi .tile small,
+  .grandi .note {
+    grid-column: 2;
   }
 }

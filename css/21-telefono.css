@@ -920,7 +920,7 @@ h1.corto {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-  border-radius: 18px;
+  border-radius: 12px;
   background: #fff;
 }
 .quadro .istantanea {

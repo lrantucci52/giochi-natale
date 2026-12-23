@@ -50,6 +50,8 @@ fs.mkdirSync(O, { recursive: true });
   await f('01home', () => {
     render();
   });
+  for (const k of ['ridere', 'quiz', 'natale', 'tutti']) await f('01home' + k, `S.cat='${k}';render()`);
+  await p.evaluate(() => (S.cat = ''));
   await f('02score', () => {
     makeTeams(3);
     S.view = 'score';
@@ -115,6 +117,10 @@ fs.mkdirSync(O, { recursive: true });
     S.santa = null;
     S.view = 'home';
     side = true;
+    render();
+  });
+  await f('11impo', () => {
+    side = 'impo';
     render();
   });
   await f('11av', () => {

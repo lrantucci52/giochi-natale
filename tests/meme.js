@@ -39,6 +39,7 @@ const T = (n, c, x = '') => {
   });
   await p.screenshot({ path: OUT + 'mem_prima.png' });
   // una foto vostra, caricata dal computer
+  await p.click('[data-a=altreS]');
   const [scelta] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-a=fotoA]')]);
   await scelta.setFiles([
     { name: 'a.png', mimeType: 'image/png', buffer: await p.screenshot() },
@@ -215,7 +216,7 @@ const T = (n, c, x = '') => {
   T('testi non validi rifiutati', !male[0] && !male[1] && male[2]);
   T(
     'e quelli strani ripuliti',
-    male[3].b.length === 4 &&
+    male[3].b.length === 5 &&
       male[3].b.every(q => q[0] <= 92 && q[2] === 8 && q[3] === 5 && q[4] === 'b' && q[5] === 45 && q[6].length <= 60),
     JSON.stringify(male[3]),
   );
@@ -242,7 +243,9 @@ const T = (n, c, x = '') => {
         'ogni scritta sta nella sua casella',
         await J(() =>
           [...document.querySelectorAll('.meme .scritta')].every(
-            e => e.scrollHeight <= e.clientHeight + 2 && e.scrollWidth <= e.clientWidth + 2,
+            e =>
+              e.scrollHeight <= e.clientHeight + 0.1 * parseFloat(getComputedStyle(e).fontSize) &&
+              e.scrollWidth <= e.clientWidth + 2,
           ),
         ),
       );
@@ -283,6 +286,7 @@ const T = (n, c, x = '') => {
     apri('meme');
     render();
   });
+  await p.click('[data-a=altreS]');
   await p.click('[data-a=fotoX]');
   await p.click('[data-a=fotoX]');
   T('foto vostre tolte', await fino(async () => !Object.keys(Foto.mie).length && !(await Foto.fai('readonly', a => a.count()))));

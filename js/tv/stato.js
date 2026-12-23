@@ -80,7 +80,8 @@ const fresh = () => ({
   liv: 't', // tono delle frasi: s soft, h hard, t tutti e due
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
   svago: {}, // gioco: true = per svago, false = in gara (se manca vale SVAGO, in js/tv/punti.js)
-  cat: '',
+  cat: '', // tipo di giochi aperto nella pagina «Giochi»: vuoto = Per voi (js/tv/elenco-giochi.js)
+  fatti: [], // giochi già avviati stasera
   cerca: '',
   casuali: [], // già usciti con «Gioco a caso»
   quanti: {}, // gioco: quante persone o frasi per giro, se non va bene il numero consigliato

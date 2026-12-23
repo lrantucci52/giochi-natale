@@ -52,6 +52,14 @@ const finito = () => {
   const b = S.R?.b;
   if (b && S.view === 'game' && !side && chiVota(b).length && chiVota(b).every(i => i in b.v)) chiudiVoto();
 };
+// un campo per ogni scritta della foto
+const moduloMeme = (x, i) =>
+  `<form id="manF" class="add piu">${x.b
+    .map(
+      (q, k) =>
+        `<input type="text" id="manI${k || ''}" maxlength="${Scritte.lettere(q, x.w / x.h)}" autocomplete="off" placeholder="Scritta ${k + 1}" aria-label="Scritta ${k + 1} di ${N(i)}">`,
+    )
+    .join('')}<button class="btn pri">Segna</button></form>`;
 const votoView = R => {
   const b = R.b,
     w = chiVota(b),
@@ -70,12 +78,7 @@ const votoView = R => {
                 )
                 .join('')}</div>`
             : b.type === 'meme' && fotoDi(R.foto).b
-              ? `<form id="manF" class="add piu">${fotoDi(R.foto)
-                  .b.map(
-                    (q, k) =>
-                      `<input type="text" id="manI${k || ''}" maxlength="${Scritte.LETTERE}" autocomplete="off" placeholder="Scritta ${k + 1}" aria-label="Scritta ${k + 1} di ${N(m)}">`,
-                  )
-                  .join('')}<button class="btn pri">Segna</button></form>`
+              ? moduloMeme(fotoDi(R.foto), m)
               : `<form id="manF" class="add"><input type="${b.type === 'numero' ? 'number' : 'text'}" step="any" id="manI" maxlength="90" autocomplete="off" aria-label="Risposta di ${N(m)}"><button class="btn pri">Segna</button></form>`
         }</div>`
       : w.some(i => !tel(i))
