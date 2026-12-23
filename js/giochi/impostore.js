@@ -7,7 +7,7 @@ G.impostore = {
   tv: 'Dite una parola a testa. Qualcuno sta bluffando: scopritelo.',
   min: 4,
   how: [
-    'Ognuno vede in segreto la stessa parola, sul telefono o davanti alla TV con gli altri girati. L’impostore vede solo la categoria. Da 9 persone in su gli impostori sono 2 e non si conoscono.',
+    'Ognuno vede in segreto la stessa parola sul telefono. Tranne l’impostore, che scopre solo di esserlo.',
     'A turno ognuno dice una sola parola collegata: due giri, uno solo se siete più di 8.',
     'Discutete per 2 minuti, poi si vota.',
     '1 punto a chi ha votato un impostore, 2 a ogni impostore non scoperto, 1 all’impostore scoperto che indovina la parola.',
@@ -15,22 +15,64 @@ G.impostore = {
   init: R => {
     R.ps = mix(here()).map(p => p.id);
     R.i = deal('impostore');
-    R.imp = mix(R.ps).slice(0, R.ps.length > 8 ? 2 : 1);
+    R.reg = { ...S.imp }; // le regole scelte prima di iniziare, valgono per tutta la partita
+    R.imp = mix(R.ps).slice(0, impQuanti(R.ps.length));
     R.vis = {};
     R.first = R.ps.find(i => !R.imp.includes(i));
   },
-  segreto: (R, id) =>
-    R.imp.includes(id)
-      ? { l: `Categoria: ${tx(R).c}`, w: 'Sei l’impostore', d: 'Non conosci la parola: ascolta e fai finta di niente.' }
-      : { l: 'La parola è', w: tx(R).t, d: 'Non dirla: fai capire che la sai.' },
-  diff: R => R.s === 0 && !Object.keys(R.vis).length,
+  opz: () => {
+    const n = here().length,
+      max = impMax(n);
+    return [
+      [
+        'L’impostore sa la categoria',
+        S.imp.cat ? 'Per esempio: «Cose che si mangiano»' : 'Parte senza sapere di che cosa si parla',
+        sw('impO', S.imp.cat, 'L’impostore sa la categoria', 'cat'),
+      ],
+      [
+        'L’impostore ha un aiuto',
+        S.imp.aiuto ? 'Una parola che c’entra: per «gelato», «estate»' : 'Deve capire tutto dagli altri',
+        sw('impO', S.imp.aiuto, 'L’impostore ha un aiuto', 'aiuto'),
+      ],
+      ...(max > 1
+        ? [
+            [
+              'Quanti impostori',
+              'Se sono più di uno, non si conoscono tra loro',
+              seg(
+                'impN',
+                Array.from({ length: max }, (_, i) => [i + 1, i + 1]),
+                impQuanti(n),
+              ),
+            ],
+          ]
+        : []),
+    ];
+  },
+  segreto: (R, id) => {
+    const x = tx(R),
+      imp = R.imp.includes(id);
+    return {
+      ...(imp
+        ? {
+            l:
+              [R.reg.cat && `Categoria: ${x.c}`, R.reg.aiuto && x.a && `Aiuto: ${x.a}`].filter(Boolean).join('\n') ||
+              'Non sai niente',
+            w: 'Sei l’impostore',
+            d: 'Non conosci la parola: ascolta gli altri e fai finta di niente.',
+          }
+        : { l: 'La parola è', w: x.t, d: 'Non dirla: fai capire che la sai.' }),
+      // la «i» c'è per tutti ed è identica da fuori: se la parola non ha bisogno di spiegazioni dice come si gioca
+      i: !imp && x.es ? x.es[0] : IMP_REGOLA,
+    };
+  },
   view: R => {
     const L = R.ps.map(P).filter(Boolean),
       two = R.imp.length > 1;
     return R.s === 0
       ? guarda(R, 'impS')
       : R.s === 1
-        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${two ? ' Gli impostori sono due.' : ''}`)}${btn('timer', 'Giri finiti: 2 minuti per discutere', 'pri', 120)}`
+        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${two ? ` Gli impostori sono ${R.imp.length}.` : ''}`)}${btn('timer', 'Giri finiti: 2 minuti per discutere', 'pri', 120)}`
         : R.s === 1.5
           ? `${mid('Chi è l’impostore?')}${time()}${row(btn('impA', 'Si vota', 'pri'), pausa())}`
           : R.s === 2
@@ -42,10 +84,10 @@ G.impostore = {
               : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? 'Gli impostori erano' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}` : again()}`;
   },
   tel: (R, id) =>
-    !R.ps.includes(id)
+    R.s !== 0 && !R.ps.includes(id)
       ? null
       : R.s === 0
-        ? { v: 'segreto', k: 'imp' + R.id, t: 'La tua parola', my: R.vis[id] || null, ...G.impostore.segreto(R, id) }
+        ? segretoTel(R, id, 'imp', 'La tua parola')
         : R.s < 3
           ? {
               v: 'attesa',
@@ -55,7 +97,7 @@ G.impostore = {
           : null,
   ruolo: (R, id) => (R.s > 0 && R.s < 3 && R.ps.includes(id) ? { b: 'la mia parola', ...G.impostore.segreto(R, id) } : null),
   voto: (R, id, k) => {
-    if (k === 'imp' + R.id && R.ps.includes(id)) visto(R, id);
+    if (R.s === 0) segretoVoto(R, id, k, 'imp');
   },
   chiuso: (R, b) => {
     const t = primi(conta(b));
@@ -72,6 +114,11 @@ G.impostore = {
     ACT.impA();
   },
 };
+const IMP_REGOLA =
+  'A turno ognuno dice una sola parola collegata a quella segreta. Chi non la conosce bluffa. Alla fine si vota chi è l’impostore.';
+// quanti impostori: li sceglie chi prepara la partita, se no 1 fino a 8 persone, 2 fino a 15, poi 3
+const impMax = n => Math.max(1, Math.min(4, Math.floor((n - 1) / 3))),
+  impQuanti = n => Math.min(impMax(n), S.imp.n || (n > 15 ? 3 : n > 8 ? 2 : 1));
 const impFine = R => {
   if (!R.vt) return;
   R.sel = Object.keys(R.vt).filter(i => R.imp.includes(R.vt[i]));
@@ -80,6 +127,10 @@ const impFine = R => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  impO: v => (S.imp[v] = !S.imp[v]),
+  impN: v => {
+    S.imp.n = +v;
+  },
   impS: () => {
     S.R.s = 1;
   },

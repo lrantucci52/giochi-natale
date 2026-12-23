@@ -10,6 +10,7 @@ G.numero = {
     'Ognuno scrive il suo numero dal telefono, oppure lo dice e lo segnate accanto al nome.',
     '1 punto a chi si avvicina di più.',
   ],
+  telefoni: 1,
   init: R => {
     R.i = deal('numero');
     R.v = {};
@@ -36,10 +37,11 @@ G.numero = {
               .join('')}</div>${again()}`
     }`;
   },
+  svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,
   chiuso: (R, b) => {
     R.v = b.v;
-    ACT.numero();
-    R.s = 3;
+    if (Object.keys(b.v).length) svela(R, 'numero');
+    else R.s = 3;
   },
 };
 

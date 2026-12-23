@@ -87,34 +87,12 @@ const elencoView = () => {
     `<div class="stage"><p class="mid mu">Nessun gioco trovato</p>${btn('cat', 'Mostra tutti i giochi')}</div>`
   );
 };
-// barra in fondo mentre si gioca
+// barra in fondo: a partita avviata resta vuota, le scelte si fanno prima
 const sottoView = () => {
-  const g = S.R.g;
-  if (g === 'lupus' && !['chi', 'set', 'fine'].includes(S.R.s)) return '';
-  return `${
-    S.prova
-      ? provaView(g)
-      : seg(
-          'gara',
-          [
-            [1, 'In gara'],
-            [0, 'Per svago'],
-          ],
-          inGara(g) ? 1 : 0,
-        )
-  }${
-    haDiff(g)
-      ? `<span class="row"><span class="mu">Difficoltà</span>${seg(
-          'diff',
-          [
-            [1, 'Facile'],
-            [2, 'Media'],
-            [3, 'Difficile'],
-          ],
-          S.diff,
-        )}</span>`
-      : ''
-  }${app.querySelector('[data-a=caso]') ? '' : btn('caso', ico('dices') + 'Altro gioco a caso')}`;
+  const R = S.R,
+    prima = R.s === 'prima';
+  if (R.g === 'lupus' && !prima && !['chi', 'set', 'fine'].includes(R.s)) return '';
+  return `${S.prova ? provaView(R.g) : ''}${prima || app.querySelector('[data-a=next]') ? (app.querySelector('[data-a=caso]') ? '' : btn('caso', ico('dices') + 'Altro gioco a caso')) : ''}`;
 };
 let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
@@ -135,7 +113,7 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = here().length,
     t = conTel(here()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? btn('regole', ico('book-open') + 'Regole') : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : `<button class="tondo" data-a="tema" data-v="" aria-label="${S.tema === 'dark' ? 'Aspetto chiaro' : 'Aspetto scuro'}">${ico(S.tema === 'dark' ? 'sun' : 'moon')}</button>`}<button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : `<button class="tondo" data-a="tema" data-v="" aria-label="${S.tema === 'dark' ? 'Aspetto chiaro' : 'Aspetto scuro'}">${ico(S.tema === 'dark' ? 'sun' : 'moon')}</button>`}<button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
 };
 const sideView = () =>
   P(avEd)?.av
@@ -217,7 +195,8 @@ Object.assign(VIEW, {
     ${F ? `${mid(F.tie ? 'Parità in fondo: ha deciso la sorte. Penitenza per' : 'In fondo alla classifica, penitenza per', 'mu')}<p class="big draw">${N(F.id)}</p>${F.ch != null ? card(TESTI.finale[F.ch].t, '', 'l') + btn('rifiuta', 'Non mi va, cambia') : `<div class="opts">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${row('<span class="mid mu">Scegline una, oppure</span>', btn('altre', 'Pescane altre tre'))}`}` : ''}${btn('go', 'Torna alla classifica', 'sm', 'score')}</div>`;
   },
   santa: () => santaView(),
-  game: () => `<div class="stage">${G[S.R.g].view(S.R)}</div>`,
+  game: () =>
+    `<div class="stage">${S.R.s === 'prima' ? primaView(S.R) : G[S.R.g][S.R.s === 'svela' ? 'svela' : 'view'](S.R)}</div>`,
 });
 
 /* azioni dei pulsanti */

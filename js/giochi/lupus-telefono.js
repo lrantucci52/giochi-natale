@@ -169,7 +169,7 @@ Object.assign(G.lupus, {
       };
     }
     if (!R.ps.includes(id)) return attesa('Giochi dalla prossima partita', 'Guarda la TV.');
-    if (R.s === 'ruoli') return { v: 'segreto', k: 'lr' + R.id, t: 'Il tuo ruolo', my: R.vis[id] || null, ...lupCarta(R, id) };
+    if (R.s === 'ruoli') return segretoTel(R, id, 'lr', 'Il tuo ruolo');
     if (R.s === 'fine') return attesa(R.vinc.includes(id) ? 'Hai vinto!' : 'Hai perso', 'Sulla TV ci sono i ruoli di tutti.');
     if (L.cac === id)
       return lupTel()
@@ -248,7 +248,7 @@ Object.assign(G.lupus, {
   voto: (R, id, k, v) => {
     const L = R.L;
     if (!R.ps.includes(id) || !L) return;
-    if (k === 'lr' + R.id && R.s === 'ruoli') return visto(R, id);
+    if (R.s === 'ruoli' && segretoVoto(R, id, k, 'lr')) return;
     if (L.cac === id && k === 'cac' + R.id && vivo(R, v)) return ACT.cac(v);
     if (!vivo(R, id)) return;
     if (

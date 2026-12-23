@@ -100,6 +100,7 @@ const tomScala = R =>
 G.tombola = {
   n: 'Tombola',
   min: 2,
+  prep: 1,
   sub: 'Telefoni o cartelle vere',
   cerca: 'numeri cartelle ambo terno cinquina premi soldi natale',
   ic: 'ticket',
@@ -193,7 +194,9 @@ const tomTempi = () =>
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  tomQ: v => (S.R.q = +v),
+  tomQ: v => {
+    S.R.q = +v;
+  },
   tomT: v => {
     S.tomT = +v;
     if (S.R.u.length || !S.tomT) tomOgni(S.R);

@@ -215,10 +215,10 @@ const T = (n, c, x = '') => {
       await fino(n => S.people.length > n, i);
     }
     const tieni = async f => {
-      await f.dispatchEvent('button.hold', 'pointerdown', { pointerId: 1 });
+      await f.dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
       return f.innerText('.seg2');
     };
-    const lascia = f => f.dispatchEvent('button.hold', 'pointerup', { pointerId: 1 });
+    const lascia = f => f.dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
     const id = n => J(n => S.people.find(x => x.name === n).id, n);
     const [n0, n1, n2, n3] = await Promise.all(NOMI.slice(0, 4).map(id));
     await J(n0 => {

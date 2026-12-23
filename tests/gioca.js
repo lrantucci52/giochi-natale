@@ -116,7 +116,10 @@ fs.mkdirSync(OUT, { recursive: true });
           if (lupTel() || (R.s === 'notte' && narrTel()))
             for (const k in RUOLI)
               if (
-                app.innerText.replace(R.L.frase, '').toLowerCase().includes(' ' + RUOLI[k].n.toLowerCase()) &&
+                app.innerText
+                  .replace(R.L.frase, '')
+                  .toLowerCase()
+                  .includes(' ' + RUOLI[k].n.toLowerCase()) &&
                 !R.L.cac &&
                 !['alba', 'rogo'].includes(R.s)
               )
@@ -350,6 +353,9 @@ fs.mkdirSync(OUT, { recursive: true });
       x =>
         ![
           'swap',
+          'cambia',
+          'probN',
+          'probR',
           'hint',
           'liv',
           'meta',

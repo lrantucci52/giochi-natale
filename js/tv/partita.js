@@ -1,6 +1,6 @@
 /* I GIOCHI. Per aggiungerne uno: un file in js/giochi con G.nome = {…}, uno in js/testi con TESTI.nome = […], e il nome in TILES (js/tv/pagine.js).
    n nome, sub sottotitolo, ic icona, c colori, tv regola breve, how regole, init preparazione, view schermata TV,
-   cerca altre parole per la ricerca, diff(R) che cosa cambia subito con la difficoltà (vero se cambia),
+   cerca altre parole per la ricerca, opz e parola le scelte prima di iniziare (js/tv/prima.js),
    end a tempo scaduto, chiuso(R, voto) quando si chiude un voto, tel(R, id) schermata del telefono. R.s è il momento della partita. */
 const segreta = (R, id, t, w, s, b, es) => ({ v: 'parola', es, k: `${R.g}${R.id}.${R.i}.${R.skip ?? ''}`, t, w, s, b });
 /* maggioranza e minoranza, per soldi e per questo o quello */
@@ -30,9 +30,9 @@ const meta2 = (R, a, b) =>
   ]
     .map(
       ([t, L]) =>
-        `<div>${big(t)}<p class="n">${L.length}</p><div class="row ${L.length > 6 ? 'many' : ''}">${L.map(i => tag(i)).join('')}</div></div>`,
+        `<div>${big(t)}<p class="n" data-conta="${L.length}">${L.length}</p><div class="row ${L.length > 6 ? 'many' : ''}">${arrivano(L)}</div></div>`,
     )
-    .join('')}</div>${mid(R.txt)}`;
+    .join('')}</div>${mid(R.txt, 'dopo')}`;
 const tabella = g => {
   const t = S.tab[g];
   if (!t?.length) return '';
@@ -44,23 +44,21 @@ const tabella = g => {
       '',
     )}</div>${t.length > 1 ? btn('chiudi', inGara(g) ? 'Chiudi la partita: 3 punti a chi è in testa' : 'Chiudi la partita', 'sm', g) : ''}`;
 };
-/* segreti: chi ha il telefono guarda lì, gli altri uno alla volta davanti alla TV */
-const guarda = (R, fine, via = 'Si comincia') => {
-  // in prova, tra le persone d'esempio si fa vedere solo la prima, e solo se non c'è nessuno di vero
-  const finte = R.ps.filter(i => P(i)?.f),
-    salta = i => P(i).f && (finte.length < R.ps.length || i !== finte[0]);
-  const f = R.ps.filter(i => P(i) && tel(i)),
-    senza = R.ps.filter(i => P(i) && !tel(i) && !R.vis[i] && !salta(i)),
-    tutti = R.ps.every(i => !P(i) || R.vis[i] || salta(i));
-  return `${f.length ? `${senza.length ? '' : big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}<div class="vota">${f.map(i => `<div class="${R.vis[i] ? 'si' : ''}">${av(i)}${N(i)}</div>`).join('')}</div>` : ''}
-  ${senza.length ? `${avviso('Tutti girati! Guarda la TV solo')}${big(N(senza[0]))}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn pri hold" id="hold" data-chi="${senza[0]}">Tieni premuto per vedere</button>${R.seen ? btn('visto', senza[1] ? `Fatto, chiama ${N(senza[1])}` : 'Fatto, giratevi tutti', '', senza[0]) : ''}` : btn(fine, tutti ? via : 'Comincia lo stesso', tutti ? 'pri' : '')}`;
+/* cambiare chi gioca */
+const cambiabili = (R, c) =>
+  (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !(R.g === 'stress' && c === 2 && !tel(p.id)));
+const contaTurno = (R, esce, entra) => {
+  const c = (S.turns[R.g] ||= {});
+  c[esce] = Math.max(0, (c[esce] || 1) - 1);
+  c[entra] = (c[entra] || 0) + 1;
 };
-const visto = (R, id) => {
-  R.vis[id] = true;
+const cambiato = R => {
+  R.cam = R.ver = R.pre = null;
 };
 /* avvio */
 const LUNGHI = ['lupus', 'chi', 'navale', 'sapientoni', 'tombola'];
-const start = g => {
+// il tavolo per un gioco: persone d'esempio se si è in pochi, squadre se servono
+const preparaGente = g => {
   const o = G[g];
   if (veri().filter(p => !p.off).length >= minimo(g)) provaFine();
   else provaInizia(Math.max(6, minimo(g) + 3));
@@ -70,6 +68,10 @@ const start = g => {
     if (S.teams.filter(t => team(t.id).length > 1).length < 2) makeTeams(n > 14 ? 3 : 2);
     say('Squadre fatte a caso. Le cambi da «Squadre»');
   }
+};
+const start = g => {
+  const o = G[g];
+  preparaGente(g);
   const R = (S.R = { g, id: ++S.bn, s: 0, sel: [], ps: [], spin: 1 });
   S.view = 'game';
   o.init(R);
@@ -81,6 +83,7 @@ const fixup = () => {
   if (!R || S.view !== 'game') return;
   const via = i => !P(i) || P(i).off;
   R.sel = R.sel.filter(i => !via(i));
+  if (R.s === 'prima') return;
   if (G[R.g].uscito) return G[R.g].uscito(R, via);
   if (R.g === 'manche') {
     if (S.teams.filter(t => team(t.id).length > 1).length < 2) return start('manche');
@@ -125,11 +128,6 @@ const ruota = (g, L) => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  play: v => {
-    S.casuale = false;
-    S.giro = 1;
-    start(v);
-  },
   regole: () => {
     const o = G[S.R.g],
       d = $('#regole');
@@ -159,18 +157,9 @@ Object.assign(ACT, {
     S.casuali.push(g);
     S.casuale = true;
     S.giro = 1;
-    start(g);
+    apri(g);
     if (S.R) setTimeout(ruota, 0, g, k);
   },
-  diff: v => {
-    const R = S.R;
-    S.diff = +v;
-    // si cambia subito se la domanda non è ancora in gioco, se no dalla prossima
-    if (G[R.g].diff ? G[R.g].diff(R) : R.s === 0 && R.i != null && haDiff(R.g)) {
-      if (R.i != null) R.i = deal(R.g);
-    } else say('Vale dalla prossima domanda');
-  },
-  gara: v => (S.svago[S.R.g] = !+v),
   step: v => {
     S.R.s = +v;
     basta(S.R);
@@ -181,35 +170,41 @@ Object.assign(ACT, {
   },
   help: () => (S.R.h = 1),
   sel: v => toggle(S.R.sel, v),
-  liv: v => {
-    S.liv = v;
-    const R = S.R;
-    if (R.i != null && livelli(R.g) && v !== 't' && tx(R).l !== v) R.i = deal(R.g);
+  cambia: v => {
+    S.R.cam = v === '' ? null : +v;
+  },
+  // si sceglie chi entra; se sta già giocando i due si scambiano il compito
+  scambia: v => {
+    const R = S.R,
+      c = R.cam,
+      j = R.ps.indexOf(v);
+    if (c == null) return;
+    if (j < 0) contaTurno(R, R.ps[c], v);
+    else R.ps[j] = R.ps[c];
+    R.ps[c] = v;
+    cambiato(R);
   },
   swap: v => {
     const R = S.R,
-      L = (R.team ? team(R.team) : here()).filter(p => !R.ps.includes(p.id) && !(R.g === 'stress' && +v === 2 && !tel(p.id)));
+      L = cambiabili(R, +v).filter(p => !R.ps.includes(p.id));
     if (!L.length) return say('Non c’è nessun altro da estrarre');
-    const c = S.turns[R.g] || {};
-    c[R.ps[v]] = Math.max(0, (c[R.ps[v]] || 1) - 1);
     const id = L[rnd(L.length)].id;
-    c[id] = (c[id] || 0) + 1;
+    contaTurno(R, R.ps[v], id);
     R.ps[v] = id;
-    R.ver = null;
+    cambiato(R);
   },
   quanti: v => {
     const [g, d] = v.split('|');
     S.quanti[g] = Math.min(here().length, Math.max(1, quanti(g) + +d));
   },
-  meta: v => (S.meta = +v),
+  meta: v => {
+    S.meta = +v;
+  },
+  metaS: () => meta1(S.R, S.R.vt, S.R.g === 'lati' ? 3 : 0),
   own: () => (S.R.own = 1),
   info: () => {
     const R = S.R;
     R.info = R.info === R.i ? null : R.i;
-  },
-  visto: v => {
-    visto(S.R, v);
-    S.R.seen = 0;
   },
   turno: () => {
     S.R.s = 1;

@@ -24,7 +24,7 @@ const draw = (key, k, L = here()) => {
     );
   return r;
 };
-const livelli = k => TESTI[k].some(x => x.l === 'h') && TESTI[k].some(x => x.l === 's');
+const livelli = k => ['h', 's'].every(l => TESTI[k]?.some(x => x.l === l));
 const haDiff = k => k === 'sapientoni' || !!TESTI[k]?.some(x => x.f); // f = difficoltà: 1 facile, 2 media, 3 difficile
 const adatti = key => {
   const L = TESTI[key],

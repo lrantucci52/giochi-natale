@@ -53,7 +53,8 @@ const onTick = () => {
   if (R.end - Date.now() > 0) return G[R.g].tic?.(R);
   clearInterval(tick);
   basta(R);
-  G[R.g].end(R);
+  if (R.s === 'svela') ACT[R.poi]();
+  else G[R.g].end(R);
   render({});
 };
 
@@ -74,5 +75,7 @@ Object.assign(ACT, {
       stop();
     }
   },
-  sec: v => (S.sec = +v),
+  sec: v => {
+    S.sec = +v;
+  },
 });

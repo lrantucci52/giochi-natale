@@ -291,5 +291,5 @@ const FINALI = [
   {"t": "Quale lingua ha più persone che la parlano dalla nascita?", "c": "Il cinese mandarino"},
   {"t": "Quale città era la capitale d’Italia subito prima di Roma?", "c": "Firenze"},
   {"t": "In quale Paese è nato il campione di scacchi Garri Kasparov, secondo i confini di oggi?", "c": "Azerbaigian"},
-  {"t": "Quale attrice ha vinto più Oscar di tutte, quattro?", "c": "Katharine Hepburn"}
+  {"t": "Chi ha vinto più Oscar di tutti come miglior attrice protagonista, ben quattro?", "c": "Katharine Hepburn"}
 ];

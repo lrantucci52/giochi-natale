@@ -7,7 +7,7 @@ G.intesa = {
   tv: 'Una parola a testa per farla indovinare al terzo.',
   how: [
     'In due vedono la parola e costruiscono una domanda, una parola a testa, alternandosi. Il terzo indovina.',
-    'Se chi suggerisce ha il telefono la parola appare solo lì. Se no appare sulla TV e chi indovina si gira.',
+    'La parola appare solo sul telefono di chi suggerisce. Basta un telefono in due.',
     'Chi indovina preme Stop dal suo telefono, o dice «stop» e lo premete voi: il tempo si ferma e ha 3 secondi per rispondere.',
     'A tempo fermo si segna giusta, sbagliata o passo. Poi arriva la parola nuova e il tempo riparte da dov’era.',
     'Vietato dire la parola, un suo pezzo o una sua variante: vale come sbagliata.',
@@ -20,27 +20,31 @@ G.intesa = {
     R.n = 0;
     R.skip = 3;
   },
-  diff: R => R.s < 2,
+  parola: 1,
+  opz: () => [
+    [
+      'Tempo di ogni turno',
+      S.sec ? 'Si ferma quando si risponde' : 'Il turno lo chiudete voi',
+      seg(
+        'sec',
+        [
+          [45, '45 s'],
+          [60, '60 s'],
+          [90, '90 s'],
+          [0, 'Libero'],
+        ],
+        S.sec,
+      ),
+    ],
+  ],
   view: R => {
-    const f = tel(R.ps[0]) && tel(R.ps[1]);
+    const f = intesaPorta(R);
     return R.s === 0
-      ? `${cast(['Suggerisce', 'Suggerisce', 'Indovina'])}${avviso(f ? 'La parola appare solo sui telefoni di chi suggerisce' : `${N(R.ps[2])} si gira di spalle alla TV`, f ? 'smartphone' : 'eye')}${row(
-          '<span class="mu">Tempo</span>',
-          seg(
-            'sec',
-            [
-              [45, '45 s'],
-              [60, '60 s'],
-              [90, '90 s'],
-              [0, 'Libero'],
-            ],
-            S.sec,
-          ),
-        )}${btn('turno', 'Via al turno', 'pri')}${tabella('intesa')}`
+      ? `${cast(['Suggerisce', 'Suggerisce', 'Indovina'])}${portaView(f, `${N(R.ps[2])} si gira di spalle alla TV`)}${btn('turno', 'Via al turno', 'pri')}${tabella('intesa')}`
       : R.s === 1
-        ? `${avviso(f ? 'Guardate i telefoni' : 'Chi indovina si gira!', f ? 'smartphone' : 'eye')}${count()}`
+        ? `${portaView(f, `<b>${N(R.ps[2])}</b>, girati!`)}${count()}`
         : R.s === 2
-          ? `${R.len ? time() : ''}${f ? mid(`${N(R.ps[0])} e ${N(R.ps[1])} hanno la parola sul telefono`, 'mu') : card(esc(tx(R).t))}${
+          ? `${R.len ? time() : ''}${f ? intesaChi(R) : card(esc(tx(R).t))}${
               R.hold
                 ? `${mid(`Tempo fermo. <b>${N(R.ps[2])}</b>, rispondi!`)}${row(btn('hit', 'Giusta', 'ok', 1), btn('hit', 'Sbagliata', '', -1), R.skip ? btn('passo', `Passo, ne restano ${R.skip}`) : '')}${btn('riparti', ico('play') + 'Riprendi con questa parola', 'sm')}`
                 : `${btn('fermaI', 'Stop', 'pri stop')}<p class="rule">Per rispondere si preme Stop, anche con la barra spaziatrice o dal telefono</p>`
@@ -48,18 +52,16 @@ G.intesa = {
           : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${tabella('intesa')}${again('Prossimo terzetto')}`;
   },
   tel: (R, id) => {
-    const i = R.ps.indexOf(id);
-    if (i < 0 || R.s > 2) return null;
-    if (i === 2)
+    if (R.s > 2) return null;
+    const f = intesaPorta(R),
+      [a, b, c] = R.ps;
+    if (f?.su.includes(id))
       return R.s < 2
-        ? { v: 'attesa', t: 'Indovini tu', s: 'Quando la sai premi Stop: hai 3 secondi per rispondere.' }
-        : R.hold
-          ? { v: 'attesa', t: 'Rispondi!', s: 'Il tempo è fermo. Hai 3 secondi.' }
-          : { ...segreta(R, id, 'Indovini tu', 'La sai?', '', [['fermaI', '', 'Stop', 'pri grande']]), lib: 1 };
-    return !(tel(R.ps[0]) && tel(R.ps[1]))
-      ? null
-      : R.s < 2
-        ? { v: 'attesa', t: 'Suggerisci tu', s: 'La parola appare qui. Una parola a testa, alternandovi.' }
+        ? portaPassa(f, id, [a, b]) || {
+            v: 'attesa',
+            t: 'Suggerisci tu',
+            s: 'La parola appare qui. Una parola a testa, alternandovi.',
+          }
         : segreta(
             R,
             id,
@@ -73,13 +75,21 @@ G.intesa = {
                   ...(R.skip ? [['passo', '', `Passo (${R.skip})`, '']] : []),
                 ]
               : [['fermaI', '', 'Stop', 'pri']],
+            tx(R).es,
           );
+    if (id !== c) return null;
+    return R.s < 2
+      ? { v: 'attesa', t: 'Indovini tu', s: 'Quando la sai premi Stop: hai 3 secondi per rispondere.' }
+      : R.hold
+        ? { v: 'attesa', t: 'Rispondi!', s: 'Il tempo è fermo. Hai 3 secondi.' }
+        : { ...segreta(R, id, 'Indovini tu', 'La sai?', '', [['fermaI', '', 'Stop', 'pri grande']]), lib: 1 };
   },
+  senza: R => portaSenza(R, intesaPorta(R)),
   end: R => {
     if (R.s === 1) {
       R.s = 2;
       R.i = deal('intesa');
-      clock(S.sec);
+      portaTempo(R, S.sec);
       beep(880);
     } else {
       buzz();
@@ -88,6 +98,10 @@ G.intesa = {
   },
 };
 
+// la parola la vedono i due che suggeriscono; il telefono di chi indovina si usa solo se è l'unico
+const intesaPorta = R => porta(R.ps.slice(0, 2), [R.ps[2]]);
+const intesaChi = R =>
+  `<div class="chi-fa">${R.ps.map((i, k) => `<div>${av(i)}<span><b>${N(i)}</b><small>${k < 2 ? 'suggerisce' : 'indovina'}</small></span></div>`).join('')}</div>`;
 const intesaNuova = R => {
   R.prima = tx(R).t;
   R.i = deal('intesa');

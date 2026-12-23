@@ -42,12 +42,12 @@ const T = (n, c, x = '') => {
     S.R.vis = {};
     render();
   });
-  await F[0].waitForSelector('button.hold');
+  await F[0].waitForSelector('.hold:not(.spiega)');
   await F[0].context().close();
   for (const f of F.slice(1)) {
-    await f.waitForSelector('button.hold');
-    await f.dispatchEvent('button.hold', 'pointerdown', { pointerId: 1 });
-    await f.dispatchEvent('button.hold', 'pointerup', { pointerId: 1 });
+    await f.waitForSelector('.hold:not(.spiega)');
+    await f.dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
+    await f.dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
     await f.click('text=Ho visto');
   }
   T(
@@ -66,10 +66,10 @@ const T = (n, c, x = '') => {
   await nuovo.screenshot({ path: __dirname + '/out/rientro.png' });
   await nuovo.click('.o.g button');
   await nuovo.click('text=Sì, sono Marco');
-  await nuovo.waitForSelector('button.hold');
-  await nuovo.dispatchEvent('button.hold', 'pointerdown', { pointerId: 1 });
+  await nuovo.waitForSelector('.hold:not(.spiega)');
+  await nuovo.dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
   T('rientra da un altro telefono con il suo ruolo', (await nuovo.innerText('.seg2 b')) === 'Sei l’impostore');
-  await nuovo.dispatchEvent('button.hold', 'pointerup', { pointerId: 1 });
+  await nuovo.dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
   T('e con i suoi punti', (await nuovo.innerText('#h .p')) === '7 punti' && (await J(() => S.people.length === 5)));
   T('la TV non aspetta più', await fino(() => !document.querySelector('.assenti')));
   F[0] = nuovo;
@@ -135,16 +135,6 @@ const T = (n, c, x = '') => {
       }),
     ),
   );
-  T(
-    'cambia subito la domanda aperta',
-    await J(() => {
-      S.diff = 1;
-      start('emoji');
-      render();
-      ACT.diff(3);
-      return tx(S.R).f === 3;
-    }),
-  );
   await J(() => (S.diff = 2));
 
   /* a caso */
@@ -171,6 +161,7 @@ const T = (n, c, x = '') => {
     S.R = null;
     render();
     document.querySelector('[data-v=vero]').click();
+    document.querySelector('[data-a=avvia]').click();
   });
   T('a inizio serata non esce subito', await J(() => !shotOn && S.prossimo > Date.now() + 34 * 6e4));
   await J(() => {
@@ -346,6 +337,7 @@ const T = (n, c, x = '') => {
   );
   T('ogni gioco si apre in prova e non lascia tracce', aperti === (await K(() => TILES.filter(g => G[g]).length)), aperti);
   await q.click('[data-v=emoji]');
+  await q.click('text=Avvia partita');
   await q.click('text=Mostra il titolo');
   await q.click('#app .chip');
   T('in prova niente punti', await K(() => S.R.s === 3 && !S.log.length && S.people.every(x => !x.pts)));

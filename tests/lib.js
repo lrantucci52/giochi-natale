@@ -17,7 +17,7 @@ const spia = (p, w) => {
   );
 };
 const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
- const h=[...m.querySelectorAll('button.hold')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
+ const h=[...m.querySelectorAll('.hold:not(.spiega)')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
  const pe=(b,t)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,cancelable:true}));
  if(document.querySelector('#nome')&&!window.__inviato){ if(Math.random()<.3){window.__inviato=1;const i=document.querySelector('#nome');i.value=window.__nome;i.form.requestSubmit();setTimeout(()=>window.__inviato=0,4000)} return;}
  if(hv){ if(hv.disabled){pe(h[0],'pointerdown');window.__segreto=m.querySelector('.seg2').innerText;pe(h[0],'pointerup')} else hv.click(); return;}

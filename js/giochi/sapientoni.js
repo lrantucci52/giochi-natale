@@ -101,7 +101,8 @@ G.sapientoni = {
     sfidaInit(R, 8);
     Object.assign(R, { cat: [], corto: 0, pres: sapPresenta(R) });
   },
-  diff: R => R.s === 'set' || R.s === 'tab',
+  prep: 1,
+  telefoni: 1,
   view: R => {
     if (R.s === 'set') {
       const n = R.cat.length,
@@ -273,7 +274,9 @@ Object.assign(ACT, {
     toggle(R.cat, +v);
   },
   sapK: () => (S.R.cat = mix(CATEGORIE.map((_, i) => i)).slice(0, 5)),
-  sapL: v => (S.R.corto = +v),
+  sapL: v => {
+    S.R.corto = +v;
+  },
   sapP: () => {
     const R = S.R,
       L = [...conTel(here()).map(p => p.id), null];

@@ -39,7 +39,10 @@ const provaServe = p => JSON.stringify([S.R, S.santa]).includes(`"${p.id}"`);
 const provaVera = () => {
   if (S.view !== 'game' || !S.R || veri().filter(p => !p.off).length < minimo(S.R.g)) return;
   const finte = S.people.filter(p => p.f);
-  if (finte.some(provaServe)) {
+  if (S.R.s === 'prima') {
+    provaFine();
+    apri(S.R.g);
+  } else if (finte.some(provaServe)) {
     if (S.R.s !== 0 && S.R.s !== 'set') return; // si finisce così: dalla prossima i punti contano
     provaFine();
     start(S.R.g);

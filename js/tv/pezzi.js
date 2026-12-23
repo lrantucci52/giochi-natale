@@ -15,18 +15,6 @@ const pick = (L, a = 'sel', sel = S.R?.sel || []) =>
   `<div class="row ${L.length > 14 ? 'many' : ''}" style="max-width:76rem">${L.map(p => chip(p.id, a, sel.includes(p.id))).join('')}</div>`;
 const seg = (a, L, on) =>
   `<div class="seg">${L.map(([v, t]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${String(on) === String(v)}">${t}</button>`).join('')}</div>`;
-const livSeg = k =>
-  livelli(k)
-    ? `<div class="row"><span class="mu">Tono delle frasi</span>${seg(
-        'liv',
-        [
-          ['s', 'Soft'],
-          ['h', 'Hard'],
-          ['t', 'Tutti e due'],
-        ],
-        S.liv,
-      )}</div>`
-    : '';
 // punto info accanto alla frase: 1 o 2 esempi, chiusi finché non si tocca la «i»
 const info = R => {
   const e = tx(R).es,
@@ -39,9 +27,15 @@ const time = (c = '') =>
     `<div class="tempo ${c}"><div class="clock" id="clock" role="timer">${left()}</div><div class="pista"><i id="barra" style="transform:scaleX(${Math.min(1, left() / (S.R.len || 1))})"></i></div></div>`,
   count = () => `<div class="clock conta" id="clock">${left()}</div>`;
 const pausa = () => btn('pausa', S.R.rest != null ? ico('play') + 'Riprendi' : ico('pause') + 'Ferma il tempo', 'sm');
-const avviso = (t, i = 'eye') => `<p class="avviso">${ico(i)}${t}</p>`;
-const cast = roles =>
-  `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(S.R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(S.R.ps[i])}</p>${btn('swap', 'Cambia', 'sm', i)}</div>`).join('')}</div>`;
+const avviso = (t, i = 'eye') => `<p class="avviso">${ico(i)}<span>${t}</span></p>`;
+// chi gioca adesso, con il suo compito. «Cambia» apre l'elenco: si sceglie una persona oppure si estrae di nuovo
+const cast = roles => {
+  const R = S.R,
+    c = R.cam;
+  return c == null
+    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p>${btn('cambia', 'Cambia', 'sm', i)}</div>`).join('')}</div>`
+    : `<div class="cambia"><p class="mid"><b>${roles[c]}</b>: chi mettete al posto di ${N(R.ps[c])}?</p>${pick(cambiabili(R, c), 'scambia', [])}${row(btn('swap', ico('dices') + 'A caso', 'sm', c), btn('cambia', 'Lascia così', 'sm'))}</div>`;
+};
 // a fine turno; se si sta andando avanti a caso, il pulsante principale pesca un altro gioco
 const again = (t = 'Avanti') =>
   row(
@@ -55,9 +49,12 @@ const quanti = g => {
   const n = here().length;
   return Math.min(n, S.quanti[g] || (n < 6 ? n : n < 13 ? 4 : 5));
 };
-const quantiView = (g, testo) =>
-  `<div class="row"><span class="mu">${testo}</span><button class="tondo" data-a="quanti" data-v="${g}|-1" ${quanti(g) < 2 ? 'disabled' : ''} aria-label="Uno in meno">${ico('minus')}</button><b class="mid cifre">${quanti(g)}</b><button class="tondo" data-a="quanti" data-v="${g}|1" ${quanti(g) >= here().length ? 'disabled' : ''} aria-label="Uno in più">${ico('plus')}</button><span class="mu">su ${here().length}</span></div>`;
-const giroView = (g, testo) => (S.giro > 1 ? mid(`${S.giro} di ${quanti(g)}`, 'mu') : quantiView(g, testo));
+const quantiOpz = (g, titolo, testo) => [
+  titolo,
+  `${testo}, su ${here().length} presenti`,
+  `<button class="tondo" data-a="quanti" data-v="${g}|-1" ${quanti(g) < 2 ? 'disabled' : ''} aria-label="Uno in meno">${ico('minus')}</button><b class="quanti">${quanti(g)}</b><button class="tondo" data-a="quanti" data-v="${g}|1" ${quanti(g) >= here().length ? 'disabled' : ''} aria-label="Uno in più">${ico('plus')}</button>`,
+];
+const giroView = g => (quanti(g) > 1 ? mid(`${S.giro} di ${quanti(g)}`, 'mu') : '');
 const giroFine = (g, t) =>
   S.giro < quanti(g)
     ? again(`${t}, ${S.giro + 1} di ${quanti(g)}`)

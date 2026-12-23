@@ -17,7 +17,7 @@ G.ridere = {
   },
   view: R =>
     R.s === 0
-      ? `${cast(['Resiste', 'Resiste', 'Giullare'])}${btn('timer', 'Via, 45 secondi', 'pri', 45)}${livSeg('ridere')}`
+      ? `${cast(['Resiste', 'Resiste', 'Giullare'])}${btn('timer', 'Via, 45 secondi', 'pri', 45)}`
       : R.s === 1
         ? `${mid(`${N(R.ps[2])}, tocca a te`)}${card(tx(R).t, info(R))}${time()}${row(btn('step', 'Hanno riso tutti e due', '', 2), btn('hint', 'Cambia'), pausa())}`
         : R.s === 2

@@ -120,7 +120,7 @@ const Tel = {
     }
     if (!p) return;
     const id = p.id,
-      R = S.view === 'game' && S.R;
+      R = S.view === 'game' && S.R?.s !== 'prima' && S.R;
     if (m.t === 'av') {
       if (Avatar.ok(m.v)) p.av = m.v;
       return;
@@ -205,6 +205,8 @@ const Tel = {
     let s = null;
     if (ph.err) return { me, v: 'nome', err: ph.err };
     if (p.off) return { me, v: 'attesa', t: 'Sei in pausa', s: 'Tocca il tuo nome in alto per rientrare. I tuoi punti restano.' };
+    if (R?.s === 'prima')
+      return { me, g: [G[R.g].ic, G[R.g].c], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
     if (shotOn) s = shotOn.ids.includes(id) && !shotOn.pen ? { v: 'attesa', t: 'Shottino!', s: 'Tocca a te. Salute!' } : null;
     else if (R) {
       const b = R.b;

@@ -8,7 +8,7 @@ G.manche = {
   teams: 1,
   how: [
     '25 parole, le stesse per tutte e tre le manche. Turni da 45 secondi.',
-    'Se chi fa indovinare ha il telefono la parola appare solo lì. Se no la sua squadra dà le spalle alla TV.',
+    'La parola appare solo sul telefono di chi fa indovinare. Basta un telefono per squadra: ve lo passate.',
     'Manche 1: spieghi senza dire la parola. Manche 2: una sola parola. Manche 3: solo mimo.',
     '1 punto in partita per parola. Alla fine 3 punti in classifica alla squadra vincente e a ognuno dei suoi.',
   ],
@@ -19,46 +19,44 @@ G.manche = {
     R.q = -1;
     mancheTurn(R);
   },
-  // si può cambiare finché nessuno ha visto le parole
-  diff: R => {
-    if (R.q || R.s) return false;
-    manchePesca(R);
-    return true;
-  },
+  parola: 1,
   view: R => {
     const M = ['', 'Spiega senza dire la parola', 'Una sola parola', 'Solo mimo'][R.r],
-      f = tel(R.ps[0]),
+      f = porta([R.ps[0]]),
       sc = row(
         ...S.teams.map(
           t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;<b>${R.pt[t.id] || 0}</b></span>`,
         ),
       );
     return R.s === 0
-      ? `${avviso(`Manche ${R.r}: ${M}`, 'layers')}${cast(['Fa indovinare'])}${mid(`Squadra <b>${N(R.team)}</b>${f ? ': la parola appare solo sul telefono' : ', tutti di spalle alla TV'}`)}${btn('mancheVia', 'Via, 45 secondi', 'pri')}${sc}<p class="rule">Parole rimaste: ${R.lf.length}</p>`
+      ? `${avviso(`Manche ${R.r}: ${M}`, 'layers')}${cast(['Fa indovinare'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>. Parole rimaste: ${R.lf.length}`)}${portaView(f, 'Chi indovina dà le spalle alla TV')}${btn('mancheVia', 'Via, 45 secondi', 'pri')}${sc}`
       : R.s === 1
-        ? `${avviso(f ? 'Pronti!' : `Squadra ${N(R.team)}, di spalle!`)}${count()}`
+        ? `${portaView(f, `Squadra ${N(R.team)}, di spalle!`)}${count()}`
         : R.s === 2
-          ? `${time()}${f ? big(punti(R.n), 'l') : card(TESTI.manche[R.lf[0]].t)}${row(btn('manche', 'Presa', 'ok', 1), R.lf.length > 1 ? btn('manche', 'Salta', '', 0) : '')}${mid(`${M}. Rimaste: ${R.lf.length}`, 'mu')}`
+          ? `${time()}${f ? `${mid(`${N(R.ps[0])} fa indovinare alla squadra <b>${N(R.team)}</b>`)}${big(punti(R.n))}` : card(TESTI.manche[R.lf[0]].t)}${row(btn('manche', 'Presa', 'ok', 1), R.lf.length > 1 ? btn('manche', 'Salta', '', 0) : '')}${mid(`${M}. Rimaste: ${R.lf.length}`, 'mu')}`
           : R.s === 3
             ? `${mid(R.fine ? `Manche ${R.r - 1} finita!` : 'Tempo!', 'mu')}${big(punti(R.n))}${mid(`alla squadra ${N(R.team)}`)}${sc}${mid(`Preparatevi, squadra <b>${N(mancheDopo(R))}</b>`, 'mu')}${btn('mancheN', 'Tocca a loro', 'pri')}`
             : `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${sc}${again('Altra partita')}`;
   },
-  tel: (R, id) =>
-    id !== R.ps[0] || R.s > 2
-      ? null
-      : R.s < 2
-        ? { v: 'attesa', t: 'Fai indovinare tu', s: 'La parola appare qui.' }
-        : {
-            v: 'parola',
-            k: `m${R.id}.${R.r}.${R.n}.${R.lf[0]}`,
-            t: ['', 'Spiega senza dirla', 'Una sola parola', 'Solo mimo'][R.r],
-            w: TESTI.manche[R.lf[0]].t,
-            b: [['manche', 1, 'Presa', 'ok'], ...(R.lf.length > 1 ? [['manche', 0, 'Salta', '']] : [])],
-          },
+  tel: (R, id) => {
+    const f = R.s < 3 && porta([R.ps[0]]);
+    if (!f || !f.su.includes(id)) return null;
+    if (R.s < 2) return portaPassa(f, id, [R.ps[0]]) || { v: 'attesa', t: 'Fai indovinare tu', s: 'La parola appare qui.' };
+    const x = TESTI.manche[R.lf[0]];
+    return {
+      v: 'parola',
+      k: `m${R.id}.${R.r}.${R.n}.${R.lf[0]}`,
+      t: ['', 'Spiega senza dirla', 'Una sola parola', 'Solo mimo'][R.r],
+      w: x.t,
+      es: x.es,
+      b: [['manche', 1, 'Presa', 'ok'], ...(R.lf.length > 1 ? [['manche', 0, 'Salta', '']] : [])],
+    };
+  },
+  senza: R => portaSenza(R, porta([R.ps[0]])),
   end: R => {
     if (R.s === 1) {
       R.s = 2;
-      clock(45);
+      portaTempo(R, 45);
       beep(880);
     } else {
       R.s = 3;
@@ -84,6 +82,7 @@ const mancheTurn = R => {
   R.n = 0;
   R.fine = 0;
   R.spin = 1;
+  R.pre = null;
 };
 
 /* azioni dei pulsanti */

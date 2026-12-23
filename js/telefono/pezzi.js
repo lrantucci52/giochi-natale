@@ -1,11 +1,27 @@
 // Telefono: segreto da tenere premuto, moduli, punto «i».
 const tieni = (s, testo) => {
+  let visto = false; // «Ho visto» si accende dopo la parola, non dopo la spiegazione
   // il segreto è visibile solo mentre si tiene premuto
   const box = el('div', { class: 'seg2' }, el('span', { class: 's' }, 'Nascosto')),
     b = el('button', { class: 'btn pri hold' }, testo);
+  // la «i» spiega la parola: anche lei si legge solo tenendo premuto, e da fuori è uguale per tutti
+  const i =
+    s.i &&
+    el(
+      'button',
+      { class: 'btn hold spiega', 'aria-label': 'Tieni premuto per la spiegazione' },
+      el('i', {}, 'i'),
+      'Che cosa vuol dire?',
+    );
+  const spiega = e => {
+    e.preventDefault();
+    premuto = true;
+    box.classList.add('on');
+    box.replaceChildren(el('span', { class: 's' }, s.i));
+  };
   const on = e => {
       e.preventDefault();
-      premuto = true;
+      premuto = visto = true;
       box.classList.add('on');
       if (box.closest('.ruolo')) {
         // il foglio si apre sopra la pagina, dalla parte opposta al dito: niente si sposta mentre si legge
@@ -33,19 +49,25 @@ const tieni = (s, testo) => {
       premuto = false;
       box.classList.remove('on');
       box.replaceChildren(el('span', { class: 's' }, 'Nascosto'));
-      s.fatto?.();
+      if (visto) s.fatto?.();
     };
-  b.addEventListener('pointerdown', e => {
-    b.setPointerCapture?.(e.pointerId);
-    on(e);
-  });
-  for (const x of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) b.addEventListener(x, off);
-  b.addEventListener('keydown', e => {
-    if (e.key === ' ' || e.key === 'Enter') on(e);
-  });
-  b.addEventListener('keyup', off);
-  b.addEventListener('contextmenu', e => e.preventDefault());
-  return [box, b];
+  for (const [x, apri] of i
+    ? [
+        [b, on],
+        [i, spiega],
+      ]
+    : [[b, on]]) {
+    x.addEventListener('pointerdown', e => {
+      x.setPointerCapture?.(e.pointerId);
+      apri(e);
+    });
+    for (const y of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'keyup']) x.addEventListener(y, off);
+    x.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') apri(e);
+    });
+    x.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  return i ? [box, b, i] : [box, b];
 };
 const modulo = (id, a, testo, invia, altro) => {
   const i = el('input', { id, ...a, on: { input: () => (bozza[id] = i.value) } });

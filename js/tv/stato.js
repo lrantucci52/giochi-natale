@@ -62,7 +62,8 @@ const fresh = () => ({
   turns: {},
   log: [],
   tab: {},
-  dita: {},
+  dita: {}, // Chi è più probabile: quante volte è stato il più votato
+  frasi: [], // e per quali frasi: { t, top, n }
   gara: {},
   meta: 5,
   freq: 'raro',
@@ -94,6 +95,9 @@ const fresh = () => ({
   beve: false,
   libero: { t: '', n: 1, sel: [] },
   sec: 60,
+  segreti: 'tel', // parole segrete: 'tel' sui telefoni, 'gira' sulla TV con gli altri di spalle
+  bombaM: 'tel',
+  imp: { cat: true, aiuto: false, n: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi)
 });
 let S = fresh(),
   tick = 0,

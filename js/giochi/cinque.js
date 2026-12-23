@@ -12,29 +12,32 @@ G.cinque = {
     'Gli altri decidono se le tre risposte valgono. La parità vale come valido.',
     '1 punto a chi ce la fa, mini penitenza a chi sbaglia. Vince la gara chi arriva per primo al traguardo.',
   ],
+  opz: () => [
+    [
+      'Traguardo',
+      'Vince la gara chi ci arriva per primo',
+      seg(
+        'meta',
+        [
+          [3, '3 punti'],
+          [5, '5 punti'],
+          [10, '10 punti'],
+        ],
+        S.meta,
+      ),
+    ],
+  ],
   init: R => {
     R.ps = draw('cinque', 2);
     R.i = deal('cinque');
   },
-  diff: R => R.s < 2,
   view: R => {
     const a = N(R.ps[0]),
       g = Object.entries(S.gara)
         .filter(x => P(x[0]))
         .sort((x, y) => y[1] - x[1]);
     return R.s === 0
-      ? `${cast(['Risponde', 'Legge la frase'])}${btn('step', 'Mostra la frase', 'pri', 1)}${row(
-          '<span class="mu">Traguardo</span>',
-          seg(
-            'meta',
-            [
-              [3, '3 punti'],
-              [5, '5 punti'],
-              [10, '10 punti'],
-            ],
-            S.meta,
-          ),
-        )}${livSeg('cinque')}${
+      ? `${cast(['Risponde', 'Legge la frase'])}${btn('step', 'Mostra la frase', 'pri', 1)}${
           g.length
             ? `<div class="row many">${g
                 .slice(0, 8)

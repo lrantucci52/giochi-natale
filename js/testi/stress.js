@@ -211,7 +211,7 @@ TESTI.stress = [
   {"t": "Quante volte puoi togliere 5 da 25?", "c": "Una, poi togli da 20", "f": 3},
   {"t": "Un gallo fa un uovo sul tetto: da che lato cade?", "c": "Nessuno, i galli non fanno uova", "f": 3},
   {"t": "Hai un solo fiammifero, una candela e una stufa: che cosa accendi per prima?", "c": "Il fiammifero", "f": 3},
-  {"t": "Quante facce ha un cubo tagliato a metà, contando un solo pezzo?", "c": "6", "f": 3},
+  {"t": "Tagli un dado a metà, in orizzontale: quante facce ha ogni pezzo?", "c": "6", "f": 3},
   {"t": "In che anno siamo se tra cinque anni è il 2040?", "c": "2035", "f": 3},
   {"t": "Se tre gatti prendono tre topi in tre minuti, quanti minuti servono a cento gatti per cento topi?", "c": "3", "f": 3},
   {"t": "Da quale parte gira la Terra, verso est o verso ovest?", "c": "Verso est", "f": 3},

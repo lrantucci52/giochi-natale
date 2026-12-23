@@ -6,8 +6,9 @@ const fissa = () => {
 };
 // Vale in ogni gioco e nel Secret Santa, ma solo nel passaggio tra un turno e l'altro (dopo uno di questi pulsanti):
 // mai mentre corre il tempo, si vota o si guarda un segreto. Se il turno nuovo ha già il tempo avviato, aspetta.
-const CONFINI =
-  'play next caso libera mancheN conosciN compN compF sapA chiN navA tomOk tomNo lupNotte santaNext santaOpen'.split(' ');
+const CONFINI = 'avvia next libera mancheN conosciN compN compF sapA chiN navA tomOk tomNo lupNotte santaNext santaOpen'.split(
+  ' ',
+);
 const maybeShot = () => {
   const [, a, b] = FREQ[S.freq],
     ora = Date.now();

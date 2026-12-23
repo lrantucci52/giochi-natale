@@ -13,6 +13,9 @@ G.conosci = {
     'La persona estratta può sempre cambiare domanda. Dopo 3 domande tocca a un’altra.',
     '1 punto a chi indovina, 1 alla persona estratta se indovina almeno metà del gruppo.',
   ],
+  telefoni: 1,
+  opz: () => [quantiOpz('conosci', 'Persone da indovinare', 'Tre domande su ognuna')],
+  svela: R => suspense(`${N(R.ps[0])} ha risposto`),
   init: R => {
     R.ps = draw('conosci', 1);
     R.i = deal('conosci');
@@ -30,7 +33,7 @@ G.conosci = {
         )
         .join('')}</div>`;
     return R.s === 0
-      ? `${cast(['Parliamo di'])}${R.own ? mid('Fate una domanda a voce, poi si risponde.') : card(q, info(R), 'l')}${row(btn('voti', 'Si risponde', 'pri'), btn('hint', R.own ? 'Suggerisci' : 'Altra domanda'), R.own ? '' : btn('own', 'La inventiamo noi'))}${R.giro > 1 ? '' : giroView('conosci', 'Persone da indovinare')}${livSeg('conosci')}`
+      ? `${cast(['Parliamo di'])}${R.own ? mid('Fate una domanda a voce, poi si risponde.') : card(q, info(R), 'l')}${row(btn('voti', 'Si risponde', 'pri'), btn('hint', R.own ? 'Suggerisci' : 'Altra domanda'), R.own ? '' : btn('own', 'La inventiamo noi'))}${R.giro > 1 ? mid(`Domanda ${R.giro} di 3`, 'mu') : giroView('conosci')}`
       : R.s === 2
         ? `${big(q, 'l')}${R.own || R.b ? '' : op}${R.b ? votoView(R) : `${mid(`${N(a)} pensa la risposta, gli altri dicono la loro. Poi ${N(a)} svela: chi ha indovinato?`)}${pick(others(a))}${btn('conosciM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}`}`
         : R.s === 3
@@ -71,7 +74,7 @@ G.conosci = {
     }
     R.giu = b.v[a];
     R.sel = R.giu == null ? [] : Object.keys(b.v).filter(i => i !== a && b.v[i] === R.giu);
-    ACT.conosciM();
+    svela(R, 'conosciM');
   },
 };
 

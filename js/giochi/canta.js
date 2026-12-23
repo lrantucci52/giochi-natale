@@ -7,7 +7,7 @@ G.canta = {
   c: '#e8416f',
   tv: 'Canticchia a bocca chiusa: gli altri indovinano il titolo.',
   how: [
-    'Una persona vede il titolo e canticchia a bocca chiusa per 30 secondi. Con il telefono lo vede solo lei, senza gli altri girati.',
+    'Una persona vede il titolo e canticchia a bocca chiusa per 30 secondi. Il titolo appare solo sul suo telefono, o su quello che le prestate.',
     'A squadre: 2 punti se la sua squadra indovina. Se no la prima squadra avversaria che risponde può rubarla e vale 1 punto.',
     'Senza squadre: 1 punto a chi canticchia e 1 a chi indovina.',
   ],
@@ -17,28 +17,39 @@ G.canta = {
     R.ps = draw('canta', 1, R.team ? team(R.team) : here());
     R.i = deal('canta');
   },
-  diff: R => R.s < 2,
+  parola: 1,
   view: R => {
     const x = tx(R),
-      f = tel(R.ps[0]);
+      f = porta([R.ps[0]]);
     return R.s === 0
-      ? `${cast(['Canticchia'])}${avviso(f ? 'Il titolo appare solo sul suo telefono' : R.team ? `Squadra ${N(R.team)}, di spalle alla TV` : 'Tutti gli altri di spalle alla TV', f ? 'smartphone' : 'eye')}${R.team && f ? mid(`Deve indovinare la squadra <b>${N(R.team)}</b>`) : ''}${btn('timer', 'Via, 30 secondi', 'pri', 3)}`
+      ? `${cast(['Canticchia'])}${portaView(f, R.team ? `Squadra ${N(R.team)}, di spalle alla TV` : 'Tutti gli altri di spalle alla TV')}${R.team ? mid(`Deve indovinare la squadra <b>${N(R.team)}</b>`) : ''}${btn('timer', 'Via, 30 secondi', 'pri', 3)}`
       : R.s === 1
-        ? `${avviso(f ? 'Pronti!' : 'Giratevi!')}${count()}`
+        ? `${portaView(f, 'Giratevi!')}${count()}`
         : R.s < 5
-          ? `${R.s === 2 ? time() : ''}${f && R.s < 4 ? big('Mmm mmm mmm…', 'l') : card(esc(x.t), mid(esc(x.c)))}${R.s === 2 ? row(btn('canta', 'Indovinata', 'ok', 'si'), btn('hint', 'Cambia canzone')) : R.s === 3 ? (R.team ? mid('Tempo! Un tentativo per rubarla') + row(...S.teams.filter(t => t.id !== R.team).map(t => btn('ruba', 'Rubata da ' + esc(t.name), 'pri', t.id)), btn('step', 'Nessuno', '', 5)) : mid('Tempo!') + row(btn('canta', 'Indovinata all’ultimo', '', 'si'), btn('step', 'Nessuno', 'pri', 5))) : mid('Chi l’ha indovinata?') + pick(others(R.ps[0]), 'cantaP')}`
+          ? `${R.s === 2 ? time() : ''}${f && R.s < 4 ? `<div class="eletto">${av(R.ps[0])}${big('Mmm mmm mmm…', 'l')}</div>` : card(esc(x.t), mid(esc(x.c)))}${R.s === 2 ? row(btn('canta', 'Indovinata', 'ok', 'si'), btn('hint', 'Cambia canzone')) : R.s === 3 ? (R.team ? mid('Tempo! Un tentativo per rubarla') + row(...S.teams.filter(t => t.id !== R.team).map(t => btn('ruba', 'Rubata da ' + esc(t.name), 'pri', t.id)), btn('step', 'Nessuno', '', 5)) : mid('Tempo!') + row(btn('canta', 'Indovinata all’ultimo', '', 'si'), btn('step', 'Nessuno', 'pri', 5))) : mid('Chi l’ha indovinata?') + pick(others(R.ps[0]), 'cantaP')}`
           : `${card(esc(x.t), mid(esc(x.c)))}${again()}`;
   },
-  tel: (R, id) =>
-    id !== R.ps[0] || R.s > 2
-      ? null
-      : R.s < 2
-        ? { v: 'attesa', t: 'Canticchi tu', s: 'Il titolo appare qui. A bocca chiusa!' }
-        : segreta(R, id, 'Canticchia', tx(R).t, tx(R).c, [['hint', '', 'Non la so, cambia', '']]),
+  tel: (R, id) => {
+    const f = R.s < 5 && porta([R.ps[0]]);
+    if (!f || !f.su.includes(id)) return null;
+    if (R.s < 2)
+      return portaPassa(f, id, [R.ps[0]]) || { v: 'attesa', t: 'Canticchi tu', s: 'Il titolo appare qui. A bocca chiusa!' };
+    if (R.s === 4)
+      return { v: 'guida', k: 'cp' + R.id, t: 'Chi l’ha indovinata?', o: gente(others(R.ps[0])), nomi: 1, na: 'cantaP', sel: [] };
+    if (R.s === 3 && R.team) return null; // adesso possono rubarla: si segna sulla TV
+    return {
+      ...segreta(R, id, R.s === 2 ? 'Canticchia a bocca chiusa' : 'Tempo!', tx(R).t, tx(R).c, [
+        ['canta', 'si', R.s === 2 ? 'Indovinata' : 'Indovinata all’ultimo', 'ok'],
+        R.s === 2 ? ['hint', '', 'Non la so, cambia', ''] : ['step', 5, 'Nessuno', ''],
+      ]),
+      lib: R.s === 3,
+    };
+  },
+  senza: R => portaSenza(R, porta([R.ps[0]])),
   end: R => {
     if (R.s === 1) {
       R.s = 2;
-      clock(30);
+      portaTempo(R, 30);
       beep(880);
     } else {
       R.s = 3;
@@ -51,6 +62,7 @@ G.canta = {
 Object.assign(ACT, {
   canta: () => {
     const R = S.R;
+    if (R.s !== 2 && R.s !== 3) return;
     basta(R);
     if (R.team) {
       give([R.team], 2);

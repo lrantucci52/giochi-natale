@@ -12,12 +12,14 @@ G.completa = {
     'Alla fine si vota la risposta più divertente, mai la propria.',
     '1 punto per ogni autore indovinato. 1 punto all’autore se lo scopre meno di metà del gruppo. 2 punti alla risposta più divertente.',
   ],
+  telefoni: 1,
+  opz: () => [quantiOpz('completa', 'Frasi da leggere', 'Le altre restano segrete')],
   init: R => (R.i = deal('completa')),
   view: R => {
     const q = esc(tx(R).t),
       c = R.q?.[R.k];
     return R.s === 0
-      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), btn('hint', 'Altra frase'))}${quantiView('completa', 'Frasi da leggere')}${livSeg('completa')}`
+      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), btn('hint', 'Altra frase'))}`
       : R.s === 2
         ? `${card(q, '', 'l')}${R.b ? votoView(R) : `${mid('Mescolate i bigliettini e leggetene uno. Chi ha indovinato l’autore?')}${pick(here())}${row(btn('compM', R.sel.length ? seGara('Assegna i punti e leggi un altro', 'Conferma e leggi un altro') : 'Nessuno, leggi un altro', 'pri'), btn('next', 'Frase nuova'))}`}`
         : R.s === 3
@@ -53,17 +55,24 @@ G.completa = {
       give(R.w, 2);
       R.s = 7;
     } else {
-      const c = R.q[R.k];
-      const n = Object.keys(b.v).filter(i => i !== c).length;
-      R.win = Object.keys(b.v).filter(i => i !== c && b.v[i] === c);
-      award([...R.win.map(i => [i, 1]), ...(n && R.win.length < n / 2 ? [[c, 1]] : [])]);
-      R.s = 5;
+      R.bv = b.v;
+      svela(R, 'compS');
     }
   },
+  svela: R => `${card(esc(R.vt[R.q[R.k]]), '', 'l')}${suspense('L’ha scritta')}`,
 };
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  compS: () => {
+    const R = S.R,
+      b = { v: R.bv };
+    const c = R.q[R.k];
+    const n = Object.keys(b.v).filter(i => i !== c).length;
+    R.win = Object.keys(b.v).filter(i => i !== c && b.v[i] === c);
+    award([...R.win.map(i => [i, 1]), ...(n && R.win.length < n / 2 ? [[c, 1]] : [])]);
+    R.s = 5;
+  },
   compM: () => {
     give(S.R.sel, 1);
     S.R.sel = [];

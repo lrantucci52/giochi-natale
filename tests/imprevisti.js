@@ -182,23 +182,23 @@ const T = (n, c, x = '') => {
         () => false,
       )),
   );
-  await F[0].waitForSelector('button.hold');
-  const box = await F[0].locator('button.hold').boundingBox();
+  await F[0].waitForSelector('.hold:not(.spiega)');
+  const box = await F[0].locator('.hold:not(.spiega)').boundingBox();
   await F[0].screenshot({ path: OUT + 'tn5.png' });
-  await F[0].dispatchEvent('button.hold', 'pointerdown', { pointerId: 1 });
+  await F[0].dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
   const vis = await F[0].innerText('.seg2');
   await F[0].screenshot({ path: OUT + 'tn6.png' });
-  await F[0].dispatchEvent('button.hold', 'pointerup', { pointerId: 1 });
+  await F[0].dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
   T('segreto solo tenendo premuto', vis !== 'Nascosto' && (await F[0].innerText('.seg2')) === 'Nascosto', vis);
   // segreto: durante la pressione arriva un aggiornamento
-  await F[1].dispatchEvent('button.hold', 'pointerdown', { pointerId: 1 });
+  await F[1].dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
   await J(() => {
     give([S.people[1].id], 1);
     render();
   });
   await att(700);
   T('un aggiornamento non toglie il dito', (await F[1].innerText('.seg2')) !== 'Nascosto');
-  await F[1].dispatchEvent('button.hold', 'pointerup', { pointerId: 1 });
+  await F[1].dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
   // elimina uno a meta' gioco, pausa di chi gioca
   await J(() => {
     start('vero');
@@ -239,13 +239,13 @@ const T = (n, c, x = '') => {
     ACT.lupVia();
     render();
   });
-  await F[0].waitForSelector('button.hold');
+  await F[0].waitForSelector('.hold:not(.spiega)');
   await F[0].reload();
-  await F[0].waitForSelector('button.hold', { timeout: 9000 });
-  await F[0].dispatchEvent('button.hold', 'pointerdown', { pointerId: 1 });
+  await F[0].waitForSelector('.hold:not(.spiega)', { timeout: 9000 });
+  await F[0].dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
   const ru = await F[0].innerText('.seg2 b');
   T('ricarica: stesso ruolo', ru === (await J(() => RUOLI[S.R.L.r[S.people[0].id]].n)), ru);
-  await F[0].dispatchEvent('button.hold', 'pointerup', { pointerId: 1 });
+  await F[0].dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
   await J(() => {
     nuovaNotte(S.R);
     render();
@@ -269,7 +269,7 @@ const T = (n, c, x = '') => {
     ACT.santa('segreto');
     render();
   });
-  await F[0].waitForSelector('button.hold');
+  await F[0].waitForSelector('.hold:not(.spiega)');
   T(
     'nessuno pesca se stesso',
     await J(() => S.santa.o.every(i => S.santa.from[i] !== i) && new Set(Object.values(S.santa.from)).size === S.santa.o.length),

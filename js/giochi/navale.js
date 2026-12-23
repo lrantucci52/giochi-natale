@@ -64,6 +64,7 @@ const navPronte = R => R.sq.every(i => R.vis[i]);
 G.navale = {
   n: 'Battaglia navale',
   min: 2,
+  prep: 1,
   sub: 'Affondate la flotta',
   cerca: 'navi squadre griglia',
   ic: 'ship',
@@ -159,7 +160,9 @@ G.navale = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  navF: v => (S.R.fmt = +v),
+  navF: v => {
+    S.R.fmt = +v;
+  },
   navM: () => {
     const R = S.R,
       f = FORMATI[R.fmt];

@@ -233,6 +233,7 @@ const lupFine = R => {
 
 G.lupus = {
   n: 'Lupus in fabula',
+  prep: 1,
   sub: 'I lupi sono tra voi',
   ic: 'moon',
   c: '#4b55d6',

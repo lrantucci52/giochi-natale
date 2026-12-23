@@ -25,24 +25,33 @@ G.bomba = {
     'Non si ripete una parola già detta. Se gli altri non la accettano, te la ripassano.',
     'Il tempo è segreto, ma il ticchettio accelera. Chi ha la bomba in mano al botto perde 1 punto.',
   ],
+  telefoni: 1,
+  opz: () => [
+    [
+      'La bomba',
+      bombaTel()
+        ? 'Salta da uno schermo all’altro, oppure passate un oggetto'
+        : 'Con almeno 3 telefoni può saltare da uno schermo all’altro',
+      bombaTel()
+        ? seg(
+            'bombaM',
+            [
+              ['tel', 'Sui telefoni'],
+              ['mano', 'Un mandarino'],
+            ],
+            S.bombaM,
+          )
+        : '<b>Un mandarino</b>',
+    ],
+    ['Volume', 'Si deve sentire il ticchettio', audioView()],
+  ],
   init: R => {
     R.i = deal('bomba');
-    R.modo = bombaTel() ? 'tel' : 'mano';
+    R.modo = bombaTel() ? S.bombaM : 'mano';
   },
   view: R =>
     R.s === 0
-      ? `${mid('La categoria è', 'mu')}${card(tx(R).t)}${
-          bombaTel()
-            ? seg(
-                'bombaM',
-                [
-                  ['tel', 'Bomba sui telefoni'],
-                  ['mano', 'Con un mandarino'],
-                ],
-                R.modo,
-              )
-            : mid('Prendete un mandarino: passa di mano in mano', 'mu')
-        }${row(btn('bombaV', 'Accendi la miccia', 'pri'), btn('hint', 'Altra categoria'))}${audioView()}`
+      ? `${mid('La categoria è', 'mu')}${card(tx(R).t)}${mid(R.modo === 'tel' ? 'La bomba salta da un telefono all’altro: teneteli in mano' : 'Prendete un mandarino: passa di mano in mano', 'mu')}${row(btn('bombaV', 'Accendi la miccia', 'pri'), btn('hint', 'Altra categoria'))}`
       : R.s === 1
         ? `${card(tx(R).t, '', 'l')}${R.modo === 'tel' ? `<div class="mano">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid('ha la bomba: dilla e passala', 'mu')}${btn('bombaP', 'Passa', '', R.mosse)}` : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}`}`
         : R.s === 2
@@ -92,7 +101,7 @@ G.bomba = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  bombaM: v => (S.R.modo = v),
+  bombaM: v => (S.bombaM = v),
   bombaV: () => {
     const R = S.R;
     R.s = 1;

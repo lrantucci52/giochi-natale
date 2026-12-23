@@ -8,6 +8,7 @@
       "css/12-pagine.css",
       "css/13-giochi.css",
       "css/14-pannelli.css",
+      "css/16-prima.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -56,7 +57,10 @@
       "js/tv/punti.js",
       "js/tv/squadre.js",
       "js/tv/voto.js",
+      "js/tv/segreti.js",
+      "js/tv/rivela.js",
       "js/tv/partita.js",
+      "js/tv/prima.js",
       "js/tv/shottino.js",
       "js/tv/santa.js",
       "js/tv/premi.js",

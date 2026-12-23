@@ -10,12 +10,13 @@ G.lati = {
     'Una persona per lato ha 10 secondi per difendere la scelta.',
     '1 punto a chi sta in maggioranza, niente se è parità. Chi resta completamente solo prende 3 punti per il coraggio.',
   ],
+  telefoni: 1,
   init: R => (R.i = deal('lati')),
   view: R => {
     const x = tx(R),
       h = `<div class="halves"><div>${big(x.a)}</div><div>${big(x.b)}</div></div>`;
     return R.s === 0
-      ? `${h}${info(R)}${row(btn('voti', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), btn('hint', 'Altra scelta'))}${livSeg('lati')}`
+      ? `${h}${info(R)}${row(btn('voti', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), btn('hint', 'Altra scelta'))}`
       : R.s === 1
         ? h + count()
         : R.s === 2
@@ -34,7 +35,11 @@ G.lati = {
         ['b', tx(R).b],
       ],
     }),
-  chiuso: (R, b) => meta1(R, b.v, 3),
+  svela: () => suspense('Da che parte sta il gruppo?'),
+  chiuso: (R, b) => {
+    R.vt = b.v;
+    svela(R, 'metaS');
+  },
   end: R => {
     R.s = 2;
     beep(990, 0.4);

@@ -106,6 +106,7 @@ const chiScacchiera = (R, a, tocca) =>
 G.chi = {
   n: 'Indovina chi?',
   min: 2,
+  prep: 1,
   sub: 'Personaggi famosi',
   cerca: 'personaggi famosi squadre domande',
   ic: 'user-round-search',

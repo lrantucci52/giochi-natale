@@ -19,11 +19,6 @@ G.stress = {
     R.k = 0;
     R.ok = [];
   },
-  diff: R => {
-    if (R.s) return false;
-    R.qs = R.qs.map(() => deal('stress'));
-    return true;
-  },
   view: R => {
     const q = i => TESTI.stress[R.qs[i]];
     return R.s === 0
