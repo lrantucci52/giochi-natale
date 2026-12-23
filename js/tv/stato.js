@@ -99,8 +99,14 @@ const fresh = () => ({
   sec: 60,
   segreti: 'tel', // parole segrete: 'tel' sui telefoni, 'gira' sulla TV con gli altri di spalle
   bombaM: 'tel',
+  car: { f: 5, n: 7, l: 1, t: 90 }, // Carte: frasi, carte in mano, carte libere, secondi
+  dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [] }, // Trivia: quante domande, secondi, categorie (nessuna = tutte)
-  imp: { cat: true, aiuto: false, n: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi)
+  imp: { cat: true, aiuto: false, n: 0, inf: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato
+  mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Missione segreta (js/tv/missione.js)
+  emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
+  lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
+  ril: false, // Lo faresti per soldi: dopo il voto si chiede la cifra a chi ha detto no
 });
 let S = fresh(),
   tick = 0,

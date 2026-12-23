@@ -31,6 +31,9 @@ const ricevi = async o => {
     return; // non era per questo telefono
   }
   visto = Date.now();
+  if (x.d != null) return Foglio.conferma(x);
+  if (x.r) return F?.filo?.accetta(x.r);
+  if (x.q > seq) scarto = Math.max(scarto, x.q - visto);
   if (x.q < seq) return;
   const uguale = x.q === seq;
   seq = x.q;
@@ -47,8 +50,9 @@ const ricevi = async o => {
     prenota = null;
   }
   if (attesa) {
-    if (s.k !== attesa.k || JSON.stringify(s.my) === JSON.stringify(attesa.v)) attesa = null;
-    else s.my = attesa.v;
+    const cambio = attesa.v === 'cambia'; // Carte: non è una risposta, è finita quando non si può più chiedere
+    if (s.k !== attesa.k || (cambio ? !s.cam : JSON.stringify(s.my) === JSON.stringify(attesa.v))) attesa = null;
+    else if (!cambio) s.my = attesa.v;
   }
   if (s.k !== prima?.k) {
     bozza = {};

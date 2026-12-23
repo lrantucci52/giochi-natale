@@ -63,6 +63,8 @@ const disegna = () => {
       ),
     );
   m.replaceChildren(...parti);
+  missione();
+  if (vista === 'carte') m.classList.toggle('scorre', document.documentElement.scrollHeight > innerHeight + 4);
   if (f) {
     const n = document.getElementById(f);
     if (n) {

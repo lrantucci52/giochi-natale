@@ -72,6 +72,9 @@ const Tel = {
       } catch {
         return;
       }
+      // il disegno è un fiume di messaggi: non passa dal salvataggio e non ridisegna la pagina
+      if (m.t === 'dis') return Quadro.arriva(o.id, m);
+      if (m.t === 'rtc') return Quadro.offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {
         ph.q = m.q;
         Tel.fai(o.id, ph, m);
@@ -160,6 +163,10 @@ const Tel = {
       G[R.g].letto?.(R, id, m.k);
       return;
     }
+    if (m.t === 'mis') {
+      misVoto(id, m.k, m.v);
+      return;
+    }
     if (m.t === 'voto') {
       if (R?.b?.k === m.k) votato(id, m.v);
       else if (R && G[R.g].voto) G[R.g].voto(R, id, m.k, m.v);
@@ -212,7 +219,7 @@ const Tel = {
       const b = R.b;
       s =
         b && b.who.includes(id)
-          ? { v: b.type, k: b.k, t: b.t, s: b.s, nomi: b.nomi, o: opzioni(b, id), my: b.v[id] ?? null, es: b.es }
+          ? { v: b.type, k: b.k, t: b.t, s: b.s, nomi: b.nomi, li: b.li, o: opzioni(b, id), my: b.v[id] ?? null, es: b.es }
           : G[R.g].tel?.(R, id);
       const r = G[R.g].ruolo?.(R, id);
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
@@ -241,7 +248,9 @@ const Tel = {
       ph = S.phones[tid];
     if (!l || !ph || !Tel.r) return;
     const s = Tel.schermo(tid),
-      js = JSON.stringify(s);
+      mis = ph.pid && misTel(ph.pid);
+    if (mis) s.mis = mis;
+    const js = JSON.stringify(s);
     if (js === l.js && Date.now() - l.da < min) return;
     if (js !== l.js) {
       l.js = js;
@@ -251,6 +260,12 @@ const Tel = {
     const q = l.seq;
     l.key
       .then(async k => Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { q, s })) }))
+      .catch(() => {});
+  },
+  // un messaggio breve, fuori dalle schermate
+  nota(tid, o) {
+    Tel.live[tid]?.key
+      .then(async k => Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, o)) }))
       .catch(() => {});
   },
   tutti() {

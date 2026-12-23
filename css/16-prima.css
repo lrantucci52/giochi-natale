@@ -33,6 +33,15 @@
   font-weight: 700;
   color: var(--mu);
 }
+.prima .crediti,
+#regole .crediti {
+  margin-top: 1.2rem;
+  font-size: 0.85em;
+  color: var(--mu);
+}
+.crediti a {
+  color: inherit;
+}
 .prima .lista > * {
   padding: 0.85rem 1.3rem;
 }

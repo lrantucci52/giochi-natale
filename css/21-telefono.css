@@ -602,6 +602,10 @@ h1.dom {
     0 0 0 3px var(--bg),
     0 0 0 6px var(--tx);
 }
+.o.q4 button.sbagliata {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
 .verd {
   font-size: 22px;
   font-weight: 700;
@@ -612,4 +616,247 @@ h1.dom {
 }
 .verd.no {
   color: var(--ac);
+}
+/* Disegna e indovina: tutto in una schermata, senza scorrere */
+main.dis {
+  gap: 10px;
+  padding: 8px 0 0;
+}
+.dparola {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.dparola span {
+  color: var(--mu);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dparola .poco {
+  color: var(--ac);
+}
+.foglio {
+  display: block;
+  width: min(100%, calc(100dvh - 330px));
+  min-width: 200px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--sep);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.colori {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+.colori button {
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.colori button::after {
+  content: "";
+  width: min(100%, 32px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--h);
+  box-shadow: inset 0 0 0 1px #8886;
+}
+.colori [aria-pressed="true"]::after {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--tx);
+}
+.attrezzi {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.attrezzi button {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.attrezzi button[aria-pressed="true"] {
+  background: var(--tx);
+  color: var(--bg);
+}
+.attrezzi i {
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  background: currentColor;
+}
+/* Carte senza vergogna */
+.frase {
+  padding: 18px;
+  border-radius: 18px;
+  background: #16181f;
+  box-shadow: 0 0 0 1px var(--sep);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.38;
+}
+.frase .buco {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 6px;
+  border-bottom: 2px solid #ffffffb0;
+  color: #ffd60a;
+  font-weight: 700;
+  text-align: left;
+}
+.frase .buco:not(.pieno) {
+  background: #ffffff1c;
+}
+.frase .qui {
+  background: #ffd60a55;
+}
+.mano {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.carta1 {
+  min-height: 74px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--sep);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  text-align: left;
+  overflow-wrap: anywhere;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.mano.via {
+  opacity: 0.35;
+  pointer-events: none;
+}
+/* la mano non ci sta tutta: con il dito si scorre, le carte si mettono toccandole */
+.scorre .carta1 {
+  touch-action: pan-y;
+}
+.carta1.usata {
+  opacity: 0.35;
+}
+.carta1.libera {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--c3);
+  touch-action: auto;
+}
+.carta1 small {
+  display: block;
+  color: var(--mu);
+  font-weight: 500;
+}
+.ombra {
+  position: fixed;
+  z-index: 5;
+  opacity: 1 !important;
+  box-shadow: 0 10px 30px #0009;
+  pointer-events: none;
+}
+.cambiatutte {
+  background: none;
+  color: var(--mu);
+  font-size: 15px;
+}
+@media (max-width: 360px) {
+  .frase {
+    font-size: 18px;
+    padding: 14px;
+  }
+  .carta1 {
+    font-size: 14px;
+    min-height: 62px;
+    padding: 8px 10px;
+  }
+}
+/* missione segreta: una linguetta in fondo, che si apre su tutto lo schermo */
+#mis {
+  position: fixed;
+  z-index: 8;
+}
+#mis[hidden] {
+  display: none;
+}
+#mis.giu {
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+}
+#mis.giu button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--c3);
+  color: var(--mu);
+}
+#mis.giu .fatta {
+  opacity: 0.45;
+}
+#mis.giu svg {
+  width: 24px;
+  height: 24px;
+}
+body:has(#mis.giu:not([hidden])) main {
+  padding-bottom: 84px;
+}
+#mis.su {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: calc(env(safe-area-inset-top) + 24px) 22px
+    calc(env(safe-area-inset-bottom) + 24px);
+  background: #26154a;
+  color: #fff;
+  text-align: center;
+  overflow: auto;
+}
+#mis.su p {
+  color: #cfc3ea;
+  font-size: 18px;
+}
+#mis.su .w {
+  font-size: clamp(38px, 13vw, 64px);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+#mis.su .btn {
+  background: #ffffff22;
+  color: #fff;
+}
+#mis.su .btn.pri {
+  background: #fff;
+  color: #26154a;
+}
+#mis .o {
+  max-height: 60vh;
+  overflow: auto;
 }

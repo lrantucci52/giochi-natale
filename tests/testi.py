@@ -21,6 +21,21 @@ def u(s):
     return s[0].upper() + s[1:]
 
 
+# correzioni fatte rileggendo: il testo com'è nei contenuti (già pulito) → come deve essere; None = tolto
+RILETTI = {
+    "Gesù moltiplicò il pane, il vino e, poco noto, ___.": "Gesù moltiplicò i pani, i pesci e, poco noto, ___.",
+    **dict.fromkeys(
+        """un mare di guai|una sorpresa salata|la forza oscura|essere ricco|fare la cosa giusta|un set di asciugamani, di nuovo
+un fuorigioco di un’unghia|un menisco in regalo|un colpo d’aria|un ombrellone in prima fila|perdere male|il cugino di Milano
+la follia di un uomo|Massimo Boldi in una mostra d’arte|una pernacchia di Boldi|Pippo Baudo, che l’aveva inventato lui|Piero Angela, che ci manca
+un congiuntivo sbagliato con sicurezza|una carbonara con la panna|scoprire una parente su OnlyFans|il Molise|un buco del culo sbiancato
+un pelo pubico tra i denti|nascondere un’erezione|una busta chiusa da Maria|una rissa per l’ultima fetta|una multa per ogni anno di vita
+la zia che vota con la pancia|il leg day|un viaggio in India per ritrovarsi e perdere il bagaglio|un falò di confronto in parrocchia
+un documentario sui trichechi|una puntata di Don Matteo con troppi morti|un Babbo Natale con il fiatone""".replace("\n", "|").split("|")
+    ),
+}
+
+
 def riga(x):
     return "  " + json.dumps(x, ensure_ascii=False)
 
@@ -36,9 +51,20 @@ def base(x, /, **k):
     return k
 
 
+def riletti(L):
+    ok = []
+    for x in L:
+        t = x.get("t") if isinstance(x, dict) else None
+        n = RILETTI.get(t, t)
+        if t and not n:
+            continue
+        ok.append({**x, "t": n} if t else x)
+    return ok
+
+
 def scrivi(k, titolo, L, prima="", dopo=""):
     visti, ok = set(), []
-    for x in L:
+    for x in riletti(L):
         c = json.dumps({n: v for n, v in x.items() if n not in ("l", "es", "f")}, ensure_ascii=False).lower()
         if c in visti:
             print("  doppione tolto in", k, c[:90])
@@ -52,7 +78,7 @@ def scrivi(k, titolo, L, prima="", dopo=""):
 
 
 def elenco(nome, L):
-    return f"const {nome} = [\n" + ",\n".join(map(riga, L)) + "\n];\n"
+    return f"const {nome} = [\n" + ",\n".join(map(riga, riletti(L))) + "\n];\n"
 
 
 C = lambda i: G[i]["contenuti"]
@@ -64,7 +90,7 @@ scrivi("soldi", "Lo faresti per soldi?" + NOTA + "; c = cifra", [base(x, t=a(x["
 scrivi("lati", "Questo o quello." + NOTA, [base(x, a=a(x["a"]), b=a(x["b"])) for x in C("minoranza")])
 scrivi("conosci", "Quanto mi conosci?" + NOTA + "; o = risposte", [base(x, t=a(x["testo"]), o=[a(o) for o in x["opzioni"]]) for x in C("conosci")])
 scrivi("completa", "Completa la frase." + NOTA, [base(x, t=a(x["testo"])) for x in C("completa")])
-scrivi("impostore", "L’impostore." + NOTA + "; c = categoria, a = aiuto", [base(x, t=u(x["parola"]), c=a(x["categoria"]), **({"a": u(x["aiuto"])} if x.get("aiuto") else {})) for x in C("impostore")])
+scrivi("impostore", "L’impostore." + NOTA + "; c = categoria, a = aiuto, s = parola simile, per l’infiltrato", [base(x, t=u(x["parola"]), c=a(x["categoria"]), a=u(x["aiuto"]), s=u(x["simile"])) for x in C("impostore")])
 scrivi("manche", "Tre manche." + NOTA, [base(x, t=u(x["testo"])) for x in C("tre-manche")])
 scrivi("intesa", "L’intesa vincente." + NOTA, [base(x, t=u(x["testo"])) for x in C("intesa-vincente")])
 scrivi("canta", "Canticchiala." + NOTA + "; c = chi la canta", [base(x, t=a(x["titolo"]), c=a(x["artista"])) for x in C("canticchia")])
@@ -94,13 +120,21 @@ if "trivia" in G:
         elenco("TEMI", [a(c) for c in cat]),
     )
 if "non-ho-mai" in G:
-    scrivi("mai", "Non ho mai." + NOTA, [base(x, t=re.sub(r"^Non ho mai ", "", a(x["testo"]))) for x in C("non-ho-mai")])
+    scrivi("mai", "Non ho mai." + NOTA, [base(x, t=a(x["testo"])) for x in C("non-ho-mai")])
 if "disegna" in G:
     scrivi("disegna", "Disegna e indovina." + NOTA, [base(x, t=u(x["parola"])) for x in C("disegna")])
-if "missione" in G:
-    scrivi("missione", "Missione segreta." + NOTA, [base(x, t=a(x["testo"])) for x in C("missione")])
+if "missione_segreta" in X:
+    scrivi("missione", "Missione segreta: parole e frasi da infilare nei discorsi." + NOTA, [base(x, t=a(x["testo"])) for x in X["missione_segreta"]["parole"]])
 if "lingua" in G:
-    scrivi("lingua", "Riconosci la lingua. c = lingua, e = le altre, x = traduzione, {nome} = una persona presente" + NOTA, [base(x, t=x["frase"], c=a(x["lingua"]), e=[a(e) for e in x["altre"]], x=a(x["traduzione"])) for x in C("lingua")])
+    scrivi("lingua", "Riconosci la lingua. c = lingua, e = le altre, x = traduzione, {nome} = una persona presente, v = codice della voce, d = 1 si scrive da destra" + NOTA, [base(x, t=x["frase"].replace("'", "’"), c=a(x["lingua"]), e=[a(e) for e in x["altre"]], x=a(x["traduzione"]), v=x["voce"], **({"d": 1} if x.get("da_destra") else {})) for x in C("lingua")])
 if "carte" in G:
-    c = C("carte")
-    scrivi("carte", "Carte da completare: le frasi, con ___ per ogni buco." + NOTA, [base(x, t=a(x["testo"])) for x in c["frasi"]], "", "// le carte in mano\n" + elenco("RISPOSTE", [base(x, t=a(x["testo"])) for x in c["risposte"]]))
+    j = G["carte"]
+    scrivi("carte", "Carte senza vergogna: le frasi, con ___ per ogni buco." + NOTA, [base(x, t=a(x["testo"])) for x in j["contenuti"]], "", "// le carte da tenere in mano\n" + elenco("RISPOSTE", [base(x, t=a(x["testo"])) for x in j["risposte"]]))
+    f = os.path.join(os.path.dirname(sys.argv[1]), "carte-cah.json")
+    if os.path.exists(f):
+        j = json.load(open(f))
+        gia = {a(x["testo"]).lower() for x in G["carte"]["contenuti"] + G["carte"]["risposte"]}
+        L = lambda k: riletti([base(x, t=a(x["testo"])) for x in j[k] if a(x["testo"]).lower() not in gia])
+        with open(os.path.join(FUORI, "carte-cah.js"), "w") as o:
+            o.write(f"// {a(j['riga_crediti'])}\n// {j['sito']} {j['licenza_url']}\n// Solo questo file ha questa licenza: si aggiunge a js/testi/carte.js.\nTESTI.carte.push(\n" + ",\n".join(map(riga, L("frasi"))) + "\n);\nRISPOSTE.push(\n" + ",\n".join(map(riga, L("risposte"))) + "\n);\n")
+        print("carte-cah", len(L("frasi")), len(L("risposte")))

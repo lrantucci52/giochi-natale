@@ -3,14 +3,14 @@
 const tel = id => !!P(id)?.tel && !P(id).senza,
   conTel = L => L.filter(p => tel(p.id)),
   anyTel = () => conTel(here()).length > 0;
-// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, type scegli|testo|numero
+// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, mio { chi: l'opzione che non può votare }, type scegli|testo|numero
 const apriVoto = (R, b) => {
   R.b = { type: 'scegli', v: {}, k: 'b' + ++S.bn, ...b, who: b.who.map(p => p.id || p) };
   R.man = null;
   provaVota(R, R.b);
 };
 const gente = L => L.map(p => [p.id, p.name]);
-const opzioni = (b, id) => b.o?.filter(([v]) => !(b.noself && v === id));
+const opzioni = (b, id) => b.o?.filter(([v]) => !(b.noself && v === id) && b.mio?.[id] !== v);
 const chiVota = b => b.who.filter(i => P(i) && !P(i).off);
 const chiudiVoto = () => {
   const R = S.R,
@@ -57,7 +57,7 @@ const votoView = R => {
     manca = w.filter(i => !(i in b.v)),
     n = w.length - manca.length,
     m = R.man;
-  return `<div class="vota">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
+  return `<div class="vota ${w.length > 14 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
   ${
     m
       ? `<div class="card">${mid(`${N(m)} ${b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${

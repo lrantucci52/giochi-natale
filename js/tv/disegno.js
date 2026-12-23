@@ -137,10 +137,14 @@ const ridisegna = (from, leggero) => {
   const o = $('#shot'),
     q = shotOn;
   o.hidden = !q;
-  const shottino = q
-    ? `<div class="stage"><svg class="b" viewBox="0 0 100 110" aria-hidden="true"><path d="M18 8H82L73 100Q72 106 66 106H34Q28 106 27 100Z" fill="#fff" opacity=".28"/><path d="${q.pen ? 'M26 84H74L73 94H27Z' : 'M21 34H79L73 94H27Z'}" fill="#fff"/></svg><p class="mid">${q.t}</p>${q.ids.length > 1 ? `<div class="facce">${q.ids.map(av).join('')}</div>` : ''}<p class="big draw ${q.ids.length > 3 ? 'l' : ''}">${NN(q.ids)}</p>${q.pen ? `<p class="mid">Scegli chi fa questa penitenza: <b>${q.pen}</b></p>` : ''}<div class="row">${btn('drank', q.pen ? 'Fatto, si continua' : 'Salute, si continua', '', q.pen ? 0 : 1)}${q.pen ? btn('penN', 'Cambia penitenza', 'due2') : btn('drank', 'Stavolta no', 'due2', 0)}</div></div>`
-    : '';
+  o.className = q?.mis ? 'mis' : '';
+  const shottino = q?.mis
+    ? misView()
+    : q
+      ? `<div class="stage"><svg class="b" viewBox="0 0 100 110" aria-hidden="true"><path d="M18 8H82L73 100Q72 106 66 106H34Q28 106 27 100Z" fill="#fff" opacity=".28"/><path d="${q.pen ? 'M26 84H74L73 94H27Z' : 'M21 34H79L73 94H27Z'}" fill="#fff"/></svg><p class="mid">${q.t}</p>${q.ids.length > 1 ? `<div class="facce">${q.ids.map(av).join('')}</div>` : ''}<p class="big draw ${q.ids.length > 3 ? 'l' : ''}">${NN(q.ids)}</p>${q.pen ? `<p class="mid">Scegli chi fa questa penitenza: <b>${q.pen}</b></p>` : ''}<div class="row">${btn('drank', q.pen ? 'Fatto, si continua' : 'Salute, si continua', '', q.pen ? 0 : 1)}${q.pen ? btn('penN', 'Cambia penitenza', 'due2') : btn('drank', 'Stavolta no', 'due2', 0)}</div></div>`
+      : '';
   metti(o, shottino, leggero);
+  if (S.view === 'game') G[S.R.g].dopo?.(S.R);
   if (conta) app.querySelectorAll('[data-conta]').forEach(sali);
   const L = [...app.querySelectorAll('.draw')];
   if (q?.spin) {

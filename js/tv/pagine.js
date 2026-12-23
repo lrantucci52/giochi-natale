@@ -1,6 +1,9 @@
 // Schermate fuori dai giochi: ingresso, elenco dei giochi, gioco vostro, fine serata, testata e pannello Persone.
 const TILES = [
   'trivia',
+  'disegna',
+  'carte',
+  'lingua',
   'vero',
   'mai',
   'probabile',
@@ -52,9 +55,24 @@ const CATEGORIE_G = {
   natale: 'Classici',
 };
 const GRUPPI = {
-  insieme: ['trivia', 'vero', 'mai', 'probabile', 'conosci', 'completa', 'lati', 'soldi', 'impostore', 'lupus', 'numero'],
+  insieme: [
+    'trivia',
+    'disegna',
+    'carte',
+    'lingua',
+    'vero',
+    'mai',
+    'probabile',
+    'conosci',
+    'completa',
+    'lati',
+    'soldi',
+    'impostore',
+    'lupus',
+    'numero',
+  ],
   squadre: ['sapientoni', 'chi', 'navale', 'manche', 'intesa', 'canta'],
-  sfide: ['trivia', 'cinque', 'stress', 'sfide', 'ridere', 'bomba', 'emoji', 'numero'],
+  sfide: ['trivia', 'lingua', 'cinque', 'stress', 'sfide', 'ridere', 'bomba', 'emoji', 'numero'],
   natale: ['tombola', 'santa', 'libero'],
 };
 const semplice = t =>
@@ -147,6 +165,10 @@ Object.assign(VIEW, {
     <div class="row many" style="max-width:80rem">${here()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join('')}</div>${
+      n > 1
+        ? `<div class="lista serata"><div><span class="g">Missione segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Missione segreta')}</div></div>`
+        : ''
+    }${
       n > 1
         ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`

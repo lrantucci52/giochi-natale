@@ -90,6 +90,27 @@
 #shot svg.b {
   width: min(24vh, 40vw);
 }
+#shot.mis {
+  background: #26154a;
+}
+#shot.mis .btn {
+  color: #26154a;
+}
+#shot.mis .btn.due2 {
+  color: #fff;
+}
+#shot.mis .stage > svg {
+  width: 5rem;
+  height: 5rem;
+}
+#shot.mis .chip {
+  background: #ffffff22;
+  color: #fff;
+}
+.lista.serata {
+  width: min(100%, 46rem);
+  text-align: left;
+}
 #msg {
   position: fixed;
   left: 50%;

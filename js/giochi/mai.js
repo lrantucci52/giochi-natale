@@ -21,7 +21,7 @@ G.mai = {
     R.ps = draw('mai', 1);
   },
   view: R => {
-    const f = R.i == null ? '' : card(`Non ho mai ${tx(R).t}`, R.s ? '' : info(R), 'l');
+    const f = R.i == null ? '' : card(tx(R).t, R.s ? '' : info(R), 'l');
     if (R.s === 0)
       return `${cast(['Tocca a'])}${f || mid('Inventa una frase: «Non ho mai…»')}${row(btn('maiV', R.i == null ? 'Frase detta, si risponde' : 'Si risponde', 'pri'), btn('hint', R.i == null ? 'Suggerisci' : 'Un’altra'), R.i == null ? '' : btn('maiI', 'La invento io'))}${giroView('mai')}`;
     const t = f || mid(`La frase di <b>${N(R.ps[0])}</b>`);
@@ -64,7 +64,7 @@ Object.assign(ACT, {
     R.s = 2;
     if (conTel(w).length || S.prova)
       apriVoto(R, {
-        t: R.i == null ? 'L’hai mai fatto?' : `Non ho mai ${tx(R).t}`,
+        t: R.i == null ? 'L’hai mai fatto?' : tx(R).t,
         s: R.i == null ? `La frase l’ha detta ${name(R.ps[0])}.` : 'E tu? La verità.',
         who: w,
         o: [

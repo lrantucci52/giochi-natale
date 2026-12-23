@@ -347,7 +347,7 @@ const V = {
   scegli: s => {
     const nomi = s.o.length > 2 && s.nomi,
       fitta = nomi || s.fi || s.due,
-      due = s.o.length === 2 && !s.m,
+      due = s.o.length === 2 && !s.m && !s.li,
       my = s.my;
     return [
       el('h1', {}, s.t),
@@ -383,7 +383,7 @@ const V = {
   // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta
   quiz: s => [
     s.giu == null ? null : el('p', { class: `verd ${s.my === s.giu ? 'si' : 'no'}`, role: 'status' }, s.es),
-    el('h1', { class: 'dom' }, s.t),
+    el('h1', { class: 'dom', dir: 'auto' }, s.t),
     el(
       'div',
       { class: 'o q4' },
@@ -391,8 +391,17 @@ const V = {
         el(
           'button',
           {
-            style: `--h:${['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45'][k]}`,
-            class: s.giu === k ? 'giusta' : s.my === k ? 'mia' : (s.my ?? s.giu) != null ? 'spenta' : '',
+            style: `--h:${['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1'][k]}`,
+            class:
+              s.giu === k
+                ? 'giusta'
+                : s.my === k
+                  ? s.giu == null
+                    ? 'mia'
+                    : 'sbagliata'
+                  : (s.my ?? s.giu) != null
+                    ? 'spenta'
+                    : '',
             disabled: (s.my ?? s.giu) != null ? '' : false,
             on: {
               click: () => {
@@ -401,7 +410,7 @@ const V = {
               },
             },
           },
-          el('b', {}, 'ABCD'[k]),
+          el('b', {}, 'ABCDE'[k]),
           el('span', {}, t),
         ),
       ),

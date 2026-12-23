@@ -1,6 +1,6 @@
 // Gioco: Trivia. Domande a raffica con quattro risposte. Le domande: js/testi/trivia.js.
 // R.L le domande scelte, R.q quale, R.o l'ordine delle risposte, R.v chi ha risposto che cosa, R.pt i punti.
-const COLORI4 = ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45'];
+const COLORI4 = ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1']; // la quinta serve a Riconosci la lingua
 const triTemi = () => {
   const L = (S.tri.k || []).filter(k => k < TEMI.length);
   return L.length ? L : TEMI.map((_, i) => i);

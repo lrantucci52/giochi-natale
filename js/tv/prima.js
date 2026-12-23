@@ -76,7 +76,7 @@ const primaView = R => {
     L = primaOpz(R.g),
     qrQui = S.net && !anyTel() && ((o.parola && S.segreti !== 'gira') || o.telefoni),
     sq = o.teams && S.teams.filter(t => team(t.id).length);
-  return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${o.need ? `<p class="mu">${o.need}.</p>` : ''}</div>
+  return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${o.need ? `<p class="mu">${o.need}.</p>` : ''}${o.crediti ? `<p class="crediti">${o.crediti}</p>` : ''}</div>
   <div>${
     L.length
       ? `<div class="lista">${L.map(([t, s, c, sotto]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}${sotto ? `<div class="sottoz">${sotto}</div>` : ''}</div>`).join('')}</div>`

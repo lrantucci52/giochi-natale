@@ -25,6 +25,10 @@ const avvio = async () => {
       attesa.da = Date.now();
       manda({ t: attesa.t, k: attesa.k, v: attesa.v });
     }
+    if (misInvio && Date.now() - misInvio.da > 1800) {
+      misInvio.da = Date.now();
+      manda({ t: 'mis', k: misInvio.k, v: misInvio.v });
+    }
   }, 1000);
   setInterval(() => manda(), 8000);
   setInterval(() => {

@@ -33,4 +33,4 @@ const premia = R => {
   lv.length ? vittoria() : buzz();
 };
 const garaFine = (R, dopo = 'Altra partita', extra = '') =>
-  `<div class="finale">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 20) : ''}</div>${mid(seGara('In classifica: 3 punti al primo, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;
+  `<div class="finale">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 16) : ''}</div>${mid(seGara('In classifica: 3 punti al primo, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;

@@ -56,7 +56,7 @@ const cambiato = R => {
   R.cam = R.ver = R.pre = null;
 };
 /* avvio */
-const LUNGHI = ['lupus', 'chi', 'navale', 'sapientoni', 'tombola'];
+const LUNGHI = ['disegna', 'carte', 'lupus', 'chi', 'navale', 'sapientoni', 'tombola'];
 // il tavolo per un gioco: persone d'esempio se si è in pochi, squadre se servono
 const preparaGente = g => {
   const o = G[g];
@@ -131,7 +131,7 @@ Object.assign(ACT, {
   regole: () => {
     const o = G[S.R.g],
       d = $('#regole');
-    d.innerHTML = `<h2>${o.n}</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${ESEMPI[S.R.g] ? `<div class="es" style="margin-bottom:1.2rem"><b>Un turno, per esempio</b><p>${esc(ESEMPI[S.R.g])}</p></div>` : ''}<p class="mu" style="margin-bottom:1rem">${o.need ? o.need + '. ' : ''}Domande, prove e penitenze si possono sempre rifiutare: se ne pesca un’altra.</p><form method="dialog"><button class="btn pri">Ho capito</button></form>`;
+    d.innerHTML = `<h2>${o.n}</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${ESEMPI[S.R.g] ? `<div class="es" style="margin-bottom:1.2rem"><b>Un turno, per esempio</b><p>${esc(ESEMPI[S.R.g])}</p></div>` : ''}<p class="mu" style="margin-bottom:1rem">${o.need ? o.need + '. ' : ''}Domande, prove e penitenze si possono sempre rifiutare: se ne pesca un’altra.</p>${o.crediti ? `<p class="crediti" style="margin-bottom:1rem">${o.crediti}</p>` : ''}<form method="dialog"><button class="btn pri">Ho capito</button></form>`;
     stop();
     d.showModal();
     return 2;

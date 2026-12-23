@@ -28,7 +28,8 @@ const livelli = k => ['h', 's'].every(l => TESTI[k]?.some(x => x.l === l));
 const haDiff = k => k === 'sapientoni' || !!TESTI[k]?.some(x => x.f); // f = difficoltà: 1 facile, 2 media, 3 difficile
 const adatti = key => {
   const L = TESTI[key],
-    tutti = L.map((_, i) => i),
+    f0 = G[key]?.filtro, // il gioco può limitare la pesca con una scelta fatta prima di iniziare
+    tutti = L.map((_, i) => i).filter(i => !f0 || f0(L[i])),
     f = haDiff(key) ? tutti.filter(i => L[i].f === S.diff) : tutti,
     l = S.liv === 't' || !livelli(key) ? f : f.filter(i => L[i].l === S.liv);
   return l.length ? l : f.length ? f : tutti;

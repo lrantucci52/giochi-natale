@@ -10,13 +10,16 @@ G.impostore = {
     'Ognuno vede in segreto la stessa parola sul telefono. Tranne l’impostore, che scopre solo di esserlo.',
     'A turno ognuno dice una sola parola collegata: due giri, uno solo se siete più di 8.',
     'Discutete per 2 minuti, poi si vota.',
+    'Con «Infiltrato» nessuno sa di bluffare: quasi tutti hanno la stessa parola, qualcuno ne ha una simile, come panettone e pandoro.',
     '1 punto a chi ha votato un impostore, 2 a ogni impostore non scoperto, 1 all’impostore scoperto che indovina la parola.',
   ],
   init: R => {
     R.ps = mix(here()).map(p => p.id);
     R.i = deal('impostore');
     R.reg = { ...S.imp }; // le regole scelte prima di iniziare, valgono per tutta la partita
-    R.imp = mix(R.ps).slice(0, impQuanti(R.ps.length));
+    const max = impMax(R.ps.length);
+    R.imp = mix(R.ps).slice(0, R.reg.n < 0 && max > 1 ? 1 + rnd(max) : impQuanti(R.ps.length));
+    R.boh = R.reg.n < 0 && max > 1; // quanti sono si scopre solo alla fine
     R.vis = {};
     R.first = R.ps.find(i => !R.imp.includes(i));
   },
@@ -25,24 +28,44 @@ G.impostore = {
       max = impMax(n);
     return [
       [
-        'L’impostore sa la categoria',
-        S.imp.cat ? 'Per esempio: «Cose che si mangiano»' : 'Parte senza sapere di che cosa si parla',
-        sw('impO', S.imp.cat, 'L’impostore sa la categoria', 'cat'),
+        'Come si gioca',
+        S.imp.inf
+          ? 'L’infiltrato riceve una parola simile alla vostra, e non sa di essere lui'
+          : 'L’impostore sa di esserlo e deve bluffare',
+        seg(
+          'impM',
+          [
+            [0, 'Impostore'],
+            [1, 'Infiltrato'],
+          ],
+          S.imp.inf ? 1 : 0,
+        ),
       ],
-      [
-        'L’impostore ha un aiuto',
-        S.imp.aiuto ? 'Una parola che c’entra: per «gelato», «estate»' : 'Deve capire tutto dagli altri',
-        sw('impO', S.imp.aiuto, 'L’impostore ha un aiuto', 'aiuto'),
-      ],
+      ...(S.imp.inf
+        ? []
+        : [
+            [
+              'L’impostore sa la categoria',
+              S.imp.cat ? 'Per esempio: «Cose che si mangiano»' : 'Parte senza sapere di che cosa si parla',
+              sw('impO', S.imp.cat, 'L’impostore sa la categoria', 'cat'),
+            ],
+            [
+              'L’impostore ha un aiuto',
+              S.imp.aiuto ? 'Una parola che c’entra: per «gelato», «estate»' : 'Deve capire tutto dagli altri',
+              sw('impO', S.imp.aiuto, 'L’impostore ha un aiuto', 'aiuto'),
+            ],
+          ]),
       ...(max > 1
         ? [
             [
-              'Quanti impostori',
-              'Se sono più di uno, non si conoscono tra loro',
+              S.imp.inf ? 'Quanti infiltrati' : 'Quanti impostori',
+              S.imp.n < 0
+                ? 'Il numero lo decide il caso e lo scoprite alla fine'
+                : 'Se sono più di uno, non si conoscono tra loro',
               seg(
                 'impN',
-                Array.from({ length: max }, (_, i) => [i + 1, i + 1]),
-                impQuanti(n),
+                [...Array.from({ length: max }, (_, i) => [i + 1, i + 1]), [-1, 'A sorpresa']],
+                S.imp.n < 0 ? -1 : impQuanti(n),
               ),
             ],
           ]
@@ -52,6 +75,9 @@ G.impostore = {
   segreto: (R, id) => {
     const x = tx(R),
       imp = R.imp.includes(id);
+    // l'infiltrato vede una carta identica a quella degli altri, con un'altra parola
+    if (R.reg.inf)
+      return { l: 'La parola è', w: imp ? x.s : x.t, d: 'Forse è diversa da quella degli altri. Non dirla.', i: IMP_REGOLA_INF };
     return {
       ...(imp
         ? {
@@ -68,20 +94,21 @@ G.impostore = {
   },
   view: R => {
     const L = R.ps.map(P).filter(Boolean),
-      two = R.imp.length > 1;
+      two = R.imp.length > 1,
+      uno = R.reg.inf ? 'l’infiltrato' : 'l’impostore';
     return R.s === 0
       ? guarda(R, 'impS')
       : R.s === 1
-        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${two ? ` Gli impostori sono ${R.imp.length}.` : ''}`)}${btn('timer', 'Giri finiti: 2 minuti per discutere', 'pri', 120)}`
+        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${R.boh ? ` ${R.reg.inf ? 'Quanti infiltrati ci sono' : 'Quanti impostori ci sono'}, lo scoprite alla fine.` : two ? ` ${R.reg.inf ? 'Gli infiltrati' : 'Gli impostori'} sono ${R.imp.length}.` : ''}`)}${btn('timer', 'Giri finiti: 2 minuti per discutere', 'pri', 120)}`
         : R.s === 1.5
-          ? `${mid('Chi è l’impostore?')}${time()}${row(btn('impA', 'Si vota', 'pri'), pausa())}`
+          ? `${mid(`Chi è ${uno}?`)}${time()}${row(btn('impA', 'Si vota', 'pri'), pausa())}`
           : R.s === 2
             ? R.b
-              ? `${big(R.ri ? 'Parità: si rivota' : 'Chi è l’impostore?', 'l')}${votoView(R)}`
+              ? `${big(R.ri ? 'Parità: si rivota' : `Chi è ${uno}?`, 'l')}${votoView(R)}`
               : `${big('Al tre, indicate!')}${mid('Tocca il più votato. In caso di parità rivotate.')}${pick(L, 'impV')}`
             : R.s === 3
-              ? `${big(N(R.top))}${mid('era un impostore! Un tentativo per indovinare la parola.')}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
-              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? 'Gli impostori erano' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}` : again()}`;
+              ? `${big(N(R.top))}${mid(R.reg.inf ? 'era un infiltrato! Un tentativo per indovinare la parola degli altri.' : 'era un impostore! Un tentativo per indovinare la parola.')}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
+              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? (R.reg.inf ? 'Gli infiltrati erano' : 'Gli impostori erano') : R.reg.inf ? 'L’infiltrato era' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.reg.inf ? mid(`${two ? 'Gli infiltrati avevano' : 'L’infiltrato aveva'} <b>${esc(tx(R).s)}</b>`) : ''}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}` : again()}`;
   },
   tel: (R, id) =>
     R.s !== 0 && !R.ps.includes(id)
@@ -91,7 +118,7 @@ G.impostore = {
         : R.s < 3
           ? {
               v: 'attesa',
-              t: 'L’impostore',
+              t: R.reg.inf ? 'L’infiltrato' : 'L’impostore',
               s: R.s === 1 ? 'Quando tocca a te, di’ una sola parola collegata.' : 'Discutete: chi sta bluffando?',
             }
           : null,
@@ -116,9 +143,11 @@ G.impostore = {
 };
 const IMP_REGOLA =
   'A turno ognuno dice una sola parola collegata a quella segreta. Chi non la conosce bluffa. Alla fine si vota chi è l’impostore.';
+const IMP_REGOLA_INF =
+  'Quasi tutti hanno la stessa parola, qualcuno ne ha una simile e non lo sa: per esempio panettone e pandoro. Ognuno dice una sola parola collegata alla sua, poi si vota chi ha quella diversa.';
 // quanti impostori: li sceglie chi prepara la partita, se no 1 fino a 8 persone, 2 fino a 15, poi 3
 const impMax = n => Math.max(1, Math.min(4, Math.floor((n - 1) / 3))),
-  impQuanti = n => Math.min(impMax(n), S.imp.n || (n > 15 ? 3 : n > 8 ? 2 : 1));
+  impQuanti = n => Math.min(impMax(n), (S.imp.n > 0 && S.imp.n) || (n > 15 ? 3 : n > 8 ? 2 : 1));
 const impFine = R => {
   if (!R.vt) return;
   R.sel = Object.keys(R.vt).filter(i => R.imp.includes(R.vt[i]));
@@ -128,6 +157,9 @@ const impFine = R => {
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   impO: v => (S.imp[v] = !S.imp[v]),
+  impM: v => {
+    S.imp.inf = +v;
+  },
   impN: v => {
     S.imp.n = +v;
   },
@@ -140,7 +172,13 @@ Object.assign(ACT, {
     R.s = 2;
     const w = R.ps.map(P).filter(p => p && !p.off);
     if (conTel(w).length)
-      apriVoto(R, { t: R.ri ? 'Parità, si rivota' : 'Chi è l’impostore?', who: w, nomi: 1, noself: 1, o: gente(w) });
+      apriVoto(R, {
+        t: R.ri ? 'Parità, si rivota' : R.reg.inf ? 'Chi è l’infiltrato?' : 'Chi è l’impostore?',
+        who: w,
+        nomi: 1,
+        noself: 1,
+        o: gente(w),
+      });
   },
   impV: v => {
     const R = S.R;

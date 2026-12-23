@@ -44,7 +44,7 @@
   flex-wrap: wrap;
   gap: 0.8rem;
   justify-content: center;
-  max-width: 80rem;
+  max-width: 100%;
 }
 .vota > * {
   display: grid;
@@ -61,6 +61,17 @@
   font-size: 1.35rem;
   opacity: 0.4;
   transition: opacity 0.25s;
+}
+.vota.folla {
+  gap: 0.5rem 0.3rem;
+}
+.vota.folla > * {
+  width: 5.4rem;
+  gap: 0.15rem;
+  font-size: max(12px, 0.9rem);
+}
+.vota.folla .av {
+  font-size: 1.05rem;
 }
 .vota .si .av {
   opacity: 1;
@@ -952,4 +963,152 @@ dialog .carta {
 .finale .gradu.due2 > div {
   padding: 0.3rem 0.8rem;
   font-size: max(15px, 1.05rem);
+}
+/* Disegna e indovina */
+.quadro {
+  display: grid;
+  grid-template-columns: auto minmax(20rem, 30rem);
+  gap: 3rem;
+  align-items: center;
+  justify-content: center;
+}
+#foglio {
+  width: min(calc(100vh - 11.5rem), 56vw);
+  aspect-ratio: 1;
+  border-radius: 1.6rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--sep);
+}
+.quadro .pila {
+  display: grid;
+  gap: 1.3rem;
+  justify-items: center;
+}
+.quadro .gradu {
+  margin-top: 0.6rem;
+}
+.lettere {
+  font-size: clamp(20px, 1.9rem, 90px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.galleria {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+.galleria figure {
+  margin: 0;
+  width: 9.5rem;
+}
+.galleria img {
+  width: 100%;
+  display: block;
+  border-radius: 1rem;
+  background: #fff;
+}
+.galleria figcaption {
+  margin-top: 0.3rem;
+  font-size: max(13px, 0.9rem);
+  line-height: 1.25;
+  color: var(--mu);
+}
+.galleria b {
+  color: var(--tx);
+}
+/* Carte senza vergogna */
+.nera {
+  background: #16181f;
+  color: #fff;
+  box-shadow: 0 0 0 1px var(--sep);
+  padding: 2.4rem 3rem;
+  text-align: left;
+}
+.buco {
+  display: inline;
+  border-bottom: 0.09em solid currentColor;
+}
+.buco:not(.pieno) {
+  display: inline-block;
+  width: 3.2em;
+}
+.buco.pieno {
+  color: #ffd60a;
+}
+.buco.cade {
+  animation: cade 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(0.9s + var(--k) * 0.9s);
+}
+@keyframes cade {
+  from {
+    color: transparent;
+    text-shadow: 0 -0.6em 0.2em transparent;
+  }
+}
+.dette {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 62rem);
+  text-align: left;
+}
+.dette.due2 {
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 88rem);
+}
+.dette > div {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 1rem;
+  background: var(--card);
+}
+.dette p {
+  flex: 1;
+  font-size: clamp(16px, 1.35rem, 50px);
+  line-height: 1.25;
+}
+.dette p b {
+  font-weight: 600;
+}
+.dette small {
+  display: block;
+  color: var(--mu);
+  font-size: 0.85em;
+}
+.cifre {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 62rem);
+}
+.cifre > div {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.8rem 1.6rem;
+  border-radius: 1.2rem;
+  background: var(--card);
+}
+.cifre .big {
+  flex: 0 0 auto;
+  min-width: 14rem;
+  text-align: left;
+  font-size: 2rem;
+}
+.cifre .row {
+  justify-content: flex-start;
+}
+.nera:has(.l) {
+  padding: 1.6rem 2.4rem;
+}
+/* cinque risposte: tre sopra e due sotto */
+.cinque.quattro {
+  grid-template-columns: repeat(6, 1fr);
+}
+.cinque.quattro > div {
+  grid-column: span 2;
+}
+.cinque.quattro > :nth-child(4) {
+  grid-column: 2 / span 2;
 }

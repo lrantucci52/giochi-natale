@@ -9,6 +9,12 @@ const impoView = () => {
     S.freq,
   )}
   <div class="row l" style="margin-top:.8rem"><span>Massimo a testa</span><button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>${btn('shot', 'Fallo uscire adesso', 'sm')}</div>
+  <h3>Missione segreta</h3><p class="mu sotto">${MIS_INFO}</p><div class="lista">${riga('Accesa', 'Servono almeno tre persone e due telefoni', sw('misO', S.mis.on, 'Missione segreta'))}${
+    S.mis.on
+      ? riga('Quanto spesso', '', seg('misF', MIS_FREQ, S.mis.ogni)) +
+        riga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Parti', 'sm'))
+      : ''
+  }</div>
   <h3>Dati della serata</h3><p class="mu sotto">Si salvano da soli su questo computer a ogni mossa: se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
   <div class="lista">${riga('Copia su file', 'Per continuare su un altro computer', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
   ${riga('Azzera i punti', 'Restano persone, squadre e telefoni', btn('zero', sure === 'zero' ? 'Tocca ancora' : 'Azzera', 'sm'))}

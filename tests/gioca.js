@@ -49,7 +49,7 @@ fs.mkdirSync(OUT, { recursive: true });
     });
     if (visti.has(k)) return;
     visti.add(k);
-    await att(60);
+    await att(+process.env.POSA || 60);
     await p.screenshot({ path: `${OUT}/${k}.png` });
     const o = await p.evaluate(() => {
       const d = document.scrollingElement,
@@ -211,7 +211,7 @@ fs.mkdirSync(OUT, { recursive: true });
       await att(50);
       if (await p.evaluate(() => !/Nascosto/.test(document.querySelector('#role')?.innerText || 'Nascosto')))
         note('hold', 'resta visibile');
-      await click('visto');
+      await click(g === 'disegna' ? 'disV' : 'visto');
       return;
     }
     if (st.nums) {
@@ -222,6 +222,23 @@ fs.mkdirSync(OUT, { recursive: true });
     const R = x => x[Math.floor(Math.random() * x.length)],
       A = st.a.filter(x => x[0] !== 'go'),
       has = k => A.filter(x => x[0] === k);
+    if (g === 'carte' && st.s === 'gioca' && Math.random() < 0.95) {
+      await att(250);
+      return 'attesa';
+    }
+    if (g === 'disegna' && st.s === 'scegli' && NT) {
+      await att(300);
+      return 'attesa';
+    }
+    if (g === 'disegna' && st.s === 'disegna' && Math.random() < 0.7) {
+      await click('disOk');
+      return;
+    }
+    if (g === 'disegna' && st.s === 'chi') {
+      const x = R(has('disChi'));
+      await click(x[0], x[1]);
+      return;
+    }
     if (g === 'lupus' && ['notte', 'strega'].includes(st.s) && st.end) {
       if (st.s === 'notte' && Math.random() < 0.85) {
         await att(400);
@@ -394,6 +411,17 @@ fs.mkdirSync(OUT, { recursive: true });
           'sapP',
           'sapX',
           'bombaM',
+          'disS',
+          'carS',
+          'impM',
+          'solR',
+          'linX',
+          'linV',
+          'carR',
+          'disX',
+          'disN',
+          'disC',
+          'triX',
         ].includes(x[0]),
     );
     if (o.length) {
@@ -404,6 +432,8 @@ fs.mkdirSync(OUT, { recursive: true });
     }
     return 'bloccato';
   };
+  // OPZ='S.ril=true;S.imp.inf=1' accende le scelte che di partenza sono spente
+  if (process.env.OPZ) await p.evaluate(x => (0, eval)(x), process.env.OPZ);
   const giochi = GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]));
   for (const g of giochi) {
     const t0 = Date.now();
