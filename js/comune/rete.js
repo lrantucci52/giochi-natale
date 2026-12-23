@@ -110,5 +110,5 @@ const Rete = (() => {
     };
   };
   const pronta = !!(C?.subtle && self.WebSocket);
-  return { caso, cifra, apri, b64, un64, nuoveChiavi, coppia, collega, pronta };
+  return { caso, cifra, apri, b64, un64, nuoveChiavi, coppia, collega, pronta, server: SERVER };
 })();

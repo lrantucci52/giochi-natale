@@ -11,8 +11,38 @@ const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
     J = (f, a) => p.evaluate(f, a);
   p.on('pageerror', e => T('errore TV ' + e.message, false));
   await p.goto(SITO + 'index.html');
+  // server per server: in quanto tempo risponde, o perché no (anche quelli di riserva, qui solo per confronto)
+  const esami = await J(
+    L =>
+      Promise.all(
+        L.map(
+          u =>
+            new Promise(fine => {
+              const t0 = Date.now(),
+                r = [],
+                w = new WebSocket(u, 'mqtt'),
+                di = x => r.push(`${x} ${Date.now() - t0} ms`);
+              w.binaryType = 'arraybuffer';
+              w.onopen = () => {
+                di('aperto');
+                const id = [...('gdnprova' + Rete.caso(8))].map(c => c.charCodeAt(0));
+                w.send(new Uint8Array([0x10, 12 + id.length, 0, 4, 77, 81, 84, 84, 4, 2, 0, 50, 0, id.length, ...id]));
+              };
+              w.onmessage = e => di('risposta ' + [...new Uint8Array(e.data)].slice(0, 6));
+              w.onclose = e => (di(`chiuso ${e.code} ${e.reason}`), fine(`${u}: ${r.join(', ')}`));
+              setTimeout(() => fine(`${u}: ${r.join(', ') || 'muto'}`), 9000);
+            }),
+        ),
+      ),
+    [
+      ...(await J(() => Rete.server)),
+      'wss://test.mosquitto.org:8091/mqtt',
+      'wss://mqtt-dashboard.com:8884/mqtt',
+      'wss://broker-cn.emqx.io:8084/mqtt',
+    ],
+  );
+  console.log(esami.join('\n'));
   for (let i = 0; i < 40 && !(await J(() => Tel.su)); i++) await att(250);
-  await att(3000);
   const su = await J(() => Tel.su);
   console.log('server collegati alla TV:', su, 'di 4');
   console.log(await J(() => Tel.r.quali().join(' ')));
