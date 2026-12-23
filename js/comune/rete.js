@@ -5,9 +5,9 @@ const Rete = (() => {
   const SERVER = LOCALE
     ? [LOCALE]
     : [
-        'wss://mqtt.eclipseprojects.io/mqtt',
         'wss://broker.emqx.io:8084/mqtt',
         'wss://broker.hivemq.com:8884/mqtt',
+        'wss://broker-cn.emqx.io:8084/mqtt',
         'wss://test.mosquitto.org:8081/mqtt',
       ];
   const LETTERE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',

@@ -34,12 +34,7 @@ const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
             }),
         ),
       ),
-    [
-      ...(await J(() => Rete.server)),
-      'wss://test.mosquitto.org:8091/mqtt',
-      'wss://mqtt-dashboard.com:8884/mqtt',
-      'wss://broker-cn.emqx.io:8084/mqtt',
-    ],
+    [...(await J(() => Rete.server))],
   );
   console.log(esami.join('\n'));
   for (let i = 0; i < 40 && !(await J(() => Tel.su)); i++) await att(250);
