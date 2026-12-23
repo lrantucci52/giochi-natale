@@ -461,6 +461,7 @@ fs.mkdirSync(OUT, { recursive: true });
       }, g);
       let n = 0,
         fermo = 0,
+        vuoti = 0,
         seq = [];
       for (;;) {
         await foto();
@@ -488,9 +489,15 @@ fs.mkdirSync(OUT, { recursive: true });
           }
           continue;
         }
+        if (x === 'bloccato' && ++vuoti < 4) {
+          await att(400); // un telefono ha appena cambiato la partita: la TV si ridisegna un attimo dopo
+          continue;
+        }
         fermo = 0;
-        if (x === 'bloccato') {
-          note(g, 'bloccato in ' + s);
+        if (x !== 'bloccato') vuoti = 0;
+        else {
+          await p.screenshot({ path: `${OUT}/bloccato_${g}.png` });
+          note(g, 'bloccato in ' + s + ' ' + (await p.evaluate(() => JSON.stringify({ ...S.R, fila: 0 }))).slice(0, 1500));
           break;
         }
         if (x === 'fine') {

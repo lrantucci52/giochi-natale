@@ -9,7 +9,7 @@ const CATTIVI = !!process.env.CATTIVI,
 const err = [];
 const note = (w, e) => {
   err.push(w + ': ' + e);
-  console.log('!!', w, String(e).slice(0, 400));
+  console.log('!!', w, String(e).slice(0, 2000));
 };
 const spia = (p, w) => {
   p.on('pageerror', e => note(w, e.stack || e));
