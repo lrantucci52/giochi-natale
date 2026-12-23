@@ -97,11 +97,6 @@ document.addEventListener('input', e => {
     S.cerca = t.value;
     $('#elenco').innerHTML = elencoView();
     app.fatto = '';
-  } else if (t.id === 'chiCe') {
-    chiCerca = t.value;
-    S.R.uno = 0;
-    $('#chiEl').innerHTML = chiElenco(S.R);
-    app.fatto = '';
   } else if (t.id === 'lib') S.libero.t = t.value;
   else if (t.id === 'vol') {
     S.vol = +t.value;

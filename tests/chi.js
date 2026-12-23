@@ -1,4 +1,4 @@
-// Indovina chi?: scelta libera dal telefono, scacchiera con i segreti dentro, disegni, senza telefono sulla TV, segreti mai mostrati.
+// Indovina chi?: 50 personaggi uguali per tutti, scelta segreta, scacchiera presa da quei 50, disegni, senza telefono sulla TV, segreti mai mostrati.
 const L = require('./lib'),
   OUT = __dirname + '/out/';
 const { note, att } = L;
@@ -46,55 +46,46 @@ const T = (n, c, x = '') => {
   });
   await p.screenshot({ path: OUT + 'chi_set.png' });
   await p.click('[data-a=chiG]');
-  // la TV fa scegliere chi non ha il telefono, senza mostrare niente prima
-  T('prima gli altri si girano', /girati/i.test(await p.locator('#app').innerText()));
-  await p.click('[data-a=chiAp]');
+  const rosa = () => p.locator('.n50 .casella b').allInnerTexts();
+  const prima = await rosa();
   T(
-    'elenco sulla TV con i disegni',
-    (await p.locator('#chiEl .casella .av > svg').count()) === 24,
-    String(await p.locator('#chiEl .casella svg').count()),
+    'la TV mostra 50 personaggi diversi, con i vostri',
+    prima.length === 50 && new Set(prima).size === 50 && prima.includes('Prof di latino'),
   );
-  await p.fill('#chiCe', 'napoleone');
-  T('si cerca per nome', (await p.locator('#chiEl .casella').count()) === 1);
-  await p.screenshot({ path: OUT + 'chi_tv_sceglie.png' });
-  await p.click('#chiEl .casella');
-  T('dopo la scelta sparisce tutto', !/napoleone/i.test(await p.locator('body').innerText()));
-  // telefoni: tutto l'elenco, categorie, i vostri
+  await p.click('[data-a=chiAl]');
+  const R50 = await rosa();
+  T('se ne chiedono altri 50', R50.filter(x => !prima.includes(x)).length > 40);
+  await p.screenshot({ path: OUT + 'chi_rosa.png' });
   for (const f of F) await f.waitForSelector('.facce svg');
   await att(300);
+  for (const [i, f] of F.entries())
+    T(`telefono ${i}: gli stessi 50`, (await f.locator('.faccia b').allInnerTexts()).join() === R50.join());
+  T('senza codice dentro', R50.includes('Zia <b>Pina</b>'));
   await F[0].screenshot({ path: OUT + 'chi_tel1.png' });
   await F[1].screenshot({ path: OUT + 'chi_tel1p.png' });
-  const tot = await J(() => TESTI.chi.length + 2);
-  T('sul telefono ci sono tutti', (await F[0].getAttribute('#cercap', 'placeholder')) === `Cerca tra ${tot}`);
-  await F[0].fill('#cercap', 'jovanotti');
-  T('ricerca sul telefono', (await F[0].locator('.faccia').count()) === 1 && (await F[0].inputValue('#cercap')) === 'jovanotti');
-  await F[0].fill('#cercap', '');
-  await F[0].locator('.categorie button', { hasText: 'I vostri' }).click();
-  T(
-    'i vostri, senza codice dentro',
-    (await F[0].locator('.faccia').count()) === 2 && (await F[0].locator('.facce').innerText()).includes('<b>Pina</b>'),
-  );
-  await F[0].locator('.categorie button', { hasText: 'Sport' }).click();
-  await F[0].screenshot({ path: OUT + 'chi_tel2.png' });
-  await F[0].locator('.categorie button', { hasText: 'Tutti' }).click();
-  await F[0].fill('#cercap', 'napoleone'); // lo stesso scelto sulla TV: va bene
-  await F[0].locator('.faccia').first().click();
+  // chi non ha il telefono sceglie sulla TV
+  await p.click('[data-a=chiAp]');
+  await p.locator('.n50 button').nth(7).click();
+  await att(200);
+  await F[0].locator('.faccia').nth(7).click(); // lo stesso: va bene
   await F[0].waitForSelector('.faccione');
   await F[0].screenshot({ path: OUT + 'chi_tel3.png' });
-  await F[1].locator('.categorie button', { hasText: 'I vostri' }).click();
-  await F[1].locator('.faccia').first().click();
+  await F[1].locator('.faccia').nth(20).click();
   T('tutti pronti', await fino(() => S.R.sq.every(i => S.R.sc[i] != null)));
-  await att(200);
-  T('la TV non dice chi', !/napoleone|pina/i.test(await p.locator('body').innerText()));
-  // cambia idea
+  T(
+    'la TV non segna chi è stato scelto',
+    await J(() => new Set([...document.querySelectorAll('.n50 .casella')].map(x => x.className)).size === 1),
+  );
   await F[1].locator('.btn', { hasText: 'Ne voglio un altro' }).click();
-  await F[1].fill('#cercap', 'shrek');
-  await F[1].locator('.faccia').first().click();
-  T('si cambia finché non si comincia', await fino(() => S.R.sq.some(i => TESTI.chi[S.R.sc[i]]?.t === 'Shrek')));
+  await F[1].locator('.faccia').nth(30).click();
+  T('si cambia finché non si comincia', await fino(() => S.R.sc[S.people[1].id] === S.R.rosa[30]));
+  await att(200);
+  await p.screenshot({ path: OUT + 'chi_pronti.png' });
   await p.click('[data-a=chiVia]');
   const c = await J(() => ({
     n: S.R.c.length,
     diversi: new Set(S.R.c.map(x => x.t)).size,
+    dai50: S.R.c.every(x => S.R.rosa.includes(x.k)),
     seg: S.R.sq.every(i => S.R.c[S.R.seg[i]].k === S.R.sc[i]),
     miei: S.R.c.filter(x => typeof x.k === 'string').length,
     donne: S.R.c.filter(x => TESTI.chi[x.k]?.d).length,
@@ -102,7 +93,7 @@ const T = (n, c, x = '') => {
   }));
   T(
     '24 caselle diverse con dentro i segreti e i vostri',
-    c.n === 24 && c.diversi === 24 && c.seg && c.miei === 2,
+    c.n === 24 && c.diversi === 24 && c.seg && c.dai50 && c.miei === 2,
     JSON.stringify(c),
   );
   T('almeno sette donne, al massimo sei per categoria', c.donne >= 7 && c.cat <= 6);

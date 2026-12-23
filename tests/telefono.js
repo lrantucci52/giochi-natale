@@ -74,7 +74,7 @@ fs.mkdirSync(O, { recursive: true });
       S.R.sq = ['p1', 'p2'];
       render();
     },
-    ['.categorie', '.categorie'],
+    ['.facce', '.facce'],
   );
   await f(
     '05chichiede',

@@ -482,12 +482,23 @@
 .scacchi.n30 {
   grid-template-columns: repeat(10, minmax(0, 1fr));
 }
-input[type="text"].cercachi {
-  width: min(100%, 26rem);
-  text-align: center;
+.scacchi.n50 {
+  --d: 6vh;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.5rem;
 }
-#chiEl {
-  width: 100%;
+.n50 .casella {
+  min-height: 0;
+  height: 10.6vh;
+  gap: 0.2rem;
+  padding: 0.3rem 0.4rem;
+}
+.n50 .casella b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: min(1rem, 1.85vh);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .av.grande {
   width: min(13rem, 26vh);
