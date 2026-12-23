@@ -50,7 +50,7 @@ const navSpara = (R, i) => {
   const x = navVede(R, b)[i];
   R.ult = { b, i, x };
   R.f = 'esito';
-  R.pen = x === 'f' ? TESTI.mini[rnd(TESTI.mini.length)].t : '';
+  R.pen = x === 'f' ? unoDi(TESTI.mini).t : '';
   if (navGiu(R, b)) R.vinti.push(a);
   R.ancora = x !== 'a' && R.n < 3 && !navGiu(R, b) ? 1 : 0;
   if (x === 'a') beep(200, 0.4, 'sine', 0.3);

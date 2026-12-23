@@ -7,7 +7,7 @@ const linPesca = n => {
     presa = [],
     // prima quelle del livello scelto, poi le vicine; tra queste prima le mai uscite
     peso = i => Math.abs(T[i].f - S.diff) * 10 + (usate.includes(i) ? 5 : 0);
-  for (const i of mix(T.map((_, i) => i)).sort((a, b) => peso(a) - peso(b))) {
+  for (const i of mix(numeri(T)).sort((a, b) => peso(a) - peso(b))) {
     if (presa.length === n) break;
     if (!presa.some(j => T[j].c === T[i].c || T[j].x === T[i].x)) presa.push(i);
   }
@@ -149,6 +149,8 @@ G.lingua = {
   voto: (R, id, k, v) => {
     if (k === `li${R.id}.${R.q}`) linRisponde(R, id, v);
   },
+  // quello che deve ancora uscire e non va bene per una serata Soft
+  pulisci: R => (R.L = R.L.filter((i, q) => q <= R.q || adatta(TESTI.lingua[i]))),
   uscito: () => {},
   end: R => {
     if (R.s === 'dom') linSvela(R);

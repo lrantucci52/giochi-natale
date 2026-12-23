@@ -18,7 +18,7 @@ const sapChiude = R => {
   R.d = null;
   R.s = R.tab.some(c => c.f.length < R.val.length) ? 'tab' : 'finP';
   if (R.s === 'finP') {
-    const L = FINALI.map((_, i) => i),
+    const L = numeri(FINALI),
       u = (S.used.finali ||= []),
       n = L.filter(i => !u.includes(i)),
       x = (n.length ? n : L)[rnd(n.length || L.length)];
@@ -36,7 +36,7 @@ const sapPesca = (R, k, i) => {
   const u = (S.used.sapientoni ||= []),
     v = RIGHE[R.val.length][S.diff][i] * 100,
     vicino = x => Math.abs(x - v),
-    L = TESTI.sapientoni.map((_, j) => j).filter(j => TESTI.sapientoni[j].k === k),
+    L = numeri(TESTI.sapientoni).filter(j => TESTI.sapientoni[j].k === k),
     n = L.filter(j => !u.includes(j));
   if (!n.length) S.used.sapientoni = u.filter(j => !L.includes(j));
   const M = n.length ? n : L,

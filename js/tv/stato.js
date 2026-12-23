@@ -75,6 +75,7 @@ const fresh = () => ({
   sound: true,
   vol: 80,
   tema: 'dark',
+  sera: 'n', // serata Soft ('s': niente che parli di sesso, in nessun gioco) o Normale ('n')
   liv: 't', // tono delle frasi: s soft, h hard, t tutti e due
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
   svago: {}, // gioco: true = per svago, false = in gara (se manca vale SVAGO, in js/tv/punti.js)

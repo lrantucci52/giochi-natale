@@ -2,8 +2,8 @@
 // R.mani le carte di ognuno (numeri di RISPOSTE), R.lib quante carte libere restano, R.parti la frase tagliata ai buchi,
 // R.gio le frasi giocate { id: [testi] }, R.let quelle che si leggono, R.storia tutto quello che si è giocato, per il riepilogo.
 const carBuone = () => {
-  const L = RISPOSTE.map((_, i) => i),
-    f = S.liv === 't' ? L : L.filter(i => RISPOSTE[i].l === S.liv);
+  const L = numeri(RISPOSTE),
+    f = S.sera === 's' || S.liv === 't' ? L : L.filter(i => RISPOSTE[i].l === S.liv);
   return f.length > 300 ? f : L;
 };
 const carPesca = (R, id) => {
@@ -257,6 +257,16 @@ G.carte = {
   },
   uscito: (R, via) => {
     if (via(R.voce)) R.voce = null;
+  },
+  // le carte non adatte spariscono dal mazzo e dalle mani, e se ne pescano altre
+  pulisci: R => {
+    const ok = i => adatta(RISPOSTE[i]);
+    R.mazzo = R.mazzo.filter(ok);
+    for (const id in R.mani) {
+      if (R.s === 'gioca' && id in R.usate) continue; // le ha già giocate
+      R.mani[id] = R.mani[id].filter(ok);
+      if (P(id)) carPesca(R, id);
+    }
   },
   end: R => {
     if (R.s === 'gioca') {

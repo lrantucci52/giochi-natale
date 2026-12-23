@@ -24,12 +24,20 @@ const draw = (key, k, L = here()) => {
     );
   return r;
 };
-const livelli = k => ['h', 's'].every(l => TESTI[k]?.some(x => x.l === l));
+// Serata Soft: le voci «h» (sesso, cose pesanti) non escono da nessuna parte. Ogni estrazione di testi passa da queste tre.
+const adatta = x => S.sera !== 's' || x.l !== 'h',
+  numeri = L => L.map((_, i) => i).filter(i => adatta(L[i])),
+  unoDi = L => {
+    const n = L.filter(adatta);
+    return n[rnd(n.length)];
+  };
+// il tono si sceglie solo dove di frasi soft e hard ce ne sono abbastanza
+const livelli = k => S.sera !== 's' && ['h', 's'].every(l => TESTI[k]?.filter(x => x.l === l).length > TESTI[k]?.length / 6);
 const haDiff = k => k === 'sapientoni' || !!TESTI[k]?.some(x => x.f); // f = difficoltà: 1 facile, 2 media, 3 difficile
 const adatti = key => {
   const L = TESTI[key],
     f0 = G[key]?.filtro, // il gioco può limitare la pesca con una scelta fatta prima di iniziare
-    tutti = L.map((_, i) => i).filter(i => !f0 || f0(L[i])),
+    tutti = numeri(L).filter(i => !f0 || f0(L[i])),
     f = haDiff(key) ? tutti.filter(i => L[i].f === S.diff) : tutti,
     l = S.liv === 't' || !livelli(key) ? f : f.filter(i => L[i].l === S.liv);
   return l.length ? l : f.length ? f : tutti;

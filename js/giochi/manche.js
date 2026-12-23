@@ -64,6 +64,16 @@ G.manche = {
       buzz();
     }
   },
+  // quello che deve ancora uscire e non va bene per una serata Soft
+  pulisci: R => {
+    const ok = i => adatta(TESTI.manche[i]);
+    if (!R.deck?.some(i => !ok(i))) return;
+    R.deck = R.deck.filter(ok);
+    R.lf = R.lf.filter(ok);
+    if (R.lf.length) return;
+    R.lf = [deal('manche')];
+    R.deck.push(...R.lf);
+  },
 };
 // 25 parole, le stesse per tutte e tre le manche
 const manchePesca = R => {

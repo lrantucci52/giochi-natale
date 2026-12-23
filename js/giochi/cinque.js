@@ -101,10 +101,10 @@ Object.assign(ACT, {
         S.gara = {};
         vittoria();
       }
-    } else R.m = rnd(TESTI.mini.length);
+    } else R.m = TESTI.mini.indexOf(unoDi(TESTI.mini));
   },
   miniN: () => {
     const R = S.R;
-    R.m = (R.m + 1 + rnd(TESTI.mini.length - 1)) % TESTI.mini.length;
+    R.m = TESTI.mini.indexOf(unoDi(TESTI.mini.filter((_, i) => i !== R.m)));
   },
 });

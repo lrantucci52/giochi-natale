@@ -14,7 +14,7 @@ const chiPersona = k => {
 // ne pesca n tra quelli mai usciti, poi tra gli altri
 const chiPesca = (n, vale, gia) => {
   const usati = (S.used.chi ||= []),
-    L = TESTI.chi.map((x, i) => i).filter(i => vale(TESTI.chi[i]) && !gia.includes(i)),
+    L = numeri(TESTI.chi).filter(i => vale(TESTI.chi[i]) && !gia.includes(i)),
     f = L.filter(i => !usati.includes(i)),
     r = [...mix(f), ...mix(L.filter(i => usati.includes(i)))].slice(0, n);
   S.used.chi = [...usati.filter(i => !r.includes(i)), ...r].slice(-400);
@@ -395,7 +395,7 @@ Object.assign(ACT, {
   },
   chiH: () => {
     const R = S.R,
-      L = CHI_DOMANDE.map((_, i) => i).filter(i => i !== R.q && (S.liv === 't' || CHI_DOMANDE[i].l === S.liv));
+      L = numeri(CHI_DOMANDE).filter(i => i !== R.q);
     R.q = L[rnd(L.length)];
   },
   chiP: () => (S.R.f = S.R.f === 'tenta' ? 'chiede' : 'tenta'),

@@ -9,7 +9,7 @@ const triTemi = () => {
 const TRI_MISTO = { 1: [0.65, 0.35, 0], 2: [0.25, 0.5, 0.25], 3: [0, 0.35, 0.65] };
 const triPesca = n => {
   const temi = triTemi(),
-    tutte = TESTI.trivia.map((_, i) => i).filter(i => temi.includes(TESTI.trivia[i].k)),
+    tutte = numeri(TESTI.trivia).filter(i => temi.includes(TESTI.trivia[i].k)),
     usate = (S.used.trivia ||= []);
   if (tutte.filter(i => !usate.includes(i)).length < n) S.used.trivia = usate.filter(i => !tutte.includes(i));
   const libere = mix(tutte.filter(i => !S.used.trivia.includes(i))),
@@ -179,6 +179,8 @@ G.trivia = {
   voto: (R, id, k, v) => {
     if (k === `tr${R.id}.${R.q}`) triRisponde(R, id, v);
   },
+  // quello che deve ancora uscire e non va bene per una serata Soft
+  pulisci: R => (R.L = R.L.filter((i, q) => q <= R.q || adatta(TESTI.trivia[i]))),
   uscito: () => {},
   end: R => {
     if (R.s === 'dom') triSvela(R);

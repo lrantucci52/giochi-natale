@@ -14,7 +14,7 @@ const misPronti = () => here().filter(p => !p.f && tel(p.id) && !Tel.perso(p));
 const misPesca = () => {
   const U = (S.used.missione ||= []),
     f = S.diff,
-    L = TESTI.missione.map((_, i) => i).filter(i => Math.abs(TESTI.missione[i].f - f) < 2);
+    L = numeri(TESTI.missione).filter(i => Math.abs(TESTI.missione[i].f - f) < 2);
   let ok = L.filter(i => !U.includes(i));
   if (!ok.length) {
     S.used.missione = [];

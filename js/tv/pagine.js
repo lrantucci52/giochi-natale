@@ -133,7 +133,7 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = here().length,
     t = conTel(here()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button><button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button><button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
 };
 const sideView = () =>
   P(avEd)?.av
@@ -164,11 +164,9 @@ Object.assign(VIEW, {
     return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}${audioView()}</div></div>
     <div class="row many" style="max-width:80rem">${here()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
-      .join('')}</div>${
-      n > 1
-        ? `<div class="lista serata"><div><span class="g">Missione segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Missione segreta')}</div></div>`
-        : ''
-    }${
+      .join(
+        '',
+      )}</div><div class="lista serata">${seraRiga()}${n > 1 ? `<div><span class="g">Missione segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Missione segreta')}</div>` : ''}</div>${
       n > 1
         ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`
@@ -288,8 +286,7 @@ Object.assign(ACT, {
       m = Math.min(...L.map(p => p.pts)),
       z = L.filter(p => p.pts === m),
       all = z.length === L.length;
-    S.fin =
-      L.length && !all ? { id: z[rnd(z.length)].id, tie: z.length > 1, p: mix(TESTI.finale.map((_, i) => i)).slice(0, 3) } : null;
+    S.fin = L.length && !all ? { id: z[rnd(z.length)].id, tie: z.length > 1, p: mix(numeri(TESTI.finale)).slice(0, 3) } : null;
     S.view = 'fine';
     festa();
     S.spinF = z.length > 1 && z.map(p => p.name);
@@ -301,7 +298,7 @@ Object.assign(ACT, {
   },
   altre: () => {
     const F = S.fin;
-    F.p = mix(TESTI.finale.map((_, i) => i).filter(i => !F.p.includes(i))).slice(0, 3);
+    F.p = mix(numeri(TESTI.finale).filter(i => !F.p.includes(i))).slice(0, 3);
   },
   full: () => {
     document.fullscreenElement

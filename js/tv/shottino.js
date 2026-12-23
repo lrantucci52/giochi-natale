@@ -47,7 +47,7 @@ const shot = () => {
     [n > 2 ? 6 : 0, 'Brindisi generale! Bevono', () => ids(tutti)],
     [n > 1 ? 6 : 0, 'Shottino al primo in classifica tra chi beve', () => [by[0].id]],
     [n > 1 ? 6 : 0, 'Shottino all’ultimo in classifica tra chi beve', () => [by.at(-1).id]],
-    [8, 'Salvo! Niente shottino per', () => ids([d[rnd(n)]]), TESTI.penitenze[rnd(TESTI.penitenze.length)].t],
+    [8, 'Salvo! Niente shottino per', () => ids([d[rnd(n)]]), unoDi(TESTI.penitenze).t],
   ];
   let r = Math.random() * casi.reduce((a, c) => a + c[0], 0);
   const c = casi.find(x => (r -= x[0]) < 0) || casi[0],
@@ -67,8 +67,7 @@ Object.assign(ACT, {
     shot();
   },
   penN: () => {
-    const L = TESTI.penitenze.filter(x => x.t !== shotOn.pen);
-    shotOn.pen = L[rnd(L.length)].t;
+    shotOn.pen = unoDi(TESTI.penitenze.filter(x => x.t !== shotOn.pen)).t;
     shotOn.spin = 0;
   },
   freq: v => {

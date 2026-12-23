@@ -3,6 +3,7 @@ const impoView = () => {
   const riga = (t, s, c) => `<div><span class="g">${t}${s ? `<small>${s}</small>` : ''}</span>${c}</div>`,
     prima = salvata('prima');
   return `<div class="head"><h2>Impostazioni</h2><button class="tondo" data-a="side" data-v="" aria-label="Chiudi">${ico('x')}</button></div>
+  <h3>Contenuti</h3><div class="lista">${seraRiga()}</div>
   <h3>Shottino a sorpresa</h3><p class="mu sotto">Vale in tutti i giochi e nel Secret Santa. Arriva tra un turno e l’altro, solo a chi ha scelto «Beve».</p>${seg(
     'freq',
     Object.entries(FREQ).map(([k, f]) => [k, f[0]]),
@@ -23,6 +24,20 @@ const impoView = () => {
   <h3>Schermo e suoni</h3><div class="lista">${riga('Aspetto', '', seg('tema', ASPETTI, S.tema))}<div>${audioView()}</div></div>
   ${S.net ? `<h3>Telefoni</h3><div class="lista">${riga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm'))}</div>` : ''}`;
 };
+// Soft o Normale: si chiede quando si aggiungono i giocatori e si cambia da qui, anche a metà di un gioco
+const seraRiga = () =>
+  `<div><span class="g">Che serata è?<small>${
+    S.sera === 's'
+      ? 'Soft: niente che parli di sesso, in nessun gioco. Si può leggere davanti a tutti'
+      : 'Normale: c’è di tutto, anche domande sconce'
+  }</small></span>${seg(
+    'sera',
+    [
+      ['s', 'Soft'],
+      ['n', 'Normale'],
+    ],
+    S.sera,
+  )}</div>`;
 const ASPETTI = [
   ['dark', 'Scuro'],
   ['light', 'Chiaro'],
@@ -46,6 +61,24 @@ const cambiaSerata = d => {
 Object.assign(ACT, {
   impo: () => ACT.side('impo'),
   tema: v => (S.tema = v),
+  sera: v => {
+    if (S.sera === v) return;
+    S.sera = v;
+    if (v !== 's') return;
+    // quello che è già pronto per dopo si ripulisce subito
+    if (S.mis.cur && !adatta(misTesto())) misFine();
+    const R = S.R,
+      g = R && G[R.g];
+    if (g && R.s !== 'prima') {
+      g.pulisci?.(R);
+      const x = TESTI[R.g]?.[R.i];
+      say(
+        x && !adatta(x)
+          ? 'Da adesso solo contenuti soft. Se la frase aperta non va bene, saltatela'
+          : 'Da adesso solo contenuti soft',
+      );
+    }
+  },
   // la conferma sta in un riquadro a parte: qui un tocco di troppo costerebbe la serata
   reset: () => {
     const d = $('#regole');
