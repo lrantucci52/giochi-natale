@@ -25,7 +25,7 @@ const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySe
  if(document.querySelector('#nome')&&!window.__inviato){ if(Math.random()<.3){window.__inviato=1;const i=document.querySelector('#nome');i.value=window.__nome;i.form.requestSubmit();setTimeout(()=>window.__inviato=0,4000)} return;}
  if(hv){ if(hv.disabled){pe(h[0],'pointerdown');window.__segreto=m.querySelector('.seg2').innerText;pe(h[0],'pointerup')} else hv.click(); return;}
  if(Math.random()<.5)return;
- const at=[...m.querySelectorAll('.coppia button')];if(at.length){at[Math.random()<.4?1:0].click();return} if(m.querySelector('.sqd')){const q=[...m.querySelectorAll('.sqd,.btn')].filter(b=>b.textContent!=='Cambia nome');q[r(q.length)].click();return}
+ const at=[...m.querySelectorAll('.coppia button')];if(at.length){at[Math.random()<.4?1:0].click();return} if(m.querySelector('.edav')){const c=[...m.querySelectorAll('.edav button:not(.pri)')];(Math.random()<.4?m.querySelector('.edav .pri'):c[r(c.length)]).click();return} if(m.querySelector('.sqd')){const q=[...m.querySelectorAll('.sqd,.btn')].filter(b=>b.textContent!=='Cambia nome');q[r(q.length)].click();return}
  const t=document.querySelector('#txt'); if(t&&!m.querySelector('.f')){t.value='Risposta di prova numero '+r(999);t.dispatchEvent(new Event('input',{bubbles:true}));t.form.requestSubmit();return;}
  const n=document.querySelector('#num'); if(n&&!m.querySelector('.f')){n.value=r(400);n.form.requestSubmit();return;}
  const v=document.querySelector('#voto'); if(v){v.value=1+r(100);v.dispatchEvent(new Event('input'));m.querySelector('.btn.pri').click();return;}

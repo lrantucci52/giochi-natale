@@ -71,6 +71,36 @@
 .edav .av.max {
   font-size: 62px;
 }
+/* il colore dietro l'immagine */
+.edav .tinte {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 34px));
+  gap: 6px;
+  justify-content: center;
+  width: 100%;
+}
+.edav .tinte button {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--h);
+}
+/* il cerchio è piccolo, ma si tocca comodo */
+.edav .tinte button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -3px;
+}
+.edav .tinte button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--tx);
+}
 .edav .voci {
   display: flex;
   gap: 6px;
@@ -97,16 +127,16 @@
 }
 .edav .pezzi .vis {
   position: absolute;
-  left: 5px;
-  top: 5px;
-  width: calc(100% - 10px);
-  height: calc(100% - 10px);
+  left: 4px;
+  top: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
 }
 .edav .pezzi {
   display: grid;
   align-items: start;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
   width: 100%;
 }
 .edav .pezzi button {

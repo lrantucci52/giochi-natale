@@ -27,7 +27,7 @@ const T = (n, c, x = '') => {
     await f.waitForSelector('#nome');
     await f.fill('#nome', n);
     await f.click('form .btn');
-    await f.click('.coppia .pri');
+    await f.click('.edav .pri');
     F.push(f);
   }
   T('due telefoni', await fino(() => S.people.length === 2));

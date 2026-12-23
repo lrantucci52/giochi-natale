@@ -236,3 +236,15 @@ h3 small {
 #side .larga .g {
   flex: 1 1 100%;
 }
+/* all'ingresso le due scelte della serata stanno affiancate, così il pulsante resta a vista anche in trenta */
+@media (min-width: 1001px) {
+  .lista.serata.due3 {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    width: min(100%, 80rem);
+  }
+  .lista.serata.due3 > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--sep);
+  }
+}

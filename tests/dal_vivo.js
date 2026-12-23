@@ -55,8 +55,8 @@ const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
       await f.waitForSelector('#nome');
       await f.fill('#nome', L.NOMI[i]);
       await f.click('form .btn');
-      await f.waitForSelector('.coppia .pri');
-      await f.click('.coppia .pri');
+      await f.waitForSelector('.edav .pri');
+      await f.click('.edav .pri');
       return f;
     }),
   );

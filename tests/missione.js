@@ -27,7 +27,7 @@ const T = (n, c, x = '') => {
     await f.waitForSelector('#nome');
     await f.fill('#nome', n);
     await f.click('form .btn');
-    await f.click('.coppia .pri');
+    await f.click('.edav .pri');
     await f.waitForSelector('#h button');
     await f.waitForTimeout(200);
     const fatto = f.locator('.btn.pri', { hasText: /Fatto|Va bene|Sono pronto|Ok/ });

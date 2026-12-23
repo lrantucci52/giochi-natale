@@ -210,8 +210,8 @@ const T = (n, c, x = '') => {
     for (const [i, f] of F.entries()) {
       await f.fill('#nome', f.nome);
       await f.click('form .btn');
-      await f.waitForSelector('.coppia .pri');
-      await f.click('.coppia .pri');
+      await f.waitForSelector('.edav .pri');
+      await f.click('.edav .pri');
       await fino(n => S.people.length > n, i);
     }
     const tieni = async f => {

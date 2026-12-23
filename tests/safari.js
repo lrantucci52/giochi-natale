@@ -53,9 +53,9 @@ const { att } = L;
     const T = (n, v) => console.log(v ? ' ok' : '!! FALLITO', n);
     T('nome', await fino("document.querySelector('#nome')"));
     await js("const i=document.querySelector('#nome');i.value='Safari';i.form.requestSubmit()");
-    T('avatar', await fino("document.querySelector('.coppia .pri')"));
+    T('avatar', await fino("document.querySelector('.edav .pri')"));
     await shot(__dirname + '/out/wk1.png');
-    await js("document.querySelectorAll('.pezzi button')[1].click();document.querySelector('.coppia .pri').click()");
+    await js("document.querySelectorAll('.pezzi button')[1].click();document.querySelector('.edav .pri').click()");
     await p.evaluate(() => {
       for (let i = 0; i < 5; i++) entra('Amico ' + i, false);
       render();

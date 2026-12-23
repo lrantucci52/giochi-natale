@@ -10,7 +10,15 @@ let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
   `<form class="add" id="add"><input type="text" id="nome" placeholder="Aggiungi un nome" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
 const edView = p =>
-  `<div class="head"><h2>${esc(p.name)}</h2><button class="tondo" data-a="avE" data-v="${p.id}" aria-label="Torna alle persone">${ico('x')}</button></div><div class="edav" style="margin-top:1rem"><span class="av foto max">${Avatar.svg(p.av)}</span>${row(btn('avR', ico('shuffle') + 'A caso'), btn('avN', 'Solo l’iniziale'), btn('avE', 'Fatto', 'pri', p.id))}<div class="voci">${Avatar.PARTI.map((x, i) => `<button data-a="avT" data-v="${i}" aria-pressed="${avTab === i}">${x[0]}</button>`).join('')}</div><div class="pezzi">${Array.from({ length: Avatar.PARTI[avTab][1] }, (_, i) => `<button data-a="avS" data-v="${i}" aria-pressed="${p.av[avTab] === i}" aria-label="${Avatar.PARTI[avTab][0]} ${i + 1}">${Avatar.svg(p.av.map((x, j) => (j === avTab ? i : x)))}</button>`).join('')}</div></div>`;
+  `<div class="head"><h2>${esc(p.name)}</h2><button class="tondo" data-a="avE" data-v="${p.id}" aria-label="Torna alle persone">${ico('x')}</button></div><div class="edav" style="margin-top:1rem"><span class="av foto max">${Avatar.svg(p.av)}</span>
+  <div class="tinte" role="group" aria-label="Colore">${Avatar.SFONDI.map((c, i) => `<button style="--h:${c}" data-a="avC" data-v="${i}" aria-pressed="${p.av[1] === i}" aria-label="${Avatar.COLORI[i]}"></button>`).join('')}</div>
+  <div class="voci">${Avatar.GRUPPI.map((x, i) => `<button data-a="avT" data-v="${i}" aria-pressed="${avTab === i}">${x[0]}</button>`).join('')}</div>
+  <div class="pezzi">${Avatar.GRUPPI[avTab][1]
+    .map((nome, k) => {
+      const i = avTab * 24 + k;
+      return `<button data-a="avS" data-v="${i}" aria-pressed="${p.av[0] === i}" aria-label="${nome}">${Avatar.svg([i, p.av[1]])}</button>`;
+    })
+    .join('')}</div>${btn('avE', 'Fatto', 'pri', p.id)}</div>`;
 const TIT = {
   entra: 'Giochi di Natale',
   home: 'Giochi di Natale',
@@ -64,7 +72,7 @@ Object.assign(VIEW, {
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join(
         '',
-      )}</div><div class="lista serata">${seraRiga()}${n > 1 ? `<div><span class="g">Missione segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Missione segreta')}</div>` : ''}</div>${
+      )}</div><div class="lista serata ${n > 1 ? 'due3' : ''}">${seraRiga()}${n > 1 ? `<div><span class="g">Missione segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Missione segreta')}</div>` : ''}</div>${
       n > 1
         ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`
@@ -126,6 +134,7 @@ Object.assign(ACT, {
   },
   aggiungi: () => (S.aggiungi = true),
   go: v => {
+    ritocco = false;
     S.view = v;
     S.R = null;
     S.visto = true;
@@ -165,22 +174,19 @@ Object.assign(ACT, {
   },
   avE: v => {
     avEd = avEd === v ? '' : v;
-    const p = P(v);
-    if (avEd && !p.av) p.av = Avatar.caso();
+    const p = P(avEd);
+    if (!p) return;
+    p.av ||= avLibero();
+    avTab = Avatar.gruppo(p.av[0]);
   },
   avT: v => (avTab = +v),
   avS: v => {
     const p = P(avEd);
-    if (p) p.av = p.av.map((x, i) => (i === avTab ? +v : x));
+    if (p) p.av = [+v, p.av[1]];
   },
-  avR: () => {
+  avC: v => {
     const p = P(avEd);
-    if (p) p.av = Avatar.caso();
-  },
-  avN: () => {
-    const p = P(avEd);
-    if (p) p.av = null;
-    avEd = '';
+    if (p) p.av = [p.av[0], +v];
   },
   fine: () => {
     const L = here(),

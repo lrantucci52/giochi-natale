@@ -26,8 +26,8 @@ const conta = async () => (await fetch(L.B + '_conta')).json();
       await f.waitForSelector('#nome');
       await f.fill('#nome', NOMI[i]);
       await f.click('form .btn');
-      await f.waitForSelector('.coppia .pri');
-      await f.click('.coppia .pri');
+      await f.waitForSelector('.edav .pri');
+      await f.click('.edav .pri');
     }),
   );
   for (let i = 0; i < 100 && (await p.evaluate(() => S.people.length)) < N; i++) await att(100);

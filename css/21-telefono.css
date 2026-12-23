@@ -1019,3 +1019,17 @@ h1.corto {
 .provini button[aria-pressed="true"] {
   box-shadow: 0 0 0 4px var(--acf);
 }
+/* telefoni piccoli: l'immagine scelta accanto al titolo non serve grande, si vede subito l'elenco */
+@media (max-height: 700px) {
+  .edav .av.max {
+    font-size: 40px;
+  }
+  .edav {
+    gap: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .edav .voci button {
+    padding-inline: 10px;
+  }
+}

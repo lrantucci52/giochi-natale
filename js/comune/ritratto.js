@@ -1,8 +1,8 @@
-// Disegnini stilizzati dei personaggi di Indovina chi?, fatti con gli stessi pezzi degli avatar.
+// Disegnini stilizzati dei personaggi di Indovina chi?, fatti con i pezzi di js/comune/pezzi-viso.js.
 // Un ritratto è una riga: capelli|colore|testa|vestito|colore|segno|pelle|barba|viso|occhiali (segno = l'emoji nell'angolo).
 // Chi non è umano ha solo il segno, grande: «|||||segno|colore».
 const Ritratto = (() => {
-  const { p, c, l, CAPELLI, BARBE, CAPPELLI, lenti } = Avatar.pezzi;
+  const { p, c, l, CAPELLI, BARBE, NATALE, CORONA, lenti } = PezziViso;
   const PELLE = { chiara: '#f7cfae', media: '#d9a06e', scura: '#8f5a36', nera: '#5d3a24' };
   const CHIOMA = {
     nero: '#26201e',
@@ -135,8 +135,8 @@ const Ritratto = (() => {
   };
   // [copre i capelli, disegno] con il colore del vestito
   const TESTE = {
-    natale: CAPPELLI[1],
-    corona: CAPPELLI[5],
+    natale: NATALE,
+    corona: CORONA,
     berretto: [
       1,
       k =>

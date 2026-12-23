@@ -4,11 +4,10 @@ const disegna = () => {
   if (!s) return;
   rimandato = 0;
   if (nuovo && s.me && !s.err && !modifica) {
-    if (Avatar.ok(io?.av) && !s.me.av) {
-      mioAv = io.av;
-    }
     modifica = 'avatar';
-    if (!mioAv) mioAv = Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
+    // quello dell'ultima volta, oppure quello che ha assegnato la TV
+    mioAv ||= Avatar.ok(io?.av) ? io.av : Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
+    voce = Avatar.gruppo(mioAv[0]);
     manda({ t: 'av', v: mioAv });
   }
   const a = document.activeElement,

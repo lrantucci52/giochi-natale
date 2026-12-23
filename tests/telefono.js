@@ -17,8 +17,8 @@ fs.mkdirSync(O, { recursive: true });
   for (const f of F) {
     await f.fill('#nome', f.nome);
     await f.click('form .btn');
-    await f.waitForSelector('.coppia .pri');
-    await f.click('.coppia .pri');
+    await f.waitForSelector('.edav .pri');
+    await f.click('.edav .pri');
   }
   await p.evaluate(
     n => {

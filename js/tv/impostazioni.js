@@ -129,6 +129,7 @@ Object.assign(ACT, {
 });
 const riprendiSerata = d => {
   cambiaSerata(Object.assign(fresh(), d));
+  sistemaAvatar();
   if (S.R && !G[S.R.g]) S.R = null;
   render();
   say(`Ripresa la serata: ${descrivi(S)}`);

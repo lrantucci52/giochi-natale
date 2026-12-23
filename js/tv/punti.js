@@ -60,13 +60,14 @@ const puntiZero = () => {
   S.people.forEach(p => (p.pts = p.shots = 0));
   Object.assign(S, { log: [], tab: {}, dita: {}, frasi: [], gara: {}, mai: {}, maiN: 0, fin: null });
 };
+let ritocco = false; // in Classifica si stanno correggendo i punti a mano
 const bars = L => {
   const m = Math.max(1, ...L.map(x => x.pts));
   return [...L]
     .sort((a, b) => b.pts - a.pts)
     .map(
       x =>
-        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u"><button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button><b>${x.pts}</b><button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button></span></div>`,
+        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u">${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button>` : ''}<b>${x.pts}</b>${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button>` : ''}</span></div>`,
     )
     .join('');
 };
@@ -101,7 +102,7 @@ Object.assign(VIEW, {
             .slice(0, 7)
             .join('')}</div>`
         : ''
-    }<div class="row l" style="margin-top:1.2rem">${btn('zero', sure === 'zero' ? 'Tocca ancora per azzerare tutto' : 'Azzera i punti', 'sm')}</div></div></div>`;
+    }<div class="row l" style="margin-top:1.2rem">${btn('ritocca', ritocco ? 'Fatto' : 'Correggi i punti', ritocco ? 'pri sm' : 'sm')}</div></div></div>`;
   },
 });
 
@@ -110,6 +111,9 @@ Object.assign(ACT, {
   pt: v => {
     const [id, n] = v.split('|');
     award([[id, +n]], 'A mano');
+  },
+  ritocca: () => {
+    ritocco = !ritocco;
   },
   undo: v => undo(+v),
   zero: () => {

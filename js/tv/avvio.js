@@ -2,6 +2,7 @@
 {
   const d = load();
   S = Object.assign(fresh(), d || {});
+  sistemaAvatar();
   if (!d) S.view = 'entra';
   if (S.R && !G[S.R.g]) S.R = null;
   stop();

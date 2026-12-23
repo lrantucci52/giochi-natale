@@ -18,7 +18,7 @@ const provaInizia = n => {
       off: false,
       team: S.teams.length ? smallest() : null,
       tel: null,
-      av: Avatar.caso(),
+      av: avLibero(),
     });
 };
 const provaFine = () => {

@@ -27,8 +27,8 @@ const T = (n, c, x = '') => {
     await f.fill('#nome', f.nome);
     if (i === 1) await f.click('#beve');
     await f.click('form .btn');
-    await f.waitForSelector('.coppia .pri');
-    await f.click('.coppia .pri');
+    await f.waitForSelector('.edav .pri');
+    await f.click('.edav .pri');
     for (let q = 0; q < 50 && (await J(() => S.people.length)) <= i; q++) await att(100);
   }
   T('la sorpresa alcolica si sceglie entrando', await J(() => S.people.map(x => +x.beve).join('') === '01000'));
@@ -389,8 +389,8 @@ const T = (n, c, x = '') => {
   const solo = await L.phone(b, cod2, 'Solo', { bot: false });
   await solo.fill('#nome', 'Anna');
   await solo.click('form .btn');
-  await solo.waitForSelector('.coppia .pri');
-  await solo.click('.coppia .pri');
+  await solo.waitForSelector('.edav .pri');
+  await solo.click('.edav .pri');
   await K(() => {
     start('lati');
     ACT.voti();

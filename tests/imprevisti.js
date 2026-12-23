@@ -36,9 +36,9 @@ const T = (n, c, x = '') => {
     await f.fill('#nome', n);
     await f.click('form .btn');
     if (!/^marco$/i.test(n) || f === F[0]) {
-      await f.waitForSelector('.coppia .pri');
+      await f.waitForSelector('.edav .pri');
       if (n === 'Giulia') await f.screenshot({ path: OUT + 'tn10.png' });
-      await f.click('.coppia .pri');
+      await f.click('.edav .pri');
     }
   };
   await F[0].screenshot({ path: OUT + 'tn0.png' });

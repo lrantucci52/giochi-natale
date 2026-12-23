@@ -71,52 +71,36 @@ const V = {
     mioAv ||= Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
     const cambia = a => {
         mioAv = a;
+        voce = Avatar.gruppo(a[0]);
+        vibra(8);
         manda({ t: 'av', v: a });
         disegna();
       },
-      y = $('.voci')?.scrollLeft || 0;
-    setTimeout(() => {
-      const v = $('.voci');
-      if (v) v.scrollLeft = y;
-    });
+      grande = faccia(mioAv);
+    grande.classList.add('max');
     return [
-      el('h1', {}, nuovo ? 'Crea il tuo avatar' : 'Il tuo avatar'),
+      el('h1', {}, nuovo ? 'Questo sei tu' : 'La tua immagine'),
+      nuovo ? el('p', { class: 's' }, 'Tieni questa o scegline un’altra.') : null,
       el(
         'div',
         { class: 'edav' },
-        (x => {
-          x.classList.add('max');
-          return x;
-        })(faccia(mioAv)),
+        grande,
         el(
           'div',
-          { class: 'coppia' },
-          el('button', { class: 'btn', on: { click: () => cambia(Avatar.caso()) } }, 'A caso'),
-          el(
-            'button',
-            {
-              class: 'btn pri',
-              on: {
-                click: () => {
-                  manda({ t: 'av', v: mioAv });
-                  try {
-                    localStorage.setItem('giochi-natale-io', JSON.stringify({ n: s.me.n, av: mioAv }));
-                  } catch {}
-                  mioAv = null;
-                  const g = s.me.squadre && nuovo;
-                  nuovo = false;
-                  modifica = g ? 'squadra' : false;
-                  disegna();
-                },
-              },
-            },
-            'Fatto',
+          { class: 'tinte', role: 'group', 'aria-label': 'Colore' },
+          ...Avatar.SFONDI.map((c, i) =>
+            el('button', {
+              style: `--h:${c}`,
+              'aria-label': Avatar.COLORI[i],
+              'aria-pressed': mioAv[1] === i,
+              on: { click: () => cambia([mioAv[0], i]) },
+            }),
           ),
         ),
         el(
           'div',
           { class: 'voci' },
-          ...Avatar.PARTI.map((x, i) =>
+          ...Avatar.GRUPPI.map((x, i) =>
             el(
               'button',
               {
@@ -135,16 +119,36 @@ const V = {
         el(
           'div',
           { class: 'pezzi' },
-          ...Array.from({ length: Avatar.PARTI[voce][1] }, (_, i) => {
-            const a = mioAv.map((x, j) => (j === voce ? i : x)),
+          ...Avatar.GRUPPI[voce][1].map((nome, k) => {
+            const i = voce * 24 + k,
               e = el('button', {
-                'aria-pressed': mioAv[voce] === i,
-                'aria-label': Avatar.PARTI[voce][0] + ' ' + (i + 1),
-                on: { click: () => cambia(a) },
+                'aria-pressed': mioAv[0] === i,
+                'aria-label': nome,
+                on: { click: () => cambia([i, mioAv[1]]) },
               });
-            e.innerHTML = Avatar.svg(a);
+            e.innerHTML = Avatar.svg([i, mioAv[1]]);
             return e;
           }),
+        ),
+        el(
+          'button',
+          {
+            class: 'btn pri sotto',
+            on: {
+              click: () => {
+                manda({ t: 'av', v: mioAv });
+                try {
+                  localStorage.setItem('giochi-natale-io', JSON.stringify({ n: s.me.n, av: mioAv }));
+                } catch {}
+                mioAv = null;
+                const g = s.me.squadre && nuovo;
+                nuovo = false;
+                modifica = g ? 'squadra' : false;
+                disegna();
+              },
+            },
+          },
+          nuovo ? 'Va bene così' : 'Fatto',
         ),
       ),
     ];
@@ -261,11 +265,12 @@ const V = {
               on: {
                 click: () => {
                   modifica = 'avatar';
+                  if (Avatar.ok(s.me.av)) voce = Avatar.gruppo(s.me.av[0]);
                   disegna();
                 },
               },
             },
-            s.me.av ? 'Cambia avatar' : 'Crea il tuo avatar',
+            'Cambia immagine',
           ),
           ...(s.me.squadre
             ? [

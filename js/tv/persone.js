@@ -6,7 +6,7 @@ const here = () => S.people.filter(p => !p.off),
 const name = id => (P(id) || T(id) || { name: S.gone[id] || '?' }).name,
   N = id => esc(name(id));
 const team = t => here().filter(p => p.team === t);
-const col = id => T(id)?.col || (P(id)?.av && Avatar.SFONDI[P(id).av[7]]) || COLORI[(+String(id).slice(1) || 0) % 10];
+const col = id => T(id)?.col || (P(id)?.av && Avatar.SFONDI[P(id).av[1]]) || COLORI[(+String(id).slice(1) || 0) % 10];
 const lista = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a.at(-1));
 const names = ids => lista(ids.map(name)),
   NN = ids => esc(names(ids));
@@ -16,6 +16,10 @@ const say = m => {
   clearTimeout(msgT);
   msgT = setTimeout(() => ($('#msg').textContent = ''), 3600);
 };
+// un'immagine che non ha ancora nessuno
+const avLibero = () => Avatar.caso(S.people.map(p => p.av));
+// serate salvate con le immagini di prima, o copie su file scritte a mano: a ognuno un'immagine valida
+const sistemaAvatar = () => S.people.forEach(p => Avatar.ok(p.av) || (p.av = avLibero()));
 /* persone che entrano, dal computer o dal telefono */
 const nomeOk = (n, id) => {
   n = String(n).replace(/\s+/g, ' ').trim().slice(0, 16);
@@ -29,7 +33,7 @@ const entra = (n, beve) => {
   const posto = S.prova && provaPosto(n);
   if (posto) {
     delete posto.f;
-    Object.assign(posto, { name: n, beve, av: null });
+    Object.assign(posto, { name: n, beve });
     provaVera();
     beep(700, 0.08);
     return posto.id;
@@ -45,7 +49,7 @@ const entra = (n, beve) => {
     off: false,
     team: S.teams.length && here().some(p => T(p.team)) ? smallest() : null,
     tel: null,
-    av: null,
+    av: avLibero(),
   });
   if (s && s.k < s.o.length) {
     if (s.m === 'ordine') s.o.push(id);
