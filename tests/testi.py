@@ -96,7 +96,7 @@ scrivi("intesa", "L’intesa vincente." + NOTA, [base(x, t=u(x["testo"])) for x 
 scrivi("canta", "Canticchiala." + NOTA + "; c = chi la canta", [base(x, t=a(x["titolo"]), c=a(x["artista"])) for x in C("canticchia")])
 scrivi("stress", "Stress quiz." + NOTA + "; c = risposta", [base(x, t=a(x["domanda"]), c=u(str(x["risposta"]))) for x in C("stress-quiz")])
 scrivi("sfide", "Sfide lampo." + NOTA + "; p = prova, c = che cosa serve", [base(x, t=a(x["nome"]), p=a(x["prova"]), c=a(x["serve"])) for x in C("sfide-lampo")])
-scrivi("ridere", "Prova a non ridere", [{"t": a(x)} if isinstance(x, str) else base(x, t=a(x["testo"])) for x in C("non-ridere")])
+scrivi("ridere", "Prova a non ridere", [base(x, t=a(x["testo"])) for x in C("non-ridere")])
 scrivi("bomba", "La bomba." + NOTA, [base(x, t=a(x["t"])) for x in S["bomba"]])
 scrivi("numero", "Chi va più vicino." + NOTA + "; c = la risposta, un numero", [base(x, t=a(x["t"]), c=x["c"]) for x in S["numero"]])
 scrivi("emoji", "Film e serie TV in emoji." + NOTA + "; c = gli indizi, s = 1 se è una serie TV", [base(x, t=a(x["t"]), c=x["c"], **({"s": 1} if x.get("tipo") == "serie" else {})) for x in S["emoji"]])
@@ -106,9 +106,9 @@ cat = j["categorie"]
 scrivi(
     "sapientoni",
     "Jeopardy. k = numero della categoria nell’elenco qui sotto, v = valore, t = domanda, c = risposta",
-    [{"k": cat.index(x["categoria"]), "v": x["valore"], "t": a(x["domanda"]), "c": a(str(x["risposta"]))} for x in j["contenuti"]],
+    [base({**x, "difficolta": 0}, k=cat.index(x["categoria"]), v=x["valore"], t=a(x["domanda"]), c=a(str(x["risposta"]))) for x in j["contenuti"]],
     elenco("CATEGORIE", [a(c) for c in cat]),
-    "// domanda finale\n" + elenco("FINALI", [{"t": a(x["domanda"]), "c": a(str(x["risposta"]))} for x in j["finali"]]),
+    "// domanda finale\n" + elenco("FINALI", [base(x, t=a(x["domanda"]), c=a(str(x["risposta"]))) for x in j["finali"]]),
 )
 if "trivia" in G:
     j = G["trivia"]
@@ -141,7 +141,7 @@ if "dis" in C("indovina-chi")[0]:
     scrivi(
         "chi",
         "Indovina chi?. r = persona reale, d = donna, i = italiano, v = in vita, c = numero della categoria, z = il ritratto (js/comune/ritratto.js)",
-        [{"t": a(x["nome"]), "c": CAMPI.index(x["categoria"]), "r": si(x["reale"]), "d": si(x["donna"]), "i": si(x["italiano"]), **({"v": si(x["vivo"])} if x.get("vivo") is not None else {}), "z": ritratto(x)} for x in C("indovina-chi")],
+        [{**base(x), "t": a(x["nome"]), "c": CAMPI.index(x["categoria"]), "r": si(x["reale"]), "d": si(x["donna"]), "i": si(x["italiano"]), **({"v": si(x["vivo"])} if x.get("vivo") is not None else {}), "z": ritratto(x)} for x in C("indovina-chi")],
         elenco("CAMPI", CAMPI),
         "// domande suggerite\n" + elenco("CHI_DOMANDE", [base(x, t=a(x["testo"])) for x in G["indovina-chi"]["domande"]]),
     )
@@ -160,3 +160,9 @@ if "carte" in G:
         with open(os.path.join(FUORI, "carte-cah.js"), "w") as o:
             o.write(f"// {a(j['riga_crediti'])}\n// {j['sito']} {j['licenza_url']}\n// Solo questo file ha questa licenza: si aggiunge a js/testi/carte.js.\nTESTI.carte.push(\n" + ",\n".join(map(riga, L("frasi"))) + "\n);\nRISPOSTE.push(\n" + ",\n".join(map(riga, L("risposte"))) + "\n);\n")
         print("carte-cah", len(L("frasi")), len(L("risposte")))
+for k, titolo, L in (
+    ("mini", "Mini penitenze di Cinque secondi e Battaglia navale", X["mini_penitenze"]),
+    ("penitenze", "Penitenze di chi si salva dallo shottino", X["shottino"].get("penitenze") or X["mini_penitenze"]),
+    ("finale", "Penitenze per l’ultimo in classifica", X["penitenze_ultimo"]["lista"]),
+):
+    scrivi(k, titolo + ". l = tono: s soft, h hard", [base(x, t=a(x["testo"])) for x in L])

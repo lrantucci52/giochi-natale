@@ -2,8 +2,9 @@
 // R.L le domande scelte, R.q quale, R.o l'ordine delle risposte, R.v chi ha risposto che cosa, R.pt i punti.
 const COLORI4 = ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1']; // la quinta serve a Riconosci la lingua
 const triTemi = () => {
-  const L = (S.tri.k || []).filter(k => k < TEMI.length);
-  return L.length ? L : TEMI.map((_, i) => i);
+  const ok = categorieOk(TEMI, TESTI.trivia).map(x => x[0]),
+    L = (S.tri.k || []).filter(k => ok.includes(k));
+  return L.length ? L : ok;
 };
 // quante domande facili, medie e difficili per ogni difficoltà: si parte piano e si sale
 const TRI_MISTO = { 1: [0.65, 0.35, 0], 2: [0.25, 0.5, 0.25], 3: [0, 0.35, 0.65] };
@@ -115,9 +116,14 @@ G.trivia = {
       ],
       [
         'Categorie',
-        t.length === TEMI.length ? 'Tutte' : t.length === 1 ? 'Solo una' : `${t.length} scelte`,
+        t.length === categorieOk(TEMI, TESTI.trivia).length ? 'Tutte' : t.length === 1 ? 'Solo una' : `${t.length} scelte`,
         `${btn('triK', 'Tutte', 'sm')}${btn('triK', 'Solo cultura generale', 'sm', TEMI.indexOf('Cultura generale'))}`,
-        `<div class="row many l">${TEMI.map((x, i) => `<button class="chip nudo" data-a="triC" data-v="${i}" aria-pressed="${S.tri.k.includes(i)}">${x}</button>`).join('')}</div>`,
+        `<div class="row many l">${categorieOk(TEMI, TESTI.trivia)
+          .map(
+            ([i, x]) =>
+              `<button class="chip nudo" data-a="triC" data-v="${i}" aria-pressed="${S.tri.k.includes(i)}">${x}</button>`,
+          )
+          .join('')}</div>`,
       ],
     ];
   },

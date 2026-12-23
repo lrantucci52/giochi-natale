@@ -25,6 +25,7 @@ fs.mkdirSync(O, { recursive: true });
   );
   const f = async (n, fn) => {
     await p.evaluate(fn);
+    if (process.argv[6] && !n.includes(process.argv[6])) return;
     await att(120);
     const o = await p.evaluate(() => {
       const r = [],
@@ -340,6 +341,44 @@ fs.mkdirSync(O, { recursive: true });
     ACT.numeroV();
     here().forEach((x, i) => (S.R.b.v[x.id] = i * 13));
     chiudiVoto();
+    render();
+  });
+  await f('70meme', () => {
+    start('meme');
+    render();
+  });
+  await f('71memescrive', () => {
+    S.mem.s = 'caso';
+    start('meme');
+    render();
+  });
+  await f('72memeleggi', () => {
+    const lunga = 'Quando dici che esci solo per una birra e alle cinque del mattino sei in un’altra regione '.repeat(2);
+    here().forEach((x, i) => (S.R.b.v[x.id] = lunga.slice(0, Math.min(90, 34 + i * 5)).trim()));
+    chiudiVoto();
+    render();
+  });
+  await f('73memevoto', () => {
+    S.R.n = S.R.let.length - 1;
+    ACT.memP();
+    render();
+  });
+  await f('74memesvela', () => {
+    S.R.ct = { [S.R.let[0]]: 5, [S.R.let[1]]: 4, [S.R.let[2]]: 1 };
+    ACT.memV();
+    render();
+  });
+  await f('75memefine', () => {
+    premia(S.R);
+    render();
+  });
+  await f('76memerivedi', () => {
+    ACT.memR(0);
+    render();
+  });
+  await f('77memescegli', () => {
+    S.mem.s = 'uno';
+    start('meme');
     render();
   });
   await f('37entra', () => {

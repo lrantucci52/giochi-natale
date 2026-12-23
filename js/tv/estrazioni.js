@@ -31,6 +31,8 @@ const adatta = x => S.sera !== 's' || x.l !== 'h',
     const n = L.filter(adatta);
     return n[rnd(n.length)];
   };
+// le categorie di un quiz che stasera hanno abbastanza domande: [numero, nome]
+const categorieOk = (nomi, L) => nomi.map((x, i) => [i, x]).filter(([i]) => L.filter(x => x.k === i && adatta(x)).length >= 5);
 // il tono si sceglie solo dove di frasi soft e hard ce ne sono abbastanza
 const livelli = k => S.sera !== 's' && ['h', 's'].every(l => TESTI[k]?.filter(x => x.l === l).length > TESTI[k]?.length / 6);
 const haDiff = k => k === 'sapientoni' || !!TESTI[k]?.some(x => x.f); // f = difficoltà: 1 facile, 2 media, 3 difficile

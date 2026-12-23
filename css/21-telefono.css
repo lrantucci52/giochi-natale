@@ -910,3 +910,36 @@ body:has(#mis.giu:not([hidden])) main {
   position: sticky;
   bottom: calc(env(safe-area-inset-bottom) + 10px);
 }
+/* Che meme! */
+.fotina {
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--card);
+}
+.fotina img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38vh;
+  object-fit: contain;
+}
+.provini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.provini button {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--card);
+}
+.provini img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.provini button[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px var(--acf);
+}

@@ -44,7 +44,7 @@ TESTI.soldi = [
   {"t": "Raccontare nei dettagli la tua peggior volta", "c": 200, "l": "h"},
   {"t": "Dire con quante persone sei stato, davanti a tutti", "c": 300, "l": "h"},
   {"t": "Leggere ad alta voce la chat con il tuo ultimo flirt", "c": 500, "l": "h"},
-  {"t": "Passare una notte in un letto con due amici presenti, solo a dormire", "c": 1000, "l": "s"},
+  {"t": "Passare una notte in un letto con due amici presenti, solo a dormire", "c": 1000, "l": "h"},
   {"t": "Uscire a cena con il genitore di un tuo amico", "c": 2000, "l": "h"},
   {"t": "Uscire con l’ex del tuo migliore amico", "c": 5000, "l": "h"},
   {"t": "Andare a letto con una persona che non ti piace per niente", "c": 10000, "l": "h"},

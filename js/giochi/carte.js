@@ -68,9 +68,7 @@ const carLeggi = R => {
     R.mani[id] = R.mani[id].filter(c => !R.usate[id].includes(c));
     R.lib[id] -= R.usate[id].filter(x => typeof x === 'string').length;
   }
-  const L = mix(Object.keys(R.gio).filter(P)).sort((a, b) => (R.dette[a] || 0) - (R.dette[b] || 0));
-  R.let = mix(L.slice(0, LETTE));
-  R.let.forEach(i => (R.dette[i] = (R.dette[i] || 0) + 1));
+  R.let = turnoLettura(R, Object.keys(R.gio).filter(P), LETTE);
   if (!R.let.length) return carFine(R);
   const v = conTel(here()).filter(p => !Tel.perso(p));
   R.voce = v.length ? fair('carteV', v) : null;

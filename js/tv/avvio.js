@@ -10,6 +10,7 @@
 if (['localhost', '127.0.0.1'].includes(location.hostname)) Tel.prova = location.search;
 render();
 Tel.avvia().then(() => render());
+Foto.carica();
 
 // il browser non cancella i dati della serata quando gli manca spazio
 navigator.storage?.persist?.().catch(() => {});

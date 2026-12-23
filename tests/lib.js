@@ -18,6 +18,7 @@ const spia = (p, w) => {
 };
 const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
  if(m.querySelector('.mano')){const g=m.querySelector('.btn.pri');if(g&&!g.disabled&&!/Cambia/.test(g.textContent)){g.click();return} if(/Giocata|Cambia/.test(g?.textContent||''))return; const i=m.querySelector('#lib');if(i){i.value='la mia carta '+r(99);i.form.requestSubmit();return} const c=[...m.querySelectorAll('.carta1:not(.usata)')],x=c[r(c.length)]; if(x?.classList.contains('libera'))x.click();else if(x)for(const t of ['pointerdown','pointerup'])x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1})); return}
+ if(m.querySelector('.provini')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled)g.click();else{const c=[...m.querySelectorAll('.provini button')];c[r(c.length)]?.click()}return}
  if(m.querySelector('.facce')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled&&r(4)===0){g.click();return} const c=[...m.querySelectorAll('.faccia:not([disabled])')];if(c.length&&(!m.querySelector('.scelta')))c[r(c.length)].click();else g?.click();return} if(m.querySelector('.faccione'))return;
  const h=[...m.querySelectorAll('.hold:not(.spiega)')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
  const pe=(b,t)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,cancelable:true}));
@@ -65,11 +66,22 @@ const NOMI = [
   'Edoardo',
   'Sofia',
 ];
+// le foto di Imgflip non si scaricano a ogni prova: al loro posto quelle in FOTO=cartella, se no un disegno della stessa forma
+const finte = c =>
+  c.route('https://i.imgflip.com/**', r => {
+    const f = process.env.FOTO && require('path').join(process.env.FOTO, new URL(r.request().url()).pathname.slice(1));
+    if (f && require('fs').existsSync(f)) return r.fulfill({ path: f });
+    return r.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#58a"/><circle cx="400" cy="300" r="180" fill="#fc5"/></svg>',
+    });
+  });
 const tv = async (b, o = {}) => {
   const c = await b.newContext({
     viewport: o.vp || { width: 1920, height: 1080 },
     reducedMotion: o.calm ? 'reduce' : 'no-preference',
   });
+  await finte(c);
   const p = await c.newPage();
   spia(p, 'TV');
   if (o.clock !== false) await p.clock.install();
@@ -85,6 +97,7 @@ const phone = async (b, cod, nome, o = {}) => {
     isMobile: true,
     colorScheme: o.light ? 'light' : 'dark',
   });
+  await finte(c);
   const p = await c.newPage();
   spia(p, 'TEL ' + nome);
   p.setDefaultTimeout(9000);

@@ -75,7 +75,7 @@ const votoView = R => {
         : ''
   }
   ${!m && n && manca.length && manca.length < 4 ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`) : ''}
-  ${m ? '' : btn('chiudiV', `Chiudi il voto: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
+  ${m ? '' : btn('chiudiV', `${b.type === 'testo' ? 'Andiamo avanti' : 'Chiudi il voto'}: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
 };
 const conta = b => {
   const c = {};

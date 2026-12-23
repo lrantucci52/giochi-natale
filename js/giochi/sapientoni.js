@@ -115,7 +115,16 @@ G.sapientoni = {
           ],
           R.corto,
         )}${conTel(here()).length ? `<div class="row"><span>Presentatore</span>${R.pres ? tag(R.pres) : '<b>Nessuno</b>'}${btn('sapP', 'Cambia', 'sm')}</div>` : ''}</div>`;
-      return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div><div class="blocco"><h3>Quali categorie? Da 3 a 6</h3><div class="row many">${CATEGORIE.map((x, i) => `<button class="chip nudo" data-a="sapC" data-v="${i}" aria-pressed="${R.cat.includes(i)}">${x}</button>`).join('')}</div><div class="row">${btn('sapK', ico('shuffle') + 'Scegli tu', 'sm')}</div></div></div>${n > 2 && R.sel.length > 1 ? btn('sapV', 'Al tabellone', 'pri') : ''}`;
+      return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div><div class="blocco"><h3>Quali categorie? Da 3 a 6</h3><div class="row many">${categorieOk(
+        CATEGORIE,
+        TESTI.sapientoni,
+      )
+        .map(
+          ([i, x]) => `<button class="chip nudo" data-a="sapC" data-v="${i}" aria-pressed="${R.cat.includes(i)}">${x}</button>`,
+        )
+        .join(
+          '',
+        )}</div><div class="row">${btn('sapK', ico('shuffle') + 'Scegli tu', 'sm')}</div></div></div>${n > 2 && R.sel.length > 1 ? btn('sapV', 'Al tabellone', 'pri') : ''}`;
     }
     if (R.s === 'tab') return `${sapPunti(R)}${mid(`Sceglie <b>${N(R.sq[R.t])}</b>`)}${sapTabellone(R)}`;
     const d = R.d,
@@ -273,7 +282,7 @@ Object.assign(ACT, {
     if (!R.cat.includes(+v) && R.cat.length > 5) return say('Al massimo 6 categorie');
     toggle(R.cat, +v);
   },
-  sapK: () => (S.R.cat = mix(CATEGORIE.map((_, i) => i)).slice(0, 5)),
+  sapK: () => (S.R.cat = mix(categorieOk(CATEGORIE, TESTI.sapientoni).map(x => x[0])).slice(0, 5)),
   sapL: v => {
     S.R.corto = +v;
   },

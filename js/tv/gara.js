@@ -1,10 +1,20 @@
-// I punti dentro una partita lunga (Trivia, Disegna e indovina, Carte): R.pt punti di ognuno. Alla fine i primi tre livelli
+// I punti dentro una partita lunga (Trivia, Disegna e indovina, Carte, Meme): R.pt punti di ognuno. Alla fine i primi tre livelli
 // prendono 3, 2 e 1 punto nella classifica della serata.
 const segnaP = (R, id, n) => (R.pt[id] = (R.pt[id] || 0) + n);
 const ordinati = R =>
   Object.keys(R.pt)
     .filter(i => P(i))
     .sort((a, b) => R.pt[b] - R.pt[a]);
+// in tanti si leggono solo n risposte: chi è rimasto fuori ha la precedenza la volta dopo. R.dette quante volte è toccato a ognuno
+const turnoLettura = (R, ids, n) => {
+  const L = mix(
+    mix(ids)
+      .sort((a, b) => (R.dette[a] || 0) - (R.dette[b] || 0))
+      .slice(0, n),
+  );
+  L.forEach(i => (R.dette[i] = (R.dette[i] || 0) + 1));
+  return L;
+};
 const livelliP = R => [...new Set(ordinati(R).map(i => R.pt[i]))].filter(x => x > 0);
 // sul telefono di chi gioca: a che punto è
 const miaPosizione = (R, id) => (R.pt[id] ? `${posto(R, id)}° con ${punti(R.pt[id])}` : 'Ancora a zero');

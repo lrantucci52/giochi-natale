@@ -443,6 +443,7 @@ const V = {
   },
   testo: s => [
     el('h1', {}, s.t),
+    s.foto ? fotina(s.foto) : null,
     s.s ? el('p', { class: 's' }, s.s) : null,
     ...info(s),
     modulo(
@@ -450,9 +451,9 @@ const V = {
       {
         type: 'text',
         maxlength: s.max || 90,
-        placeholder: 'La tua risposta',
+        placeholder: s.ph || 'La tua risposta',
         autocomplete: 'off',
-        'aria-label': 'La tua risposta',
+        'aria-label': s.ph || 'La tua risposta',
         value: s.my || '',
       },
       s.my ? 'Cambia risposta' : 'Invia',

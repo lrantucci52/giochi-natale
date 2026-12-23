@@ -222,7 +222,10 @@ fs.mkdirSync(OUT, { recursive: true });
     const R = x => x[Math.floor(Math.random() * x.length)],
       A = st.a.filter(x => x[0] !== 'go'),
       has = k => A.filter(x => x[0] === k);
-    if (g === 'carte' && st.s === 'gioca' && Math.random() < 0.95) {
+    if (
+      ((g === 'carte' && st.s === 'gioca') || (g === 'meme' && ['scrive', 'sceglie'].includes(st.s) && NT)) &&
+      Math.random() < 0.95
+    ) {
       await att(250);
       return 'attesa';
     }
@@ -415,11 +418,14 @@ fs.mkdirSync(OUT, { recursive: true });
           'bombaM',
           'disS',
           'carS',
+          'memN',
+          'memG',
           'impM',
           'solR',
           'linX',
           'linV',
           'carR',
+          'memR',
           'disX',
           'disN',
           'disC',

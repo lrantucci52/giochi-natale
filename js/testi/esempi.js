@@ -3,9 +3,9 @@ const ESEMPI = {
  "vero": "Anna racconta: “Ho dormito in una stalla in Umbria.” Gli altri fanno domande, poi votano vero o falso. Se è inventata, prende il punto chi ha detto falso.",
  "cinque": "Frase: “Dimmi tre cose che porti in spiaggia.” OK. Risposta: “Telo, crema, birra!” Se le dice prima del suono, è un punto.",
  "probabile": "“Chi è più probabile che vomiti in un taxi?” Tutti votano un nome. Cinque votano Luca: chi l’ha votato prende il punto.",
- "impostore": "La parola è Sauna. Gli indizi: “caldo”, “asciugamano”, “sudore”. L’impostore vede solo “Luogo” e dice “relax”. Lo scoprite?",
+ "impostore": "La parola è Sauna. Gli indizi: “caldo”, “sudore”, “legno”. L’impostore sa solo che è un luogo, dice “relax” e spera. Lo scoprite?",
  "manche": "Parola: Dentista. Prima la spieghi (“quello che ti cura i denti”), poi dici una parola sola (“trapano”), poi la mimi.",
- "lati": "Sette scelgono “Un anno senza sesso”, tre “Un anno senza telefono”: i sette prendono il punto.",
+ "lati": "Sette scelgono “Essere l’unico sobrio della serata”, tre “Essere l’unico ubriaco”: i sette prendono il punto.",
  "ridere": "Due si guardano con l’acqua in bocca. Il giullare vende una ciabatta in televendita. Chi ride perde.",
  "canta": "Canticchi “Albachiara” a bocca chiusa, la tua squadra dice il titolo entro 30 secondi.",
  "stress": "“Quanto fa 7 per 8?” mentre qualcuno ti canta accanto. Rispondi 56 ed è un punto.",
@@ -19,5 +19,11 @@ const ESEMPI = {
  "chi": "“Il vostro è una donna?” “No.” Abbassate tutte le donne. Quando ne restano due, meglio la domanda o il nome?",
  "navale": "“C4!” Colpito: si tira ancora. “C5!” Affondata, e la squadra avversaria fa una mini penitenza.",
  "sapientoni": "Cibo da 300. Si prenota Luca, risponde giusto: 300 punti alla sua squadra, che sceglie la prossima casella.",
- "tombola": "Esce il 25, Natale. Marta ha due numeri sulla stessa riga: il telefono lo vede e la TV segna ambo."
+ "tombola": "Esce il 25, Natale. Marta ha due numeri sulla stessa riga: il telefono lo vede e la TV segna ambo.",
+ "trivia": "“Quale parte del corpo di Einstein fu rubata dopo la morte?” Dodici scelgono “Il cervello” e prendono i punti. Chi ha scelto “I baffi” no, ma si è fatto capire.",
+ "carte": "“In quella carbonara c’era un ingrediente di troppo: ___.” Marco gioca “la suocera”, Giulia gioca “la terza guerra mondiale in ciabatte”. Otto votano Giulia: 8 punti, più 1 perché è la più votata.",
+ "meme": "Esce il gatto che legge il giornale. Marco scrive: “Io che controllo se la mia ex si è sposata”. Quattro voti, è la più votata: 3 punti.",
+ "mai": "“Non ho mai vomitato in macchina di qualcuno.” In TV: l’hanno fatto Marco e Giulia. Adesso raccontano di chi era la macchina.",
+ "disegna": "Giulia sceglie “friendzone”. Disegna un cuore, poi un muro. Marco urla “la mia vita!”, Sara urla “friendzone!”: 3 punti a Giulia e 3 a Sara.",
+ "lingua": "“Marco küsst wie ein Staubsauger.” Olandese? No, tedesco. Vuol dire: “Marco bacia come un aspirapolvere”."
 };

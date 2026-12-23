@@ -219,7 +219,20 @@ const Tel = {
       const b = R.b;
       s =
         b && b.who.includes(id)
-          ? { v: b.type, k: b.k, t: b.t, s: b.s, nomi: b.nomi, li: b.li, o: opzioni(b, id), my: b.v[id] ?? null, es: b.es }
+          ? {
+              v: b.type,
+              k: b.k,
+              t: b.t,
+              s: b.s,
+              nomi: b.nomi,
+              li: b.li,
+              o: opzioni(b, id),
+              my: b.v[id] ?? null,
+              es: b.es,
+              max: b.max,
+              ph: b.ph,
+              foto: b.foto && fotoDi(R.foto, 1),
+            }
           : G[R.g].tel?.(R, id);
       const r = G[R.g].ruolo?.(R, id);
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };

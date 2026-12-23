@@ -102,6 +102,7 @@ const fresh = () => ({
   segreti: 'tel', // parole segrete: 'tel' sui telefoni, 'gira' sulla TV con gli altri di spalle
   bombaM: 'tel',
   car: { f: 5, n: 7, l: 1, t: 90 }, // Carte: frasi, carte in mano, carte libere, secondi
+  mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [] }, // Trivia: quante domande, secondi, categorie (nessuna = tutte)
   imp: { cat: true, aiuto: false, n: 0, inf: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato
