@@ -3,7 +3,7 @@
 const makeTeams = (n, vuote) => {
   const old = S.teams;
   S.teams = Array.from({ length: n }, (_, i) => ({
-    ...(old[i] || { id: 't' + i, name: TN[i] || 'Squadra ' + (i + 1), pts: 0, col: COL[i % COL.length] }),
+    ...(old[i] || { id: 't' + i, name: TN[i] || 'Squadra ' + (i + 1), col: COL[i % COL.length] }),
     cap: null,
   }));
   S.people.forEach(p => (p.team = null));

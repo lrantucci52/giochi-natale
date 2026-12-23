@@ -119,7 +119,9 @@ const ridisegna = (from, leggero) => {
     .join('');
   const html = vista();
   metti(app, html, leggero);
-  const ora = [S.view, S.R?.id, S.R?.s, S.R?.i, S.R?.f, S.santa?.k, S.santa?.st, S.cat].join();
+  // stessa: { momento: come } nel gioco, per i momenti che continuano la schermata di prima e non devono riapparire da capo
+  const fase = S.R && (G[S.R.g].stessa?.[S.R.s] ?? S.R.s),
+    ora = [S.view, S.R?.id, fase, S.R?.i, S.R?.f, S.R?.q, S.santa?.k, S.santa?.st, S.cat].join();
   app.classList.toggle('nuova', ora !== passata); // si muove solo quando la schermata cambia davvero
   const conta = ora !== passata;
   passata = ora; // prima del resto: se la partita si interrompe, cambiano anche testata e barra

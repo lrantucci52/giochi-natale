@@ -1,4 +1,4 @@
-// Canticchiala: un testo per riga. f = difficoltà: 1 facile, 2 media, 3 difficile. c = chi la canta.
+// Canticchiala. l = tono: s soft, h hard; f = difficoltà: 1 facile, 2 media, 3 difficile; es = esempi del punto «i»; c = chi la canta: un testo per riga.
 TESTI.canta = [
   {"t": "Azzurro", "c": "Adriano Celentano", "f": 1},
   {"t": "Volare (Nel blu dipinto di blu)", "c": "Domenico Modugno", "f": 1},

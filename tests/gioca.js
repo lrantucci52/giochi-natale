@@ -83,7 +83,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const inv = async w => {
     const r = await p.evaluate(() => {
       const e = [];
-      for (const x of [...S.people, ...S.teams]) {
+      for (const x of S.people) {
         const s = S.log.reduce((a, l) => a + (l.d[x.id] || 0), 0);
         if (S.log.length < 80 && s !== x.pts) e.push(x.name + ' punti ' + x.pts + ' somma ' + s);
       }
@@ -150,7 +150,7 @@ fs.mkdirSync(OUT, { recursive: true });
         view: S.view,
         shot: !!shotOn,
         s: R?.s,
-        end: R?.end ? Math.max(0, R.end - Date.now()) : 0,
+        end: R?.end ? Math.max(1, R.end - Date.now()) : 0,
         b: !!R?.b,
         man: R?.man,
         voce: R?.b ? chiVota(R.b).filter(i => !tel(i) && !(i in R.b.v)) : [],

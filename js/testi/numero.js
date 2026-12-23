@@ -1,4 +1,4 @@
-// Chi va più vicino: un testo per riga. f = difficoltà: 1 facile, 2 media, 3 difficile. c = la risposta, un numero.
+// Chi va più vicino. l = tono: s soft, h hard; f = difficoltà: 1 facile, 2 media, 3 difficile; es = esempi del punto «i»; c = la risposta, un numero: un testo per riga.
 TESTI.numero = [
   {"t": "In che anno è affondato il Titanic?", "c": 1912, "f": 1},
   {"t": "In che anno il primo uomo ha camminato sulla Luna?", "c": 1969, "f": 1},

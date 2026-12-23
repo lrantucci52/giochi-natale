@@ -1,0 +1,214 @@
+// Gioco: Trivia. Domande a raffica con quattro risposte. Le domande: js/testi/trivia.js.
+// R.L le domande scelte, R.q quale, R.o l'ordine delle risposte, R.v chi ha risposto che cosa, R.pt i punti.
+const COLORI4 = ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45'];
+const triTemi = () => {
+  const L = (S.tri.k || []).filter(k => k < TEMI.length);
+  return L.length ? L : TEMI.map((_, i) => i);
+};
+// quante domande facili, medie e difficili per ogni difficoltà: si parte piano e si sale
+const TRI_MISTO = { 1: [0.65, 0.35, 0], 2: [0.25, 0.5, 0.25], 3: [0, 0.35, 0.65] };
+const triPesca = n => {
+  const temi = triTemi(),
+    tutte = TESTI.trivia.map((_, i) => i).filter(i => temi.includes(TESTI.trivia[i].k)),
+    usate = (S.used.trivia ||= []);
+  if (tutte.filter(i => !usate.includes(i)).length < n) S.used.trivia = usate.filter(i => !tutte.includes(i));
+  const libere = mix(tutte.filter(i => !S.used.trivia.includes(i))),
+    presa = [],
+    prendi = (f, k) => {
+      for (const i of libere.filter(i => TESTI.trivia[i].f === f && !presa.includes(i)).slice(0, k)) presa.push(i);
+    },
+    m = TRI_MISTO[S.diff].map(x => Math.round(x * n));
+  m.forEach((k, f) => prendi(f + 1, k));
+  // se di un livello non ce ne sono abbastanza si completa con quelle più vicine
+  for (const f of [S.diff, 2, S.diff === 1 ? 3 : 1, S.diff === 1 ? 1 : 3]) prendi(f, n - presa.length);
+  const L = presa.slice(0, n).sort((a, b) => TESTI.trivia[a].f - TESTI.trivia[b].f || Math.random() - 0.5);
+  S.used.trivia.push(...L);
+  return L;
+};
+const triDomanda = R => TESTI.trivia[R.L[R.q]];
+const triAvanti = R => {
+  R.q++;
+  if (R.q >= R.L.length) return premia(R);
+  R.o = mix([0, 1, 2, 3]); // 0 è la giusta
+  Object.assign(R, { v: {}, fila: [], sel: [], s: 'dom' });
+  clock(S.tri.t);
+  // in prova rispondono anche le persone d'esempio
+  const q = R.q;
+  if (S.prova)
+    here()
+      .filter(p => p.f)
+      .forEach(p =>
+        setTimeout(
+          () => {
+            if (S.R === R && R.q === q && R.s === 'dom') triRisponde(R, p.id, Math.random() < 0.5 ? R.o.indexOf(0) : rnd(4));
+          },
+          1500 + Math.random() * (S.tri.t - 3) * 1000,
+        ),
+      );
+};
+const triVotano = () => here().filter(p => tel(p.id) || p.f);
+const triRisponde = (R, id, k) => {
+  if (R.s !== 'dom' || id in R.v || !(k in R.o)) return;
+  R.v[id] = k;
+  R.fila.push(id);
+  beep(420 + (R.fila.length / Math.max(1, triVotano().length)) * 480, 0.08, 'sine', 0.2);
+  // hanno risposto tutti: si svela subito. Chi ha il telefono scollegato non si aspetta
+  if (triVotano().every(p => p.id in R.v || (!p.f && Tel.perso(p))) && !senzaTel().length)
+    setTimeout(() => {
+      if (S.R === R && R.s === 'dom' && R.v[id] === k && !side && !shotOn) {
+        triSvela(R);
+        render({});
+      }
+    }, 500);
+  aggiorna();
+};
+const senzaTel = () => here().filter(p => !p.f && !tel(p.id));
+const triSvela = R => {
+  const d = triDomanda(R);
+  R.giu = R.o.indexOf(0);
+  R.bravi = R.fila.filter(i => R.v[i] === R.giu);
+  R.s = 'ris';
+  here().forEach(p => segnaP(R, p.id, 0));
+  R.bravi.forEach((i, k) => segnaP(R, i, d.f + (k ? 0 : 1)));
+  R.bravi.length ? good() : buzz();
+  // chi gioca senza telefono si segna toccando il nome: in quel caso si va avanti a mano
+  if (senzaTel().length) basta(R);
+  else clock(d.x ? 8 : 5);
+};
+G.trivia = {
+  n: 'Trivia',
+  min: 2,
+  sub: 'Domande a raffica',
+  cerca: 'quiz cultura generale domande risposte',
+  ic: 'brain',
+  c: '#8a3ffc',
+  tv: 'Quattro risposte, pochi secondi. Sceglietene una.',
+  telefoni: 1,
+  stessa: { ris: 'dom' },
+  how: [
+    'Appare una domanda con quattro risposte. Ognuno tocca la sua sul telefono: non si può cambiare.',
+    'Chi non ha il telefono dice la lettera a voce, e dopo si segna sulla TV.',
+    'Facile vale 1 punto, media 2, difficile 3. Chi è il più veloce a rispondere giusto ne prende 1 in più. Chi sbaglia non perde niente.',
+    'Le domande partono facili e diventano più difficili.',
+    'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
+  ],
+  opz: () => {
+    const t = triTemi();
+    return [
+      [
+        'Quante domande',
+        '',
+        seg(
+          'triN',
+          [10, 20, 30].map(n => [n, n]),
+          S.tri.n,
+        ),
+      ],
+      [
+        'Tempo per rispondere',
+        '',
+        seg(
+          'triT',
+          [10, 15, 20].map(n => [n, n + ' s']),
+          S.tri.t,
+        ),
+      ],
+      [
+        'Categorie',
+        t.length === TEMI.length ? 'Tutte' : t.length === 1 ? 'Solo una' : `${t.length} scelte`,
+        `${btn('triK', 'Tutte', 'sm')}${btn('triK', 'Solo cultura generale', 'sm', TEMI.indexOf('Cultura generale'))}`,
+        `<div class="row many l">${TEMI.map((x, i) => `<button class="chip nudo" data-a="triC" data-v="${i}" aria-pressed="${S.tri.k.includes(i)}">${x}</button>`).join('')}</div>`,
+      ],
+    ];
+  },
+  init: R => {
+    Object.assign(R, { L: triPesca(S.tri.n), q: -1, pt: {}, v: {}, s: 'via' });
+    clock(3);
+  },
+  view: R => {
+    if (R.s === 'via') return `${big('Pronti?')}${count()}`;
+    if (R.s === 'fine') return garaFine(R);
+    if (R.s === 'gradu')
+      return `${mid(`${R.q + 1} domande su ${R.L.length}`, 'mu')}${graduatoria(R, 16)}${row(btn('triA', 'Avanti', 'pri'))}`;
+    const d = triDomanda(R),
+      ris = R.s === 'ris',
+      n = R.fila.length,
+      tot = triVotano().length;
+    return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}</p>${big(d.t, 'l domanda')}
+      <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<div class="${ris && !x ? 'giusta' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</div>`).join('')}</div>${
+        ris
+          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : mid('Non l’ha presa nessuno')}${
+              senzaTel().length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(senzaTel())}` : ''
+            }${row(btn('triA', 'Avanti', 'pri'), senzaTel().length ? '' : pausa(), btn('triX', 'Finiamo qui', 'sm'))}`
+          : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', btn('triS', 'Mostra la risposta', 'sm'))}`
+      }`;
+  },
+  tel: (R, id) => {
+    if (!['dom', 'ris'].includes(R.s))
+      return R.s === 'fine' || R.s === 'gradu'
+        ? {
+            v: 'attesa',
+            t: miaPosizione(R, id),
+            s: R.s === 'fine' ? 'Partita finita.' : 'Tra poco si riparte.',
+          }
+        : { v: 'attesa', t: 'Pronti?', s: 'La domanda arriva anche qui.' };
+    const d = triDomanda(R),
+      ris = R.s === 'ris',
+      k = R.bravi?.indexOf(id);
+    return {
+      v: 'quiz',
+      k: `tr${R.id}.${R.q}`,
+      t: d.t,
+      o: R.o.map(x => [d.c, ...d.e][x]),
+      my: R.v[id] ?? null,
+      lib: 1,
+      ...(ris
+        ? {
+            giu: R.giu,
+            es: !(id in R.v)
+              ? 'Tempo scaduto'
+              : k < 0
+                ? 'Sbagliata'
+                : k
+                  ? `Giusta! +${d.f}`
+                  : `Giusta e più veloce di tutti! +${d.f + 1}`,
+          }
+        : {}),
+    };
+  },
+  voto: (R, id, k, v) => {
+    if (k === `tr${R.id}.${R.q}`) triRisponde(R, id, v);
+  },
+  uscito: () => {},
+  end: R => {
+    if (R.s === 'dom') triSvela(R);
+    else ACT.triA();
+  },
+};
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  triN: v => {
+    S.tri.n = +v;
+  },
+  triT: v => {
+    S.tri.t = +v;
+  },
+  triC: v => {
+    toggle(S.tri.k, +v);
+  },
+  triK: v => (S.tri.k = v === '' ? [] : [+v]),
+  triS: () => triSvela(S.R),
+  triX: () => premia(S.R),
+  triA: () => {
+    const R = S.R;
+    if (R.s === 'ris') R.sel.filter(P).forEach(i => segnaP(R, i, triDomanda(R).f));
+    R.sel = [];
+    // ogni cinque domande un'occhiata alla classifica
+    if (R.s === 'ris' && (R.q + 1) % 5 === 0 && R.q + 1 < R.L.length) {
+      R.s = 'gradu';
+      return clock(7);
+    }
+    triAvanti(R);
+  },
+});

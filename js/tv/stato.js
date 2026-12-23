@@ -63,6 +63,8 @@ const fresh = () => ({
   log: [],
   tab: {},
   dita: {}, // Chi è più probabile: quante volte è stato il più votato
+  mai: {}, // Non ho mai: quante volte ha detto «io sì», su maiN frasi
+  maiN: 0,
   frasi: [], // e per quali frasi: { t, top, n }
   gara: {},
   meta: 5,
@@ -97,6 +99,7 @@ const fresh = () => ({
   sec: 60,
   segreti: 'tel', // parole segrete: 'tel' sui telefoni, 'gira' sulla TV con gli altri di spalle
   bombaM: 'tel',
+  tri: { n: 10, t: 15, k: [] }, // Trivia: quante domande, secondi, categorie (nessuna = tutte)
   imp: { cat: true, aiuto: false, n: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi)
 });
 let S = fresh(),
@@ -107,18 +110,35 @@ let S = fresh(),
   spinT = 0,
   side = false,
   fermo = false; // i giochi sono stati aperti in un'altra scheda
+const DOVE = 'giochi-natale-tv';
+let scorta = 0;
 const save = () => {
   if (fermo) return;
   try {
-    localStorage.setItem('giochi-natale-tv', JSON.stringify(S));
+    const js = JSON.stringify(S);
+    localStorage.setItem(DOVE, js);
+    // ogni mezzo minuto anche una copia di scorta, per quando la prima non si legge più
+    if (Date.now() - scorta > 30000) {
+      scorta = Date.now();
+      localStorage.setItem(DOVE + '-scorta', js);
+    }
   } catch {}
 };
-const load = () => {
+const serataOk = d =>
+  !!d && Array.isArray(d.people) && Array.isArray(d.teams) && d.people.every(p => p?.id && p.name && !isNaN(p.pts));
+const salvata = k => {
   try {
-    return JSON.parse(localStorage.getItem('giochi-natale-tv'));
+    const d = JSON.parse(localStorage.getItem(`${DOVE}${k && '-' + k}`));
+    return serataOk(d) ? d : null;
   } catch {
     return null;
   }
+};
+const load = () => salvata('') || salvata('scorta');
+const metteDaParte = () => {
+  try {
+    localStorage.setItem(DOVE + '-prima', JSON.stringify(S));
+  } catch {}
 };
 
 const G = {},

@@ -33,7 +33,7 @@ TESTI.ridere = [
   {"t": "Sei Babbo Natale dopo l’ultimo camino, stanco e sincero"},
   {"t": "Fai la pubblicità di un profumo che sa di gorgonzola"},
   {"t": "Imita il rumore di una caffettiera innamorata"},
-  {"t": "Canta “Tanti auguri” come un cantante lirico col raffreddore"},
+  {"t": "Canta «Tanti auguri» come un cantante lirico col raffreddore"},
   {"t": "Sei un medico che non sa come dare una notizia ridicola"},
   {"t": "Fai un massaggio immaginario raccontandolo ad alta voce"},
   {"t": "Imita gli sfidanti al primo appuntamento tra loro"},

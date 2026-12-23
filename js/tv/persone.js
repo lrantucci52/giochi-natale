@@ -82,6 +82,7 @@ Object.assign(ACT, {
     S.people = S.people.filter(p => p.id !== v);
     S.libero.sel = S.libero.sel.filter(i => i !== v);
     delete S.dita[v];
+    delete S.mai[v];
     delete S.gara[v];
   },
   stacca: v => {

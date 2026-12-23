@@ -1,4 +1,4 @@
-// Stress quiz: un testo per riga. f = difficoltà: 1 facile, 2 media, 3 difficile. c = risposta.
+// Stress quiz. l = tono: s soft, h hard; f = difficoltà: 1 facile, 2 media, 3 difficile; es = esempi del punto «i»; c = risposta: un testo per riga.
 TESTI.stress = [
   {"t": "Che giorno viene dopo dopodomani, se oggi è lunedì?", "c": "Giovedì", "f": 2},
   {"t": "Di’ le lettere da A a E al contrario", "c": "E, D, C, B, A", "f": 2},

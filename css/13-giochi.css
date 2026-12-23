@@ -831,3 +831,125 @@ dialog .carta {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* quattro risposte (Trivia) */
+.domanda {
+  max-width: 34em;
+}
+.quattro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  width: min(100%, 76rem);
+}
+.quattro > div {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 6.4rem;
+  padding: 0.9rem 1.5rem;
+  border-radius: 1.3rem;
+  background: var(--h);
+  color: #fff;
+  text-align: left;
+  font-size: clamp(18px, 1.75rem, 80px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  transition: opacity 0.4s;
+}
+.quattro b {
+  opacity: 0.7;
+}
+.quattro span {
+  flex: 1;
+}
+.quattro i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.quattro.ris > div:not(.giusta) {
+  opacity: 0.28;
+}
+.quattro .giusta {
+  box-shadow:
+    0 0 0 0.35rem var(--bg),
+    0 0 0 0.65rem var(--tx);
+}
+/* classifica di una partita */
+.gradu {
+  display: grid;
+  gap: 0.45rem;
+  width: min(100%, 38rem);
+  text-align: left;
+}
+.gradu.due2 {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--r), auto);
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 66rem);
+}
+.gradu > div {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem 1.2rem;
+  border-radius: 1rem;
+  background: var(--card);
+  font-size: clamp(16px, 1.25rem, 56px);
+  font-weight: 600;
+}
+.gradu .g {
+  flex: 1;
+}
+.gradu .posto {
+  width: 1.6em;
+  color: var(--mu);
+  font-variant-numeric: tabular-nums;
+}
+.gradu .primo {
+  background: linear-gradient(170deg, #ffcc33, #f29f05);
+  color: #241700;
+}
+.gradu .primo .posto {
+  color: inherit;
+}
+#regole .gradu {
+  margin: 1rem 0 1.4rem;
+  width: 100%;
+}
+#regole .gradu > div {
+  font-size: 1rem;
+}
+.podio .facce {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.4rem;
+  font-size: 1.5rem;
+}
+.sottoz {
+  flex-basis: 100%;
+}
+.prima .lista > :has(.sottoz) {
+  flex-wrap: wrap;
+}
+.sottoz .chip {
+  font-size: max(14px, 0.95rem);
+}
+/* podio e classifica della partita, uno accanto all'altra */
+.finale {
+  display: grid;
+  gap: 1.4rem 3rem;
+  justify-items: center;
+  align-items: center;
+  width: min(100%, 84rem);
+}
+.finale:has(.gradu) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.finale .gradu.due2 {
+  width: 100%;
+}
+.finale .gradu.due2 > div {
+  padding: 0.3rem 0.8rem;
+  font-size: max(15px, 1.05rem);
+}

@@ -284,6 +284,7 @@
   align-items: flex-end;
   justify-content: center;
   gap: 0.7rem;
+  text-align: center;
   width: min(100%, 54rem);
 }
 .podio div {

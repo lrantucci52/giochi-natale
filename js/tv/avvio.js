@@ -11,6 +11,9 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) Tel.prova = location
 render();
 Tel.avvia().then(() => render());
 
+// il browser non cancella i dati della serata quando gli manca spazio
+navigator.storage?.persist?.().catch(() => {});
+
 // lo schermo del computer resta acceso durante la serata
 let sveglio;
 const tieniAcceso = async () => {

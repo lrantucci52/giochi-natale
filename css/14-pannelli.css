@@ -178,3 +178,24 @@
   z-index: 5;
   pointer-events: none;
 }
+/* impostazioni */
+.sotto {
+  margin-bottom: 0.7rem;
+}
+#side .lista .volume {
+  width: 100%;
+  margin: 0;
+}
+.rosso {
+  color: var(--ac);
+}
+h3 small {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--mu);
+}
+.podioS {
+  width: min(100%, 40rem);
+  text-align: left;
+}

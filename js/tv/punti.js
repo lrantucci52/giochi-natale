@@ -1,9 +1,11 @@
 // Punti, annullamenti e schermata Classifica.
-// coppie [id, punti]: i punti di una squadra vanno anche a chi ne fa parte ed è presente
+// I punti sono delle persone: quelli di una squadra sono la somma dei suoi componenti, anche in pausa.
+// coppie [id, punti]: i punti dati a una squadra vanno a ognuno dei presenti che ne fa parte
 // i giochi per svago si giocano uguale, ma non danno punti alla classifica: si cambia dalla barra in fondo al gioco
-const SVAGO = ['probabile', 'lati', 'ridere', 'navale', 'tombola'];
+const SVAGO = ['probabile', 'mai', 'lati', 'ridere', 'navale', 'tombola'];
 const inGara = g => !S.prova && !(S.svago[g] ?? SVAGO.includes(g));
 const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
+const puntiS = t => S.people.filter(p => p.team === t).reduce((a, p) => a + p.pts, 0);
 const award = (pairs, label) => {
   if (!label && S.R && !inGara(S.R.g)) {
     if (pairs.some(x => x[1] > 0)) good();
@@ -15,16 +17,11 @@ const award = (pairs, label) => {
     add = (i, n) => (d[i] = (d[i] || 0) + n);
   for (const [id, n] of pairs) {
     if (!n) continue;
-    if (T(id)) {
-      add(id, n);
-      team(id).forEach(p => add(p.id, n));
-    } else if (P(id)) {
-      add(id, n);
-      if (T(P(id).team)) add(P(id).team, n);
-    }
+    if (T(id)) team(id).forEach(p => add(p.id, n));
+    else if (P(id)) add(id, n);
   }
   if (!Object.keys(d).length) return;
-  for (const i in d) (P(i) || T(i)).pts += d[i];
+  for (const i in d) P(i).pts += d[i];
   const w = pairs.filter(x => x[1]),
     per = {};
   w.forEach(([i, n]) => (per[n] ||= []).push(name(i)));
@@ -53,11 +50,15 @@ const undo = i => {
   const l = S.log.splice(i, 1)[0];
   if (l) {
     for (const k in l.d) {
-      const x = P(k) || T(k);
+      const x = P(k);
       if (x) x.pts -= l.d[k];
     }
     say('Annullato: ' + l.x);
   }
+};
+const puntiZero = () => {
+  S.people.forEach(p => (p.pts = p.shots = 0));
+  Object.assign(S, { log: [], tab: {}, dita: {}, frasi: [], gara: {}, mai: {}, maiN: 0, fin: null });
 };
 const bars = L => {
   const m = Math.max(1, ...L.map(x => x.pts));
@@ -65,9 +66,23 @@ const bars = L => {
     .sort((a, b) => b.pts - a.pts)
     .map(
       x =>
-        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${T(x.id) ? '' : av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u"><button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button><b>${x.pts}</b><button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button></span></div>`,
+        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u"><button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button><b>${x.pts}</b><button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button></span></div>`,
     )
     .join('');
+};
+
+// le squadre: somma dei punti di chi ne fa parte; se non sono in numero uguale si vede anche quanto fa a testa
+const barsS = () => {
+  const L = S.teams
+      .map(t => [t, puntiS(t.id), S.people.filter(p => p.team === t.id).length])
+      .filter(x => x[2])
+      .sort((a, b) => b[1] - a[1]),
+    m = Math.max(1, ...L.map(x => x[1])),
+    pari = new Set(L.map(x => x[2])).size < 2;
+  return L.map(
+    ([t, p, n]) =>
+      `<div class="bar" style="--h:${t.col}"><span class="p"><span>${esc(t.name)}${pari ? '' : `<small>${n} ${n === 1 ? 'persona' : 'persone'}, ${(p / n).toLocaleString('it-IT', { maximumFractionDigits: 1 })} a testa</small>`}</span></span><i style="width:${(Math.max(0, p) / m) * 100}%"></i><span class="u"><b>${p}</b></span></div>`,
+  ).join('');
 };
 
 Object.assign(VIEW, {
@@ -75,7 +90,7 @@ Object.assign(VIEW, {
     if (!S.people.length) return vuoto('La classifica parte con le persone');
     const m = Math.max(...S.people.map(x => x.pts)),
       w = S.people.filter(x => x.pts === m);
-    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${btn('fine', ico('crown') + 'Chiudi la serata', 'pri')}</div><div class="due"><div class="${S.people.length > 10 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre</h3>${bars(S.teams)}` : ''}${
+    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${btn('fine', ico('crown') + 'Chiudi la serata', 'pri')}</div><div class="due"><div class="${S.people.length > 10 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre<small>La somma dei punti di chi ne fa parte</small></h3>${barsS()}` : ''}${
       S.log.length
         ? `<h3 ${S.teams.length ? '' : 'style="margin-top:0"'}>Ultimi punti</h3><div class="lista">${S.log
             .map(
@@ -94,10 +109,7 @@ Object.assign(VIEW, {
 Object.assign(ACT, {
   pt: v => {
     const [id, n] = v.split('|');
-    if (T(id)) {
-      T(id).pts += +n;
-      S.log.push({ t: 'A mano', d: { [id]: +n }, x: `${name(id)} ${n > 0 ? '+1' : '−1'}` });
-    } else award([[id, +n]], 'A mano');
+    award([[id, +n]], 'A mano');
   },
   undo: v => undo(+v),
   zero: () => {
@@ -105,8 +117,6 @@ Object.assign(ACT, {
       sure = 'zero';
       return 1;
     }
-    [...S.people, ...S.teams].forEach(x => (x.pts = 0));
-    S.people.forEach(p => (p.shots = 0));
-    Object.assign(S, { log: [], tab: {}, dita: {}, gara: {}, fin: null });
+    puntiZero();
   },
 });

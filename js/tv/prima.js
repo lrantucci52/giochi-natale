@@ -1,6 +1,6 @@
 // La pagina prima di ogni gioco: come si gioca, le scelte (punti, difficoltà, tono, quelle del gioco) e «Avvia partita».
 // Le scelte stanno solo qui: a partita iniziata non si toccano più. Un gioco aggiunge le sue con opz: () => [[titolo, spiegazione, comandi]];
-// parola: 1 se ha una parola segreta (js/tv/segreti.js), prep: 1 se dopo ha una sua pagina di preparazione.
+// (un quarto pezzo va sotto, a tutta larghezza); parola: 1 se ha una parola segreta (js/tv/segreti.js), prep: 1 se dopo ha una sua pagina di preparazione.
 const apri = g => {
   preparaGente(g);
   S.R = { g, id: ++S.bn, s: 'prima', sel: [], ps: [] };
@@ -79,7 +79,7 @@ const primaView = R => {
   return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${o.need ? `<p class="mu">${o.need}.</p>` : ''}</div>
   <div>${
     L.length
-      ? `<div class="lista">${L.map(([t, s, c]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}</div>`).join('')}</div>`
+      ? `<div class="lista">${L.map(([t, s, c, sotto]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}${sotto ? `<div class="sottoz">${sotto}</div>` : ''}</div>`).join('')}</div>`
       : ''
   }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;<b>${team(t.id).length}</b></span>`).join('')}${btn('go', 'Cambia', 'sm', 'teams')}</div>` : ''}${
     qrQui

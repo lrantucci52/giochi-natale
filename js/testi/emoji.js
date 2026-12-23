@@ -1,4 +1,4 @@
-// Film in emoji: un testo per riga. f = difficoltà: 1 facile, 2 media, 3 difficile. c = gli indizi.
+// Film e serie TV in emoji. l = tono: s soft, h hard; f = difficoltà: 1 facile, 2 media, 3 difficile; es = esempi del punto «i»; c = gli indizi, s = 1 se è una serie TV: un testo per riga.
 TESTI.emoji = [
   {"t": "Inception", "c": "💤🌀🌆🧠", "f": 2},
   {"t": "Fight Club", "c": "🧼👊🤫", "f": 2},

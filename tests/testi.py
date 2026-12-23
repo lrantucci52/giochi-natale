@@ -1,0 +1,106 @@
+"""Rifà js/testi/ dal file dei contenuti (fuori dal repository): python3 tests/testi.py contenuti.json
+Scrive solo i giochi che trova. Sistema apostrofi e virgolette, toglie i doppioni e dice quanti testi ha scritto."""
+import json, os, re, sys
+
+d = json.load(open(sys.argv[1]))
+G = {g["id"]: g for g in d["giochi"]}
+X = d["extra"]
+S = X["testi_sito"]
+FUORI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "js", "testi")
+
+
+def a(s):  # testo pulito: apostrofi tipografici, virgolette basse
+    if not isinstance(s, str):
+        return s
+    s = re.sub(r'"([^"]*)"', r"«\1»", s.replace("'", "’"))
+    return re.sub(r"“([^”]*)”", r"«\1»", s).strip()
+
+
+def u(s):
+    s = a(s)
+    return s[0].upper() + s[1:]
+
+
+def riga(x):
+    return "  " + json.dumps(x, ensure_ascii=False)
+
+
+def base(x, /, **k):
+    """i campi comuni: l tono, f difficoltà, es esempi della «i»"""
+    if x.get("livello"):
+        k["l"] = x["livello"][0]
+    if x.get("difficolta"):
+        k["f"] = x["difficolta"]
+    if x.get("esempi"):
+        k["es"] = [a(e) for e in x["esempi"][:2]]
+    return k
+
+
+def scrivi(k, titolo, L, prima="", dopo=""):
+    visti, ok = set(), []
+    for x in L:
+        c = json.dumps({n: v for n, v in x.items() if n not in ("l", "es", "f")}, ensure_ascii=False).lower()
+        if c in visti:
+            print("  doppione tolto in", k, c[:90])
+            continue
+        visti.add(c)
+        ok.append(x)
+    s = f"// {titolo}: un testo per riga.\n{prima}TESTI.{k} = [\n" + ",\n".join(map(riga, ok)) + f"\n];\n{dopo}"
+    with open(os.path.join(FUORI, k + ".js"), "w") as f:
+        f.write(s)
+    print(k, len(ok))
+
+
+def elenco(nome, L):
+    return f"const {nome} = [\n" + ",\n".join(map(riga, L)) + "\n];\n"
+
+
+C = lambda i: G[i]["contenuti"]
+NOTA = " l = tono: s soft, h hard; f = difficoltà: 1 facile, 2 media, 3 difficile; es = esempi del punto «i»"
+scrivi("vero", "Vero o falso." + NOTA, [base(x, t=a(x["testo"])) for x in C("vero-falso")])
+scrivi("cinque", "Cinque secondi." + NOTA, [base(x, t=u(re.sub(r"^Dimmi ", "", x["testo"]))) for x in C("cinque-secondi")])
+scrivi("probabile", "Chi è più probabile che…" + NOTA, [base(x, t=re.sub(r"^Chi è più probabile che ", "", a(x["testo"]))) for x in C("piu-probabile")])
+scrivi("soldi", "Lo faresti per soldi?" + NOTA + "; c = cifra", [base(x, t=a(x["testo"]), c=x["cifra"]) for x in C("soldi")])
+scrivi("lati", "Questo o quello." + NOTA, [base(x, a=a(x["a"]), b=a(x["b"])) for x in C("minoranza")])
+scrivi("conosci", "Quanto mi conosci?" + NOTA + "; o = risposte", [base(x, t=a(x["testo"]), o=[a(o) for o in x["opzioni"]]) for x in C("conosci")])
+scrivi("completa", "Completa la frase." + NOTA, [base(x, t=a(x["testo"])) for x in C("completa")])
+scrivi("impostore", "L’impostore." + NOTA + "; c = categoria, a = aiuto", [base(x, t=u(x["parola"]), c=a(x["categoria"]), **({"a": u(x["aiuto"])} if x.get("aiuto") else {})) for x in C("impostore")])
+scrivi("manche", "Tre manche." + NOTA, [base(x, t=u(x["testo"])) for x in C("tre-manche")])
+scrivi("intesa", "L’intesa vincente." + NOTA, [base(x, t=u(x["testo"])) for x in C("intesa-vincente")])
+scrivi("canta", "Canticchiala." + NOTA + "; c = chi la canta", [base(x, t=a(x["titolo"]), c=a(x["artista"])) for x in C("canticchia")])
+scrivi("stress", "Stress quiz." + NOTA + "; c = risposta", [base(x, t=a(x["domanda"]), c=u(str(x["risposta"]))) for x in C("stress-quiz")])
+scrivi("sfide", "Sfide lampo." + NOTA + "; p = prova, c = che cosa serve", [base(x, t=a(x["nome"]), p=a(x["prova"]), c=a(x["serve"])) for x in C("sfide-lampo")])
+scrivi("ridere", "Prova a non ridere", [{"t": a(x)} if isinstance(x, str) else base(x, t=a(x["testo"])) for x in C("non-ridere")])
+scrivi("bomba", "La bomba." + NOTA, [base(x, t=a(x["t"])) for x in S["bomba"]])
+scrivi("numero", "Chi va più vicino." + NOTA + "; c = la risposta, un numero", [base(x, t=a(x["t"]), c=x["c"]) for x in S["numero"]])
+scrivi("emoji", "Film e serie TV in emoji." + NOTA + "; c = gli indizi, s = 1 se è una serie TV", [base(x, t=a(x["t"]), c=x["c"], **({"s": 1} if x.get("tipo") == "serie" else {})) for x in S["emoji"]])
+
+j = G["sapientoni"]
+cat = j["categorie"]
+scrivi(
+    "sapientoni",
+    "Jeopardy. k = numero della categoria nell’elenco qui sotto, v = valore, t = domanda, c = risposta",
+    [{"k": cat.index(x["categoria"]), "v": x["valore"], "t": a(x["domanda"]), "c": a(str(x["risposta"]))} for x in j["contenuti"]],
+    elenco("CATEGORIE", [a(c) for c in cat]),
+    "// domanda finale\n" + elenco("FINALI", [{"t": a(x["domanda"]), "c": a(str(x["risposta"]))} for x in j["finali"]]),
+)
+if "trivia" in G:
+    j = G["trivia"]
+    cat = j["categorie"]
+    scrivi(
+        "trivia",
+        "Trivia. k = numero della categoria, t = domanda, c = risposta giusta, e = le tre sbagliate, x = curiosità" + NOTA,
+        [base(x, k=cat.index(x["categoria"]), t=a(x["d"]), c=a(str(x["r"])), e=[a(str(e)) for e in x["errate"]], **({"x": a(x["spiega"])} if x.get("spiega") else {})) for x in j["contenuti"]],
+        elenco("TEMI", [a(c) for c in cat]),
+    )
+if "non-ho-mai" in G:
+    scrivi("mai", "Non ho mai." + NOTA, [base(x, t=re.sub(r"^Non ho mai ", "", a(x["testo"]))) for x in C("non-ho-mai")])
+if "disegna" in G:
+    scrivi("disegna", "Disegna e indovina." + NOTA, [base(x, t=u(x["parola"])) for x in C("disegna")])
+if "missione" in G:
+    scrivi("missione", "Missione segreta." + NOTA, [base(x, t=a(x["testo"])) for x in C("missione")])
+if "lingua" in G:
+    scrivi("lingua", "Riconosci la lingua. c = lingua, e = le altre, x = traduzione, {nome} = una persona presente" + NOTA, [base(x, t=x["frase"], c=a(x["lingua"]), e=[a(e) for e in x["altre"]], x=a(x["traduzione"])) for x in C("lingua")])
+if "carte" in G:
+    c = C("carte")
+    scrivi("carte", "Carte da completare: le frasi, con ___ per ogni buco." + NOTA, [base(x, t=a(x["testo"])) for x in c["frasi"]], "", "// le carte in mano\n" + elenco("RISPOSTE", [base(x, t=a(x["testo"])) for x in c["risposte"]]))

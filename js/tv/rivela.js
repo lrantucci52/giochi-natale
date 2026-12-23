@@ -41,17 +41,18 @@ const podioAvanti = R => {
   podioPasso(R);
   return true;
 };
-const podioView = R => {
+const podioView = (R, righe = PODIO) => {
   const n = R.fila.length,
     max = R.ct[R.fila[0][0]];
   return `<div class="scala">${R.fila
+    .slice(0, righe)
     .map((g, i) => {
       const si = n - i <= R.k || R.s !== 'podio',
         v = R.ct[g[0]],
         nuova = R.s === 'podio' && n - i === R.k;
       return `<div class="${si ? 'si' : ''} ${nuova ? 'nuova' : ''} ${i ? '' : 'primo'}"><b class="posto">${i + 1}</b>${
         si
-          ? `<span class="facce">${g.slice(0, 5).map(av).join('')}</span><span class="g">${g.length > 4 ? `${NN(g.slice(0, 3))} e altri ${g.length - 3}` : NN(g)}<i style="width:${Math.round((v / max) * 100)}%"></i></span><b class="v">${g.some(x => R.ct[x] !== v) ? `1–${v}` : v} ${v === 1 ? 'voto' : 'voti'}</b>`
+          ? `<span class="facce">${g.slice(0, 5).map(av).join('')}</span><span class="g">${g.length > 3 ? `${g.slice(0, 2).map(N).join(', ')} e altri ${g.length - 2}` : NN(g)}<i style="width:${Math.round((v / max) * 100)}%"></i></span><b class="v">${g.some(x => R.ct[x] !== v) ? `1–${v}` : v} ${v === 1 ? 'voto' : 'voti'}</b>`
           : '<span class="g ignoto">?</span>'
       }</div>`;
     })

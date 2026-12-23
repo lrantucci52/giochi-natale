@@ -380,6 +380,36 @@ const V = {
       my != null && !s.m ? inviato() : null,
     ];
   },
+  // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta
+  quiz: s => [
+    s.giu == null ? null : el('p', { class: `verd ${s.my === s.giu ? 'si' : 'no'}`, role: 'status' }, s.es),
+    el('h1', { class: 'dom' }, s.t),
+    el(
+      'div',
+      { class: 'o q4' },
+      ...s.o.map((t, k) =>
+        el(
+          'button',
+          {
+            style: `--h:${['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45'][k]}`,
+            class: s.giu === k ? 'giusta' : s.my === k ? 'mia' : (s.my ?? s.giu) != null ? 'spenta' : '',
+            disabled: (s.my ?? s.giu) != null ? '' : false,
+            on: {
+              click: () => {
+                vibra(15);
+                rispondi(k);
+              },
+            },
+          },
+          el('b', {}, 'ABCD'[k]),
+          el('span', {}, t),
+        ),
+      ),
+    ),
+    s.my != null && s.giu == null
+      ? el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : 'Risposta data. Guarda la TV.')
+      : null,
+  ],
   segreto: s => {
     const b = el(
       'button',

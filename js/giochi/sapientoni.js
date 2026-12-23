@@ -1,4 +1,4 @@
-// Gioco: Sapientoni, quiz a tabellone. Le domande: js/testi/sapientoni.js. Chi gioca: js/tv/sfidanti.js.
+// Gioco: Jeopardy, quiz a tabellone. Le domande: js/testi/sapientoni.js. Chi gioca: js/tv/sfidanti.js.
 // Con i telefoni c'è un presentatore: vede la risposta e giudica, gli altri si prenotano. Senza, risponde chi ha scelto la casella
 // e chi viene dopo può rubare. R.tab il tabellone, R.pt i punti, R.t chi sceglie, R.d la domanda aperta.
 const VALORI = [100, 200, 300, 400, 500];
@@ -31,7 +31,7 @@ const RIGHE = {
   5: { 1: [1, 1, 2, 2, 3], 2: [1, 2, 3, 4, 5], 3: [3, 3, 4, 4, 5] },
   3: { 1: [1, 2, 3], 2: [2, 3, 4], 3: [3, 4, 5] },
 };
-// la domanda si pesca quando si apre la casella: così la difficoltà si può cambiare a metà partita
+// la domanda si pesca quando si apre la casella: così non si sprecano quelle delle caselle rimaste chiuse
 const sapPesca = (R, k, i) => {
   const u = (S.used.sapientoni ||= []),
     v = RIGHE[R.val.length][S.diff][i] * 100,
@@ -80,11 +80,11 @@ const sapTabellone = R =>
     .join('')}</div>`;
 
 G.sapientoni = {
-  n: 'Sapientoni',
+  n: 'Jeopardy',
   min: 2,
   sub: 'Quiz a categorie',
   capi: 1,
-  cerca: 'jeopardy domande categorie squadre',
+  cerca: 'sapientoni quiz domande categorie squadre',
   ic: 'lightbulb',
   c: '#4a4fe0',
   tv: 'Scegliete una casella. Chi sbaglia perde i punti.',
@@ -158,7 +158,7 @@ G.sapientoni = {
     if (R.s === 'finR')
       return `${mid(x.t, 'mu')}${card(x.c)}<div class="lista" style="max-width:56rem">${R.sq.map(i => `<div><span class="g">${N(i)}<small>${R.ris[i] ? `«${esc(R.ris[i])}»` : capoTel(i) ? 'Nessuna risposta' : 'Leggete il foglietto'}, ha puntato ${sapPt(R.pu[i] || 0)}</small></span>${btn('sapO', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', (R.ok.includes(i) ? 'ok' : '') + ' sm', i)}</div>`).join('')}</div>${mid('Toccate per segnare chi l’ha presa', 'mu')}${btn('sapT', 'Conta i punti', 'pri')}`;
     const L = [...R.sq].sort((a, b) => R.pt[b] - R.pt[a]);
-    return `${mid(R.top.length > 1 ? 'Pareggio tra' : 'I più sapientoni', 'mu')}${big(NN(R.top))}<div class="lista" style="max-width:44rem">${L.map((i, n) => `<div><b>${n + 1}</b><span class="g">${N(i)}</span><b>${sapPt(R.pt[i])}</b></div>`).join('')}</div>${again('Altra partita')}`;
+    return `${mid(R.top.length > 1 ? 'Pareggio tra' : 'Vince', 'mu')}${big(NN(R.top))}<div class="lista" style="max-width:44rem">${L.map((i, n) => `<div><b>${n + 1}</b><span class="g">${N(i)}</span><b>${sapPt(R.pt[i])}</b></div>`).join('')}</div>${again('Altra partita')}`;
   },
   tel: (R, id) => {
     if (R.s === 'set') return null;
@@ -229,7 +229,7 @@ G.sapientoni = {
         s: 'Scrivi la risposta della squadra.',
         my: R.ris[a] || null,
       };
-    return { v: 'attesa', t: 'Sapientoni', s: R.s === 'tab' ? `Sceglie ${name(sceglie)}. Guarda la TV.` : 'Guarda la TV.' };
+    return { v: 'attesa', t: 'Jeopardy', s: R.s === 'tab' ? `Sceglie ${name(sceglie)}. Guarda la TV.` : 'Guarda la TV.' };
   },
   voto: (R, id, k, v) => {
     const a = latoDi(R, id);

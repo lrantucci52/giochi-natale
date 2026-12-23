@@ -1,6 +1,8 @@
 // Schermate fuori dai giochi: ingresso, elenco dei giochi, gioco vostro, fine serata, testata e pannello Persone.
 const TILES = [
+  'trivia',
   'vero',
+  'mai',
   'probabile',
   'conosci',
   'completa',
@@ -50,9 +52,9 @@ const CATEGORIE_G = {
   natale: 'Classici',
 };
 const GRUPPI = {
-  insieme: ['vero', 'probabile', 'conosci', 'completa', 'lati', 'soldi', 'impostore', 'lupus', 'numero'],
+  insieme: ['trivia', 'vero', 'mai', 'probabile', 'conosci', 'completa', 'lati', 'soldi', 'impostore', 'lupus', 'numero'],
   squadre: ['sapientoni', 'chi', 'navale', 'manche', 'intesa', 'canta'],
-  sfide: ['cinque', 'stress', 'sfide', 'ridere', 'bomba', 'emoji', 'numero'],
+  sfide: ['trivia', 'cinque', 'stress', 'sfide', 'ridere', 'bomba', 'emoji', 'numero'],
   natale: ['tombola', 'santa', 'libero'],
 };
 const semplice = t =>
@@ -113,12 +115,14 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = here().length,
     t = conTel(here()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : `<button class="tondo" data-a="tema" data-v="" aria-label="${S.tema === 'dark' ? 'Aspetto chiaro' : 'Aspetto scuro'}">${ico(S.tema === 'dark' ? 'sun' : 'moon')}</button>`}<button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('go', ico('trophy') + 'Premi', '', 'premi') + btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g ? 'users' : 'user-plus') + (g ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button><button class="tondo" data-a="volume" data-v="" aria-label="Volume dei suoni">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><button class="tondo" data-a="full" data-v="" aria-label="Schermo intero">${ico('maximize')}</button>`;
 };
 const sideView = () =>
   P(avEd)?.av
     ? edView(P(avEd))
-    : `<div class="head"><h2>Persone</h2><button class="tondo" data-a="side" data-v="" aria-label="${S.view === 'game' ? 'Torna al gioco' : 'Chiudi'}">${ico('x')}</button></div>
+    : side === 'impo'
+      ? impoView()
+      : `<div class="head"><h2>Persone</h2><button class="tondo" data-a="side" data-v="" aria-label="${S.view === 'game' ? 'Torna al gioco' : 'Chiudi'}">${ico('x')}</button></div>
   ${S.net ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome, anche a metà gioco. Chi si è scollegato tocca il suo nome e ritrova tutto.</p><p>${codice()}</p></div></div>` : ''}<p class="mu">${telStato()}</p>${addForm()}
   ${
     veri().length
@@ -131,14 +135,7 @@ const sideView = () =>
             '',
           )}</div><p class="mu" style="margin-top:.6rem">Chi va via mettilo in pausa: non viene più estratto e i suoi punti restano.</p>`
       : ''
-  }
-  <h3>Shottino a sorpresa</h3><p class="mu" style="margin-bottom:.7rem">Vale in tutti i giochi e nel Secret Santa. Arriva tra un turno e l’altro, solo a chi ha scelto «Beve», qui o sul telefono.</p>${seg(
-    'freq',
-    Object.entries(FREQ).map(([k, f]) => [k, f[0]]),
-    S.freq,
-  )}
-  <div class="row l" style="margin-top:.8rem"><span>Massimo a testa</span><button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>${btn('shot', 'Fallo uscire adesso', 'sm')}</div>
-  ${S.net ? `<h3>Telefoni</h3>${btn('codiceN', sure === 'cod' ? 'Tocca ancora: scollega tutti' : 'Nuovo codice', 'sm')}` : ''}`;
+  }`;
 
 Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
@@ -192,6 +189,7 @@ Object.assign(VIEW, {
           : '';
       };
     return `<div class="stage"><h2>${lv.length < 2 ? 'Pareggio generale!' : `Vince ${NN(L.filter(p => p.pts === lv[0]).map(p => p.id))}`}</h2><div class="podio">${c(1)}${c(0)}${c(2)}</div>${v.length ? mid(`Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`) : ''}
+    ${S.teams.length ? `<div class="podioS">${barsS()}</div>` : ''}
     ${F ? `${mid(F.tie ? 'Parità in fondo: ha deciso la sorte. Penitenza per' : 'In fondo alla classifica, penitenza per', 'mu')}<p class="big draw">${N(F.id)}</p>${F.ch != null ? card(TESTI.finale[F.ch].t, '', 'l') + btn('rifiuta', 'Non mi va, cambia') : `<div class="opts">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${row('<span class="mid mu">Scegline una, oppure</span>', btn('altre', 'Pescane altre tre'))}`}` : ''}${btn('go', 'Torna alla classifica', 'sm', 'score')}</div>`;
   },
   santa: () => santaView(),
@@ -211,8 +209,8 @@ Object.assign(ACT, {
     S.R = null;
     S.visto = true;
   },
-  side: () => {
-    side = !side;
+  side: v => {
+    side = side ? false : v || true;
     avEd = '';
     if (side) stop();
     else {
@@ -282,9 +280,6 @@ Object.assign(ACT, {
   altre: () => {
     const F = S.fin;
     F.p = mix(TESTI.finale.map((_, i) => i).filter(i => !F.p.includes(i))).slice(0, 3);
-  },
-  tema: () => {
-    S.tema = S.tema === 'dark' ? 'light' : 'dark';
   },
   full: () => {
     document.fullscreenElement
