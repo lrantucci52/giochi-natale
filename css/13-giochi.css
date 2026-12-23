@@ -224,7 +224,7 @@
   font-weight: 600;
 }
 .luna {
-  width: min(17rem, 34vh);
+  width: min(12rem, 22vh);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 32%, #fffdf0, #f3e9c4 58%, #d9c994);
@@ -683,4 +683,151 @@
 .scelte .icona .i {
   width: 2.4rem;
   height: 2.4rem;
+}
+/* Lupus: frasi da leggere, guida del narratore, spiegazione dei ruoli, conteggio dei voti */
+.storia {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(18px, 1.75rem, 60px);
+  line-height: 1.32;
+  max-width: 58rem;
+  text-wrap: balance;
+}
+.leggi {
+  width: 100%;
+  background: var(--card);
+  border-left: 0.35rem solid var(--g);
+  border-radius: 0.4rem 1.1rem 1.1rem 0.4rem;
+  padding: 1rem 1.4rem;
+  text-align: left;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 1.6rem, 56px);
+  line-height: 1.3;
+}
+.leggi small {
+  display: block;
+  font-family: var(--font, inherit);
+  font-size: max(13px, 0.9rem);
+  font-weight: 600;
+  color: var(--mu);
+  margin-bottom: 0.2rem;
+}
+.guida {
+  display: grid;
+  grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  gap: 2.4rem;
+  align-items: center;
+  width: min(100%, 78rem);
+}
+.guida .passi {
+  display: grid;
+  gap: 0.6rem;
+  text-align: left;
+}
+.guida .passi .btn {
+  justify-content: flex-start;
+}
+.guida .passi .fatto {
+  color: var(--mu);
+}
+.guida .passi .qui {
+  box-shadow: inset 0 0 0 0.14rem var(--g);
+}
+.guida .cosa {
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+}
+dialog .carta {
+  margin: 1rem 0 1.3rem;
+}
+.quanti {
+  font-size: 1.5rem;
+  min-width: 1.4ch;
+  text-align: center;
+}
+.fisso {
+  width: 3rem;
+  display: grid;
+  place-items: center;
+}
+.sw-r {
+  gap: 0.7rem;
+}
+.serve {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--yw);
+}
+.opt:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.voti {
+  margin-left: 0.5rem;
+  min-width: 1.6em;
+  border-radius: 99px;
+  background: var(--fill);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+[aria-pressed="true"] > .voti {
+  background: #ffffff38;
+}
+.carta {
+  display: grid;
+  gap: 0.7rem;
+  text-align: left;
+  font-size: max(16px, 1.2rem);
+  line-height: 1.35;
+}
+.carta b {
+  display: block;
+  font-size: 0.82em;
+  color: var(--mu);
+}
+.difese > div {
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+.difese > .ora {
+  opacity: 1;
+}
+.sorte > div {
+  animation: scelta 0.6s infinite alternate;
+}
+.sorte > div:nth-child(2) {
+  animation-delay: -0.6s;
+}
+.sorte > div:nth-child(3) {
+  animation-delay: -0.3s;
+}
+@keyframes scelta {
+  from {
+    opacity: 0.25;
+  }
+}
+.finale {
+  text-align: left;
+}
+.finale b,
+.finale small {
+  display: block;
+  line-height: 1.25;
+}
+.finale b {
+  font-size: 0.9em;
+}
+.finale small {
+  color: var(--mu);
+  font-weight: 500;
+  font-size: max(12px, 0.75em);
+}
+.finale.vince {
+  box-shadow: inset 0 0 0 0.14rem var(--yw);
+}
+@media (max-width: 760px) {
+  .guida {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

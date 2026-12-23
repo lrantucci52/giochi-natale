@@ -50,14 +50,14 @@ const disegna = () => {
           : s.v,
     parti = (V[vista] || V.attesa)(s).filter(Boolean);
   if (s.ruolo && !modifica)
-    parti.push(
+    parti.splice(
+      s.ruolo.su ? 2 : parti.length, // di notte sta sopra i nomi: prima si legge che cosa fare, poi si tocca
+      0,
       el(
         'div',
-        { class: 'o ruolo' },
+        { class: `o ruolo ${s.ruolo.su ? 'su' : ''}` },
         ...(r => [r[1], r[0]])(tieni(s.ruolo, `Tieni premuto: ${s.ruolo.b || 'il mio ruolo'}`)).map(x => {
-          if (x.className === 'seg2') {
-            x.style.minHeight = '130px';
-          } else x.className = 'btn hold';
+          if (x.className !== 'seg2') x.className = 'btn hold';
           return x;
         }),
       ),

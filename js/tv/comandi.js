@@ -6,7 +6,7 @@ const hold = on => {
   if (on) {
     if (!e || !h) return;
     const x = G[R.g].segreto(R, h.dataset.chi);
-    e.innerHTML = `${mid(esc(x.l), 'mu')}${big(esc(x.w), 'l')}<p class="rule" style="white-space:pre-line">${esc(x.d)}</p>`;
+    e.innerHTML = `${mid(esc(x.l), 'mu')}${big(esc(x.w), 'l')}${x.d ? `<p class="rule" style="white-space:pre-line">${esc(x.d)}</p>` : ''}${x.p ? `<div class="carta">${x.p.map(([t, y]) => `<p><b>${esc(t)}</b>${esc(y)}</p>`).join('')}</div>` : ''}`;
     R.seen = 1;
     hold.on = 1;
   } else if (hold.on) {

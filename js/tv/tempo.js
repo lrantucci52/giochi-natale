@@ -61,7 +61,7 @@ const onTick = () => {
 Object.assign(ACT, {
   timer: v => {
     const R = S.R;
-    R.s = { impostore: 1.5, lupus: 'giorno', cinque: 2 }[R.g] || 1;
+    R.s = { impostore: 1.5, cinque: 2 }[R.g] || 1;
     clock(+v);
     if (R.g === 'cinque') beep(880);
   },

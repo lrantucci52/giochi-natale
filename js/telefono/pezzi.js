@@ -6,6 +6,15 @@ const tieni = (s, testo) => {
   const on = e => {
       e.preventDefault();
       premuto = true;
+      box.classList.add('on');
+      if (box.closest('.ruolo')) {
+        // il foglio si apre sopra la pagina, dalla parte opposta al dito: niente si sposta mentre si legge
+        const r = b.getBoundingClientRect(),
+          giu = r.top + r.bottom < innerHeight;
+        box.style.cssText = giu
+          ? `top:${r.bottom + 10}px;max-height:${innerHeight - r.bottom - 24}px`
+          : `bottom:${innerHeight - r.top + 10}px;max-height:${r.top - 24}px`;
+      }
       box.replaceChildren(
         s.l ? el('span', { class: 's' }, s.l) : '',
         s.w ? el('b', {}, s.w) : '',
@@ -16,11 +25,13 @@ const tieni = (s, testo) => {
             )
           : '',
         s.d ? el('span', { class: 's' }, s.d) : '',
+        s.p ? el('div', { class: 'carta' }, ...s.p.map(([t, x]) => el('p', {}, el('b', {}, t), x))) : '',
       );
     },
     off = () => {
       if (!premuto) return;
       premuto = false;
+      box.classList.remove('on');
       box.replaceChildren(el('span', { class: 's' }, 'Nascosto'));
       s.fatto?.();
     };
@@ -57,6 +68,65 @@ const modulo = (id, a, testo, invia, altro) => {
     i,
     altro || null,
     el('button', { class: 'btn pri' }, testo),
+  );
+};
+// «Che cosa fanno i ruoli?»: l'elenco dei ruoli di Lupus in partita, ognuno con la sua «i». Uguale per tutti
+let ruoliOn = false,
+  ruoloOn = '';
+const ruoliView = L => {
+  const tocca = f => ({
+    click: () => {
+      f();
+      disegna();
+    },
+  });
+  return el(
+    'div',
+    { class: 'ruoli' },
+    el(
+      'button',
+      { class: 'btn', 'aria-expanded': ruoliOn, on: tocca(() => (ruoliOn = !ruoliOn)) },
+      ruoliOn ? 'Chiudi l’elenco dei ruoli' : 'Che cosa fanno i ruoli?',
+    ),
+    ruoliOn &&
+      el(
+        'div',
+        { class: 'lista' },
+        ...L.map(k => {
+          const x = RUOLI[k],
+            on = ruoloOn === k;
+          return el(
+            'section',
+            {},
+            el(
+              'div',
+              {},
+              el('span', {}, el('b', {}, x.n), el('small', {}, x.t)),
+              el(
+                'button',
+                {
+                  class: 'inf',
+                  'aria-expanded': on,
+                  'aria-label': `${x.n}: spiegazione ed esempio`,
+                  on: tocca(() => (ruoloOn = on ? '' : k)),
+                },
+                'i',
+              ),
+            ),
+            on &&
+              el(
+                'div',
+                { class: 'carta' },
+                ...[
+                  ['Che cosa fa', x.fa],
+                  ['Quando non fa niente', x.niente],
+                  ['Quando vince', x.vinci],
+                  ['Per esempio', x.es.join('\n')],
+                ].map(([t, y]) => el('p', {}, el('b', {}, t), y)),
+              ),
+          );
+        }),
+      ),
   );
 };
 const inviato = s => el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : s || 'Inviato. Puoi ancora cambiare idea.');

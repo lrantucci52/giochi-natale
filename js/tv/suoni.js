@@ -60,6 +60,26 @@ const ticchetta = quanto => {
   beep(620 + quanto * 700, 0.07, 'square', 0.3);
   beep(1900 + quanto * 900, 0.03, 'triangle', 0.22);
 };
+// voce che legge la storia: quella italiana del computer, se c'è (le più naturali per prime)
+const voce = () => {
+  try {
+    const L = speechSynthesis.getVoices().filter(v => /^it/i.test(v.lang));
+    return L.find(v => /natural|online/i.test(v.name)) || L.find(v => /google/i.test(v.name)) || L[0];
+  } catch {}
+};
+const parla = t => {
+  const v = voce();
+  if (!v) return;
+  speechSynthesis.cancel();
+  if (!t || !S.sound) return;
+  const u = new SpeechSynthesisUtterance(t);
+  u.voice = v;
+  u.lang = v.lang;
+  u.rate = 0.96;
+  u.volume = Math.min(1, S.vol / 100 + 0.15);
+  speechSynthesis.speak(u);
+};
+self.speechSynthesis?.addEventListener?.('voiceschanged', () => S.R?.g === 'lupus' && S.R.s === 'set' && aggiorna());
 // i browser accendono l'audio solo dopo un tocco: si fa al primo, ovunque sia
 for (const x of ['pointerdown', 'keydown'])
   addEventListener(
@@ -80,7 +100,10 @@ Object.assign(ACT, {
   sound: () => {
     S.sound = !S.sound;
     if (S.sound) good();
-    else if (uscita) uscita.gain.value = 0;
+    else {
+      if (uscita) uscita.gain.value = 0;
+      parla('');
+    }
     if ($('#regole').open) ACT.volumeV();
   },
   volume: () => {

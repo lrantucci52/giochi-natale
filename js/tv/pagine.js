@@ -90,7 +90,7 @@ const elencoView = () => {
 // barra in fondo mentre si gioca
 const sottoView = () => {
   const g = S.R.g;
-  if (g === 'lupus' && S.R.s !== 'set' && S.R.s !== 'fine') return '';
+  if (g === 'lupus' && !['chi', 'set', 'fine'].includes(S.R.s)) return '';
   return `${
     S.prova
       ? provaView(g)

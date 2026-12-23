@@ -341,11 +341,12 @@ const V = {
       s.me?.pos && !s.ruolo
         ? el('p', { class: 'posto' }, el('b', {}, `${s.me.pos[0]}°`), ` su ${s.me.pos[1]} in classifica`)
         : null,
+      s.ruoli ? ruoliView(s.ruoli) : null,
     ];
   },
   scegli: s => {
     const nomi = s.o.length > 2 && s.nomi,
-      fitta = nomi || s.fi,
+      fitta = nomi || s.fi || s.due,
       due = s.o.length === 2 && !s.m,
       my = s.my;
     return [
@@ -465,6 +466,51 @@ const V = {
         s.my != null ? 'Cambia voto' : 'Conferma il voto',
       ),
       s.my != null ? inviato(`Inviato: ${s.my} su 100`) : null,
+    ];
+  },
+  // il narratore di Lupus: che cosa leggere, che cosa fare, chi chiamare
+  guida: s => {
+    const premi = (a, v) => ({
+      click: () => {
+        vibra(10);
+        manda({ t: 'act', k: s.k, a, v });
+      },
+    });
+    return [
+      el('h1', {}, s.t),
+      s.leggi ? el('div', { class: 'leggi' }, el('small', {}, 'Leggi ad alta voce'), s.leggi) : null,
+      s.fai ? el('p', { class: 's' }, s.fai) : null,
+      s.o?.length
+        ? el(
+            'div',
+            { class: `o ${s.nomi ? 'g' : ''}` },
+            ...s.o.map(([v, l, a], i) =>
+              el(
+                'button',
+                { 'aria-pressed': s.sel.includes(v) || !!s.ct?.[i], on: premi(s.na, v) },
+                s.nomi ? av(l, v, a) : null,
+                l,
+                s.ct ? el('b', { class: 'voti' }, s.ct[i]) : null,
+              ),
+            ),
+          )
+        : null,
+      s.esito ? el('p', { class: 'esito', role: 'status' }, s.esito) : null,
+      s.poi ? el('div', { class: 'leggi' }, el('small', {}, 'Alla fine leggi'), s.poi) : null,
+      ...pulsanti(s),
+      s.passi
+        ? el(
+            'div',
+            { class: 'passi' },
+            ...s.passi
+              .filter(x => x[2] !== 'qui')
+              .map(([k, t, c]) => {
+                const b = el('button', { class: `btn ${c === 'ora' && !s.poi ? 'pri' : ''} ${c}`, on: premi('passoA', k) }, t);
+                if (c === 'fatto') b.insertAdjacentHTML('afterbegin', ico('check'));
+                return b;
+              }),
+          )
+        : null,
     ];
   },
   parola: s => (

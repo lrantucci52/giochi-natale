@@ -45,7 +45,7 @@ const tabella = g => {
     )}</div>${t.length > 1 ? btn('chiudi', inGara(g) ? 'Chiudi la partita: 3 punti a chi è in testa' : 'Chiudi la partita', 'sm', g) : ''}`;
 };
 /* segreti: chi ha il telefono guarda lì, gli altri uno alla volta davanti alla TV */
-const guarda = (R, fine) => {
+const guarda = (R, fine, via = 'Si comincia') => {
   // in prova, tra le persone d'esempio si fa vedere solo la prima, e solo se non c'è nessuno di vero
   const finte = R.ps.filter(i => P(i)?.f),
     salta = i => P(i).f && (finte.length < R.ps.length || i !== finte[0]);
@@ -53,7 +53,7 @@ const guarda = (R, fine) => {
     senza = R.ps.filter(i => P(i) && !tel(i) && !R.vis[i] && !salta(i)),
     tutti = R.ps.every(i => !P(i) || R.vis[i] || salta(i));
   return `${f.length ? `${senza.length ? '' : big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}<div class="vota">${f.map(i => `<div class="${R.vis[i] ? 'si' : ''}">${av(i)}${N(i)}</div>`).join('')}</div>` : ''}
-  ${senza.length ? `${avviso('Tutti girati! Guarda la TV solo')}${big(N(senza[0]))}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn pri hold" id="hold" data-chi="${senza[0]}">Tieni premuto per vedere</button>${R.seen ? btn('visto', senza[1] ? `Fatto, chiama ${N(senza[1])}` : 'Fatto, giratevi tutti', '', senza[0]) : ''}` : btn(fine, tutti ? 'Si comincia' : 'Comincia lo stesso', tutti ? 'pri' : '')}`;
+  ${senza.length ? `${avviso('Tutti girati! Guarda la TV solo')}${big(N(senza[0]))}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn pri hold" id="hold" data-chi="${senza[0]}">Tieni premuto per vedere</button>${R.seen ? btn('visto', senza[1] ? `Fatto, chiama ${N(senza[1])}` : 'Fatto, giratevi tutti', '', senza[0]) : ''}` : btn(fine, tutti ? via : 'Comincia lo stesso', tutti ? 'pri' : '')}`;
 };
 const visto = (R, id) => {
   R.vis[id] = true;

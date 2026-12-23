@@ -113,10 +113,10 @@ fs.mkdirSync(OUT, { recursive: true });
             const j = JSON.stringify(s);
             if (/"(Lupo|Lupo mannaro|Veggente|Guardia|Massoni|Strega)"/.test(j)) e.push('ruolo in chiaro ' + j.slice(0, 200));
           }
-          if (S.lup.modo === 'tel')
+          if (lupTel() || (R.s === 'notte' && narrTel()))
             for (const k in RUOLI)
               if (
-                app.innerText.toLowerCase().includes(' ' + RUOLI[k].n.toLowerCase()) &&
+                app.innerText.replace(R.L.frase, '').toLowerCase().includes(' ' + RUOLI[k].n.toLowerCase()) &&
                 !R.L.cac &&
                 !['alba', 'rogo'].includes(R.s)
               )
@@ -160,6 +160,7 @@ fs.mkdirSync(OUT, { recursive: true });
           e.dataset.v,
           e.classList.contains('pri'),
           e.getAttribute('aria-pressed'),
+          e.disabled,
         ]),
       };
     });
@@ -227,6 +228,20 @@ fs.mkdirSync(OUT, { recursive: true });
         await att(300);
         return 'attesa';
       }
+    }
+    if (g === 'lupus' && st.s === 'chi') {
+      const x = R(has('lupN').length ? has('lupN') : has('lupM').filter(x => !x[4]));
+      await click(x[0], x[1]);
+      return;
+    }
+    if (g === 'lupus' && st.s === 'notte' && !st.end && !has('passoA').length) {
+      await att(300); // il narratore sta guidando dal suo telefono
+      return 'attesa';
+    }
+    if (g === 'lupus' && has('contaV').length && Math.random() < 0.85) {
+      const x = R(has('contaV'));
+      await click(x[0], x[1]);
+      return;
     }
     if (g === 'chi' && st.s === 'gioco' && Math.random() < 0.12) {
       // si abbassano tante caselle e si tenta: così la partita finisce
@@ -309,12 +324,12 @@ fs.mkdirSync(OUT, { recursive: true });
       return;
     }
     const sel = [...has('sel')];
-    if (sel.length && sel.filter(x => x[3] === 'true').length < (g === 'lupus' ? 2 : 3) && Math.random() < 0.6) {
+    if (sel.length && sel.filter(x => x[3] === 'true').length < 3 && Math.random() < 0.6) {
       const x = R(sel);
       await click(x[0], x[1]);
       return;
     }
-    for (const k of ['impV', 'cantaP', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'ruba'])
+    for (const k of ['impV', 'cantaP', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'ruba', 'lupUn'])
       if (
         has(k).length &&
         !(k === 'nPick' && has(k).some(x => x[3] === 'true')) &&
@@ -346,6 +361,12 @@ fs.mkdirSync(OUT, { recursive: true });
           'lupR',
           'lupC',
           'lupA',
+          'lupChi',
+          'lupF',
+          'lupVo',
+          'lupI',
+          'lupPc',
+          'contaX',
           'chiudi',
           'gara',
           'diff',

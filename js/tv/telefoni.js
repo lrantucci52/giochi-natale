@@ -168,7 +168,9 @@ const Tel = {
     }
     if (m.t === 'act' && R) {
       const s = Tel.schermo(tid);
-      if (s.k === m.k && s.b?.some(b => b[0] === m.a && b[1] === m.v)) {
+      // si accettano solo i comandi che quel telefono sta mostrando in questo momento
+      const si = [...(s.b || []), ...(s.na ? s.o.map(o => [s.na, o[0]]) : []), ...(s.passi || []).map(x => ['passoA', x[0]])];
+      if (s.k === m.k && si.some(b => b[0] === m.a && b[1] === m.v)) {
         ACT[m.a](m.v);
       }
     }

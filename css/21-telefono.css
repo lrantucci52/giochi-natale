@@ -443,3 +443,120 @@ body:has(.boom) {
     font-size: 16px;
   }
 }
+/* Lupus: carta segreta, guida del narratore, elenco dei ruoli */
+.carta {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.35;
+  white-space: pre-line;
+}
+.carta b {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--mu);
+}
+.ruolo.su {
+  margin-top: 0;
+}
+.ruolo .seg2 {
+  display: none;
+}
+.ruolo .seg2.on {
+  display: grid;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  min-height: 0;
+  overflow: hidden;
+  z-index: 4;
+  box-shadow:
+    0 0 0 1px var(--sep),
+    0 12px 60px #000c;
+  animation: su 0.18s;
+}
+.leggi {
+  background: var(--card);
+  border-left: 5px solid #6c78ff;
+  border-radius: 6px 16px 16px 6px;
+  padding: 13px 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1.32;
+}
+.leggi small {
+  display: block;
+  font:
+    600 13px/1.4 system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--mu);
+  margin-bottom: 3px;
+}
+.esito {
+  background: var(--fill);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+.passi {
+  display: grid;
+  gap: 8px;
+}
+.passi .btn {
+  justify-content: flex-start;
+}
+.passi .fatto {
+  color: var(--mu);
+}
+.voti {
+  margin-left: auto;
+  min-width: 1.7em;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: var(--fill);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+[aria-pressed="true"] > .voti {
+  background: #ffffff38;
+}
+.ruoli {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+}
+.ruoli .lista > section + section {
+  border-top: 1px solid var(--sep);
+}
+.ruoli .lista > section > div {
+  border: 0;
+}
+.ruoli .lista b,
+.ruoli .lista small {
+  display: block;
+}
+.ruoli .lista small {
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.ruoli .inf {
+  flex: none;
+}
+.ruoli .lista .carta {
+  display: grid;
+  padding: 4px 16px 16px;
+}
+.ruoli .carta p {
+  margin: 0;
+}
