@@ -1,0 +1,407 @@
+// Telefono: una funzione per ogni tipo di schermata (v).
+// scelta della squadra: si tocca, oppure a caso; il capitano decide il nome e può passare la corona
+const squadre = me => [
+  el(
+    'div',
+    { class: 'o' },
+    ...me.squadre.map(([i, n, c, cap, P]) =>
+      el(
+        'button',
+        { class: 'sqd', style: `--h:${c}`, 'aria-pressed': me.sq === i, on: { click: () => manda({ t: 'squadra', v: i }) } },
+        el(
+          'span',
+          {},
+          el('b', {}, n),
+          el('small', {}, P.map(x => x[1] + (x[0] === cap ? ' (capitano)' : '')).join(', ') || 'Ancora nessuno'),
+        ),
+      ),
+    ),
+  ),
+  el(
+    'button',
+    { class: 'btn', on: { click: () => manda({ t: 'squadra', v: 'caso' }) } },
+    me.sq ? 'Cambiami a caso' : 'Mettimi a caso',
+  ),
+  ...(x =>
+    x && x[3] === me.id
+      ? [
+          el('p', { class: 's' }, 'Sei il capitano: scegli il nome della squadra.'),
+          modulo(
+            'nsq',
+            { type: 'text', maxlength: 20, autocomplete: 'off', 'aria-label': 'Nome della squadra', value: x[1] },
+            'Cambia nome',
+            v => manda({ t: 'nomeS', v }),
+          ),
+          ...(x[4].length > 1
+            ? [
+                el('p', { class: 's' }, 'Oppure passa la fascia a'),
+                el(
+                  'div',
+                  { class: 'o g' },
+                  ...x[4]
+                    .filter(p => p[0] !== me.id)
+                    .map(p => el('button', { on: { click: () => manda({ t: 'capo', v: p[0] }) } }, p[1])),
+                ),
+              ]
+            : []),
+        ]
+      : [])(me.squadre.find(x => x[0] === me.sq)),
+];
+const V = {
+  avatar: s => {
+    mioAv ||= Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
+    const cambia = a => {
+        mioAv = a;
+        manda({ t: 'av', v: a });
+        disegna();
+      },
+      y = $('.voci')?.scrollLeft || 0;
+    setTimeout(() => {
+      const v = $('.voci');
+      if (v) v.scrollLeft = y;
+    });
+    return [
+      el('h1', {}, nuovo ? 'Crea il tuo avatar' : 'Il tuo avatar'),
+      el(
+        'div',
+        { class: 'edav' },
+        (x => {
+          x.classList.add('max');
+          return x;
+        })(faccia(mioAv)),
+        el(
+          'div',
+          { class: 'coppia' },
+          el('button', { class: 'btn', on: { click: () => cambia(Avatar.caso()) } }, 'A caso'),
+          el(
+            'button',
+            {
+              class: 'btn pri',
+              on: {
+                click: () => {
+                  manda({ t: 'av', v: mioAv });
+                  try {
+                    localStorage.setItem('giochi-natale-io', JSON.stringify({ n: s.me.n, av: mioAv }));
+                  } catch {}
+                  mioAv = null;
+                  const g = s.me.squadre && nuovo;
+                  nuovo = false;
+                  modifica = g ? 'squadra' : false;
+                  disegna();
+                },
+              },
+            },
+            'Fatto',
+          ),
+        ),
+        el(
+          'div',
+          { class: 'voci' },
+          ...Avatar.PARTI.map((x, i) =>
+            el(
+              'button',
+              {
+                'aria-pressed': voce === i,
+                on: {
+                  click: () => {
+                    voce = i;
+                    disegna();
+                  },
+                },
+              },
+              x[0],
+            ),
+          ),
+        ),
+        el(
+          'div',
+          { class: 'pezzi' },
+          ...Array.from({ length: Avatar.PARTI[voce][1] }, (_, i) => {
+            const a = mioAv.map((x, j) => (j === voce ? i : x)),
+              e = el('button', {
+                'aria-pressed': mioAv[voce] === i,
+                'aria-label': Avatar.PARTI[voce][0] + ' ' + (i + 1),
+                on: { click: () => cambia(a) },
+              });
+            e.innerHTML = Avatar.svg(a);
+            return e;
+          }),
+        ),
+      ),
+    ];
+  },
+  squadra: s => [
+    el('h1', {}, s.me.sq ? 'La tua squadra' : 'Scegli la squadra'),
+    ...(s.me.squadre ? squadre(s.me) : []),
+    modifica
+      ? el(
+          'button',
+          {
+            class: 'btn pri',
+            on: {
+              click: () => {
+                modifica = false;
+                disegna();
+              },
+            },
+          },
+          'Fatto',
+        )
+      : null,
+  ],
+  nome: s => [
+    el('h1', {}, s.me ? 'Il tuo nome' : 'Ciao! Come ti chiami?'),
+    s.err ? el('p', { class: 's', role: 'alert', style: 'color:var(--ac)' }, s.err) : null,
+    modulo(
+      'nome',
+      {
+        type: 'text',
+        maxlength: 16,
+        placeholder: 'Nome',
+        autocomplete: 'given-name',
+        'aria-label': 'Nome',
+        value: s.me?.n || (s.err ? '' : io?.n) || '',
+      },
+      s.me ? 'Salva' : 'Entra',
+      v => {
+        if (!s.me) nuovo = true;
+        modifica = false;
+        bozza = {};
+        manda({ t: 'nome', v });
+        setTimeout(() => manda({ t: 'nome', v }), 1500);
+      },
+    ),
+    ...(s.libere?.length
+      ? [
+          el('p', { class: 's' }, 'Oppure sei già in lista? Tocca il tuo nome.'),
+          el(
+            'div',
+            { class: 'o g' },
+            ...s.libere.map(([i, n, a]) => el('button', { on: { click: () => manda({ t: 'sono', v: i }) } }, av(n, i, a), n)),
+          ),
+        ]
+      : []),
+    ...(s.me
+      ? [
+          el(
+            'button',
+            {
+              class: 'btn',
+              on: {
+                click: () => {
+                  modifica = 'avatar';
+                  disegna();
+                },
+              },
+            },
+            s.me.av ? 'Cambia avatar' : 'Crea il tuo avatar',
+          ),
+          ...(s.me.squadre
+            ? [
+                el(
+                  'button',
+                  {
+                    class: 'btn',
+                    on: {
+                      click: () => {
+                        modifica = 'squadra';
+                        disegna();
+                      },
+                    },
+                  },
+                  'Squadra: ' + (s.me.squadre.find(x => x[0] === s.me.sq)?.[1] || 'scegli'),
+                ),
+              ]
+            : []),
+          el(
+            'div',
+            { class: 'lista' },
+            el(
+              'div',
+              {},
+              'Bevo gli shottini',
+              el('button', {
+                class: 'sw',
+                role: 'switch',
+                'aria-checked': !!s.me.beve,
+                'aria-label': 'Bevo gli shottini',
+                on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
+              }),
+            ),
+            el(
+              'div',
+              {},
+              'Sono in pausa',
+              el('button', {
+                class: 'sw',
+                role: 'switch',
+                'aria-checked': !!s.me.off,
+                'aria-label': 'Sono in pausa',
+                on: { click: () => manda({ t: 'pausa', v: !s.me.off }) },
+              }),
+            ),
+          ),
+          el(
+            'button',
+            {
+              class: 'btn',
+              on: {
+                click: () => {
+                  modifica = false;
+                  if (s.err) manda({ t: 'ok' });
+                  disegna();
+                },
+              },
+            },
+            'Torna al gioco',
+          ),
+        ]
+      : []),
+  ],
+  attesa: s => ((m.className = 'c'), [el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null]),
+  scegli: s => {
+    const nomi = s.o.length > 2 && s.nomi,
+      due = s.o.length === 2 && !s.m,
+      my = s.my;
+    return [
+      el('h1', {}, s.t),
+      s.s ? el('p', { class: 's' }, s.s) : null,
+      s.sp ? el('p', { class: 'spunto' }, s.sp) : null,
+      ...info(s),
+      el(
+        'div',
+        { class: `o ${nomi ? 'g' : ''} ${due ? 'x' : ''} ${my != null ? 'f' : ''}` },
+        ...s.o.map(([v, l, a]) =>
+          el(
+            'button',
+            {
+              'aria-pressed': s.m ? (my || []).includes(v) : my === v,
+              on: {
+                click: () => {
+                  navigator.vibrate?.(10);
+                  rispondi(s.m ? ((my || []).includes(v) ? my.filter(x => x !== v) : [...(my || []), v]) : v);
+                },
+              },
+            },
+            nomi ? av(l, v, a) : null,
+            l,
+          ),
+        ),
+      ),
+      s.ok ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'visto', k: s.k }) } }, s.ok) : null,
+      my != null && !s.m ? inviato() : null,
+    ];
+  },
+  segreto: s => {
+    const b = el(
+      'button',
+      { class: 'btn', disabled: !s.my && '', on: { click: () => rispondi(true) } },
+      s.my ? 'Fatto, guarda la TV' : 'Ho visto',
+    );
+    if (s.my) b.disabled = true;
+    return [
+      el('h1', {}, s.t),
+      el('p', { class: 's' }, s.s || 'Tieni il telefono verso di te: si vede solo mentre tieni premuto.'),
+      ...tieni(
+        {
+          ...s,
+          fatto: () => {
+            if (!s.my) b.disabled = false;
+          },
+        },
+        'Tieni premuto per vedere',
+      ),
+      b,
+    ];
+  },
+  testo: s => [
+    el('h1', {}, s.t),
+    s.s ? el('p', { class: 's' }, s.s) : null,
+    ...info(s),
+    modulo(
+      'txt',
+      {
+        type: 'text',
+        maxlength: s.max || 90,
+        placeholder: 'La tua risposta',
+        autocomplete: 'off',
+        'aria-label': 'La tua risposta',
+        value: s.my || '',
+      },
+      s.my ? 'Cambia risposta' : 'Invia',
+      v => rispondi(v),
+    ),
+    s.my ? inviato('Inviata: «' + s.my + '»') : null,
+  ],
+  numero: s => [
+    el('h1', {}, s.t),
+    modulo(
+      'num',
+      {
+        type: 'number',
+        inputmode: 'decimal',
+        step: 'any',
+        placeholder: 'Il tuo numero',
+        'aria-label': 'Il tuo numero',
+        value: s.my ?? '',
+      },
+      s.my != null ? 'Cambia numero' : 'Invia',
+      v => rispondi(+v),
+    ),
+    s.my != null ? inviato('Inviato: ' + s.my.toLocaleString('it-IT')) : null,
+  ],
+  voto: s => {
+    const n = el('p', { class: 'n' }, bozza.voto ?? s.my ?? 50),
+      r = el('input', {
+        id: 'voto',
+        type: 'range',
+        min: 1,
+        max: 100,
+        'aria-label': 'Voto da 1 a 100',
+        on: {
+          input: () => {
+            bozza.voto = r.value;
+            n.textContent = r.value;
+          },
+        },
+      });
+    r.value = bozza.voto ?? s.my ?? 50;
+    return [
+      el('h1', {}, s.t),
+      s.s ? el('p', { class: 's' }, s.s) : null,
+      n,
+      r,
+      el(
+        'button',
+        { class: 'btn pri', on: { click: () => rispondi(+r.value) } },
+        s.my != null ? 'Cambia voto' : 'Conferma il voto',
+      ),
+      s.my != null ? inviato(`Inviato: ${s.my} su 100`) : null,
+    ];
+  },
+  parola: s => (
+    (m.className = 'c'),
+    [
+      el('p', { class: 's' }, s.t),
+      el('p', { class: 'parola' }, s.w),
+      s.s ? el('p', { class: 's' }, s.s) : null,
+      ...info(s),
+      ...(s.b || []).map(([a, v, l, c]) =>
+        el(
+          'button',
+          {
+            class: 'btn ' + (c || ''),
+            on: {
+              click: e => {
+                e.currentTarget.parentNode.querySelectorAll('.btn').forEach(x => (x.disabled = true));
+                manda({ t: 'act', k: s.k, a, v });
+                setTimeout(() => m.querySelectorAll('.btn').forEach(x => (x.disabled = false)), 1500);
+              },
+            },
+          },
+          l,
+        ),
+      ),
+    ]
+  ),
+};

@@ -1,0 +1,93 @@
+// Controllo veloce, senza browser: elenchi dei file, versioni uguali, errori di scrittura, testi in ordine.
+const fs = require('fs'),
+  path = require('path'),
+  { execFileSync } = require('child_process');
+const R = path.join(__dirname, '..'),
+  O = path.join(__dirname, 'out'),
+  no = [];
+fs.mkdirSync(O, { recursive: true });
+const bin = n =>
+  require.resolve
+    .paths('x')
+    .map(d => path.join(d, n, 'bin', n + '.js'))
+    .find(f => fs.existsSync(f)); // eslint e html-validate
+const leggi = f => fs.readFileSync(path.join(R, f), 'utf8'),
+  usati = new Set(),
+  versioni = new Set();
+const pagine = {};
+for (const p of ['index.html', 't.html']) {
+  const L = [...leggi(p).matchAll(/(?:src|href)="((?:css|js|lib)\/[^"?]+)(?:\?v=(\d+))?"/g)];
+  pagine[p] = L.map(x => x[1]);
+  for (const [, f, v] of L) {
+    if (!fs.existsSync(path.join(R, f))) no.push(`${p}: manca ${f}`);
+    if (!v) no.push(`${p}: ${f} senza versione`);
+    usati.add(f);
+    versioni.add(v);
+  }
+}
+if (versioni.size !== 1) no.push('versioni diverse: ' + [...versioni]);
+const giro = d =>
+  fs
+    .readdirSync(path.join(R, d), { withFileTypes: true })
+    .flatMap(x => (x.isDirectory() ? giro(d + '/' + x.name) : d + '/' + x.name));
+for (const f of [...giro('js'), ...giro('css')]) if (!usati.has(f)) no.push('file mai caricato: ' + f);
+// tutti i file di una pagina insieme, come li vede il browser
+for (const p in pagine) {
+  const f = path.join(O, p.replace('.html', '.tutto.js'));
+  fs.writeFileSync(
+    f,
+    pagine[p]
+      .filter(x => x.startsWith('js/'))
+      .map(leggi)
+      .join('\n'),
+  );
+  try {
+    execFileSync(
+      'node',
+      [bin('eslint'), '--no-eslintrc', '--no-ignore', '--max-warnings', '0', '-c', path.join(__dirname, '.eslintrc.json'), f],
+      { stdio: 'pipe' },
+    );
+  } catch (e) {
+    no.push(`${p}: ${e.stdout}${e.stderr}`);
+  }
+}
+try {
+  execFileSync(
+    'node',
+    [bin('html-validate'), '-c', path.join(__dirname, '.htmlvalidate.json'), path.join(R, 'index.html'), path.join(R, 't.html')],
+    { stdio: 'pipe' },
+  );
+} catch (e) {
+  no.push(`${e.stdout}${e.stderr}`);
+}
+// i testi
+const testi = pagine['index.html']
+    .filter(x => x.startsWith('js/testi/'))
+    .map(leggi)
+    .join('\n'),
+  { TESTI, ESEMPI, RUOLI, CONSIGLIATI } = new Function(testi + ';return {TESTI,ESEMPI,RUOLI,CONSIGLIATI}')();
+for (const k in TESTI) {
+  const s = TESTI[k].map(x => JSON.stringify({ ...x, l: 0, es: 0 }).toLowerCase());
+  if (new Set(s).size !== s.length) no.push('doppioni in ' + k);
+  TESTI[k].forEach((x, i) => {
+    if (Object.values(x).some(v => v === '' || v == null)) no.push(`${k} ${i}: testo vuoto`);
+    if (x.es && (!Array.isArray(x.es) || x.es.length < 1 || x.es.length > 2))
+      no.push(`${k} ${i}: gli esempi devono essere 1 o 2`);
+    if (/[<>]|undefined/.test(JSON.stringify(x))) no.push(`${k} ${i}: caratteri strani`);
+  });
+}
+for (let n = 5; n <= 30; n++) {
+  const c = CONSIGLIATI[n];
+  if (!c || c.lupi > Math.floor(n / 3)) no.push('ruoli consigliati per ' + n);
+}
+console.log(
+  Object.entries(TESTI)
+    .map(([k, v]) => k + ' ' + v.length)
+    .join(', '),
+  '| ruoli',
+  Object.keys(RUOLI).length,
+  '| esempi',
+  Object.keys(ESEMPI).length,
+);
+console.log(no.length ? '!! ' + no.join('\n!! ') : 'struttura: nessun problema');
+process.exit(no.length ? 1 : 0);

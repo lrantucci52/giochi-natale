@@ -1,0 +1,61 @@
+// Telefono: avvio, collegamento e schermo acceso.
+const avvio = async () => {
+  if (!Rete.pronta) return chiediCodice('Questo browser non riesce a collegarsi');
+  if (codice.length !== 8) return chiediCodice('Entra nei giochi');
+  try {
+    D = JSON.parse(localStorage.getItem(K()));
+  } catch {}
+  if (!D?.priv) {
+    D = { id: Rete.caso(12), ...(await Rete.nuoveChiavi()) };
+    try {
+      localStorage.setItem(K(), JSON.stringify(D));
+    } catch {}
+  }
+  rete = await Rete.collega(codice, ['t/' + D.id], ricevi, n => {
+    su = n;
+    stato();
+    if (n) manda();
+  });
+  setInterval(() => {
+    stato();
+    if (attesa && Date.now() - attesa.da > 1800) {
+      attesa.da = Date.now();
+      manda({ t: attesa.t, k: attesa.k, v: attesa.v });
+    }
+  }, 1000);
+  setInterval(() => manda(), 8000);
+  setInterval(() => {
+    if (!host) manda();
+  }, 2000);
+  setTimeout(() => {
+    if (!visto) {
+      m.className = 'c';
+      m.replaceChildren(
+        el('h1', {}, 'Non trovo la TV'),
+        el(
+          'p',
+          { class: 's' },
+          'Controlla che sul computer i giochi siano aperti e che il codice sia quello giusto. Continuo a provare da solo.',
+        ),
+      );
+    }
+  }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      rete.sveglia();
+      manda();
+      luce();
+    }
+  });
+};
+let blocco;
+const luce = async () => {
+  try {
+    blocco = await navigator.wakeLock?.request('screen');
+  } catch {}
+};
+addEventListener('pointerdown', () => {
+  if (!blocco || blocco.released) luce();
+});
+addEventListener('hashchange', () => location.reload());
+avvio();

@@ -1,0 +1,59 @@
+/* Caratteri e colori: tema scuro di base, chiaro con data-theme="light", notte di Lupus con .notte. */
+@font-face {
+  font-family: Inter;
+  src: url(../font/inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --card: #1c1c1e;
+  --c2: #2c2c2e;
+  --c3: #48484a;
+  --fill: rgba(120, 120, 128, 0.28);
+  --sep: rgba(84, 84, 88, 0.6);
+  --tx: #fff;
+  --mu: #a1a1a8;
+  --ac: #ff6961;
+  --acf: #e3262e;
+  --gn: #30d158;
+  --gnf: #1f7a35;
+  --yw: #ffd60a;
+  --glass: rgba(38, 38, 42, 0.78);
+  --gb: rgba(255, 255, 255, 0.12);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI Variable Display", system-ui, sans-serif;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --card: #fff;
+  --c2: #f2f2f7;
+  --c3: #d1d1d6;
+  --fill: rgba(120, 120, 128, 0.16);
+  --sep: rgba(60, 60, 67, 0.2);
+  --tx: #000;
+  --mu: #636368;
+  --ac: #c4000f;
+  --acf: #d70015;
+  --gn: #1f7a35;
+  --yw: #8a5a00;
+  --glass: rgba(255, 255, 255, 0.8);
+  --gb: rgba(0, 0, 0, 0.08);
+}
+.notte {
+  color-scheme: dark;
+  --bg: #05070f;
+  --card: #141a2b;
+  --c2: #1f2740;
+  --c3: #3b4563;
+  --fill: rgba(130, 145, 190, 0.24);
+  --sep: rgba(120, 135, 180, 0.3);
+  --tx: #fff;
+  --mu: #a9b2cc;
+  --ac: #aebcff;
+  --acf: #4b55d6;
+  --glass: rgba(24, 30, 50, 0.82);
+  --gb: rgba(255, 255, 255, 0.12);
+  --yw: #ffd60a;
+}

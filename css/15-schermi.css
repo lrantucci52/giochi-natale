@@ -1,0 +1,70 @@
+/* TV: adattamento agli schermi piccoli. */
+@media (max-width: 1000px) {
+  #gifts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: none;
+  }
+  .due,
+  .due.inv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  #side .pers {
+    flex-wrap: wrap;
+  }
+  .col2 {
+    columns: 1;
+  }
+  #gifts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .halves,
+  .entra,
+  .lista.r2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  nav button {
+    padding: 0.5rem 0.7rem;
+  }
+  nav button span {
+    display: none;
+  }
+  nav button[aria-current="page"] span {
+    display: inline;
+  }
+  .card {
+    padding: 1.2rem;
+  }
+  .bar {
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    font-size: 1rem;
+  }
+}
+@media (max-height: 720px) and (min-width: 1001px) {
+  .top {
+    padding-top: 1rem;
+    padding-bottom: 0.5rem;
+  }
+  main {
+    padding-bottom: 5.2rem;
+  }
+  nav {
+    bottom: 0.6rem;
+  }
+  .tile {
+    padding: 0.75rem 1rem;
+  }
+  #gifts {
+    gap: 0.65rem;
+  }
+  .stage {
+    gap: 0.9rem;
+  }
+  .luna {
+    width: 26vh;
+  }
+  .qr {
+    width: min(100%, 17rem);
+  }
+}

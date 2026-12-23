@@ -1,0 +1,22 @@
+# Prova il sito pubblicato con i server dei messaggi veri: una TV e sei telefoni, da un computer di GitHub.
+name: Prova dal vivo
+on:
+  workflow_dispatch:
+  page_build:
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: tests
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests
+      - run: node dal_vivo.js https://lrantucci52.github.io/giochi-natale/
+        working-directory: tests

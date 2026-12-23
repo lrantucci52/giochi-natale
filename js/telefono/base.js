@@ -1,0 +1,49 @@
+// Telefono: stato e piccole funzioni.
+const $ = s => document.querySelector(s),
+  m = $('#m');
+const el = (t, a = {}, ...k) => {
+  const e = document.createElement(t);
+  for (const [n, v] of Object.entries(a))
+    if (n === 'on') for (const x in v) e.addEventListener(x, v[x]);
+    else if (v !== false && v != null) e.setAttribute(n, v);
+  e.append(...k.filter(x => x != null && x !== false));
+  return e;
+};
+const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];
+const faccia = a => {
+  const e = el('span', { class: 'av foto' });
+  e.innerHTML = Avatar.svg(a);
+  return e;
+}; // solo numeri controllati, mai testo di altri
+const av = (n, i, a) =>
+  Avatar.ok(a)
+    ? faccia(a)
+    : el('span', { class: 'av', style: `--h:${COLORI[(+String(i).slice(1) || 0) % 10]}` }, [...n][0]?.toUpperCase() || '?');
+document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark';
+let codice = decodeURIComponent(location.hash.slice(1))
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, ''),
+  D,
+  rete,
+  chiave,
+  host = null,
+  seq = 0,
+  mio = Date.now(),
+  schermo = null,
+  attesa = null,
+  visto = 0,
+  su = 0,
+  premuto = false, // sta guardando un segreto
+  dito = false, // sta toccando lo schermo
+  rimandato = 0, // c'è da ridisegnare: 1 stessa pagina aggiornata, 2 pagina nuova
+  aperto = null,
+  modifica = false,
+  bozza = {},
+  mioAv = null,
+  voce = 0,
+  nuovo = false;
+let io = null;
+try {
+  io = JSON.parse(localStorage.getItem('giochi-natale-io'));
+} catch {} // nome e avatar dell'ultima volta
+const K = () => 'giochi-natale-tel-' + codice;

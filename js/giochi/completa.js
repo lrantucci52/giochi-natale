@@ -1,0 +1,85 @@
+// Gioco: Completa la frase. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/completa.js.
+G.completa = {
+  n: 'Completa la frase',
+  sub: 'Risposte anonime: chi l’ha scritta?',
+  ic: 'pencil-line',
+  c: ['#7d7aff', '#4340b8'],
+  tv: 'Ognuno completa la frase in segreto. Poi si indovina chi ha scritto cosa.',
+  how: [
+    'Appare una frase da completare. Tutti rispondono in segreto dal telefono, oppure su un bigliettino.',
+    'Le risposte appaiono sulla TV mescolate e senza nome.',
+    'Per 3 o 4 risposte si vota chi le ha scritte.',
+    'Alla fine si vota la risposta più divertente, mai la propria.',
+    '1 punto per ogni autore indovinato. 1 punto all’autore se lo scopre meno di metà del gruppo. 2 punti alla risposta più divertente.',
+  ],
+  init: R => (R.i = deal('completa')),
+  view: R => {
+    const q = esc(tx(R).t),
+      c = R.q?.[R.k];
+    return R.s === 0
+      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), btn('hint', 'Altra frase'))}${livSeg('completa')}`
+      : R.s === 2
+        ? `${card(q, '', 'l')}${R.b ? votoView(R) : `${mid('Mescolate i bigliettini e leggetene uno. Chi ha indovinato l’autore?')}${pick(here())}${row(btn('compM', R.sel.length ? 'Assegna i punti e leggi un altro' : 'Nessuno, leggi un altro', 'pri'), btn('next', 'Frase nuova'))}`}`
+        : R.s === 3
+          ? `${mid(q, 'mu')}<div class="risp ${R.a.length > 12 ? 'fitta' : ''}">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('') || mid('Nessuno ha risposto')}</div>${R.q.length ? btn('compN', 'Chi l’ha scritto? Si indovina', 'pri') : again()}`
+          : R.s === 4
+            ? `${mid(`Chi ha scritto questa? ${R.k + 1} di ${R.q.length}`, 'mu')}${card(esc(R.vt[c]), '', 'l')}${votoView(R)}`
+            : R.s === 5
+              ? `${card(esc(R.vt[c]), '', 'l')}${mid('L’ha scritta', 'mu')}${big(N(c))}${mid(R.win.length ? `Indovinato da ${NN(R.win)}` : 'Non l’ha scoperto nessuno')}${R.k < R.q.length - 1 ? btn('compN', 'Prossima risposta', 'pri') : R.a.length > 2 ? btn('compF', 'Qual è la più divertente?', 'pri') : again('Frase nuova')}`
+              : R.s === 6
+                ? `${big('La più divertente?', 'l')}${R.a.length > 9 ? mid('Leggetele sul telefono e votate', 'mu') : `<div class="risp">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('')}</div>`}${votoView(R)}`
+                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${R.w.map(i => card(esc(R.vt[i]), mid(`di <b>${N(i)}</b>`), 'l')).join('') || big('Nessun voto')}${again('Frase nuova')}`;
+  },
+  apri: R =>
+    apriVoto(R, {
+      type: 'testo',
+      t: tx(R).t,
+      s: 'Completa la frase. Resta anonima finché non la indovinano.',
+      who: here(),
+      es: tx(R).es,
+    }),
+  chiuso: (R, b) => {
+    if (R.s === 2) {
+      R.vt = b.v;
+      R.a = mix(Object.keys(b.v));
+      R.q = mix(R.a).slice(0, 4);
+      R.k = -1;
+      R.s = 3;
+    } else if (R.s === 6) {
+      R.w = primi(conta(b)).slice(0, 3);
+      give(R.w, 2);
+      R.s = 7;
+    } else {
+      const c = R.q[R.k];
+      const n = Object.keys(b.v).filter(i => i !== c).length;
+      R.win = Object.keys(b.v).filter(i => i !== c && b.v[i] === c);
+      award([...R.win.map(i => [i, 1]), ...(n && R.win.length < n / 2 ? [[c, 1]] : [])]);
+      R.s = 5;
+    }
+  },
+};
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  compM: () => {
+    give(S.R.sel, 1);
+    S.R.sel = [];
+  },
+  compN: () => {
+    const R = S.R;
+    R.k++;
+    R.s = 4;
+    apriVoto(R, {
+      t: 'Chi l’ha scritto?',
+      s: `«${R.vt[R.q[R.k]]}»\nSe è la tua, fai finta di niente e vota un nome a caso.`,
+      who: here(),
+      nomi: 1,
+      o: gente(here()),
+    });
+  },
+  compF: () => {
+    const R = S.R;
+    R.s = 6;
+    apriVoto(R, { t: 'La più divertente?', s: 'La tua non c’è.', who: here(), noself: 1, o: R.a.map(i => [i, R.vt[i]]) });
+  },
+});

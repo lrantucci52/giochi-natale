@@ -1,0 +1,351 @@
+const L = require('./lib'),
+  fs = require('fs');
+const { err, note, NOMI, att } = L;
+const NT = +process.env.TEL || 0,
+  NV = +process.env.VOCE || 0,
+  GIOCHI = (process.env.G || '').split(',').filter(Boolean),
+  GIRI = +process.env.GIRI || 3,
+  OUT = process.env.OUT || __dirname + '/out/foto';
+fs.mkdirSync(OUT, { recursive: true });
+(async () => {
+  const b = await L.chromium.launch();
+  const p = await L.tv(b);
+  const visti = new Set();
+  const cod = await p.evaluate(() => S.net.codice);
+  const tel = [];
+  for (let i = 0; i < NT; i++) {
+    tel.push(await L.phone(b, cod, NOMI[i]));
+  }
+  for (let i = 0; i < NV; i++) {
+    await p.evaluate(
+      n => {
+        entra(n, false);
+        render();
+      },
+      NOMI[NT + i],
+    );
+  }
+  for (let k = 0; k < 80 && (await p.evaluate(() => S.people.length)) < NT + NV; k++) await att(300);
+  console.log('dentro', await p.evaluate(() => [S.people.length, conTel(here()).length, Tel.su]));
+  await p.screenshot({ path: OUT + '/entra.png' });
+  const foto = async () => {
+    const k = await p.evaluate(() => {
+      const R = S.R;
+      return S.view === 'game'
+        ? [
+            R.g,
+            R.s,
+            R.b ? 'voto' : '',
+            R.man ? 'man' : '',
+            R.hold ? 'hold' : '',
+            S.lup && R.g === 'lupus' ? S.lup.modo + (R.s === 'notte' ? R.L.passo : '') : '',
+          ].join('_')
+        : S.view +
+            (S.view === 'santa' && S.santa
+              ? S.santa.m + S.santa.ph + S.santa.st + (S.santa.k < 0 ? 'pre' : '') + (S.santa.k >= S.santa.o.length ? 'fine' : '')
+              : '');
+    });
+    if (visti.has(k)) return;
+    visti.add(k);
+    await att(60);
+    await p.screenshot({ path: `${OUT}/${k}.png` });
+    const o = await p.evaluate(() => {
+      const d = document.scrollingElement,
+        r = [];
+      if (d.scrollWidth > innerWidth + 1) r.push('largo ' + d.scrollWidth);
+      if (d.scrollHeight > innerHeight + 1) r.push('alto ' + d.scrollHeight);
+      document.querySelectorAll('#app *').forEach(e => {
+        if (e.children.length || !e.textContent.trim()) return;
+        const q = e.getBoundingClientRect();
+        if (q.width && (q.left < -1 || q.right > innerWidth + 1)) r.push('fuori: ' + e.textContent.slice(0, 40));
+        if (
+          !e.classList.contains('av') &&
+          e.scrollWidth > e.clientWidth + 2 &&
+          getComputedStyle(e).display !== 'inline' &&
+          e.tagName !== 'INPUT'
+        )
+          r.push('tagliato: ' + e.textContent.slice(0, 40));
+      });
+      const t = document.querySelector('#app').innerText;
+      for (const x of ['undefined', 'NaN', '[object', 'null']) if (t.includes(x)) r.push('testo ' + x);
+      return r.slice(0, 4);
+    });
+    if (o.length) console.log('  grafica', k, o.join(' | '));
+    const i = Math.floor(Math.random() * Math.max(1, tel.length));
+    if (tel[i] && !visti.has('t' + k)) {
+      visti.add('t' + k);
+      await att(150);
+      await tel[i].screenshot({ path: `${OUT}/tel_${k}.png` });
+    }
+  };
+  const inv = async w => {
+    const r = await p.evaluate(() => {
+      const e = [];
+      for (const x of [...S.people, ...S.teams]) {
+        const s = S.log.reduce((a, l) => a + (l.d[x.id] || 0), 0);
+        if (S.log.length < 80 && s !== x.pts) e.push(x.name + ' punti ' + x.pts + ' somma ' + s);
+      }
+      const R = S.R;
+      if (S.view === 'game' && R) {
+        if (R.g === 'impostore' && R.s < 3) {
+          const w = tx(R).t;
+          if (
+            !hold.on &&
+            app.innerText
+              .toLowerCase()
+              .split(/[^a-zà-ù]+/i)
+              .includes(w.toLowerCase())
+          )
+            e.push('parola in TV: ' + w);
+          for (const t in S.phones) {
+            const pid = S.phones[t].pid;
+            if (R.imp.includes(pid) && JSON.stringify(Tel.schermo(t)).includes('"' + w + '"')) e.push('impostore vede la parola');
+          }
+        }
+        if (R.g === 'lupus' && R.L && !['fine'].includes(R.s)) {
+          for (const t in S.phones) {
+            const pid = S.phones[t].pid,
+              s = { ...Tel.schermo(t) };
+            delete s.ruolo;
+            if (s.v === 'segreto') continue;
+            const j = JSON.stringify(s);
+            if (/"(Lupo|Lupo mannaro|Veggente|Guardia|Massoni|Strega)"/.test(j)) e.push('ruolo in chiaro ' + j.slice(0, 200));
+          }
+          if (S.lup.modo === 'tel')
+            for (const k in RUOLI)
+              if (
+                app.innerText.toLowerCase().includes(' ' + RUOLI[k].n.toLowerCase()) &&
+                !R.L.cac &&
+                !['alba', 'rogo'].includes(R.s)
+              )
+                e.push('ruolo in TV ' + k + ' in ' + R.s);
+        }
+      }
+      return e;
+    });
+    r.forEach(x => note('INVARIANTE ' + w, x));
+  };
+  const click = async (a, v) =>
+    p.evaluate(
+      ([a, v]) => {
+        const e = [...document.querySelectorAll('#shot:not([hidden]) [data-a],#app [data-a]')].find(
+          x => x.dataset.a === a && (v == null || x.dataset.v === String(v)),
+        );
+        if (!e) return false;
+        e.click();
+        return true;
+      },
+      [a, v],
+    );
+  // un passo sensato: tempo → avanti veloce; voto → aspetta i telefoni e segna le voci; persone → sceglie; poi il pulsante principale
+  const passo = async g => {
+    const st = await p.evaluate(() => {
+      const R = S.R;
+      return {
+        view: S.view,
+        shot: !!shotOn,
+        s: R?.s,
+        end: R?.end ? Math.max(0, R.end - Date.now()) : 0,
+        b: !!R?.b,
+        man: R?.man,
+        voce: R?.b ? chiVota(R.b).filter(i => !tel(i) && !(i in R.b.v)) : [],
+        b_n: R?.b ? chiVota(R.b).filter(i => i in R.b.v).length : 0,
+        b_t: R?.b ? chiVota(R.b).length : 0,
+        hold: !!document.querySelector('#hold'),
+        nums: document.querySelectorAll('#app [data-num]').length,
+        a: [...document.querySelectorAll('#app [data-a]')].map(e => [
+          e.dataset.a,
+          e.dataset.v,
+          e.classList.contains('pri'),
+          e.getAttribute('aria-pressed'),
+        ]),
+      };
+    });
+    if (st.shot) {
+      await click('drank');
+      return;
+    }
+    if (st.b) {
+      if (st.man) {
+        const f = await p.$('#manI');
+        if (f) {
+          await p.fill(
+            '#manI',
+            (await f.getAttribute('type')) === 'number'
+              ? String(Math.floor(Math.random() * 300))
+              : 'A voce ' + Math.floor(Math.random() * 999),
+          );
+          await p.click('#manF button');
+        } else {
+          const o = st.a.filter(x => x[0] === 'manV');
+          await click('manV', o[Math.floor(Math.random() * o.length)][1]);
+        }
+        return;
+      }
+      if (st.voce.length) {
+        await click('man', st.voce[0]);
+        return;
+      }
+      if (st.b_n < st.b_t) {
+        await att(300);
+        return 'attesa';
+      }
+      await att(400);
+      await p.clock.runFor(900);
+      return;
+    }
+    if (st.hold) {
+      await p.hover('#hold');
+      await p.mouse.down();
+      await att(50);
+      const r = await p.evaluate(() => document.querySelector('#role').innerText);
+      if (/Nascosto/.test(r)) note('hold', 'non mostra');
+      await foto();
+      await p.mouse.up();
+      await att(50);
+      if (await p.evaluate(() => !/Nascosto/.test(document.querySelector('#role')?.innerText || 'Nascosto')))
+        note('hold', 'resta visibile');
+      await click('visto');
+      return;
+    }
+    if (st.nums) {
+      for (const e of await p.$$('#app [data-num]')) await e.fill(String(Math.floor(Math.random() * 400)));
+      await click('numero');
+      return;
+    }
+    const R = x => x[Math.floor(Math.random() * x.length)],
+      A = st.a.filter(x => x[0] !== 'go'),
+      has = k => A.filter(x => x[0] === k);
+    if (g === 'lupus' && ['notte', 'strega'].includes(st.s) && st.end) {
+      if (st.s === 'notte' && Math.random() < 0.85) {
+        await att(400);
+        return 'attesa';
+      }
+      if (st.s === 'strega' && Math.random() < 0.6) {
+        await att(300);
+        return 'attesa';
+      }
+    }
+    // giochi a parole continue: qualche risposta, poi tempo
+    for (const k of ['hit', 'stress', 'manche', 'passo', 'nuova'])
+      if (has(k).length && Math.random() < 0.8) {
+        const x = R(has(k));
+        await click(x[0], x[1]);
+        return;
+      }
+    if (st.end) {
+      await p.clock.fastForward(Math.min(st.end + 50, 200000));
+      await p.clock.runFor(200);
+      return;
+    }
+    const sel = [...has('sel')];
+    if (sel.length && sel.filter(x => x[3] === 'true').length < (g === 'lupus' ? 2 : 3) && Math.random() < 0.6) {
+      const x = R(sel);
+      await click(x[0], x[1]);
+      return;
+    }
+    for (const k of ['impV', 'cantaP', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'ruba'])
+      if (
+        has(k).length &&
+        !(k === 'nPick' && has(k).some(x => x[3] === 'true')) &&
+        (!['stPick', 'nPick'].includes(k) || Math.random() < 0.6)
+      ) {
+        const x = R(has(k));
+        await click(x[0], x[1]);
+        return;
+      }
+    const pri = A.filter(x => x[2]);
+    if (pri.length) {
+      const x = R(pri);
+      if (x[0] === 'next') return 'fine';
+      await click(x[0], x[1]);
+      return;
+    }
+    const o = A.filter(
+      x =>
+        !['swap', 'hint', 'liv', 'meta', 'sec', 'pausa', 'lupM', 'lupN', 'lupi', 'lupR', 'lupC', 'lupA', 'chiudi'].includes(x[0]),
+    );
+    if (o.length) {
+      const x = R(o);
+      if (x[0] === 'next') return 'fine';
+      await click(x[0], x[1]);
+      return;
+    }
+    return 'bloccato';
+  };
+  const giochi = GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]));
+  for (const g of giochi) {
+    const t0 = Date.now();
+    await p.evaluate(() => {
+      sure = 'zero';
+      ACT.zero();
+      sure = '';
+    });
+    for (let r = 0; r < GIRI; r++) {
+      await p.evaluate(g => {
+        start(g);
+        render({ a: 'play' });
+      }, g);
+      let n = 0,
+        fermo = 0,
+        seq = [];
+      for (;;) {
+        await foto();
+        await inv(g);
+        const x = await passo(g);
+        const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
+        if (seq.at(-1) !== s) seq.push(s);
+        if (x === 'attesa') {
+          if (++fermo > 60) {
+            note(
+              g,
+              'telefoni fermi: ' +
+                (await p.evaluate(() =>
+                  JSON.stringify([
+                    S.R.s,
+                    S.R.b &&
+                      chiVota(S.R.b)
+                        .filter(i => !(i in S.R.b.v))
+                        .map(name),
+                    S.R.L && S.R.L.vivi.filter(i => !(i in S.R.L.sc)).map(name),
+                  ]),
+                )),
+            );
+            break;
+          }
+          continue;
+        }
+        fermo = 0;
+        if (x === 'bloccato') {
+          note(g, 'bloccato in ' + s);
+          break;
+        }
+        if (x === 'fine') {
+          await foto();
+          await inv(g);
+          break;
+        }
+        if (++n > (g === 'completa' && !NT ? 40 : 400)) {
+          if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
+          break;
+        }
+        if (s === 'score' || s === 'home') {
+          break;
+        }
+      }
+      if (r === 0 || process.env.V) console.log(g, n, seq.map(x => x.split(':')[1]).join('>'));
+    }
+    console.log(
+      g,
+      'ok',
+      Math.round((Date.now() - t0) / 1000) + 's',
+      'punti',
+      await p.evaluate(() => S.people.reduce((a, x) => a + x.pts, 0)),
+    );
+  }
+  console.log('ERRORI', err.length);
+  await b.close();
+})().catch(e => {
+  console.log('CRASH', e);
+  process.exit(1);
+});

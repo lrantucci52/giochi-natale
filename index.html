@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Giochi di Natale</title>
+<meta name="description" content="Giochi di gruppo da fare insieme davanti alla TV, con i telefoni degli amici collegati.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src blob:; connect-src wss: ws://localhost:* ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
+<link rel="stylesheet" href="css/01-tema.css?v=1">
+<link rel="stylesheet" href="css/02-comune.css?v=1">
+<link rel="stylesheet" href="css/03-avatar-info.css?v=1">
+<link rel="stylesheet" href="css/11-struttura.css?v=1">
+<link rel="stylesheet" href="css/12-pagine.css?v=1">
+<link rel="stylesheet" href="css/13-giochi.css?v=1">
+<link rel="stylesheet" href="css/14-pannelli.css?v=1">
+<link rel="stylesheet" href="css/15-schermi.css?v=1">
+</head>
+<body>
+<header class="top" id="top"></header>
+<main id="app" tabindex="-1"></main>
+<nav id="nav" aria-label="Sezioni"></nav>
+<aside id="side" aria-label="Persone e telefoni" hidden></aside>
+<dialog id="regole"></dialog>
+<div id="shot" role="dialog" aria-modal="true" aria-label="Shottino a sorpresa" hidden></div>
+<div id="msg" role="status"></div>
+<script src="lib/mqtt.min.js?v=1"></script>
+<script src="lib/qrcode.js?v=1"></script>
+<script src="js/comune/icone.js?v=1"></script>
+<script src="js/comune/avatar.js?v=1"></script>
+<script src="js/comune/rete.js?v=1"></script>
+<script src="js/testi/elenco.js?v=1"></script>
+<script src="js/testi/vero.js?v=1"></script>
+<script src="js/testi/cinque.js?v=1"></script>
+<script src="js/testi/probabile.js?v=1"></script>
+<script src="js/testi/soldi.js?v=1"></script>
+<script src="js/testi/lati.js?v=1"></script>
+<script src="js/testi/conosci.js?v=1"></script>
+<script src="js/testi/completa.js?v=1"></script>
+<script src="js/testi/impostore.js?v=1"></script>
+<script src="js/testi/intesa.js?v=1"></script>
+<script src="js/testi/manche.js?v=1"></script>
+<script src="js/testi/canta.js?v=1"></script>
+<script src="js/testi/stress.js?v=1"></script>
+<script src="js/testi/ridere.js?v=1"></script>
+<script src="js/testi/sfide.js?v=1"></script>
+<script src="js/testi/bomba.js?v=1"></script>
+<script src="js/testi/emoji.js?v=1"></script>
+<script src="js/testi/numero.js?v=1"></script>
+<script src="js/testi/mini.js?v=1"></script>
+<script src="js/testi/penitenze.js?v=1"></script>
+<script src="js/testi/finale.js?v=1"></script>
+<script src="js/testi/esempi.js?v=1"></script>
+<script src="js/testi/lupus-ruoli.js?v=1"></script>
+<script src="js/tv/stato.js?v=1"></script>
+<script src="js/tv/suoni.js?v=1"></script>
+<script src="js/tv/tempo.js?v=1"></script>
+<script src="js/tv/pezzi.js?v=1"></script>
+<script src="js/tv/persone.js?v=1"></script>
+<script src="js/tv/estrazioni.js?v=1"></script>
+<script src="js/tv/punti.js?v=1"></script>
+<script src="js/tv/squadre.js?v=1"></script>
+<script src="js/tv/voto.js?v=1"></script>
+<script src="js/tv/partita.js?v=1"></script>
+<script src="js/tv/shottino.js?v=1"></script>
+<script src="js/tv/santa.js?v=1"></script>
+<script src="js/giochi/vero.js?v=1"></script>
+<script src="js/giochi/cinque.js?v=1"></script>
+<script src="js/giochi/probabile.js?v=1"></script>
+<script src="js/giochi/soldi.js?v=1"></script>
+<script src="js/giochi/lati.js?v=1"></script>
+<script src="js/giochi/conosci.js?v=1"></script>
+<script src="js/giochi/completa.js?v=1"></script>
+<script src="js/giochi/impostore.js?v=1"></script>
+<script src="js/giochi/intesa.js?v=1"></script>
+<script src="js/giochi/manche.js?v=1"></script>
+<script src="js/giochi/canta.js?v=1"></script>
+<script src="js/giochi/stress.js?v=1"></script>
+<script src="js/giochi/ridere.js?v=1"></script>
+<script src="js/giochi/sfide.js?v=1"></script>
+<script src="js/giochi/bomba.js?v=1"></script>
+<script src="js/giochi/emoji.js?v=1"></script>
+<script src="js/giochi/numero.js?v=1"></script>
+<script src="js/giochi/lupus.js?v=1"></script>
+<script src="js/tv/pagine.js?v=1"></script>
+<script src="js/tv/telefoni.js?v=1"></script>
+<script src="js/tv/comandi.js?v=1"></script>
+<script src="js/tv/disegno.js?v=1"></script>
+<script src="js/tv/avvio.js?v=1"></script>
+</body>
+</html>

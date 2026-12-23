@@ -1,0 +1,105 @@
+// Gioco: Cinque secondi. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/cinque.js.
+G.cinque = {
+  n: 'Cinque secondi',
+  sub: 'Tre risposte, zero dignità',
+  ic: 'timer',
+  c: ['#ff9f0a', '#cf5a00'],
+  tv: 'Tre risposte in cinque secondi.',
+  how: [
+    'Appare la frase e una persona la legge ad alta voce. Il tempo è fermo.',
+    'Finito di leggere si preme OK, dal computer o dal telefono di chi legge: solo allora partono i 5 secondi.',
+    'Gli altri decidono se le tre risposte valgono. La parità vale come valido.',
+    '1 punto a chi ce la fa, mini penitenza a chi sbaglia. Vince la gara chi arriva per primo al traguardo.',
+  ],
+  init: R => {
+    R.ps = draw('cinque', 2);
+    R.i = deal('cinque');
+  },
+  view: R => {
+    const a = N(R.ps[0]),
+      g = Object.entries(S.gara)
+        .filter(x => P(x[0]))
+        .sort((x, y) => y[1] - x[1]);
+    return R.s === 0
+      ? `${cast(['Risponde', 'Legge la frase'])}${btn('step', 'Mostra la frase', 'pri', 1)}${row(
+          '<span class="mu">Traguardo</span>',
+          seg(
+            'meta',
+            [
+              [3, '3 punti'],
+              [5, '5 punti'],
+              [10, '10 punti'],
+            ],
+            S.meta,
+          ),
+        )}${livSeg('cinque')}${
+          g.length
+            ? `<div class="row many">${g
+                .slice(0, 8)
+                .map(([i, n]) => tag(i, ` <b>${n}</b>`))
+                .join('')}</div>`
+            : ''
+        }`
+      : R.s === 1
+        ? `${mid(`${N(R.ps[1])} legge, ${a} risponde`, 'mu')}${card(tx(R).t, info(R))}<div class="clock">5</div>${row(btn('timer', 'OK, via!', 'pri', 5), btn('hint', 'Altra frase'))}`
+        : R.s === 2
+          ? `${mid(a, 'mu')}${card(tx(R).t)}${time()}`
+          : R.s === 3
+            ? `${mid(`Tempo! ${a} ce l’ha fatta?`)}${R.b ? votoView(R) : row(btn('cinque', 'Valido', 'ok', 1), btn('cinque', 'Non valido', '', 0))}`
+            : `${R.good ? big(R.vinta ? `${a} vince la gara!` : 'Valido!') : `${mid(`Non valido. ${a}, mini penitenza`, 'mu')}${card(TESTI.mini[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza')}`}${again()}`;
+  },
+  tel: (R, id) =>
+    R.s === 1 && id === R.ps[1]
+      ? segreta(
+          R,
+          id,
+          'Leggi ad alta voce',
+          tx(R).t,
+          `Poi premi OK: partono i 5 secondi di ${name(R.ps[0])}.`,
+          [['timer', 5, 'OK, via!', 'pri']],
+          tx(R).es,
+        )
+      : null,
+  chiuso: (R, b) => {
+    const c = conta(b);
+    ACT.cinque((c.si || 0) >= (c.no || 0) ? 1 : 0);
+  },
+  end: R => {
+    R.s = 3;
+    buzz();
+    const w = others(R.ps[0]);
+    if (conTel(w).length)
+      apriVoto(R, {
+        t: `Le risposte di ${name(R.ps[0])} valgono?`,
+        who: conTel(w),
+        o: [
+          ['si', 'Valido'],
+          ['no', 'Non valido'],
+        ],
+      });
+  },
+};
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  cinque: v => {
+    const R = S.R,
+      a = R.ps[0];
+    R.b = null;
+    R.good = +v;
+    R.s = 4;
+    if (+v) {
+      give([a], 1);
+      S.gara[a] = (S.gara[a] || 0) + 1;
+      if (S.gara[a] >= S.meta) {
+        R.vinta = 1;
+        S.gara = {};
+        jingle();
+      }
+    } else R.m = rnd(TESTI.mini.length);
+  },
+  miniN: () => {
+    const R = S.R;
+    R.m = (R.m + 1 + rnd(TESTI.mini.length - 1)) % TESTI.mini.length;
+  },
+});

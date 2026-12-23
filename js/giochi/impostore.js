@@ -1,0 +1,115 @@
+// Gioco: L’impostore. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/impostore.js.
+G.impostore = {
+  n: 'L’impostore',
+  sub: 'Tutti sanno la parola. O quasi',
+  ic: 'hat-glasses',
+  c: ['#6e6e78', '#2c2c34'],
+  tv: 'Dite una parola a testa. Qualcuno sta bluffando: scopritelo.',
+  min: 4,
+  how: [
+    'Ognuno vede in segreto la stessa parola, sul telefono o davanti alla TV con gli altri girati. L’impostore vede solo la categoria. Da 9 persone in su gli impostori sono 2 e non si conoscono.',
+    'A turno ognuno dice una sola parola collegata: due giri, uno solo se siete più di 8.',
+    'Discutete per 2 minuti, poi si vota.',
+    '1 punto a chi ha votato un impostore, 2 a ogni impostore non scoperto, 1 all’impostore scoperto che indovina la parola.',
+  ],
+  init: R => {
+    R.ps = mix(here()).map(p => p.id);
+    R.i = deal('impostore');
+    R.imp = mix(R.ps).slice(0, R.ps.length > 8 ? 2 : 1);
+    R.vis = {};
+    R.first = R.ps.find(i => !R.imp.includes(i));
+  },
+  segreto: (R, id) =>
+    R.imp.includes(id)
+      ? { l: `Categoria: ${tx(R).c}`, w: 'Sei l’impostore', d: 'Non conosci la parola: ascolta e fai finta di niente.' }
+      : { l: 'La parola è', w: tx(R).t, d: 'Non dirla: fai capire che la sai.' },
+  view: R => {
+    const L = R.ps.map(P).filter(Boolean),
+      two = R.imp.length > 1;
+    return R.s === 0
+      ? guarda(R, 'impS')
+      : R.s === 1
+        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${two ? ' Gli impostori sono due.' : ''}`)}${btn('timer', 'Giri finiti: 2 minuti per discutere', 'pri', 120)}`
+        : R.s === 1.5
+          ? `${mid('Chi è l’impostore?')}${time()}${row(btn('impA', 'Si vota', 'pri'), pausa())}`
+          : R.s === 2
+            ? R.b
+              ? `${big(R.ri ? 'Parità: si rivota' : 'Chi è l’impostore?', 'l')}${votoView(R)}`
+              : `${big('Al tre, indicate!')}${mid('Tocca il più votato. In caso di parità rivotate.')}${pick(L, 'impV')}`
+            : R.s === 3
+              ? `${big(N(R.top))}${mid('era un impostore! Un tentativo per indovinare la parola.')}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
+              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? 'Gli impostori erano' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? 'Assegna i punti' : 'Nessuno', 'pri')}` : again()}`;
+  },
+  tel: (R, id) =>
+    !R.ps.includes(id)
+      ? null
+      : R.s === 0
+        ? { v: 'segreto', k: 'imp' + R.id, t: 'La tua parola', my: R.vis[id] || null, ...G.impostore.segreto(R, id) }
+        : R.s < 3
+          ? {
+              v: 'attesa',
+              t: 'L’impostore',
+              s: R.s === 1 ? 'Quando tocca a te, di’ una sola parola collegata.' : 'Discutete: chi sta bluffando?',
+            }
+          : null,
+  ruolo: (R, id) => (R.s > 0 && R.s < 3 && R.ps.includes(id) ? G.impostore.segreto(R, id) : null),
+  voto: (R, id, k) => {
+    if (k === 'imp' + R.id && R.ps.includes(id)) visto(R, id);
+  },
+  chiuso: (R, b) => {
+    const t = primi(conta(b));
+    if (t.length !== 1 && !R.ri && t.length) {
+      R.ri = 1;
+      ACT.impA();
+      return;
+    }
+    R.vt = b.v;
+    ACT.impV(t.length === 1 ? t[0] : null);
+  },
+  end: () => {
+    buzz();
+    ACT.impA();
+  },
+};
+const impFine = R => {
+  if (!R.vt) return;
+  R.sel = Object.keys(R.vt).filter(i => R.imp.includes(R.vt[i]));
+  ACT.impP();
+};
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  impS: () => {
+    S.R.s = 1;
+  },
+  impA: () => {
+    const R = S.R;
+    basta(R);
+    R.s = 2;
+    const w = R.ps.map(P).filter(p => p && !p.off);
+    if (conTel(w).length)
+      apriVoto(R, { t: R.ri ? 'Parità, si rivota' : 'Chi è l’impostore?', who: w, nomi: 1, noself: 1, o: gente(w) });
+  },
+  impV: v => {
+    const R = S.R;
+    R.top = v;
+    R.s = v && R.imp.includes(v) ? 3 : 4;
+    if (R.s === 4) impFine(R);
+  },
+  impW: v => {
+    S.R.w = +v;
+    S.R.s = 4;
+    impFine(S.R);
+  },
+  impP: () => {
+    const R = S.R,
+      d = {};
+    R.sel.forEach(i => (d[i] = 1));
+    R.imp.forEach(i => {
+      if (i !== R.top) d[i] = (d[i] || 0) + 2;
+      else if (R.w) d[i] = (d[i] || 0) + 1;
+    });
+    award(Object.entries(d));
+    R.s = 5;
+  },
+});

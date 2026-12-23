@@ -1,0 +1,210 @@
+/* TV: struttura, testata, barra in basso, testi, pulsanti. Le misure in rem crescono con lo schermo. */
+html {
+  font-size: clamp(15px, 1.04vw, 44px);
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  flex-wrap: wrap;
+  padding: 1.6rem max(3.2vw, 16px) 0.9rem;
+}
+.top h1 {
+  font-size: 2.3rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-right: auto;
+}
+.top h1 small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--mu);
+  letter-spacing: -0.01em;
+  margin-top: 0.2rem;
+}
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem max(3.2vw, 16px) 6.4rem;
+}
+.gioco main {
+  padding-bottom: 1.6rem;
+}
+nav {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  padding: 0.3rem;
+  border-radius: 99px;
+  background: var(--glass);
+  border: 1px solid var(--gb);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 0.6rem 2rem #0003;
+  max-width: calc(100vw - 16px);
+}
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 99px;
+  font-weight: 600;
+  color: var(--mu);
+  min-height: 44px;
+  white-space: nowrap;
+}
+nav button[aria-current="page"] {
+  background: var(--fill);
+  color: var(--tx);
+}
+.gioco nav {
+  display: none;
+}
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.3rem;
+  padding: 0.6rem 0;
+}
+.big {
+  font-size: clamp(32px, 4.4rem, 200px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.big.l {
+  font-size: clamp(26px, 3rem, 140px);
+}
+.mid {
+  font-size: clamp(18px, 1.6rem, 70px);
+  line-height: 1.3;
+  max-width: 40em;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.mu {
+  color: var(--mu);
+}
+.rule {
+  color: var(--mu);
+  font-size: 1.1rem;
+  max-width: 52em;
+}
+h2 {
+  font-size: clamp(24px, 2.1rem, 90px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 1.6rem 0 0.5rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  align-items: center;
+}
+.row.l {
+  justify-content: flex-start;
+}
+.stage .pri {
+  font-size: 1.3rem;
+  padding: 0.7em 1.7em;
+}
+.stage .btn:not(.sm):not(.pri) {
+  font-size: 1.15rem;
+  padding: 0.7em 1.4em;
+}
+.sm {
+  padding: 0.35em 1em;
+}
+.card {
+  background: var(--card);
+  border-radius: 1.6rem;
+  padding: 1.6rem 2.4rem;
+  max-width: min(100%, 72rem);
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--card);
+  border-radius: 99px;
+  padding: 0.35rem 1.15rem 0.35rem 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  min-height: 44px;
+  transition: transform 0.12s;
+  box-shadow: inset 0 0 0 0.14rem transparent;
+}
+.chip.t {
+  box-shadow: inset 0 0 0 0.14rem var(--h);
+}
+.chip[aria-pressed="true"] {
+  background: var(--acf);
+  color: #fff;
+}
+.chip.nudo {
+  padding: 0.45rem 1.2rem;
+}
+.many .chip {
+  font-size: 1.05rem;
+}
+.seg {
+  display: inline-flex;
+  background: var(--fill);
+  border-radius: 0.8rem;
+  padding: 0.18rem;
+}
+.seg button {
+  padding: 0.4rem 1.1rem;
+  border-radius: 0.65rem;
+  font-weight: 600;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--c3);
+  box-shadow: 0 0.1rem 0.4rem #0003;
+}
+[data-theme="light"] .seg button[aria-pressed="true"] {
+  background: #fff;
+}
+.tondo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fill);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.tondo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

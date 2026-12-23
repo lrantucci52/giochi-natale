@@ -1,0 +1,27 @@
+// Penitenze per l’ultimo in classifica: un testo per riga.
+TESTI.finale = [
+  {"t": "Lava i bicchieri di tutti in versione cameriere sexy, vestito come vuoi"},
+  {"t": "Manda a un ex, o a chi vuole il gruppo, il messaggio “Ti ho sognato”"},
+  {"t": "Fai uno spogliarello su una canzone scelta dal gruppo e fermati quando vuoi"},
+  {"t": "Lascia al gruppo due minuti per scrivere la tua bio di incontri"},
+  {"t": "Rispondi a tre domande hard del gruppo, senza saltarne nessuna"},
+  {"t": "Fai una lap dance a una sedia per un minuto"},
+  {"t": "Leggi una chat scelta da te, ma che faccia ridere tutti"},
+  {"t": "Racconta la tua peggior volta a letto, senza nomi"},
+  {"t": "Fai da maggiordomo a chi ha vinto per mezz’ora: “Sì, padrone”"},
+  {"t": "Ascolta un difetto da ognuno e rispondi solo “Grazie, è vero”"},
+  {"t": "Fai il tuo elogio funebre in un minuto"},
+  {"t": "Manda un vocale di auguri a un amico assente con la voce da telefono erotico"},
+  {"t": "Fatti truccare da chi ha vinto e resta così fino a fine serata"},
+  {"t": "Fai una dichiarazione d’amore in ginocchio alla persona scelta dal gruppo"},
+  {"t": "Metti per 24 ore la foto profilo scelta dal gruppo"},
+  {"t": "Imita tre persone presenti mentre rimorchiano"},
+  {"t": "Porta tu da bere alla prossima serata"},
+  {"t": "Canta una canzone di Natale gemendo"},
+  {"t": "Confessa la cosa peggiore che hai pensato di uno dei presenti"},
+  {"t": "Chiama un amico e convincilo che stai per sposarti"},
+  {"t": "Fai dieci flessioni sussurrando un complimento sporco a ogni flessione"},
+  {"t": "Posa per una foto imbarazzante scelta dal gruppo, che resta nel gruppo"},
+  {"t": "Lasciati scrivere una parola sul braccio con la penna e tienila fino a domani"},
+  {"t": "Passa il resto della serata con i vestiti al contrario"}
+];

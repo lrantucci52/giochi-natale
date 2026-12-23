@@ -1,0 +1,92 @@
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const Q = '?server=ws://localhost:8124',
+  B = 'http://localhost:8123/';
+const err = [];
+const note = (w, e) => {
+  err.push(w + ': ' + e);
+  console.log('!!', w, String(e).slice(0, 400));
+};
+const spia = (p, w) => {
+  p.on('pageerror', e => note(w, e.stack || e));
+  p.on(
+    'console',
+    m =>
+      m.type() === 'error' &&
+      !/favicon|navigator.vibrate/.test(m.text() + m.location().url) &&
+      note(w + ' console', m.text() + ' ' + m.location().url),
+  );
+};
+const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
+ const h=[...m.querySelectorAll('button.hold')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
+ const pe=(b,t)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,cancelable:true}));
+ if(document.querySelector('#nome')&&!window.__inviato){ if(Math.random()<.3){window.__inviato=1;const i=document.querySelector('#nome');i.value=window.__nome;i.form.requestSubmit();setTimeout(()=>window.__inviato=0,4000)} return;}
+ if(hv){ if(hv.disabled){pe(h[0],'pointerdown');window.__segreto=m.querySelector('.seg2').innerText;pe(h[0],'pointerup')} else hv.click(); return;}
+ if(Math.random()<.5)return;
+ const at=[...m.querySelectorAll('.coppia button')];if(at.length){at[Math.random()<.4?1:0].click();return} if(m.querySelector('.sqd')){const q=[...m.querySelectorAll('.sqd,.btn')].filter(b=>b.textContent!=='Cambia nome');q[r(q.length)].click();return}
+ const t=document.querySelector('#txt'); if(t&&!m.querySelector('.f')){t.value='Risposta di prova numero '+r(999);t.dispatchEvent(new Event('input',{bubbles:true}));t.form.requestSubmit();return;}
+ const n=document.querySelector('#num'); if(n&&!m.querySelector('.f')){n.value=r(400);n.form.requestSubmit();return;}
+ const v=document.querySelector('#voto'); if(v){v.value=1+r(100);v.dispatchEvent(new Event('input'));m.querySelector('.btn.pri').click();return;}
+ const o=[...m.querySelectorAll('.o:not(.ruolo):not(.f) button')].filter(b=>!b.disabled); if(o.length&&m.querySelector('h1')&&!m.querySelector('#nome')&&!m.querySelector('form')){ if(m.querySelector('.o button[aria-pressed=true]')&&!m.querySelector('.btn.pri:not(.hold)'))return; if(m.querySelector('.btn.pri:not(.hold)')&&Math.random()<.5){m.querySelector('.btn.pri:not(.hold)').click();return;} o[r(o.length)].click(); return;}
+ if(m.querySelector('.parola')&&window.__agisci!==0){const b=[...m.querySelectorAll('.btn')].filter(b=>!b.disabled);if(b.length&&Math.random()<.4)b[r(b.length)].click()}
+},250)`;
+const NOMI = [
+  'Marco',
+  'Giulia',
+  'Luca',
+  'Francesca',
+  'Alessandro',
+  'Chiara',
+  'Matteo',
+  'Sara',
+  'Davide',
+  'Martina',
+  'Federico',
+  'Elena',
+  'Simone',
+  'Valentina',
+  'Andrea',
+  'Alice',
+  'Lorenzo',
+  'Beatrice',
+  'Gabriele',
+  'Ilaria',
+  'Riccardo',
+  'Camilla',
+  'Tommaso',
+  'Ludovica',
+  'Massimiliano B.',
+  'Noemi',
+  'Pietro',
+  'Aurora',
+  'Edoardo',
+  'Sofia',
+];
+const tv = async (b, o = {}) => {
+  const c = await b.newContext({
+    viewport: o.vp || { width: 1920, height: 1080 },
+    reducedMotion: o.calm ? 'reduce' : 'no-preference',
+  });
+  const p = await c.newPage();
+  spia(p, 'TV');
+  if (o.clock !== false) await p.clock.install();
+  await p.goto(B + 'index.html' + (o.rete === false ? '?server=ws://localhost:9' : Q));
+  await p.waitForTimeout(700);
+  return p;
+};
+const phone = async (b, cod, nome, o = {}) => {
+  const c = await b.newContext({
+    viewport: o.vp || { width: 390, height: 760 },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true,
+    colorScheme: o.light ? 'light' : 'dark',
+  });
+  const p = await c.newPage();
+  spia(p, 'TEL ' + nome);
+  p.setDefaultTimeout(9000);
+  p.nome = nome;
+  await p.addInitScript(`window.__nome=${JSON.stringify(nome)};` + (o.bot === false ? '' : BOT));
+  await p.goto(B + 't.html' + Q + '#' + cod);
+  return p;
+};
+module.exports = { chromium, Q, B, err, note, spia, BOT, NOMI, tv, phone, att: ms => new Promise(r => setTimeout(r, ms)) };
