@@ -400,6 +400,8 @@ fs.mkdirSync(OUT, { recursive: true });
           'provaS',
           'sfidaM',
           'chiF',
+          'chiQ',
+          'chiAl',
           'chiX',
           'chiNoi',
           'navF',

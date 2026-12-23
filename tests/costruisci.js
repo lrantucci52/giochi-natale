@@ -19,12 +19,14 @@ fs.mkdirSync(path.join(R, 'pronti'), { recursive: true });
 for (const [nome, pagina] of [
   ['tv', 'index.html'],
   ['telefono', 't.html'],
+  ['chi', 't.html'], // i personaggi di Indovina chi?: il telefono li prende solo quando servono
 ]) {
   const elenco = JSON.parse(leggi('js/elenco.json'))[nome];
   let html = leggi(pagina);
   for (const tipo of ['css', 'js']) {
+    if (!elenco[tipo].length) continue;
     const f = `pronti/${nome}.${tipo}`,
-      { code } = transformSync(elenco[tipo].map(leggi).join('\n'), {
+      { code } = transformSync((nome === 'chi' ? 'self.TESTI = {};\n' : '') + elenco[tipo].map(leggi).join('\n'), {
         loader: tipo,
         minify: true,
         target: tipo === 'js' ? 'es2022' : undefined,

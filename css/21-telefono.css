@@ -860,3 +860,73 @@ body:has(#mis.giu:not([hidden])) main {
   max-height: 60vh;
   overflow: auto;
 }
+/* Indovina chi?: i personaggi con il disegno */
+.facce {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.faccia {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 13.5px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.faccia .av {
+  width: 68px;
+  height: 68px;
+  font-size: 28px;
+}
+.faccia b {
+  font-weight: 600;
+}
+.faccia.giu {
+  opacity: 0.3;
+}
+.faccia.scelta {
+  box-shadow: 0 0 0 3px var(--acf);
+}
+.faccione {
+  display: grid;
+  justify-items: center;
+}
+.faccione .faccia {
+  background: none;
+  font-size: 24px;
+}
+.faccione .av {
+  width: 150px;
+  height: 150px;
+}
+.categorie {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--lato, 16px));
+  padding: 2px var(--lato, 16px);
+  scrollbar-width: none;
+}
+.categorie button {
+  flex: none;
+  padding: 9px 14px;
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 600;
+}
+.categorie button[aria-pressed="true"] {
+  background: var(--tx);
+  color: var(--bg);
+}
+.btn.sotto {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+}

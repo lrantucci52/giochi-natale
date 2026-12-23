@@ -123,6 +123,28 @@ if "non-ho-mai" in G:
     scrivi("mai", "Non ho mai." + NOTA, [base(x, t=a(x["testo"])) for x in C("non-ho-mai")])
 if "disegna" in G:
     scrivi("disegna", "Disegna e indovina." + NOTA, [base(x, t=u(x["parola"])) for x in C("disegna")])
+if "dis" in C("indovina-chi")[0]:
+    CAMPI = ["Musica", "TV", "Internet e soldi", "Cinema", "Storia e cultura", "Politica e potere", "Sport", "Supereroi e fumetti", "Film e serie", "Cartoni e anime", "Videogiochi", "Miti e leggende"]
+    SEGNI = dict(zip("microfono stella pallone cuore bandiera telefono libro pistola soldi spada fulmine chitarra padella pennello casco racchetta bacchetta macchina-foto bilancia".split(), "🎤 ⭐ ⚽ ❤️ 🏛️ 📱 📖 🔫 💰 ⚔️ ⚡ 🎸 🍳 🎨 🏁 🎾 🪄 📷 ⚖️".split()))
+
+    def ritratto(x):
+        d = x["dis"]
+        segno = d.get("simbolo") or SEGNI.get(d.get("oggetto"), "")
+        if d.get("solo_iniziali"):
+            return "|||||" + segno
+        capelli = d.get("capelli", "corti")
+        if capelli == "mossi" and not x["donna"]:
+            capelli = "ciuffo"  # i capelli mossi del disegno sono lunghi
+        return "|".join([capelli, d.get("colcap", ""), d.get("testa", ""), d.get("vestito", ""), d.get("colves", ""), segno, d.get("pelle", ""), d.get("barba", ""), "+".join(d.get("viso", [])), d.get("occhiali", "")]).rstrip("|")
+
+    si = lambda v: 1 if v else 0
+    scrivi(
+        "chi",
+        "Indovina chi?. r = persona reale, d = donna, i = italiano, v = in vita, c = numero della categoria, z = il ritratto (js/comune/ritratto.js)",
+        [{"t": a(x["nome"]), "c": CAMPI.index(x["categoria"]), "r": si(x["reale"]), "d": si(x["donna"]), "i": si(x["italiano"]), **({"v": si(x["vivo"])} if x.get("vivo") is not None else {}), "z": ritratto(x)} for x in C("indovina-chi")],
+        elenco("CAMPI", CAMPI),
+        "// domande suggerite\n" + elenco("CHI_DOMANDE", [base(x, t=a(x["testo"])) for x in G["indovina-chi"]["domande"]]),
+    )
 if "missione_segreta" in X:
     scrivi("missione", "Missione segreta: parole e frasi da infilare nei discorsi." + NOTA, [base(x, t=a(x["testo"])) for x in X["missione_segreta"]["parole"]])
 if "lingua" in G:

@@ -18,6 +18,7 @@ const spia = (p, w) => {
 };
 const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
  if(m.querySelector('.mano')){const g=m.querySelector('.btn.pri');if(g&&!g.disabled&&!/Cambia/.test(g.textContent)){g.click();return} if(/Giocata|Cambia/.test(g?.textContent||''))return; const i=m.querySelector('#lib');if(i){i.value='la mia carta '+r(99);i.form.requestSubmit();return} const c=[...m.querySelectorAll('.carta1:not(.usata)')],x=c[r(c.length)]; if(x?.classList.contains('libera'))x.click();else if(x)for(const t of ['pointerdown','pointerup'])x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1})); return}
+ if(m.querySelector('.facce')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled&&r(4)===0){g.click();return} const c=[...m.querySelectorAll('.faccia:not([disabled])')];if(c.length&&(!m.querySelector('.scelta')))c[r(c.length)].click();else g?.click();return} if(m.querySelector('.faccione'))return;
  const h=[...m.querySelectorAll('.hold:not(.spiega)')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
  const pe=(b,t)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,cancelable:true}));
  if(document.querySelector('#nome')&&!window.__inviato){ if(Math.random()<.3){window.__inviato=1;const i=document.querySelector('#nome');i.value=window.__nome;i.form.requestSubmit();setTimeout(()=>window.__inviato=0,4000)} return;}

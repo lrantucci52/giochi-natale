@@ -15,6 +15,7 @@
       "lib/qrcode.js",
       "js/comune/icone.js",
       "js/comune/avatar.js",
+      "js/comune/ritratto.js",
       "js/comune/posta.js",
       "js/comune/rete.js",
       "js/comune/flotta.js",
@@ -142,8 +143,16 @@
       "js/telefono/foglio.js",
       "js/telefono/carte.js",
       "js/telefono/missione.js",
+      "js/telefono/personaggi.js",
       "js/telefono/disegno.js",
       "js/telefono/avvio.js"
+    ]
+  },
+  "chi": {
+    "css": [],
+    "js": [
+      "js/comune/ritratto.js",
+      "js/testi/chi.js"
     ]
   }
 }

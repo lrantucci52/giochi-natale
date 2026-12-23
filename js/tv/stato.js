@@ -85,7 +85,8 @@ const fresh = () => ({
   giro: 1, // a che punto è il giro
   casuale: false, // si sta andando avanti a giochi a caso
   premi: {},
-  chiMiei: [],
+  chiMiei: [], // Indovina chi: personaggi aggiunti da voi
+  chiQ: 24, // e quanti sulla scacchiera
   R: null,
   prova: null, // partita di prova con persone d'esempio (js/tv/prova.js)
   aggiungi: false, // nella prima pagina si è scelto «Aggiungi giocatori»

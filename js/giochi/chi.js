@@ -1,54 +1,51 @@
-// Gioco: Indovina chi?. Ogni lato indovina il personaggio segreto di quello dopo. I personaggi: js/testi/chi.js. Chi gioca: js/tv/sfidanti.js.
-// R.c le 24 caselle, R.seg il segreto di ogni lato, R.via le caselle abbassate da ogni lato, R.t di chi è il turno,
+// Gioco: Indovina chi?. Ogni lato indovina il personaggio segreto di quello dopo. I personaggi: js/testi/chi.js, i disegni:
+// js/comune/ritratto.js, chi gioca: js/tv/sfidanti.js, la scelta dal telefono: js/telefono/personaggi.js.
+// Un personaggio è il suo numero in TESTI.chi, oppure «m0», «m1»… per quelli aggiunti da voi (S.chiMiei).
+// Prima ogni capitano sceglie il segreto da tutto l'elenco (R.sc), poi nasce la scacchiera, uguale per tutti: i segreti e altri a caso.
+// R.c le caselle, R.seg la casella segreta di ogni lato, R.via le caselle abbassate da ogni lato, R.t di chi è il turno,
 // R.f chiede | abbassa | tenta | esito.
-const CAMPI = {
-  musica: 'mic-vocal',
-  sport: 'dumbbell',
-  inventato: 'drama',
-  cinema: 'clapperboard',
-  politica: 'landmark',
-  tv: 'tv',
-  fumetti: 'zap',
-  cartoni: 'sparkles',
-  web: 'smartphone',
-  cucina: 'chef-hat',
-  affari: 'briefcase',
-  scienza: 'flask-conical',
-  videogiochi: 'gamepad-2',
-  storia: 'scroll',
-  reali: 'crown',
-  letteratura: 'book-open',
-  religione: 'star',
-  arte: 'palette',
-  crimine: 'skull',
-  leggende: 'moon',
-  porno: 'flame',
-  mio: 'heart-handshake',
-};
 const FILTRI = { t: () => true, r: x => x.r, f: x => !x.r, i: x => x.i };
+const chiPersona = k => {
+  const x = typeof k === 'string' ? null : TESTI.chi[k];
+  return x
+    ? { t: x.t, c: x.c, z: x.z, k }
+    : { t: S.chiMiei[k.slice(1)] || '?', c: -1, z: `|||||${[...(S.chiMiei[k.slice(1)] || '?')][0].toUpperCase()}`, k };
+};
+const chiVale = (R, k) =>
+  typeof k === 'string' ? /^m\d+$/.test(k) && !!S.chiMiei[k.slice(1)] : !!TESTI.chi[k] && !!FILTRI[R.filtro](TESTI.chi[k]);
+const chiCaso = R => chiPesca(1, FILTRI[R.filtro], [])[0];
 // ne pesca n tra quelli mai usciti, poi tra gli altri
 const chiPesca = (n, vale, gia) => {
   const usati = (S.used.chi ||= []),
     L = TESTI.chi.map((x, i) => i).filter(i => vale(TESTI.chi[i]) && !gia.includes(i)),
     f = L.filter(i => !usati.includes(i)),
     r = [...mix(f), ...mix(L.filter(i => usati.includes(i)))].slice(0, n);
-  S.used.chi = [...usati.filter(i => !r.includes(i)), ...r];
+  S.used.chi = [...usati.filter(i => !r.includes(i)), ...r].slice(-400);
   return r;
 };
+// la scacchiera: i segreti, i vostri, poi metà veri e metà inventati, un terzo di donne, non più di un quarto dello stesso campo
 const chiGriglia = R => {
-  const miei = (S.chiMiei || []).map(t => ({ t, c: 'mio' })),
-    n = 24 - miei.length,
+  const N0 = S.chiQ,
     ok = FILTRI[R.filtro],
-    gia = [];
-  const aggiungi = (q, f) => {
-    const r = chiPesca(Math.max(0, Math.min(q, n - gia.length)), x => ok(x) && f(x), gia);
-    gia.push(...r);
+    dentro = [...new Set(Object.values(R.sc))];
+  for (const k of mix(S.chiMiei.map((_, i) => 'm' + i))) if (dentro.length < N0 && !dentro.includes(k)) dentro.push(k);
+  const noti = () => dentro.filter(k => typeof k === 'number').map(k => TESTI.chi[k]),
+    pieno = c => noti().filter(x => x.c === c).length >= Math.ceil(N0 / 4);
+  const aggiungi = (q, f, largo) => {
+    for (let i = 0; i < q && dentro.length < N0; i++) {
+      const r = chiPesca(1, x => ok(x) && f(x) && (largo || !pieno(x.c)), dentro);
+      if (!r.length) return;
+      dentro.push(r[0]);
+    }
   };
-  aggiungi(Math.min(8, n >> 1), x => x.d); // mai una scacchiera di soli uomini
-  if (R.filtro === 't') aggiungi(Math.round(n * 0.4) - gia.filter(i => !TESTI.chi[i].r).length, x => !x.r);
-  if (R.filtro === 't') aggiungi(n, x => x.r);
-  aggiungi(n, () => true);
-  R.c = mix([...miei, ...gia.map(i => ({ t: TESTI.chi[i].t, c: TESTI.chi[i].c, i }))]);
+  aggiungi(Math.ceil(N0 / 3) - noti().filter(x => x.d).length, x => x.d);
+  if (R.filtro === 't') aggiungi(Math.round(N0 / 2) - noti().filter(x => !x.r).length, x => !x.r);
+  if (R.filtro === 't') aggiungi(N0, x => x.r);
+  aggiungi(N0, () => true);
+  aggiungi(N0, () => true, 1);
+  const ordine = mix(dentro);
+  R.c = ordine.map(chiPersona);
+  for (const a of R.sq) R.seg[a] = ordine.indexOf(R.sc[a]);
 };
 const chiTurno = R => R.sq[R.t],
   chiRestano = (R, a) => R.c.length - (R.via[a] || []).length;
@@ -85,23 +82,49 @@ const chiProva = (R, i) => {
     buzz();
   }
 };
-const chiSegretiFatti = R => R.sq.every(i => R.vis[i]);
 const chiVia = R => {
-  for (const i of R.sq) R.seg[i] ??= rnd(R.c.length);
+  for (const i of R.sq) R.sc[i] ??= chiCaso(R);
+  chiGriglia(R);
   Object.assign(R, { s: 'gioco', t: -1, f: '', salta: {}, vinti: [], n: 0 });
   chiAvanti(R);
 };
+const chiFaccia = (x, c = '') => `<span class="av foto ${c}">${Ritratto.svg(x.z, x.c)}</span>`;
 const chiScacchiera = (R, a, tocca) =>
-  `<div class="scacchi">${R.c
+  `<div class="scacchi n${R.c.length}">${R.c
     .map((x, i) => {
       const giu = a && R.via[a].includes(i),
         fuori = a ? R.sq.filter(s => s !== a && R.via[s].includes(i)) : [],
-        dentro = `${ico(CAMPI[x.c] || 'star')}<b>${esc(x.t)}</b>${fuori.length ? `<span class="segni">${fuori.map(s => `<i style="--h:${col(s)}" title="${N(s)}"></i>`).join('')}</span>` : ''}`;
-      return tocca
-        ? `<button class="casella ${giu ? 'giu' : ''}" data-a="${tocca}" data-v="${i}" ${tocca === 'chiT' ? `aria-pressed="${giu}"` : giu ? 'disabled' : ''}>${dentro}</button>`
-        : `<div class="casella ${giu ? 'giu' : ''}">${dentro}</div>`;
+        dentro = `${chiFaccia(x)}<b>${esc(x.t)}</b>${fuori.length ? `<span class="segni">${fuori.map(s => `<i style="--h:${col(s)}" title="${N(s)}"></i>`).join('')}</span>` : ''}`;
+      return `<button class="casella ${giu ? 'giu' : ''}" data-a="${tocca}" data-v="${i}" ${tocca === 'chiT' ? `aria-pressed="${giu}"` : giu ? 'disabled' : ''}>${dentro}</button>`;
     })
     .join('')}</div>`;
+// senza telefono il capitano sceglie sulla TV, con gli altri girati
+let chiCerca = '';
+const chiElenco = R => {
+  const q = semplice(chiCerca).trim(),
+    tutti = [...(R.uno ? [] : S.chiMiei.map((_, i) => 'm' + i)), ...(q ? TESTI.chi.map((_, i) => i) : R.vetrina)],
+    L = tutti.filter(k => chiVale(R, k) && (!q || semplice(chiPersona(k).t).includes(q))).slice(0, 24);
+  return L.length
+    ? `<div class="scacchi n24">${L.map(k => {
+        const x = chiPersona(k);
+        return `<button class="casella" data-a="chiK" data-v="${k}">${chiFaccia(x)}<b>${esc(x.t)}</b></button>`;
+      }).join('')}</div>`
+    : mid('Nessuno con questo nome', 'mu');
+};
+// quello che aiuta il capitano a rispondere
+const chiFatti = x => {
+  const p = typeof x.k === 'number' && TESTI.chi[x.k];
+  if (!p) return '';
+  return [
+    p.r ? 'persona reale' : 'inventato',
+    p.d ? 'donna' : 'uomo',
+    p.r ? (p.i ? 'italiana' : 'straniera') : p.i ? 'italiano' : '',
+    p.r && p.v != null ? (p.v ? 'in vita' : 'non più in vita') : '',
+    CAMPI[p.c].toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(', ');
+};
 
 G.chi = {
   n: 'Indovina chi?',
@@ -114,22 +137,18 @@ G.chi = {
   c: '#c04fd8',
   tv: 'Domande da sì o no: scoprite il personaggio dell’altra squadra.',
   how: [
-    'Aggiungete i personaggi che volete, anche voi stessi. La TV ne mette 24 sulla scacchiera, uguale per tutti.',
-    'Il capitano di ogni squadra sceglie in segreto un personaggio. Senza telefono lo pesca la TV, con gli altri girati.',
+    `Il capitano di ogni squadra sceglie in segreto un personaggio, tra più di ${Math.floor(TESTI.chi.length / 100) * 100} e quelli che aggiungete voi.`,
+    'Poi la TV prepara la scacchiera, uguale per tutti: dentro ci sono i personaggi scelti e altri a caso.',
     'A turno una squadra fa una domanda da sì o no sul personaggio degli altri. Poi il capitano abbassa quelli esclusi.',
     'Invece della domanda si può tentare il nome. Se è sbagliato si salta il turno dopo.',
     'Il giro si completa sempre. 3 punti a chi indovina per primo.',
   ],
   init: R => {
     sfidaInit(R, 4);
-    Object.assign(R, { filtro: 't', c: [], seg: {}, via: {}, vis: {}, agg: {} });
-  },
-  segreto: (R, a) => {
-    R.seg[a] ??= rnd(R.c.length);
-    return { l: `Il personaggio di ${name(a)}`, w: R.c[R.seg[a]].t, d: 'Ricordatelo e non ditelo a nessuno.' };
+    Object.assign(R, { filtro: 't', c: [], seg: {}, sc: {}, via: {}, agg: {} });
   },
   view: R => {
-    const miei = S.chiMiei || [];
+    const miei = S.chiMiei;
     if (R.s === 'set')
       return `<div class="due pari">${sfidaView(R)}<div class="blocco"><h3>Personaggi</h3>${seg(
         'chiF',
@@ -140,35 +159,44 @@ G.chi = {
           ['i', 'Solo italiani'],
         ],
         R.filtro,
-      )}<form class="add" id="chiA"><input type="text" id="chiN" placeholder="Aggiungi un personaggio tuo" maxlength="24" autocomplete="off" aria-label="Aggiungi un personaggio"><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button>${btn('chiNoi', 'Aggiungi anche voi')}</form>${
+      )}<div class="row l"><span>Sulla scacchiera</span>${seg(
+        'chiQ',
+        [16, 24, 30].map(n => [n, n]),
+        S.chiQ,
+      )}</div><form class="add" id="chiA"><input type="text" id="chiN" placeholder="Aggiungi un personaggio tuo" maxlength="24" autocomplete="off" aria-label="Aggiungi un personaggio"><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>${row(btn('chiNoi', 'Metti anche i vostri nomi', 'sm'))}${
         miei.length
           ? `<div class="row many">${miei.map((x, i) => `<button class="chip nudo" data-a="chiX" data-v="${i}" aria-label="Togli ${esc(x)}">${esc(x)}${ico('x')}</button>`).join('')}</div>`
           : `<p class="mu">Se non aggiungete niente va bene lo stesso: ce ne sono ${TESTI.chi.length} pronti.</p>`
-      }</div></div>${R.sel.length > 1 ? btn('chiG', 'Mostra la scacchiera', 'pri') : ''}`;
-    if (R.s === 'griglia')
-      return `${mid('Qualcuno non lo conoscete? Toccate la casella e cambia.')}${chiScacchiera(R, null, 'chiC')}${btn('chiS', 'Vanno bene, si gioca', 'pri')}`;
+      }</div></div>${R.sel.length > 1 ? btn('chiG', 'Avanti, i capitani scelgono', 'pri') : ''}`;
     if (R.s === 'segreti') {
-      const f = R.sq.filter(capoTel),
-        senza = R.sq.find(i => !capoTel(i) && !R.vis[i]),
-        tutti = chiSegretiFatti(R);
-      return senza
-        ? `${avviso('Tutti girati! Guarda la TV solo')}${big(N(senza))}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn pri hold" id="hold" data-chi="${senza}">Tieni premuto per vedere</button>${R.seen ? btn('visto', 'Fatto, giratevi', '', senza) : ''}`
-        : `${big(tutti ? 'Tutti pronti' : 'Scegliete il personaggio segreto', 'l')}${tutti ? '' : mid('Lo fa il capitano, dal telefono', 'mu')}<div class="row">${f.map(i => latoTag(i, R.vis[i] ? ico('check') : '')).join('')}</div>${btn('chiVia', tutti ? 'Si comincia' : 'Comincia lo stesso', tutti ? 'pri' : '')}`;
+      const senza = R.sq.find(i => !capoTel(i) && R.sc[i] == null),
+        tutti = R.sq.every(i => R.sc[i] != null);
+      if (senza && R.apre === senza)
+        return `${mid(`<b>${N(senza)}</b>, tocca il tuo personaggio e tienilo a mente`)}<input type="text" id="chiCe" class="cercachi" value="${esc(chiCerca)}" placeholder="Cerca un nome" maxlength="24" autocomplete="off" aria-label="Cerca un personaggio"><div id="chiEl">${chiElenco(R)}</div>${row(btn('chiAl', 'Mostrane altri', 'sm'))}`;
+      if (senza)
+        return `${avviso('Tutti girati! Guarda la TV solo')}${big(N(senza))}${mid(T(senza) ? `Sceglie ${N(capo(senza))}, il personaggio della squadra` : 'Scegli il tuo personaggio segreto', 'mu')}${row(btn('chiAp', 'Sono solo io, scelgo', 'pri', senza), btn('chiCa', 'Uno a caso', '', senza))}`;
+      return `${big(tutti ? 'Tutti pronti' : 'Scegliete il personaggio segreto', 'l')}${mid(tutti ? 'Adesso nasce la scacchiera' : `Sul telefono ci sono tutti e ${TESTI.chi.length + miei.length}: si cerca per nome o per categoria`, 'mu')}<div class="row">${R.sq.map(i => latoTag(i, R.sc[i] != null ? ico('check') : '')).join('')}</div>${btn('chiVia', tutti ? 'Si comincia' : 'Scegli a caso per chi manca', tutti ? 'pri' : 'sm')}`;
     }
     if (R.s === 'fine')
-      return `${mid(R.vinti.length > 1 ? 'Hanno indovinato nello stesso giro' : 'Ha indovinato per primo', 'mu')}${big(NN(R.vinti))}<div class="row">${R.sq.map(i => `<span class="chip nudo t" style="--h:${col(i)}">${N(i)} aveva <b>${esc(R.c[R.seg[i]].t)}</b></span>`).join('')}</div>${again('Altra partita')}`;
+      return `${mid(R.vinti.length > 1 ? 'Hanno indovinato nello stesso giro' : 'Ha indovinato per primo', 'mu')}${big(NN(R.vinti))}<div class="row svelati">${R.sq
+        .map(i => {
+          const x = R.c[R.seg[i]];
+          return `<div style="--h:${col(i)}">${chiFaccia(x)}<p>${N(i)} aveva</p><b>${esc(x.t)}</b></div>`;
+        })
+        .join('')}</div>${again('Altra partita')}`;
     const a = chiTurno(R),
       b = dopo(R, a),
       stato = `<div class="row">${R.sq.map(i => `<span class="chip nudo t ${i === a ? 'attivo' : ''}" style="--h:${col(i)}">${N(i)}<b>${R.vinti.includes(i) ? ico('check') : chiRestano(R, i)}</b></span>`).join('')}</div>`;
     if (R.f === 'esito') {
-      const si = R.vinti.includes(a) && R.seg[b] === R.prova;
-      return `${stato}${mid(`${N(a)} dice`)}${big(esc(R.c[R.prova].t))}${mid(si ? 'Giusto! Era il personaggio segreto.' : 'No, non è il personaggio. Al prossimo giro saltano il turno.')}${btn('chiN', 'Avanti', 'pri')}`;
+      const si = R.vinti.includes(a) && R.seg[b] === R.prova,
+        x = R.c[R.prova];
+      return `${stato}${mid(`${N(a)} dice`)}${chiFaccia(x, 'grande')}${big(esc(x.t))}${mid(si ? 'Giusto! Era il personaggio segreto.' : 'No, non è il personaggio. Al prossimo giro saltano il turno.')}${btn('chiN', 'Avanti', 'pri')}`;
     }
     const testa =
       R.f === 'chiede'
-        ? `${mid(`<b>${N(a)}</b> fa una domanda a <b>${N(b)}</b>${R.q == null ? '' : `: «${CHI_DOMANDE[R.q].t}»`}`)}`
+        ? mid(`<b>${N(a)}</b> fa una domanda a <b>${N(b)}</b>${R.q == null ? '' : `: «${CHI_DOMANDE[R.q].t}»`}`)
         : R.f === 'abbassa'
-          ? `${mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, abbassate i personaggi esclusi`)}`
+          ? mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, abbassate i personaggi esclusi`)
           : mid(`${N(a)}, quale nome dite?`);
     return `${stato}${testa}${chiScacchiera(R, a, R.f === 'tenta' ? 'chiPr' : 'chiT')}${
       R.f === 'chiede'
@@ -188,32 +216,32 @@ G.chi = {
     const a = latoDi(R, id),
       mio = a && capo(a) === id;
     if (R.s === 'set')
-      return (S.chiMiei || []).length < 12
+      return S.chiMiei.length < 12
         ? {
             v: 'testo',
             lib: 1,
             k: `ca${R.id}.${R.agg[id] || 0}`,
             max: 24,
             t: 'Aggiungi un personaggio famoso',
-            s: R.agg[id] ? 'Aggiunto! Se vuoi, scrivine un altro.' : 'Se vuoi: comparirà sulla scacchiera.',
+            s: R.agg[id] ? 'Aggiunto! Se vuoi, scrivine un altro.' : 'Se vuoi: comparirà tra quelli da scegliere.',
           }
         : { v: 'attesa', t: 'Indovina chi?', s: 'I personaggi aggiunti bastano. Guarda la TV.' };
     if (!a) return { v: 'attesa', t: 'Indovina chi?', s: 'Stavolta fai il tifo. Guarda la TV.' };
     if (R.s === 'segreti')
       return mio
-        ? {
-            v: 'scegli',
-            k: 'cs' + R.id,
-            fi: 1,
-            t: 'Scegli il personaggio segreto',
-            s: 'Gli altri dovranno indovinarlo. Mostralo solo alla tua squadra.',
-            my: R.vis[a] ? R.seg[a] : null,
-            o: R.c.map((x, i) => [i, x.t]),
-          }
-        : { v: 'attesa', t: 'Quasi pronti', s: `${name(capo(a))} sceglie il personaggio della squadra.` };
+        ? { v: 'personaggio', k: 'cs' + R.id, f: R.filtro, miei: S.chiMiei, my: R.sc[a] ?? null }
+        : {
+            v: 'attesa',
+            t: R.sc[a] == null ? 'Quasi pronti' : 'Scelto!',
+            s:
+              R.sc[a] == null
+                ? `${name(capo(a))} sceglie il personaggio della squadra: consigliatelo sottovoce.`
+                : `Avete ${chiPersona(R.sc[a]).t}. Non ditelo a nessuno.`,
+          };
     if (R.s !== 'gioco') return null;
     const t = chiTurno(R),
-      b = dopo(R, t);
+      b = dopo(R, t),
+      caselle = () => R.c.map((x, i) => [i, x.t, x.z, x.c]);
     if (mio && a === t) {
       if (R.f === 'chiede')
         return {
@@ -229,40 +257,41 @@ G.chi = {
         };
       if (R.f === 'abbassa')
         return {
-          v: 'scegli',
+          v: 'facce',
           k: `cb${R.id}.${R.n}`,
           m: 1,
-          fi: 1,
-          x: 1,
           t: `Risposta: ${R.risp ? 'sì' : 'no'}`,
           s: 'Tocca i personaggi da escludere.',
           my: R.via[a],
-          o: R.c.map((x, i) => [i, x.t]),
-          ok: 'Fatto',
+          o: caselle(),
         };
       if (R.f === 'tenta')
         return {
-          v: 'scegli',
+          v: 'facce',
           k: `cp${R.id}.${R.n}`,
-          fi: 1,
           t: 'Chi è?',
           s: 'Se sbagliate saltate il prossimo turno.',
-          o: R.c.map((x, i) => [i, x.t]).filter(([i]) => !R.via[a].includes(i)),
+          my: null,
+          o: caselle().filter(([i]) => !R.via[a].includes(i)),
         };
     }
-    if (mio && a === b && R.f === 'chiede')
+    if (mio && a === b && R.f === 'chiede') {
+      const x = R.c[R.seg[a]];
       return {
         v: 'parola',
         k: `cr${R.id}.${R.n}`,
         t: `${name(t)} fa una domanda`,
         w: 'Che cosa rispondi?',
-        s: 'Se è un’opinione, vale quello che pensa la tua squadra.',
+        s: chiFatti(x)
+          ? `Il vostro: ${chiFatti(x)}. Se è un’opinione, decidete voi.`
+          : 'Se è un’opinione, vale quello che pensa la tua squadra.',
         b: [
           ['chiR', 1, 'Sì', 'ok'],
           ['chiR', 0, 'No', 'pri'],
           ['chiR', -1, 'Non si può dire', ''],
         ],
       };
+    }
     return {
       v: 'attesa',
       t: a === t ? 'Tocca alla tua squadra' : a === b ? 'Fanno la domanda a voi' : 'Indovina chi?',
@@ -287,10 +316,8 @@ G.chi = {
     }
     const a = latoDi(R, id);
     if (!a || capo(a) !== id) return;
-    if (k === 'cs' + R.id && R.s === 'segreti' && R.c[v]) {
-      R.seg[a] = +v;
-      R.vis[a] = true;
-    } else if (R.s === 'gioco' && chiTurno(R) === a) {
+    if (k === 'cs' + R.id && R.s === 'segreti' && chiVale(R, v)) R.sc[a] = v;
+    else if (R.s === 'gioco' && chiTurno(R) === a) {
       if (k === `cb${R.id}.${R.n}` && R.f === 'abbassa' && Array.isArray(v))
         R.via[a] = [...new Set(v.filter(i => R.c[i]).map(Number))];
       if (k === `cp${R.id}.${R.n}` && R.f === 'tenta' && R.c[v] && !R.via[a].includes(+v)) chiProva(R, +v);
@@ -303,37 +330,60 @@ G.chi = {
 };
 const chiAggiungi = t => {
   t = String(t).replace(/\s+/g, ' ').trim().slice(0, 24);
-  const L = (S.chiMiei ||= []);
+  const L = S.chiMiei;
   if (!t || L.length >= 12) return false;
   if (!L.some(x => x.toLowerCase() === t.toLowerCase())) L.push(t);
   return true;
+};
+const chiVetrina = R => {
+  R.uno = 0;
+  R.vetrina = chiPesca(24, FILTRI[R.filtro], []);
 };
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   chiF: v => (S.R.filtro = v),
-  chiX: v => S.chiMiei.splice(+v, 1),
+  chiQ: v => {
+    S.chiQ = +v;
+  },
+  chiX: v => {
+    S.chiMiei.splice(+v, 1);
+  },
   chiNoi: () => {
-    const c = here().filter(p => !(S.chiMiei || []).some(x => x.toLowerCase() === p.name.toLowerCase()));
+    const c = here().filter(p => !S.chiMiei.some(x => x.toLowerCase() === p.name.toLowerCase()));
     c.forEach(p => chiAggiungi(p.name));
-    if ((S.chiMiei || []).length >= 12) say('Se ne possono aggiungere 12: togliete chi volete');
+    if (S.chiMiei.length >= 12) say('Se ne possono aggiungere 12: togliete chi volete');
   },
   chiG: () => {
     const R = S.R;
     R.sq = mix(R.sel);
     R.sq.forEach(i => (R.via[i] = []));
-    chiGriglia(R);
-    R.s = 'griglia';
+    R.s = 'segreti';
   },
-  chiC: v => {
+  chiAp: v => {
+    chiCerca = '';
+    chiVetrina(S.R);
+    S.R.apre = v;
+  },
+  chiAl: () => {
+    chiCerca = '';
+    chiVetrina(S.R);
+  },
+  chiK: v => {
     const R = S.R,
-      x = R.c[v],
-      gia = R.c.map(y => y.i).filter(i => i != null),
-      ok = FILTRI[R.filtro],
-      i = chiPesca(1, y => ok(y) && (x.i == null || !y.r === !TESTI.chi[x.i].r), gia)[0];
-    if (i != null) R.c[v] = { t: TESTI.chi[i].t, c: TESTI.chi[i].c, i };
+      k = v[0] === 'm' ? v : +v;
+    if (chiVale(R, k)) R.sc[R.apre] = k;
+    R.apre = null;
+    say('Scelto. Potete girarvi');
   },
-  chiS: () => (S.R.s = 'segreti'),
+  chiCa: v => {
+    // a caso, ma chi sceglie lo deve vedere: si apre l'elenco con quello solo
+    const R = S.R;
+    chiCerca = '';
+    R.vetrina = [chiCaso(R)];
+    R.uno = 1;
+    R.apre = v;
+  },
   chiVia: () => chiVia(S.R),
   chiR: v => {
     const R = S.R;

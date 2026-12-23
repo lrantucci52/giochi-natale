@@ -72,10 +72,9 @@ fs.mkdirSync(O, { recursive: true });
     () => {
       ACT.chiG();
       S.R.sq = ['p1', 'p2'];
-      ACT.chiS();
       render();
     },
-    ['.fitte', '.fitte'],
+    ['.categorie', '.categorie'],
   );
   await f(
     '05chichiede',
@@ -93,7 +92,7 @@ fs.mkdirSync(O, { recursive: true });
       ACT.chiR(1);
       render();
     },
-    ['.fitte', '.icona'],
+    ['.facce', '.icona'],
   );
   await f(
     '07navi',

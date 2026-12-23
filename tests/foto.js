@@ -158,10 +158,6 @@ fs.mkdirSync(O, { recursive: true });
     S.lup.modo = 'narr';
     render();
   });
-  await f('31lupusnarr2', () => {
-    ACT.lupW();
-    render();
-  });
   await f('32regole', () => {
     start('lupus');
     render();
@@ -175,12 +171,8 @@ fs.mkdirSync(O, { recursive: true });
     S.chiMiei = ['Zia Pina', 'Il prof di latino'];
     render();
   });
-  await f('41chigriglia', () => {
-    ACT.chiG();
-    render();
-  });
   await f('42chisegreti', () => {
-    ACT.chiS();
+    ACT.chiG();
     render();
   });
   await f('43chigioco', () => {

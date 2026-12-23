@@ -185,5 +185,5 @@ const Avatar = (() => {
     const taglia = x => (H?.[0] && x ? `<svg x="0" y="35" width="100" height="65" viewBox="0 35 100 65">${x}</svg>` : x);
     return `<svg class="vis" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${SFONDI[sf]}"/>${taglia(dietro)}<ellipse cx="50" cy="110" rx="37" ry="25" fill="${MAGLIE[sf]}"/><path d="M41 72H59V86A9 7 0 0 1 41 86Z" fill="${s}"/><path d="M41 78Q50 86 59 78V82Q50 89 41 82Z" fill="#00000022"/>${c(28, 56, 5, s)}${c(72, 56, 5, s)}<rect x="28" y="24" width="44" height="57" rx="22" fill="${s}"/>${BARBE[barba](h)}${taglia(davanti)}${l('M50 57.5Q47.8 62 50.8 62', '#0000002e', 2)}${VISI[viso](pelle > 3 && col < 3 ? '#1d0f0a' : cap ? h : '#54382a', scuro)}${OCCHIALI[occ]()}${H ? H[1]() : ''}</svg>`;
   };
-  return { PARTI, SFONDI, ok, caso, svg };
+  return { PARTI, SFONDI, ok, caso, svg, pezzi: { p, c, l, CAP, CAPELLI, BARBE, CAPPELLI, lenti } };
 })();
