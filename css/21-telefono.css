@@ -918,10 +918,11 @@ body:has(#mis.giu:not([hidden])) main {
 }
 .fotina img {
   display: block;
-  width: 100%;
+  width: min(100%, 38vh * var(--r));
   height: auto;
-  max-height: 38vh;
-  object-fit: contain;
+  aspect-ratio: var(--r);
+  margin: 0 auto;
+  object-fit: cover;
 }
 .provini {
   display: grid;

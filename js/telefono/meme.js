@@ -1,6 +1,8 @@
 // Telefono: Che meme!. La foto sopra la battuta da scrivere, e la scelta tra sei foto.
+// le proporzioni, e da dove si guarda se una parte è vuota
+const fotoStile = f => `--r:${(f.w / f.h).toFixed(3)}${f.p == null ? '' : `;object-position:${f.p}`}`;
 const fotina = f => {
-  const i = el('img', { src: f.src, width: f.w, height: f.h, alt: f.t, referrerpolicy: 'no-referrer' }),
+  const i = el('img', { src: f.src, width: f.w, height: f.h, alt: f.t, style: fotoStile(f), referrerpolicy: 'no-referrer' }),
     x = el('div', { class: 'fotina' }, i);
   // se non si carica si guarda quella sulla TV
   i.addEventListener('error', () => x.replaceWith(el('p', { class: 's' }, 'La foto è sulla TV.')));
@@ -27,7 +29,7 @@ Object.assign(V, {
               },
             },
           },
-          el('img', { src: f.src, alt: '', referrerpolicy: 'no-referrer' }),
+          el('img', { src: f.src, alt: '', style: fotoStile(f), referrerpolicy: 'no-referrer' }),
         ),
       ),
     ),

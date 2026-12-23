@@ -1,4 +1,35 @@
-/* TV: adattamento agli schermi piccoli. */
+/* TV: adattamento quando lo schermo principale è un tablet o un telefono. */
+/* il consiglio su come tenerlo si vede solo lì */
+.fascia.consiglio,
+.consiglio .girato {
+  display: none;
+}
+@media (max-width: 1000px) and (orientation: portrait), (max-height: 500px) {
+  .fascia.consiglio {
+    display: flex;
+    flex-wrap: nowrap;
+    font-weight: 500;
+  }
+}
+@media (max-height: 500px) {
+  .consiglio .dritto {
+    display: none;
+  }
+  .consiglio .girato {
+    display: inline;
+  }
+}
+@media (max-width: 1180px) {
+  .top {
+    flex-wrap: nowrap;
+  }
+  .top h1 {
+    min-width: 0;
+  }
+  .tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 @media (max-width: 1000px) {
   .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -45,10 +76,6 @@
   .tappe {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .quiz {
-    overflow-x: auto;
-    grid-template-columns: repeat(var(--n), minmax(7rem, 1fr));
-  }
   .halves,
   .entra,
   .lista.r2 {
@@ -67,7 +94,7 @@
     padding: 1.2rem;
   }
   .bar {
-    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 8.6rem minmax(0, 1fr) auto;
     font-size: 1rem;
   }
 }
@@ -139,5 +166,301 @@
   }
   .qr {
     width: min(100%, 17rem);
+  }
+}
+
+/* tablet dritto e telefono dritto: una colonna sola */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .add {
+    flex-wrap: wrap;
+  }
+  .add input[type="text"] {
+    flex: 1 1 100%;
+  }
+  .add .pri {
+    margin-left: auto;
+  }
+  .big,
+  .casella b,
+  .podio b,
+  .bar {
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+  }
+  .memedue,
+  .memedue.mentre,
+  .finale:has(.podio) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .meme img,
+  .memedue .meme img,
+  .memedue .meme img:only-child {
+    --larga: 92vw;
+    --alta: 32vh;
+  }
+  .scacchi.n50 {
+    --d: 5vh;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .scacchi.n24,
+  .scacchi.n30 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .scacchi.n16 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .n50 .casella {
+    height: auto;
+  }
+}
+
+/* testata su una riga con le sole icone, pulsante principale sempre a portata di dito */
+@media (max-width: 1000px), (max-height: 500px) {
+  .stage > .pri,
+  .stage > .row:has(> .pri) {
+    position: sticky;
+    bottom: 10px;
+    z-index: 2;
+  }
+  .stage > .row:has(> .pri) .btn:not(.pri) {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .top .btn {
+    flex: none;
+    gap: 0;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  .top .btn .i {
+    width: 21px;
+    height: 21px;
+  }
+}
+/* telefono, dritto o girato: testi e margini più piccoli */
+@media (max-width: 640px), (max-height: 500px) {
+  .top {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: max(10px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right)) 8px
+      max(16px, env(safe-area-inset-left));
+  }
+  .top h1 {
+    min-width: 0;
+    font-size: 21px;
+    line-height: 1.12;
+  }
+  .top h1 small {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .top .btn {
+    width: 44px;
+    height: 44px;
+  }
+  .stage .pri {
+    font-size: 18px;
+    box-shadow: 0 6px 20px #0003;
+  }
+  .big {
+    font-size: 34px;
+  }
+  .big.l {
+    font-size: 26px;
+  }
+  .card {
+    padding: 1.2rem;
+  }
+}
+@media (max-width: 640px) {
+  .top .icona,
+  .top [data-a="volume"],
+  .top [data-a="full"] {
+    display: none;
+  }
+  .tile b {
+    font-size: 15px;
+  }
+  .scacchi.n50 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .scacchi.n24,
+  .scacchi.n30,
+  .scacchi.n16 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* Jeopardy: una riga per categoria */
+  .quiz {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .quiz > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .quiz b,
+  .quiz .lungo {
+    flex: 1 0 100%;
+    place-items: start;
+    font-size: 15px;
+  }
+  .quiz button,
+  .quiz span {
+    flex: 1 1 0;
+    height: 46px;
+    border-radius: 12px;
+    font-size: 19px;
+  }
+  .big.boom {
+    font-size: 27vw;
+  }
+  .casella b {
+    font-size: 12.5px;
+  }
+  .podio b {
+    font-size: 16px;
+  }
+  .gradu.due2 {
+    grid-auto-flow: row;
+    grid-template: none;
+    width: 100%;
+  }
+  .lettere {
+    letter-spacing: 0.1em;
+  }
+}
+@media (max-height: 500px) {
+  html {
+    font-size: 13px;
+  }
+  .stage {
+    gap: 0.8rem;
+    padding: 0;
+  }
+  main {
+    padding-bottom: 4.6rem;
+  }
+  nav {
+    bottom: 6px;
+  }
+  nav button {
+    min-height: 40px;
+    padding: 0.3rem 1rem;
+  }
+  .partita nav {
+    padding-bottom: 0.6rem;
+  }
+  .due,
+  .due.inv {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .big {
+    font-size: 32px;
+  }
+  .memedue {
+    align-items: start;
+  }
+  .quiz > div {
+    grid-template-rows: 2.6rem;
+    grid-auto-rows: 34px;
+    gap: 5px;
+  }
+  .quiz button {
+    font-size: 20px;
+    border-radius: 11px;
+  }
+  .gradu > div {
+    gap: 0.5rem;
+    padding: 0.35rem 0.8rem;
+    font-size: 14px;
+  }
+  .podio .p1 {
+    min-height: 7rem;
+  }
+  .podio .p2 {
+    min-height: 5.4rem;
+  }
+  .podio .p3 {
+    min-height: 4.2rem;
+  }
+  .qr {
+    width: min(100%, 60vh);
+  }
+  .scacchi.n24 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .scacchi.n50 {
+    --d: 38px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .n50 .casella {
+    height: auto;
+  }
+  .casella b,
+  .n50 .casella b {
+    font-size: 11.5px;
+  }
+}
+/* i telefoni più piccoli */
+@media (max-width: 360px) {
+  .top h1 {
+    font-size: 19px;
+  }
+  .top .btn,
+  .top .tondo {
+    width: 40px;
+    height: 40px;
+  }
+  .partita .top h1 small {
+    display: none;
+  }
+  .bar {
+    grid-template-columns: 6.8rem minmax(0, 1fr) auto;
+    gap: 0.4rem;
+    font-size: 14px;
+  }
+  .bar .tondo {
+    width: 40px;
+    height: 40px;
+  }
+  .tile {
+    padding: 0.8rem;
+    gap: 0.4rem 0.55rem;
+  }
+  .tile b {
+    font-size: 14px;
+  }
+  .tile .icona {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+  .casella b,
+  .n50 .casella b {
+    font-size: 11px;
+  }
+}
+@media (max-width: 640px) {
+  .cast:has(~ .card) > div,
+  .cast > div {
+    gap: 0.2rem 0.7rem;
+    padding: 0.9rem 1rem;
+  }
+  .cast:has(~ .card) .av,
+  .cast .av {
+    font-size: 1.5rem;
+  }
+  .cast:has(~ .card) .big,
+  .cast .big {
+    font-size: 23px;
   }
 }

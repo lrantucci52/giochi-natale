@@ -1187,6 +1187,8 @@ dialog .carta {
   width: min(var(--larga, 100%), var(--alta) * var(--r));
   max-width: 100%;
   height: auto;
+  aspect-ratio: var(--r);
+  object-fit: cover;
 }
 .meme.sola {
   min-width: min(34rem, 100%);
@@ -1229,6 +1231,15 @@ dialog .carta {
 }
 .memedue .meme {
   min-width: 0;
+}
+.memedue .meme:has(figcaption) {
+  min-width: min(24rem, 100%);
+}
+.memedue .dette {
+  gap: 0.5rem;
+}
+.memedue .dette > div {
+  padding-block: 0.5rem;
 }
 .memedue .meme img {
   --larga: 42vw;

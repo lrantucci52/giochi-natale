@@ -157,13 +157,18 @@ const sideView = () =>
       : ''
   }`;
 
+// su un telefono o un tablet usato come schermo principale: si vede solo lì (css/15-schermi.css), finché non lo si chiude
+const consiglio = () =>
+  S.consiglio
+    ? ''
+    : `<div class="fascia consiglio"><span><span class="dritto">Giratelo di lato: si vede tutto più grande e si scorre meno.</span><span class="girato">Va bene anche così. Se avete un computer o un tablet, da lì si vede meglio, soprattutto con la TV.</span></span>${btn('consiglio', 'Va bene', 'sm')}</div>`;
 let nuovaV = false; // c'è una versione nuova del sito: js/tv/avvio.js
 Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
   entra: () => {
     const n = here().length;
     if (!S.people.length && !S.aggiungi)
-      return `<div class="stage">${big('Giochi di Natale')}<div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
+      return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
     return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}${audioView()}</div></div>
     <div class="row many" style="max-width:80rem">${here()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
@@ -176,7 +181,7 @@ Object.assign(VIEW, {
     }</div>`;
   },
   home: () =>
-    `${nuovaV ? `<div class="avviso"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}<div class="filtri">${seg('cat', Object.entries(CATEGORIE_G), S.cat)}<label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca un gioco" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`,
+    `${consiglio()}${nuovaV ? `<div class="fascia"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}<div class="filtri">${seg('cat', Object.entries(CATEGORIE_G), S.cat)}<label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca un gioco" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`,
   libero: () => {
     const L = S.libero;
     return !here().length
@@ -222,6 +227,9 @@ Object.assign(VIEW, {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  consiglio: () => {
+    S.consiglio = 1;
+  },
   ricarica: () => {
     location.reload();
     return 2;

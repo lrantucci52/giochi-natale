@@ -1,6 +1,6 @@
 /* TV: elenco dei giochi, ingresso, squadre, classifica, podio. */
 /* elenco dei giochi: schede tranquille, il colore è solo nell'icona */
-.avviso {
+.fascia {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -11,6 +11,10 @@
   border-radius: 1.2rem;
   background: var(--card);
   font-weight: 600;
+}
+.fascia .btn {
+  flex: none;
+  white-space: nowrap;
 }
 .filtri {
   display: flex;
