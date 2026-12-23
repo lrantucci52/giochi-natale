@@ -1,45 +1,54 @@
-// Gioco: Prova a non ridere. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/ridere.js.
+// Gioco: Prova a non ridere. Uno resiste, uno lo fa ridere, un pulsante solo. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/ridere.js.
 G.ridere = {
   n: 'Prova a non ridere',
-  sub: 'Chi ride è fuori',
+  min: 2,
+  sub: 'Chi ride perde',
   ic: 'laugh',
   c: '#f2662b',
-  tv: 'Chi ride è fuori.',
-  need: 'Servono bicchieri d’acqua e un asciugamano',
+  tv: 'Quarantacinque secondi senza ridere.',
+  need: 'Servono un bicchiere d’acqua e un asciugamano, ma si può fare anche senz’acqua',
   how: [
-    'Due persone si siedono di fronte con un piccolo sorso d’acqua in bocca. Versione asciutta: senza acqua, perde chi mostra i denti.',
-    'Il giullare ha 45 secondi per farle ridere con quello che appare in TV.',
-    '1 punto a chi resiste, 1 al giullare per ognuno che cede.',
+    'Uno si mette in bocca un sorso d’acqua: per 45 secondi non deve ridere.',
+    'L’altro prova a farlo ridere con l’idea che appare sulla TV. Se non gli piace, ne chiede un’altra.',
+    'Se ride, toccate «Ha riso!» e il punto va a chi ce l’ha fatta. Se il tempo finisce, va a chi ha resistito.',
   ],
   init: R => {
-    R.ps = draw('ridere', 3);
+    R.ps = draw('ridere', 2);
     R.i = deal('ridere');
   },
   view: R =>
     R.s === 0
-      ? `${cast(['Resiste', 'Resiste', 'Giullare'])}${btn('timer', 'Via, 45 secondi', 'pri', 45)}`
+      ? `${cast(['Non deve ridere', 'Lo fa ridere'])}${btn('timer', 'Via, 45 secondi', 'pri', 45)}`
       : R.s === 1
-        ? `${mid(`${N(R.ps[2])}, tocca a te`)}${card(tx(R).t, info(R))}${time()}${row(btn('step', 'Hanno riso tutti e due', '', 2), btn('hint', 'Cambia'), pausa())}`
-        : R.s === 2
-          ? `${big('Chi ha riso?')}${pick(R.ps.slice(0, 2).map(P))}${btn('ridere', R.sel.length ? 'Conferma' : 'Nessuno dei due', 'pri')}`
-          : `${big(R.sel.length === 2 ? 'Vince il giullare' : R.sel.length ? 'Uno ha ceduto' : 'Facce di pietra')}${again()}`,
-  end: R => {
-    R.s = 2;
-    buzz();
-  },
+        ? `${mid(`<b>${N(R.ps[1])}</b>, fai ridere <b>${N(R.ps[0])}</b>`)}${card(tx(R).t)}${time()}${btn('riso', 'Ha riso!', 'pri grande')}${row(btn('hint', 'Un’altra idea', 'sm'), pausa())}`
+        : `${mid(R.riso ? `${N(R.ps[0])} ha riso` : `${N(R.ps[0])} ha resistito`)}${big(`Vince ${N(R.ps[R.riso ? 1 : 0])}`)}${R.riv ? '' : btn('rivincita', 'Ora al contrario', 'sm')}${again()}`,
+  tel: (R, id) =>
+    R.s !== 1 || !R.ps.includes(id)
+      ? null
+      : id === R.ps[1]
+        ? segreta(R, id, `Fai ridere ${name(R.ps[0])}`, tx(R).t, 'Hai 45 secondi. Vale tutto, tranne toccare.', [
+            ['hint', '', 'Un’altra idea', ''],
+          ])
+        : { v: 'attesa', t: 'Non ridere!', s: 'Guarda chi hai davanti e resisti 45 secondi.' },
+  end: R => risoFine(R, false),
+};
+
+const risoFine = (R, riso) => {
+  basta(R);
+  R.riso = riso;
+  R.s = 2;
+  if (riso) buzz();
+  award([[R.ps[riso ? 1 : 0], 1]]);
 };
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  ridere: () => {
+  riso: () => {
+    if (S.R.s === 1) risoFine(S.R, true);
+  },
+  // gli stessi due, a parti scambiate
+  rivincita: () => {
     const R = S.R;
-    award([
-      ...R.ps
-        .slice(0, 2)
-        .filter(i => !R.sel.includes(i))
-        .map(i => [i, 1]),
-      [R.ps[2], R.sel.length],
-    ]);
-    R.s = 3;
+    Object.assign(R, { id: ++S.bn, s: 0, ps: [R.ps[1], R.ps[0]], i: deal('ridere'), riv: 1 });
   },
 });

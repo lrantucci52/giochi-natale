@@ -39,7 +39,13 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     hold(1);
   } else if (e.target.id === 'cerca' && e.key === 'Enter') $('#elenco .tile')?.click();
-  else if (e.key === 'Escape' && side) {
+  else if (e.target.dataset?.gir && e.key === 'Enter') {
+    // invio passa alla scelta dopo, e dopo l'ultima ne aggiunge una
+    e.preventDefault();
+    const dopo = $(`#gir${+e.target.dataset.gir + 1}`);
+    if (dopo) dopo.focus();
+    else if (e.target.value.trim()) $('[data-a=girN]')?.click();
+  } else if (e.key === 'Escape' && side) {
     ACT.side();
     render({ a: 'side' });
   }
@@ -99,6 +105,9 @@ document.addEventListener('input', e => {
     S.cerca = t.value;
     $('#elenco').innerHTML = elencoView();
     app.fatto = '';
+  } else if (d.gir) {
+    S.gir.c[d.gir].t = t.value;
+    S.gir.e = null;
   } else if (t.id === 'lib') S.libero.t = t.value;
   else if (t.id === 'vol') {
     S.vol = +t.value;
@@ -125,5 +134,5 @@ document.addEventListener('change', e => {
   } else if (pr) {
     premiScrivi(pr, e.target.value);
     poi();
-  } else if (e.target.dataset.nome || e.target.dataset.punta) poi();
+  } else if (e.target.dataset.nome || e.target.dataset.punta || e.target.dataset.gir) poi();
 });

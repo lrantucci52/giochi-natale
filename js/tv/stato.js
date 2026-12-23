@@ -88,6 +88,22 @@ const fresh = () => ({
   giro: 1, // a che punto è il giro
   casuale: false, // si sta andando avanti a giochi a caso
   premi: {},
+  // La ruota (js/tv/ruota.js)
+  gir: {
+    m: '',
+    via: [],
+    s: [
+      { t: 'Sì', w: 1 },
+      { t: 'No', w: 1 },
+    ],
+    c: [
+      { t: '', w: 1 },
+      { t: '', w: 1 },
+      { t: '', w: 1 },
+    ],
+    a: 0,
+    e: null,
+  },
   chiMiei: [], // Indovina chi: personaggi aggiunti da voi
   chiQ: 24, // e quanti sulla scacchiera
   R: null,

@@ -6,7 +6,7 @@ const ESEMPI = {
  "impostore": "La parola è Sauna. Gli indizi: “caldo”, “sudore”, “legno”. L’impostore sa solo che è un luogo, dice “relax” e spera. Lo scoprite?",
  "manche": "Parola: Dentista. Prima la spieghi (“quello che ti cura i denti”), poi dici una parola sola (“trapano”), poi la mimi.",
  "lati": "Sette scelgono “Essere l’unico sobrio della serata”, tre “Essere l’unico ubriaco”: i sette prendono il punto.",
- "ridere": "Due si guardano con l’acqua in bocca. Il giullare vende una ciabatta in televendita. Chi ride perde.",
+ "ridere": "Sara ha l’acqua in bocca. Luca le vende una ciabatta come in televendita. Sara ride dopo 20 secondi: punto a Luca.",
  "canta": "Canticchi “Albachiara” a bocca chiusa, la tua squadra dice il titolo entro 30 secondi.",
  "stress": "“Quanto fa 7 per 8?” mentre qualcuno ti canta accanto. Rispondi 56 ed è un punto.",
  "sfide": "Prova: biscotto dalla fronte alla bocca senza mani. Chi finisce prima vince.",

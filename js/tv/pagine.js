@@ -27,6 +27,7 @@ const TIT = {
   santa: 'Secret Santa',
   libero: 'Un gioco vostro',
   premi: 'Premi',
+  ruota: 'La ruota',
   fine: 'Fine della serata',
 };
 const topView = () => {

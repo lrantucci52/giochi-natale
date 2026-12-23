@@ -6,7 +6,7 @@ const TIPI = {
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'soldi']],
   squadre: ['A squadre', ['intesa', 'manche', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'sfide', 'ridere']],
-  natale: ['Natale e altro', ['santa', 'tombola', 'libero', 'premi']],
+  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'libero', 'premi']],
 };
 const FRASI_G = {
   meme: 'Scrivete la battuta su un meme famoso, poi votate la migliore',
@@ -35,10 +35,11 @@ const FRASI_G = {
   cinque: 'Tre risposte in cinque secondi',
   stress: 'Cinque domande facili mentre uno ti disturba',
   sfide: 'Uno contro uno, un minuto, oggetti di casa',
-  ridere: 'Acqua in bocca e niente risate, chi cede perde',
+  ridere: 'Uno ha l’acqua in bocca, l’altro lo deve far ridere',
   tombola: 'Cartelle sul telefono o di carta',
   santa: 'Chi scarta, in che ordine, e che voto prende il regalo',
   libero: 'Briscola, Uno, quello che volete: qui segnate chi vince',
+  ruota: 'Estrae una persona, un sì o no, o quello che scrivete voi',
   premi: 'Quanti soldi ci sono e come si dividono',
 };
 // quelli che non sono giochi della TV: aprono la loro pagina
@@ -51,6 +52,13 @@ const TINFO = {
     c: '#6b6b75',
   },
   santa: { n: 'Secret Santa', sub: 'Si scarta e si vota', cerca: 'regali natale pacchi voto', ic: 'gift', c: '#1f8a4c' },
+  ruota: {
+    n: 'La ruota',
+    sub: 'Persone o scelte a caso',
+    cerca: 'sorteggio estrazione caso gira probabilita decidere',
+    ic: 'chart-pie',
+    c: '#0f8f8c',
+  },
   premi: { n: 'Premi in soldi', sub: 'Quanto a testa', cerca: 'montepremi euro quota vincita', ic: 'trophy', c: '#b8860b' },
 };
 const TILES = Object.values(TIPI)

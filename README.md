@@ -63,6 +63,7 @@ node tests/server.js                         tenerlo acceso per le prove qui sot
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
+node tests/ruota.js                          la ruota e Prova a non ridere
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono

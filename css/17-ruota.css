@@ -1,0 +1,125 @@
+/* TV: la ruota (js/tv/ruota.js) */
+.girella {
+  display: grid;
+  grid-template-columns: minmax(0, min(46vw, 74vh)) minmax(0, 42rem);
+  gap: 3rem;
+  align-items: center;
+  justify-content: center;
+}
+.girella > div {
+  display: grid;
+  gap: 1.3rem;
+  justify-items: center;
+  text-align: center;
+}
+.girella .lista {
+  width: 100%;
+  text-align: left;
+}
+.girella .lista > * {
+  padding: 0.6rem 1rem;
+}
+.girella .lista input {
+  min-width: 0;
+  background: none;
+  padding-inline: 0.3rem;
+}
+.girella .pc {
+  min-width: 3.4rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.disco {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 50%;
+}
+.disco:disabled {
+  opacity: 1;
+}
+.disco svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.disco path {
+  stroke: var(--bg);
+  stroke-width: 0.5;
+}
+.disco text {
+  fill: #fff;
+  font-weight: 700;
+  text-anchor: end;
+  dominant-baseline: central;
+}
+.disco .freccia {
+  fill: var(--tx);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.girella .chip[aria-pressed="true"] {
+  background: var(--card);
+  color: inherit;
+}
+.girella .chip.fuori {
+  background: none;
+  color: var(--mu);
+  text-decoration: line-through;
+}
+.girella .chip.fuori .av {
+  opacity: 0.35;
+}
+.esito {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  animation: esito 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.esito .av {
+  width: 5rem;
+  height: 5rem;
+}
+@keyframes esito {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
+  .girella {
+    grid-template-columns: minmax(0, 34rem);
+    gap: 1.6rem;
+  }
+  .disco {
+    width: min(100%, 48vh);
+    margin: 0 auto;
+  }
+  /* la scritta su una riga, la probabilità sotto */
+  .girella .lista > * {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .girella .lista input {
+    flex: 1 1 calc(100% - 6rem);
+  }
+  .girella .lista [data-a="girX"] {
+    order: 1;
+  }
+  .girella .lista input ~ :not([data-a="girX"]) {
+    order: 2;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .girella {
+    gap: 1.6rem;
+    align-items: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esito {
+    animation: none;
+  }
+}
