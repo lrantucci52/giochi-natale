@@ -79,6 +79,8 @@ const sapTabellone = R =>
     )
     .join('')}</div>`;
 
+// cinque categorie a caso, tra quelle adatte alla serata
+const sapCaso = () => mix(categorieOk(CATEGORIE, TESTI.sapientoni).map(x => x[0])).slice(0, 5);
 G.sapientoni = {
   n: 'Jeopardy',
   min: 2,
@@ -99,7 +101,7 @@ G.sapientoni = {
   ],
   init: R => {
     sfidaInit(R, 8);
-    Object.assign(R, { cat: [], corto: 0, pres: sapPresenta(R) });
+    Object.assign(R, { cat: sapCaso(), corto: 0, pres: sapPresenta(R) });
   },
   prep: 1,
   telefoni: 1,
@@ -124,7 +126,7 @@ G.sapientoni = {
         )
         .join(
           '',
-        )}</div><div class="row">${btn('sapK', ico('shuffle') + 'Scegli tu', 'sm')}</div></div></div>${n > 2 && R.sel.length > 1 ? btn('sapV', 'Al tabellone', 'pri') : ''}`;
+        )}</div><div class="row">${btn('sapK', ico('shuffle') + 'Altre a caso', 'sm')}</div></div></div>${n > 2 && R.sel.length > 1 ? btn('sapV', 'Avvia partita', 'pri') : ''}`;
     }
     if (R.s === 'tab') return `${sapPunti(R)}${mid(`Sceglie <b>${N(R.sq[R.t])}</b>`)}${sapTabellone(R)}`;
     const d = R.d,
@@ -282,7 +284,7 @@ Object.assign(ACT, {
     if (!R.cat.includes(+v) && R.cat.length > 5) return say('Al massimo 6 categorie');
     toggle(R.cat, +v);
   },
-  sapK: () => (S.R.cat = mix(categorieOk(CATEGORIE, TESTI.sapientoni).map(x => x[0])).slice(0, 5)),
+  sapK: () => (S.R.cat = sapCaso()),
   sapL: v => {
     S.R.corto = +v;
   },

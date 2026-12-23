@@ -145,7 +145,7 @@ G.tombola = {
           [1, 'Con i soldi'],
         ],
         premi('tombola').on ? 1 : 0,
-      )}</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Si comincia', 'pri')}`;
+      )}</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
     if (R.s === 'fine')
       return `${big('Tombola!')}${mid(R.w[4]?.length ? `Vince <b>${NN(R.w[4])}</b>` : 'Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${TOMBOLA.map(
         (t, i) =>

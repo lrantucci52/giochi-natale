@@ -36,7 +36,7 @@ G.probabile = {
     const fine = `${again('Altra frase')}${S.frasi.length > 2 ? btn('probR', ico('trophy') + 'Il riepilogo', 'sm') : ''}`;
     if (!R.top.length) return `${testa}${big('Nessun voto')}${fine}`;
     return R.ct
-      ? `${testa}<div class="verdetto"><div class="eletto">${R.top.slice(0, 3).map(av).join('')}<p class="big">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
+      ? `${testa}<div class="verdetto"><div class="eletto"><div class="facce f${Math.min(R.top.length, 3)}">${R.top.slice(0, 3).map(av).join('')}</div><p class="big ${R.top.length > 1 ? 'l' : ''}">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
       : `${testa}${big(NN(R.top))}${difesa(R)}${fine}`;
   },
   chiuso: (R, b) => {
