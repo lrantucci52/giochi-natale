@@ -1,12 +1,29 @@
 // Telefono: messaggi da e per la TV.
-const manda = async o => {
+const manda = o => {
+  if (o) {
+    o.q = mio = Math.max(mio + 1, Date.now());
+    if (!RIPETUTI_ALTROVE.includes(o.t)) sospesi = [...sospesi.filter(x => x.o !== o), { o, da: Date.now(), dal: Date.now() }];
+  }
+  spedisci(o);
+};
+// voto, missione e disegno hanno già il loro modo di ripetersi; gli altri comandi restano qui finché la TV non li conferma
+const RIPETUTI_ALTROVE = ['voto', 'mis', 'dis', 'rtc'];
+let sospesi = [];
+const spedisci = async o => {
   if (!rete) return;
   const b = { id: D.id, pub: D.pub, a: seq };
-  if (o && chiave) {
-    o.q = mio = Math.max(mio + 1, Date.now());
-    b.b = Rete.b64(await Rete.cifra(chiave, o));
-  }
+  if (o && chiave) b.b = Rete.b64(await Rete.cifra(chiave, o));
   rete.manda('tv', b);
+};
+// lo stesso comando ha lo stesso numero: se era già arrivato la TV non lo esegue due volte
+const ripeti = () => {
+  const ora = Date.now();
+  sospesi = sospesi.filter(x => ora - x.dal < 12000);
+  for (const x of sospesi)
+    if (ora - x.da > 1500) {
+      x.da = ora;
+      spedisci(x.o);
+    }
 };
 const rispondi = (v, k = schermo.k) => {
   attesa = { t: 'voto', k, v, da: Date.now() };
@@ -31,6 +48,7 @@ const ricevi = async o => {
     return; // non era per questo telefono
   }
   visto = Date.now();
+  if (x.f) sospesi = sospesi.filter(y => y.o.q > x.f);
   if (x.d != null) return Foglio.conferma(x);
   if (x.r) return F?.filo?.accetta(x.r);
   if (x.q > seq) scarto = Math.max(scarto, x.q - visto);

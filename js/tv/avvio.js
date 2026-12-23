@@ -39,7 +39,7 @@ for (const x of ['pointerdown', 'keydown']) addEventListener(x, tieniAcceso);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   tieniAcceso();
-  Tel.r?.sveglia();
+  Tel.sveglia();
   guardaV(() => false);
 });
 

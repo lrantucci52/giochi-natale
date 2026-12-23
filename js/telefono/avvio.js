@@ -20,8 +20,17 @@ const avvio = async () => {
     stato();
     if (n) manda();
   });
+  let provato = 0;
+  const risveglia = () => {
+    provato = Date.now();
+    rete.sveglia();
+    manda();
+  };
   setInterval(() => {
     stato();
+    ripeti();
+    // la TV risponde almeno ogni 8 secondi: se tace, forse il collegamento è morto senza dirlo
+    if (visto && !document.hidden && Date.now() - Math.max(visto, provato) > 12000) risveglia();
     if (attesa && Date.now() - attesa.da > 1800) {
       attesa.da = Date.now();
       manda({ t: attesa.t, k: attesa.k, v: attesa.v });
@@ -50,12 +59,17 @@ const avvio = async () => {
   }, 15000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      rete.sveglia();
-      manda();
+      risveglia();
       luce();
       Versione.aggiorna(() => !scrive() && schermo?.v === 'attesa');
     }
   });
+  for (const [x, dove] of [
+    ['online', self],
+    ['pageshow', self],
+    ['change', navigator.connection],
+  ])
+    dove?.addEventListener?.(x, risveglia);
 };
 let blocco;
 const luce = async () => {

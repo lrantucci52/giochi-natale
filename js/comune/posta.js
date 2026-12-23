@@ -6,7 +6,9 @@ const Posta = (() => {
     td = new TextDecoder(),
     VIVO = 25, // secondi: un segno di vita al server
     ATTESA = 9000, // oltre, il tentativo è fallito
-    PAUSA = 2500; // prima di riprovare
+    PAUSA = 2500, // prima di riprovare: ogni volta un po’ di più, fino a PAUSA_MAX
+    PAUSA_MAX = 6000,
+    PROVA = 4000; // un collegamento che non risponde entro questo tempo è morto
   const testo = s => {
     const b = te.encode(s);
     return [b.length >> 8, b.length & 255, ...b];
@@ -31,7 +33,9 @@ const Posta = (() => {
       sentito = 0,
       riprova = 0,
       scade = 0,
-      battito = 0;
+      battito = 0,
+      nato = 0,
+      falliti = 0;
     const spedisci = p => ws?.readyState === 1 && ws.send(p);
     const cade = () => {
       if (!ws) return;
@@ -46,7 +50,8 @@ const Posta = (() => {
         w.close();
       } catch {}
       if (era) giu();
-      if (!finito) riprova = setTimeout(apri, PAUSA);
+      // un po’ a caso: trenta telefoni non devono bussare tutti nello stesso istante
+      if (!finito) riprova = setTimeout(apri, Math.min(PAUSA * 1.4 ** falliti++, PAUSA_MAX) * (0.8 + Math.random() * 0.4));
     };
     const leggi = (tipo, b) => {
       if (tipo === 2) {
@@ -56,6 +61,7 @@ const Posta = (() => {
         if (b[2] > 2) return cade();
         clearTimeout(scade);
         pronto = true;
+        falliti = 0;
         su();
       } else if (tipo === 3) {
         const n = (b[0] << 8) | b[1];
@@ -90,6 +96,7 @@ const Posta = (() => {
       clearTimeout(riprova);
       if (ws || finito) return;
       resto = new Uint8Array();
+      nato = Date.now();
       try {
         ws = new WebSocket(indirizzo, 'mqtt');
       } catch {
@@ -115,11 +122,21 @@ const Posta = (() => {
         return pronto;
       },
       manda: (canale, corpo) => pronto && spedisci(pacchetto(0x30, testo(canale), corpo)),
-      // il telefono si è riacceso: niente attese, e un collegamento rimasto a metà si rifà
+      // schermo riacceso, rete cambiata o silenzio sospetto: niente attese. Un collegamento può sembrare aperto ed essere morto
+      // (succede passando dal Wi-Fi al 4G): si chiede un segno di vita e, se non arriva, si rifà subito
       sveglia: () => {
-        if (ws && !pronto && Date.now() - sentito > ATTESA) cade();
-        if (ws && pronto && Date.now() - sentito > VIVO * 1500) cade();
-        if (!ws) apri();
+        falliti = 0;
+        if (ws && !pronto && Date.now() - nato > PROVA) cade();
+        if (!ws) return apri();
+        if (!pronto) return;
+        const w = ws,
+          t = Date.now();
+        spedisci(new Uint8Array([0xc0, 0]));
+        setTimeout(() => {
+          if (ws !== w || sentito >= t) return;
+          cade();
+          apri();
+        }, PROVA);
       },
       chiudi: () => {
         finito = true;

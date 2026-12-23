@@ -41,8 +41,23 @@ const Tel = {
       Tel.su = n;
       if (!v) return;
       Tel.da = Date.now();
+      if (n) Tel.saluta();
       aggiorna();
     });
+  },
+  vivo: (tid, pub) => (Tel.live[tid] ||= { seq: 0, da: 0, js: '', ack: 0, last: 0, key: Rete.coppia(S.net.priv, pub) }),
+  // la TV si è appena collegata (o ricaricata): a chi gioca manda subito la sua schermata, senza aspettare che si faccia sentire
+  saluta() {
+    for (const [t, ph] of Object.entries(S.phones))
+      if (P(ph.pid)) {
+        Tel.vivo(t, ph.pub);
+        Tel.invia(t);
+      }
+  },
+  provato: 0,
+  sveglia() {
+    Tel.provato = Date.now();
+    Tel.r?.sveglia();
   },
   // vero se il telefono di questa persona non risponde (schermo spento, chiuso, senza rete)
   perso: p => !!p.tel && Date.now() - Math.max(Tel.su ? Tel.live[p.tel]?.last || 0 : 0, Tel.da) > Tel.pazienza,
@@ -56,8 +71,7 @@ const Tel = {
       ph = S.phones[o.id] = { pub: o.pub, pid: null, q: 0 };
     }
     if (ph.pub !== o.pub) return;
-    const l = (Tel.live[o.id] ||= { seq: 0, da: 0, js: '' });
-    l.key ||= Rete.coppia(S.net.priv, ph.pub);
+    const l = Tel.vivo(o.id, ph.pub);
     l.last = Date.now();
     const torna = P(ph.pid);
     if (torna?.senza) {
@@ -82,6 +96,9 @@ const Tel = {
         save(); // subito: la conferma al telefono parte adesso
         aggiorna();
       }
+      // conferma del comando: di solito viaggia con la schermata nuova, se no parte da sola
+      l.conf = true;
+      setTimeout(() => l.conf && Tel.invia(o.id), 150);
     }
     Tel.invia(o.id, l.ack < l.seq ? 600 : 6000);
   },
@@ -257,23 +274,30 @@ const Tel = {
       }),
     };
   },
+  // la schermata di adesso, com'è e scritta
+  foto(tid) {
+    const s = Tel.schermo(tid),
+      pid = S.phones[tid].pid,
+      mis = pid && misTel(pid);
+    if (mis) s.mis = mis;
+    return [s, JSON.stringify(s)];
+  },
   invia(tid, min = 0) {
     const l = Tel.live[tid],
       ph = S.phones[tid];
     if (!l || !ph || !Tel.r) return;
-    const s = Tel.schermo(tid),
-      mis = ph.pid && misTel(ph.pid);
-    if (mis) s.mis = mis;
-    const js = JSON.stringify(s);
+    const [s, js] = Tel.foto(tid);
     if (js === l.js && Date.now() - l.da < min) return;
     if (js !== l.js) {
       l.js = js;
       l.seq = Math.max(l.seq + 1, Date.now());
     }
     l.da = Date.now();
-    const q = l.seq;
+    l.conf = false;
+    const q = l.seq,
+      f = ph.q;
     l.key
-      .then(async k => Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { q, s })) }))
+      .then(async k => Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { q, s, f })) }))
       .catch(() => {});
   },
   // un messaggio breve, fuori dalle schermate
@@ -283,7 +307,7 @@ const Tel = {
       .catch(() => {});
   },
   tutti() {
-    for (const t in Tel.live) if (JSON.stringify(Tel.schermo(t)) !== Tel.live[t].js) Tel.invia(t);
+    for (const t in Tel.live) if (S.phones[t] && Tel.foto(t)[1] !== Tel.live[t].js) Tel.invia(t);
   },
 };
 /* CHI SI SCOLLEGA. Se il gioco aspetta proprio quella persona (deve votare, guardare un segreto, scegliere) il tempo si ferma
@@ -307,8 +331,14 @@ let battito = Date.now(),
   mancano = '';
 setInterval(() => {
   const ora = Date.now();
-  if (ora - battito > 5000) Tel.da = ora; // il computer si era addormentato: i telefoni hanno il tempo di farsi risentire
+  if (ora - battito > 5000) {
+    Tel.da = ora; // il computer si era addormentato: i telefoni hanno il tempo di farsi risentire
+    Tel.sveglia();
+  }
   battito = ora;
+  // tutti i telefoni zitti insieme: forse è il collegamento del computer a essere morto senza dirlo
+  const ultimo = Math.max(0, ...Object.values(Tel.live).map(l => l.last));
+  if (ultimo && ora - Math.max(ultimo, Tel.provato) > 12000) Tel.sveglia();
   if (fermo) return;
   const L = attesi(),
     R = S.view === 'game' && S.R,
