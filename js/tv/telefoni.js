@@ -72,6 +72,7 @@ const Tel = {
       } catch {
         return;
       }
+      if (!m || typeof m !== 'object') return;
       // il disegno è un fiume di messaggi: non passa dal salvataggio e non ridisegna la pagina
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
       if (m.t === 'rtc') return Quadro.offerta(o.id, m);

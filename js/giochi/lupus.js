@@ -29,12 +29,13 @@ const morde = R => R.L.notte > 1 || !S.lup.calma; // la prima notte può essere 
 /* la storia: una frase diversa per ogni momento; se racconta il sito, la legge anche a voce */
 const racconta = (k, d = {}) => {
   const L = STORIA[k],
-    usate = (S.used['lup-' + k] ||= []);
-  if (usate.length >= L.length) usate.splice(0, usate.length - 1);
-  const libere = L.map((_, i) => i).filter(i => !usate.includes(i)),
+    usate = (S.used['lup-' + k] ||= []),
+    buone = L.map((_, i) => i).filter(i => adatta(L[i])); // nella serata Soft niente battute sul sesso
+  if (buone.every(i => usate.includes(i))) usate.splice(0, usate.length - 1);
+  const libere = buone.filter(i => !usate.includes(i)),
     i = libere[rnd(libere.length)];
   usate.push(i);
-  return L[i].replace(/\{(\w+)\}/g, (_, x) => d[x] ?? '');
+  return (L[i].t || L[i]).replace(/\{(\w+)\}/g, (_, x) => d[x] ?? '');
 };
 const dico = (R, t) => {
   R.L.frase = t;

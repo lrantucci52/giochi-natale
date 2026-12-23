@@ -103,6 +103,17 @@ const T = (n, c, x = '') => {
         ),
     ),
   );
+  T(
+    'Lupus: la storia lascia fuori le battute sul sesso',
+    await J(() => {
+      const dette = Object.keys(STORIA).flatMap(k => Array.from({ length: 80 }, () => [k, racconta(k)])),
+        vietate = Object.values(STORIA)
+          .flat()
+          .filter(x => x.l === 'h')
+          .map(x => x.t.replace(/\{\w+\}/g, ''));
+      return vietate.length === 5 && dette.every(([, t]) => t && !vietate.includes(t));
+    }),
+  );
   await p.click('[data-a=impo]');
   await att(300);
   await p.screenshot({ path: OUT + 'tono_impo.png' });

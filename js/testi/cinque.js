@@ -142,7 +142,7 @@ TESTI.cinque = [
   {"t": "Tre oggetti di casa da non usare mai a letto", "l": "h", "f": 3},
   {"t": "Tre frasi da scrivere a un ex alle tre di notte", "l": "h", "f": 2},
   {"t": "Tre nomi per le parti intime", "l": "h", "f": 3, "es": ["I soprannomi che si danno, anche inventati."]},
-  {"t": "Tre cose di te che qualcuno qui non sa", "l": "h", "f": 3, "es": ["Dì tre cose vere che almeno uno dei presenti scopre adesso."]},
+  {"t": "Tre cose di te che qualcuno qui non sa", "l": "h", "f": 3, "es": ["Di’ tre cose vere che almeno uno dei presenti scopre adesso."]},
   {"t": "Metti tre dei presenti in ordine, dal più bravo al meno bravo a mentire", "l": "h", "f": 3, "es": ["Fai tre nomi: il primo è il più bravo a mentire."]},
   {"t": "Tre motivi per cui qualcuno dovrebbe venire a letto con te", "l": "h", "f": 3},
   {"t": "Tre versi o rumori che si fanno a letto", "l": "h", "f": 2},

@@ -97,6 +97,7 @@ const T = (n, c, x = '') => {
     render();
   });
   T('fuori dal gioco lo annuncia', await fino(() => shotOn?.mis));
+  await p.locator('#shot', { hasText: 'Nessuna idea' }).waitFor(); // la pagina si ridisegna un attimo dopo
   const testo = await p.locator('#shot').innerText();
   T('senza dire la parola', !testo.includes(await J(() => misTesto().t)) && testo.includes('Nessuna idea'));
   await p.screenshot({ path: OUT + 'mis_tv1.png' });
@@ -120,7 +121,7 @@ const T = (n, c, x = '') => {
   await F[k].locator('#mis .o button').first().click();
   T(
     'la TV racconta chi l’ha beccato',
-    (await fino(() => shotOn?.mis)) && (await p.locator('#shot').innerText()).includes(`${chi} ha beccato`),
+    await fino(n => shotOn?.mis && document.querySelector('#shot').innerText.includes(`${n} ha beccato`), 6000, chi),
   );
   await p.screenshot({ path: OUT + 'mis_tv3.png' });
   const pr = await J(n => S.people.find(p => p.name === n).pts, chi);

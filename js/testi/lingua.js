@@ -30,7 +30,7 @@ TESTI.lingua = [
   {"t": "{nome} kysser som en støvsuger, siger min søster.", "c": "Danese", "e": ["Norvegese", "Svedese", "Olandese", "Tedesco"], "x": "{nome} bacia come un aspirapolvere, dice mia sorella.", "v": "da-DK", "l": "s", "f": 3},
   {"t": "Svigermor sover i skabet.", "c": "Danese", "e": ["Norvegese", "Svedese", "Olandese", "Tedesco"], "x": "La suocera dorme nell’armadio.", "v": "da-DK", "l": "s", "f": 3},
   {"t": "Jeg er ikke fuld, jeg er bare træt.", "c": "Danese", "e": ["Norvegese", "Svedese", "Olandese", "Tedesco"], "x": "Non sono ubriaco, sono solo stanco.", "v": "da-DK", "l": "s", "f": 3},
-  {"t": "Hvem har pisset i min sko?", "c": "Danese", "e": ["Norvegese", "Svedese", "Olandese", "Tedesco"], "x": "Chi mi ha pisciato nella scarpa?", "v": "da-DK", "l": "s", "f": 3},
+  {"t": "Hvem har pisset i min taske?", "c": "Danese", "e": ["Norvegese", "Svedese", "Olandese", "Tedesco"], "x": "Chi mi ha pisciato nella borsa?", "v": "da-DK", "l": "s", "f": 3},
   {"t": "{nome} har spist hele kagen og siger ikke noget.", "c": "Danese", "e": ["Norvegese", "Svedese", "Olandese", "Tedesco"], "x": "{nome} ha mangiato tutta la torta e non dice niente.", "v": "da-DK", "l": "s", "f": 3},
   {"t": "Dein Hund hat mehr Freunde als du.", "c": "Tedesco", "e": ["Olandese", "Danese", "Svedese", "Lussemburghese"], "x": "Il tuo cane ha più amici di te.", "v": "de-DE", "l": "s", "f": 1},
   {"t": "{nome} hat gestern in den Kühlschrank gepinkelt.", "c": "Tedesco", "e": ["Olandese", "Danese", "Svedese", "Lussemburghese"], "x": "{nome} ieri ha fatto la pipì nel frigorifero.", "v": "de-DE", "l": "s", "f": 1},

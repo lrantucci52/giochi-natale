@@ -4,7 +4,7 @@ TESTI.finale = [
   {"t": "Manda a un ex, o a chi vuole il gruppo, il messaggio «Ti ho sognato»", "l": "s"},
   {"t": "Fai uno spogliarello su una canzone scelta dal gruppo e fermati quando vuoi", "l": "h"},
   {"t": "Lascia al gruppo due minuti per scrivere la tua bio di incontri", "l": "s"},
-  {"t": "Rispondi a tre domande hard del gruppo, senza saltarne nessuna", "l": "h"},
+  {"t": "Rispondi a tre domande piccanti del gruppo, senza saltarne nessuna", "l": "h"},
   {"t": "Fai una lap dance a una sedia per un minuto", "l": "h"},
   {"t": "Leggi una chat scelta da te, ma che faccia ridere tutti", "l": "s"},
   {"t": "Racconta la tua peggior volta a letto, senza nomi", "l": "h"},

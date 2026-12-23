@@ -218,6 +218,14 @@
   }
 }
 
+/* in tanti la pagina può superare lo schermo: il pulsante per andare avanti resta sempre in vista */
+.gioco .stage > .pri,
+.gioco .stage > .row:has(> .pri) {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 2;
+}
+
 /* testata su una riga con le sole icone, pulsante principale sempre a portata di dito */
 @media (max-width: 1000px), (max-height: 500px) {
   .stage > .pri,

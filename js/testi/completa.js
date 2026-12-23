@@ -166,7 +166,7 @@ TESTI.completa = [
   {"t": "La cosa più romantica che ho fatto è…", "l": "s", "es": ["… portarle le medicine, e poi mangiare i suoi biscotti"]},
   {"t": "La cosa più stupida che ho fatto per amore è…", "l": "s", "es": ["… trasferirmi in una città dove lei non viveva più"]},
   {"t": "L’Impostore di questo gruppo si riconosce da…", "l": "s", "es": ["L’Impostore di questo gruppo si riconosce da quello che ride troppo presto."]},
-  {"t": "Domani mattina mi pentirò di…", "l": "h", "es": ["Domani mattina mi pentirò di aver risposto a tutte le domande hard."]},
+  {"t": "Domani mattina mi pentirò di…", "l": "h", "es": ["Domani mattina mi pentirò di aver risposto a tutte le domande piccanti."]},
   {"t": "La cosa più strana che ho detto nel sonno è…", "l": "s", "es": ["La cosa più strana che ho detto nel sonno è «il conto lo paga lui»"]},
   {"t": "Se il mio letto potesse parlare direbbe…", "l": "h", "es": ["Se il mio letto potesse parlare direbbe «qui si dorme e basta»"]},
   {"t": "Se il mio telefono potesse parlare direbbe…", "l": "s", "es": ["Se il mio telefono potesse parlare direbbe «smettila di cercare i tuoi sintomi»"]},
