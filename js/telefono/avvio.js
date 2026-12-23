@@ -1,5 +1,6 @@
 // Telefono: avvio, collegamento e schermo acceso.
 const avvio = async () => {
+  Versione.aggiorna(() => !scrive());
   if (!Rete.pronta) return chiediCodice('Questo browser non riesce a collegarsi');
   if (codice.length !== 8) return chiediCodice('Entra nei giochi');
   try {
@@ -52,6 +53,7 @@ const avvio = async () => {
       rete.sveglia();
       manda();
       luce();
+      Versione.aggiorna(() => !scrive() && schermo?.v === 'attesa');
     }
   });
 };

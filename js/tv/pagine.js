@@ -157,6 +157,7 @@ const sideView = () =>
       : ''
   }`;
 
+let nuovaV = false; // c'è una versione nuova del sito: js/tv/avvio.js
 Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
   entra: () => {
@@ -175,7 +176,7 @@ Object.assign(VIEW, {
     }</div>`;
   },
   home: () =>
-    `<div class="filtri">${seg('cat', Object.entries(CATEGORIE_G), S.cat)}<label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca un gioco" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`,
+    `${nuovaV ? `<div class="avviso"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}<div class="filtri">${seg('cat', Object.entries(CATEGORIE_G), S.cat)}<label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca un gioco" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`,
   libero: () => {
     const L = S.libero;
     return !here().length
@@ -221,6 +222,10 @@ Object.assign(VIEW, {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  ricarica: () => {
+    location.reload();
+    return 2;
+  },
   aggiungi: () => (S.aggiungi = true),
   cat: v => {
     S.cat = v;

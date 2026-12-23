@@ -12,6 +12,17 @@ render();
 Tel.avvia().then(() => render());
 Foto.carica();
 
+// una versione nuova si prende da sola appena si apre la pagina; dopo, lo dice la pagina dei giochi e si sceglie quando
+let toccato = false;
+addEventListener('pointerdown', () => (toccato = true), { once: true });
+const guardaV = async libero => {
+  if (nuovaV || fermo) return;
+  nuovaV = !!(await Versione.aggiorna(libero));
+  if (nuovaV) aggiorna();
+};
+guardaV(() => !toccato);
+setInterval(() => guardaV(() => false), 600000);
+
 // il browser non cancella i dati della serata quando gli manca spazio
 navigator.storage?.persist?.().catch(() => {});
 
@@ -28,6 +39,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   tieniAcceso();
   Tel.r?.sveglia();
+  guardaV(() => false);
 });
 
 // due schede aperte si pesterebbero i piedi: comanda l'ultima, l'altra si ferma
