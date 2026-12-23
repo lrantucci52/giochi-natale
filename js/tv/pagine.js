@@ -112,7 +112,7 @@ Object.assign(VIEW, {
       c = i => {
         const g = L.filter(p => p.pts === lv[i]);
         return lv.length > i
-          ? `<div class="p${i + 1}"><b>${g.length > 4 ? g.length + ' persone' : NN(g.map(p => p.id))}</b>${punti(lv[i])}</div>`
+          ? `<div class="p${i + 1}">${g.length < 4 ? `<span class="facce">${g.map(p => av(p.id)).join('')}</span>` : ''}<b>${g.length > 4 ? g.length + ' persone' : NN(g.map(p => p.id))}</b>${punti(lv[i])}</div>`
           : '';
       };
     return `<div class="stage"><h2>${lv.length < 2 ? 'Pareggio generale!' : `Vince ${NN(L.filter(p => p.pts === lv[0]).map(p => p.id))}`}</h2><div class="podio">${c(1)}${c(0)}${c(2)}</div>${v.length ? mid(`Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`) : ''}

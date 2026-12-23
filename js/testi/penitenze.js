@@ -1,4 +1,4 @@
-// Penitenze di chi si salva dallo shottino. l = tono: s soft, h hard: un testo per riga.
+// Penitenze brevi: chi si salva dallo shottino, Cinque secondi, Battaglia navale. l = tono: s soft, h hard: un testo per riga.
 TESTI.penitenze = [
   {"t": "Mostra l’ultima foto scattata, qualunque sia", "l": "s"},
   {"t": "Leggi ad alta voce l’ultimo messaggio ricevuto", "l": "s"},
@@ -27,5 +27,24 @@ TESTI.penitenze = [
   {"t": "Chiama «capo» la persona alla tua destra fino alla fine del gioco", "l": "s"},
   {"t": "Mostra la foto più vecchia che hai nel telefono", "l": "s"},
   {"t": "Canta il tuo prossimo turno invece di parlare", "l": "s"},
-  {"t": "Racconta la peggior figuraccia dell’anno in venti secondi", "l": "s"}
+  {"t": "Racconta la peggior figuraccia dell’anno in venti secondi", "l": "s"},
+  {"t": "Parla con l’accento scelto dal gruppo fino al prossimo turno", "l": "s"},
+  {"t": "Leggi ad alta voce i nomi delle tue ultime cinque chat", "l": "s"},
+  {"t": "Manda un cuore al terzo contatto della tua rubrica", "l": "s"},
+  {"t": "Cammina per la stanza come la persona alla tua destra", "l": "s"},
+  {"t": "Di’ la cosa più infantile che fai ancora", "l": "s"},
+  {"t": "Mostra la tua foto peggiore", "l": "s"},
+  {"t": "Confessa l’ultima cosa che hai rubato, anche una penna", "l": "s"},
+  {"t": "Descriviti come in un annuncio dell’usato", "l": "s"},
+  {"t": "Di’ chi dei presenti chiameresti per nascondere un cadavere", "l": "s"},
+  {"t": "Racconta il tuo peggior due di picche", "l": "s"},
+  {"t": "Fai un applauso in piedi a chi ha appena perso, per dieci secondi", "l": "s"},
+  {"t": "Di’ la prima impressione che ti ha fatto uno dei presenti", "l": "s"},
+  {"t": "Fai la faccia della tua foto sulla carta d’identità, e poi mostrala", "l": "s"},
+  {"t": "Resta su una gamba sola fino al prossimo turno", "l": "s"},
+  {"t": "Di’ il posto più strano dove l’hai fatto", "l": "h"},
+  {"t": "Di’ una cosa che ti eccita e che non dovrebbe", "l": "h"},
+  {"t": "Fai vedere come baci, sulla tua mano", "l": "h"},
+  {"t": "Dai un voto alla tua ultima volta e spiega perché", "l": "h"},
+  {"t": "Leggi l’ultimo messaggio ricevuto con voce da telefono erotico", "l": "h"}
 ];

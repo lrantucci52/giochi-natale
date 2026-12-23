@@ -47,7 +47,6 @@ const T = (n, c, x = '') => {
         for (let k = 0; k < CATEGORIE.length; k++)
           for (let i = 0; i < 5; i++) no('jeopardy', TESTI.sapientoni[sapPesca(R, k, i)]);
         carBuone().forEach(i => no('carte', RISPOSTE[i]));
-        no('mini', unoDi(TESTI.mini));
         S.people.forEach((p, i) => (p.pts = i));
         ACT.fine();
         S.fin.p.forEach(i => no('finale', TESTI.finale[i]));

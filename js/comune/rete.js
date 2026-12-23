@@ -3,7 +3,7 @@
 const Rete = (() => {
   const LOCALE = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('server');
   const SERVER = LOCALE
-    ? [LOCALE]
+    ? LOCALE.split(',')
     : [
         'wss://broker.emqx.io:8084/mqtt',
         'wss://broker.hivemq.com:8884/mqtt',

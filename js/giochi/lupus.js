@@ -226,7 +226,7 @@ const lupFine = R => {
     .filter(i => P(i))
     .map(
       i =>
-        `<span class="chip finale ${R.vinc.includes(i) ? 'vince' : ''}">${av(i)}<span>${N(i)}<b>${ruolo(i)}</b><small>${come(i)}</small></span></span>`,
+        `<span class="chip sorteDi ${R.vinc.includes(i) ? 'vince' : ''}">${av(i)}<span>${N(i)}<b>${ruolo(i)}</b><small>${come(i)}</small></span></span>`,
     )
     .join('')}</div>${again('Altra partita')}`;
 };

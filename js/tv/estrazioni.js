@@ -61,12 +61,17 @@ const tx = R => TESTI[R.g][R.i];
 const spin = (els, L, ends) => {
   clearInterval(spinT);
   if (!els.length || calm || L.length < 2) return;
+  // le facce compaiono solo alla fine: se no si sa già chi esce
+  const facce = els.flatMap(e => [...e.parentElement.querySelectorAll('.av')]),
+    mostra = on => facce.forEach(f => f.classList.toggle('attende', !on));
   let k = 0;
+  mostra(false);
   spinT = setInterval(() => {
     if (!els[0].isConnected) return clearInterval(spinT);
     if (++k > 13) {
       clearInterval(spinT);
       els.forEach((e, i) => (e.textContent = ends[i]));
+      mostra(true);
       beep(990, 0.25);
     } else {
       els.forEach((e, i) => (e.textContent = L[(k + i) % L.length]));

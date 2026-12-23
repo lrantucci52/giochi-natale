@@ -59,6 +59,15 @@ try {
 } catch (e) {
   no.push(`${e.stdout}${e.stderr}`);
 }
+// lo stesso nome dato a due cose diverse nello stile: una rovina l'altra. Il telefono (21) può ritoccare quello comune
+for (const p in pagine) {
+  const visti = {};
+  for (const f of pagine[p].filter(x => x.startsWith('css/') && !x.includes('/21-')))
+    for (const [, n] of leggi(f).matchAll(/^(\.[\w-]+|@keyframes [\w-]+) \{/gm)) {
+      if (visti[n]) no.push(`${p}: ${n} è definito due volte, in ${visti[n]} e in ${f}`);
+      visti[n] = f;
+    }
+}
 // i testi
 const testi = pagine['index.html']
     .filter(x => x.startsWith('js/testi/'))

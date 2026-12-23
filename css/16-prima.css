@@ -70,19 +70,6 @@
 .prima .volume {
   width: 15rem;
 }
-.tondo {
-  flex: none;
-  width: max(44px, 2.8rem);
-  height: max(44px, 2.8rem);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--fill);
-}
-.tondo:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
 .qrpoco {
   display: flex;
   align-items: center;

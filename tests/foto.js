@@ -25,7 +25,7 @@ fs.mkdirSync(O, { recursive: true });
   );
   const f = async (n, fn) => {
     await p.evaluate(fn);
-    if (process.argv[6] && !n.includes(process.argv[6])) return;
+    if (process.argv[6] && !new RegExp(process.argv[6]).test(n)) return;
     await att(120);
     const o = await p.evaluate(() => {
       const r = [],

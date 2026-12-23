@@ -40,10 +40,13 @@ const T = (n, c, x = '') => {
   T('senza persone parte da Sì o no', await p.locator('.disco path').count());
   await p.click('[data-a=girM][data-v=p]');
   T('persone: senza giocatori lo dice e non gira', await p.locator('.disco:disabled').count());
-  await J(N => {
-    N.forEach(n => entra(n, false));
-    render();
-  }, NOMI.slice(0, 5));
+  await J(
+    N => {
+      N.forEach(n => entra(n, false));
+      render();
+    },
+    NOMI.slice(0, 5),
+  );
   await p.locator('[data-a=girV]').first().click();
   T('chi è fuori non sta sulla ruota', await J(() => giraLista().length === 4 && !giraLista().some(x => x.id === S.gir.via[0])));
   await p.click('.disco');
@@ -132,7 +135,10 @@ const T = (n, c, x = '') => {
   T('ha riso: un punto a chi fa ridere, con un tocco solo', (await pti()) === '0,1', await pti());
   await p.screenshot({ path: OUT + 'ridere_fine.png' });
   await p.click('[data-a=rivincita]');
-  T('al contrario: gli stessi due a parti scambiate', await J(() => S.R.s === 0 && name(S.R.ps[0]) === 'Caio' && name(S.R.ps[1]) === 'Tizio'));
+  T(
+    'al contrario: gli stessi due a parti scambiate',
+    await J(() => S.R.s === 0 && name(S.R.ps[0]) === 'Caio' && name(S.R.ps[1]) === 'Tizio'),
+  );
   await p.click('[data-a=timer]');
   await J(() => (S.R.end = Date.now() + 700));
   T('tempo finito: un punto a chi ha resistito', (await fino(() => S.R.s === 2, 4000)) && (await pti()) === '0,2', await pti());

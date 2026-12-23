@@ -244,8 +244,12 @@
   font-size: max(13px, 0.85rem);
 }
 .bar input {
-  width: 6rem;
+  width: 5rem;
   text-align: center;
+  appearance: textfield;
+}
+.bar input::-webkit-inner-spin-button {
+  display: none;
 }
 .col2 {
   columns: 2;
@@ -257,6 +261,11 @@
   font-size: 1.1rem;
   gap: 0.6rem;
   padding: 0.2rem 0;
+}
+@media (min-width: 1200px) {
+  .col2.tre {
+    columns: 3;
+  }
 }
 .due {
   display: grid;
@@ -350,6 +359,24 @@
   justify-content: center;
   gap: 0.6rem;
   font-size: 1.6rem;
+}
+.uscito {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+.uscito > .av {
+  font-size: 3.4rem;
+}
+/* mentre girano i nomi le facce aspettano */
+.av.foto {
+  transition:
+    opacity 0.3s,
+    scale 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.av.attende {
+  opacity: 0;
+  scale: 0.7;
 }
 .edav .av.max {
   font-size: 5rem;

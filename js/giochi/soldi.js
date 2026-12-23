@@ -27,7 +27,7 @@ G.soldi = {
       t = card(euro(x.c), mid(x.t) + (R.s ? '' : info(R)));
     if (R.s === 'ril') return `${card(euro(x.c), mid(x.t))}${mid('Avete detto no. E per quanto, invece?')}${votoView(R)}`;
     if (R.s === 'cifre')
-      return `${mid(x.t, 'mu')}<div class="cifre">${RILANCI.map(([k, t]) => [
+      return `${mid(x.t, 'mu')}<div class="rilanci">${RILANCI.map(([k, t]) => [
         t(x.c),
         Object.keys(R.cif).filter(i => R.cif[i] === k),
       ])

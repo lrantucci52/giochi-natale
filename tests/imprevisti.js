@@ -1,3 +1,4 @@
+// Imprevisti della serata: telefoni che cadono, nomi doppi o strani, ricariche, squadre, regali: node imprevisti.js
 const L = require('./lib'),
   OUT = __dirname + '/out/';
 const { note, att, NOMI } = L;

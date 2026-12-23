@@ -51,7 +51,7 @@ G.cinque = {
           ? `${mid(a, 'mu')}${card(tx(R).t)}${time()}`
           : R.s === 3
             ? `${mid(`Tempo! ${a} ce l’ha fatta?`)}${R.b ? votoView(R) : row(btn('cinque', 'Valido', 'ok', 1), btn('cinque', 'Non valido', '', 0))}`
-            : `${R.good ? big(R.vinta ? `${a} vince la gara!` : 'Valido!') : `${mid(`Non valido. ${a}, mini penitenza`, 'mu')}${card(TESTI.mini[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza')}`}${again()}`;
+            : `${R.good ? big(R.vinta ? `${a} vince la gara!` : 'Valido!') : `${mid(`Non valido. ${a}, mini penitenza`, 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza')}`}${again()}`;
   },
   tel: (R, id) =>
     R.s === 1 && id === R.ps[1]
@@ -101,10 +101,10 @@ Object.assign(ACT, {
         S.gara = {};
         vittoria();
       }
-    } else R.m = TESTI.mini.indexOf(unoDi(TESTI.mini));
+    } else R.m = TESTI.penitenze.indexOf(unoDi(TESTI.penitenze));
   },
   miniN: () => {
     const R = S.R;
-    R.m = TESTI.mini.indexOf(unoDi(TESTI.mini.filter((_, i) => i !== R.m)));
+    R.m = TESTI.penitenze.indexOf(unoDi(TESTI.penitenze.filter((_, i) => i !== R.m)));
   },
 });

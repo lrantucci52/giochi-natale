@@ -12,6 +12,7 @@
   color: var(--tx);
   position: relative;
   background: none;
+  isolation: isolate;
 }
 .inf::before {
   content: "";
@@ -20,9 +21,6 @@
   border-radius: 50%;
   background: var(--fill);
   z-index: -1;
-}
-.inf {
-  isolation: isolate;
 }
 .inf[aria-expanded="true"] {
   color: #fff;

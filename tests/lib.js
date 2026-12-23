@@ -1,6 +1,11 @@
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
-const Q = '?server=ws://localhost:8124',
-  B = 'http://localhost:8123/';
+// PORTA=8223 usa un altro server delle prove (quello con la rete cattiva: vedi server.js), che ha due server dei messaggi
+const PORTA = +process.env.PORTA || 8123,
+  Q = `?server=ws://localhost:${PORTA + 1}` + (process.env.PORTA ? `,ws://localhost:${PORTA + 2}` : ''),
+  B = `http://localhost:${PORTA}/`;
+// CATTIVI=1: nomi e risposte pieni di codice, come farebbe un amico che ci prova. Se la pagina lo esegue o lo mostra male è un errore
+const CATTIVI = !!process.env.CATTIVI,
+  VELENO = `<q>&amp;"'`;
 const err = [];
 const note = (w, e) => {
   err.push(w + ': ' + e);
@@ -16,8 +21,9 @@ const spia = (p, w) => {
       note(w + ' console', m.text() + ' ' + m.location().url),
   );
 };
-const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
- if(m.querySelector('.mano')){const g=m.querySelector('.btn.pri');if(g&&!g.disabled&&!/Cambia/.test(g.textContent)){g.click();return} if(/Giocata|Cambia/.test(g?.textContent||''))return; const i=m.querySelector('#lib');if(i){i.value='la mia carta '+r(99);i.form.requestSubmit();return} const c=[...m.querySelectorAll('.carta1:not(.usata)')],x=c[r(c.length)]; if(x?.classList.contains('libera'))x.click();else if(x)for(const t of ['pointerdown','pointerup'])x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1})); return}
+const BOT = `window.__veleno=${JSON.stringify(CATTIVI ? VELENO : '')};
+setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
+ if(m.querySelector('.mano')){const g=m.querySelector('.btn.pri');if(g&&!g.disabled&&!/Cambia/.test(g.textContent)){g.click();return} if(/Giocata|Cambia/.test(g?.textContent||''))return; const i=m.querySelector('#lib');if(i){i.value=window.__veleno+'la mia carta '+r(99);i.form.requestSubmit();return} const c=[...m.querySelectorAll('.carta1:not(.usata)')],x=c[r(c.length)]; if(x?.classList.contains('libera'))x.click();else if(x)for(const t of ['pointerdown','pointerup'])x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1})); return}
  if(m.querySelector('.provini')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled)g.click();else{const c=[...m.querySelectorAll('.provini button')];c[r(c.length)]?.click()}return}
  if(m.querySelector('.facce')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled&&r(4)===0){g.click();return} const c=[...m.querySelectorAll('.faccia:not([disabled])')];if(c.length&&(!m.querySelector('.scelta')))c[r(c.length)].click();else g?.click();return} if(m.querySelector('.faccione'))return;
  const h=[...m.querySelectorAll('.hold:not(.spiega)')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
@@ -26,7 +32,7 @@ const BOT = `setInterval(()=>{ if(window.__stop)return; const m=document.querySe
  if(hv){ if(hv.disabled){pe(h[0],'pointerdown');window.__segreto=m.querySelector('.seg2').innerText;pe(h[0],'pointerup')} else hv.click(); return;}
  if(Math.random()<.5)return;
  const at=[...m.querySelectorAll('.coppia button')];if(at.length){at[Math.random()<.4?1:0].click();return} if(m.querySelector('.edav')){const c=[...m.querySelectorAll('.edav button:not(.pri)')];(Math.random()<.4?m.querySelector('.edav .pri'):c[r(c.length)]).click();return} if(m.querySelector('.sqd')){const q=[...m.querySelectorAll('.sqd,.btn')].filter(b=>b.textContent!=='Cambia nome');q[r(q.length)].click();return}
- const t=document.querySelector('#txt'); if(t&&!m.querySelector('.f')){t.value='Risposta di prova numero '+r(999);t.dispatchEvent(new Event('input',{bubbles:true}));t.form.requestSubmit();return;}
+ const t=document.querySelector('#txt'); if(t&&!m.querySelector('.f')){t.value=window.__veleno+'Risposta di prova numero '+r(999);t.dispatchEvent(new Event('input',{bubbles:true}));t.form.requestSubmit();return;}
  const n=document.querySelector('#num'); if(n&&!m.querySelector('.f')){n.value=r(400);n.form.requestSubmit();return;}
  const v=document.querySelector('#voto'); if(v){v.value=1+r(100);v.dispatchEvent(new Event('input'));m.querySelector('.btn.pri').click();return;}
  if(m.querySelector('.leggi,.passi')){const b=[...m.querySelectorAll('.btn.pri:not(.hold)')].find(b=>!b.disabled),g=[...m.querySelectorAll('.o.g button')];if(b&&(!g.length||m.querySelector('[aria-pressed=true]'))&&Math.random()<.7)b.click();else if(g.length)g[r(g.length)].click();else m.querySelector('.btn:not(.hold)')?.click();return}
@@ -65,7 +71,7 @@ const NOMI = [
   'Aurora',
   'Edoardo',
   'Sofia',
-];
+].map(x => (CATTIVI ? `<q>${x.slice(0, 10)}"'&` : x));
 // le foto di Imgflip non si scaricano a ogni prova: al loro posto quelle in FOTO=cartella, se no un disegno della stessa forma
 const finte = c =>
   c.route('https://i.imgflip.com/**', r => {
@@ -106,4 +112,26 @@ const phone = async (b, cod, nome, o = {}) => {
   await p.goto(B + 't.html' + Q + '#' + cod);
   return p;
 };
-module.exports = { chromium, Q, B, err, note, spia, BOT, NOMI, tv, phone, att: ms => new Promise(r => setTimeout(r, ms)) };
+// il codice scritto dagli amici deve restare testo: niente elementi creati, niente segni al posto delle lettere
+const pulita = p =>
+  p.evaluate(() => {
+    const t = document.body.innerText;
+    return [document.querySelector('q') && 'codice eseguito', /&#\d+;|&lt;|&quot;/.test(t) && 'segni al posto del testo'].filter(
+      Boolean,
+    );
+  });
+module.exports = {
+  chromium,
+  CATTIVI,
+  pulita,
+  Q,
+  B,
+  err,
+  note,
+  spia,
+  BOT,
+  NOMI,
+  tv,
+  phone,
+  att: ms => new Promise(r => setTimeout(r, ms)),
+};

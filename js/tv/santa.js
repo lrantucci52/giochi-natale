@@ -18,7 +18,7 @@ const santaRank = () => {
   const v = Object.entries(S.santa?.v || {}).sort((a, b) => b[1].v - a[1].v),
     due = v.length > 9;
   return v.length
-    ? `<div class="${due ? 'col2' : ''}" style="width:min(100%,${due ? 90 : 60}rem);text-align:left">${v.map(([r, x]) => `<div class="bar" style="--h:${x.g ? col(x.g) : '#8e8e93'}"><span class="p"><span>${x.g ? N(x.g) : 'Regalo misterioso'}<small>scartato da ${N(r)}${x.n > 1 ? `, ${x.n} voti` : ''}</small></span></span><i style="width:${x.v}%"></i><input type="number" min="1" max="100" id="v${r}" data-voto="${r}" value="${x.v}" aria-label="Voto al regalo scartato da ${N(r)}"></div>`).join('')}</div>`
+    ? `<div class="${due ? 'col2' : ''} ${v.length > 20 ? 'tre' : ''}" style="width:min(100%,${v.length > 20 ? 120 : due ? 90 : 60}rem);text-align:left">${v.map(([r, x]) => `<div class="bar" style="--h:${x.g ? col(x.g) : '#8e8e93'}"><span class="p"><span>${x.g ? N(x.g) : 'Regalo misterioso'}<small>scartato da ${N(r)}${x.n > 1 ? `, ${x.n} voti` : ''}</small></span></span><i style="width:${x.v}%"></i><input type="number" min="1" max="100" id="v${r}" data-voto="${r}" value="${x.v}" aria-label="Voto al regalo scartato da ${N(r)}"></div>`).join('')}</div>`
     : '';
 };
 // voti di tutti a un regalo: chi l'ha portato non conta, il risultato è la media
@@ -166,7 +166,7 @@ const santaView = () => {
     more = s.o.some((x, i) => i > s.k && P(x) && !P(x).off);
   return `<div class="stage">${
     s.st === 0
-      ? `${mid('Sotto l’albero va', 'mu')}<p class="big draw">${N(id)}</p>${s.m === 'pacco' ? `<div class="card">${mid(`e scarta il pacco portato da <b>${N(g)}</b>`)}</div>` : ''}${row(btn('santaSt', 'Scartato! Ora il voto', 'pri', 1), btn('santaNext', 'Senza voto, avanti'))}`
+      ? `<div class="uscito">${av(id)}${mid('Sotto l’albero va', 'mu')}<p class="big draw">${N(id)}</p></div>${s.m === 'pacco' ? `<div class="card">${mid(`e scarta il pacco portato da <b>${N(g)}</b>`)}</div>` : ''}${row(btn('santaSt', 'Scartato! Ora il voto', 'pri', 1), btn('santaNext', 'Senza voto, avanti'))}`
       : s.st === 1 && S.santaT
         ? santaTutti(s, id)
         : s.st === 1

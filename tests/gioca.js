@@ -1,3 +1,5 @@
+// Gioca da sola i giochi fino in fondo, con telefoni e senza: TEL telefoni, VOCE persone senza telefono (in tutto al massimo 30), G giochi, GIRI.
+// CATTIVI=1: nomi e risposte con dentro del codice.
 const L = require('./lib'),
   fs = require('fs');
 const { err, note, NOMI, att } = L;
@@ -72,12 +74,14 @@ fs.mkdirSync(OUT, { recursive: true });
       for (const x of ['undefined', 'NaN', '[object', 'null']) if (t.includes(x)) r.push('testo ' + x);
       return r.slice(0, 4);
     });
+    if (L.CATTIVI) (await L.pulita(p)).forEach(x => note('TV ' + k, x));
     if (o.length) console.log('  grafica', k, o.join(' | '));
     const i = Math.floor(Math.random() * Math.max(1, tel.length));
     if (tel[i] && !visti.has('t' + k)) {
       visti.add('t' + k);
       await att(150);
       await tel[i].screenshot({ path: `${OUT}/tel_${k}.png` });
+      if (L.CATTIVI) (await L.pulita(tel[i])).forEach(x => note('telefono ' + k, x));
     }
   };
   const inv = async w => {

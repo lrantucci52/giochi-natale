@@ -181,7 +181,8 @@
   text-align: left;
   font-size: 1.1rem;
   line-height: 1.35;
-  display: block;
+  display: grid;
+  align-content: start;
 }
 .opt b {
   display: block;
@@ -694,7 +695,7 @@
   height: 6.6rem;
 }
 .ruota .fine {
-  animation: esce 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: spunta 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 @keyframes gira {
   from {
@@ -702,7 +703,7 @@
     opacity: 0.2;
   }
 }
-@keyframes esce {
+@keyframes spunta {
   from {
     transform: scale(0.8);
   }
@@ -872,23 +873,23 @@ dialog .carta {
     opacity: 0.25;
   }
 }
-.finale {
+.sorteDi {
   text-align: left;
 }
-.finale b,
-.finale small {
+.sorteDi b,
+.sorteDi small {
   display: block;
   line-height: 1.25;
 }
-.finale b {
+.sorteDi b {
   font-size: 0.9em;
 }
-.finale small {
+.sorteDi small {
   color: var(--mu);
   font-weight: 500;
   font-size: max(12px, 0.75em);
 }
-.finale.vince {
+.sorteDi.vince {
   box-shadow: inset 0 0 0 0.14rem var(--yw);
 }
 @media (max-width: 760px) {
@@ -1131,12 +1132,12 @@ dialog .carta {
   color: var(--mu);
   font-size: 0.85em;
 }
-.cifre {
+.rilanci {
   display: grid;
   gap: 0.6rem;
   width: min(100%, 62rem);
 }
-.cifre > div {
+.rilanci > div {
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -1144,13 +1145,13 @@ dialog .carta {
   border-radius: 1.2rem;
   background: var(--card);
 }
-.cifre .big {
+.rilanci .big {
   flex: 0 0 auto;
   min-width: 14rem;
   text-align: left;
   font-size: 2rem;
 }
-.cifre .row {
+.rilanci .row {
   justify-content: flex-start;
 }
 .nera:has(.l) {

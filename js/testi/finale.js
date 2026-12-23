@@ -30,5 +30,17 @@ TESTI.finale = [
   {"t": "Per una settimana usa come sveglia un vocale registrato dal gruppo", "l": "s"},
   {"t": "Per 24 ore cambia il tuo nome WhatsApp con quello scelto dal gruppo", "l": "s"},
   {"t": "Leggi ad alta voce la tua recensione scritta dal gruppo: una stella su cinque", "l": "s"},
-  {"t": "Canta sul balcone una canzone di Natale scelta dal gruppo", "l": "s"}
+  {"t": "Canta sul balcone una canzone di Natale scelta dal gruppo", "l": "s"},
+  {"t": "Offri la colazione a chi ha vinto", "l": "s"},
+  {"t": "Registra tu la sveglia di chi ha vinto: domani la deve usare", "l": "s"},
+  {"t": "Racconta la tua giornata tipo come un documentario sugli animali", "l": "s"},
+  {"t": "Balla in mezzo alla stanza una canzone intera scelta dal gruppo", "l": "s"},
+  {"t": "Fatti pettinare dal gruppo e resta così fino a fine serata", "l": "s"},
+  {"t": "Pubblica una storia scelta dal gruppo e lasciala per un’ora", "l": "s"},
+  {"t": "Parla di te in terza persona fino a fine serata", "l": "s"},
+  {"t": "Scrivi in due minuti una poesia d’amore per chi ha vinto, e leggila", "l": "s"},
+  {"t": "Chiedi scusa a ognuno per una cosa diversa, tutta inventata", "l": "s"},
+  {"t": "Telefona ad alta voce a te stesso, dieci anni fa", "l": "s"},
+  {"t": "Per due minuti rispondi a tutto quello che ti chiedono, anche sul sesso", "l": "h"},
+  {"t": "Recita con un cuscino la scena d’amore di un film, doppiandola", "l": "h"}
 ];

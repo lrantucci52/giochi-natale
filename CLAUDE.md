@@ -10,9 +10,13 @@ Struttura, prove e pubblicazione: `README.md`.
 - Persone e squadre si possono cambiare in ogni momento senza perdere punti.
 - Nessun minimo di persone per entrare e provare i giochi (`js/tv/prova.js`): in prova non si segnano punti.
 - Lo shottino esce solo a chi ha scelto «Beve», in tutti i giochi e nel Secret Santa, di rado e solo tra un turno e l’altro: non è un’impostazione del singolo gioco.
-- I giochi non devono essere banali: difficoltà di partenza media, si cambia anche a partita in corso.
+- I giochi non devono essere banali: difficoltà di partenza media.
 - I telefoni e l’orologio cambiano la partita anche senza un tocco sulla TV: dopo `stop()` nessun tempo deve scadere.
 - Tolto di proposito il gioco del labiale con le cuffie: non riproporlo.
 - Mai far cambiare la pagina sotto le dita di chi tocca o scrive (`rimandato` sul telefono, `premendo` e `metti` sulla TV).
-- **Prima di pubblicare**: `struttura`, `imprevisti`, `novita`, `gioca` (30 telefoni, senza telefoni, misto) senza errori.
+- **Semplice prima di tutto**: mai elenchi lunghi da scorrere (giochi, personaggi, avatar: pochi per volta, divisi per tipo). Un gioco sta in un tipo solo.
+- Soft o Normale vale per tutta la serata: in Soft non deve uscire niente di sesso (`l: "h"`), in nessun gioco.
+- Difficoltà, punti e scelte di un gioco si decidono nella pagina prima (`js/tv/prima.js`), non durante.
+- Contenuti: qualità prima del numero, da 25enni; quiz con una sola risposta, verificata. Meme solo veri e famosi, collegati da imgflip.com e mai copiati nel repository.
+- **Prima di pubblicare**: `struttura`, `imprevisti`, `novita`, `gioca` (30 telefoni, senza telefoni, misto) senza errori; poi ramo `prova`, e su `main` solo con l’Action verde.
 - Dopo ogni modifica a `js/` o `css/`: `node tests/costruisci.js`. L’apertura deve restare immediata: pochi file, niente librerie pesanti.

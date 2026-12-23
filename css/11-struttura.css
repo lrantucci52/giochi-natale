@@ -278,13 +278,17 @@ h3 {
   background: #fff;
 }
 .tondo {
-  width: 44px;
-  height: 44px;
+  flex: none;
+  width: max(44px, 2.8rem);
+  height: max(44px, 2.8rem);
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   background: var(--fill);
-  display: inline-grid;
-  place-items: center;
-  flex: none;
+}
+.tondo:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 /* pannelli dentro i giochi: un titolo e le sue scelte */
 .blocco {

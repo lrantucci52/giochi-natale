@@ -18,10 +18,15 @@ t.html                 il telefono (si apre dal QR code: t.html#CODICE)
 pronti/                quello che si scarica davvero: fatto da tests/costruisci.js, non si tocca a mano
 js/elenco.json         i file della TV e del telefono, in ordine
 css/                   stile, caricato in ordine numerico
-  01 02 03             comuni a TV e telefono: colori, pulsanti, avatar e punto «i»
-  11 … 15              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli
+  01 02 03 04          comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme
+  11 … 17              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota
   21                   solo telefono
-js/comune/             icone, avatar, posta (collegamento MQTT), rete (messaggi cifrati tra TV e telefoni), flotta (navi), botto (scoppio)
+avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/)
+js/comune/             quello che serve sia alla TV sia al telefono
+  posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
+  avatar pezzi-viso ritratto    immagini dei profili; disegnini dei personaggi di Indovina chi?
+  tela scritte frasi   foglio da disegno, scritte dentro i meme, frasi con i buchi
+  flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
 js/testi/              le frasi: un file per gioco, una frase per riga
 js/tv/                 la TV
   stato.js             stato della serata e salvataggio; elenchi G (giochi), ACT (azioni), VIEW (schermate)
@@ -29,6 +34,10 @@ js/tv/                 la TV
   persone punti squadre estrazioni voto shottino santa
   prova                partite di prova con persone d'esempio, quando si è in meno del minimo
   sfidanti premi festa chi gioca squadra contro squadra, l'unico strumento dei premi, coriandoli
+  elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
+  segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
+  missione ruota foto  missione segreta, ruota, foto dei meme
+  impostazioni         tutto quello che si cambia durante la serata, copia dei dati, «Ricomincia da zero»
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni
@@ -40,7 +49,7 @@ tests/                 le prove
 **Aggiungere o cambiare frasi:** `js/testi/<gioco>.js`. `l` = tono (`s` soft, `h` hard),
 `f` = difficoltà (1 facile, 2 media, 3 difficile), `es` = 1 o 2 esempi del punto «i».
 
-**Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in `TILES` (`js/tv/pagine.js`), i due file in `js/elenco.json`.
+**Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 
 ## Come si parlano TV e telefoni
@@ -64,9 +73,24 @@ node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ri
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
+node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del gioco, Soft e Normale, dati salvati, versione nuova
+node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
+node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono
 node tests/safari.js                         motore di Safari (serve WebKitWebDriver)
 node tests/dal_vivo.js <indirizzo del sito>  sito vero e server veri
 ```
+
+Rete cattiva (messaggi persi, ritardi, server che cadono): si accende un secondo server e si gioca da lì.
+
+```
+PORTA=8223 CAOS=0.15,400,20 node tests/server.js      15% persi, fino a 400 ms di ritardo, una caduta ogni 20 secondi
+PORTA=8223 node tests/tempesta.js 15 3
+```
+
+## Pubblicare
+
+Si carica prima sul ramo `prova`: l'Action «Prova dal vivo» collega una TV e 12 telefoni ai server veri.
+Solo se è verde lo stesso commit va su `main`, che è il sito.
