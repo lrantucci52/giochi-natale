@@ -1,19 +1,20 @@
 // I mazzi di carte, per la TV e per i telefoni. Una carta è un numero:
 // napoletane 0…39 (seme × 10 + valore − 1, semi: denari, coppe, spade, bastoni). Le figure stanno in carte/.
 const Mazzo = {
+  altri: {}, // i mazzi con un file loro: { nome, faccia, dietro, forma }
   SEMI: ['denari', 'coppe', 'spade', 'bastoni'],
   NUM: ['Asso', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Fante', 'Cavallo', 'Re'],
   // larghezza diviso altezza
-  FORMA: { n: 364 / 602 },
+  FORMA: { n: 364 / 602, u: 0.65 },
   seme: c => Math.floor(c / 10),
   num: c => (c % 10) + 1,
-  nome: (c, m = 'n') => (m === 'n' ? `${Mazzo.NUM[c % 10]} di ${Mazzo.SEMI[Mazzo.seme(c)]}` : ''),
+  nome: (c, m = 'n') => Mazzo.altri[m]?.nome(c) || `${Mazzo.NUM[c % 10]} di ${Mazzo.SEMI[Mazzo.seme(c)]}`,
   // con l'articolo, dentro una frase: «l’asso di coppe», «il tre di spade»
-  il: (c, m = 'n') => (n => (/^[AEIOU]/.test(n) ? 'l’' : 'il ') + n[0].toLowerCase() + n.slice(1))(Mazzo.nome(c, m)),
+  il: (c, m = 'n') => Mazzo.altri[m]?.il?.(c) || (n => (/^[AEIOU]/.test(n) ? 'l’' : 'il ') + n[0].toLowerCase() + n.slice(1))(Mazzo.nome(c, m)),
   file: (c, m = 'n') => `carte/${m}${String(c).padStart(2, '0')}.webp`,
   // il davanti di una carta: solo numeri nostri, mai testo di altri
-  faccia: (c, m = 'n') => `<img src="${Mazzo.file(c, m)}" alt="${Mazzo.nome(c, m)}" draggable="false">`,
-  dietro: (m = 'n') => `<img src="carte/${m}-dietro.webp" alt="" draggable="false">`,
+  faccia: (c, m = 'n') => Mazzo.altri[m]?.faccia(c) || `<img src="${Mazzo.file(c, m)}" alt="${Mazzo.nome(c, m)}" draggable="false">`,
+  dietro: (m = 'n') => Mazzo.altri[m]?.dietro || `<img src="carte/${m}-dietro.webp" alt="" draggable="false">`,
   // il segno di un seme, disegnato: denari, coppe, spade, bastoni
   semino: k =>
     `<svg class="semino" viewBox="0 0 48 48" role="img" aria-label="${Mazzo.SEMI[k]}">${
@@ -26,7 +27,7 @@ const Mazzo = {
     }</svg>`,
   // si scaricano mentre si leggono le regole: quando servono sono già lì
   prendi(m = 'n', n = 40) {
-    if (Mazzo['gia' + m]) return;
+    if (Mazzo['gia' + m] || Mazzo.altri[m]) return;
     Mazzo['gia' + m] = [`carte/${m}-dietro.webp`, ...Array.from({ length: n }, (_, c) => Mazzo.file(c, m))].map(f => {
       const i = new Image();
       i.src = f;

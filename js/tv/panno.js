@@ -188,7 +188,7 @@ const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5 }) => {
     cy = y + p.ny * via,
     mano = j => {
       const d = j - (carte - 1) / 2,
-        giu = Math.abs(d) * Math.abs(d) * alta * 0.012;
+        giu = Math.abs(d) * Math.abs(d) * alta * 0.012 * Math.min(1, (7 / carte) ** 2);
       return {
         x: cx - p.ny * d * larga * stretta - p.nx * giu,
         y: cy + p.nx * d * larga * stretta - p.ny * giu,

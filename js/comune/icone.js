@@ -145,6 +145,8 @@ const ICO = {
   'pencil-line':
     '<path d="M13 21h8"/><path d="m15 5 4 4"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
   gift: '<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  // carta con un segno, disegno nostro
+  uno: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="m10 9.5 2.5-2v9"/>',
   // due carte a ventaglio, disegno nostro
   briscola:
     '<rect x="8.5" y="4" width="11" height="16" rx="2" transform="rotate(12 14 12)"/><path d="M7.2 6.3 4.1 7.400a2 2 0 0 0-1.2 2.500l3.6 9.900a2 2 0 0 0 2.3 1.3"/><path d="m14 9 2.2 3-2.2 3-2.2-3z"/>',

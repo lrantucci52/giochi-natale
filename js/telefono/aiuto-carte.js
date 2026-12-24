@@ -1,5 +1,5 @@
 // Telefono: «Quanto valgono le carte». Un foglio che si apre sopra la mano e non si chiude quando il gioco va avanti.
-// AIUTI: b il pulsante, t il titolo, r i pezzi: ['carte', [[carta, nome, valore]]], ['elenco', titolo, [[a, b]]] o ['testo', frase].
+// AIUTI: b il pulsante, t il titolo, r i pezzi: ['carte', [[carta, nome, valore]]], ['righe', [[carta, nome, che cosa fa]]], ['elenco', titolo, [[a, b]]] o ['testo', frase].
 const AIUTI = {
   briscola: {
     b: 'Valori',
@@ -50,6 +50,49 @@ const AIUTI = {
     ],
   },
 };
+AIUTI.uno = {
+  b: 'Le carte',
+  t: 'Che cosa fanno le carte',
+  m: 'u',
+  r: [
+    ['testo', 'Si gioca una carta dello stesso colore, dello stesso numero o dello stesso simbolo.'],
+    [
+      'righe',
+      [
+        [69, 'Salta turno', 'Chi viene dopo non gioca'],
+        [96, 'Cambia giro', 'Si gira al contrario'],
+        [23, 'Più due', 'Chi viene dopo pesca 2 e salta'],
+        [100, 'Cambia colore', 'Decidi tu il colore'],
+        [104, 'Più quattro', 'Colore, e chi viene dopo pesca 4'],
+      ],
+    ],
+    [
+      'elenco',
+      'Il +4',
+      [
+        ['Quando si può', 'Solo se non hai carte del colore sul tavolo'],
+        ['È un bluff?', '«Non ci credo!»: se avevi ragione pesca 4 chi l’ha giocato, se no ne peschi 6 tu'],
+      ],
+    ],
+    [
+      'elenco',
+      'Uno!',
+      [
+        ['Quando si dice', 'Mentre giochi la penultima carta'],
+        ['Se te lo scordi', 'Peschi 2 carte, se qualcuno se ne accorge in tempo'],
+      ],
+    ],
+    [
+      'elenco',
+      'Se si gioca a punti',
+      [
+        ['Numeri', 'Il loro valore'],
+        ['Simboli', '20 punti'],
+        ['Jolly e +4', '50 punti'],
+      ],
+    ],
+  ],
+};
 const Aiuto = {
   apri(k) {
     const a = AIUTI[k],
@@ -66,7 +109,9 @@ const Aiuto = {
           ? el('p', { class: 's' }, x)
           : tipo === 'carte'
             ? el('div', { class: 'valori' }, ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))))
-            : el('section', {}, el('h2', {}, x), el('dl', {}, ...y.flatMap(([p, q]) => [el('dt', {}, p), el('dd', {}, q)]))),
+            : tipo === 'righe'
+              ? el('div', { class: 'righec' }, ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('p', {}, el('b', {}, n), el('small', {}, v)))))
+              : el('section', {}, el('h2', {}, x), el('dl', {}, ...y.flatMap(([p, q]) => [el('dt', {}, p), el('dd', {}, q)]))),
       ),
     );
     d.addEventListener('click', e => e.target === d && d.close());

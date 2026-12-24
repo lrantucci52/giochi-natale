@@ -22,6 +22,7 @@ const Comando = {
     'zero',
     'tavG', // le carte di chi gioca senza telefono si vedono e si toccano solo dalla TV
     'briG',
+    'unoG',
   ],
   scegli() {
     if (S.soloPc) return;

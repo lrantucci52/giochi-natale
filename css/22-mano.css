@@ -69,6 +69,8 @@ main.mia {
   box-shadow: 0 1px 4px #0006;
 }
 .faccina img,
+.faccina svg,
+.cartam svg,
 .cartam img {
   display: block;
   width: 100%;
@@ -86,10 +88,18 @@ main.mia {
 .amico small {
   color: var(--mu);
   font-size: 14px;
+  line-height: 1.2;
   flex: 1;
+}
+.amico > div {
+  display: flex;
 }
 .amico .cartina {
   width: 38px;
+  flex: none;
+}
+.amico .cartina + .cartina {
+  margin-left: var(--copre);
 }
 .ventaglio {
   position: relative;
@@ -118,6 +128,7 @@ main.mia {
     0 0 0 3px var(--ac),
     0 10px 24px #0007;
 }
+.cartam.no svg,
 .cartam.no img {
   filter: brightness(0.55);
 }
@@ -202,4 +213,52 @@ p.giocam {
 }
 .aiutoc dd {
   margin: 0;
+}
+/* i pulsanti sotto la mano: accanto, o due per riga quando sono quattro */
+.tastim {
+  display: flex;
+  gap: 10px;
+}
+.tastim > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tastim .btn {
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.tastim.due {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.avvisom {
+  margin: 0;
+}
+.cartina.bri .faccina {
+  position: relative;
+}
+.righec {
+  display: grid;
+  gap: 12px;
+}
+.righec > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.righec p {
+  margin: 0;
+}
+.righec b,
+.righec small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.righec small {
+  color: var(--mu);
+  font-size: 15px;
 }

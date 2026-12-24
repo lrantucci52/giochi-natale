@@ -91,6 +91,7 @@ node tests/squadre.js                        «Solo i capitani»: chi risponde, 
 node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, cose e città
 node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del gioco, Soft e Normale, dati salvati, versione nuova
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
+node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi

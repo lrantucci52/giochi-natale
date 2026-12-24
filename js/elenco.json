@@ -13,6 +13,7 @@
       "css/17-ruota.css",
       "css/18-tavolo.css",
       "css/19-panno.css",
+      "css/23-uno.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -33,6 +34,7 @@
       "js/comune/parole.js",
       "js/comune/diretto.js",
       "js/comune/mazzo.js",
+      "js/comune/mazzo-uno.js",
       "js/testi/elenco.js",
       "js/testi/vero.js",
       "js/testi/cinque.js",
@@ -123,6 +125,7 @@
       "js/giochi/navale.js",
       "js/giochi/tris.js",
       "js/giochi/briscola.js",
+      "js/giochi/uno.js",
       "js/giochi/sapientoni.js",
       "js/giochi/trivia.js",
       "js/giochi/disegna-foglio.js",
@@ -157,7 +160,8 @@
       "css/03-avatar-info.css",
       "css/04-scritte.css",
       "css/21-telefono.css",
-      "css/22-mano.css"
+      "css/22-mano.css",
+      "css/23-uno.css"
     ],
     "js": [
       "js/comune/icone.js",
@@ -174,6 +178,7 @@
       "js/comune/parole.js",
       "js/comune/diretto.js",
       "js/comune/mazzo.js",
+      "js/comune/mazzo-uno.js",
       "js/testi/lupus-ruoli.js",
       "js/telefono/base.js",
       "js/telefono/tema.js",

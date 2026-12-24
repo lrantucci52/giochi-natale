@@ -288,7 +288,7 @@ const Tel = {
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti
-    if (s && R && !R.b && tastiDi(s).length && ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca'))
+    if (s && R && !R.b && !(s.v === 'mano' && s.lib) && tastiDi(s).length && ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca'))
       s = { ...s, tu: 1 };
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {

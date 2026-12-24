@@ -159,7 +159,7 @@ const tavoloPiccolo = s =>
     { class: 'tavolino' },
     s.br != null || s.sm != null
       ? s.br != null
-        ? cartina(s.br, s.m, 'Briscola', 'bri')
+        ? cartina(s.br, s.m, s.bl || 'Briscola', `bri ${s.co != null ? 'u' + s.co : ''}`)
         : (() => {
             const e = el('div', { class: 'cartina bri' });
             e.innerHTML = `${Mazzo.semino(s.sm)}<small>Briscola</small>`;
@@ -169,7 +169,7 @@ const tavoloPiccolo = s =>
     el(
       'div',
       { class: 'giocate' },
-      ...(s.tav.length ? s.tav.map(([c, n]) => cartina(c, s.m, n)) : [el('p', { class: 's' }, 'Nessuna carta sul tavolo')]),
+      ...(s.tav.length ? s.tav.map(([c, n]) => cartina(c, s.m, n)) : [el('p', { class: 's' }, s.tx || 'Nessuna carta sul tavolo')]),
     ),
   );
 const tastoAiuto = s =>
@@ -190,22 +190,44 @@ Object.assign(V, {
   mano: s => {
     m.className = 'mia';
     Mazzo.prendi(s.m);
+    // la carta appena pescata è già alzata
+    if (s.alza != null && Mano.alzata !== s.k) {
+      Mano.alzata = s.k;
+      Mano.su = s.alza;
+    }
     const W = Math.min(innerWidth - 32, 560),
-      sopra = 300 + (s.ami ? 74 * s.ami.length : 0),
+      altri = s.b?.length || 0,
+      // il pulsante per giocare sta accanto agli altri; i quattro colori sono due righe
+      basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
+      sopra = 300 + (s.ami ? 74 * s.ami.length : 0) + basso,
       su = Mano.su,
       nome = su != null && s.h.includes(su) ? Mazzo.il(su, s.m) : '';
     return [
       el('div', { class: 'testam' }, el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null, tastoAiuto(s)),
       tavoloPiccolo(s),
-      ...(s.ami || []).map(([n, L]) => el('div', { class: 'amico' }, el('small', {}, `Le carte di ${n}`), ...L.map(c => cartina(c, s.m)))),
+      ...(s.ami || []).map(([n, L]) => // tante carte: si coprono un po’, ma l’angolo si vede sempre
+        el(
+          'div',
+          { class: 'amico', style: `--copre:${Math.min(8, (W - 88 - 38) / Math.max(1, L.length - 1) - 38)}px` },
+          el('small', {}, `Le carte di ${n}`),
+          el('div', {}, ...L.map(c => cartina(c, s.m))),
+        )),
       Mano.ventaglio(s, W, Math.max(130, innerHeight - sopra - 76)),
-      s.o
-        ? el(
-            'button',
-            { class: 'btn pri giocam', disabled: su != null && Mano.buona(su) ? false : '', on: { click: () => Mano.gioca(Mano.su) } },
-            nome ? `Gioca ${nome}` : 'Tocca una carta',
-          )
-        : el('p', { class: 'f giocam' }, 'Intanto puoi già scegliere la carta'),
+      s.av?.[su] ? el('p', { class: 'f avvisom' }, s.av[su]) : null,
+      el(
+        'div',
+        { class: `tastim ${altri > 3 ? 'due' : ''}` },
+        ...pulsanti(s),
+        s.o?.length
+          ? el(
+              'button',
+              { class: 'btn pri giocam', disabled: su != null && Mano.buona(su) ? false : '', on: { click: () => Mano.gioca(Mano.su) } },
+              nome ? `Gioca ${nome}` : 'Tocca una carta',
+            )
+          : s.o || altri
+            ? null
+            : el('p', { class: 'f giocam' }, 'Intanto puoi già scegliere la carta'),
+      ),
     ];
   },
   // chi guarda: il tavolo in piccolo e per chi fa il tifo
