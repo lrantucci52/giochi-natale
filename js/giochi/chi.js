@@ -314,6 +314,13 @@ G.chi = {
       s: 'Guarda la TV.',
     };
   },
+  suo: R =>
+    R.s === 'gioco' && R.f !== 'esito'
+      ? [
+          [capo(chiTurno(R)), 'chiT chiPr chiP chiH' + (R.f === 'abbassa' ? ' chiN' : '')],
+          [capo(dopo(R, chiTurno(R))), 'chiR'],
+        ]
+      : [],
   ruolo: (R, id) => {
     const a = latoDi(R, id);
     return a && R.s === 'gioco'

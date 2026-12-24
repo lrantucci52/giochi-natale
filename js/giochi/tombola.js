@@ -163,7 +163,7 @@ G.tombola = {
           : ''
       }${mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu')}${pick(L)}${row(n ? btn('tomOk', R.liv < 4 ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
     }
-    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}${S.tomT ? pausa() : ''}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${TOMBOLA[R.liv]} con la cartella di carta`, 'sm')}`;
+    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${TOMBOLA[R.liv]} con la cartella di carta`, 'sm')}`;
   },
   tel: (R, id) => {
     if (!R.q || R.s === 'set')

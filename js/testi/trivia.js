@@ -53,7 +53,7 @@ TESTI.trivia = [
   {"k": 0, "t": "Quale peccato capitale è la voglia di non fare niente?", "c": "L’accidia", "e": ["L’ira", "L’invidia", "La superbia"], "l": "s", "f": 2},
   {"k": 0, "t": "Chi scrisse Le 120 giornate di Sodoma?", "c": "Il marchese de Sade", "e": ["Giacomo Casanova", "Oscar Wilde", "Gabriele D’Annunzio"], "l": "h", "f": 2},
   {"k": 0, "t": "Quale pittore si ritraeva spesso con i baffi all’insù e dipingeva orologi molli?", "c": "Salvador Dalí", "e": ["Pablo Picasso", "René Magritte", "Joan Miró"], "l": "s", "f": 2},
-  {"k": 0, "t": "Quale artista italiano vendette scatolette con scritto «Merda d’artista»?", "c": "Piero Manzoni", "e": ["Lucio Fontana", "Maurizio Cattelan", "Alberto Burri"], "x": "Le vendeva a peso d’oro: 30 grammi l’una.", "l": "s", "f": 2},
+  {"k": 0, "t": "Quale artista italiano vendette scatolette con scritto «Merda d’artista»?", "c": "Piero Manzoni", "e": ["Lucio Fontana", "Maurizio Cattelan", "Alberto Burri"], "x": "Le vendeva a peso d’oro: 30 grammi l’una.", "l": "h", "f": 2},
   {"k": 0, "t": "Quale artista italiano ha attaccato una banana al muro con il nastro adesivo?", "c": "Maurizio Cattelan", "e": ["Piero Manzoni", "Michelangelo Pistoletto", "Banksy"], "x": "Un visitatore se l’è mangiata. L’opera valeva 120.000 dollari.", "l": "s", "f": 2},
   {"k": 0, "t": "Quale pittore uccise un uomo a Roma e scappò?", "c": "Caravaggio", "e": ["Raffaello", "Tiziano", "Giotto"], "x": "Fu condannato a morte e passò gli ultimi anni in fuga.", "l": "s", "f": 2},
   {"k": 0, "t": "Quale eroina di Shakespeare si uccide per amore con un pugnale?", "c": "Giulietta", "e": ["Ofelia", "Desdemona", "Lady Macbeth"], "l": "s", "f": 2},

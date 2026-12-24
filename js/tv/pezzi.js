@@ -27,11 +27,7 @@ const time = (c = '') =>
     `<div class="tempo ${c}"><div class="clock" id="clock" role="timer">${left()}</div><div class="pista"><i id="barra" style="transform:scaleX(${Math.min(1, left() / (S.R.len || 1))})"></i></div></div>`,
   count = () => `<div class="clock conta" id="clock">${left()}</div>`;
 // GLI STESSI PULSANTI IN TUTTI I GIOCHI: uno rosso per andare avanti, accanto al massimo un'alternativa (di solito «Un'altra»),
-// il tempo si ferma con il tasto tondo e le cose che servono di rado stanno dietro i tre puntini.
-const pausa = () =>
-  S.R.rest != null
-    ? btn('pausa', ico('play') + 'Riprendi', 'sm')
-    : `<button class="tondo" data-a="pausa" data-v="" aria-label="Ferma il tempo" title="Ferma il tempo">${ico('pause')}</button>`;
+// il tempo si ferma dalla testata (js/tv/pausa.js) e le cose che servono di rado stanno dietro i tre puntini.
 const unaltra = (t = 'Un’altra') => btn('hint', ico('shuffle') + t);
 // nei giochi dove la frase si può inventare: se non viene, la suggerisce la TV
 const frasePronta = R => (R.i == null || R.own ? btn('hint', 'Suggerisci') : unaltra());
@@ -95,7 +91,8 @@ const giroFine = (g, t) =>
   S.giro < quanti(g)
     ? again(`${t}, ${S.giro + 1} di ${quanti(g)}`)
     : `${mid('Giro finito!', 'mu')}${row(S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : btn('go', 'Tutti i giochi', 'pri', 'home'), btn('next', 'Un altro giro'))}`;
-const vuoto = (t, b = btn('side', 'Aggiungi persone', 'pri')) => `<div class="stage"><h2>${t}</h2>${b}</div>`;
+const vuoto = (t, b = veri().length > 1 ? btn('side', 'Aggiungi persone', 'pri') : '') =>
+  `<div class="stage"><h2>${t}</h2>${b}</div>`;
 /* azioni */
 const toggle = (a, v) => {
   const i = a.indexOf(v);

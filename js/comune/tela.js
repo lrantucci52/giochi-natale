@@ -72,6 +72,14 @@ const Tela = () => {
         if (ctx) pezzo(linee.at(-1), 0);
       }
     },
+    // il dito che si muove: si vede subito, senza contarla come mossa (la registra chi la manda)
+    segui(p) {
+      const l = linee.at(-1);
+      if (!l?.p) return;
+      const da = l.p.length / 2;
+      l.p.push(...p);
+      if (ctx) pezzo(l, da);
+    },
     // lato in pixel; il foglio di prima si può buttare: qui c'è tutto per rifarlo
     monta(e, lato) {
       foglio = e;

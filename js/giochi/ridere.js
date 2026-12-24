@@ -10,8 +10,8 @@ G.ridere = {
   tempi: { s: 'Quanto bisogna resistere', L: [30, 45, 60], base: 45 },
   how: [
     'Uno si mette in bocca un sorso d’acqua: per {tempo} non deve ridere.',
-    'L’altro prova a farlo ridere con l’idea che appare sulla TV. Se non gli piace, ne chiede un’altra.',
-    'Se ride, toccate «Ha riso!» e il punto va a chi ce l’ha fatta. Se il tempo finisce, va a chi ha resistito.',
+    'L’altro prova a farlo ridere con l’idea che appare sulla TV e sul suo telefono. Se non gli piace, ne chiede un’altra.',
+    'Se ride si preme «Ha riso!» e il punto va a chi ce l’ha fatta. Se il tempo finisce, va a chi ha resistito.',
   ],
   init: R => {
     R.ps = draw('ridere', 2);
@@ -21,14 +21,27 @@ G.ridere = {
     R.s === 0
       ? `${cast(['Non deve ridere', 'Lo fa ridere'])}${btn('timer', `Via, ${aParole(tempoDi('ridere'))}`, 'pri', tempoDi('ridere'))}`
       : R.s === 1
-        ? `${mid(`<b>${N(R.ps[1])}</b>, fai ridere <b>${N(R.ps[0])}</b>`)}${card(tx(R).t)}${time()}${btn('riso', 'Ha riso!', 'pri grande')}${row(unaltra(), pausa())}`
+        ? `${mid(`<b>${N(R.ps[1])}</b>, fai ridere <b>${N(R.ps[0])}</b>`)}${card(tx(R).t)}${time()}${btn('riso', 'Ha riso!', 'pri grande')}${row(unaltra())}`
         : `${mid(R.riso ? `${N(R.ps[0])} ha riso` : `${N(R.ps[0])} ha resistito`)}${big(`Vince ${N(R.ps[R.riso ? 1 : 0])}`)}${R.riv ? '' : btn('rivincita', 'Ora al contrario', 'sm')}${again()}`,
   tel: (R, id) =>
-    R.s !== 1 || !R.ps.includes(id)
+    R.s > 1 || !R.ps.includes(id)
       ? null
       : id === R.ps[1]
-        ? segreta(R, id, `Fai ridere ${name(R.ps[0])}`, tx(R).t, 'Vale tutto, tranne toccare.', [['hint', '', 'Un’altra', '']])
-        : { v: 'attesa', t: 'Non ridere!', s: 'Guarda chi hai davanti e resisti.' },
+        ? R.s
+          ? segreta(R, id, `Fai ridere ${name(R.ps[0])}`, tx(R).t, 'Vale tutto, tranne toccare.', [
+              ['riso', '', 'Ha riso!', 'pri grande'],
+              ['hint', '', 'Un’altra idea', ''],
+            ])
+          : pronto(
+              R,
+              'timer',
+              tempoDi('ridere'),
+              `Fai ridere ${name(R.ps[0])}`,
+              'Parti quando ha l’acqua in bocca. Qui arriva un’idea.',
+            )
+        : R.s
+          ? attendi('Non ridere!', 'Guarda chi hai davanti e resisti.')
+          : attendi('Tu non devi ridere', 'Prendi un sorso d’acqua e tienilo in bocca.'),
   end: R => risoFine(R, false),
 };
 

@@ -1,12 +1,12 @@
 // Avvio: riprende la serata salvata e collega i telefoni.
 {
   const d = load();
-  S = Object.assign(fresh(), d || {});
+  S = completaSerata(d || {});
   sistemaAvatar();
   if (!d) S.view = 'entra';
   if (S.R && !G[S.R.g]) S.R = null;
   stop();
-  if (S.R?.rest != null) ((S.R.man2 = 0), play());
+  if (S.R?.rest != null && !S.R.man2) play();
 }
 if (['localhost', '127.0.0.1'].includes(location.hostname)) Tel.prova = location.search;
 render();

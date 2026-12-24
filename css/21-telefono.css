@@ -412,6 +412,47 @@ h1 {
 .seg2 .mare {
   width: min(60vw, 250px);
 }
+/* le navi da sistemare con il dito */
+.porto {
+  touch-action: none;
+}
+.mare .nave:is(button) {
+  aspect-ratio: auto;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  touch-action: none;
+  position: absolute;
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* il dito prende la nave anche se tocca appena fuori */
+.porto .nave::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.porto .su {
+  z-index: 3;
+  cursor: grabbing;
+  filter: drop-shadow(0 8px 10px #0007);
+}
+.porto .su svg {
+  scale: 1.06;
+}
+.posa {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: #ffffff40;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.posa.no {
+  background: #ff3b3066;
+  box-shadow: inset 0 0 0 2px #ff3b30;
+}
 /* bomba */
 .calda .grande {
   animation: batte 0.7s infinite alternate ease-in-out;
@@ -1299,4 +1340,114 @@ main.c .cm {
   text-decoration: line-through;
   text-decoration-color: var(--ac);
   text-decoration-thickness: 2px;
+}
+/* scelte giuste, non solo toccate */
+.verdi button[aria-pressed="true"] {
+  background: var(--gnf);
+  color: #fff;
+}
+/* elenco dei giochi: l'icona a sinistra, come sulla TV */
+.giochi .k:has(.icona) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+.k .icona {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 11px;
+}
+.k .icona .i {
+  width: 22px;
+  height: 22px;
+}
+/* tris */
+.c .tris {
+  max-width: min(100%, 52vh);
+  margin-inline: auto;
+}
+.tris.mio button {
+  box-shadow: inset 0 0 0 2px var(--c3);
+}
+/* il turno che arriva: un lampo del colore del gioco, che lascia passare i tocchi */
+.lampo {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  background: var(--g);
+  color: #fff;
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  pointer-events: none;
+  animation: lampo 1s ease-out forwards;
+}
+@keyframes lampo {
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* partita in pausa: la pagina resta sotto, com'era */
+#velo:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+}
+/* chiaro, scuro, automatico */
+.tema .seg {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.tema .seg button {
+  min-height: 38px;
+  padding: 4px 11px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tema .seg [aria-pressed="true"] {
+  background: var(--bg);
+}
+/* le righe delle preferenze: il titolo e sotto la spiegazione, piccola */
+.lista div b,
+.lista div small {
+  display: block;
+  font-weight: inherit;
+}
+.lista div small {
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.3;
+}
+@media (max-width: 350px) {
+  .lista .tema {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tema .seg button {
+    flex: 1;
+  }
+}
+/* le navi stanno in una schermata anche sui telefoni piccoli */
+main:has(.porto) {
+  gap: 10px;
+  padding: 8px 0 0;
 }

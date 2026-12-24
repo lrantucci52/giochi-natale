@@ -84,6 +84,7 @@ const ricevi = async o => {
     }
   }
   if (prima?.me && s.me && s.me.id === prima.me.id && s.me.pts !== prima.me.pts) presi(s.me.pts - prima.me.pts);
+  Avvisi.guarda(s);
   schermo = s; // le preferenze restano aperte finché non arriva qualcosa da fare
   stato();
   // mentre si tocca o si scrive la pagina non cambia sotto le dita: si ridisegna appena finito

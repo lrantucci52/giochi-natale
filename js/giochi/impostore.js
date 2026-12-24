@@ -19,7 +19,11 @@ G.impostore = {
     R.i = deal('impostore');
     R.reg = { ...S.imp }; // le regole scelte prima di iniziare, valgono per tutta la partita
     const max = impMax(R.ps.length);
-    R.imp = mix(R.ps).slice(0, R.reg.n < 0 && max > 1 ? 1 + rnd(max) : impQuanti(R.ps.length));
+    // in prova con le persone d'esempio lo fa sempre uno di quelli veri: se no sui telefoni non si vede mai
+    R.imp = [...mix(R.ps.filter(i => !P(i).f)), ...mix(R.ps.filter(i => P(i).f))].slice(
+      0,
+      R.reg.n < 0 && max > 1 ? 1 + rnd(max) : impQuanti(R.ps.length),
+    );
     R.boh = R.reg.n < 0 && max > 1; // quanti sono si scopre solo alla fine
     R.vis = {};
     R.first = R.ps.find(i => !R.imp.includes(i));
@@ -88,7 +92,7 @@ G.impostore = {
             w: 'Sei l’impostore',
             d: 'Non conosci la parola: ascolta gli altri e fai finta di niente.',
           }
-        : { l: 'La parola è', w: x.t, d: 'Non dirla: fai capire che la sai.' }),
+        : { l: 'Non sei l’impostore. La parola è', w: x.t, d: 'Non dirla: fai capire che la sai.' }),
       // la «i» c'è per tutti ed è identica da fuori: se la parola non ha bisogno di spiegazioni dice come si gioca
       i: !imp && x.es ? x.es[0] : IMP_REGOLA,
     };
@@ -102,14 +106,14 @@ G.impostore = {
       : R.s === 1
         ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${R.boh ? ` ${R.reg.inf ? 'Quanti infiltrati ci sono' : 'Quanti impostori ci sono'}, lo scoprite alla fine.` : two ? ` ${R.reg.inf ? 'Gli infiltrati' : 'Gli impostori'} sono ${R.imp.length}.` : ''}`)}${btn('timer', `Giri finiti: ${aParole(tempoDi('impostore'))} per discutere`, 'pri', tempoDi('impostore'))}`
         : R.s === 1.5
-          ? `${mid(`Chi è ${uno}?`)}${time()}${row(btn('impA', 'Si vota', 'pri'), pausa())}`
+          ? `${mid(`Chi è ${uno}?`)}${time()}${row(btn('impA', 'Si vota', 'pri'))}`
           : R.s === 2
             ? R.b
               ? `${big(R.ri ? 'Parità: si rivota' : `Chi è ${uno}?`, 'l')}${votoView(R)}`
               : `${big('Al tre, indicate!')}${mid('Tocca il più votato. In caso di parità rivotate.')}${pick(L, 'impV')}`
             : R.s === 3
-              ? `${big(N(R.top))}${mid(R.reg.inf ? 'era un infiltrato! Un tentativo per indovinare la parola degli altri.' : 'era un impostore! Un tentativo per indovinare la parola.')}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
-              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? (R.reg.inf ? 'Gli infiltrati erano' : 'Gli impostori erano') : R.reg.inf ? 'L’infiltrato era' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.reg.inf ? mid(`${two ? 'Gli infiltrati avevano' : 'L’infiltrato aveva'} <b>${esc(tx(R).s)}</b>`) : ''}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}` : again()}`;
+              ? `${big(`Era davvero ${N(R.top)}!`)}<div class="mano">${av(R.top)}</div>${mid(`Adesso <b>${N(R.top)}</b> ha un tentativo per indovinare la parola${R.reg.inf ? ' degli altri' : ''}, ad alta voce.`)}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
+              : `${big(impEsito(R), 'l')}${mid(two ? (R.reg.inf ? 'Gli infiltrati erano' : 'Gli impostori erano') : R.reg.inf ? 'L’infiltrato era' : 'L’impostore era')}<div class="row">${arrivano(R.imp)}</div>${card(tx(R).t, mid(R.w == null ? 'era la parola' : R.w ? 'era la parola, e l’ha indovinata' : 'era la parola, e non l’ha indovinata', 'mu'), 'l')}${R.reg.inf ? mid(`${two ? 'Gli infiltrati avevano' : 'L’infiltrato aveva'} <b>${esc(tx(R).s)}</b>`) : ''}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}` : again()}`;
   },
   tel: (R, id) =>
     R.s !== 0 && !R.ps.includes(id)
@@ -122,11 +126,26 @@ G.impostore = {
               t: R.reg.inf ? 'L’infiltrato' : 'L’impostore',
               s: R.s === 1 ? 'Quando tocca a te, di’ una sola parola collegata.' : 'Discutete: chi sta bluffando?',
             }
-          : null,
+          : R.s === 'svela'
+            ? { v: 'attesa', t: 'Guarda la TV', s: 'Era davvero l’impostore?' }
+            : R.s === 3 && id === impGiudice(R)
+              ? {
+                  v: 'parola',
+                  k: 'iw' + R.id,
+                  t: `${name(R.top)} prova a dire la parola. Era`,
+                  w: tx(R).t,
+                  s: 'L’ha indovinata?',
+                  b: [
+                    ['impW', 1, 'Sì', 'ok'],
+                    ['impW', 0, 'No', 'pri'],
+                  ],
+                }
+              : impTel(R, id),
   ruolo: (R, id) => (R.s > 0 && R.s < 3 && R.ps.includes(id) ? { b: 'la mia parola', ...G.impostore.segreto(R, id) } : null),
   voto: (R, id, k) => {
     if (R.s === 0) segretoVoto(R, id, k, 'imp');
   },
+  svela: R => suspense(R.top ? `${N(R.top)} era ${R.reg.inf ? 'un infiltrato' : 'l’impostore'}?` : 'Ancora parità'),
   chiuso: (R, b) => {
     const t = primi(conta(b));
     if (t.length !== 1 && !R.ri && t.length) {
@@ -141,6 +160,34 @@ G.impostore = {
     buzz();
     ACT.impA();
   },
+};
+const impEsito = R =>
+  R.top == null
+    ? 'Parità: nessuno scoperto'
+    : R.imp.includes(R.top)
+      ? `Scoperto! Era davvero ${N(R.top)}`
+      : `${N(R.top)} non c’entrava niente`;
+// chi dice se la parola è giusta: uno che la sa e ha il telefono, mai chi è stato scoperto
+const impGiudice = R => R.ps.find(i => !R.imp.includes(i) && attivo(P(i)));
+// alla fine ognuno legge anche sul suo telefono com'è andata a lui
+const impTel = (R, id) => {
+  const io = R.imp.includes(id),
+    chi = R.reg.inf ? 'l’infiltrato' : 'l’impostore';
+  if (R.s === 3)
+    return id === R.top
+      ? { v: 'attesa', t: 'Ti hanno scoperto!', s: 'Hai un tentativo: di’ la parola ad alta voce.' }
+      : {
+          v: 'attesa',
+          t: `Era davvero ${name(R.top)}!`,
+          s: io ? `Anche tu eri ${chi}, e non ti hanno scoperto.` : 'Ora prova a indovinare la parola.',
+        };
+  return io
+    ? {
+        v: 'attesa',
+        t: id === R.top ? 'Ti hanno scoperto' : 'Non ti hanno scoperto!',
+        s: `Eri ${chi}. La parola era: ${tx(R).t}`,
+      }
+    : { v: 'attesa', t: `Non eri ${chi}`, s: `Era ${names(R.imp)}. La parola era: ${tx(R).t}` };
 };
 const IMP_REGOLA =
   'A turno ognuno dice una sola parola collegata a quella segreta. Chi non la conosce bluffa. Alla fine si vota chi è l’impostore.';
@@ -184,7 +231,11 @@ Object.assign(ACT, {
   impV: v => {
     const R = S.R;
     R.top = v;
-    R.s = v && R.imp.includes(v) ? 3 : 4;
+    svela(R, 'impE', 1.8);
+  },
+  impE: () => {
+    const R = S.R;
+    R.s = R.top && R.imp.includes(R.top) ? 3 : 4;
     if (R.s === 4) impFine(R);
   },
   impW: v => {

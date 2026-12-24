@@ -1,6 +1,7 @@
 // Gioco: L’oca ubriaca, un gioco dell’oca da bere a sorsi. Come è fatto un gioco: vedi js/tv/partita.js. Le caselle: js/testi/oca.js; il tabellone: js/giochi/oca-tavolo.js.
 // R.ped le oche: { id di una persona o di una squadra, pos casella, salta turni da saltare, fila e posto turni fermi }. R.t di chi è il turno, R.chi chi tira.
-// R.s: tira, tiro (i dadi volano), anda (l’oca cammina), casella (si legge), scegli (si sceglie un’altra oca), fine.
+// R.ord c’è solo mentre si decide l’ordine con i dadi: L i gruppi in fila (chi è pari sta insieme e ritira), v che cosa ha fatto ognuno.
+// R.s: ordine (deciso, si legge), tira, tiro (i dadi volano), anda (l’oca cammina), casella (si legge), scegli (si sceglie un’altra oca), fine.
 const OCA_FISSO = {
   50: { oca: [5, 14, 23, 32, 41], taxi: [6], after: [19], fila: [26], auto: [37], posto: [44], ex: [48], arrivo: [50] },
   30: { oca: [5, 14, 22], taxi: [6], after: [12], fila: [17], auto: [21], posto: [26], ex: [28], arrivo: [30] },
@@ -56,7 +57,58 @@ const ocaTocca = (R, id) => {
   R.catena = 0;
   R.ris = null;
 };
+/* chi comincia, con i dadi: tirano tutti, si mettono in fila e chi è pari ritira */
+const ocaOrdSistema = R => {
+  ocaAllinea(R);
+  const L = R.ped.map(p => p.id);
+  R.ord.L = R.ord.L.map(g => g.filter(i => L.includes(i))).filter(g => g.length);
+  // chi arriva adesso parte per ultimo
+  for (const i of L) if (!R.ord.L.flat().includes(i)) R.ord.L.push([i]);
+};
+const ocaOrdAvanti = R => {
+  ocaOrdSistema(R);
+  if (R.ped.length < 2) return start('oca');
+  const { L, v } = R.ord,
+    k = L.findIndex(g => g.length > 1);
+  if (k < 0) {
+    R.ped.sort((a, b) => L.findIndex(g => g[0] === a.id) - L.findIndex(g => g[0] === b.id));
+    R.t = R.ped[0].id;
+    R.chi = T(R.t) ? team(R.t)[0].id : R.t;
+    R.s = 'ordine';
+    return;
+  }
+  const chi = L[k].find(i => v[i] == null);
+  if (chi) return ocaTocca(R, chi);
+  const segno = S.oca.o === 'basso' ? 1 : -1,
+    numeri = [...new Set(L[k].map(i => v[i]))].sort((a, b) => (a - b) * segno),
+    gruppi = numeri.map(n => L[k].filter(i => v[i] === n)),
+    pari = gruppi.filter(g => g.length > 1);
+  L.splice(k, 1, ...gruppi);
+  for (const i of pari.flat()) delete v[i];
+  if (pari.length && !R.ord.tutti)
+    say(`Pari: ${pari.length > 1 ? 'ritira chi ha lo stesso numero' : `${names(pari[0])} ritirano`}`);
+  ocaOrdAvanti(R);
+};
+const ocaOrdLista = R =>
+  `<div class="ocacorsa ${R.ped.length > 6 ? 'due2' : ''}">${R.ord.L.flat()
+    .map((i, k) => {
+      const p = ocaDi(R, i),
+        usciti = R.ord.n?.[i] || [],
+        fine = R.s === 'ordine',
+        nota = fine ? usciti.join(', poi ') : usciti.length && R.ord.v[i] == null ? 'pari, ritira' : '';
+      return p
+        ? `<div class="${!fine && i === R.t ? 'tocca' : ''}" style="--h:${p.c}"><i></i><span class="g">${N(i)}</span>${nota && `<small>${nota}</small>`}<b>${fine ? `${k + 1}º` : (R.ord.v[i] ?? '')}</b></div>`
+        : '';
+    })
+    .join('')}</div>`;
+// a chi tocca dopo, se si va in fila: sul suo telefono c'è scritto di prepararsi
+const ocaDopo = R => {
+  const da = R.ped.findIndex(p => p.id === R.t),
+    p = [...R.ped.slice(da + 1), ...R.ped.slice(0, da)].find(p => !p.salta && !p.fila);
+  return R.ord ? null : p?.id;
+};
 const ocaProssimo = R => {
+  if (R.ord) return ocaOrdAvanti(R);
   const dopoDi = Math.max(
     0,
     R.ped.findIndex(p => p.id === R.t),
@@ -98,7 +150,11 @@ const ocaVai = (R, L, poi) => {
     const p = ocaDi(R, x.id);
     return { ...x, da: p.pos, dov: Oca.s && Oca.posti ? Oca.ferma(R, p) : null };
   });
-  for (const x of m) ocaDi(R, x.id).pos = x.via.at(-1);
+  for (const x of m) {
+    const p = ocaDi(R, x.id);
+    p.pos = x.via.at(-1);
+    p.fila = p.posto = 0; // chi viene spostato non è più in coda né al posto di blocco
+  }
   R.poi = poi;
   R.s = 'anda';
   if (m.length) Oca.sposta(R, m, () => ocaPoi(R));
@@ -135,7 +191,7 @@ const ocaCorsa = R =>
     .sort((a, b) => b.pos - a.pos)
     .map(
       p =>
-        `<div class="${p.id === R.t ? 'tocca' : ''}" style="--h:${p.c}"><i></i><span class="g">${N(p.id)}</span>${p.salta || p.fila || p.posto ? `<small>${p.posto ? 'al posto di blocco' : 'salta il turno'}</small>` : ''}<b>${p.pos}</b></div>`,
+        `<div class="${p.id === R.t ? 'tocca' : ''}" style="--h:${p.c}"><i></i><span class="g">${N(p.id)}${p.salta || p.fila || p.posto ? `<small>${p.posto ? 'serve un pari' : 'salta il turno'}</small>` : ''}</span><b>${p.pos}</b></div>`,
     )
     .join('')}</div>`;
 const ocaCarta = R => {
@@ -177,6 +233,23 @@ G.oca = {
       ),
     ],
     [
+      'Chi comincia',
+      {
+        '': 'L’ordine lo decide il sito',
+        alto: 'Tirate tutti i dadi: comincia il numero più alto',
+        basso: 'Tirate tutti i dadi: comincia il numero più basso',
+      }[S.oca.o || ''],
+      seg(
+        'ocaO',
+        [
+          ['', 'A caso'],
+          ['alto', 'Il più alto'],
+          ['basso', 'Il più basso'],
+        ],
+        S.oca.o || '',
+      ),
+    ],
+    [
       'Il tabellone',
       `Circa ${ocaMinuti()} minuti`,
       seg(
@@ -201,7 +274,10 @@ G.oca = {
     ocaAllinea(R);
     R.ped = mix(R.ped);
     R.spin = 0;
-    ocaTocca(R, R.ped[0].id);
+    if (S.oca.o && R.ped.length > 1) {
+      R.ord = { L: [R.ped.map(p => p.id)], v: {} };
+      ocaOrdAvanti(R);
+    } else ocaTocca(R, R.ped[0].id);
   },
   view: R => {
     const p = ocaDi(R, R.t),
@@ -211,7 +287,11 @@ G.oca = {
           ? ''
           : `<div class="ocaregola">${ico('gavel')}<p><b>${esc(TESTI.oca[R.reg].n)}</b>${esc(TESTI.oca[R.reg].t.replace('Nuova regola: ', '')).replace(/^./, c => c.toUpperCase())}</p></div>`;
     let lato = '';
-    if (R.s === 'fine')
+    if (R.s === 'ordine')
+      lato = `<div class="ocaturno">${T(R.t) ? '' : av(R.t)}<p><small>${T(R.t) ? 'Comincia la squadra' : 'Comincia'}</small><b>${N(R.t)}</b></p></div>${ocaOrdLista(R)}${btn('ocaI', 'Si comincia', 'pri grande')}`;
+    else if (R.ord)
+      lato = `${mid(`Chi comincia? ${S.oca.o === 'basso' ? 'Il numero più basso' : 'Il numero più alto'}`, 'mu')}<div class="ocaturno">${T(R.t) ? av(R.chi) : av(R.t)}<p>${ocaChi(R)}</p></div>${R.s === 'tira' ? row(btn('ocaL', ico('dices') + 'Tira i dadi', 'pri grande'), btn('ocaU', 'Tira per tutti')) : '<p class="big ocaris">&nbsp;</p>'}${ocaOrdLista(R)}`;
+    else if (R.s === 'fine')
       lato = `${mid('Ha vinto', 'mu')}${big(N(R.t))}${mid('Dà dieci sorsi, massimo tre a persona')}${ocaCorsa(R)}${again('Altra partita')}`;
     else if (R.s === 'casella') {
       const x = ocaQui(R);
@@ -249,15 +329,27 @@ G.oca = {
         1200,
       );
   },
-  stessa: { tiro: 'corsa', tira: 'corsa', anda: 'corsa', casella: 'corsa' },
+  stessa: { ordine: 'corsa', tiro: 'corsa', tira: 'corsa', anda: 'corsa', casella: 'corsa' },
   tel: (R, id) => {
     const p = ocaDi(R, R.testa ? id : P(id)?.team);
     if (R.s === 'fine' || !p) return null;
+    if (R.s === 'ordine')
+      return {
+        v: 'attesa',
+        t: `Comincia ${name(R.t)}`,
+        s: `${R.testa ? 'Tu sei' : 'Voi siete'} al numero ${R.ped.indexOf(p) + 1} di ${R.ped.length}.`,
+      };
     if (id !== R.chi)
       return {
         v: 'attesa',
         t: `Tocca a ${name(R.chi)}`,
-        s: p.pos ? `${R.testa ? 'La tua oca è' : 'La vostra oca è'} alla casella ${p.pos} di ${R.n}.` : 'Guarda la TV.',
+        s: R.ord
+          ? 'Si tira per decidere chi comincia.'
+          : R.testa && ocaDopo(R) === id
+            ? 'Poi tocca a te: preparati.'
+            : p.pos
+              ? `${R.testa ? 'La tua oca è' : 'La vostra oca è'} alla casella ${p.pos} di ${R.n}.`
+              : 'Guarda la TV.',
       };
     if (R.s === 'tira')
       return {
@@ -265,11 +357,13 @@ G.oca = {
         k: `oc${R.id}.${R.t}.${p.pos}.${R.giri || 0}`,
         t: 'Tocca a te',
         w: ocaDadi(R) > 1 ? 'Tira i dadi' : 'Tira il dado',
-        s: p.posto
-          ? 'Serve un numero pari.'
-          : p.pos
-            ? `Sei alla casella ${p.pos} di ${R.n}.`
-            : `Sei alla partenza. Si arriva alla ${R.n}.`,
+        s: R.ord
+          ? `Per decidere chi comincia: ${S.oca.o === 'basso' ? 'vince il numero più basso' : 'vince il numero più alto'}.`
+          : p.posto
+            ? 'Serve un numero pari.'
+            : p.pos
+              ? `Sei alla casella ${p.pos} di ${R.n}.`
+              : `Sei alla partenza. Si arriva alla ${R.n}.`,
         b: [['ocaL', '', 'Tira', 'pri grande']],
       };
     if (R.s !== 'casella') return { v: 'attesa', t: 'Guarda la TV', s: 'La tua oca si muove.' };
@@ -289,12 +383,13 @@ G.oca = {
           }
         : {
             w: R.fermi ? `${R.ris} è dispari: non ti muovi` : x.t,
-            s: x.alt && !R.fermi ? `Se non bevi: ${x.alt}` : '',
+            s: x.alt && !R.fermi ? `Se non bevi: ${x.alt[0].toLowerCase()}${x.alt.slice(1)}` : '',
             b: [['ocaF', '', 'Avanti', 'pri']],
           }),
       lib: 1,
     };
   },
+  suo: R => (R.s === 'casella' ? [[R.chi, 'ocaC']] : []),
   // la serata diventa Soft: si cambiano le caselle che non vanno più bene
   pulisci: R => {
     R.tab.forEach((i, k) => {
@@ -306,7 +401,9 @@ G.oca = {
     if (R.s === 'fine') return;
     const c = R.t;
     if (Oca.occupato()) return;
+    if (R.s === 'ordine') return ocaOrdAvanti(R);
     ocaAllinea(R);
+    if (R.ord) ocaOrdSistema(R);
     if (R.ped.length < 2) return start('oca');
     if (!ocaDi(R, c)) ocaProssimo(R);
     else if (T(c) && !team(c).some(p => p.id === R.chi)) R.chi = fair('oca', team(c));
@@ -319,6 +416,13 @@ const ocaAltra = (R, k) => {
   if (L.length) R.tab[k] = L[rnd(L.length)];
 };
 const ocaTirato = R => {
+  if (R.ord) {
+    if (ocaDi(R, R.t)) {
+      R.ord.v[R.t] = R.d[0] + R.d[1];
+      ((R.ord.n ||= {})[R.t] ||= []).push(R.ord.v[R.t]);
+    }
+    return ocaOrdAvanti(R);
+  }
   const p = ocaDi(R, R.t);
   if (!p) return ocaProssimo(R);
   R.ris = R.d.reduce((a, x) => a + x, 0);
@@ -343,6 +447,23 @@ Object.assign(ACT, {
   },
   ocaN: v => {
     S.oca.n = +v;
+  },
+  ocaO: v => (S.oca.o = v),
+  // chi non ha voglia di tirare uno per uno: escono subito tutti i numeri che mancano, pari compresi
+  ocaU: () => {
+    const R = S.R;
+    if (R.g !== 'oca' || !R.ord || R.s !== 'tira') return;
+    R.ord.tutti = 1;
+    for (let k = 0; k < 500 && R.ord && R.s === 'tira'; k++) {
+      R.d = dadiTira(2);
+      ocaTirato(R);
+    }
+  },
+  ocaI: () => {
+    const R = S.R;
+    if (R.g !== 'oca' || R.s !== 'ordine') return;
+    R.ord = null;
+    ocaTocca(R, R.ped[0].id);
   },
   ocaL: () => {
     const R = S.R;

@@ -16,6 +16,7 @@ const chiudiVoto = () => {
   const R = S.R,
     b = R?.b;
   if (!b) return;
+  if (b.corre) basta(R);
   R.b = null;
   R.man = null;
   G[R.g].chiuso(R, b);
@@ -36,7 +37,14 @@ const votato = (id, v) => {
   b.v[id] = v;
   const n = w.filter(i => i in b.v).length;
   if (!gia && n < w.length) beep(420 + (n / w.length) * 480, 0.09, 'sine', 0.2); // si sente che arrivano i voti
+  // ha votato più della metà: agli altri restano 20 secondi, 45 se c'è da scrivere. Chi vota a voce si aspetta sempre
+  const R = S.R;
+  if (n > w.length / 2 && n < w.length && !R.end && R.rest == null && w.every(i => i in b.v || tel(i))) {
+    b.corre = 1;
+    clock(b.type === 'scegli' || b.type === 'numero' ? 20 : 45);
+  }
   if (n === w.length) {
+    if (b.corre) basta(R);
     rullo(0.8);
     setTimeout(() => {
       if (S.R?.b === b && S.view === 'game' && !side) {
@@ -66,7 +74,7 @@ const votoView = R => {
     manca = w.filter(i => !(i in b.v)),
     n = w.length - manca.length,
     m = R.man;
-  return `<div class="vota ${w.length > 11 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
+  return `${b.corre ? time('breve') : ''}<div class="vota ${w.length > 11 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
   ${
     m
       ? `<div class="card">${mid(`${N(m)} ${b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${

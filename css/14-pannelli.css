@@ -269,3 +269,19 @@ h3 small {
 .comanda .chip:not([aria-pressed="true"]) {
   background: var(--fill);
 }
+/* partita in pausa: copre tutto, così nessuno ragiona a tempo fermo */
+#inpausa:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  background: var(--bg);
+}
+#inpausa .stage {
+  margin: auto;
+}
+#inpausa .stage > .i {
+  width: 5rem;
+  height: 5rem;
+  color: var(--g);
+}

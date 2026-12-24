@@ -75,7 +75,7 @@ const vista = () => {
   try {
     const h = VIEW[S.view]();
     return ['game', 'santa'].includes(S.view)
-      ? `${assentiView()}${S.view === 'santa' && S.prova ? `<div class="assenti">${provaView()}</div>` : ''}${h}`
+      ? `${assentiView()}${S.view === 'santa' && S.prova && !occhiata() ? `<div class="assenti">${provaView()}</div>` : ''}${S.view === 'game' ? soloSuo(h) : h}`
       : h;
   } catch (e) {
     console.error(e);
@@ -134,6 +134,10 @@ const ridisegna = (from, leggero) => {
   metti($('#nav'), S.view === 'game' ? sottoView() : nav, leggero);
   R = S.R;
   metti($('#top'), topView(), leggero);
+  metti($('#occhio'), occhioView(), leggero);
+  const ferma = pausaView();
+  $('#inpausa').hidden = !ferma;
+  metti($('#inpausa'), ferma, leggero);
   const sd = $('#side'),
     y = sd.scrollTop;
   sd.hidden = !side;

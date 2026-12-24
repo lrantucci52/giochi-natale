@@ -60,14 +60,14 @@ const puntiZero = () => {
   S.people.forEach(p => (p.pts = p.shots = 0));
   Object.assign(S, { log: [], tab: {}, dita: {}, frasi: [], gara: {}, mai: {}, maiN: 0, fin: null });
 };
-let ritocco = false; // in Classifica si stanno correggendo i punti a mano
+let ritocco = false; // in Classifica si stanno correggendo i punti a mano: l'elenco delle persone, che intanto non cambia ordine
 const bars = L => {
   const m = Math.max(1, ...L.map(x => x.pts));
   return [...L]
-    .sort((a, b) => b.pts - a.pts)
+    .sort((a, b) => (ritocco ? ritocco.indexOf(a.id) - ritocco.indexOf(b.id) : b.pts - a.pts))
     .map(
       x =>
-        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u">${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button>` : ''}<b>${x.pts}</b>${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button>` : ''}</span></div>`,
+        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u">${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button>` : ''}${ritocco ? `<input type="number" step="1" data-pts="${x.id}" value="${x.pts}" aria-label="Punti di ${esc(x.name)}">` : `<b>${x.pts}</b>`}${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button>` : ''}</span></div>`,
     )
     .join('');
 };
@@ -91,7 +91,7 @@ Object.assign(VIEW, {
     if (!S.people.length) return vuoto('La classifica parte con le persone');
     const m = Math.max(...S.people.map(x => x.pts)),
       w = S.people.filter(x => x.pts === m);
-    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${btn('fine', ico('crown') + 'Chiudi la serata', 'pri')}</div><div class="due"><div class="${S.people.length > 10 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre<small>La somma dei punti di chi ne fa parte</small></h3>${barsS()}` : ''}${
+    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${ritocco ? btn('ritocca', ico('check') + 'Fatto', 'pri') : btn('ritocca', 'Correggi i punti', 'sm') + btn('fine', ico('crown') + 'Chiudi la serata', 'pri')}</div>${ritocco ? '<p class="mu" style="margin-bottom:1rem">Tocca più o meno, oppure scrivi il numero giusto. Ogni correzione resta in «Ultimi punti» e si può annullare.</p>' : ''}<div class="due"><div class="${S.people.length > 10 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre<small>La somma dei punti di chi ne fa parte</small></h3>${barsS()}` : ''}${
       S.log.length
         ? `<h3 ${S.teams.length ? '' : 'style="margin-top:0"'}>Ultimi punti</h3><div class="lista">${S.log
             .map(
@@ -102,18 +102,33 @@ Object.assign(VIEW, {
             .slice(0, 7)
             .join('')}</div>`
         : ''
-    }<div class="row l" style="margin-top:1.2rem">${btn('ritocca', ritocco ? 'Fatto' : 'Correggi i punti', ritocco ? 'pri sm' : 'sm')}</div></div></div>`;
+    }</div></div>`;
   },
 });
+
+// solo dal computer. Più tocchi di fila sulla stessa persona sono una correzione sola: si annulla tutta insieme
+const correggi = (id, n) => {
+  const p = P(id),
+    u = S.log.at(-1);
+  if (!p || !Number.isInteger(n) || !n) return;
+  if (u?.mano !== id) S.log.push({ t: 'Correzione', mano: id, d: { [id]: 0 }, x: '' });
+  const l = S.log.at(-1);
+  p.pts += n;
+  l.d[id] += n;
+  l.x = `${p.name} ${l.d[id] < 0 ? '−' : '+'}${Math.abs(l.d[id])}`;
+  if (!l.d[id]) S.log.pop();
+  S.log = S.log.slice(-80);
+  save();
+};
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   pt: v => {
     const [id, n] = v.split('|');
-    award([[id, +n]], 'A mano');
+    correggi(id, +n);
   },
   ritocca: () => {
-    ritocco = !ritocco;
+    ritocco = ritocco ? false : [...S.people].sort((a, b) => b.pts - a.pts).map(p => p.id);
   },
   undo: v => undo(+v),
   zero: () => {

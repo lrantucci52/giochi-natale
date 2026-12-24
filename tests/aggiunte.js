@@ -256,7 +256,7 @@ const T = (n, c, x = '') => {
   // scambio e «scegli un altro»
   await J(i => {
     ocaTocca(S.R, i);
-    S.R.ped.forEach(p => (p.pos = p.id === i ? 7 : 25));
+    S.R.ped.forEach(p => ((p.pos = p.id === i ? 7 : 25), (p.posto = p.id === i ? 0 : 1)));
     S.R.tab[6] = TESTI.oca.findIndex(x => x.m === 'scambio');
     S.R.s = 'casella';
     render();
@@ -264,6 +264,7 @@ const T = (n, c, x = '') => {
   await F[0].locator('.o button', { hasText: 'Luca' }).click();
   await fino(() => S.R.s === 'tira');
   T('scambio di posto dal telefono', await J(i => ocaDi(S.R, i[0]).pos === 25 && ocaDi(S.R, i[2]).pos === 7, id));
+  T('chi viene spostato non è più al posto di blocco', await J(i => !ocaDi(S.R, i).posto, id[2]));
   // qualcuno va via mentre tocca a lui, qualcuno arriva
   await J(i => {
     ocaTocca(S.R, i);
@@ -319,6 +320,67 @@ const T = (n, c, x = '') => {
           .every(g => !conTempo(g, G[g].how.join()).includes('{')) && Object.keys(G).filter(g => G[g].tempi).length > 6,
     ),
   );
+  /* L'oca: chi comincia lo decidono i dadi */
+  const ordine = (come, tiri) =>
+    J(
+      ([come, tiri]) => {
+        S.oca = { p: 'uno', n: 30, o: come };
+        S.teams = [];
+        start('oca');
+        const R = S.R,
+          chi = [],
+          fatti = {};
+        for (const t of tiri) {
+          if (R.s !== 'tira') break;
+          chi.push(R.t);
+          (fatti[R.t] ||= []).push(t);
+          R.d = [t - 1, 1];
+          ocaTirato(R);
+        }
+        return { s: R.s, chi, fatti, fila: R.ped.map(p => p.id), t: R.t, n: R.ped.length };
+      },
+      [come, tiri],
+    );
+  let o = await ordine('alto', [4, 9, 7, 9, 2, 5, 3, 8]);
+  T('chi comincia: tirano tutti una volta', new Set(o.chi.slice(0, 6)).size === 6);
+  T('i due pari, e solo loro, ritirano', o.chi.slice(6).sort().join() === [o.chi[1], o.chi[3]].sort().join() && o.s === 'ordine');
+  T(
+    'dal più alto al più basso, con lo spareggio',
+    o.fila.join() === [3, 1, 2, 5, 0, 4].map(i => o.chi[i]).join() && o.t === o.chi[3],
+    JSON.stringify(o),
+  );
+  o = await ordine('basso', [4, 9, 7, 10, 2, 5]);
+  T('oppure dal più basso', o.fila.join() === [4, 0, 5, 2, 1, 3].map(i => o.chi[i]).join());
+  T('poi comincia davvero il primo', await J(() => (ACT.ocaI(), S.R.s === 'tira' && !S.R.ord && S.R.t === S.R.ped[0].id)));
+  T(
+    'tira per tutti: ordine completo in un tocco, anche con i pari',
+    await J(() => {
+      for (let i = 0; i < 300; i++) {
+        start('oca');
+        ACT.ocaU();
+        if (S.R.s !== 'ordine' || S.R.ord.L.length !== S.R.ped.length || new Set(S.R.ped.map(p => p.id)).size !== S.R.ped.length)
+          return false;
+      }
+      return true;
+    }),
+  );
+  T(
+    'uno esce mentre si tira: si va avanti senza di lui',
+    await J(() => {
+      start('oca');
+      const via = S.R.t;
+      P(via).off = true;
+      G.oca.uscito(S.R);
+      const ok = S.R.t !== via && !S.R.ord.L.flat().includes(via);
+      ACT.ocaU();
+      P(via).off = false;
+      return ok && S.R.s === 'ordine' && S.R.ped.length === here().length - 1;
+    }),
+  );
+  await J(() => {
+    S.oca = { p: '', n: 50, o: '' };
+    ACT.go('home');
+  });
   console.log(`aggiunte: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);

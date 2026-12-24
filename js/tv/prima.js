@@ -70,18 +70,19 @@ const primaOpz = g => {
         S.liv,
       ),
     ]);
-  if (o.parola)
+  // chi ha il telefono i segreti li vede sempre e solo lì: si sceglie solo per chi non ce l'ha
+  if (o.parola && here().some(p => !tel(p.id)))
     (anyTel() || S.segreti === 'gira' ? poi : r).push([
-      'La parola segreta',
+      anyTel() ? 'Chi è senza telefono' : 'La parola segreta',
       S.segreti === 'gira'
-        ? 'Appare sulla TV: chi non la deve vedere si gira'
+        ? 'La legge sulla TV, e chi non la deve vedere si gira'
         : anyTel()
-          ? 'Appare solo sul telefono di chi la deve vedere'
+          ? 'La parola la legge sul telefono di un altro'
           : 'Nessun telefono collegato: ne basta uno per squadra',
       seg(
         'segreti',
         [
-          ['tel', 'Sui telefoni'],
+          ['tel', anyTel() ? 'Su un telefono' : 'Sui telefoni'],
           ['gira', 'Sulla TV'],
         ],
         S.segreti,
@@ -176,7 +177,6 @@ Object.assign(ACT, {
     else if (veri().filter(x => !x.off).length <= minimo(S.R.g))
       return say(`Per ${G[S.R.g].n} servono almeno ${minimo(S.R.g)} persone`);
     else p.off = p.solo = true;
-    if (S.guida === v) S.guida = '';
   },
   altreS: () => {
     S.R.altre = 1;

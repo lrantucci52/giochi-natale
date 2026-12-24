@@ -1,0 +1,66 @@
+// Il turno è di chi ce l’ha: se una persona ha sul suo telefono i pulsanti di quello che sta facendo, li ha solo lei.
+// Sulla TV e sul telefono di chi comanda spariscono, così nessuno può chiuderle il turno per scherzo o per sbaglio.
+// Se il suo telefono si scollega, o si va avanti sulla TV, tornano da soli.
+// Per i pulsanti con lo stesso nome non serve scrivere niente. Un gioco aggiunge suo: R => [[id, 'azioni', 'altre']]:
+// le azioni che dal telefono si fanno in un altro modo, e quelle che restano solo sul computer (saltare il turno).
+const tastiDi = s => [
+  ...(s.b || []),
+  ...(s.na && s.o ? s.o.map(o => [s.na, o[0]]) : []),
+  ...(s.passi || []).map(x => ['passoA', x[0]]),
+];
+// passare alla domanda dopo: lo può fare chi ha appena risposto, ma anche la TV, così non si resta mai fermi
+const DI_TUTTI = ['sapA'];
+// ha il telefono in mano e funziona
+const attivo = p => !!p?.tel && !p.off && !p.senza && !!S.phones[p.tel] && !Tel.perso(p);
+// { mio: 'azione|valore' → di chi è, pc: azioni che restano sul computer }
+const turno = () => {
+  const mio = new Map(),
+    pc = new Set(),
+    R = S.view === 'game' && S.R,
+    dai = (k, id) => mio.set(k, (mio.get(k) || new Set()).add(id));
+  if (!R || R.s === 'prima' || shotOn) return { mio, pc };
+  for (const p of S.people)
+    if (attivo(p) && S.phones[p.tel].pid === p.id)
+      for (const [a, v] of tastiDi(Tel.schermo(p.tel))) if (!DI_TUTTI.includes(a)) dai(a + '|' + v, p.id);
+  for (const [id, sue, altre] of G[R.g].suo?.(R) || []) {
+    const p = P(id) && vero(P(id));
+    if (!attivo(p)) continue;
+    sue.split(' ').forEach(a => a && dai(a + '|*', p.id));
+    (altre || '').split(' ').forEach(a => a && pc.add(a));
+  }
+  return { mio, pc };
+};
+const turnoDi = (t, a, v = '') => t.mio.get(a + '|*') || t.mio.get(a + '|' + v);
+// la pagina della TV senza i pulsanti di chi li ha sul telefono. Quello che si guarda (caselle, foto) resta, ma non si tocca
+const TAVOLE = '.casella,.lista .sm,.quiz button,.provini button,.risp button,.mari button,.tris button';
+const soloSuo = html => {
+  const t = turno();
+  if (!t.mio.size) return html;
+  const q = document.createElement('template'),
+    chi = new Set();
+  q.innerHTML = html;
+  let primo;
+  for (const e of q.content.querySelectorAll('[data-a]')) {
+    const L = turnoDi(t, e.dataset.a, e.dataset.v);
+    if (!L) continue;
+    L.forEach(i => chi.add(i));
+    const riga = e.closest('.lista,.row,.scacchi,.mari,.quiz,.provini,.risp,.trisboard') || e;
+    if (!primo) {
+      primo = document.createElement('p');
+      primo.className = 'mid mu daltel';
+      riga.before(primo);
+    }
+    if (e.matches(TAVOLE)) {
+      e.removeAttribute('data-a');
+      e.classList.add('ferma');
+      e.tabIndex = -1;
+    } else {
+      e.remove();
+      if (riga !== e && !riga.children.length) riga.remove();
+    }
+  }
+  if (!primo) return html;
+  if (chi.size < 3) primo.innerHTML = `${ico('smartphone')}<span>Dal telefono di <b>${NN([...chi])}</b></span>`;
+  else primo.remove();
+  return q.innerHTML;
+};

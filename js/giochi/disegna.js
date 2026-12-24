@@ -24,8 +24,10 @@ const disScelta = (R, i) => {
 const disLettere = R =>
   R.w
     .split(' ')
-    .map(w => [...w].map((x, i) => (/[a-zà-ù]/i.test(x) ? (R.meta && !i ? x.toUpperCase() : '_') : x)).join(' '))
-    .join(' &emsp; ');
+    .map(
+      w => `<span>${[...w].map((x, i) => (/[a-zà-ù]/i.test(x) ? (R.meta && !i ? x.toUpperCase() : '_') : x)).join(' ')}</span>`,
+    )
+    .join(' ');
 const disFine = (R, chi) => {
   R.win = chi || null;
   if (chi) {
@@ -49,7 +51,7 @@ G.disegna = {
   how: [
     'Una persona alla volta. Sul suo telefono appaiono tre parole: ne sceglie una, senza dirla.',
     'Disegna con il dito e tutti vedono il disegno sulla TV. Vietati lettere, numeri e gesti.',
-    'Gli altri urlano. Chi disegna tocca «Hanno indovinato» e sceglie chi l’ha detta per primo.',
+    'Gli altri urlano. Chi disegna tocca «Hanno indovinato» e sceglie chi l’ha detta per primo: può farlo solo dal suo telefono. Per le scenette basta il senso, non le parole esatte.',
     '2 punti a chi indovina, 1 a chi ha disegnato. A ogni round il tempo cala, fino a 30 secondi.',
     'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
   ],
@@ -110,7 +112,7 @@ G.disegna = {
     const carta = R.carta,
       lato =
         R.s === 'disegna'
-          ? `${mid(`Disegna <b>${N(a)}</b>`)}${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(pausa(), btn('disN', 'Mostra la parola', 'sm'))}`
+          ? `${mid(`Disegna <b>${N(a)}</b>`)}${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(btn('disN', 'Mostra la parola', 'sm'))}`
           : R.s === 'chi'
             ? `${mid('Chi l’ha detta per primo?')}${pick(others(a), 'disChi', [])}${btn('disNo', 'Nessuno, si continua', 'sm')}`
             : `${mid('Era', 'mu')}${big(esc(R.w), R.w.length > 14 ? 'l' : '')}${R.win ? `<div class="row">${tag(R.win, '<b>+2</b>')}${tag(a, '<b>+1</b>')}</div>` : mid('Non l’ha presa nessuno')}${btn('disA', R.turno + 1 < R.tot ? 'Avanti' : 'Chi ha vinto?', 'pri')}${graduatoria(R, 5)}`;
@@ -173,6 +175,7 @@ G.disegna = {
     }
   },
   // chi disegna ha perso il telefono e si è deciso di andare avanti
+  suo: R => [[disSu(R), R.s === 'scegli' ? 'disC' : 'disOk disN disChi disNo', 'disS disX']],
   senza: R => ['scegli', 'disegna', 'chi'].includes(R.s) && !tel(R.ps[0]) && ACT.disS(),
   uscito: (R, via) => {
     if (R.s !== 'fine' && R.s !== 'ris' && via(R.ps[0])) disNuovo(R);

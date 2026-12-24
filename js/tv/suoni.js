@@ -41,6 +41,11 @@ const good = () => {
     beep(660, 0.16);
     beep(880, 0.3, 'triangle', 0.3, 0.1);
   },
+  // il turno passa a un telefono: due note leggere, che fanno alzare gli occhi senza coprire la musica
+  campanella = () => {
+    beep(784, 0.14, 'sine', 0.16);
+    beep(1175, 0.3, 'sine', 0.16, 0.11);
+  },
   buzz = () => {
     beep(150, 0.75, 'sawtooth', 0.28);
     beep(104, 0.8, 'square', 0.18);

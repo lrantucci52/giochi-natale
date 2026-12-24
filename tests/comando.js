@@ -30,9 +30,14 @@ const T = (n, c, x = '') => {
   }
   const [A, B] = F,
     id = await J(() => S.people.map(x => x.id)),
+    legge = (f, t) =>
+      f
+        .waitForFunction(t => document.querySelector('#m').textContent.includes(t), t, { timeout: 8000 })
+        .then(() => true)
+        .catch(() => false),
     tocca = (f, t) => f.locator('.cm .k', { hasText: t }).first().click();
   await A.waitForSelector('.cm');
-  T('comanda il primo che entra', await J(i => S.guida === i, id[0]));
+  T('comanda il primo che entra', await J(i => S.guide.join() === i, id[0]));
   T('gli altri non hanno i pulsanti', (await B.locator('.cm').count()) === 0);
   await A.screenshot({ path: OUT + 'cmd_entra.png' });
   await tocca(A, 'andiamo ai giochi');
@@ -78,15 +83,99 @@ const T = (n, c, x = '') => {
   await A.locator('.o button').first().click();
   await fino(i => S.R.b?.v[i] != null, id[0]);
   T('e poi vota come gli altri', true);
-  // passa i comandi
+  // comandano in due: vale il primo tocco
   await A.click('.apricm');
-  await tocca(A, 'Passa i comandi');
+  await tocca(A, 'o-admin');
   await A.locator('.k', { hasText: NOMI[1] }).click();
-  await fino(i => S.guida === i, id[1]);
+  await fino(([a, b]) => S.guide.join() === [a, b].join(), id);
+  await A.waitForSelector('.kc[aria-pressed=true]');
+  T('l’admin aggiunge un co-admin', true);
+  T('durante la partita comanda solo l’admin', (await B.locator('.apricm,.cm').count()) === 0);
+  T(
+    'e un comando del co-admin non vale',
+    await J(b => {
+      const k = Comando.firma();
+      Comando.fa(b, { k, a: 'chiudiV', v: '' });
+      Comando.fa(b, { k, a: 'go', v: 'home' });
+      return S.view === 'game' && Comando.firma() === k;
+    }, id[1]),
+  );
+  T(
+    'se l’admin salta il gioco, tocca al co-admin finché non torna',
+    await J(([a, b]) => {
+      P(a).off = true;
+      const x = Comando.admin() === b && Comando.puo(b);
+      P(a).off = false;
+      return x && Comando.admin() === a && !Comando.puo(b);
+    }, id),
+  );
+  await A.screenshot({ path: OUT + 'cmd_chi.png' });
+  const doppio = await J(([a, b]) => {
+    const g = S.R.g,
+      k = Comando.firma();
+    ACT.go('home');
+    apri(g);
+    render();
+    const k1 = Comando.firma(),
+      x = Comando.schermata()
+        .v.flatMap(y => y.L)
+        .find(y => y[1] === 'gara' || (y[0] === 's' && !y[4]));
+    Comando.fa(a, { k: k1, a: x[1], v: x[2] });
+    const dopo = JSON.stringify([S.svago, S.tono, S.diff]);
+    Comando.fa(b, {
+      k: k1,
+      a: x[1],
+      v: Comando.schermata()
+        .v.flatMap(y => y.L)
+        .find(y => y[1] === x[1] && y[2] !== x[2])[2],
+    });
+    const uguale = dopo === JSON.stringify([S.svago, S.tono, S.diff]);
+    Comando.ultimo = null;
+    Comando.fa(a, { k: Comando.firma(), a: 'avvia', v: '' });
+    const r = S.R.id;
+    Comando.fa(b, { k: k1, a: 'avvia', v: '' });
+    return uguale && S.R.id === r && S.R.s !== 'prima' && k !== k1;
+  }, id);
+  T('se toccano insieme vale il primo', doppio);
+  const punti = await J(([a]) => {
+    ACT.go('score');
+    ACT.ritocca();
+    render();
+    const v = Comando.schermata().v.flatMap(g => g.L.map(x => x[1])),
+      prima = P(a).pts;
+    for (const [x, y] of [
+      ['pt', a + '|1'],
+      ['ritocca', ''],
+      ['undo', '0'],
+    ])
+      Comando.fa(a, { k: Comando.firma(), a: x, v: y });
+    return [v.join(), P(a).pts === prima && !!ritocco && !!document.querySelector('#app [data-a=pt]')];
+  }, id);
+  T('i punti si correggono solo dal computer', punti[1] && !/\bpt\b|ritocca|undo/.test(punti[0]), punti[0]);
+  await p.locator('[data-a=pt]').nth(1).click();
+  await p.locator('[data-a=pt]').nth(1).click();
+  await p.screenshot({ path: OUT + 'cmd_punti.png' });
+  const primo = await J(() => ritocco[0]);
+  T('due tocchi, una correzione sola', await J(i => S.log.at(-1).d[i] === 2 && S.log.filter(l => l.mano).length === 1, primo));
+  await p.locator(`[data-pts=${primo}]`).fill('7');
+  await p.locator(`[data-pts=${primo}]`).press('Enter');
+  T('si scrive anche il numero giusto', await J(i => P(i).pts === 7, primo));
+  await J(() => {
+    ACT.undo(S.log.length - 1);
+    ACT.ritocca();
+    start('soldi');
+    render();
+  });
+  T('e si annulla', await J(i => P(i).pts === 0 && !S.log.some(l => l.mano), primo));
+  await A.waitForSelector('.apricm');
+  if (!(await A.locator('.cm').count())) await A.click('.apricm');
+  if (!(await A.locator('.kpassa[aria-expanded=true]').count())) await tocca(A, 'o-admin');
+  await tocca(A, 'Non voglio più');
+  await fino(i => S.guide.join() === i, id[1]);
   await A.waitForFunction(() => !document.querySelector('.cm,.apricm'));
-  await B.waitForSelector('.apricm');
-  T('i comandi si passano', true);
-  await B.click('.apricm');
+  T('i comandi si lasciano', true);
+  await B.waitForSelector('.cm,.apricm');
+  if (!(await B.locator('.cm').count())) await B.click('.apricm');
   await tocca(B, 'Esci dal gioco');
   await att(300);
   T('per uscire servono due tocchi', await J(() => S.view === 'game'));
@@ -106,17 +195,20 @@ const T = (n, c, x = '') => {
   await F[2].waitForSelector('.cm');
   await B.waitForFunction(() => !document.querySelector('.cm'));
   T('dal computer si sceglie un altro', true);
-  await p.click('[data-a=guidaC]');
+  await p.click(`[data-a=coadmin][data-v=${id[1]}]`);
+  await B.waitForSelector('.cm');
+  T('e si aggiungono i co-admin', (await J(() => S.guide.length === 2)) && (await legge(B, 'Sei co-admin')));
+  await p.screenshot({ path: OUT + 'cmd_persone.png' });
   await p.click('[data-a=guida][data-v=nessuno]');
   await F[2].waitForFunction(() => !document.querySelector('.cm'));
-  T('oppure solo il computer', await J(() => S.guida === 'nessuno'));
+  T('oppure solo il computer', await J(() => S.soloPc && !S.guide.length));
   await J(i => {
     ACT.guida(i);
     ACT.off(i);
     ACT.side();
     render();
   }, id[2]);
-  T('se va in pausa passa a chi c’è', await J(i => S.guida === i, id[0]));
+  T('se va in pausa passa a chi c’è', await J(i => Comando.admin() === i, id[0]));
   // una partita intera solo dal telefono
   await J(() => {
     apri('nomi');

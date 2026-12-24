@@ -26,12 +26,16 @@ const Foglio = {
     });
     io.e.addEventListener('pointermove', e => {
       if (e.pointerId !== io.dito) return;
+      const nuovi = [];
       for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) {
         const p = punto(x);
         if (Math.hypot(p[0] - io.ult[0], p[1] - io.ult[1]) < 4) continue;
         io.ult = p;
-        (io.punti ||= [-1]).push(...p);
+        nuovi.push(...p);
       }
+      if (!nuovi.length) return;
+      io.tela.segui(nuovi);
+      (io.punti ||= [-1]).push(...nuovi);
     });
     for (const x of ['pointerup', 'pointercancel', 'lostpointercapture'])
       io.e.addEventListener(x, e => {
@@ -52,12 +56,12 @@ const Foglio = {
       .then(f => (F === io ? (io.filo = f) : f?.chiudi()))
       .catch(() => {});
   },
-  // i punti raccolti dall'ultimo giro diventano una mossa
+  // i punti raccolti dall'ultimo giro, già disegnati, diventano una mossa da mandare
   stacca() {
     if (!F?.punti) return;
     const p = F.punti;
     F.punti = null;
-    F.tela.fai(p);
+    F.tela.mosse.push(p);
   },
   mossa(m) {
     Foglio.stacca();
@@ -72,7 +76,7 @@ const Foglio = {
     F.avuti = x.d;
     F.quando = Date.now();
   },
-  // ogni 30 millesimi con il filo diretto, ogni 100 con i messaggi normali
+  // 60 volte al secondo con il filo diretto, ogni 100 millesimi con i messaggi normali
   giro() {
     if (!F) return;
     if (schermo?.k !== F.k && !schermo?.k?.startsWith?.(F.k)) {
@@ -97,7 +101,7 @@ const Foglio = {
     else manda(m);
   },
 };
-setInterval(Foglio.giro, 30);
+setInterval(Foglio.giro, 16);
 Object.assign(V, {
   tela: s => {
     if (F?.k !== s.k) Foglio.apri(s);

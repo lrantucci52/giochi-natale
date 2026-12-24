@@ -95,6 +95,30 @@ const T = (n, c, x = '') => {
       await linea(f, 40 + c * 25);
     }
     T(`disegno uguale ${come}`, await uguali(f));
+    // sotto il dito il tratto si vede nello stesso istante, anche quando i messaggi partono più di rado
+    T(
+      `il tratto segue subito il dito ${come}`,
+      await f.evaluate(() => {
+        const e = F.e,
+          r = e.getBoundingClientRect(),
+          c = e.getContext('2d'),
+          ev = (t, x, y) =>
+            e.dispatchEvent(
+              new PointerEvent(t, { pointerId: 77, clientX: r.left + x * r.width, clientY: r.top + y * r.height, bubbles: true }),
+            ),
+          bianco = x => c.getImageData(Math.round(x * e.width), Math.round(0.93 * e.height), 1, 1).data[1] > 250;
+        e.setPointerCapture = null;
+        ev('pointerdown', 0.55, 0.93);
+        let ok = true;
+        for (const x of [0.6, 0.65, 0.7, 0.75]) {
+          const prima = bianco(x - 0.01);
+          ev('pointermove', x, 0.93);
+          ok &&= prima && !bianco(x - 0.01);
+        }
+        ev('pointerup', 0.75, 0.93);
+        return ok;
+      }),
+    );
     T(`ritardo ${come}`, true, (await ritardo(f)) + ' ms');
     await f.click('[aria-label=Annulla]');
     T('annulla', await uguali(f));

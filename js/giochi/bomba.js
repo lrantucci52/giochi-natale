@@ -66,7 +66,7 @@ G.bomba = {
     R.s === 0
       ? `${mid('La categoria è', 'mu')}${card(tx(R).t)}${mid(R.modo === 'tel' ? 'La bomba salta da un telefono all’altro: teneteli in mano' : 'Prendete un mandarino: passa di mano in mano', 'mu')}${row(btn('bombaV', 'Accendi la miccia', 'pri'), unaltra())}`
       : R.s === 1
-        ? `${card(tx(R).t, '', 'l')}${R.modo === 'tel' ? `<div class="mano">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid('ha la bomba: dilla e passala', 'mu')}${btn('bombaP', 'Passa', '', R.mosse)}` : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}`}`
+        ? `${card(tx(R).t, '', 'l')}${R.modo === 'tel' ? `<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid('ha la bomba: dilla e passala', 'mu')}${btn('bombaP', 'Passa', '', R.mosse)}` : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}`}`
         : R.s === 2
           ? `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(here(), 'bomba')}`
           : `<p class="big boom">BOOM!</p>${mid('È scoppiata in mano a')}<div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${again()}`,

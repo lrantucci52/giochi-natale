@@ -26,22 +26,50 @@ G.stress = {
       ? `${cast(['Risponde', 'Disturba', ...(R.ps[2] ? ['Fa le domande'] : [])])}${btn('timer', `Via, ${aParole(tempoDi('stress'))}`, 'pri', tempoDi('stress'))}`
       : R.s === 1
         ? `${time()}${card(esc(q(R.k).t))}${row(btn('stress', 'Giusta', 'ok', 1), btn('stress', 'Sbagliata', '', 0))}<p class="rule">Domanda ${R.k + 1} di 5${R.k ? `. La risposta di prima era: ${esc(q(R.k - 1).c)}` : ''}</p>`
-        : `${mid(R.s === 2 ? 'Controllate: toccate per correggere' : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
+        : `${mid(R.s === 2 ? (tel(R.ps[2]) ? `Controllate: se una è sbagliata la corregge ${N(R.ps[2])}` : 'Controllate: toccate per correggere') : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
   },
-  tel: (R, id) =>
-    id === R.ps[2] && R.s === 1
-      ? {
-          v: 'parola',
-          k: `s${R.id}.${R.k}`,
-          t: `Domanda ${R.k + 1} di 5`,
-          w: TESTI.stress[R.qs[R.k]].t,
-          s: 'Risposta: ' + TESTI.stress[R.qs[R.k]].c,
-          b: [
-            ['stress', 1, 'Giusta', 'ok'],
-            ['stress', 0, 'Sbagliata', ''],
-          ],
-        }
-      : null,
+  tel: (R, id) => {
+    const [a, b, g] = R.ps,
+      q = i => TESTI.stress[R.qs[i]];
+    if (R.s > 2 || !R.ps.includes(id)) return null;
+    if (id !== g) {
+      if (R.s === 2) return null;
+      return id === a
+        ? attendi('Rispondi tu', 'Cinque domande di fila. Non ascoltare chi ti disturba.')
+        : attendi(`Disturba ${name(a)}`, 'Parla, canta, fai domande. Vietato toccare e urlare nelle orecchie.');
+    }
+    if (R.s === 0)
+      return pronto(
+        R,
+        'timer',
+        tempoDi('stress'),
+        'Fai le domande tu',
+        `Leggi, ${name(a)} risponde e tu segni. ${name(b)} disturba.`,
+      );
+    if (R.s === 2)
+      return {
+        v: 'guida',
+        k: 'sf' + R.id,
+        t: `${R.ok.length} giuste su 5`,
+        fai: 'Verdi quelle giuste. Toccane una per correggerla.',
+        na: 'stressF',
+        o: R.qs.map((_, i) => [i, `${q(i).t} ${q(i).c}`]),
+        sel: R.ok,
+        verdi: 1,
+        b: [['stressP', '', 'Conferma', 'pri']],
+      };
+    return {
+      v: 'parola',
+      k: `s${R.id}.${R.k}`,
+      t: `Domanda ${R.k + 1} di 5`,
+      w: q(R.k).t,
+      s: 'Risposta: ' + q(R.k).c,
+      b: [
+        ['stress', 1, 'Giusta', 'ok'],
+        ['stress', 0, 'Sbagliata', ''],
+      ],
+    };
+  },
   end: R => {
     R.s = 2;
     buzz();

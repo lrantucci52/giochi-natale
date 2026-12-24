@@ -32,12 +32,36 @@ G.canta = {
   },
   tel: (R, id) => {
     const f = R.s < 5 && porta([R.ps[0]]);
-    if (!f || !f.su.includes(id)) return null;
+    if (!f || !f.su.includes(id)) {
+      const mia = !R.team || P(id)?.team === R.team,
+        chi = name(R.ps[0]);
+      if (R.s === 4) return null;
+      if (!mia)
+        return R.s === 3
+          ? attendi('Potete rubarla!', 'Dite il titolo ad alta voce: vale il primo.')
+          : attendi('Ascolta e basta', `Se la squadra di ${chi} non la indovina, potete rubarla.`);
+      return R.s < 2
+        ? attendi('Indovini tu', `${chi} canticchia a bocca chiusa.`)
+        : R.s === 2
+          ? attendi('Che canzone è?', 'Dillo ad alta voce.')
+          : null;
+    }
     if (R.s < 2)
-      return portaPassa(f, id, [R.ps[0]]) || { v: 'attesa', t: 'Canticchi tu', s: 'Il titolo appare qui. A bocca chiusa!' };
+      return portaPassa(f, id, [R.ps[0]]) || pronto(R, 'timer', 3, 'Canticchi tu', 'Il titolo appare qui. A bocca chiusa!');
     if (R.s === 4)
       return { v: 'guida', k: 'cp' + R.id, t: 'Chi l’ha indovinata?', o: gente(others(R.ps[0])), nomi: 1, na: 'cantaP', sel: [] };
-    if (R.s === 3 && R.team) return null; // adesso possono rubarla: si segna sulla TV
+    if (R.s === 3 && R.team)
+      return {
+        v: 'guida',
+        k: 'cr' + R.id,
+        t: 'Chi l’ha rubata?',
+        fai: `Era ${tx(R).t}. Un tentativo per squadra: vale la prima che lo dice.`,
+        o: S.teams.filter(t => t.id !== R.team && team(t.id).length).map(t => [t.id, t.name]),
+        na: 'ruba',
+        sel: [],
+        b: [['step', 5, 'Nessuno', '']],
+        lib: 1,
+      };
     return {
       ...segreta(R, id, R.s === 2 ? 'Canticchia a bocca chiusa' : 'Tempo!', tx(R).t, tx(R).c, [
         ['canta', 'si', R.s === 2 ? 'Indovinata' : 'Indovinata all’ultimo', 'ok'],

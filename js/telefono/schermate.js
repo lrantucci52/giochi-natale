@@ -317,10 +317,11 @@ const V = {
                 on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
               }),
             ),
+            Tema.riga(),
             el(
               'div',
               {},
-              'Sono in pausa',
+              el('span', {}, el('b', {}, 'Sono in pausa'), el('small', {}, 'Non ti estraggono e nessuno ti aspetta')),
               el('button', {
                 class: 'sw',
                 role: 'switch',
@@ -356,11 +357,20 @@ const V = {
       g,
       el('h1', {}, s.t),
       s.s
-        ? el('p', { class: 's' }, s.cm && !s.g ? 'Comandi tu: scegli i giochi e vai avanti da qui, o dal computer.' : s.s)
+        ? el(
+            'p',
+            { class: 's' },
+            s.cm && !s.g
+              ? s.cm.ad
+                ? 'Sei l’admin: scegli i giochi e vai avanti da qui, o dal computer.'
+                : 'Sei co-admin: puoi scegliere e avviare i giochi.'
+              : s.s,
+          )
         : null,
       s.me?.pos && !s.ruolo
         ? el('p', { class: 'posto' }, el('b', {}, `${s.me.pos[0]}°`), ` su ${s.me.pos[1]} in classifica`)
         : null,
+      s.rientra ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'pausa', v: false }) } }, s.rientra) : null,
       s.ruoli ? ruoliView(s.ruoli) : null,
       s.cm ? comandi(s) : null,
     ];
@@ -398,7 +408,8 @@ const V = {
         ),
       ),
       s.ok ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'visto', k: s.k }) } }, s.ok) : null,
-      my != null && !s.m ? inviato() : null,
+      my != null && !s.m && !s.b?.length ? inviato() : null,
+      ...pulsanti(s),
     ];
   },
   // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta
@@ -543,7 +554,7 @@ const V = {
       s.o?.length
         ? el(
             'div',
-            { class: `o ${s.nomi ? 'g' : ''}` },
+            { class: `o ${s.nomi ? 'g' : ''} ${s.verdi ? 'verdi' : ''}` },
             ...s.o.map(([v, l, a], i) =>
               el(
                 'button',

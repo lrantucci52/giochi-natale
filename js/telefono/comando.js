@@ -15,10 +15,15 @@ const comando = (s, [k, a, v]) => {
   setTimeout(() => (cmOra = ''), 1200);
   disegna();
 };
+const icona = ([n, c]) => {
+  const e = el('span', { class: 'icona', style: `--g:${c}` });
+  e.innerHTML = ico(n);
+  return e;
+};
 const comandi = s => {
   const c = s.cm,
     tasto = x => {
-      const [k, a, v, t, on, sotto] = x,
+      const [k, a, v, t, on, sotto, ic] = x,
         esce = a === 'go' && v === 'home' && k === 'z' && s.g;
       return el(
         'button',
@@ -27,6 +32,7 @@ const comandi = s => {
           'aria-pressed': 'swc'.includes(k) || (k === 'z' && !s.g) ? String(!!on) : false,
           on: { click: () => comando(s, x) },
         },
+        ic ? icona(ic) : null,
         esce ? (Date.now() - cmEsci < 4000 ? 'Tocca ancora per uscire' : 'Esci dal gioco') : t,
         sotto ? el('small', {}, sotto) : null,
         k === 'w' ? el('span', {}, on ? 'Sì' : 'No') : null,
@@ -51,29 +57,46 @@ const comandi = s => {
       ),
     ),
     ultimi.length ? el('div', { class: 'cmg cmz' }, ...ultimi.map(tasto)) : null,
-    el(
-      'button',
-      {
-        class: 'k kpassa',
-        'aria-expanded': !!bozza.passa,
-        on: {
-          click: () => {
-            bozza.passa = !bozza.passa;
-            disegna();
+    // l'admin sceglie i co-admin; chi non è solo può smettere
+    c.ad || !c.solo
+      ? el(
+          'button',
+          {
+            class: 'k kpassa',
+            'aria-expanded': !!bozza.passa,
+            on: {
+              click: () => {
+                bozza.passa = !bozza.passa;
+                disegna();
+              },
+            },
           },
-        },
-      },
-      bozza.passa ? 'Tengo io i comandi' : 'Passa i comandi a un altro',
-    ),
+          bozza.passa ? 'Fatto' : c.ad ? (c.solo ? 'Aggiungi un co-admin' : 'Co-admin') : 'Non voglio comandare',
+        )
+      : null,
     bozza.passa
       ? el(
           'div',
           { class: 'cmg' },
-          ...(c.a.length
-            ? c.a.map(([i, n]) =>
-                el('button', { class: 'k kc', on: { click: () => ((bozza.passa = false), manda({ t: 'guida', v: i })) } }, n),
+          c.ad
+            ? el(
+                'p',
+                { class: 's' },
+                c.a.length
+                  ? 'Possono scegliere e avviare i giochi. Durante la partita comandi solo tu.'
+                  : 'Nessun altro ha il telefono collegato.',
               )
-            : [el('p', { class: 's' }, 'Nessun altro ha il telefono collegato.')]),
+            : null,
+          ...(c.ad ? c.a : []).map(([i, n, on]) =>
+            el('button', { class: 'k kc', 'aria-pressed': String(!!on), on: { click: () => manda({ t: 'guida', v: i }) } }, n),
+          ),
+          c.solo
+            ? null
+            : el(
+                'button',
+                { class: 'k kb', on: { click: () => ((bozza.passa = false), manda({ t: 'guida', v: s.me.id })) } },
+                c.ad ? 'Non voglio più essere admin' : 'Smetto di essere co-admin',
+              ),
         )
       : null,
   );

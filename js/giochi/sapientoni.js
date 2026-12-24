@@ -1,6 +1,7 @@
 // Gioco: Jeopardy, quiz a tabellone. Le domande: js/testi/sapientoni.js. Chi gioca: js/tv/sfidanti.js.
-// Con i telefoni c'è un presentatore: vede la risposta e giudica, gli altri si prenotano. Senza, risponde chi ha scelto la casella
-// e chi viene dopo può rubare. R.tab il tabellone (k la categoria di ogni colonna: null se sono tutte insieme), R.pt i punti, R.t chi sceglie, R.d la domanda aperta.
+// S.sapM come si gioca. 'turni': chi è di turno sceglie la casella, risponde a voce e segna, dal suo telefono; chi viene dopo può rubare.
+// 'preno': un presentatore vede la risposta e giudica, gli altri si prenotano. 'uno': come a turni, ma tutto dalla TV o da chi comanda.
+// R.tab il tabellone (k la categoria di ogni colonna: null se sono tutte insieme), R.pt i punti, R.t chi sceglie, R.d la domanda aperta.
 const VALORI = [100, 200, 300, 400, 500];
 const sapPt = n => n.toLocaleString('it-IT').replace('-', '−');
 const sapPunti = (R, fatto = () => false) =>
@@ -9,6 +10,7 @@ const sapPunta = (R, i) => Math.max(500, R.pt[i]),
   sapFinaleMax = (R, i) => (R.pt[i] > 0 ? R.pt[i] : 300);
 const puntata = (R, i, v) => Math.round(Math.min(sapFinaleMax(R, i), Math.max(0, +v || 0)));
 const sapPresenta = R => {
+  if (S.sapM !== 'preno') return null;
   // meglio chi non gioca, poi chi non è capitano; se si gioca da soli, solo chi resta fuori
   const L = conTel(here()).filter(p => !R.sel.includes(p.id)),
     voto = p => (latoDi({ sq: R.sel }, p.id) ? 1 : 0) + (S.teams.some(t => t.cap === p.id) ? 1 : 0) + (Tel.perso(p) ? 4 : 0);
@@ -100,10 +102,9 @@ G.sapientoni = {
   tempi: { s: 'Per rispondere, a chi si prenota', L: [10, 20, 30], base: 10 },
   how: [
     'Scegliete le categorie, oppure tutte insieme: sul tabellone ci sono domande che valgono da 100 a 500.',
-    'Una squadra sceglie una casella. Con i telefoni si prenota chi tocca per primo e ha {tempo} per rispondere a voce.',
-    'Il presentatore vede la risposta sul suo telefono e decide se è giusta: non può aiutare nessuno.',
-    'Senza telefoni risponde chi ha scelto. Anche la squadra dopo dice la sua: se la prima sbaglia, può rubare.',
-    'Giusto: si prendono i punti e si sceglie la prossima casella. Sbagliato: si perdono.',
+    'A turno si sceglie una casella dal proprio telefono, si risponde a voce, si guarda la risposta e si segna se era giusta. Poi tocca al prossimo.',
+    'Anche chi viene dopo dice la sua: se il primo sbaglia, può rubare. Giusto: si prendono i punti. Sbagliato: si perdono.',
+    'Se preferite, vale il primo che si prenota: ha {tempo} per rispondere, e un presentatore vede la risposta e decide. Lo scegliete prima di partire.',
     'Una casella nasconde il Doppio rischio: risponde solo chi l’ha scelta, e decide quanto puntare.',
     'Alla fine c’è una domanda per tutti, con una puntata segreta. 3 punti in classifica alla prima squadra, 1 alla seconda.',
   ],
@@ -113,6 +114,29 @@ G.sapientoni = {
   },
   prep: 1,
   telefoni: 1,
+  opz: () =>
+    anyTel()
+      ? [
+          [
+            'Come si risponde',
+            {
+              turni: 'Chi è di turno sceglie, risponde e segna dal suo telefono',
+              preno: 'Vale il primo che si prenota, un presentatore decide',
+              uno: 'Sceglie e segna tutto chi comanda, o il computer',
+            }[S.sapM],
+            seg(
+              'sapMo',
+              [
+                ['turni', 'A turno'],
+                ['preno', 'Chi si prenota'],
+                ['uno', 'Solo chi comanda'],
+              ],
+              S.sapM,
+            ),
+          ],
+        ]
+      : [],
+  suo: R => (R.s === 'tab' && S.sapM !== 'uno' ? [[capo(R.sq[R.t]), 'sapQ']] : []),
   view: R => {
     if (R.s === 'set') {
       const n = R.cat.length,
@@ -125,7 +149,7 @@ G.sapientoni = {
             [1, S.quizT ? 'Veloce, 15 domande' : 'Veloce, 3 domande'],
           ],
           R.corto,
-        )}${conTel(here()).length ? `<div class="row"><span>Presentatore</span>${R.pres ? tag(R.pres) : '<b>Nessuno</b>'}${btn('sapP', 'Cambia', 'sm')}</div>` : ''}</div>`;
+        )}${S.sapM === 'preno' && conTel(here()).length ? `<div class="row"><span>Presentatore</span>${R.pres ? tag(R.pres) : '<b>Nessuno</b>'}${btn('sapP', 'Cambia', 'sm')}</div>` : ''}</div>`;
       return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div>${R.altre ? '' : `<div class="blocco"><h3>${S.quizT ? 'Tutte le categorie insieme' : 'Si gioca con queste'}</h3>${S.quizT ? '<p class="mu">In ogni casella ce n’è una diversa: la scoprite quando l’aprite.</p>' : `<ul class="scelte1 ferme">${R.cat.map(i => `<li>${CATEGORIE[i]}</li>`).join('')}</ul>`}<div class="row">${S.quizT ? '' : btn('sapK', ico('shuffle') + 'Altre a caso', 'sm')}${apriScelte('Scegli voi')}</div></div></div>`}${
         R.altre
           ? `<div class="blocco"><h3>Quali categorie?</h3>${seg(
@@ -186,7 +210,7 @@ G.sapientoni = {
       return `${mid('Domanda finale', 'mu')}${card(x.t, '', 'l')}${time()}${mid('Il capitano scrive la risposta sul telefono. Chi non ce l’ha la scrive su un foglietto.', 'mu')}<div class="row">${R.sq
         .filter(capoTel)
         .map(i => latoTag(i, R.ris[i] ? ico('check') : ''))
-        .join('')}</div>${row(btn('sapFR', 'Avete finito tutti?', 'sm'), pausa())}`;
+        .join('')}</div>${row(btn('sapFR', 'Avete finito tutti?', 'sm'))}`;
     if (R.s === 'finR')
       return `${mid(x.t, 'mu')}${card(x.c)}<div class="lista" style="max-width:56rem">${R.sq.map(i => `<div><span class="g">${N(i)}<small>${R.ris[i] ? `«${esc(R.ris[i])}»` : capoTel(i) ? 'Nessuna risposta' : 'Leggete il foglietto'}, ha puntato ${sapPt(R.pu[i] || 0)}</small></span>${btn('sapO', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', (R.ok.includes(i) ? 'ok' : '') + ' sm', i)}</div>`).join('')}</div>${mid('Toccate per segnare chi l’ha presa', 'mu')}${btn('sapT', 'Conta i punti', 'pri')}`;
     const L = [...R.sq].sort((a, b) => R.pt[b] - R.pt[a]);
@@ -213,7 +237,7 @@ G.sapientoni = {
             ]
           : [['sapN', '', 'Non la sa nessuno', '']],
       };
-    if (R.s === 'tab' && mio && a === sceglie)
+    if (R.s === 'tab' && mio && a === sceglie && S.sapM !== 'uno')
       return {
         v: 'tabellone',
         k: `st${R.id}.${R.mosse}`,
@@ -245,6 +269,45 @@ G.sapientoni = {
             b: [['sapPr', a, 'Prenota', 'pri grande']],
             lib: 1,
           };
+    // a turni: la domanda la vedono tutti anche sul telefono, i pulsanti li ha solo chi risponde
+    if ((R.s === 'dom' || R.s === 'risp' || R.s === 'ris') && !R.pres) {
+      const di = d.ruba ? dopo(R, sceglie) : sceglie,
+        k = `st${R.id}.${d.n}.${R.s}${d.ruba || ''}`;
+      if (R.s === 'dom')
+        return mio && a === sceglie && S.sapM === 'turni'
+          ? {
+              v: 'parola',
+              k,
+              t: q.t,
+              w: 'Rispondi a voce',
+              s: 'Poi guarda la risposta.',
+              b: [['sapM', '', 'Mostra la risposta', 'pri']],
+            }
+          : { v: 'attesa', t: q.t, s: a === sceglie ? 'Rispondete a voce.' : `Risponde ${name(sceglie)}.` };
+      if (R.s === 'risp' && mio && a === di && S.sapM === 'turni')
+        return {
+          v: 'parola',
+          k,
+          t: d.ruba ? 'Puoi rubare i punti. La risposta era' : 'La risposta era',
+          w: q.c,
+          s: 'L’avevi detta giusta?',
+          b: [
+            ['sapS', 1, 'Sì', 'ok'],
+            ['sapS', 0, 'No', 'pri'],
+          ],
+        };
+      if (R.s === 'ris' && mio && a === di && S.sapM === 'turni')
+        return {
+          v: 'parola',
+          k,
+          t: 'La risposta era',
+          w: q.c,
+          s: d.vince ? `${name(d.vince)} guadagna ${sapPt(d.val)}.` : 'Nessuno l’ha presa.',
+          b: [['sapA', '', 'Avanti', 'pri']],
+          lib: 1,
+        };
+      return { v: 'attesa', t: q.c, s: R.s === 'ris' ? 'Guarda la TV.' : `L’aveva detta giusta ${name(di)}?` };
+    }
     if (R.s === 'finP' && mio)
       return {
         v: 'numero',
@@ -333,7 +396,7 @@ Object.assign(ACT, {
       c = R.tab[j];
     if (!c || !(i in R.val) || c.f.includes(i)) return;
     c.f.push(i);
-    R.d = { i: sapPesca(R, c.k ?? sapMista(R), i), val: R.val[i], no: [], prn: null, n: ++R.mosse };
+    R.d = { i: sapPesca(R, c.k ?? sapMista(R), i), val: R.val[i], no: [], prn: null, n: ++R.mosse, t: R.t };
     if (v === R.dop) {
       R.d.solo = 1;
       R.d.val = 0;
@@ -374,7 +437,16 @@ Object.assign(ACT, {
       R.s = 'risp';
     }
   },
-  sapA: () => sapChiude(S.R),
+  // chi si prenota e la prende sceglie la prossima; se no si va a turno, uno dopo l’altro
+  sapA: () => {
+    const R = S.R;
+    if (R.s !== 'ris') return;
+    if (!R.pres) R.t = (R.d.t + 1) % R.sq.length;
+    sapChiude(R);
+  },
+  sapMo: v => {
+    S.sapM = v;
+  },
   sapD: () => {
     S.R.s = 'finD';
     clock(tempoDi('sapientoni') * 4);

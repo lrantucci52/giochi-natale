@@ -24,7 +24,7 @@ G.vero = {
     return R.s === 0
       ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Segna sul telefono se la tua frase è vera o falsa' : 'Verità registrata, in segreto', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', tempoDi('vero')), frasePronta(R))}${giroView('vero')}`
       : R.s === 1
-        ? `${mid(`Fate domande a <b>${A}</b>`)}${time()}${row(btn('veroV', 'Si vota', 'pri'), pausa())}`
+        ? `${mid(`Fate domande a <b>${A}</b>`)}${time()}${row(btn('veroV', 'Si vota', 'pri'))}`
         : R.s === 2
           ? R.b
             ? big('Vero o falso?', 'l') + votoView(R)
@@ -34,20 +34,45 @@ G.vero = {
             : `${R.ver != null ? big(R.ver ? 'Era vero' : 'Era falso') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${arrivano(R.sel)}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;
   },
   tel: (R, id) =>
-    id === R.ps[0] && R.s < 2
+    id === R.ps[0] && R.s === 3
       ? {
-          v: 'scegli',
-          k: 'ver' + R.id,
-          t: 'La tua frase è…',
-          s: 'Lo sai solo tu. Gli altri lo scoprono alla fine.',
-          o: [
-            [true, 'Vera'],
-            [false, 'Falsa'],
-          ],
-          my: R.ver ?? null,
-          ...(R.i == null ? {} : { sp: tx(R).t, es: tx(R).es }),
+          v: 'parola',
+          k: 'vs' + R.id,
+          t: 'È il momento della verità',
+          w: 'La tua frase era…',
+          b:
+            R.ver == null
+              ? [
+                  ['veroS', 1, 'Vera', 'pri'],
+                  ['veroS', 0, 'Falsa', 'pri'],
+                ]
+              : [['veroS', R.ver ? 1 : 0, 'Svela', 'pri']],
         }
-      : null,
+      : id === R.ps[0] && R.s < 2
+        ? {
+            v: 'scegli',
+            k: 'ver' + R.id,
+            t: 'La tua frase è…',
+            s: 'Lo sai solo tu. Gli altri lo scoprono alla fine.',
+            o: [
+              [true, 'Vera'],
+              [false, 'Falsa'],
+            ],
+            my: R.ver ?? null,
+            ...(R.i == null ? {} : { sp: tx(R).t, es: tx(R).es }),
+            b: [
+              ...(R.ver == null
+                ? []
+                : R.s
+                  ? [['veroV', '', 'Basta domande, si vota', 'pri']]
+                  : [['timer', tempoDi('vero'), 'Frase detta, via alle domande', 'pri']]),
+              ...(R.s ? [] : [['hint', '', R.i == null ? 'Suggeriscimi una frase' : 'Un’altra', '']]),
+            ],
+          }
+        : id === R.ps[0] && R.s === 2 && R.b
+          ? attendi('Votano gli altri', 'Faccia impassibile: poi sveli tu.')
+          : null,
+  suo: R => (R.s === 0 ? [[R.ps[0], 'timer']] : []),
   voto: (R, id, k, v) => {
     if (k === 'ver' + R.id && id === R.ps[0] && R.s < 2) R.ver = !!v;
   },

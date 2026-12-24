@@ -4,7 +4,7 @@ const sottoView = () => {
   const R = S.R,
     prima = R.s === 'prima';
   if (R.g === 'lupus' && !prima && !['chi', 'set', 'fine'].includes(R.s)) return '';
-  return `${S.prova ? provaView(R.g) : ''}${S.casuale && (prima || app.querySelector('[data-a=next]')) && !app.querySelector('[data-a=caso]') ? btn('caso', ico('dices') + 'Altro gioco a caso') : ''}`;
+  return `${S.prova && !occhiata() ? provaView(R.g) : ''}${S.casuale && (prima || app.querySelector('[data-a=next]')) && !app.querySelector('[data-a=caso]') ? btn('caso', ico('dices') + 'Altro gioco a caso') : ''}`;
 };
 let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
@@ -39,7 +39,7 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = presenti().length,
     t = conTel(presenti()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${S.view === 'entra' ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
 };
 // una persona nel pannello: a vista nome e stato, i pulsanti si aprono con «⋯» uno alla volta. Chi è in pausa rientra con un tocco
 let persA = '';

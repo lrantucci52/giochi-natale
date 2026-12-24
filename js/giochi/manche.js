@@ -1,4 +1,5 @@
 // Gioco: Tre manche. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/manche.js.
+const MANCHE = ['', 'Spiega senza dire la parola', 'Una sola parola', 'Solo mimo'];
 G.manche = {
   n: 'Tre manche',
   sub: 'Spieghi, poi mimi',
@@ -22,7 +23,7 @@ G.manche = {
   },
   parola: 1,
   view: R => {
-    const M = ['', 'Spiega senza dire la parola', 'Una sola parola', 'Solo mimo'][R.r],
+    const M = MANCHE[R.r],
       f = porta([R.ps[0]]),
       sc = row(
         ...S.teams.map(
@@ -41,8 +42,15 @@ G.manche = {
   },
   tel: (R, id) => {
     const f = R.s < 3 && porta([R.ps[0]]);
-    if (!f || !f.su.includes(id)) return null;
-    if (R.s < 2) return portaPassa(f, id, [R.ps[0]]) || { v: 'attesa', t: 'Fai indovinare tu', s: 'La parola appare qui.' };
+    if (!f || !f.su.includes(id)) {
+      if (R.s > 2) return null;
+      const chi = name(R.ps[0]);
+      if (P(id)?.team !== R.team) return attendi(`Tocca a ${chi}`, 'Zitti: la vostra squadra gioca dopo.');
+      return R.s < 2
+        ? attendi('Indovini tu', `Parla ${chi}. ${MANCHE[R.r]}.`)
+        : attendi('Indovina!', ['', `Ascolta ${chi}.`, `${chi} può dire una sola parola.`, `Guarda ${chi}: solo gesti.`][R.r]);
+    }
+    if (R.s < 2) return portaPassa(f, id, [R.ps[0]]) || pronto(R, 'mancheVia', '', 'Fai indovinare tu', 'La parola appare qui.');
     const x = TESTI.manche[R.lf[0]];
     return {
       v: 'parola',

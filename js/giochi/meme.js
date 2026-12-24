@@ -195,7 +195,7 @@ G.meme = {
     if (R.s === 'scrive') {
       const perse = memScritte(R),
         chiedono = memChiedono(R);
-      return `${testa}<div class="memedue">${memVedi(R.foto, R.man ? { b: 'vuote' } : '')}<div>${time('breve')}${votoView(R)}${row(btn('memN', sure === R.b.k ? `Tocca ancora: si ${perse === 1 ? 'perde una battuta' : `perdono ${perse} battute`}` : ico('shuffle') + 'Un’altra foto', 'sm'), pausa())}${chiedono ? mid(`Un’altra foto: la ${chiedono === 1 ? 'chiede uno' : `chiedono in ${chiedono}`}, ne servono ${memServono(R)}`, 'mu') : ''}</div></div>`;
+      return `${testa}<div class="memedue">${memVedi(R.foto, R.man ? { b: 'vuote' } : '')}<div>${time('breve')}${votoView(R)}${row(btn('memN', sure === R.b.k ? `Tocca ancora: si ${perse === 1 ? 'perde una battuta' : `perdono ${perse} battute`}` : ico('shuffle') + 'Un’altra foto', 'sm'))}${chiedono ? mid(`Un’altra foto: la ${chiedono === 1 ? 'chiede uno' : `chiedono in ${chiedono}`}, ne servono ${memServono(R)}`, 'mu') : ''}</div></div>`;
     }
     if (R.s === 'leggi')
       return `${mid(`${R.n + 1} di ${R.let.length}${R.voce ? `, legge <b>${N(R.voce)}</b>` : ''}`, 'mu')}${memVedi(R.foto, R.gio[R.let[R.n]], 'sola cade')}${btn('memP', R.n < R.let.length - 1 ? 'La prossima' : R.let.length > 1 ? 'Si vota' : 'Avanti', 'pri')}`;
@@ -219,6 +219,7 @@ G.meme = {
     }${R.fila.length > 6 ? mid(R.fila.length === 7 ? 'E un’altra' : `E altre ${R.fila.length - 6}`, 'mu') : ''}</div></div>${btn('memA', R.q + 1 < S.mem.f ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
   svela: () => suspense('Il meme più votato è di'),
+  suo: R => (R.s === 'sceglie' ? [[R.chi, 'memK memG']] : []),
   tel: (R, id) => {
     if (R.s === 'fine' || R.s === 'riep' || R.s === 'ris')
       return {

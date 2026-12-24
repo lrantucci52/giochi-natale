@@ -1,23 +1,59 @@
-/* CHI COMANDA DAL TELEFONO. Una persona sola ha sul telefono i pulsanti che si vedono sulla TV: sceglie i giochi, le opzioni, va avanti.
-   È la prima che entra; si cambia in «Persone» o dal suo telefono. Il computer funziona sempre.
-   S.guida la persona, oppure 'nessuno'. I pulsanti si leggono dalla pagina e si premono davvero quelli: nessun gioco ha codice in più.
+/* CHI COMANDA DAL TELEFONO. L'admin ha sul telefono i pulsanti che si vedono sulla TV: sceglie i giochi, le opzioni, va avanti.
+   È il primo che entra. I co-admin lo aiutano a scegliere e ad avviare i giochi; a partita iniziata comanda solo l'admin.
+   Se l'admin si scollega o non gioca, il primo co-admin prende il suo posto finché non torna. Il computer funziona sempre.
+   S.guide: prima l'admin, poi i co-admin. S.soloPc: comanda solo il computer.
+   I pulsanti si leggono dalla pagina e si premono davvero quelli: nessun gioco ha codice in più.
    Due tocchi insieme non fanno danni: ogni comando dice per quale schermata è, e se intanto è cambiata non vale. */
 const Comando = {
-  // restano sul computer: aprono finestre, file o campi da riempire lì, oppure senza la pagina intorno non si capiscono
-  MAI: ['regole', 'fotoA', 'fotoX', 'full', 'consiglio', 'ricarica', 'aggiungi', 'statoG'],
+  // restano sul computer: correggono i punti, aprono finestre, file o campi da riempire lì, oppure senza la pagina intorno non si capiscono
+  MAI: [
+    'regole',
+    'fotoA',
+    'fotoX',
+    'full',
+    'consiglio',
+    'ricarica',
+    'aggiungi',
+    'statoG',
+    'ocaU',
+    'ritocca',
+    'pt',
+    'undo',
+    'zero',
+  ],
   scegli() {
-    if (S.guida === 'nessuno') return;
-    const p = P(S.guida);
-    if (p && p.tel && !p.off && !p.f) return;
+    if (S.soloPc) return;
+    S.guide = S.guide.filter(i => P(i)?.tel && !P(i).f);
+    if (S.guide.some(i => !P(i).off)) return;
     const q = S.people.find(x => x.tel && !x.f && !x.off);
-    S.guida = q?.id || '';
-    if (q) say(`${q.name} può comandare dal telefono`);
+    if (!q) return;
+    S.guide.push(q.id);
+    say(`${q.name} può comandare dal telefono`);
   },
+  // l'admin di adesso: il primo che c'è e ha il telefono acceso
+  admin: () => S.guide.find(i => P(i) && accesoT(P(i)) && !P(i).off) || S.guide[0],
+  puo: i => S.guide.includes(i) && !P(i)?.off && (i === Comando.admin() || S.view !== 'game' || S.R?.s === 'prima'),
   firma() {
     const R = (S.view === 'game' && S.R) || {},
       s = (S.view === 'santa' && S.santa) || {};
     return [
-      ...[S.view, S.giro, shotOn ? 'sh' : '', side ? 'pan' : '', R.id, R.s, R.i, R.f, R.q, R.n, R.c, R.giro, R.t, R.pag],
+      ...[
+        S.view,
+        S.giro,
+        shotOn ? 'sh' : '',
+        inPausa() ? 'pa' : '',
+        side ? 'pan' : '',
+        R.id,
+        R.s,
+        R.i,
+        R.f,
+        R.q,
+        R.n,
+        R.c,
+        R.giro,
+        R.t,
+        R.pag,
+      ],
       ...[R.mosse, R.d?.n, R.L?.passo, R.b?.k, R.man, s.ph, s.k, s.st],
     ]
       .map(x => (x == null || typeof x === 'object' ? '' : x))
@@ -30,14 +66,18 @@ const Comando = {
       ? [...$('#shot').querySelectorAll('[data-a]')]
       : side
         ? [...$('#side').querySelectorAll('[data-a=side]')]
-        : [
-            ...app.querySelectorAll('[data-a]'),
-            ...$('#nav').querySelectorAll('[data-a]'),
-            ...$('#top').querySelectorAll('[data-a=caso],[data-a=go]'),
-          ];
+        : inPausa()
+          ? [...$('#inpausa').querySelectorAll('[data-a]')]
+          : [
+              ...app.querySelectorAll('[data-a]'),
+              ...$('#nav').querySelectorAll('[data-a]'),
+              ...$('#top').querySelectorAll('[data-a=caso],[data-a=go],[data-a=pausa]'),
+            ];
+    const { pc } = turno();
     return box.filter(
       e =>
         !e.disabled &&
+        !pc.has(e.dataset.a) &&
         e.offsetParent &&
         !Comando.MAI.includes(e.dataset.a) &&
         // chi risponde a voce si segna da qui, chi scrive ha bisogno della tastiera del computer
@@ -50,6 +90,10 @@ const Comando = {
     c.querySelectorAll('[aria-hidden],small').forEach(x => x.remove());
     const t = c.textContent.replace(/\s+/g, ' ').trim();
     return !t || /^[\d\s]*$/.test(t) ? e.getAttribute('aria-label') || t : t;
+  },
+  icona(g) {
+    const o = G[g] || TINFO[g];
+    return o ? [o.ic, o.c] : 0;
   },
   tipo(e) {
     if (e.closest('#nav,#top')) return 'z';
@@ -92,6 +136,7 @@ const Comando = {
         Comando.testo(e),
         on === 'true' ? 1 : 0,
         (k === 'g' && e.querySelector('small')?.textContent) || 0,
+        ...(k === 'g' ? [Comando.icona(e.dataset.v)] : []),
       ]);
     }
     return {
@@ -106,31 +151,62 @@ const Comando = {
     };
   },
   fa(id, m) {
-    if (id !== S.guida || m.k !== Comando.firma()) return;
-    Comando.tasti()
-      .find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v)
-      ?.click();
+    if (!Comando.puo(id) || m.k !== Comando.firma()) return;
+    // in due sullo stesso pulsante: vale il primo tocco, il secondo non deve disfarlo o saltare un passaggio
+    const u = Comando.ultimo,
+      ora = Date.now();
+    if (u && u.id !== id && u.a === m.a && ora - u.ora < 1500) return;
+    const e = Comando.tasti().find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v);
+    if (!e) return;
+    Comando.ultimo = { id, a: m.a, ora };
+    e.click();
   },
   // la riga nel pannello Persone
   riga() {
     const L = S.people.filter(p => p.tel && !p.f && !p.off),
-      p = P(S.guida);
+      g = S.guide.filter(P);
     if (!L.length) return '';
-    return `<div class="lista comanda"><div><span class="g"><b>${p ? `Comanda ${esc(p.name)}` : 'Comanda solo il computer'}</b><small>${p ? 'Dal suo telefono sceglie i giochi e va avanti. Il computer funziona sempre' : 'Potete dare i comandi anche a un telefono'}</small></span>${btn('guidaC', Comando.aperto ? 'Chiudi' : 'Cambia', 'sm')}${
+    const [a, ...co] = g;
+    return `<div class="lista comanda"><div><span class="g"><b>${a ? `Admin: ${N(a)}` : 'Comanda solo il computer'}</b><small>${
+      co.length
+        ? `Co-admin: ${NN(co)}`
+        : a
+          ? 'Dal telefono sceglie i giochi e va avanti. Il computer funziona sempre'
+          : 'Potete dare i comandi anche a un telefono'
+    }</small></span>${btn('guidaC', Comando.aperto ? 'Fatto' : 'Cambia', 'sm')}${
       Comando.aperto
-        ? `<div class="sottoz row many">${L.map(x => chip(x.id, 'guida', x.id === S.guida)).join('')}<button class="chip nudo" data-a="guida" data-v="nessuno" aria-pressed="${!p}">Solo il computer</button></div>`
+        ? `<div class="sottoz row many"><p>Admin<small>Comanda tutto dal telefono</small></p>${L.map(x => chip(x.id, 'guida', x.id === a)).join('')}<button class="chip nudo" data-a="guida" data-v="nessuno" aria-pressed="${!a}">Nessuno</button></div>${
+            a && L.length > 1
+              ? `<div class="sottoz row many"><p>Co-admin<small>Scelgono e avviano i giochi. Durante la partita comanda l’admin</small></p>${L.filter(
+                  x => x.id !== a,
+                )
+                  .map(x => chip(x.id, 'coadmin', co.includes(x.id)))
+                  .join('')}</div>`
+              : ''
+          }`
         : ''
     }</div></div>`;
   },
   aperto: 0,
+  ultimo: null,
 };
 Object.assign(ACT, {
   guidaC: () => {
     Comando.aperto = Comando.aperto ? 0 : 1;
   },
+  // l'admin è uno solo: chi lo era prima lascia il posto
   guida: v => {
-    S.guida = v;
-    Comando.aperto = 0;
-    say(P(v) ? `Adesso comanda ${name(v)}` : 'Adesso si comanda solo dal computer');
+    S.guide = P(v) ? [v, ...S.guide.slice(1).filter(i => i !== v)] : [];
+    S.soloPc = !S.guide.length;
+    say(S.soloPc ? 'Adesso si comanda solo dal computer' : `Adesso l’admin è ${name(v)}`);
+  },
+  coadmin: v => {
+    if (!P(v) || v === S.guide[0]) return;
+    toggle(S.guide, v);
+    say(S.guide.includes(v) ? `${name(v)} è co-admin` : `${name(v)} non è più co-admin`);
+  },
+  // chi comanda può smettere, se resta qualcun altro
+  smette: v => {
+    if (S.guide.length > 1) S.guide = S.guide.filter(i => i !== v);
   },
 });

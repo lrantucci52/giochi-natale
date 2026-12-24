@@ -8,7 +8,7 @@ G.cinque = {
   tv: 'Tre risposte in cinque secondi.',
   how: [
     'Appare la frase e una persona la legge ad alta voce. Il tempo è fermo.',
-    'Finito di leggere si preme OK, dal computer o dal telefono di chi legge: solo allora partono i 5 secondi.',
+    'Finito di leggere si preme OK, dal telefono di chi legge o, se non ce l’ha, dal computer: solo allora partono i 5 secondi.',
     'Gli altri decidono se le tre risposte valgono. La parità vale come valido.',
     '1 punto a chi ce la fa, mini penitenza a chi sbaglia. Vince la gara chi arriva per primo al traguardo.',
   ],
@@ -53,18 +53,32 @@ G.cinque = {
             ? `${mid(`Tempo! ${a} ce l’ha fatta?`)}${R.b ? votoView(R) : row(btn('cinque', 'Valido', 'ok', 1), btn('cinque', 'Non valido', '', 0))}`
             : `${R.good ? big(R.vinta ? `${a} vince la gara!` : 'Valido!') : `${mid(`Non valido. ${a}, mini penitenza`, 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza')}`}${again()}`;
   },
-  tel: (R, id) =>
-    R.s === 1 && id === R.ps[1]
-      ? segreta(
+  tel: (R, id) => {
+    const [a, b] = R.ps;
+    if (id === b) {
+      if (R.s === 0) return pronto(R, 'step', 1, 'Leggi la frase tu', `Risponde ${name(a)}.`, 'Mostra la frase');
+      if (R.s === 1)
+        return segreta(
           R,
           id,
           'Leggi ad alta voce',
           tx(R).t,
-          `Poi premi OK: partono i 5 secondi di ${name(R.ps[0])}.`,
-          [['timer', 5, 'OK, via!', 'pri']],
+          `Poi premi OK: partono i 5 secondi di ${name(a)}.`,
+          [
+            ['timer', 5, 'OK, via!', 'pri'],
+            ['hint', '', 'Un’altra', ''],
+          ],
           tx(R).es,
-        )
-      : null,
+        );
+    }
+    if (id !== a) return null;
+    if (R.s < 2) return attendi('Rispondi tu', `Tre cose in 5 secondi, appena ${name(b)} finisce di leggere.`);
+    if (R.s === 2) return { v: 'parola', k: `cq${R.id}`, t: 'Tre cose, adesso!', w: tx(R).t };
+    if (R.s === 3) return R.b ? attendi('Tempo!', 'Gli altri decidono se vale.') : null;
+    return R.good
+      ? attendi(R.vinta ? 'Hai vinto la gara!' : 'Valido!', 'Un punto per te.')
+      : attendi('Mini penitenza', TESTI.penitenze[R.m].t);
+  },
   chiuso: (R, b) => {
     const c = conta(b);
     ACT.cinque((c.si || 0) >= (c.no || 0) ? 1 : 0);

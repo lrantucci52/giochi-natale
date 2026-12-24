@@ -1,0 +1,37 @@
+// Sopra la pagina, senza cambiarla: «Tocca a te» quando il turno arriva, e il velo della pausa.
+const Avvisi = {
+  tu: false,
+  da: 0, // l'ultimo lampo
+  guarda(s) {
+    if (s.tu && !Avvisi.tu) Avvisi.tocca(s);
+    Avvisi.tu = !!s.tu;
+    Avvisi.pausa(s.pa || 0);
+  },
+  // un lampo del colore del gioco: si legge con la coda dell'occhio e non blocca le dita
+  tocca(s) {
+    vibra([90, 60, 90]);
+    // quando due si alternano in fretta basta sentire il telefono
+    if (Date.now() - Avvisi.da < 15000) return;
+    Avvisi.da = Date.now();
+    $('.lampo')?.remove();
+    const e = el('div', { class: 'lampo', role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` }, 'Tocca a te!');
+    document.body.append(e);
+    setTimeout(() => e.remove(), 1100);
+  },
+  // 1 in pausa, 2 in pausa e questo telefono può far ripartire
+  pausa(n) {
+    const v = $('#velo');
+    if (+v.dataset.n === n) return;
+    v.dataset.n = n;
+    v.hidden = !n;
+    v.replaceChildren(
+      ...(n
+        ? [
+            el('h1', {}, 'In pausa'),
+            el('p', { class: 's' }, n > 1 ? 'Si riparte quando vuoi tu.' : 'Si riparte tra poco.'),
+            n > 1 ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'riprendi' }) } }, 'Riprendi') : '',
+          ]
+        : []),
+    );
+  },
+};

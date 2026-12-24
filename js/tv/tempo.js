@@ -22,6 +22,7 @@ const play = () => {
 const basta = R => {
   R.end = 0;
   R.rest = null;
+  R.man2 = 0;
 };
 // il tempo di un gioco: si sceglie nella pagina prima, tra quelli di G[g].tempi = { s: a che cosa serve, L: secondi, base }
 const tempoDi = g => S.tempi[g] || (typeof G[g].tempi.base === 'function' ? G[g].tempi.base() : G[g].tempi.base),
@@ -57,7 +58,8 @@ const onTick = () => {
   if (R.end - Date.now() > 0) return G[R.g].tic?.(R);
   clearInterval(tick);
   basta(R);
-  if (R.s === 'svela') ACT[R.poi]();
+  if (R.b?.corre) chiudiVoto();
+  else if (R.s === 'svela') ACT[R.poi]();
   else G[R.g].end(R);
   render({});
 };
@@ -71,12 +73,14 @@ Object.assign(ACT, {
     if (R.g === 'cinque') beep(880);
   },
   pausa: () => {
-    if (S.R.rest != null) {
-      S.R.man2 = 0;
-      play();
+    const R = S.R;
+    if (!R || !siFerma(R)) return;
+    if (inPausa()) {
+      R.man2 = 0;
+      if (!R.att) play();
     } else {
-      S.R.man2 = 1;
       stop();
+      R.man2 = 1;
     }
   },
   tempoG: v => {

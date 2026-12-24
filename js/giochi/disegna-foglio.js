@@ -30,8 +30,10 @@ const Quadro = {
   traccia() {
     if (Quadro.anima) return;
     const passo = () => {
-      const q = Quadro.coda;
-      for (let i = Math.max(1, Math.ceil(q.length / 7)); i > 0 && q.length; i--) Quadro.tela.fai(q.shift());
+      // con il filo diretto arrivano di continuo: quasi subito. Con i messaggi a gruppi: distribuiti fino al prossimo
+      const q = Quadro.coda,
+        fra = Quadro.filo?.pronto ? 1.5 : 4;
+      for (let i = Math.max(1, Math.ceil(q.length / fra)); i > 0 && q.length; i--) Quadro.tela.fai(q.shift());
       Quadro.anima = q.length ? requestAnimationFrame(passo) : 0;
     };
     Quadro.anima = requestAnimationFrame(passo);

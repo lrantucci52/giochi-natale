@@ -38,6 +38,7 @@ const tieni = (s, testo) => {
           ? griglia(
               s.gr[0],
               [...s.gr[1]].map(x => el('span', { class: x === '.' ? 'o-' : x })),
+              (s.gr[2] || []).map((x, k) => [k, x]),
             )
           : '',
         s.d ? el('span', { class: 's' }, s.d) : '',

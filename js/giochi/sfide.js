@@ -11,7 +11,7 @@ G.sfide = {
   how: [
     'Due sfidanti, la stessa prova, {tempo}.',
     'Prima controllate di avere gli oggetti: se mancano, cambiate prova.',
-    '2 punti a chi vince, 1 a testa se è parità.',
+    'Alla fine gli altri votano dal telefono chi ha vinto. 2 punti a chi vince, 1 a testa se è parità.',
   ],
   init: R => {
     const t = S.teams.filter(t => team(t.id).length);
@@ -28,19 +28,64 @@ G.sfide = {
     return R.s === 0
       ? `${cast(['Sfidante', 'Sfidante'])}${c}${row(btn('timer', `Via, ${aParole(tempoDi('sfide'))}`, 'pri', tempoDi('sfide')), unaltra())}`
       : R.s === 1
-        ? `${c}${time()}${row(btn('step', 'Finita prima', '', 2), pausa())}`
+        ? `${c}${time()}${row(btn('sfideF', 'Finita prima'))}`
         : R.s === 2
-          ? `${big('Chi ha vinto?')}${pick(R.ps.map(P), 'sfide')}${btn('sfide', 'Parità', '', 'x')}`
+          ? R.b
+            ? `${big('Chi ha vinto?', 'l')}${votoView(R)}`
+            : `${big('Chi ha vinto?')}${pick(R.ps.map(P), 'sfide')}${btn('sfide', 'Parità', '', 'x')}`
           : `${big(R.top ? `Vince ${N(R.top)}` : 'Parità')}${again()}`;
   },
+  tel: (R, id) => {
+    const [a, b] = R.ps,
+      x = tx(R);
+    if (!R.ps.includes(id)) return R.s === 1 ? attendi('Guarda la sfida', 'Alla fine voti chi ha vinto.') : null;
+    const contro = `Contro ${name(id === a ? b : a)}`;
+    if (R.s < 2)
+      return {
+        v: 'parola',
+        k: `sl${R.id}.${R.i}.${R.s}`,
+        t: contro,
+        w: x.t,
+        s: R.s ? x.p : `${x.p}\n${x.c === 'niente' ? 'Non serve niente' : 'Serve: ' + x.c}`,
+        es: x.es,
+        b: R.s
+          ? [['sfideF', '', 'Finita', 'pri grande']]
+          : [
+              ['timer', tempoDi('sfide'), 'Siamo pronti, via!', 'pri'],
+              ['hint', '', 'Un’altra prova', ''],
+            ],
+      };
+    if (R.s === 2) return R.b ? attendi('Tempo!', 'Gli altri votano chi ha vinto.') : null;
+    return R.top ? attendi(R.top === id ? 'Hai vinto!' : `Ha vinto ${name(R.top)}`, contro) : attendi('Parità', contro);
+  },
+  // lo decidono gli altri dal telefono; se nessuno ce l'ha si tocca sulla TV
   end: R => {
     R.s = 2;
     buzz();
+    const w = conTel(here()).filter(p => !R.ps.includes(p.id) && !Tel.perso(p));
+    if (w.length)
+      apriVoto(R, {
+        t: 'Chi ha vinto la sfida?',
+        s: tx(R).t,
+        who: w,
+        o: [...R.ps.map(i => [i, name(i)]), ['x', 'Parità']],
+      });
+  },
+  chiuso: (R, b) => {
+    const c = conta(b),
+      [x, y] = R.ps.map(i => c[i] || 0);
+    ACT.sfide(x === y || (c.x || 0) >= Math.max(x, y) ? 'x' : R.ps[x > y ? 0 : 1]);
   },
 };
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  sfideF: () => {
+    const R = S.R;
+    if (R.s !== 1) return;
+    basta(R);
+    G.sfide.end(R);
+  },
   sfide: v => {
     if (v === 'x') give(S.R.ps, 1);
     else {

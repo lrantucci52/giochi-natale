@@ -1,14 +1,96 @@
 // Telefono: schermate con caselle e giochi che si muovono: cartelle della tombola, navi, tabellone del quiz, bomba.
 const vibra = x => navigator.vibrate?.(x); // iPhone non lo permette: lì parla lo schermo
 let ultimo = 0; // ultimo numero della tombola già annunciato
-const griglia = (n, celle) =>
+const disegnoNave = (k, x, tag = 'b', a = {}) => {
+  const e = el(tag, { class: 'nave', style: Flotta.area(x), ...a });
+  e.innerHTML = Flotta.svg(k, x[3]);
+  return e;
+};
+// navi: quelle da disegnare sopra le caselle, [quale, dove]
+const griglia = (n, celle, navi = []) =>
   el(
     'div',
     { class: 'mare', style: `--n:${n}` },
     el('i', {}),
     ...[...'ABCDEFGHIJ'.slice(0, n)].map(x => el('i', {}, x)),
     ...celle.flatMap((c, i) => (i % n ? [c] : [el('i', {}, String(i / n + 1)), c])),
+    ...navi.map(([k, x, giu]) => disegnoNave(k, x, 'b', giu ? { class: 'nave giu' } : {})),
   );
+// una nave da sistemare: segue il dito, sotto si vede dove cadrebbe; un tocco la gira sul punto toccato
+const nave = (mare, navi, k, lato) => {
+  const altre = navi.filter((_, i) => i !== k),
+    [x, y, n, v] = navi[k],
+    e = disegnoNave(k, navi[k], 'button', {
+      'aria-label': `${Flotta.nomi[k]}, ${v ? 'in verticale' : 'in orizzontale'} da ${Flotta.nome(y * lato + x, lato)}. Tocca per girare`,
+    }),
+    metti = nuova => {
+      bozza.no = !nuova;
+      if (nuova) navi[k] = nuova;
+      vibra(nuova ? 12 : 80);
+      disegna();
+    };
+  let d = null, // il trascinamento in corso
+    mosso = false;
+  const dove = ev => {
+    const lim = (a, max) => Math.min(max, Math.max(0, a));
+    return [
+      lim(x + Math.round((ev.clientX - d.x) / d.p), lato - (v ? 1 : n)),
+      lim(y + Math.round((ev.clientY - d.y) / d.p), lato - (v ? n : 1)),
+      n,
+      v,
+    ];
+  };
+  e.addEventListener('pointerdown', ev => {
+    if (d) return;
+    const [a, b] = mare.querySelectorAll('.o-'),
+      p = b.getBoundingClientRect().left - a.getBoundingClientRect().left;
+    mosso = false;
+    d = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, p, posa: el('u', { class: 'posa' }) };
+    e.setPointerCapture?.(ev.pointerId);
+  });
+  e.addEventListener('pointermove', ev => {
+    if (ev.pointerId !== d?.id) return;
+    const dx = ev.clientX - d.x,
+      dy = ev.clientY - d.y;
+    if (!mosso && Math.hypot(dx, dy) < 7) return;
+    if (!mosso) {
+      mosso = true;
+      e.classList.add('su');
+      mare.append(d.posa);
+    }
+    e.style.transform = `translate(${dx}px, ${dy}px)`;
+    const q = dove(ev);
+    d.posa.style.cssText = Flotta.area(q);
+    d.posa.classList.toggle('no', !Flotta.libera(q, altre, lato));
+  });
+  const lascia = ev => {
+    if (ev.pointerId !== d?.id) return;
+    const q = mosso && ev.type === 'pointerup' && dove(ev);
+    d.posa.remove();
+    d = null;
+    // se lì è occupato, va nel posto libero accanto
+    if (q) metti(Flotta.vicino(q, altre, lato, 2));
+    else if (mosso) disegna();
+  };
+  for (const t of ['pointerup', 'pointercancel']) e.addEventListener(t, lascia);
+  e.addEventListener('click', ev => {
+    if (mosso) return;
+    const r = e.getBoundingClientRect(),
+      // la casella toccata resta ferma; dalla tastiera, quella in mezzo
+      i = ev.detail
+        ? Math.min(n - 1, Math.max(0, Math.floor((v ? (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width) * n)))
+        : n >> 1,
+      lim = a => Math.min(lato - n, Math.max(0, a));
+    metti(Flotta.vicino(v ? [lim(x - i), y + i, n, 0] : [x + i, lim(y - i), n, 1], altre, lato));
+  });
+  return e;
+};
+// le navi da affondare: quelle già affondate si spengono
+const sagome = L => {
+  const e = el('div', {});
+  e.innerHTML = Flotta.fila(L);
+  return e.firstChild;
+};
 Object.assign(V, {
   cartelle: s => {
     const u = new Set(s.u),
@@ -52,60 +134,25 @@ Object.assign(V, {
       ),
     ];
   },
-  // mettere le navi: si tocca una nave, poi la casella dove spostarla
+  // mettere le navi: si trascinano con il dito e si girano con un tocco
   flotta: s => {
     const lato = s.n,
       navi = (bozza.navi ||= s.navi.map(x => [...x])),
-      k = (bozza.k ??= 0),
-      cambia = nave => {
-        if (
-          !Flotta.libera(
-            nave,
-            navi.filter((_, i) => i !== k),
-            lato,
-          )
-        )
-          return false;
-        navi[k] = nave;
-        disegna();
-        return true;
-      },
-      no = () => {
-        vibra(80);
-        bozza.no = 1;
-        disegna();
-        bozza.no = 0;
-      },
-      di = navi.map(x => Flotta.celle(x).map(([x, y]) => y * lato + x)),
-      celle = Array.from({ length: lato * lato }, (_, i) => {
-        const j = di.findIndex(c => c.includes(i));
-        return el('button', {
-          class: j < 0 ? 'o-' : j === k ? 'n ora' : 'n',
-          'aria-label': Flotta.nome(i, lato) + (j < 0 ? '' : ', nave'),
-          on: {
-            click: () => {
-              if (j >= 0 && j !== k) {
-                bozza.k = j;
-                return disegna();
-              }
-              const [, , n, v] = navi[k],
-                x = i % lato,
-                y = Math.floor(i / lato);
-              // la nave parte da qui; se sborda, si accosta al bordo
-              cambia([v ? x : Math.min(x, lato - n), v ? Math.min(y, lato - n) : y, n, v]) || no();
-            },
-          },
-        });
-      }),
-      pronte = s.my && JSON.stringify(s.my) === JSON.stringify(navi);
+      pronte = s.my && JSON.stringify(s.my) === JSON.stringify(navi),
+      mare = griglia(
+        lato,
+        Array.from({ length: lato * lato }, () => el('span', { class: 'o-' })),
+      );
+    mare.classList.add('porto');
+    mare.append(...navi.map((_, k) => nave(mare, navi, k, lato)));
     return [
       el('h1', {}, 'Metti le navi'),
       el(
         'p',
         { class: 's' },
-        bozza.no ? 'Lì non ci sta: le navi non si toccano.' : 'Tocca una nave, poi la casella dove spostarla.',
+        bozza.no ? 'Lì non c’è posto: una nave non può stare sopra un’altra.' : 'Trascinale dove vuoi. Toccane una per girarla.',
       ),
-      griglia(lato, celle),
+      mare,
       el(
         'div',
         { class: 'coppia' },
@@ -115,23 +162,7 @@ Object.assign(V, {
             class: 'btn',
             on: {
               click: () => {
-                const [x, y, n, v] = navi[k];
-                // gira sul posto, oppure nel punto libero più vicino
-                const posti = [];
-                for (let b = 0; b < lato; b++) for (let a = 0; a < lato; a++) posti.push([a, b, n, v ? 0 : 1]);
-                posti.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y));
-                posti.some(cambia) || no();
-              },
-            },
-          },
-          'Gira',
-        ),
-        el(
-          'button',
-          {
-            class: 'btn',
-            on: {
-              click: () => {
+                vibra(15);
                 bozza.navi = Flotta.caso(lato, s.tipi);
                 disegna();
               },
@@ -139,11 +170,11 @@ Object.assign(V, {
           },
           'Mischia',
         ),
-      ),
-      el(
-        'button',
-        { class: 'btn pri', disabled: pronte ? '' : false, on: { click: () => rispondi(navi.map(x => [...x])) } },
-        pronte ? 'Flotta pronta' : 'Vanno bene così',
+        el(
+          'button',
+          { class: 'btn pri', disabled: pronte ? '' : false, on: { click: () => rispondi(navi.map(x => [...x])) } },
+          pronte ? 'Flotta pronta' : 'Va bene così',
+        ),
       ),
       pronte ? inviato('Guarda la TV. Finché non si comincia puoi ancora spostarle.') : null,
     ];
@@ -170,13 +201,45 @@ Object.assign(V, {
               })
             : el('span', { class: x === '.' ? 'o-' : x }),
         ),
+        s.giu,
       ),
+      sagome(s.giu.map(x => x[0])),
       el(
         'button',
         { class: 'btn pri', disabled: c == null || s.my != null ? '' : false, on: { click: () => rispondi(c) } },
         c == null ? 'Tocca una casella' : `Spara in ${Flotta.nome(c, s.n)}`,
       ),
     ];
+  },
+  // Tris: il campo intero sul telefono di chi gioca
+  tris: s => {
+    m.className = 'c';
+    const segno = (k, c = '') =>
+        `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${['<path d="M24 24 76 76M76 24 24 76"/>', '<circle cx="50" cy="50" r="28"/>'][k]}</svg>`,
+      campo = el(
+        'div',
+        { class: `tris ${s.o ? 'mio' : ''}` },
+        ...s.c.map((x, i) => {
+          const e =
+            x == null && s.o
+              ? el('button', {
+                  'aria-label': `Casella ${i + 1}`,
+                  on: {
+                    click: ev => {
+                      // il segno appare subito, senza aspettare la TV
+                      campo.querySelectorAll('button').forEach(b => (b.disabled = true));
+                      ev.currentTarget.innerHTML = segno(s.io);
+                      vibra(15);
+                      manda({ t: 'act', k: s.k, a: s.na, v: i });
+                    },
+                  },
+                })
+              : el('span', { class: s.li ? (s.li.includes(i) ? 'vinta' : 'spenta') : '' });
+          if (x != null) e.innerHTML = segno(x, i === s.ve ? 'via' : '');
+          return e;
+        }),
+      );
+    return [el('h1', {}, s.t), el('p', { class: 's' }, s.s), campo];
   },
   tabellone: s => [
     el('h1', {}, s.t),

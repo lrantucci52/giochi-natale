@@ -77,7 +77,7 @@ Object.assign(ACT, {
   beve: v => (P(v).beve = !P(v).beve),
   off: v => {
     const p = P(v);
-    p.solo = 0;
+    p.solo = p.auto = 0;
     p.off = !p.off;
     if (!p.off && S.teams.length && !T(p.team)) p.team = smallest();
     S.libero.sel = S.libero.sel.filter(i => i !== v);

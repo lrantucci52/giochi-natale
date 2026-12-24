@@ -154,7 +154,7 @@ G.trivia = {
         ris
           ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : mid('Non l’ha presa nessuno')}${
               senzaTel().length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(senzaTel())}` : ''
-            }${row(btn('triA', 'Avanti', 'pri'), senzaTel().length ? '' : pausa(), altro(btn('triX', 'Finiamo qui', 'sm')))}`
+            }${row(btn('triA', 'Avanti', 'pri'), altro(btn('triX', 'Finiamo qui', 'sm')))}`
           : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', btn('triS', 'Mostra la risposta', 'sm'))}`
       }`;
   },

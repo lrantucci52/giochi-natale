@@ -24,7 +24,7 @@ const ESEMPI = {
  "carte": "“In quella carbonara c’era un ingrediente di troppo: ___.” Marco gioca “la suocera”, Giulia gioca “la terza guerra mondiale in ciabatte”. Otto votano Giulia: 8 punti, più 1 perché è la più votata.",
  "meme": "Esce il gatto che legge il giornale. Marco scrive: “Io che controllo se la mia ex si è sposata”. Quattro voti, è la più votata: 3 punti.",
  "mai": "“Non ho mai vomitato in macchina di qualcuno.” In TV: l’hanno fatto Marco e Giulia. Adesso raccontano di chi era la macchina.",
- "disegna": "Giulia sceglie “friendzone”. Disegna un cuore, poi un muro. Marco urla “la mia vita!”, Sara urla “friendzone!”: 3 punti a Giulia e 3 a Sara.",
+ "disegna": "Giulia sceglie “squalo in piscina”. Disegna una scaletta, poi una pinna. Marco urla “mia suocera al mare!”, Sara urla “squalo in piscina!”: 3 punti a Giulia e 3 a Sara.",
  "tabu": "Parola: Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini!” Indovinata: un punto. Se dici “moglie”, gli avversari premono Taboo!",
  "oca": "Marta fa 4 e finisce su Batteria scarica: beve un sorso chi ha il telefono sotto il 50%. Chi non beve presta il caricatore.",
  "nomi": "Lettera B. Animale: Marco scrive “Balena”, Sara e Luca “Bue”: 10 punti a Marco, 5 a testa agli altri. Giulia scrive “Bestia”: sei no su dieci, zero.",

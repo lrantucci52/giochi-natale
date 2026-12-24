@@ -117,7 +117,7 @@ Object.assign(ACT, {
   },
 });
 const riprendiSerata = d => {
-  cambiaSerata(Object.assign(fresh(), d));
+  cambiaSerata(completaSerata(d));
   sistemaAvatar();
   if (S.R && !G[S.R.g]) S.R = null;
   render();

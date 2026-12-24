@@ -1,11 +1,11 @@
 // Parole e ruoli segreti. Di spalle alla TV non ci si sta: il segreto appare solo sul telefono di chi lo deve vedere.
 // Se non ha il telefono guarda quello di un compagno; se in squadra non ce n'è, ne prende uno in prestito.
-// S.segreti 'gira' (scelto prima di iniziare) o nessun telefono collegato: il segreto appare sulla TV e gli altri si girano.
+// S.segreti 'gira' (scelto prima di iniziare) o nessun telefono collegato: chi non ce l'ha guarda la TV e gli altri si girano.
 const vicini = () => conTel(here()).filter(p => !Tel.perso(p)); // telefoni accesi adesso
 // devono: chi deve vedere la parola, no: chi la deve indovinare.
 // Risponde null (si usa la TV) oppure { su: telefoni che la mostrano, t: che cosa dire sulla TV, presta: telefono prestato }
 const porta = (devono, no = []) => {
-  if (S.segreti === 'gira') return null;
+  if (S.segreti === 'gira' && !devono.some(tel)) return null; // chi ha il telefono guarda sempre lì
   const R = S.R,
     con = devono.filter(tel),
     senza = devono.filter(i => !tel(i));
@@ -43,6 +43,21 @@ const portaTempo = (R, sec) => {
   clock(R.resto || sec);
   R.resto = 0;
 };
+// chi sta per giocare parte quando è pronto, dal suo telefono
+const pronto = (R, a, v, t, s, tasto = 'Pronto, via!', ...altri) =>
+  R.s === 0
+    ? {
+        v: 'parola',
+        k: `pr${R.id}.${R.g}.${R.q ?? ''}.${R.i ?? ''}`,
+        t: 'Tocca a te',
+        w: t,
+        s,
+        b: [[a, v, tasto, 'pri'], ...altri],
+        lib: 1,
+      }
+    : { v: 'attesa', t, s };
+// chi non fa niente in questo momento, ma deve sapere che cosa succede
+const attendi = (t, s) => ({ v: 'attesa', t, s });
 // il telefono prestato, finché non comincia il turno
 const portaPassa = (p, id, devono) =>
   p?.presta === id && !devono.includes(id)

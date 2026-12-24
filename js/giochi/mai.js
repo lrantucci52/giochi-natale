@@ -45,9 +45,16 @@ G.mai = {
   tel: (R, id) =>
     R.s === 0 && R.ps[0] === id
       ? {
-          v: 'attesa',
-          t: 'Tocca a te!',
-          s: R.i == null ? 'Di’ a voce una cosa che non hai mai fatto.' : 'Leggi la frase sulla TV, ad alta voce.',
+          v: 'parola',
+          k: `ma${R.id}.${R.i ?? ''}`,
+          t: 'Tocca a te',
+          w: R.i == null ? 'Non ho mai…' : tx(R).t,
+          s: R.i == null ? 'Di’ a voce una cosa che non hai mai fatto.' : 'Leggila ad alta voce.',
+          b: [
+            ['maiV', '', 'Detta, si risponde', 'pri'],
+            ['hint', '', R.i == null ? 'Suggeriscimi una frase' : 'Un’altra', ''],
+          ],
+          lib: 1,
         }
       : null,
   chiuso: (R, b) => {

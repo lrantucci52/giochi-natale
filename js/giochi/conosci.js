@@ -103,7 +103,7 @@ G.conosci = {
     if (R.s === 3)
       return `${q ? mid(q, 'mu') : ''}${
         R.gr.length
-          ? `${mid(`<b>${N(a)}</b>, quali ci vanno più vicino? Sceglile qui${tel(a) ? ' o sul telefono' : ''}, al massimo ${CON_MAX}`)}${conRisposte(R)}`
+          ? `${mid(`<b>${N(a)}</b>, quali ci vanno più vicino? Sceglile ${tel(a) ? 'sul telefono' : 'qui'}, al massimo ${CON_MAX}`)}${conRisposte(R)}`
           : mid('Nessuno ha risposto')
       }${btn('conosciM', R.sel.length ? 'Conferma' : 'Nessuna', 'pri')}`;
     const dopo =
@@ -165,6 +165,19 @@ G.conosci = {
         lib: 1,
       };
     if (id !== a) return null;
+    if (R.s === 0)
+      return {
+        v: 'parola',
+        k: `cd${R.id}.${R.giro}.${R.i ?? ''}`,
+        t: 'Si parla di te',
+        w: conDomanda(R) || (R.autore ? `${name(R.autore)} scrive la domanda` : 'Fatevi venire una domanda'),
+        s: 'Se non ti va, cambiala.',
+        b: [
+          ['voti', '', 'Si risponde', 'pri'],
+          ['hint', '', R.i == null ? 'Suggeriscimi una domanda' : 'Un’altra', ''],
+        ],
+        lib: 1,
+      };
     if (R.s === 2 && R.f === 's')
       return { v: 'attesa', t: 'Parlano di te', s: 'Gli altri scrivono come risponderesti. Poi scegli le frasi più vicine.' };
     if (R.s !== 3 || !R.gr.length) return null;
@@ -172,7 +185,7 @@ G.conosci = {
       v: 'guida',
       k: `cp${R.id}.${R.giro}`,
       t: 'Quali ci vanno più vicino?',
-      fai: `${conDomanda(R)}\nDa 1 a ${CON_MAX} frasi.`,
+      fai: `${conDomanda(R)}\nDa 1 a ${CON_MAX} frasi.`.trim(),
       na: 'conosciT',
       o: R.gr.map((x, k) => [k, x.t]),
       sel: R.sel,

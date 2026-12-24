@@ -19,7 +19,6 @@ const av = (n, i, a) =>
   Avatar.ok(a)
     ? faccia(a)
     : el('span', { class: 'av', style: `--h:${COLORI[(+String(i).slice(1) || 0) % 10]}` }, [...n][0]?.toUpperCase() || '?');
-document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark';
 let codice = decodeURIComponent(location.hash.slice(1))
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, ''),

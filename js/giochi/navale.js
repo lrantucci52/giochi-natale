@@ -1,9 +1,8 @@
 // Gioco: Battaglia navale. Ogni lato spara a quello dopo. Regole delle navi: js/comune/flotta.js. Chi gioca: js/tv/sfidanti.js.
 // R.navi le flotte, R.tiri i colpi ricevuti da ogni lato, R.t di chi è il turno, R.n quale tiro del turno, R.f tira | esito.
 const FORMATI = [
-  { n: 'Veloce', lato: 6, navi: [3, 2, 2] },
-  { n: 'Normale', lato: 8, navi: [4, 3, 3, 2] },
-  { n: 'Classica', lato: 10, navi: [5, 4, 3, 3, 2] },
+  { n: 'Veloce', lato: 8, navi: Flotta.tipi },
+  { n: 'Classica', lato: 10, navi: Flotta.tipi },
 ];
 const navVede = (R, b, tutto) => Flotta.stato(R.navi[b], R.tiri[b], R.lato, tutto);
 const navGiu = (R, b) => !navVede(R, b, true).includes('n');
@@ -12,12 +11,21 @@ const navGriglia = (R, b, tocca, tutto) => {
   const g = navVede(R, b, tutto),
     n = R.lato,
     nome = { '.': 'libera', a: 'acqua', c: 'colpita', f: 'affondata', n: 'nave' };
+  // le navi affondate si vedono intere; alla fine si vedono tutte
+  const giu = Flotta.giu(R.navi[b], R.tiri[b], n),
+    navi = R.navi[b]
+      .map((x, k) =>
+        tutto || giu.includes(k)
+          ? `<b class="nave ${giu.includes(k) ? 'giu' : ''}" style="${Flotta.area(x)}">${Flotta.svg(k, x[3])}</b>`
+          : '',
+      )
+      .join('');
   return `<div class="mare" style="--n:${n}"><i></i>${[...'ABCDEFGHIJ'.slice(0, n)].map(x => `<i>${x}</i>`).join('')}${[...g]
     .map(
       (x, i) =>
         `${i % n ? '' : `<i>${i / n + 1}</i>`}${tocca && x === '.' ? `<button class="o-" data-a="navT" data-v="${i}" aria-label="Spara in ${Flotta.nome(i, n)}"></button>` : `<span class="${x === '.' ? 'o-' : x} ${R.ult?.b === b && R.ult.i === i ? 'ult' : ''}" role="img" aria-label="${Flotta.nome(i, n)} ${nome[x]}"></span>`}`,
     )
-    .join('')}</div>`;
+    .join('')}${navi}</div>${Flotta.fila(giu)}`;
 };
 const navAvanti = R => {
   R.ult = null;
@@ -48,7 +56,7 @@ const navSpara = (R, i) => {
   if (R.s !== 'gioco' || R.f !== 'tira' || !Number.isInteger(i) || i < 0 || i >= R.lato * R.lato || tiri.includes(i)) return;
   tiri.push(i);
   const x = navVede(R, b)[i];
-  R.ult = { b, i, x };
+  R.ult = { b, i, x, k: R.navi[b].findIndex(n => Flotta.celle(n).some(([p, q]) => q * R.lato + p === i)) };
   R.f = 'esito';
   R.pen = x === 'f' ? unoDi(TESTI.penitenze).t : '';
   if (navGiu(R, b)) R.vinti.push(a);
@@ -73,8 +81,8 @@ G.navale = {
   tv: 'Dite una casella e affondate la flotta avversaria.',
   tempi: { s: 'Per scegliere dove sparare', L: [15, 30, 60], base: 30 },
   how: [
-    'Il capitano di ogni squadra mette le navi dal telefono, a mano o a caso. Senza telefono le mette la TV e non le vede nessuno.',
-    'A turno si dice una casella, per esempio C4. Il capitano la tocca sul telefono, oppure la toccate sulla TV.',
+    'Il capitano di ogni squadra trascina le navi dove vuole, e le gira toccandole. Può anche mischiarle a caso. Senza telefono le mette la TV e non le vede nessuno.',
+    'A turno si dice una casella, per esempio C4. Il capitano la tocca sul telefono; se non ce l’ha, la toccate sulla TV.',
     'Colpito: si tira ancora, fino a 3 tiri. Acqua: tocca agli altri.',
     'Chi si fa affondare una nave fa una mini penitenza.',
     'Vince chi affonda per primo tutta la flotta. Il giro si completa sempre, quindi si può pareggiare.',
@@ -89,7 +97,7 @@ G.navale = {
         'navF',
         FORMATI.map((x, i) => [i, `${x.n}, ${x.lato} × ${x.lato}`]),
         R.fmt,
-      )}<p class="mu">${FORMATI[R.fmt].navi.length} navi a testa, da ${lista(FORMATI[R.fmt].navi.map(String))} caselle</p></div></div>${R.sel.length > 1 ? btn('navM', 'Mettete le navi', 'pri') : ''}`;
+      )}${Flotta.fila([])}<p class="mu">Portaerei, corazzata, incrociatore, sottomarino e cacciatorpediniere</p></div></div>${R.sel.length > 1 ? btn('navM', 'Mettete le navi', 'pri') : ''}`;
     if (R.s === 'navi') {
       const ok = navPronte(R);
       return `${big(ok ? 'Tutti pronti' : 'I capitani mettono le navi', 'l')}${ok ? '' : mid('Dal telefono, in segreto', 'mu')}<div class="row">${R.sq.map(i => latoTag(i, R.vis[i] ? ico('check') : '')).join('')}</div>${btn('navV', ok ? 'Si comincia' : 'Comincia lo stesso', ok ? 'pri' : '')}`;
@@ -102,9 +110,9 @@ G.navale = {
       return `${mid(R.vinti.length > 1 ? 'Pareggio tra' : 'Vince', 'mu')}${big(NN(R.vinti))}${mari()}${again('Altra partita')}`;
     if (R.f === 'esito') {
       const u = R.ult;
-      return `${big({ a: 'Acqua', c: 'Colpito!', f: 'Affondata!' }[u.x], 'l')}${mid(`${N(a)} ha sparato in ${Flotta.nome(u.i, R.lato)}${R.ancora ? ' e tira ancora' : ''}${R.pen ? `. Mini penitenza per <b>${N(b)}</b>: ${R.pen}` : ''}`)}${mari()}${btn('navA', 'Avanti', 'pri')}`;
+      return `${big({ a: 'Acqua', c: 'Colpito!', f: 'Affondata!' }[u.x], 'l')}${mid(`${N(a)} ha ${u.x === 'f' ? `affondato ${Flotta.nomi[u.k]}` : 'sparato'} in ${Flotta.nome(u.i, R.lato)}${R.ancora ? ' e tira ancora' : ''}${R.pen ? `. Mini penitenza per <b>${N(b)}</b>: ${R.pen}` : ''}`)}${mari()}${btn('navA', 'Avanti', 'pri')}`;
     }
-    return `<div class="row"><p class="mid"><b>${N(a)}</b> spara a <b>${N(b)}</b>${R.n > 1 ? `, tiro ${R.n} di 3` : ''}</p><b class="mid cifre" id="clock" role="timer">${left()}</b></div>${mari(true)}${pausa()}`;
+    return `<div class="row"><p class="mid"><b>${N(a)}</b> spara a <b>${N(b)}</b>${R.n > 1 ? `, tiro ${R.n} di 3` : ''}</p><b class="mid cifre" id="clock" role="timer">${left()}</b></div>${mari(true)}`;
   },
   tel: (R, id) => {
     const a = latoDi(R, id),
@@ -123,6 +131,7 @@ G.navale = {
         k: `nt${R.id}.${R.m}`,
         n: R.lato,
         g: navVede(R, b),
+        giu: Flotta.giu(R.navi[b], R.tiri[b], R.lato).map(k => [k, R.navi[b][k], 1]),
         t: `Spara a ${name(b)}`,
         s: 'Scegliete insieme la casella.',
       };
@@ -134,10 +143,11 @@ G.navale = {
       s: 'Guarda la TV.',
     };
   },
+  suo: R => (R.s === 'gioco' && R.f === 'tira' ? [[capo(navTurno(R)), 'navT']] : []),
   ruolo: (R, id) => {
     const a = latoDi(R, id);
     return a && R.s === 'gioco'
-      ? { b: 'la nostra flotta', l: 'La vostra flotta', w: '', gr: [R.lato, navVede(R, a, true)] }
+      ? { b: 'la nostra flotta', l: 'La vostra flotta', w: '', gr: [R.lato, navVede(R, a, true), R.navi[a]] }
       : null;
   },
   voto: (R, id, k, v) => {

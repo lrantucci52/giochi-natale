@@ -135,10 +135,12 @@ const T = (n, c, x = '') => {
   );
   /* un salvataggio di prima non ha la scaletta */
   await J(() => {
-    delete S.scal;
-    save();
+    const d = JSON.parse(localStorage.getItem(DOVE));
+    delete d.scal;
+    delete d.nom.v;
+    localStorage.setItem(DOVE, JSON.stringify(d));
+    fermo = true; // così la pagina non risalva quello di adesso
   });
-  await att(300);
   await p.reload();
   await p.waitForFunction(() => S.net && S.view);
   T(

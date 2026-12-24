@@ -119,7 +119,7 @@ const guida = R => {
       b: [
         ['lupV1', '', 'Si vota', 'pri'],
         ['lupSp', '', 'Dai una spinta', ''],
-        ['pausa', '', R.rest != null ? 'Riprendi il tempo' : 'Ferma il tempo', ''],
+        ['pausa', '', 'Pausa', ''],
       ],
     };
   if (R.b) {

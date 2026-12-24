@@ -138,7 +138,7 @@ const lupVotoView = R => {
       sec = R.ri ? 10 : 20;
     return `${big(R.ri ? 'Parità: ultima difesa' : 'Ballottaggio', 'l')}${storia(R)}${facce('difese')}${
       parla
-        ? time() + row(btn('difVia', poi ? `Ha finito, tocca a ${N(poi)}` : 'Ha finito, si vota', 'pri'), pausa())
+        ? time() + row(btn('difVia', poi ? `Ha finito, tocca a ${N(poi)}` : 'Ha finito, si vota', 'pri'))
         : chi
           ? row(btn('difVia', `Si difende ${N(chi)}: ${sec} secondi`, 'pri'), btn('lupV2', 'Salta le difese', 'sm'))
           : btn('lupV2', 'Si vota: chi va al rogo?', 'pri')

@@ -21,6 +21,7 @@ const telStato = () =>
     : Tel.su
       ? ''
       : 'Mi collego alla rete dei telefoni…';
+const TURNI = ['mira', 'tris', 'tabellone']; // schermate che ha solo chi è di turno
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso
@@ -74,6 +75,7 @@ const Tel = {
     const l = Tel.vivo(o.id, ph.pub);
     l.last = Date.now();
     const torna = P(ph.pid);
+    if (torna) ritorna(torna);
     if (torna?.senza) {
       torna.senza = false; // il telefono è tornato: si ricomincia a usarlo
       aggiorna();
@@ -178,13 +180,20 @@ const Tel = {
       }
       return;
     }
+    if (m.t === 'riprendi') {
+      if (inPausa() && puoRiprendere(id)) ACT.pausa();
+      return;
+    }
+    if (inPausa() && ['visto', 'voto', 'act'].includes(m.t)) return;
     if (m.t === 'visto' && R) {
       if (gioca) G[R.g].letto?.(R, gioca, m.k);
       return;
     }
     if (m.t === 'cmd') return Comando.fa(id, m);
     if (m.t === 'guida') {
-      if (S.guida === id && P(m.v)?.tel) ACT.guida(m.v);
+      // i co-admin li sceglie l'admin; ognuno può smettere
+      if (m.v === id) ACT.smette(id);
+      else if (Comando.admin() === id && P(m.v)?.tel) ACT.coadmin(m.v);
       return;
     }
     if (m.t === 'mis') {
@@ -201,8 +210,7 @@ const Tel = {
     if (m.t === 'act' && R) {
       const s = Tel.schermo(tid);
       // si accettano solo i comandi che quel telefono sta mostrando in questo momento
-      const si = [...(s.b || []), ...(s.na ? s.o.map(o => [s.na, o[0]]) : []), ...(s.passi || []).map(x => ['passoA', x[0]])];
-      if (s.k === m.k && si.some(b => b[0] === m.a && b[1] === m.v)) {
+      if (s.k === m.k && tastiDi(s).some(b => b[0] === m.a && b[1] === m.v)) {
         ACT[m.a](m.v);
       }
     }
@@ -246,7 +254,8 @@ const Tel = {
         t: p.solo ? 'Questo gioco lo salti' : 'Sei in pausa',
         s: p.solo
           ? 'Rientri da solo al prossimo gioco. I tuoi punti restano.'
-          : 'Tocca il tuo nome in alto per rientrare. I tuoi punti restano.',
+          : 'Non vieni estratto e nessuno ti aspetta. I tuoi punti restano.',
+        rientra: p.solo ? 'Ci ripenso, gioco' : 'Rientro in gioco',
       };
     if (R?.s === 'prima')
       return { me, g: [G[R.g].ic, G[R.g].c], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
@@ -278,6 +287,9 @@ const Tel = {
     if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l]) => [v, l, P(v)?.av]) };
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
+    // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti
+    if (s && R && !R.b && tastiDi(s).length && ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca'))
+      s = { ...s, tu: 1 };
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
       me,
@@ -301,10 +313,15 @@ const Tel = {
       pid = S.phones[tid].pid,
       mis = pid && misTel(pid);
     if (mis) s.mis = mis;
-    if (pid && pid === S.guida && !P(pid).off)
+    if (pid && inPausa()) s.pa = puoRiprendere(pid) ? 2 : 1;
+    if (pid && Comando.puo(pid))
       s.cm = {
         ...Comando.schermata(),
-        a: S.people.filter(p => p.tel && p.id !== pid && !p.off && !Tel.perso(p)).map(p => [p.id, p.name]),
+        ad: Comando.admin() === pid ? 1 : 0,
+        solo: S.guide.length < 2 ? 1 : 0,
+        a: S.people
+          .filter(p => p.tel && p.id !== pid && !p.off && !Tel.perso(p))
+          .map(p => [p.id, p.name, S.guide.includes(p.id) ? 1 : 0]),
       };
     return [s, JSON.stringify(s)];
   },
@@ -315,6 +332,12 @@ const Tel = {
     const [s, js] = Tel.foto(tid);
     if (js === l.js && Date.now() - l.da < min) return;
     if (js !== l.js) {
+      // se due si alternano in fretta (il tris) la TV suona solo ogni tanto
+      if (s.tu && !l.tu && Date.now() - (l.suono || 0) > 15000) {
+        campanella();
+        l.suono = Date.now();
+      }
+      l.tu = s.tu;
       l.js = js;
       l.seq = Math.max(l.seq + 1, Date.now());
     }
@@ -336,54 +359,6 @@ const Tel = {
     for (const t in Tel.live) if (S.phones[t] && Tel.foto(t)[1] !== Tel.live[t].js) Tel.invia(t);
   },
 };
-/* CHI SI SCOLLEGA. Se il gioco aspetta proprio quella persona (deve votare, guardare un segreto, scegliere) il tempo si ferma
-   e la TV lo dice. Riparte da solo quando il telefono torna, o quando si decide di andare avanti sulla TV. */
-const attesi = () => {
-  if (!['game', 'santa'].includes(S.view) || shotOn) return [];
-  return here().filter(p => {
-    if (p.senza || !Tel.perso(p) || !S.phones[p.tel]) return false;
-    const s = Tel.schermo(p.tel);
-    return !['attesa', 'cartelle', 'nome', 'squadra'].includes(s.v) && !s.lib && (s.m || s.my == null);
-  });
-};
-// chi c'è dietro: con «Solo i capitani» al posto delle persone ci sono le squadre
-const vero = p => S.people.find(x => x.tel === p.tel) || p;
-const assentiView = () => {
-  const L = attesi().map(vero);
-  if (!L.length) return '';
-  const uno = L.length === 1,
-    chi = L.length > 4 ? `${L.length} persone` : NN(L.map(p => p.id));
-  return `<div class="assenti" role="status">${ico('smartphone')}<p>${Tel.su ? `Aspettiamo <b>${chi}</b>: ${uno ? 'il telefono è scollegato. Può rientrare' : 'i telefoni sono scollegati. Possono rientrare'} dal codice, anche con un altro telefono.` : 'Il computer non è collegato a internet: i telefoni sono fermi.'}</p>${btn('daTv', 'Vai avanti sulla TV', 'sm')}${Tel.su ? btn('pausaA', uno ? 'Metti in pausa' : 'Mettili in pausa', 'sm') : ''}</div>`;
-};
-let battito = Date.now(),
-  mancano = '';
-setInterval(() => {
-  const ora = Date.now();
-  if (ora - battito > 5000) {
-    Tel.da = ora; // il computer si era addormentato: i telefoni hanno il tempo di farsi risentire
-    Tel.sveglia();
-  }
-  battito = ora;
-  // tutti i telefoni zitti insieme: forse è il collegamento del computer a essere morto senza dirlo
-  const ultimo = Math.max(0, ...Object.values(Tel.live).map(l => l.last));
-  if (ultimo && ora - Math.max(ultimo, Tel.provato) > 12000) Tel.sveglia();
-  if (fermo) return;
-  const L = attesi(),
-    R = S.view === 'game' && S.R,
-    m = L.map(p => p.id).join() + '|' + S.people.filter(Tel.perso).length;
-  if (R && L.length && R.end) {
-    stop();
-    R.att = 1;
-  } else if (R?.att && !L.length) {
-    R.att = 0;
-    if (!side && !shotOn && !R.man2) play();
-    aggiorna();
-  }
-  if (m !== mancano) {
-    mancano = m;
-    aggiorna();
-  }
-}, 1000);
 setInterval(() => {
   for (const t in Tel.live) {
     const l = Tel.live[t];
@@ -393,15 +368,6 @@ setInterval(() => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  daTv: () => {
-    for (const p of attesi()) vero(p).senza = true;
-    if (S.R) G[S.R.g].senza?.(S.R);
-  },
-  pausaA: () => {
-    for (const p of attesi()) ACT.off(vero(p).id);
-    fixup();
-    finito();
-  },
   codiceN: async () => {
     if (sure !== 'cod') {
       sure = 'cod';

@@ -83,5 +83,22 @@ const provaVota = (R, b) => {
       ),
     );
 };
+// «Dai un’occhiata»: finché non ci sono due persone si guarda e basta. In ogni pagina la stessa fascia lo dice e porta
+// ad aggiungere i giocatori: da lì si comincia davvero, senza azzerare niente.
+const occhiata = () => veri().length < 2 && S.view !== 'entra';
+const occhioView = () =>
+  occhiata()
+    ? `${ico('eye')}<p><b>State solo guardando</b><span>${veri().length ? 'Manca almeno un’altra persona: per ora niente punti' : 'Provate quello che volete, i punti non contano'}</span></p>${btn('inizia', ico('user-plus') + 'Giocate davvero')}`
+    : '';
 const provaView = g =>
   `<span class="prova">${ico('eye')}<b>Prova</b><span class="mu">Punti non segnati${g ? `, si gioca da ${minimo(g)} persone` : ''}</span></span>${btn('side', ico('user-plus') + 'Aggiungi persone', 'sm')}`;
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  // dall’occhiata alla serata vera: la pagina dove si aggiungono i giocatori
+  inizia: () => {
+    side = false;
+    S.aggiungi = true;
+    ACT.go('entra');
+  },
+});

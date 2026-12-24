@@ -204,9 +204,12 @@ const nomProvaVoto = R => {
 const nomSetView = R => {
   const c = S.nom.c,
     miei = S.nom.mie,
+    tutte = TESTI.nomi.filter(adatta),
     chip = t => `<button class="chip nudo" data-a="nomC" data-v="${esc(t)}" aria-pressed="${c.includes(t)}">${esc(t)}</button>`,
     gruppi = [
-      ...NOMI_GRUPPI.filter(([g]) => TESTI.nomi.some(x => x.g === g && adatta(x))),
+      ...NOMI_GRUPPI.map(([g, t]) => [g, t, tutte.filter(x => x.g === g).length])
+        .filter(x => x[2])
+        .map(([g, t, n]) => [g, `${t} (${n})`]),
       ['m', miei.length ? `Le vostre (${miei.length})` : 'Le vostre'],
     ],
     tab = gruppi.some(x => x[0] === R.tab) ? R.tab : 'c',
@@ -215,16 +218,16 @@ const nomSetView = R => {
         ? btn('nomV', ico('play') + `Si parte con ${c.length} categorie`, 'pri')
         : mid(`Sceglietene almeno ${NOM_MIN}`, 'mu');
   if (!R.altre && c.length >= NOM_MIN)
-    return `<div class="blocco nomset solo"><h3>Si gioca con queste</h3><ul class="scelte1 ferme">${c.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="row">${btn('nomZ', ico('shuffle') + 'Mescola', 'sm')}${apriScelte('Scegli voi')}</div></div>${via}`;
-  return `<div class="due pari nomset"><div class="blocco"><h3>Tutte le categorie</h3><div class="scorri">${seg('nomB', gruppi, tab)}</div>${
+    return `<div class="blocco nomset solo"><h3>Si gioca con queste</h3><ul class="scelte1 ferme">${c.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="row">${btn('nomZ', ico('shuffle') + 'Mescola', 'sm')}${apriScelte(`Scegli tra ${tutte.length + miei.length}`)}</div></div>${via}`;
+  return `<div class="due pari nomset"><div class="blocco"><h3>${tutte.length + miei.length} categorie</h3><div class="scorri">${seg('nomB', gruppi, tab)}</div>${
     tab === 'm'
       ? `<p class="mu">Inventatele voi${anyTel() ? ', qui o dal telefono' : ''}: cosa trovi in casa di Marco, frasi di tua madre…</p><form class="add" id="nomF"><input type="text" id="nomI" placeholder="Una categoria vostra" maxlength="${Parole.LUNGA}" autocomplete="off" aria-label="Una categoria vostra"><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>${
           miei.length
             ? `<div class="row many">${miei.map(t => `<span class="coppiac">${chip(t)}<button class="tondo" data-a="nomY" data-v="${esc(t)}" aria-label="Elimina ${esc(t)}">${ico('x')}</button></span>`).join('')}</div>`
             : ''
         }`
-      : `<div class="row many">${TESTI.nomi
-          .filter(x => x.g === tab && adatta(x))
+      : `<div class="row many">${tutte
+          .filter(x => x.g === tab)
           .map(x => chip(x.t))
           .join('')}</div>`
   }</div><div class="blocco"><h3>Si gioca con queste</h3><ol class="scelte1">${c.map(t => `<li><button data-a="nomC" data-v="${esc(t)}" aria-label="Togli ${esc(t)}"><span>${esc(t)}</span>${ico('x')}</button></li>`).join('')}</ol><div class="row l">${btn('nomZ', ico('shuffle') + 'Mescola', 'sm')}</div></div></div>${via}`;
@@ -246,7 +249,7 @@ const nomScriveView = R => {
   )}
   ${L.length ? `<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${R.w[p.id]?.f ? 'si' : n(p) ? 'vivo' : ''}">${av(p.id)}${N(p.id)}<small>${n(p)} di ${R.cat.length}</small></div>`).join('')}</div>` : ''}
   ${carta ? mid(L.length ? 'Chi è senza telefono scrive su un foglio' : 'Scrivete su un foglio, una parola per categoria', 'mu') : ''}
-  ${row(S.nom.m === 'primo' && !R.stop ? btn('nomH', 'Qualcuno ha finito', carta ? 'pri' : '') : btn('nomS', 'Basta così', carta ? 'pri' : ''), corre ? pausa() : '')}`;
+  ${row(S.nom.m === 'primo' && !R.stop ? btn('nomH', 'Qualcuno ha finito', carta ? 'pri' : '') : btn('nomS', 'Basta così', carta ? 'pri' : ''))}`;
 };
 const nomVotaView = R => {
   const c = R.giri[R.c],
@@ -270,7 +273,7 @@ const nomVotaView = R => {
         ? `Una non va bene? Bocciatela dal telefono: con più della metà dei no vale zero. <b>${n} di ${tutti}</b> hanno controllato`
         : 'Una non va bene? Toccatela qui',
     'mu',
-  )}${row(btn('nomN', R.c < R.giri.length - 1 ? 'Avanti' : 'I punti', 'pri'), R.end || R.rest != null ? pausa() : '', R.c ? altro(btn('nomI', 'Categoria di prima', 'sm')) : '')}`;
+  )}${row(btn('nomN', R.c < R.giri.length - 1 ? 'Avanti' : 'I punti', 'pri'), R.c ? altro(btn('nomI', 'Categoria di prima', 'sm')) : '')}`;
 };
 G.nomi = {
   n: 'Nomi, cose e città',

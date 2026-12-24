@@ -200,7 +200,7 @@ TESTI.conosci = [
   {"t": "Dove nasconderebbe un cadavere {nome}?", "o": ["In giardino", "In mare", "Lo chiederebbe a uno di noi", "Si costituirebbe prima di cena"], "l": "s"},
   {"t": "Che cosa non ammetterà mai {nome}?", "o": ["Di russare", "Di avere torto", "Di avere pianto", "Di essere al verde"], "l": "s"},
   {"t": "Come sarebbe {nome} da capo di questo gruppo?", "o": ["Un dittatore", "Un disastro", "Il migliore", "Lo è già"], "l": "s"},
-  {"t": "Che animale è {nome} appena sveglio?", "o": ["Un orso", "Un bradipo", "Un gallo", "Un animale morto"], "l": "s"},
+  {"t": "Che animale è {nome} appena si sveglia?", "o": ["Un orso", "Un bradipo", "Un gallo", "Un animale morto"], "l": "s"},
   {"t": "Che cosa fa {nome} se chi guida sbaglia strada?", "o": ["Lo dice subito", "Lo rinfaccia per anni", "Non se ne accorge", "Aveva dato lui le indicazioni"], "l": "s"},
   {"t": "Che lavoro avrebbe fatto {nome} cento anni fa?", "o": ["Il contadino", "Il contrabbandiere", "Il prete o la suora", "Il nobile in rovina"], "l": "s"},
   {"t": "Che cosa risponde {nome} a «ti devo parlare»?", "o": ["«Che cosa ho fatto?»", "«Dimmi»", "Sparisce", "Chiede scusa prima di sapere"], "l": "s"},
@@ -255,7 +255,7 @@ TESTI.conosci = [
   {"t": "Che cosa c’è nel comodino di {nome}?", "o": ["Un libro mai finito", "Preservativi scaduti", "Qualcosa che vibra", "Scontrini e vergogna"], "l": "h"},
   {"t": "Dove guarda {nome} in uno spogliatoio?", "o": ["Il pavimento", "Il soffitto", "Fa confronti", "Dritto negli occhi, che è peggio"], "l": "h"},
   // qui la risposta si scrive: non c’è «o»
-  {"t": "Qual è la prima cosa che fa {nome} appena sveglio?", "es": ["Guarda il telefono sotto le coperte", "Bestemmia contro la sveglia"], "l": "s"},
+  {"t": "Qual è la prima cosa che fa {nome} appena si sveglia?", "es": ["Guarda il telefono sotto le coperte", "Litiga con la sveglia"], "l": "s"},
   {"t": "Che cosa non sopporta {nome} delle altre persone?", "l": "s"},
   {"t": "Che consiglio si darebbe {nome}, tornando ai quindici anni?", "l": "s"},
   {"t": "Qual è il più grande talento inutile di {nome}?", "es": ["Riconosce le canzoni al primo secondo", "Dorme ovunque, anche in piedi"], "l": "s"},

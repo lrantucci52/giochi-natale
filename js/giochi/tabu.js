@@ -98,14 +98,15 @@ G.tabu = {
     if (!f) return null;
     const parla = f.su.includes(id);
     if (!parla && (mia || !T(P(id)?.team)))
-      return mia && R.s === 2 ? { v: 'attesa', t: 'Indovina!', s: `Ascolta ${name(R.ps[0])}.` } : null;
+      return !mia
+        ? null
+        : R.s === 2
+          ? attendi('Indovina!', `Ascolta ${name(R.ps[0])}.`)
+          : attendi('Indovini tu', `Parla ${name(R.ps[0])}: dici tutto quello che ti viene in mente.`);
     if (R.s < 2)
       return parla
-        ? portaPassa(f, id, [R.ps[0]]) || {
-            v: 'attesa',
-            t: 'Parli tu',
-            s: 'La carta appare qui. Le parole barrate sono vietate.',
-          }
+        ? portaPassa(f, id, [R.ps[0]]) ||
+            pronto(R, 'tabuVia', '', 'Parli tu', 'La carta appare qui. Le parole barrate sono vietate.')
         : {
             v: 'attesa',
             t: 'Controlli tu',

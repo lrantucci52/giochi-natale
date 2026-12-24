@@ -334,12 +334,43 @@ const T = (n, c, x = '') => {
     'si entra anche con zero persone',
     await K(() => S.view === 'home' && !S.people.length && document.querySelectorAll('.tile').length === 7),
   );
+  // da ogni pagina la stessa fascia porta a giocare davvero
+  T(
+    'chi guarda ha sempre in vista «Giocate davvero», una volta sola',
+    await K(() =>
+      ['home', 'teams', 'santa', 'score', 'libero', 'premi', 'ruota', 'dadi', 'game'].every(v => {
+        v === 'game' ? ACT.play('trivia') : ACT.go(v);
+        render();
+        const e = document.querySelectorAll('[data-a=inizia]'),
+          r = e[0]?.getBoundingClientRect();
+        return e.length === 1 && r.width > 40 && r.top >= 0 && r.bottom < innerHeight && !document.querySelector('.prova');
+      }),
+    ),
+  );
+  await q.click('[data-a=inizia]');
+  T(
+    'e si arriva ad aggiungere i giocatori, senza tracce della prova',
+    await K(() => S.view === 'entra' && !!document.querySelector('#add') && !S.prova && !S.people.length && !occhio.textContent),
+  );
+  for (const n of ['Uno', 'Due']) {
+    await q.fill('#nome', n);
+    await q.click('#add button');
+  }
+  await q.click('text=Siamo in 2');
+  T(
+    'in due si gioca davvero e la fascia sparisce',
+    await K(() => S.view === 'home' && !occhio.textContent && S.people.length === 2),
+  );
+  await K(() => {
+    S.people = [];
+    render();
+  });
   const aperti = await K(
     () =>
       TILES.filter(g => G[g]).filter(g => {
         ACT.play(g);
         render();
-        const si = S.view === 'game' && S.R?.g === g && !!S.prova && !!document.querySelector('.prova');
+        const si = S.view === 'game' && S.R?.g === g && !!S.prova && !!document.querySelector('[data-a=inizia]');
         ACT.go('home');
         render();
         return si && !S.people.length && !S.teams.length && !S.prova;
@@ -411,7 +442,7 @@ const T = (n, c, x = '') => {
   });
   T(
     'anche il Secret Santa si prova',
-    await K(() => !!S.prova && S.santa.o.length === 6 && !!document.querySelector('.assenti .prova')),
+    await K(() => !!S.prova && S.santa.o.length === 6 && !!document.querySelector('[data-a=inizia]')),
   );
   await q.screenshot({ path: __dirname + '/out/prova3.png' });
   await K(() => {
