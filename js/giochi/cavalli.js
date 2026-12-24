@@ -158,7 +158,7 @@ G.cavalli = {
       titolo = `Vince <b>${esc(cavNome(R, k))}</b>`;
       sotto = `<p class="mid cavfine"><span>${
         v.length ? seGara(`${punti(R.c[k].pt)} a <b>${NN(v)}</b>`, `Bravi: <b>${NN(v)}</b>`) : 'Nessuno ci aveva puntato'
-      }</span>${b.chi.length ? `<span>${ico('beer')} <b>${b.chi.length < 6 ? NN(b.chi) : tutti ? 'Tutti' : `In ${b.chi.length}`}</b> ${b.t}</span>` : ''}</p>${again('Altra corsa')}`;
+      }</span>${b.chi.length ? `<span>${ico('martini')} <b>${b.chi.length < 6 ? NN(b.chi) : tutti ? 'Tutti' : `In ${b.chi.length}`}</b> ${b.t}</span>` : ''}</p>${again('Altra corsa')}`;
     }
     return `<div class="cavalli ${R.s}"><p class="big l cronaca" id="cronaca" role="status">${titolo}</p><div class="cavcampo" id="cavCampo"></div><div class="cavschede n${R.c.length}">${R.c.map((_, k) => cavScheda(R, k)).join('')}</div><div class="cavsotto">${sotto}</div></div>`;
   },
