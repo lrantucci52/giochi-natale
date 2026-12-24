@@ -361,7 +361,7 @@ const lupFine = R => {
     come = i => {
       const x = L.storia.find(s => s[0] === i);
       return !x
-        ? 'in gioco fino alla fine'
+        ? 'in gioco'
         : {
             notte: 'fuori la notte ',
             rogo: 'al rogo il giorno ',
@@ -373,7 +373,7 @@ const lupFine = R => {
       L.mito?.id === i
         ? `Mitomane${L.mito.e === 'contadino' ? '' : ', poi ' + RUOLI[L.mito.e].n.toLowerCase()}`
         : RUOLI[L.r[i]].n;
-  return `${mid('Hanno vinto', 'mu')}${big({ villaggio: 'Il villaggio', lupi: 'I lupi', criceto: 'Il criceto mannaro' }[R.win])}${storia(R)}<div class="scoperte ${R.ps.length > 12 ? 'tanti' : ''}">${R.ps
+  return `${mid('Hanno vinto', 'mu')}${big({ villaggio: 'Il villaggio', lupi: 'I lupi', criceto: 'Il criceto mannaro' }[R.win])}${storia(R)}<div class="scoperte ${R.ps.length > 24 ? 'tanti folla' : R.ps.length > 12 ? 'tanti' : ''}">${R.ps
     .filter(i => P(i))
     .map(
       (i, k) =>

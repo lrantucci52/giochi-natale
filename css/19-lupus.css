@@ -369,7 +369,7 @@ button.scheda:hover {
   gap: 1.4rem;
 }
 .chiama .cartina {
-  width: 7rem;
+  width: 5.4rem;
 }
 /* a fine partita si scoprono tutte */
 .scoperte {
@@ -403,8 +403,18 @@ button.scheda:hover {
   gap: 0.4rem;
 }
 .scoperte.tanti > div {
-  width: 5.6rem;
+  width: 5.8rem;
   padding: 0.35rem;
+}
+.scoperte.folla > div {
+  width: 4.95rem;
+  padding: 0.25rem;
+}
+.scoperte.folla small {
+  line-height: 1.1;
+}
+.scoperte.tanti b {
+  font-size: 0.82em;
 }
 @media (max-width: 760px) {
   .urna {

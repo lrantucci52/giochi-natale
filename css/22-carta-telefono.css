@@ -50,7 +50,6 @@
 .copre:active .figura {
   scale: 0.97;
 }
-#cartona,
 .cartona {
   position: fixed;
   inset: 0;
@@ -80,14 +79,14 @@
   transition: opacity 0.24s;
   pointer-events: none;
 }
-#cartona .gira {
+.cartona .gira {
   flex: none;
   height: min(44dvh, 100vw);
 }
-#cartona .davanti {
+.cartona .davanti {
   filter: drop-shadow(0 10px 26px #000a);
 }
-#cartona .gira .inf {
+.cartona .gira .inf {
   position: absolute;
   top: -4px;
   right: -52px;

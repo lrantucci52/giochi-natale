@@ -68,7 +68,13 @@ const Coperta = {
     Coperta.poi = poi;
     Coperta.spiega = false;
     vibra(12);
-    const e = el('div', { id: 'cartona', role: 'dialog', 'aria-modal': 'true', 'aria-label': s.b || 'La tua carta' });
+    const e = el('div', {
+      id: 'cartona',
+      class: 'cartona',
+      role: 'dialog',
+      'aria-modal': 'true',
+      'aria-label': s.b || 'La tua carta',
+    });
     // un tocco dove non ci sono pulsanti ricopre la carta
     e.addEventListener('click', x => !x.target.closest('button') && Coperta.chiudi());
     e.addEventListener('pointerdown', Coperta.aspetta);
@@ -89,8 +95,8 @@ const Coperta = {
     Coperta.su = Coperta.poi = null;
     if (!e || e.classList.contains('via')) return;
     e.id = '';
-    e.classList.add('cartona', 'via');
-    e.querySelectorAll('.sotto-c').forEach(x => x.remove());
+    e.classList.add('via');
+    e.querySelectorAll('.sotto-c,.rigira,.squadra').forEach(x => (x.style.visibility = 'hidden')); // svanisce solo la carta
     setTimeout(() => e.remove(), subito ? 0 : 260);
     poi?.();
   },

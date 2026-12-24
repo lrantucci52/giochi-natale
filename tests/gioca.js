@@ -124,14 +124,17 @@ fs.mkdirSync(OUT, { recursive: true });
               e.push('ruolo in chiaro ' + j.slice(0, 200));
           }
           // sulla TV nessun ruolo, né scritto né disegnato, se non quando la regola scelta lo fa scoprire (o si narra dal computer)
+          // si legge la pagina che la TV disegnerebbe adesso; il gufo non è un segreto: il nome che ha scelto lo sanno tutti
           const svela = S.lup.svela !== 'no' && ['alba', 'rogo'].includes(R.s),
-            tutto =
-              app.innerText.replace(R.L.frase, '').toLowerCase() +
-              ' ' +
-              [...app.querySelectorAll('svg[aria-label]')].map(x => x.getAttribute('aria-label').toLowerCase()).join(' ');
-          if (!svela && !(R.s === 'notte' && !lupTel() && !narrTel()))
+            tutto = G.lupus
+              .view(R)
+              .replace(R.L.frase, '')
+              .replace('scelto dal gufo', '')
+              .replace('Il gufo ha già', '')
+              .toLowerCase();
+          if (!svela && !(R.s === 'notte' && R.L.pc))
             for (const k in RUOLI)
-              if (tutto.includes(' ' + RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
+              if (tutto.includes(RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);
         }
       }
@@ -193,6 +196,7 @@ fs.mkdirSync(OUT, { recursive: true });
           await p.click('#manF button');
         } else {
           const o = st.a.filter(x => x[0] === 'manV');
+          if (!o.length) return void (await att(300)); // lo tocca il narratore dal suo telefono
           await click('manV', o[Math.floor(Math.random() * o.length)][1]);
         }
         return;
@@ -311,7 +315,7 @@ fs.mkdirSync(OUT, { recursive: true });
       await click(x[0], x[1]);
       return;
     }
-    if (g === 'lupus' && st.s === 'notte' && !st.end && !has('passoA').length) {
+    if (g === 'lupus' && !st.end && !A.some(x => !['lupPc', 'lupSp', 'pausa'].includes(x[0]))) {
       await att(300); // il narratore sta guidando dal suo telefono
       return 'attesa';
     }
@@ -530,7 +534,10 @@ fs.mkdirSync(OUT, { recursive: true });
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > (g === 'nomi' ? 240 : 60)) {
+          if (++fermo > ({ nomi: 240, lupus: 200 }[g] || 60)) {
+            for (const [i, f] of tel.entries())
+              if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(await f.innerText('#m')))
+                await f.screenshot({ path: `${OUT}/fermo${i}.png` });
             note(
               g,
               'telefoni fermi: ' +
