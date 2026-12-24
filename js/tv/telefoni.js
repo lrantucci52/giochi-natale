@@ -270,7 +270,7 @@ const Tel = {
       };
     if (R?.sqv && S.teams.length && !p.f) return { me, v: 'squadra', k: 'sq' };
     if (R?.s === 'prima')
-      return { me, g: [G[R.g].ic, G[R.g].c], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
+      return { me, g: [G[R.g].ic, G[R.g].c, R.g], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
     if (shotOn) s = shotOn.ids.includes(p.id) && !shotOn.pen ? { v: 'attesa', t: 'Shottino!', s: 'Tocca a te. Salute!' } : null;
     else if (R?.capi && id === p.id) s = compagnoTel(R, p);
     else if (R) {
@@ -315,7 +315,7 @@ const Tel = {
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
       me,
-      g: R ? [G[R.g].ic, G[R.g].c] : S.view === 'santa' ? ['gift', TINFO.santa.c] : undefined,
+      g: R ? [G[R.g].ic, G[R.g].c, R.g] : S.view === 'santa' ? ['gift', TINFO.santa.c, 'santa'] : undefined,
       ...(s || {
         v: 'attesa',
         t: tocca && R.ps.includes(id) ? 'Tocca a te!' : R ? G[R.g].n : `Ciao ${p.name}!`,

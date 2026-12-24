@@ -102,7 +102,7 @@ Object.assign(V, {
             el(
               'div',
               { class: `pokmie ${s.no ? 'via' : ''}` },
-              Mano.ventaglio(s, W, Math.max(130, Math.min(290, innerHeight - 372 - (s.s ? 26 : 0))), 170),
+              Mano.ventaglio(s, W, Math.max(130, Math.min(290, innerHeight - 396 - (s.s ? 26 : 0))), 170),
             ),
             el('p', { class: 'pokho' }, cop ? 'Tieni premuto per sbirciare' : s.no ? '' : s.pu),
             el('p', { class: 'f pokfi' }, `Hai ${s.fi} fiches${s.met ? `, ${s.met} già sul tavolo` : ''}`),

@@ -1,0 +1,258 @@
+// Crea le figure dei giochi (figure/*.webp): oggetti 3D di Fluent Emoji (Microsoft, licenza MIT) e carte nostre, composti in una scena.
+// uso, dalla cartella tests: node figure.js [gioco,gioco]. Gli oggetti si scaricano da soli in out/oggetti
+const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
+const fs = require('fs'),
+  path = require('path'),
+  QUI = path.join(__dirname, '..'),
+  OGGETTI = path.join(__dirname, 'out/oggetti'),
+  FONTE = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/';
+// [oggetto, x, y del centro, grandezza, gradi]; dal fondo a davanti, foglio 560 × 420.
+// Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore
+const F = {
+  meme: [
+    ['framed_picture', 230, 215, 300, -8],
+    ['rolling_on_the_floor_laughing', 410, 270, 215, 10],
+  ],
+  mai: [
+    ['raised_hand', 180, 200, 230, -16],
+    ['see-no-evil_monkey', 360, 235, 290, 4],
+  ],
+  tabu: [
+    ['megaphone', 180, 190, 235, -10],
+    ['zipper-mouth_face', 365, 240, 270, 8],
+  ],
+  impostore: [
+    ['magnifying_glass_tilted_left', 170, 270, 200, -8],
+    ['disguised_face', 350, 215, 300, 6],
+  ],
+  nomi: [
+    ['globe_showing_europe-africa', 390, 160, 210, 0],
+    ['spiral_notepad', 230, 235, 270, -8],
+    ['pencil', 400, 290, 190, 8],
+  ],
+  disegna: [
+    ['artist_palette', 250, 220, 310, -8],
+    ['paintbrush', 420, 210, 220, 12],
+  ],
+  carte: [
+    ['smiling_face_with_horns', 180, 185, 220, -12],
+    ['joker', 355, 235, 285, 10],
+  ],
+  probabile: [
+    ['eyes', 170, 165, 180, -10],
+    ['backhand_index_pointing_right', 210, 300, 190, -14],
+    ['crystal_ball', 390, 225, 285, 4],
+  ],
+  completa: [
+    ['speech_balloon', 260, 195, 310, -4],
+    ['pencil', 400, 285, 200, 6],
+  ],
+  lati: [['balance_scale', 330, 220, 330, 0]],
+  trivia: [
+    ['light_bulb', 175, 210, 230, -16],
+    ['brain', 360, 235, 280, 6],
+  ],
+  sapientoni: [
+    ['money_bag', 170, 280, 185, -10],
+    ['trophy', 345, 215, 310, 6],
+  ],
+  lingua: [
+    ['speech_balloon', 195, 160, 210, -8],
+    ['globe_showing_europe-africa', 360, 235, 285, 6],
+  ],
+  emoji: [
+    ['popcorn', 185, 225, 245, -10],
+    ['clapper_board', 365, 235, 270, 8],
+  ],
+  numero: [
+    ['input_numbers', 170, 265, 190, -12],
+    ['bullseye', 350, 215, 300, 4],
+  ],
+  lupus: [
+    ['full_moon', 205, 160, 230, 0],
+    ['wolf', 355, 240, 300, 4],
+  ],
+  vero: [
+    ['face_with_monocle', 175, 195, 215, -12],
+    ['lying_face', 355, 240, 275, 6],
+  ],
+  conosci: [
+    ['thinking_face', 190, 205, 230, -10],
+    ['heart_with_arrow', 370, 235, 265, 8],
+  ],
+  soldi: [
+    ['money_with_wings', 190, 165, 225, -10],
+    ['money-mouth_face', 360, 245, 270, 8],
+  ],
+  intesa: [
+    ['speech_balloon', 180, 155, 180, -8],
+    ['handshake', 340, 240, 310, 0],
+  ],
+  canta: [
+    ['musical_notes', 180, 175, 210, -10],
+    ['microphone', 360, 230, 300, 10],
+  ],
+  chi: [
+    ['prince', 165, 220, 215, -8],
+    ['robot', 460, 200, 185, 8],
+    ['detective', 320, 240, 280, 0],
+  ],
+  navale: [
+    ['collision', 185, 160, 180, -10],
+    ['ship', 340, 225, 320, 0],
+  ],
+  bomba: [
+    ['collision', 230, 185, 280, -10],
+    ['bomb', 360, 250, 260, 6],
+  ],
+  cinque: [
+    ['high_voltage', 180, 200, 220, -10],
+    ['stopwatch', 355, 230, 295, 8],
+  ],
+  stress: [
+    ['alarm_clock', 185, 230, 230, -12],
+    ['exploding_head', 365, 225, 290, 6],
+  ],
+  sfide: [
+    ['party_popper', 185, 215, 220, -10],
+    ['boxing_glove', 360, 230, 295, 6],
+  ],
+  ridere: [
+    ['glass_of_milk', 190, 230, 240, -8],
+    ['face_with_tears_of_joy', 365, 235, 275, 8],
+  ],
+  cavalli: [
+    ['chequered_flag', 180, 200, 230, -10],
+    ['horse_face', 355, 235, 300, 4],
+  ],
+  santa: [
+    ['christmas_tree', 210, 190, 290, -4],
+    ['wrapped_gift', 380, 270, 225, 8],
+  ],
+  tombola: [
+    ['admission_tickets', 220, 205, 280, -8],
+    ['coin', 400, 285, 180, 8],
+  ],
+  ruota: [['ferris_wheel', 330, 220, 330, 0]],
+  dadi: [
+    ['game_die', 220, 235, 230, -14],
+    ['game_die', 400, 220, 260, 12],
+  ],
+  libero: [
+    ['joystick', 215, 225, 260, -8],
+    ['trophy', 390, 235, 240, 8],
+  ],
+  premi: [
+    ['coin', 180, 280, 185, -8],
+    ['1st_place_medal', 420, 200, 200, 8],
+    ['money_bag', 310, 235, 270, 0],
+  ],
+  tris: [
+    ['cross_mark', 215, 190, 220, -10],
+    ['hollow_red_circle', 385, 250, 215, 0],
+  ],
+  briscola: [
+    ['n:39', 185, 235, 178, -17],
+    ['n:0', 395, 235, 178, 17],
+    ['n:19', 290, 210, 190, 0],
+  ],
+  tressette: [
+    ['n:32', 185, 235, 178, -17],
+    ['n:31', 395, 235, 178, 17],
+    ['n:30', 290, 210, 190, 0],
+  ],
+  uno: [
+    ['u:7', 160, 245, 172, -24],
+    ['u:44', 245, 212, 172, -8],
+    ['u:62', 335, 212, 172, 8],
+    ['u:104', 420, 245, 172, 24],
+  ],
+  blackjack: [
+    ['f:0', 205, 200, 215, -12],
+    ['f:25', 345, 215, 215, 8],
+    ['fiche:100', 180, 335, 118, 0],
+    ['fiche:5', 440, 325, 130, 0],
+  ],
+  poker: [
+    ['f:22', 165, 250, 165, -26],
+    ['f:23', 235, 215, 165, -9],
+    ['f:24', 315, 210, 165, 6],
+    ['f:25', 390, 240, 165, 21],
+    ['fiche:500', 300, 345, 120, 0],
+  ],
+  burraco: [
+    ['f:19', 160, 250, 172, -24],
+    ['f:20', 245, 215, 172, -8],
+    ['f:1', 335, 215, 172, 8],
+    ['f:22', 420, 250, 172, 24],
+  ],
+};
+const prendi = async f => {
+  const qui = path.join(OGGETTI, f + '.png');
+  if (!fs.existsSync(qui)) {
+    const n = f[0].toUpperCase() + f.slice(1).replace(/_/g, ' ');
+    let r;
+    for (const u of [`${n}/3D/${f}_3d.png`, `${n}/Default/3D/${f}_3d_default.png`]) {
+      r = await fetch(FONTE + encodeURI(u));
+      if (r.ok) break;
+    }
+    if (!r.ok) throw Error('Oggetto non trovato: ' + f);
+    fs.writeFileSync(qui, Buffer.from(await r.arrayBuffer()));
+  }
+  return 'data:image/png;base64,' + fs.readFileSync(qui).toString('base64');
+};
+(async () => {
+  fs.mkdirSync(OGGETTI, { recursive: true });
+  const solo = process.argv[2]?.split(','),
+    b = await chromium.launch(),
+    p = await b.newPage({ viewport: { width: 560, height: 420 } }),
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'fiches']
+      .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
+      .join('\n');
+  await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');
+  for (const [k, L] of Object.entries(F)) {
+    if (solo && !solo.includes(k)) continue;
+    const pezzi = [];
+    for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
+    await p.evaluate(
+      async ([pezzi, mazzi, base]) => {
+        const { Mazzo, Fiches } = new Function(mazzi + '\nreturn { Mazzo, Fiches };')();
+        document.documentElement.innerHTML = `<head><base href="${base}"><style>
+          @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
+          body { margin: 0; background: transparent }
+          .p { position: absolute; filter: drop-shadow(0 10px 12px #0006) }
+          .p.dietro { filter: drop-shadow(0 10px 12px #0006) brightness(.86) }
+          .p > * { display: block; width: 100%; height: auto }
+          .carta { border-radius: 14px; overflow: hidden; background: #fffef8; aspect-ratio: var(--f) }
+          .carta > * { display: block; width: 100%; height: 100%; object-fit: cover }
+        </style></head><body>${pezzi
+          .map(([f, x, y, s, g], i) => {
+            const [m, v] = f.startsWith('data:') ? [] : f.split(':'),
+              dentro = !m
+                ? `<img src="${f}">`
+                : m === 'fiche'
+                  ? Fiches.svg(+v)
+                  : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+            return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
+          })
+          .join('')}</body>`;
+        await document.fonts.load('800 40px Inter');
+        await Promise.all([...document.images].map(i => i.decode()));
+      },
+      [pezzi, mazzi, 'file://' + QUI + '/'],
+    );
+    const png = await p.screenshot({ omitBackground: true });
+    // in webp, leggero: si carica solo quando serve
+    const webp = await p.evaluate(async s => {
+      const i = new Image();
+      i.src = 'data:image/png;base64,' + s;
+      await i.decode();
+      const c = document.createElement('canvas');
+      [c.width, c.height] = [i.width, i.height];
+      c.getContext('2d').drawImage(i, 0, 0);
+      return c.toDataURL('image/webp', 0.86).split(',')[1];
+    }, png.toString('base64'));
+    fs.writeFileSync(`${QUI}/figure/${k}.webp`, Buffer.from(webp, 'base64'));
+  }
+  await b.close();
+})();

@@ -87,7 +87,7 @@ G.tabu = {
     passiOpz('tabu'),
   ],
   init: R => {
-    R.pt = {};
+    R.pt = Object.fromEntries(tabuSquadre().map(t => [t.id, 0]));
     R.q = 0;
     R.loro = S.tabP === 'loro';
     R.tot = tabuTurniSq() * tabuSquadre().length;

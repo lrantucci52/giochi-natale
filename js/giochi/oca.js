@@ -62,7 +62,9 @@ const ocaTabellone = n => {
   return r;
 };
 const ocaDi = (R, id) => R.ped.find(p => p.id === id),
-  ocaQui = R => TESTI.oca[R.tab[ocaDi(R, R.t).pos - 1]];
+  // la casella che si sta leggendo: resta quella anche se intanto si corregge la posizione dell’oca
+  ocaCas = R => (R.s === 'casella' && R.cas) || ocaDi(R, R.t).pos,
+  ocaQui = R => TESTI.oca[R.tab[ocaCas(R) - 1]];
 // chi c’è adesso: chi è andato via toglie l’oca, chi arriva parte alla pari con l’ultima
 const ocaAllinea = R => {
   const L = (R.testa ? here() : S.teams.filter(t => team(t.id).length)).map(x => x.id),
@@ -222,6 +224,7 @@ const ocaArrivo = R => {
     );
   }
   R.s = 'casella';
+  R.cas = p.pos;
   R.fermi = 0;
   beep(620, 0.1);
 };
@@ -239,7 +242,7 @@ const ocaCarta = R => {
     t = OCA_TIPI[x.k];
   if (R.fermi)
     return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico('ban')}Posto di blocco</span><p class="big l">${R.ris} è dispari</p><p class="t">${N(R.chi)} non si muove. Serve un numero pari.</p></div>`;
-  return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico(ocaIcona(x))}${ocaDi(R, R.t).pos}, ${t[2]}</span><p class="big l">${esc(x.n)}</p><p class="t">${esc(x.t)}</p>${ocaPiano(x) ? '<p class="alt"><b>Superalcolici</b>sorsi piccoli</p>' : ''}${x.alt ? `<p class="alt"><b>Se non bevi</b>${esc(x.alt)}</p>` : ''}</div>`;
+  return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico(ocaIcona(x))}${ocaCas(R)}, ${t[2]}</span><p class="big l">${esc(x.n)}</p><p class="t">${esc(x.t)}</p>${ocaPiano(x) ? '<p class="alt"><b>Superalcolici</b>sorsi piccoli</p>' : ''}${x.alt ? `<p class="alt"><b>Se non bevi</b>${esc(x.alt)}</p>` : ''}</div>`;
 };
 G.oca = {
   n: 'L’oca ubriaca',
@@ -459,6 +462,51 @@ G.oca = {
     };
   },
   suo: R => (R.s === 'casella' ? [[R.chi, 'ocaC']] : []),
+  // js/tv/correggi.js: spostare le oche, far ripartire chi è fermo, dare il turno a un altro. All’arrivo si va solo con i dadi
+  corrNota: 'Il numero è la casella.',
+  corr: R =>
+    R.ord || !['tira', 'casella'].includes(R.s)
+      ? []
+      : R.ped.map(p => ({
+          k: 'pos',
+          id: p.id,
+          v: p.pos,
+          min: 0,
+          max: R.n - 1,
+          cosa: 'casella',
+          sotto: [
+            p.id === R.t && 'è il suo turno',
+            (p.salta || p.fila) && 'salta il turno',
+            p.posto && 'fermo al posto di blocco',
+          ]
+            .filter(Boolean)
+            .join(', ')
+            .replace(/^./, c => c.toUpperCase()),
+          altro: [
+            R.s === 'tira' && p.id !== R.t && ['turno', '-', p.id, 'Fai tirare adesso'],
+            (p.salta || p.fila || p.posto) && ['fermo', p.id, '0,0,0', 'Non è più fermo'],
+          ].filter(Boolean),
+        })),
+  corrFa: (R, k, id, v) => {
+    if (Oca.occupato() || R.ord || !['tira', 'casella'].includes(R.s)) return;
+    if (k === 'turno') {
+      const prima = R.t;
+      if (R.s !== 'tira' || !ocaDi(R, v)) return;
+      ocaTocca(R, v);
+      return prima;
+    }
+    const p = ocaDi(R, id);
+    if (!p) return;
+    if (k === 'fermo') {
+      const prima = [p.salta || 0, p.fila || 0, p.posto || 0].join();
+      [p.salta, p.fila, p.posto] = v.split(',').map(Number);
+      return prima;
+    }
+    const prima = p.pos;
+    p.pos = Math.max(0, Math.min(R.n - 1, +v));
+    R.giri = (R.giri || 0) + 1; // sul telefono la schermata riparte con la casella giusta
+    return prima;
+  },
   // la serata diventa Soft: si cambiano le caselle che non vanno più bene
   pulisci: R => {
     R.tab.forEach((i, k) => {
@@ -504,6 +552,7 @@ const ocaTirato = R => {
     p.posto--;
     if (R.ris % 2 && p.posto) {
       R.s = 'casella';
+      R.cas = p.pos;
       R.fermi = 1;
       return;
     }
@@ -559,14 +608,14 @@ Object.assign(ACT, {
   },
   ocaC: () => {
     const R = S.R;
-    ocaAltra(R, ocaDi(R, R.t).pos - 1);
+    ocaAltra(R, ocaCas(R) - 1);
   },
   // la casella è letta: succede quello che dice
   ocaF: () => {
     const R = S.R;
     if (R.g !== 'oca' || R.s !== 'casella') return;
     const p = ocaDi(R, R.t),
-      i = R.tab[p.pos - 1],
+      i = R.tab[ocaCas(R) - 1],
       x = TESTI.oca[i],
       va = OCA_VA[R.n][x.p];
     (S.used.oca ||= []).includes(i) || S.used.oca.push(i);

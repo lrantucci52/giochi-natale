@@ -91,15 +91,19 @@ const trePensa = (R, k = R.t) => {
     L = R.p === 'scarta' ? H : treLecite(R, k),
     viste = new Set([...R.prese.flat(), ...R.tav.map(x => x[1]), ...H]),
     sopra = c =>
-      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => Mazzo.seme(c) * 10 + v).filter(x => !viste.has(x) && treForza(x) > treForza(c)).length,
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(v => Mazzo.seme(c) * 10 + v).filter(x => !viste.has(x) && treForza(x) > treForza(c))
+        .length,
     quante = c => H.filter(x => treStesso(x, c)).length,
     meglio = f => L.reduce((a, c) => (f(c) > f(a) ? c : a));
   // da parte: a perdere una carta pericolosa, se no una che non serve
   if (R.p === 'scarta') return meglio(c => (R.pe ? treForza(c) + treVal(c) * 2 : -treForza(c) - treVal(c) * 3) - quante(c) * 0.6);
-  if (R.sg?.s === 'b' && latoT(R, R.sg.k) === latoT(R, k) && R.sg.k !== k && treStesso(L[0], R.tav[0][1])) return meglio(treForza);
+  if (R.sg?.s === 'b' && latoT(R, R.sg.k) === latoT(R, k) && R.sg.k !== k && treStesso(L[0], R.tav[0][1]))
+    return meglio(treForza);
   const n = R.po.length,
     p = treTerzi(R.tav.map(x => x[1])) + (H.length === 1 && !R.mz.length ? 3 : 0),
-    nemici = Array.from({ length: n - R.tav.length - 1 }, (_, i) => (k + i + 1) % n).filter(j => latoT(R, j) !== latoT(R, k)).length;
+    nemici = Array.from({ length: n - R.tav.length - 1 }, (_, i) => (k + i + 1) % n).filter(
+      j => latoT(R, j) !== latoT(R, k),
+    ).length;
   return meglio(c => {
     const v = treVal(c),
       ora = trePrende([...R.tav, [k, c]]),
@@ -482,7 +486,9 @@ const treTel = (R, id) => {
       ...base,
       k: chiave,
       t: R.p === 'presa' ? (R.ult[0] === k ? 'Prendi tu!' : `Prende ${name(R.po[R.ult[0]])}`) : `Tocca a ${name(R.po[R.t])}`,
-      s: segno || (pronte.length ? `Puoi accusare: ${pronte[0][0]}` : !R.giro && accusa ? `${name(R.po[accusa[0]])}: ${accusa[1]}` : ''),
+      s:
+        segno ||
+        (pronte.length ? `Puoi accusare: ${pronte[0][0]}` : !R.giro && accusa ? `${name(R.po[accusa[0]])}: ${accusa[1]}` : ''),
       ...(pronte.length && !segno ? { sp: 1 } : {}),
       lib: 1,
     };
@@ -652,9 +658,11 @@ G.tressette = {
               : []),
             [
               'Il cappotto',
-              ['Chi prende tutto vince subito la partita', 'Chi lo subisce perde anche i punti delle accuse', 'Vale come una mano normale'][
-                sceltaT('tressette', 'cap')
-              ],
+              [
+                'Chi prende tutto vince subito la partita',
+                'Chi lo subisce perde anche i punti delle accuse',
+                'Vale come una mano normale',
+              ][sceltaT('tressette', 'cap')],
               segT('tressette', 'cap', [
                 [0, 'Vince tutto'],
                 [1, 'Toglie le accuse'],

@@ -122,23 +122,6 @@ const T = (n, c, x = '') => {
   });
   T('Intesa: la parola dopo vale doppio, giusta e sbagliata', rad.join() === '1,1,1,3,1,0,', rad);
 
-  /* Tre manche */
-  const man = await J(() => {
-    makeTeams(2);
-    S.manR = { n: 0, salta: 0, uno: 1, rumori: 1 };
-    start('manche');
-    const a = [S.R.deck.length, mancheAvanti(S.R)];
-    S.R.r = 2;
-    a.push(mancheAvanti(S.R));
-    Object.assign(S.manR, { n: 40, salta: 1, uno: 0, rumori: 0 });
-    start('manche');
-    a.push(S.R.deck.length, mancheAvanti(S.R));
-    S.R.r = 3;
-    a.push(mancheAvanti(S.R), mancheNome(3));
-    return a.join('|');
-  });
-  T('Tre manche: parole, salti, tentativi e rumori', man === '25|È scappata|Sbagliata|40|Salta|Salta|Solo mimo', man);
-
   /* Battaglia navale */
   const nav = await J(() => {
     const gioca = (colpo, largo) => {

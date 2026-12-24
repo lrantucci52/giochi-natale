@@ -126,16 +126,6 @@ module.exports = () => {
       R.s < 3
         ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t'])
         : [],
-    manche: R =>
-      R.s < 3 && R.lf.length
-        ? [
-            {
-              che: 'la parola',
-              vede: prestito([R.ps[0]]),
-              fa: () => testo(TESTI.manche[R.lf[0]], 't'),
-            },
-          ]
-        : [],
     canta: R => (R.s < 4 ? parola(R, prestito([R.ps[0]]), 'canta', ['t', 'c']) : []),
     stress: R =>
       R.s < 2

@@ -504,7 +504,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'poker'];
       return;
     }
     // giochi a parole continue: qualche risposta, poi tempo
-    for (const k of ['hit', 'stress', 'manche', 'passo', 'nuova'])
+    for (const k of ['hit', 'stress', 'passo', 'nuova'])
       if (has(k).length && Math.random() < 0.8) {
         const x = R(has(k));
         await click(x[0], x[1]);
@@ -696,18 +696,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'poker'];
           await inv(g);
           break;
         }
-        if (
-          ++n >
-          (g === 'completa' && !NT
-            ? 40
-            : g === 'uno'
-              ? 6000
-              : g === 'lupus' || GIOCO_CARTE.includes(g)
-                ? 1500
-                : g === 'manche'
-                  ? 900
-                  : 400)
-        ) {
+        if (++n > (g === 'completa' && !NT ? 40 : g === 'uno' ? 6000 : g === 'lupus' || GIOCO_CARTE.includes(g) ? 1500 : 400)) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;
         }

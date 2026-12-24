@@ -152,7 +152,10 @@ const pokMetti = (R, k, n) => {
   R.tt[k] += n;
   return n;
 };
-// le fiches regalate dallo schermo principale a partita iniziata: entrano alla mano dopo, così i conti di questa restano giusti
+// quando nessuno sta giocando le fiches si possono cambiare subito; se no aspettano la mano dopo, così i conti di questa restano giusti
+const pokFermi = R => ['inizio', 'vince'].includes(R.p),
+  pokHa = (R, i) => R.fi[i] + (pokFermi(R) ? 0 : R.tt[i] + (R.regalo?.[i] || 0)),
+  pokChiave = R => `fiches.${R.giro}.${pokFermi(R) ? 1 : 0}`;
 const pokRegala = R => {
   (R.regalo || []).forEach((n, i) => n && (R.fi[i] = Math.max(0, R.fi[i] + n)));
   R.regalo = null;
@@ -935,12 +938,37 @@ G.poker = {
   scena: pokScena,
   dopo: Panno.monta,
   tel: (R, id) => prestito(R, id, i => pokTel(R, i)),
-  // le fiches date o tolte dallo schermo principale: valgono dalla mano dopo
-  fiches: (R, id, n) => {
-    const i = seduto(R, id);
-    if (R.g !== 'poker' || R.s !== 'gioco' || i < 0) return false;
-    (R.regalo ||= R.po.map(() => 0))[i] += Math.round(n / POK_U) * POK_U;
-    return true;
+  // correggere la partita (js/tv/correggi.js): il numero è quello che uno ha, compreso quanto ha messo in questa mano
+  corrNota: 'Il numero sono le fiches, comprese quelle già puntate. Se una mano è in corso cambiano dalla prossima.',
+  corr: R =>
+    R.s !== 'gioco'
+      ? []
+      : R.po.map((id, i) => {
+          const v = pokHa(R, i),
+            k = pokChiave(R);
+          return {
+            k,
+            id,
+            v,
+            passo: 50,
+            min: 0,
+            max: 20000,
+            cosa: 'fiches',
+            sotto: R.regalo?.[i] ? 'Dalla prossima mano' : v ? '' : 'Ha finito le fiches',
+            altro: v ? [] : [[k, id, R.dote, `Rientra con ${R.dote}`]],
+          };
+        }),
+  corrFa: (R, k, id, v) => {
+    const i = seduto(R, id),
+      n = Math.round(+v / POK_U) * POK_U;
+    // finita la mano le fiches sono girate: il valore di prima non vale più
+    if (R.s !== 'gioco' || i < 0 || k !== pokChiave(R) || !(n >= 0)) return;
+    const prima = pokHa(R, i);
+    if (pokFermi(R)) {
+      R.fi[i] = n;
+      R.esce = R.esce.filter(x => !R.fi[x]);
+    } else (R.regalo ||= R.po.map(() => 0))[i] += n - prima;
+    return prima;
   },
   uscito: tavUscito,
   senza: R => R.p === 'tira' && toccaT(R),

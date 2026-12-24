@@ -17,7 +17,10 @@ const trisVecchio = R => {
   const L = R.fila.filter(i => R.c[i] === R.t);
   return R.tre && R.s === 'gioco' && L.length > 2 ? L[0] : null;
 };
+// il campo in una riga, «casella:lato» in ordine di mossa e poi a chi tocca: serve a tornare indietro di una mossa (js/tv/correggi.js)
+const trisStato = R => `${R.fila.map(i => `${i}:${R.c[i]}`).join()}/${R.t}`;
 const trisNuovo = R => {
+  R.storia = [];
   R.nr++;
   Object.assign(R, { s: 'gioco', c: Array(9).fill(null), fila: [], linea: null, t: R.nr % 2 });
   R.mosse++;
@@ -38,6 +41,7 @@ const trisFine = R => {
 };
 const trisMossa = (R, i) => {
   if (R.g !== 'tris' || R.s !== 'gioco' || !Number.isInteger(i) || i < 0 || i > 8 || R.c[i] != null) return;
+  (R.storia ||= []).push(trisStato(R));
   const via = trisVecchio(R);
   if (via != null) {
     R.c[via] = null;
@@ -125,6 +129,55 @@ G.tris = {
       ),
     ],
   ],
+  corrNota: 'Il numero sono i tris vinti.',
+  corr: R => [
+    ...(R.s === 'gioco' && R.storia?.length
+      ? [
+          {
+            k: 'campo',
+            id: '-',
+            nome: 'Ultima mossa',
+            sotto: `Di ${name(R.sq[1 - R.t])}`,
+            tasto: [R.storia.at(-1), 'Riprendila'],
+          },
+        ]
+      : []),
+    ...(['gioco', 'esito'].includes(R.s)
+      ? [0, 1].map(i => ({
+          k: 'vinti',
+          id: String(i),
+          v: R.pt[i],
+          min: 0,
+          max: trisServe(R) ? trisServe(R) - 1 : 99,
+          nome: name(R.sq[i]),
+          cosa: 'tris vinti',
+        }))
+      : []),
+  ],
+  corrFa: (R, k, id, v) => {
+    if (k === 'vinti') {
+      const prima = R.pt[id];
+      R.pt[id] = +v;
+      return prima;
+    }
+    if (R.s !== 'gioco') return;
+    const prima = trisStato(R),
+      [mosse, t] = v.split('/');
+    R.c = Array(9).fill(null);
+    R.fila = mosse
+      ? mosse.split(',').map(x => {
+          const [i, k] = x.split(':').map(Number);
+          R.c[i] = k;
+          return i;
+        })
+      : [];
+    R.t = +t;
+    const da = R.storia.indexOf(v);
+    if (da >= 0) R.storia.length = da;
+    else R.storia.push(prima); // rimessa la mossa ripresa
+    R.mosse++;
+    return prima;
+  },
   init: R => {
     sfidaInit(R, 2);
     if (R.sel.length < 2) R.sel = draw('tris', 2);

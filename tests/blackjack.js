@@ -88,7 +88,9 @@ const T = (n, c, x = '') => {
       const r = via({ mani: ['2 3'], banco: '2 3' });
       bjCarica(r);
       return (
-        r.mz.length === 312 && new Set(r.mz).size === 312 && [1, 7, 13].every(v => r.mz.filter(c => Francese.num(c) === v).length === 24)
+        r.mz.length === 312 &&
+        new Set(r.mz).size === 312 &&
+        [1, 7, 13].every(v => r.mz.filter(c => Francese.num(c) === v).length === 24)
       );
     }),
   );
@@ -177,7 +179,9 @@ const T = (n, c, x = '') => {
     (await R(() =>
       [0, 1]
         .map(ra =>
-          ['5 3', '5 4', '6 4', '6 5', '7 5', 'A 8'].map(m => +bjPuo(ora(via({ mani: [m], banco: '10 7', re: { ra } }))).doppio).join(''),
+          ['5 3', '5 4', '6 4', '6 5', '7 5', 'A 8']
+            .map(m => +bjPuo(ora(via({ mani: [m], banco: '10 7', re: { ra } }))).doppio)
+            .join(''),
         )
         .join(),
     )) === '111111,011100',
@@ -220,7 +224,12 @@ const T = (n, c, x = '') => {
       return r.mn.length === 2 && !bjPuo(r).divide;
     }),
   );
-  await prova('assi divisi: una carta per uno, e 21 non è blackjack', { mani: ['A A'], banco: '10 7', dopo: 'K 5' }, 'd', '0 vinta,persa');
+  await prova(
+    'assi divisi: una carta per uno, e 21 non è blackjack',
+    { mani: ['A A'], banco: '10 7', dopo: 'K 5' },
+    'd',
+    '0 vinta,persa',
+  );
   await prova('dopo la divisione si può raddoppiare', { mani: ['8 8'], banco: '10 7', dopo: '3 K K' }, 'drs', '300 vinta,vinta');
   // assicurazione
   const assic = (o, si, m = '') =>
@@ -238,10 +247,14 @@ const T = (n, c, x = '') => {
   T('assicurazione e blackjack del banco: si va pari', (await assic({ mani: ['K 9'], banco: 'A K' }, 1)) === '0 1000');
   T('senza assicurazione si perde', (await assic({ mani: ['K 9'], banco: 'A K' }, 0)) === '-100 900');
   T('assicurazione persa e mano vinta', (await assic({ mani: ['K Q'], banco: 'A 8' }, 1, 's')) === '50 1050');
-  T('assicurazione con la seconda carta alla fine', (await assic({ mani: ['K Q'], banco: 'A K', re: { cop: 0 } }, 1, 's')) === '0 1000');
+  T(
+    'assicurazione con la seconda carta alla fine',
+    (await assic({ mani: ['K Q'], banco: 'A K', re: { cop: 0 } }, 1, 's')) === '0 1000',
+  );
   T(
     'blackjack assicurato: vince la puntata comunque vada',
-    (await assic({ mani: ['A K'], banco: 'A K' }, 1)) === '100 1100' && (await assic({ mani: ['A K'], banco: 'A 8' }, 1)) === '100 1100',
+    (await assic({ mani: ['A K'], banco: 'A K' }, 1)) === '100 1100' &&
+      (await assic({ mani: ['A K'], banco: 'A 8' }, 1)) === '100 1100',
   );
   T('l’assicurazione c’è solo con un asso', (await assic({ mani: ['K 9'], banco: 'K A' }, 1)) === 'niente assicurazione');
   // resa e regole di gioco
@@ -394,7 +407,10 @@ const T = (n, c, x = '') => {
   T('la puntata arriva sulla TV', await fino(i => S.R.bet[0] === 100 && S.R.fi[0] === 900, id[0]));
   await F[1].evaluate(() => manda({ t: 'act', k: schermo.k, a: 'bjP', v: 990 }));
   await F[2].evaluate(() => manda({ t: 'act', k: schermo.k, a: 'bjP', v: 'x' }));
-  T('la puntata di un altro numero passa solo se è valida', (await fino(() => S.R.bet[1] === 990)) && (await J(() => S.R.bet[2] === null)));
+  T(
+    'la puntata di un altro numero passa solo se è valida',
+    (await fino(() => S.R.bet[1] === 990)) && (await J(() => S.R.bet[2] === null)),
+  );
   await F[2].locator('.tagli button').nth(2).tap();
   await F[2].locator('.tastim .btn.pri').tap();
   await fino(() => S.R.bet[2] === 100);
@@ -495,7 +511,10 @@ const T = (n, c, x = '') => {
     bjPunta(S.R);
     render();
   });
-  T('chi le finisce riparte con metà, una volta sola', await J(() => S.R.fi[0] === 500 && S.R.pr[0] === 500 && S.R.fi[1] === 505));
+  T(
+    'chi le finisce riparte con metà, una volta sola',
+    await J(() => S.R.fi[0] === 500 && S.R.pr[0] === 500 && S.R.fi[1] === 505),
+  );
   T(
     'e il telefono glielo dice',
     await F[0]
@@ -532,7 +551,8 @@ const T = (n, c, x = '') => {
     await p.setViewportSize({ width: w, height: h });
     await J(w => {
       ACT.go('home');
-      for (const n of ['Elio', 'Gaia', 'Massimiliano', 'Ivo', 'Lia', 'Nina']) if (!S.people.some(p => p.name === n)) entra(n, false);
+      for (const n of ['Elio', 'Gaia', 'Massimiliano', 'Ivo', 'Lia', 'Nina'])
+        if (!S.people.some(p => p.name === n)) entra(n, false);
       S.tema = w > 1500 ? 'light' : 'dark';
       S.tav = { blackjack: { n: 10 } };
       apri('blackjack');

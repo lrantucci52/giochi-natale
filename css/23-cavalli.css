@@ -7,7 +7,7 @@
   border-radius: 50%;
   background: var(--h);
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.1rem;
   line-height: 1;
   box-shadow: 0 0 0 1px #0002;
@@ -68,14 +68,14 @@
   width: min(100%, 46rem);
   height: 0.5rem;
   margin-top: 1rem;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: var(--fill);
   overflow: hidden;
 }
 .strada i {
   display: block;
   height: 100%;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: var(--g);
   transform: scaleX(0);
   transform-origin: left;
@@ -109,7 +109,7 @@
   gap: 0.35rem;
   text-align: left;
   padding: 0.9rem 1rem;
-  border-radius: 1.3rem;
+  border-radius: var(--r-m);
   background: var(--card);
   color: var(--tx);
   font-size: max(14px, 1.05rem);
@@ -186,7 +186,7 @@
 }
 .piatta .corsia {
   position: static;
-  border-radius: 0.7rem;
+  border-radius: var(--r-s);
   background: var(--card);
   display: flex;
   align-items: center;
@@ -213,7 +213,7 @@
   gap: 12px;
   min-height: 58px;
   padding: 8px 14px;
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--card);
   color: var(--tx);
   text-align: left;

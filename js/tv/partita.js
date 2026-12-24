@@ -45,7 +45,8 @@ const tabella = g => {
     )}</div>${t.length > 1 ? btn('chiudi', inGara(g) ? 'Chiudi la partita: 3 punti a chi è in testa' : 'Chiudi la partita', 'sm', g) : ''}`;
 };
 /* cambiare chi gioca */
-const cambiabili = (R, c) => (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !(R.g === 'stress' && c === 2 && !tel(p.id)));
+const cambiabili = (R, c) =>
+  (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !(R.g === 'stress' && c === 2 && !tel(p.id)));
 const contaTurno = (R, esce, entra) => {
   const c = (S.turns[R.g] ||= {});
   c[esce] = Math.max(0, (c[esce] || 1) - 1);
@@ -103,15 +104,6 @@ const fixup = () => {
     return start(R.g);
   }
   if (G[R.g].uscito) return G[R.g].uscito(R, via);
-  if (R.g === 'manche') {
-    if (S.teams.filter(t => team(t.id).length > 1).length < 2) return start('manche');
-    if (R.s < 2 && (via(R.ps[0]) || P(R.ps[0]).team !== R.team)) {
-      R.q--;
-      mancheTurn(R);
-      basta(R);
-    }
-    return;
-  }
   if ($('#app [data-a=next].pri')) return;
   if (R.g === 'stress' && R.ps[2] && via(R.ps[2])) R.ps.pop();
   if (R.ps.some(via)) {

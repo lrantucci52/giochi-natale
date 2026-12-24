@@ -173,8 +173,8 @@ TESTI.cinque = [
   {"t": "Tre modi per far sparire un cadavere", "l": "h", "f": 3},
   {"t": "Tre persone di questa stanza che venderesti", "l": "h", "f": 2},
   {"t": "Tre persone di questa stanza che finirebbero in galera", "l": "h", "f": 2},
-  {"t": "Tre cose più eccitanti del tuo ultimo partner", "l": "h", "f": 2, "es": ["Qualsiasi cosa, anche un oggetto: più è umiliante, meglio è."]},
-  {"t": "Tre cose che durano più del tuo ultimo rapporto", "l": "h", "f": 3, "es": ["Qualsiasi cosa che duri poco: più è corta, più fa ridere."]},
+  {"t": "Tre cose più eccitanti del tuo ultimo partner", "l": "h", "f": 2, "es": ["Qualsiasi cosa, anche un oggetto."]},
+  {"t": "Tre cose che durano più del tuo ultimo rapporto", "l": "h", "f": 3, "es": ["Qualsiasi cosa che dura poco."]},
   {"t": "Tre modi per dire che qualcuno ce l’ha piccolo", "l": "h", "f": 3, "es": ["Frasi delicate che fanno capire tutto."]},
   {"t": "Tre modi per dire che qualcuno non sa baciare", "l": "h", "f": 3, "es": ["Paragoni o frasi che lo fanno capire."]},
   {"t": "Tre cose che hai messo in bocca e te ne sei pentito", "l": "h", "f": 2},
@@ -204,7 +204,7 @@ TESTI.cinque = [
   {"t": "Tre cose che hai comprato e mai usato", "l": "s", "f": 1},
   {"t": "Tre persone a cui non presteresti la macchina", "l": "s", "f": 1, "es": ["Anche presenti: il gruppo può chiederti perché."]},
   {"t": "Tre domande a cui stasera non risponderesti", "l": "s", "f": 2},
-  {"t": "Tre film in cui muore il protagonista", "l": "s", "f": 2, "es": ["Attento: chi non li ha visti ti odierà."]},
+  {"t": "Tre film in cui muore il protagonista", "l": "s", "f": 2, "es": ["Basta il titolo: il gruppo decide se è vero."]},
   {"t": "Tre parole che non si possono dire in aereo", "l": "s", "f": 2},
   {"t": "Tre cose che costano poco e fanno sembrare ricchi", "l": "s", "f": 2},
   {"t": "Tre città che iniziano con la N", "l": "s", "f": 3},
@@ -294,5 +294,5 @@ TESTI.cinque = [
   {"t": "Tre persone famose che a letto saranno una delusione", "l": "h", "f": 2},
   {"t": "Tre slogan per una marca di preservativi", "l": "h", "f": 3, "es": ["Inventa la frase della pubblicità."]},
   {"t": "Tre motivi per interrompere il sesso a metà", "l": "h", "f": 3, "es": ["Quelli che ti fanno rivestire subito."]},
-  {"t": "Tre cocktail con un nome sconcio", "l": "h", "f": 3, "es": ["Veri o inventati: basta che il barista si imbarazzi."]}
+  {"t": "Tre cocktail con un nome sconcio", "l": "h", "f": 3, "es": ["Valgono quelli veri e quelli inventati."]}
 ];

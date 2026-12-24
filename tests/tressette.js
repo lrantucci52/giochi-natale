@@ -201,7 +201,9 @@ const T = (n, c, x = '') => {
     await J(() => {
       const R = via(4, {}, [[13], [15]]);
       treGioca(R, 13);
-      return !treSegni(R, 15).length && !treSegni(via(4, { seg: 0 }, [[13]]), 13).length && !treSegni(via(2, {}, [[13]]), 13).length;
+      return (
+        !treSegni(R, 15).length && !treSegni(via(4, { seg: 0 }, [[13]]), 13).length && !treSegni(via(2, {}, [[13]]), 13).length
+      );
     }),
   );
   /* i conti */
@@ -426,7 +428,13 @@ const T = (n, c, x = '') => {
         R = via(n, o);
       let k = 0;
       while (R.s === 'gioco' && k++ < 9000) {
-        const t = [...R.mz, ...R.mani.flat(), ...R.tav.map(x => x[1]), ...R.prese.flat(), ...(R.scarto != null ? [R.scarto] : [])];
+        const t = [
+          ...R.mz,
+          ...R.mani.flat(),
+          ...R.tav.map(x => x[1]),
+          ...R.prese.flat(),
+          ...(R.scarto != null ? [R.scarto] : []),
+        ];
         if (t.length !== 40 || new Set(t).size !== 40) male(`carte perse in ${n}`);
         if (R.p === 'conta' && !R.fuori) {
           const s = R.conti.reduce((a, x) => a + x.carte + x.ult, 0);
@@ -520,7 +528,8 @@ const T = (n, c, x = '') => {
   );
   // coprire le carte
   await F[1].locator('.occhio').tap();
-  const viste = () => F[1].evaluate(() => [...document.querySelectorAll('.dorso')].filter(x => getComputedStyle(x).opacity < 0.5).length);
+  const viste = () =>
+    F[1].evaluate(() => [...document.querySelectorAll('.dorso')].filter(x => getComputedStyle(x).opacity < 0.5).length);
   await att(300);
   T('con l’occhio le carte si coprono', !(await viste()) && !(await F[1].locator('.giocam', { hasText: 'Gioca' }).count()));
   await F[1].screenshot({ path: OUT + 'tressette_coperte.png' });
@@ -620,7 +629,8 @@ const T = (n, c, x = '') => {
     );
     await att(400);
     T(`${w}×${h} in ${n}: niente fuori dai lati`, await J(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
-    if (w > 1000) T(`${w}×${h} in ${n}: sta nella pagina`, await J(() => document.scrollingElement.scrollHeight <= innerHeight + 2));
+    if (w > 1000)
+      T(`${w}×${h} in ${n}: sta nella pagina`, await J(() => document.scrollingElement.scrollHeight <= innerHeight + 2));
     await p.screenshot({ path: `${OUT}tressette_${w}_${n}.png` });
   }
   console.log(`tressette: ${ok} giuste, errori ${L.err.length}`);

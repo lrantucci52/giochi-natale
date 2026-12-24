@@ -8,7 +8,7 @@
   gap: 14px;
   width: 100%;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--card);
   text-align: left;
   margin-top: auto;
@@ -27,7 +27,7 @@
   display: block;
 }
 .copre b {
-  font-weight: 650;
+  font-weight: 600;
 }
 .copre small {
   color: var(--mu);
@@ -58,9 +58,8 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: max(14px, env(safe-area-inset-top)) 16px
-    max(16px, env(safe-area-inset-bottom));
-  background: #05070ff2;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  background: #05070f;
   color: #fff;
   --card: #1a2033;
   --fill: rgba(130, 145, 190, 0.24);
@@ -82,7 +81,7 @@
 }
 .cartona .rovescia {
   flex: none;
-  height: min(49dvh, 108vw);
+  height: min(41dvh, 96vw);
 }
 /* le scelte della strega devono vedersi senza scorrere troppo */
 .cartona:has(.atti) .rovescia {
@@ -90,17 +89,14 @@
 }
 @media (max-height: 640px) {
   .cartona .rovescia {
-    height: 43dvh;
+    height: 36dvh;
+  }
+  .cartona:has(.atti) .rovescia {
+    height: 26dvh;
   }
 }
 .cartona .davanti {
   filter: drop-shadow(0 10px 26px #000a);
-}
-.cartona .rovescia .inf {
-  position: absolute;
-  top: -4px;
-  right: -52px;
-  margin: 0;
 }
 .squadra {
   color: var(--mu);
@@ -109,7 +105,7 @@
 }
 .faccia-w {
   height: 100%;
-  border-radius: 18px;
+  border-radius: var(--r-l);
   background: #f3e9d3;
   color: #221a10;
   display: grid;
@@ -141,15 +137,22 @@
   width: 100%;
   max-width: 460px;
   -webkit-overflow-scrolling: touch;
+  /* il testo sfuma in fondo: si capisce che continua */
+  padding-bottom: 22px;
+  -webkit-mask: linear-gradient(#000 calc(100% - 22px), #0000);
+  mask: linear-gradient(#000 calc(100% - 22px), #0000);
 }
 .sotto-c .carta {
   background: var(--card);
-  border-radius: 18px;
+  border-radius: var(--r-l);
   padding: 14px 16px;
   font-size: 17px;
 }
 .sotto-c .carta:empty {
   display: none;
+}
+.sotto-c .carta + .spiegata {
+  margin-top: 10px;
 }
 .atti {
   display: grid;
@@ -159,7 +162,7 @@
 .atti > button:not(.btn) {
   min-height: 48px;
   padding: 8px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--fill);
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -189,7 +192,4 @@
 .ruoli .lista .figura {
   flex: none;
   width: 42px;
-}
-.ruoli .lista > section > div > span:not(.figura) {
-  flex: 1;
 }

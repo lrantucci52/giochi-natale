@@ -255,7 +255,12 @@ const Aiuto = {
     const a = AIUTI[k],
       d = el('dialog', { class: 'aiutoc', 'aria-label': a.t });
     d.append(
-      el('div', { class: 'testam' }, el('h1', {}, a.t), el('button', { class: 'btn sm2', on: { click: () => d.close() } }, 'Chiudi')),
+      el(
+        'div',
+        { class: 'testam' },
+        el('h1', {}, a.t),
+        el('button', { class: 'btn sm2', on: { click: () => d.close() } }, 'Chiudi'),
+      ),
       ...a.r.map(([tipo, x, y]) =>
         tipo === 'testo'
           ? el('p', { class: 's' }, x)

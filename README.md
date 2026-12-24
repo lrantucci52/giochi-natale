@@ -24,7 +24,7 @@ css/                   stile, caricato in ordine numerico
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 carte/                 le carte da gioco (napoletane: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
-figure/                immagini grandi fatte da noi
+figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno

@@ -6,7 +6,7 @@ const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'soldi']],
-  squadre: ['A squadre', ['tabu', 'intesa', 'manche', 'canta', 'chi', 'navale']],
+  squadre: ['A squadre', ['tabu', 'intesa', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide', 'ridere']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'tressette', 'poker']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'libero', 'premi']],
@@ -33,7 +33,6 @@ const FRASI_G = {
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
   intesa: 'In due danno una parola a testa, il terzo indovina',
-  manche: 'Le stesse parole tre volte: spieghi, ne dici una, mimi',
   canta: 'Canticchia a bocca chiusa, gli altri trovano la canzone',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
   tris: 'Tre in fila, uno contro uno, al meglio di quante volete',
@@ -79,7 +78,6 @@ const DURATE = {
   soldi: 10,
   tabu: 15,
   intesa: 15,
-  manche: 25,
   canta: 10,
   chi: 15,
   tris: 5,
@@ -122,7 +120,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli mai tabu impostore nomi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati manche numero sapientoni canta chi stress tris sfide'.split(
+  'oca meme cavalli mai tabu impostore nomi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni canta chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>
@@ -132,6 +130,9 @@ const semplice = t =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/’/g, "'");
 const infoG = k => TINFO[k] || G[k];
+// la figura di un gioco, composta con tests/figure.js. Si scarica solo quando sta per vedersi
+const figura = k =>
+  `<img class="disegno" src="figure/${k}.webp" alt="" width="560" height="420" loading="lazy" decoding="async" draggable="false">`;
 // sette giochi per quanti siete: prima quelli non ancora fatti stasera. L’oca sta sempre in primo piano
 const perVoi = () => {
   const n = veri().filter(p => !p.off).length,
@@ -149,7 +150,7 @@ const scheda = (k, piccola, vetrina) => {
       G[k] && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}"><span class="icona">${ico(t.ic)}</span><b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}<b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));
@@ -175,7 +176,7 @@ const elencoView = () => {
           `<section><h2>${t}</h2>${L.filter(k => TILES.includes(k) && (!scelgo || siSceglie(k)))
             .map(
               k =>
-                `<button style="--g:${infoG(k).c}" ${scelgo ? `data-a="spuntaG" aria-pressed="${scelti().includes(k)}"` : `data-a="${G[k] ? 'play' : 'go'}"`} data-v="${k}"><span class="icona">${ico(infoG(k).ic)}</span><b>${infoG(k).n}</b>${scelti().includes(k) || scelgo ? `<i class="segno">${scelti().includes(k) ? ico('check') : ''}</i>` : ''}</button>`,
+                `<button style="--g:${infoG(k).c}" ${scelgo ? `data-a="spuntaG" aria-pressed="${scelti().includes(k)}"` : `data-a="${G[k] ? 'play' : 'go'}"`} data-v="${k}"><span class="icona">${ico(infoG(k).ic)}</span><b>${infoG(k).n.replace(/ che…$/, '…')}</b>${scelti().includes(k) || scelgo ? `<i class="segno">${scelti().includes(k) ? ico('check') : ''}</i>` : ''}</button>`,
             )
             .join('')}</section>`,
       )

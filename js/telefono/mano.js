@@ -55,7 +55,9 @@ const Mano = {
           R =
             h <= H &&
             (r === 1 || (H - h) / (r - 1) >= h * vy) &&
-            (n ? (max => (viste[`${r},${max}`] ??= Mano.righe(L, r, gruppo, max) || 0))(1 + Math.floor((W - w) / (w * vx))) : [[]]);
+            (n
+              ? (max => (viste[`${r},${max}`] ??= Mano.righe(L, r, gruppo, max) || 0))(1 + Math.floor((W - w) / (w * vx)))
+              : [[]]);
         if (!R) continue;
         const col = Math.max(...R.map(x => x.length)),
           x = col > 1 ? Math.min((W - w) / (col - 1), w * 1.05) : w,
@@ -232,7 +234,9 @@ const tavoloPiccolo = s =>
     el(
       'div',
       { class: 'giocate' },
-      ...(s.tav.length ? s.tav.map(([c, n]) => cartina(c, s.m, n)) : [el('p', { class: 's' }, s.tx || 'Nessuna carta sul tavolo')]),
+      ...(s.tav.length
+        ? s.tav.map(([c, n]) => cartina(c, s.m, n))
+        : [el('p', { class: 's' }, s.tx || 'Nessuna carta sul tavolo')]),
     ),
   );
 // i segnali al compagno: se ne sceglie uno, o nessuno, e parte insieme alla carta
@@ -299,7 +303,12 @@ Object.assign(V, {
       // il pulsante per giocare sta accanto agli altri; i quattro colori sono due righe
       basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
       sopra =
-        300 + (cop ? 34 : 0) + (s.s && innerHeight < 640 ? 10 : 0) + (s.ami ? 74 * s.ami.length : 0) + (s.sgn && !cop ? 54 : 0) + basso,
+        300 +
+        (cop ? 34 : 0) +
+        (s.s && innerHeight < 640 ? 10 : 0) +
+        (s.ami ? 74 * s.ami.length : 0) +
+        (s.sgn && !cop ? 54 : 0) +
+        basso,
       su = Mano.su,
       nome = su != null && s.h.includes(su) ? Mazzo.il(su, s.m) : '';
     return [
@@ -337,7 +346,11 @@ Object.assign(V, {
           : s.o?.length
             ? el(
                 'button',
-                { class: 'btn pri giocam', disabled: su != null && Mano.buona(su) ? false : '', on: { click: () => Mano.gioca(Mano.su) } },
+                {
+                  class: 'btn pri giocam',
+                  disabled: su != null && Mano.buona(su) ? false : '',
+                  on: { click: () => Mano.gioca(Mano.su) },
+                },
                 nome ? `${s.fai || 'Gioca'} ${nome}` : 'Tocca una carta',
               )
             : s.o || altri

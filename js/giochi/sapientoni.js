@@ -156,6 +156,7 @@ G.sapientoni = {
     'Una casella nasconde il Doppio rischio: chi l’ha scelta decide quanto puntare. Se chi sbaglia non perde niente, vale il doppio e basta.',
     'Alla fine c’è una domanda per tutti, con una puntata segreta. 3 punti in classifica alla prima squadra, 1 alla seconda. Se in testa siete pari c’è uno spareggio.',
   ],
+  corr: R => (R.sq && R.pt ? corrPunti(R).map(x => ({ ...x, passo: 100 })) : []),
   init: R => {
     sfidaInit(R, 8, 30);
     Object.assign(R, { cat: sapCaso(), corto: 0, pres: sapPresenta(R) });

@@ -113,7 +113,9 @@ Object.assign(V, {
       el(
         'div',
         { class: `manibj ${s.mn.length > 2 ? 'tante' : ''}` },
-        ...s.mn.map(h => el('div', { class: h.ora ? 'ora' : '' }, fila(h.c, alta), el('b', {}, h.t), el('small', {}, `Puntata ${h.b}`))),
+        ...s.mn.map(h =>
+          el('div', { class: h.ora ? 'ora' : '' }, fila(h.c, alta), el('b', {}, h.t), el('small', {}, `Puntata ${h.b}`)),
+        ),
       ),
       s.b?.length
         ? el('div', { class: `tastim ${s.b.length > 2 ? 'due' : ''}` }, ...pulsanti(s))

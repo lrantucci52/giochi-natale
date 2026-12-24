@@ -182,7 +182,7 @@ TESTI.probabile = [
   {"t": "venda le foto degli altri per soldi", "l": "h"},
   {"t": "sia già stato tradito e non lo sappia", "l": "h"},
   {"t": "faccia piangere qualcuno entro la fine della serata", "l": "h"},
-  {"t": "abbia il partner che nessuno sopporta", "l": "h", "es": ["Quello che, quando arriva, fa calare il silenzio."]},
+  {"t": "abbia il partner che nessuno sopporta", "l": "h", "es": ["Quello che agli amici non piace."]},
   {"t": "venga dimenticato dal gruppo se smette di scrivere per primo", "l": "s"},
   {"t": "abbia già deciso di non rivedere qualcuno di noi l’anno prossimo", "l": "s"},
   {"t": "racconti questa serata in modo molto diverso da com’è andata", "l": "s"},

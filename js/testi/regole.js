@@ -57,42 +57,6 @@ REGOLE.tabu = {
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
-REGOLE.manche = {
-  scopo: 'Indovinare le stesse parole per tre volte, con sempre meno aiuto.',
-  chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',
-  parti: [
-    ['Prima di iniziare', [
-      'Si fanno le squadre. Nel mazzo ci sono 25 parole, 40 se siete più di 10: le stesse per tutte e tre le manche, ricordatevele.',
-      'La parola appare solo sul telefono di chi fa indovinare. Basta un telefono per squadra.',
-    ]],
-    ['Il turno', [
-      'Uno fa indovinare e la sua squadra ha {tempo}. Poi tocca a un’altra squadra.',
-      'Indovinata: si tocca «Presa» e ne arriva un’altra.',
-      'Se vi scappa la parola, o un suo pezzo, non vale: toccate l’altro tasto e la parola va in fondo al mazzo.',
-      'Quando le parole finiscono, finisce la manche. Si rimescolano tutte e si ricomincia con la regola dopo.',
-    ]],
-    ['Le tre manche', [
-      '**Prima:** si spiega con tutte le parole che si vuole, ma senza dire quella giusta, i suoi pezzi, le traduzioni o le iniziali. Si può rispondere quante volte si vuole.',
-      '**Seconda:** si dice una parola sola, sempre quella. Niente gesti. Chi indovina ha una risposta sola: se sbaglia, si passa a un’altra parola.',
-      '**Terza:** solo mimo, e rumori se servono. Mai parole. Anche qui una risposta sola.',
-    ]],
-    ['Chi vince', [
-      '1 punto per ogni parola presa. Dopo la terza manche vince la squadra che ne ha di più; se sono pari, vincono insieme.',
-      'In classifica: 3 punti a ognuno della squadra che vince.',
-    ]],
-  ],
-  scelte: [
-    { t: 'Quante parole', s: 'Quanto dura la partita. Nella scatola sono 40.' },
-    { t: 'Tentativi', o: [['Uno per parola', 'nelle manche 2 e 3 chi indovina ha una risposta sola, come nella scatola'], ['Liberi', 'si risponde quanto si vuole']] },
-    { t: 'Saltare nella prima manche', o: [['Non si può', 'si resta su quella parola, come nella scatola'], ['Si può', 'le parole difficili vanno in fondo al mazzo']] },
-    { t: 'La terza manche', o: [['Mimo e rumori', 'valgono anche versi e rumori, come nella scatola'], ['Solo mimo', 'bocca chiusa']] },
-    { t: 'Tempo', s: 'Quanto dura un turno.' },
-  ],
-  nostre: [
-    'Nel gioco in scatola le parole sono sempre 40 e i turni durano 30 secondi. Qui, se siete pochi, è un po’ più corto.',
-  ],
-  fonte: ['Time’s Up!, regolamento italiano', 'https://www.goblins.net/files/downloads/Times_Up_ITA.pdf'],
-};
 REGOLE.intesa = {
   scopo: 'In due si costruisce una frase, una parola a testa, per far indovinare la parola al terzo.',
   chi: 'Terzetti: servono almeno 3 persone. Con le squadre, almeno 3 per squadra.',
@@ -242,7 +206,7 @@ REGOLE.sapientoni = {
       'Chi è di turno sceglie una casella dal telefono e risponde a voce entro {tempo}. Risponde solo lui, o la sua squadra: gli altri zitti.',
       'Poi guarda la risposta e dice se l’aveva detta giusta.',
       'Tocca al prossimo, che sceglie tra le caselle rimaste.',
-      'Quando non ne restano abbastanza per un giro intero si va alla finale. Se ne avanza qualcuna, pazienza.',
+      'Quando non ne restano abbastanza per un giro intero si va alla finale. Quelle che avanzano non si giocano.',
     ]],
     ['Se vale chi si prenota', [
       'Un presentatore, che non gioca, vede la risposta e decide.',
@@ -279,7 +243,7 @@ REGOLE.trivia = {
   parti: [
     ['Come si gioca', [
       'Appare una domanda con quattro risposte. Ognuno tocca la sua sul telefono: una volta sola, non si cambia.',
-      'Le domande partono facili e poi si fanno serie.',
+      'Le domande partono facili e diventano più difficili.',
     ]],
     ['Punti', [
       'Una domanda facile vale 1 punto, una media 2, una difficile 3.',
@@ -302,7 +266,7 @@ REGOLE.lingua = {
     ['Come si gioca', [
       'Appare una frase con cinque lingue tra cui scegliere. Ognuno tocca la sua sul telefono: una volta sola, non si cambia.',
       'Scoperta la lingua, provate a voce a indovinare che cosa vuol dire. Poi si tocca «Traduci».',
-      'In molte frasi c’è il nome di uno di voi. Non è quasi mai un complimento.',
+      'In molte frasi c’è il nome di uno di voi.',
     ]],
     ['Punti', [
       'Una lingua facile vale 1 punto, una media 2, una difficile 3. Chi indovina il significato ne prende 1 in più.',
@@ -430,7 +394,7 @@ REGOLE.lupus = {
   chi: 'Da 5 giocatori. Se racconta uno di voi, lui è in più e non gioca.',
   parti: [
     ['Prima di iniziare', [
-      'Ognuno riceve una carta segreta sul telefono: lupo, contadino o un ruolo speciale. Toccando la «i» si legge che cosa fa.',
+      'Ognuno riceve una carta segreta sul telefono: lupo, contadino o un ruolo speciale. Si tocca per girarla: sotto c’è scritto che cosa fa, con un esempio.',
       'La carta non si mostra a nessuno, mai. A voce invece si può dire quello che si vuole, bugie comprese.',
       'I lupi sono 1 fino a 6 giocatori, 2 da 7 a 15, 3 da 16 a 23, 4 da 24. I ruoli consigliati ci sono già, e si possono cambiare: tra parentesi, più sotto, c’è da quanti giocatori conviene usarli.',
     ]],
@@ -517,7 +481,7 @@ REGOLE.completa = {
     ['Come si gioca', [
       'Appare una frase da completare. Ognuno scrive la sua dal telefono, in segreto.',
       'La TV mostra le risposte mescolate, senza nomi.',
-      'Se ne legge una alla volta e si vota chi l’ha scritta. Chi l’ha scritta fa finta di niente.',
+      'Se ne legge una alla volta e si vota chi l’ha scritta. Chi l’ha scritta non lo dice.',
       'Alla fine si vota la più divertente, mai la propria.',
     ]],
     ['Punti', [
@@ -533,7 +497,7 @@ REGOLE.completa = {
 
 /* tra amici */
 REGOLE.mai = {
-  scopo: 'Scoprire chi ha fatto che cosa. Qui vince chi ha vissuto di più.',
+  scopo: 'Scoprire chi di voi ha fatto che cosa.',
   chi: 'Da 2 persone, meglio da 4. Giocano tutti insieme.',
   parti: [
     ['Il turno', [
@@ -561,7 +525,7 @@ REGOLE.probabile = {
     ]],
     ['Punti', [
       '1 punto a chi ha votato la persona più votata.',
-      'Se la più votata si era votata da sola, ne prende 2: onestà premiata.',
+      'Se la più votata si era votata da sola, ne prende 2.',
     ]],
   ],
   scelte: [
@@ -604,7 +568,7 @@ REGOLE.lati = {
     ]],
     ['Punti', [
       '1 punto a chi sta con la maggioranza. In parità, niente.',
-      'Chi resta completamente da solo prende 3 punti: ci vuole coraggio.',
+      'Chi resta completamente da solo prende 3 punti.',
     ]],
   ],
   scelte: [],
@@ -843,7 +807,7 @@ REGOLE.tombola = {
   fonte: ['Come si gioca a tombola', 'https://filmora.wondershare.it/christmas/come-si-gioca-tombola.html'],
 };
 REGOLE.oca = {
-  scopo: 'Arrivare per primi all’ultima casella, in qualunque condizione.',
+  scopo: 'Arrivare per primi all’ultima casella.',
   chi: 'Da 2 persone, da soli o a squadre.',
   parti: [
     ['Il turno', [
@@ -893,7 +857,7 @@ REGOLE.cavalli = {
       'Le percentuali sono vere: chi vince esce a caso, con quelle probabilità.',
     ]],
     ['Punti', [
-      'Chi ha il cavallo vincente prende da 1 punto, con il favorito, a 5, con quello a cui non credeva nessuno.',
+      'Chi ha il cavallo vincente prende da 1 punto, con il favorito, a 5, con il meno probabile.',
       'Non si puntano soldi.',
     ]],
     ['Bere', [

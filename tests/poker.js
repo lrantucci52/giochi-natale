@@ -396,16 +396,25 @@ const T = (n, c, x = '') => {
     }),
   );
   T(
-    'le fiches date dallo schermo principale entrano alla mano dopo',
+    'correggere le fiches: a mano aperta entrano alla prossima, a mano chiusa subito',
     await R(() => {
-      const r = via({ fi: [1000, 1000, 1000] });
-      const si = G.poker.fiches(r, r.po[1], 503) && G.poker.fiches(r, r.po[2], -200),
-        ora = r.fi.join() === '1000,990,980';
+      const r = via({ fi: [1000, 1000, 1000] }),
+        fa_ = (i, v) => G.poker.corrFa(r, G.poker.corr(r)[i].k, r.po[i], String(v)),
+        vede = () =>
+          G.poker
+            .corr(r)
+            .map(x => x.v)
+            .join();
+      if (vede() !== '1000,1000,1000' || fa_(1, 1503) !== 1000 || fa_(2, 800) !== 1000) return 'prima ' + vede();
+      if (r.fi.join() !== '1000,990,980' || vede() !== '1000,1505,800') return 'durante ' + r.fi + vede();
+      const vecchia = G.poker.corr(r)[0].k;
+      if (fa_(1, 1000) !== 1505 || vede() !== '1000,1000,800' || fa_(1, 1505) !== 1000) return 'annulla';
       fa(r, 'l l');
-      const a = r.fi.join() === '1000,990,1010';
+      if (G.poker.corrFa(r, vecchia, r.po[0], '5000') !== undefined) return 'vecchia';
+      if (r.fi.join() !== '1000,990,1010' || fa_(0, 700) !== 1000 || r.fi[0] !== 700) return 'chiusa ' + r.fi;
       pokAvanti(r);
-      return si && ora && a && r.fi.map((x, i) => x + r.tt[i]).join() === '1000,1495,810';
-    }),
+      return r.fi.map((x, i) => x + r.tt[i]).join() === '700,1495,810' ? '' : r.fi.join();
+    }).then(x => !x || (console.log(x), false)),
   );
   T(
     'all in: le probabilità fanno 100, e alla fine vince chi le ha tutte',
@@ -441,8 +450,11 @@ const T = (n, c, x = '') => {
             giro = -1,
             prima = null;
           while (r.s === 'gioco' && k++ < 20000) {
-            const tot = r.fi.reduce((a, x) => a + x, 0) + (r.p === 'vince' || r.p === 'inizio' ? 0 : r.tt.reduce((a, x) => a + x, 0)),
-              devono = n * r.dote + r.pr.reduce((a, x) => a + x, 0);
+            const tot =
+                r.fi.reduce((a, x) => a + x, 0) +
+                (r.p === 'vince' || r.p === 'inizio' ? 0 : r.tt.reduce((a, x) => a + x, 0)) +
+                (r.regalo || []).reduce((a, x) => a + x, 0),
+              devono = n * r.dote + r.pr.reduce((a, x) => a + x, 0) + (r.dati || 0);
             if (tot !== devono) return `fiches ${tot} invece di ${devono} in ${r.p}`;
             if (r.fi.some(x => x < 0 || x % 5)) return 'fiches sbagliate ' + r.fi;
             const C = [...r.mani.flat().filter(c => c != null), ...r.bo, ...(r.mz || [])];
@@ -466,6 +478,12 @@ const T = (n, c, x = '') => {
                 vince.forEach(i => (giusto[i] += s / vince.length));
               }
               if (giusto.some((x, i) => Math.abs(x - r.vinti[i]) > 5 * r.vinc.length)) return `piatti ${giusto} e ${r.vinti} su ${r.tt}`;
+            }
+            // ogni tanto dallo schermo principale si danno fiches a qualcuno
+            if (re.mo && rnd(40) === 0) {
+              const x = G.poker.corr(r)[rnd(n)];
+              if (G.poker.corrFa(r, x.k, x.id, `${x.v + 200}`) !== x.v) return 'correzione rifiutata';
+              r.dati = (r.dati || 0) + 200;
             }
             if (r.p === 'tira') {
               if (r.lascia[r.t] || !r.fi[r.t] || !r.mani[r.t]) return 'tocca a chi non può';
@@ -601,7 +619,11 @@ const T = (n, c, x = '') => {
   await F[1].locator('.btn', { hasText: 'Rilancia' }).tap();
   await F[1].waitForSelector('.pokpunta');
   await foto(F[1], 'pok_tel_piccolo_punta');
-  T('sul telefono piccolo ci sta tutto', await F[1].evaluate(() => document.scrollingElement.scrollHeight <= innerHeight + 1), await F[1].evaluate(() => [document.scrollingElement.scrollHeight, innerHeight].join()));
+  T(
+    'sul telefono piccolo ci sta tutto',
+    await F[1].evaluate(() => document.scrollingElement.scrollHeight <= innerHeight + 1),
+    await F[1].evaluate(() => [document.scrollingElement.scrollHeight, innerHeight].join()),
+  );
   await F[1].locator('.btn', { hasText: 'Indietro' }).tap();
   await F[1].locator('.btn', { hasText: 'Vedi' }).tap();
   await p.clock.runFor(1500);

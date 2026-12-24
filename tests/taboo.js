@@ -53,7 +53,7 @@ const T = (n, c, x = '') => {
   T('nemmeno se parte da un’altra strada', /Serve un telefono/.test(await J(() => app.innerText)) && !(await inTv()));
   await J(() => (ACT.tabuVia(), G.tabu.end({ ...S.R }), render()));
   T('il via non vale', await J(() => S.R.s === 0));
-  for (const g of ['intesa', 'manche', 'canta']) {
+  for (const g of ['intesa', 'canta']) {
     await J(g => (ACT.play(g), render()), g);
     T(
       g + ': senza telefoni si aspetta, e la TV non si può scegliere',

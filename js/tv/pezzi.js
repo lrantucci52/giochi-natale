@@ -3,7 +3,7 @@ const btn = (a, t, c = '', v = '') => `<button class="btn ${c}" data-a="${a}" da
 const row = (...b) => `<div class="row">${b.join('')}</div>`,
   mid = (t, c = '') => `<p class="mid ${c}">${t}</p>`,
   big = (t, c = '') => `<p class="big ${c}">${t}</p>`;
-const card = (t, x = '', c = '') => `<div class="card">${big(t, c)}${x}</div>`;
+const card = (t, x = '', c = '') => `<div class="card frase">${big(t, c)}${x}</div>`;
 const av = id =>
   P(id)?.av
     ? `<span class="av foto" aria-hidden="true">${Avatar.svg(P(id).av)}</span>`

@@ -265,6 +265,15 @@ const bjFine = R => {
     L = N.flatMap((x, i) => (x === m ? [i] : []));
   tavPremia(R, m <= 0 ? null : L.length > 1 ? L : L[0]);
 };
+// quando nessuno sta giocando le fiches si possono cambiare subito; se no aspettano la mano dopo, così i conti di questa restano giusti
+const bjFermi = R => ['inizio', 'paga', 'via'].includes(R.p),
+  bjHa = (R, i) =>
+    R.fi[i] +
+    (bjFermi(R)
+      ? 0
+      : (R.regalo?.[i] || 0) +
+        (R.p === 'punta' ? R.bet[i] || 0 : R.mn.reduce((a, h) => a + (h.i === i ? h.b : 0), 0) + (R.as[i] || 0) + (R.asv?.[i] || 0))),
+  bjChiave = R => `fiches.${R.giro}.${bjFermi(R) ? 1 : 0}`;
 const bjAvanti = R => {
   // le fiches date o tolte dallo schermo principale entrano adesso, a conti chiusi
   (R.regalo || []).forEach((n, i) => n && (R.fi[i] = Math.max(0, R.fi[i] + n)));
@@ -423,9 +432,14 @@ const bjScena = (R, t) => {
       );
       const vinta = paga && ['vinta', 'blackjack'].includes(h.es),
         testo = paga
-          ? { sballa: 'Sballa', resa: `−${h.b / 2}`, persa: `−${h.b}`, pari: 'Pari', vinta: `+${h.b}`, blackjack: `+${bjPremio(R, h.b)}` }[
-              h.es
-            ]
+          ? {
+              sballa: 'Sballa',
+              resa: `−${h.b / 2}`,
+              persa: `−${h.b}`,
+              pari: 'Pari',
+              vinta: `+${h.b}`,
+              blackjack: `+${bjPremio(R, h.b)}`,
+            }[h.es]
           : h.st === 'sballa'
             ? 'Sballa'
             : h.st === 'resa'
@@ -836,12 +850,36 @@ G.blackjack = {
               : 'Le tue carte',
     };
   },
-  // le fiches date o tolte dallo schermo principale: valgono dalla mano dopo
-  fiches: (R, id, n) => {
-    const i = seduto(R, id);
-    if (R.g !== 'blackjack' || R.s !== 'gioco' || i < 0) return false;
-    (R.regalo ||= R.po.map(() => 0))[i] += Math.round(n / 10) * 10;
-    return true;
+  // correggere la partita (js/tv/correggi.js): il numero è quello che uno ha, compreso quanto ha puntato in questa mano
+  corrNota: 'Il numero sono le fiches, comprese quelle puntate. Chi ha già puntato le riceve dalla prossima mano.',
+  corr: R =>
+    R.s !== 'gioco'
+      ? []
+      : R.po.map((id, i) => {
+          const v = bjHa(R, i),
+            k = bjChiave(R);
+          return {
+            k,
+            id,
+            v,
+            passo: 50,
+            min: 0,
+            max: 20000,
+            cosa: 'fiches',
+            sotto: R.regalo?.[i] ? 'Dalla prossima mano' : v < BJ_MIN ? 'Ha finito le fiches' : '',
+            altro: v < BJ_MIN ? [[k, id, R.dote / 2, `Rientra con ${R.dote / 2}`]] : [],
+          };
+        }),
+  corrFa: (R, k, id, v) => {
+    const i = seduto(R, id),
+      n = Math.round(+v / 5) * 5;
+    // finita la mano le fiches sono girate: il valore di prima non vale più
+    if (R.s !== 'gioco' || i < 0 || k !== bjChiave(R) || !(n >= 0)) return;
+    const prima = bjHa(R, i),
+      punta = R.p === 'punta' && R.bet[i] === null;
+    if (bjFermi(R) || (punta && !R.regalo?.[i] && n >= BJ_MIN)) R.fi[i] = n;
+    else (R.regalo ||= R.po.map(() => 0))[i] += n - prima;
+    return prima;
   },
   uscito: (R, via) => {
     if (R.s === 'set') return tavUscito(R, via);
