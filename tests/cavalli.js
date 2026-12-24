@@ -116,7 +116,7 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
   await J(() => (Pista.t = 5));
   T(
     'si vedono i posti',
-    await fino(() => [...document.querySelectorAll('.posto')].every(e => /º/.test(e.textContent)), 0, 15000),
+    await fino(() => [...document.querySelectorAll('.posiz')].every(e => /º/.test(e.textContent)), 0, 15000),
   );
   await p.reload();
   T('pagina ricaricata: si riparte dal via', await fino(() => S.R?.s === 'corsa' && Pista.via && Pista.t < 3, 0, 15000));

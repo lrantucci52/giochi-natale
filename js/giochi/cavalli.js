@@ -64,7 +64,7 @@ const cavScheda = (R, k) => {
     chi = cavCon(R, k),
     voce = R.b && cavVoce(R),
     posto = R.s === 'arrivo' ? R.ord.indexOf(k) + 1 : 0,
-    dentro = `<span class="su">${cavNum(k)}<b class="posto" data-posto="${k}">${posto ? posto + 'º' : ''}</b></span><b class="nome">${esc(t.t)}</b>${R.s === 'punta' ? `<small>${esc(t.d)}</small>` : ''}<span class="quota"><b>${x.p}%</b><small>${punti(x.pt)}</small></span><span class="tifosi ${chi.length > 8 ? 'folla' : ''}">${chi.map(av).join('')}</span>`,
+    dentro = `<span class="su">${cavNum(k)}<b class="posiz" data-posto="${k}">${posto ? posto + 'º' : ''}</b></span><b class="nome">${esc(t.t)}</b>${R.s === 'punta' ? `<small>${esc(t.d)}</small>` : ''}<span class="quota"><b>${x.p}%</b><small>${punti(x.pt)}</small></span><span class="tifosi ${chi.length > 8 ? 'folla' : ''}">${chi.map(av).join('')}</span>`,
     classe = `cavallo ${posto === 1 ? 'primo' : ''}`;
   return voce
     ? `<button class="${classe}" data-a="cavP" data-v="${k}" style="--h:${CAV_COLORI[k]}" aria-label="${esc(t.t)}, numero ${k + 1}, vince ${x.p} volte su 100">${dentro}</button>`

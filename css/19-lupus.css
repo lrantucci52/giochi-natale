@@ -40,7 +40,7 @@
 .mazzo button:hover {
   transform: translateY(-0.4rem);
 }
-.quante {
+.copie {
   position: absolute;
   right: -0.4rem;
   top: -0.4rem;
@@ -170,23 +170,23 @@
   background: var(--acf);
   opacity: 0.3;
 }
-.cima {
+.piuvoti {
   box-shadow: inset 0 0 0 0.16rem var(--ac);
 }
-.cima .livello {
+.piuvoti .livello {
   opacity: 0.55;
 }
-.scheda .chi {
+.scheda .tizio {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
 }
-.scheda .chi b {
+.scheda .tizio b {
   overflow-wrap: anywhere;
   line-height: 1.15;
 }
-.pochi .scheda .chi {
+.pochi .scheda .tizio {
   font-size: 1.35em;
 }
 .tanti .scheda .av {

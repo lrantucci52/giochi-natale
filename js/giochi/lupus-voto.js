@@ -177,7 +177,7 @@ const urna = (R, { L, voti, toccano, conta: soli }) => {
     const q = c[i] || 0,
       chi = soli ? [] : Object.keys(voti).filter(x => voti[x] === i),
       tag = toccano && i !== toccano ? 'button' : 'div';
-    return `<${tag} class="scheda ${q && q === cima ? 'cima' : ''}" ${tag === 'button' ? `data-a="manV" data-v="${i}"` : ''}><i class="livello" data-chi="${i}" style="height:${Math.round((q / tot) * 100)}%"></i><span class="chi">${facciaV(i)}<b>${N2(i)}</b></span><b class="quantiV">${q || ''}</b><span class="da">${chi
+    return `<${tag} class="scheda ${q && q === cima ? 'piuvoti' : ''}" ${tag === 'button' ? `data-a="manV" data-v="${i}"` : ''}><i class="livello" data-chi="${i}" style="height:${Math.round((q / tot) * 100)}%"></i><span class="tizio">${facciaV(i)}<b>${N2(i)}</b></span><b class="quantiV">${q || ''}</b><span class="da">${chi
       .slice(0, posti)
       .map(x => `<span class="gett" data-voto="${x}|${i}" title="${N(x)}">${av(x)}</span>`)
       .join('')}${chi.length > posti ? `<small>+${chi.length - posti}</small>` : ''}</span></${tag}>`;
