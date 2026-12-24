@@ -265,5 +265,14 @@ TESTI.lati = [
   {"a": "Un nudo bellissimo, ma si vede la faccia", "b": "Un nudo orribile, ma nessuno sa che sei tu", "l": "h"},
   {"a": "Una sveltina dal dentista", "b": "Una sveltina alle Poste", "l": "h"},
   {"a": "Scoprire che i tuoi sono scambisti", "b": "Scoprire che lo sono con i genitori del tuo partner", "l": "h"},
-  {"a": "Un partner che ringrazia dopo il sesso", "b": "Un partner che fa l’inchino", "l": "h"}
+  {"a": "Un partner che ringrazia dopo il sesso", "b": "Un partner che fa l’inchino", "l": "h"},
+  {"a": "Passare il Capodanno a dormire", "b": "Passare il Capodanno a riportare a casa gli ubriachi", "l": "s"},
+  {"a": "Rivivere la tua serata più bella", "b": "Cancellare la tua serata peggiore", "l": "s"},
+  {"a": "Sapere oggi chi sposerai", "b": "Sapere oggi chi ti lascerà", "l": "s"},
+  {"a": "Il tuo segreto peggiore svelato da tua nonna al cenone", "b": "Il tuo segreto peggiore svelato dal prete all’altare", "l": "s"},
+  {"a": "Postumi con il vicino che usa il trapano", "b": "Postumi con un bambino che suona la trombetta", "l": "s"},
+  {"a": "Un telefono che si scarica in dieci minuti", "b": "Un telefono che legge ad alta voce ogni messaggio", "l": "s"},
+  {"a": "Un figlio che ripete a tutti quello che dici in macchina", "b": "Un figlio che dice a tutti quanto guadagni", "l": "s"},
+  {"a": "Trovare il tuo ex nelle chat del partner", "b": "Trovare il partner nelle chat del tuo ex", "l": "h"},
+  {"a": "Fare sesso vestito da elfo di Babbo Natale", "b": "Fare sesso con il pigiama di tuo nonno", "l": "h"}
 ];

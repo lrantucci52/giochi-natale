@@ -294,5 +294,15 @@ TESTI.cinque = [
   {"t": "Tre persone famose che a letto saranno una delusione", "l": "h", "f": 2},
   {"t": "Tre slogan per una marca di preservativi", "l": "h", "f": 3, "es": ["Inventa la frase della pubblicità."]},
   {"t": "Tre motivi per interrompere il sesso a metà", "l": "h", "f": 3, "es": ["Quelli che ti fanno rivestire subito."]},
-  {"t": "Tre cocktail con un nome sconcio", "l": "h", "f": 3, "es": ["Valgono quelli veri e quelli inventati."]}
+  {"t": "Tre cocktail con un nome sconcio", "l": "h", "f": 3, "es": ["Valgono quelli veri e quelli inventati."]},
+  {"t": "Tre cose che si mangiano solo a Natale", "l": "s", "f": 1},
+  {"t": "Tre oggetti che ci sono in ogni casa dei nonni", "l": "s", "f": 1},
+  {"t": "Tre cose da non gridare durante il conto alla rovescia di Capodanno", "l": "s", "f": 2},
+  {"t": "Tre scuse per saltare il cenone con i parenti", "l": "s", "f": 2},
+  {"t": "Tre giochi che finiscono sempre in lite", "l": "s", "f": 2},
+  {"t": "Tre cose che si urlano in macchina nel traffico", "l": "s", "f": 2},
+  {"t": "Tre cose che hai perso e mai ritrovato", "l": "s", "f": 2},
+  {"t": "Tre parole che esistono solo nel tuo dialetto", "l": "s", "f": 3},
+  {"t": "Tre cose da non dire durante un massaggio", "l": "h", "f": 2},
+  {"t": "Tre cose che si fanno sia in palestra sia a letto", "l": "h", "f": 3}
 ];

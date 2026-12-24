@@ -175,5 +175,21 @@ TESTI.numero = [
   {"t": "In che anno Zidane ha dato la testata a Materazzi?", "c": 2006, "l": "s", "f": 1},
   {"t": "In che anno Bugo ha lasciato Morgan da solo sul palco di Sanremo?", "c": 2020, "l": "s", "f": 2},
   {"t": "In che anno Will Smith ha dato lo schiaffo a Chris Rock agli Oscar?", "c": 2022, "l": "s", "f": 1},
-  {"t": "Quanti anni aveva la donna più vecchia mai registrata, Jeanne Calment, quando è morta?", "c": 122, "l": "s", "f": 3}
+  {"t": "Quanti anni aveva la donna più vecchia mai registrata, Jeanne Calment, quando è morta?", "c": 122, "l": "s", "f": 3},
+  {"t": "Quante ore è durato il primo matrimonio di Britney Spears, a Las Vegas?", "c": 55, "l": "s", "f": 2},
+  {"t": "Quanti giorni è durato il matrimonio tra Kim Kardashian e Kris Humphries, prima della richiesta di divorzio?", "c": 72, "l": "s", "f": 2},
+  {"t": "Quanti hot dog ha mangiato Joey Chestnut in 10 minuti, nel suo record del 2021?", "c": 76, "l": "s", "f": 2},
+  {"t": "Quante ore è rimasto sveglio di fila Randy Gardner, nel suo esperimento del 1964?", "c": 264, "l": "s", "f": 3},
+  {"t": "Quanti centimetri era alto Robert Wadlow, l’uomo più alto mai misurato?", "c": 272, "l": "s", "f": 2},
+  {"t": "Quanti chili pesava Jon Brower Minnoch, l’uomo più pesante mai registrato?", "c": 635, "l": "s", "f": 3},
+  {"t": "Quanti anni ha vissuto Creme Puff, la gatta più vecchia del mondo?", "c": 38, "l": "s", "f": 3},
+  {"t": "Quanti milioni di euro ha pagato il Paris Saint-Germain per Neymar, nel 2017?", "c": 222, "l": "s", "f": 2},
+  {"t": "Quante donne spagnole si è fatto Don Giovanni, secondo l’opera di Mozart?", "c": 1003, "l": "h", "f": 3},
+  {"t": "Quanti giorni è rimasta incastrata la nave Ever Given nel Canale di Suez?", "c": 6, "l": "s", "f": 2},
+  {"t": "Quanti metri sotto di sé aveva Felix Baumgartner quando si è buttato dalla stratosfera, circa?", "c": 38969, "l": "s", "f": 3},
+  {"t": "Quanti gradi sotto zero ha segnato il termometro nel giorno più freddo mai misurato, in Antartide?", "c": 89, "l": "s", "f": 3},
+  {"t": "Quante lettere ha «precipitevolissimevolmente»?", "c": 26, "l": "s", "f": 2},
+  {"t": "Quanti secondi dura «Bohemian Rhapsody» dei Queen, circa?", "c": 355, "l": "s", "f": 3},
+  {"t": "Quanti centimetri è alto il David di Michelangelo, circa?", "c": 517, "l": "s", "f": 2},
+  {"t": "Quanti piani ha l’Empire State Building?", "c": 102, "l": "s", "f": 3}
 ];

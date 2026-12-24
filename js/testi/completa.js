@@ -283,5 +283,15 @@ TESTI.completa = [
   {"t": "A metà del sesso il gatto…", "l": "h", "es": ["… si è seduto a guardare, con aria delusa"]},
   {"t": "Ho capito che fingeva quando…", "l": "h", "es": ["… ha risposto a una mail sul più bello"]},
   {"t": "Nella cronologia di mio nonno ho trovato…", "l": "h", "es": ["… «signore gentili in costume da bagno»"]},
-  {"t": "Si è rivestito senza dire una parola quando gli ho chiesto…", "l": "h", "es": ["… «mi lasci una recensione?»"]}
+  {"t": "Si è rivestito senza dire una parola quando gli ho chiesto…", "l": "h", "es": ["… «mi lasci una recensione?»"]},
+  {"t": "Alla mezzanotte di Capodanno, mentre tutti si baciavano, io…", "l": "s", "es": ["Alla mezzanotte di Capodanno, mentre tutti si baciavano, io finivo le tartine."]},
+  {"t": "Il mio oroscopo per l’anno nuovo dice solo: …", "l": "s", "es": ["Il mio oroscopo per l’anno nuovo dice solo: «auguri, ti serviranno»."]},
+  {"t": "La rissa al cenone è scoppiata per…", "l": "s", "es": ["La rissa al cenone è scoppiata per l’ultima fetta di salmone."]},
+  {"t": "Il brindisi che nessuno ha il coraggio di fare è…", "l": "s", "es": ["Il brindisi che nessuno ha il coraggio di fare è «al divorzio di zia, finalmente»."]},
+  {"t": "Ho salvato in rubrica la persona alla mia destra come…", "l": "s", "es": ["Ho salvato in rubrica la persona alla mia destra come «Non rispondere»."]},
+  {"t": "Hanno trovato il mio diario. La prima pagina dice: …", "l": "s", "es": ["Hanno trovato il mio diario. La prima pagina dice: «oggi ho mentito a tutti»."]},
+  {"t": "Mi hanno rimandato indietro il regalo con un biglietto: …", "l": "s", "es": ["Mi hanno rimandato indietro il regalo con un biglietto: «hai già fatto abbastanza»."]},
+  {"t": "Il mio avvocato mi ha consigliato di non parlare più di…", "l": "s", "es": ["Il mio avvocato mi ha consigliato di non parlare più di quella sera a Rimini."]},
+  {"t": "Se questa serata avesse una morale, sarebbe…", "l": "s", "es": ["Se questa serata avesse una morale, sarebbe «mai fidarsi di chi versa»."]},
+  {"t": "Ho passato la notte di Capodanno a letto con…", "l": "h", "es": ["Ho passato la notte di Capodanno a letto con una bronchite e tre fazzoletti."]}
 ];
