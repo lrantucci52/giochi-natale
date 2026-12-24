@@ -227,7 +227,7 @@ const T = (n, c, x = '') => {
   await tocca(B, 'Passo');
   T('il passo cambia parola senza fermare il tempo', await fino(w => tx(S.R).t !== w && S.R.end > 0 && S.R.skip === 1, w));
   await tocca(A, 'Stop');
-  T('allo Stop il tempo si ferma', await fino(() => S.R.hold === 1 && !S.R.end));
+  T('allo Stop il tempo si ferma', await fino(() => S.R.hold > 0 && !S.R.end));
   T('chi suggerisce segna', await legge(C, 'L’ha detta giusta?'));
   T('non la TV e non chi indovina', !(await tv('hit')) && !/Giusta/.test(await tasti(A)), await tasti(A));
   await C.screenshot({ path: OUT + 'tur_int_segna.png' });

@@ -533,10 +533,11 @@ fs.mkdirSync(OUT, { recursive: true });
     return 'bloccato';
   };
   // OPZ='S.ril=true;S.imp.inf=1' accende le scelte che di partenza sono spente
-  // senza nessun telefono le parole si leggono sulla TV, scelto prima; Taboo invece non parte
-  if (!NT) await p.evaluate(() => (S.segreti = 'gira'));
   if (process.env.OPZ) await p.evaluate(x => (0, eval)(x), process.env.OPZ);
-  const giochi = (GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]))).filter(g => NT || g !== 'tabu');
+  const giochi = await p.evaluate(
+    ([L, n]) => (L.length ? L : TILES.filter(k => G[k])).filter(g => n || !G[g].parola), // senza telefoni le parole da indovinare non si vedono
+    [GIOCHI, NT],
+  );
   for (const g of giochi) {
     const t0 = Date.now();
     await p.evaluate(() => {

@@ -1,0 +1,397 @@
+// Le varianti dei regolamenti, scelte prima di giocare: ognuna deve cambiare davvero la partita, e quella di partenza è la regola ufficiale.
+const L = require('./lib');
+let ok = 0;
+const T = (n, c, x = '') => {
+  if (c) {
+    ok++;
+    console.log(' ok', n);
+  } else L.note('FALLITO', n + ' ' + JSON.stringify(x));
+};
+(async () => {
+  const b = await L.chromium.launch(),
+    p = await L.tv(b, { calm: 1, clock: true }),
+    J = (f, a) => p.evaluate(f, a);
+  await J(() => {
+    for (let i = 0; i < 9; i++) entra('Persona' + i, false);
+    // un telefono finto, sempre acceso, per i giochi con la parola
+    window.conTelefono = n => S.people.forEach((x, i) => (x.tel = i < n ? 'finto' + i : null));
+    Tel.perso = () => false;
+    window.mancaTel0 = mancaTel;
+    S.view = 'home';
+    render();
+  });
+  const id = await J(() => S.people.map(x => x.id));
+
+  /* Taboo */
+  const tabu = await J(() => {
+    const gioca = (modo, turni) => {
+      makeTeams(3);
+      S.tabP = modo;
+      S.tabu = turni;
+      start('tabu');
+      const R = S.R;
+      R.s = 2;
+      for (const e of ['si', 'si', 'no', 'passo']) ACT.tabuE(e);
+      R.s = 3;
+      const sua = R.team;
+      ACT.tabuN();
+      return [
+        R.pt[sua],
+        ...tabuSquadre()
+          .filter(t => t.id !== sua)
+          .map(t => R.pt[t.id]),
+        R.tot,
+      ];
+    };
+    const r = { loro: gioca('loro', 0), meno: gioca('meno', 2) };
+    // tutti pari: spareggio, uno a testa, poi vince chi ha di più
+    const R = S.R;
+    while (R.q < R.tot && !R.spa) ((R.s = 3), (R.usc = []), S.teams.forEach(t => (R.pt[t.id] = 5)), ACT.tabuN());
+    r.spa = [!!R.spa, R.spa.L.length, R.s];
+    R.s = 2;
+    ACT.tabuE('si');
+    R.s = 3;
+    const w = R.team;
+    ACT.tabuN();
+    for (let k = 0; k < 2; k++) ((R.s = 3), (R.usc = []), ACT.tabuN());
+    r.vince = [R.s, R.w.length === 1 && R.w[0] === w];
+    return r;
+  });
+  T('Taboo: Taboo e passo danno un punto a ogni altra squadra', tabu.loro.slice(0, 3).join() === '2,2,2', tabu.loro);
+  T('Taboo: tutti parlano una volta', tabu.loro[3] === 9, tabu.loro);
+  T('Taboo: oppure il Taboo ne toglie uno e basta', tabu.meno.slice(0, 3).join() === '1,0,0' && tabu.meno[3] === 6, tabu.meno);
+  T(
+    'Taboo: in parità c’è lo spareggio, e chi lo vince è solo',
+    tabu.spa.join() === 'true,3,0' && tabu.vince.join() === '9,true',
+    tabu,
+  );
+
+  /* L'intesa vincente */
+  await J(() => {
+    conTelefono(9);
+    S.teams = [];
+    S.people.forEach(x => (x.team = null));
+    S.intRad = 1;
+    S.sec = 60;
+    start('intesa');
+    Object.assign(S.R, { s: 2, i: deal('intesa'), n: 0 });
+    clock(60);
+    render();
+  });
+  T('Intesa: si può raddoppiare due volte', await J(() => intesaRad(S.R).includes('(2)')));
+  await J(() => (ACT.raddoppia(), ACT.fermaI(), render()));
+  T('Intesa: dopo lo Stop si contano 3 secondi', (await p.innerText('#tre')) === '3');
+  await p.clock.runFor(1100);
+  const due = await p.innerText('#tre');
+  await p.clock.runFor(2100);
+  T('Intesa: 3, 2, 1 e poi «Tempo!»', due === '2' && (await p.innerText('#tre')) === 'Tempo!', [due, await p.innerText('#tre')]);
+  T('Intesa: il tempo del turno intanto è fermo', await J(() => !S.R.end && S.R.rest > 55000));
+  const rad = await J(() => {
+    ACT.hit('1');
+    const a = [S.R.n, S.R.x2, S.R.rad]; // la parola chiesta senza raddoppio vale 1, la prossima doppia
+    ACT.fermaI();
+    ACT.hit('1');
+    a.push(S.R.n);
+    ACT.raddoppia();
+    S.R.da = 0;
+    ACT.passo();
+    ACT.fermaI();
+    ACT.hit('-1');
+    a.push(S.R.n, S.R.rad, intesaRad(S.R));
+    return a;
+  });
+  T('Intesa: la parola dopo vale doppio, giusta e sbagliata', rad.join() === '1,1,1,3,1,0,', rad);
+
+  /* Tre manche */
+  const man = await J(() => {
+    makeTeams(2);
+    S.manR = { n: 0, salta: 0, uno: 1, rumori: 1 };
+    start('manche');
+    const a = [S.R.deck.length, mancheAvanti(S.R)];
+    S.R.r = 2;
+    a.push(mancheAvanti(S.R));
+    Object.assign(S.manR, { n: 40, salta: 1, uno: 0, rumori: 0 });
+    start('manche');
+    a.push(S.R.deck.length, mancheAvanti(S.R));
+    S.R.r = 3;
+    a.push(mancheAvanti(S.R), mancheNome(3));
+    return a.join('|');
+  });
+  T('Tre manche: parole, salti, tentativi e rumori', man === '25|È scappata|Sbagliata|40|Salta|Salta|Solo mimo', man);
+
+  /* Battaglia navale */
+  const nav = await J(() => {
+    const gioca = (colpo, largo) => {
+      S.nav = { colpo, largo };
+      start('navale');
+      ACT.navM();
+      const R = S.R;
+      R.sq.forEach(i => (R.vis[i] = true));
+      ACT.navV();
+      const tocca = R.navi,
+        a = navTurno(R),
+        b = dopo(R, a);
+      let n = 0;
+      const celle = R.navi[b].flatMap(x => Flotta.celle(x).map(([x, y]) => y * R.lato + x)); // solo colpi a segno
+      while (navTurno(R) === a && n < 9) (navSpara(R, celle[n]), n++, navAvanti(R));
+      const vicine = Object.values(tocca).some(L =>
+        L.some((x, i) =>
+          L.some(
+            (y, j) =>
+              i < j && Flotta.celle(x).some(([p, q]) => Flotta.celle(y).some(([r, s]) => Math.abs(p - r) + Math.abs(q - s) < 2)),
+          ),
+        ),
+      );
+      return [n, vicine];
+    };
+    const L = Array.from({ length: 12 }, () => gioca('uno', 1)[1]);
+    return [gioca('uno', 0)[0], gioca('tre', 0)[0], gioca('salve', 0)[0], L.some(Boolean)];
+  });
+  T('Navale: uno, fino a 3, a salve; le navi larghe non si toccano', nav.join() === '1,3,5,false', nav);
+  const salve = await J(() => {
+    S.nav = { colpo: 'salve', largo: 0 };
+    start('navale');
+    ACT.navM();
+    const R = S.R;
+    R.sq.forEach(i => (R.vis[i] = true));
+    ACT.navV();
+    // a chi è di turno ne hanno già affondate due: tira tre volte, anche se fa acqua
+    const a = navTurno(R);
+    R.tiri[a] = R.navi[a].slice(0, 2).flatMap(x => Flotta.celle(x).map(([x, y]) => y * R.lato + x));
+    return navTiri(R);
+  });
+  T('Navale: a salve contano solo le navi ancora a galla', salve === 3, salve);
+
+  /* Indovina chi */
+  const chi = await J(() => {
+    const gioca = (modo, lati) => {
+      S.chiN = modo;
+      S.teams = [];
+      S.people.forEach(x => (x.team = null));
+      start('chi');
+      const R = S.R;
+      R.modo = 'pers';
+      R.sel = S.people.slice(0, lati).map(x => x.id);
+      ACT.chiG();
+      ACT.chiVia();
+      const a = chiTurno(R),
+        giusta = R.seg[dopo(R, a)];
+      R.f = 'tenta';
+      chiProva(R, giusta ? 0 : 1);
+      ACT.chiN();
+      return [R.s, R.vinti.length, R.vinti.includes(a), chiTurno(R) !== a, R.sq.length];
+    };
+    return [gioca('perso', 2), gioca('perso', 3), gioca('salta', 2)];
+  });
+  T('Indovina chi: in due chi sbaglia il nome ha perso', chi[0].slice(0, 3).join() === 'fine,1,false', chi);
+  T('Indovina chi: in tre si continua senza di lui', chi[1][0] === 'gioco' && chi[1][3], chi);
+  T('Indovina chi: oppure salta un turno e basta', chi[2][0] === 'gioco', chi);
+
+  /* Tombola */
+  const tom = await J(() => {
+    conTelefono(2);
+    const r = [];
+    for (const stessa of [0, 1]) {
+      S.tomR = stessa;
+      S.tomB = 1;
+      start('tombola');
+      const R = S.R;
+      R.q = 1;
+      R.s = 'gioco';
+      const x = S.people[0].id,
+        riga = cartelle(R, x)[0].slice(0, 9).filter(Boolean);
+      R.u = riga.slice(0, 2);
+      R.sacco = R.sacco.filter(n => !R.u.includes(n));
+      R.sel = [x];
+      ACT.tomOk();
+      R.u.push(riga[2]);
+      r.push(haVinto(R, x));
+      if (stessa) {
+        // la cartella intera: tombola, poi tombolino solo per gli altri
+        R.liv = 4;
+        R.u = cartelle(R, x)[0].filter(Boolean);
+        r.push(haVinto(R, x));
+        R.sel = [x];
+        ACT.tomOk();
+        r.push(R.s, tomNomi()[R.liv], haVinto(R, x));
+      }
+    }
+    return r;
+  });
+  T('Tombola: stessa riga sì o no, e il tombolino per secondo', tom.join() === 'true,false,true,gioco,Tombolino,false', tom);
+
+  /* Cinque secondi */
+  const cin = await J(() => {
+    S.cinP = 1;
+    start('cinque');
+    const R = S.R,
+      frase = R.i,
+      chi = [];
+    for (let k = 0; k < 3; k++) {
+      chi.push(R.ps[0]);
+      R.s = 3;
+      ACT.cinque('0');
+      if (R.poi) ACT.cinqueP();
+    }
+    const r = [new Set(chi).size, !chi.includes(R.ps[1]), R.i === frase, R.poi];
+    S.cinP = 0;
+    start('cinque');
+    S.R.s = 3;
+    ACT.cinque('0');
+    return [...r, S.R.poi];
+  });
+  T('Cinque secondi: la frase passa a tre persone diverse, poi basta', cin.join() === '3,true,true,,', cin);
+
+  /* Jeopardy */
+  const jeo = await J(() => {
+    start('sapientoni');
+    ACT.sapV();
+    const R = S.R;
+    S.people.forEach(x => (x.pts = 0));
+    R.sq.forEach((i, k) => (R.pt[i] = k < 2 ? 500 : 100));
+    Object.assign(R, { s: 'finR', ok: [], pu: {} });
+    ACT.sapT();
+    const r = [R.s, R.spa?.L.length],
+      n = R.spa.i,
+      [x, y] = R.spa.L;
+    ACT.sapSp(x);
+    ACT.sapSv();
+    ACT.sapSg('0');
+    r.push(R.s, R.spa.i !== n);
+    ACT.sapSp(y);
+    ACT.sapSp(x);
+    ACT.sapSg('1');
+    r.push(R.s, R.top.join() === y);
+    return r;
+  });
+  T('Jeopardy: pari in testa, si gioca lo spareggio', jeo.join() === 'spa,2,spa,true,fine,true', jeo);
+
+  /* Nomi, cose e città */
+  const nom = await J(() => {
+    S.nom.x = 1;
+    const R = {
+        gr: [
+          [{ ids: ['a'] }, { ids: ['b'], ko: 1 }],
+          [{ ids: ['a'] }, { ids: ['b'] }],
+        ],
+        esi: {},
+        ov: {},
+        vt: {},
+      },
+      r = [nomPt(R, 0, 0), nomPt(R, 1, 0)];
+    S.nom.x = 0;
+    return [...r, nomPt(R, 0, 0)];
+  });
+  T('Nomi: 20 punti solo se nessun altro ne ha una valida', nom.join() === '20,10,10', nom);
+
+  /* Chi va più vicino */
+  const num = await J(id => {
+    const prova = (s, v) => {
+      S.numS = s;
+      start('numero');
+      const a = tx(S.R).c;
+      S.R.v = Object.fromEntries(v.map((d, i) => [id[i], a + d]));
+      ACT.numero();
+      return S.R.sel.map(i => id.indexOf(i)).join('');
+    };
+    return [prova(0, [-5, 2]), prova(1, [-5, 2]), prova(1, [7, 2])];
+  }, id);
+  T('Chi va più vicino: senza superare la risposta', num.join() === '1,0,1', num);
+
+  /* L'oca */
+  const oca = await J(() => {
+    S.oca = { ...S.oca, a: '', s: 0, p: 'uno' };
+    start('oca');
+    const R = S.R,
+      n = R.n,
+      r = [ocaVia(R, n - 2, 4).at(-1), ((S.oca.a = 'basta'), ocaVia(R, n - 2, 4).at(-1)), ocaVia(R, n, -3).at(-1) === n - 3];
+    S.oca.s = 1;
+    const [p, q] = R.ped;
+    p.pos = 5;
+    q.pos = 9;
+    R.t = p.id;
+    R.d = [2, 2];
+    R.s = 'tiro';
+    ocaTirato(R);
+    return new Promise(f => setTimeout(() => f([...r.slice(0, 2).map(x => n - x), r[2], p.pos, q.pos]), 0));
+  });
+  await p.clock.runFor(4000);
+  const oca2 = await J(() => [
+    S.R.ped
+      .map(x => x.pos)
+      .filter(Boolean)
+      .join(),
+    S.R.s,
+  ]);
+  T('Oca: arrivo esatto o basta arrivarci', oca.slice(0, 3).join() === '2,0,true', oca);
+  T('Oca: ci si scambia di posto', oca2[0] === '9,5' && oca2[1] === 'casella', oca2);
+
+  /* L'impostore */
+  const imp = await J(() => {
+    const prova = v => {
+      S.imp = { ...fresh().imp, n: 1, vince: v };
+      start('impostore');
+      const R = S.R,
+        i = R.imp[0],
+        altri = R.ps.filter(x => x !== i);
+      S.people.forEach(x => (x.pts = 0));
+      R.vt = Object.fromEntries(altri.map(x => [x, i]));
+      R.top = i;
+      R.s = 3;
+      ACT.impW('1');
+      return [P(i).pts, P(altri[0]).pts];
+    };
+    return [prova(0), prova(1)];
+  });
+  T('Impostore: scoperto che indovina, 1 punto oppure vince lui', imp.join('|') === '1,1|3,0', imp);
+
+  /* Carte e meme con il giudice */
+  const giu = await J(() => {
+    conTelefono(6);
+    S.car = { ...S.car, g: 1 };
+    start('carte');
+    const R = S.R,
+      g = R.giu,
+      scheda = JSON.stringify(G.carte.tel(R, g));
+    const M = R.mani[S.people.find(x => x.tel && x.id !== g).id].length,
+      buchi = R.parti.length - 1;
+    for (const p of carGioca(R)) carMette(R, p.id, R.mani[p.id].slice(0, buchi));
+    const giocato = Object.keys(R.gio).length;
+    carLeggi(R);
+    R.n = R.let.length - 1;
+    ACT.carP();
+    const chi = R.b.who.join() === g,
+      top = R.let[0];
+    votato(g, 0);
+    chiudiVoto();
+    basta(R);
+    ACT.carV();
+    const r = [!!g, /giudichi tu/.test(scheda), giocato, chi, R.pt[top], M - S.car.n === (buchi > 2 ? 1 : 0)];
+    // tre buchi: una carta in più
+    R.parti = ['', '', '', ''];
+    R.mani = {};
+    r.push(carPesca(R, id0()).length - S.car.n);
+    S.car.g = 0;
+    S.mem = { ...S.mem, g: 1 };
+    start('meme');
+    r.push(!!S.R.giu, !S.R.b.who.includes(S.R.giu), /giudichi tu/.test(JSON.stringify(G.meme.tel(S.R, S.R.giu))));
+    S.mem.g = 0;
+    return r;
+    function id0() {
+      return S.people[0].id;
+    }
+  });
+  T(
+    'Carte: il giudice non gioca, sceglie da solo e dà un punto; tre buchi, una carta in più',
+    giu.slice(0, 7).join() === 'true,true,5,true,1,true,1',
+    giu,
+  );
+  T('Meme: il giudice non scrive', giu.slice(7).join() === 'true,true,true', giu);
+
+  await b.close();
+  console.log(`varianti: ${ok} giuste, errori ${L.err.length}`);
+  process.exit(L.err.length ? 1 : 0);
+})().catch(e => {
+  console.log('CRASH', e.stack);
+  process.exit(1);
+});
