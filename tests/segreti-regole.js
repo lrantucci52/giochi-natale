@@ -27,14 +27,13 @@ module.exports = () => {
   const lato = (R, a) => S.people.filter(p => p.id === a || p.team === a || latoDi(R, p.id) === a).map(p => p.id);
 
   // giochi in cui la TV fa vedere i voti mentre arrivano: lì è segreto solo chi ha votato che cosa. In Lupus si vede anche quello
-  const BARRE = ['probabile', 'lati', 'soldi', 'sfide'],
-    PALESI = ['lupus'];
+  const PALESI = ['lupus'];
   const voti = R => {
     const b = R.b;
     if (!b || PALESI.includes(R.g)) return [];
     const L = Object.keys(b.v),
       r = [];
-    if (BARRE.includes(R.g)) {
+    if (b.barre) {
       const a = L.find(i => b.v[i] !== b.v[L[0]]);
       if (a && opzioni(b, a).some(o => o[0] === b.v[L[0]]) && opzioni(b, L[0]).some(o => o[0] === b.v[a]))
         r.push({
@@ -102,8 +101,10 @@ module.exports = () => {
     ],
     impostore: R => {
       if (![0, 1, 1.5, 2, 'svela'].includes(R.s)) return R.s === 3 ? parolaImp(R) : [];
-      const a = R.imp[0],
-        b = R.ps.find(i => !R.imp.includes(i)),
+      // chi è già fuori si è scoperto: lo scambio si fa tra chi è ancora in gioco
+      const vivi = R.ps.filter(i => !R.fuori.includes(i)),
+        a = R.imp.find(i => vivi.includes(i)),
+        b = vivi.find(i => !R.imp.includes(i)),
         r = [
           ...parolaImp(R),
           {
