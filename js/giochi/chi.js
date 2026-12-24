@@ -65,6 +65,13 @@ const chiTurno = R => R.sq[R.t],
   chiRestano = (R, a) => R.c.length - (R.via[a] || []).length;
 const chiAvanti = R => {
   R.q = null;
+  // chi ha sbagliato il nome ha perso: se resta uno solo, vince lui
+  const vivi = R.sq.filter(i => !R.out[i]);
+  if (vivi.length === 1 && !R.vinti.length) {
+    R.vinti = vivi;
+    R.solo = 1;
+    R.t = R.sq.length;
+  }
   for (;;) {
     if (++R.t >= R.sq.length) {
       // il giro si completa sempre: chi indovina nello stesso giro vince insieme
@@ -77,6 +84,7 @@ const chiAvanti = R => {
       R.t = 0;
     }
     const a = chiTurno(R);
+    if (R.out[a]) continue;
     if (!R.salta[a]) break;
     R.salta[a] = 0;
   }
@@ -92,14 +100,14 @@ const chiProva = (R, i) => {
     good();
   } else {
     if (!R.via[a].includes(i)) R.via[a].push(i);
-    R.salta[a] = 1;
+    (S.chiN === 'perso' ? R.out : R.salta)[a] = 1;
     buzz();
   }
 };
 const chiVia = R => {
   for (const i of R.sq) R.sc[i] ??= R.rosa[rnd(R.rosa.length)];
   chiGriglia(R);
-  Object.assign(R, { s: 'gioco', t: -1, f: '', salta: {}, vinti: [], n: 0 });
+  Object.assign(R, { s: 'gioco', t: -1, f: '', salta: {}, out: {}, vinti: [], n: 0 });
   chiAvanti(R);
 };
 const chiFaccia = (x, c = '') => `<span class="av foto ${c}">${Ritratto.svg(x.z, x.c)}</span>`;
@@ -150,8 +158,22 @@ G.chi = {
     `La TV mostra ${ROSA} personaggi a caso, uguali per tutti. Il capitano di ogni squadra ne sceglie uno in segreto.`,
     'Poi ne restano 24 sulla scacchiera, uguale per tutti: dentro ci sono anche quelli scelti.',
     'A turno una squadra fa una domanda da sì o no sul personaggio degli altri. Poi il capitano abbassa quelli esclusi.',
-    'Invece della domanda si può tentare il nome. Se è sbagliato si salta il turno dopo.',
+    'Invece della domanda si può tentare il nome. Attenti: chi sbaglia ha perso, o salta un turno se lo scegliete prima.',
     'Il giro si completa sempre. 3 punti a chi indovina per primo.',
+  ],
+  opz: () => [
+    [
+      'Se sbagli il nome',
+      S.chiN === 'perso' ? 'Siete fuori: chi resta va avanti' : 'Si continua, ma saltate il turno dopo',
+      seg(
+        'chiNo',
+        [
+          ['perso', 'Hai perso'],
+          ['salta', 'Salti un turno'],
+        ],
+        S.chiN,
+      ),
+    ],
   ],
   init: R => {
     sfidaInit(R, 4);
@@ -195,7 +217,7 @@ G.chi = {
       )}`;
     }
     if (R.s === 'fine')
-      return `${mid(R.vinti.length > 1 ? 'Hanno indovinato nello stesso giro' : 'Ha indovinato per primo', 'mu')}${big(NN(R.vinti))}<div class="row svelati">${R.sq
+      return `${mid(R.solo ? 'Gli altri hanno sbagliato il nome: vince' : R.vinti.length > 1 ? 'Hanno indovinato nello stesso giro' : 'Ha indovinato per primo', 'mu')}${big(NN(R.vinti))}<div class="row svelati">${R.sq
         .map(i => {
           const x = R.c[R.seg[i]];
           return `<div style="--h:${col(i)}">${chiFaccia(x)}<p>${N(i)} aveva</p><b>${esc(x.t)}</b></div>`;
@@ -203,18 +225,18 @@ G.chi = {
         .join('')}</div>${again('Altra partita')}`;
     const a = chiTurno(R),
       b = dopo(R, a),
-      stato = `<div class="row">${R.sq.map(i => `<span class="chip nudo t ${i === a ? 'attivo' : ''}" style="--h:${col(i)}">${N(i)}<b>${R.vinti.includes(i) ? ico('check') : chiRestano(R, i)}</b></span>`).join('')}</div>`;
+      stato = `<div class="row">${R.sq.map(i => `<span class="chip nudo t ${i === a ? 'attivo' : ''}" style="--h:${col(i)}">${N(i)}<b>${R.vinti.includes(i) ? ico('check') : R.out[i] ? ico('x') : chiRestano(R, i)}</b></span>`).join('')}</div>`;
     if (R.f === 'esito') {
       const si = R.vinti.includes(a) && R.seg[b] === R.prova,
         x = R.c[R.prova];
-      return `${stato}${mid(`${N(a)} dice`)}${chiFaccia(x, 'grande')}${big(esc(x.t))}${mid(si ? 'Giusto! Era il personaggio segreto.' : 'No, non è il personaggio. Al prossimo giro saltano il turno.')}${btn('chiN', 'Avanti', 'pri')}`;
+      return `${stato}${mid(`${N(a)} dice`)}${chiFaccia(x, 'grande')}${big(esc(x.t))}${mid(si ? 'Giusto! Era il personaggio segreto.' : `No, non è il personaggio. ${R.out[a] ? `${N(a)}: partita finita.` : 'Al prossimo giro saltano il turno.'}`)}${btn('chiN', 'Avanti', 'pri')}`;
     }
     const testa =
       R.f === 'chiede'
         ? mid(`<b>${N(a)}</b> fa una domanda a <b>${N(b)}</b>${R.q == null ? '' : `: «${CHI_DOMANDE[R.q].t}»`}`)
         : R.f === 'abbassa'
           ? mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, abbassate i personaggi esclusi`)
-          : mid(`${N(a)}, quale nome dite?`);
+          : mid(`${N(a)}, quale nome dite?${S.chiN === 'perso' ? ' Se sbagliate avete perso' : ''}`);
     return `${stato}${testa}${chiScacchiera(R, a, R.f === 'tenta' ? 'chiPr' : 'chiT')}${
       R.f === 'chiede'
         ? row(
@@ -286,7 +308,7 @@ G.chi = {
           v: 'facce',
           k: `cp${R.id}.${R.n}`,
           t: 'Chi è?',
-          s: 'Se sbagliate saltate il prossimo turno.',
+          s: S.chiN === 'perso' ? 'Attenti: se sbagliate avete perso.' : 'Se sbagliate saltate il prossimo turno.',
           my: null,
           o: caselle().filter(([i]) => !R.via[a].includes(i)),
         };
@@ -361,6 +383,9 @@ const chiAggiungi = t => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  chiNo: v => {
+    S.chiN = v;
+  },
   chiF: v => (S.R.filtro = v),
   chiQ: v => {
     S.chiQ = +v;

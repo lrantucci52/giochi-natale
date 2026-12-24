@@ -129,11 +129,24 @@ const nomApri = R => {
 const nomGiudica = (R, id) => R.gr[R.giri[R.c]].map((x, g) => [g, x]).filter(([, x]) => !x.ko && !x.ids.includes(id));
 const nomVotanti = (R, c) => here().filter(p => p.f || R.vt[c]?.[p.id] || (tel(p.id) && !Tel.perso(p))),
   nomNo = (R, c, g) => Object.entries(R.vt[c] || {}).filter(([i, v]) => P(i) && !P(i).off && v.no.includes(g)).length;
-const nomPt = (R, c, g) => {
+const nomBase = (R, c, g) => {
   const x = R.gr[c][g];
   return (
     R.esi[c]?.[g] ?? R.ov[c + '.' + g] ?? (x.ko || nomNo(R, c, g) > nomVotanti(R, c).length / 2 ? 0 : x.ids.length > 1 ? 5 : 10)
   );
+};
+// con S.nom.x la parola di chi è rimasto l'unico ad averne scritta una valida vale 20
+const nomPt = (R, c, g) => {
+  const n = nomBase(R, c, g),
+    solo =
+      S.nom.x &&
+      n === 10 &&
+      R.esi[c]?.[g] == null &&
+      R.ov[c + '.' + g] == null &&
+      here().length > 1 &&
+      !R.gr[c].some((_, k) => k !== g && nomBase(R, c, k)) &&
+      !here().some(p => R.ov[`${c}.${p.id}`]);
+  return solo ? 20 : n;
 };
 const nomFatti = R => {
   const c = R.giri[R.c],
@@ -374,6 +387,18 @@ G.nomi = {
       ),
     ],
     [
+      'Se scrivi solo tu',
+      S.nom.x ? 'La parola vale 20, quando gli altri non hanno trovato niente' : 'La parola vale 10, come le altre uniche',
+      seg(
+        'nomU',
+        [
+          [0, '10 punti'],
+          [1, '20 punti'],
+        ],
+        S.nom.x,
+      ),
+    ],
+    [
       'Tempo per votare',
       'Per ogni categoria. Se avete votato tutti si va avanti prima',
       seg(
@@ -549,15 +574,18 @@ Object.assign(ACT, {
     S.R.cat = nomBuone(S.nom.c);
     nomVia(S.R);
   },
+  nomU: v => {
+    S.nom.x = +v;
+  },
   nomH: () => S.R.s === 'scrive' && nomPrimo(S.R, 'tv'),
   nomS: () => S.R.s === 'scrive' && nomFerma(S.R),
-  // punti a mano: 10, 5, 0 e da capo. Si parte da quello che c'è
+  // punti a mano: (20,) 10, 5, 0 e da capo. Si parte da quello che c'è
   nomT: v => {
     const R = S.R,
       c = R.giri[R.c],
       k = `${c}.${v}`,
       ora = v in R.gr[c] ? nomPt(R, c, +v) : R.ov[k];
-    R.ov[k] = { 10: 5, 5: 0 }[ora] ?? 10;
+    R.ov[k] = { 20: 10, 10: 5, 5: 0 }[ora] ?? (S.nom.x ? 20 : 10);
   },
   nomI: () => {
     const R = S.R;

@@ -10,8 +10,6 @@ REGOLE.comuni = {
     { t: 'Punti', o: [['In gara', 'i punti contano per la classifica della serata'], ['Per svago', 'la classifica non cambia']] },
     { t: 'Chi risponde', o: [['Tutti', 'ognuno risponde per sé'], ['Solo i capitani', 'risponde solo il telefono del capitano, per tutta la squadra']] },
     { t: 'Tono delle frasi', o: [['Soft', 'le può leggere anche la nonna'], ['Hard', 'sconce e scomode'], ['Tutte e due', 'un po’ e un po’']] },
-    { t: 'La parola segreta', o: [['Sui telefoni', 'la vede solo chi la deve vedere'], ['Sulla TV', 'chi non la deve vedere si gira']] },
-    { t: 'Chi è senza telefono', o: [['Su un telefono', 'legge la parola su quello di un altro'], ['Sulla TV', 'la legge lì, e chi non la deve vedere si gira']] },
     { t: 'Le frasi', o: [['Pronte', 'le propone la TV e si possono cambiare'], ['Inventate da voi', 'le inventate al momento. Se non vi viene niente, la TV suggerisce']] },
   ],
 };
@@ -39,23 +37,23 @@ REGOLE.tabu = {
       'Fare gesti, indicare oggetti o fare rumori con la bocca. Cantare invece si può.',
     ]],
     ['Punti', [
-      'Parola indovinata: 1 punto in più. Taboo: 1 punto in meno. Passo: niente.',
+      'Parola indovinata: 1 punto a voi. Taboo e passo: 1 punto a ognuna delle altre squadre, se non avete scelto diverso.',
       'La carta rimasta a metà quando finisce il tempo non conta.',
       'A fine turno le carte appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
     ]],
     ['Chi vince', [
-      'La squadra con più punti dopo l’ultimo turno. Se sono pari, vincono insieme.',
+      'La squadra con più punti dopo l’ultimo turno. Se in testa sono pari, un turno di spareggio a testa: fate parlare il più bravo. Ancora pari: vincono insieme.',
       'In classifica: 3 punti a ognuno della squadra che vince.',
     ]],
   ],
   scelte: [
-    { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. L’ideale è che tutti parlino almeno una volta.' },
+    { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno parla almeno una volta, come nella scatola, ma mai più di 6 turni a squadra.' },
+    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Tempo', s: 'Quanto dura un turno.' },
   ],
   nostre: [
-    'Nella scatola ogni Taboo e ogni passo danno 1 punto agli avversari. Qui il Taboo toglie 1 punto a voi e i passo sono gratis, ma contati.',
-    'Nella scatola il pareggio si gioca con un turno in più. Qui si vince insieme.',
+    'Nella scatola i passo sono senza limite, perché ognuno regala un punto agli altri. Qui di solito sono 3: si può cambiare.',
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
@@ -64,19 +62,19 @@ REGOLE.manche = {
   chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',
   parti: [
     ['Prima di iniziare', [
-      'Si fanno le squadre. Nel mazzo ci sono 25 parole, le stesse per tutte e tre le manche: ricordatevele.',
+      'Si fanno le squadre. Nel mazzo ci sono 25 parole, 40 se siete più di 10: le stesse per tutte e tre le manche, ricordatevele.',
       'La parola appare solo sul telefono di chi fa indovinare. Basta un telefono per squadra.',
     ]],
     ['Il turno', [
       'Uno fa indovinare e la sua squadra ha {tempo}. Poi tocca a un’altra squadra.',
-      'Indovinata: si tocca «Presa». Se non viene, «Salta»: la parola va in fondo al mazzo.',
-      'Se vi scappa la parola, o un suo pezzo, quella parola non vale: premete «Salta».',
+      'Indovinata: si tocca «Presa» e ne arriva un’altra.',
+      'Se vi scappa la parola, o un suo pezzo, non vale: toccate l’altro tasto e la parola va in fondo al mazzo.',
       'Quando le parole finiscono, finisce la manche. Si rimescolano tutte e si ricomincia con la regola dopo.',
     ]],
     ['Le tre manche', [
-      '**Prima:** si spiega con tutte le parole che si vuole, ma senza dire quella giusta, i suoi pezzi, le traduzioni o le iniziali.',
-      '**Seconda:** si dice una parola sola, sempre quella. Niente gesti.',
-      '**Terza:** solo mimo. Bocca chiusa.',
+      '**Prima:** si spiega con tutte le parole che si vuole, ma senza dire quella giusta, i suoi pezzi, le traduzioni o le iniziali. Si può rispondere quante volte si vuole.',
+      '**Seconda:** si dice una parola sola, sempre quella. Niente gesti. Chi indovina ha una risposta sola: se sbaglia, si passa a un’altra parola.',
+      '**Terza:** solo mimo, e rumori se servono. Mai parole. Anche qui una risposta sola.',
     ]],
     ['Chi vince', [
       '1 punto per ogni parola presa. Dopo la terza manche vince la squadra che ne ha di più; se sono pari, vincono insieme.',
@@ -84,10 +82,14 @@ REGOLE.manche = {
     ]],
   ],
   scelte: [
+    { t: 'Quante parole', s: 'Quanto dura la partita. Nella scatola sono 40.' },
+    { t: 'Tentativi', o: [['Uno per parola', 'nelle manche 2 e 3 chi indovina ha una risposta sola, come nella scatola'], ['Liberi', 'si risponde quanto si vuole']] },
+    { t: 'Saltare nella prima manche', o: [['Non si può', 'si resta su quella parola, come nella scatola'], ['Si può', 'le parole difficili vanno in fondo al mazzo']] },
+    { t: 'La terza manche', o: [['Mimo e rumori', 'valgono anche versi e rumori, come nella scatola'], ['Solo mimo', 'bocca chiusa']] },
     { t: 'Tempo', s: 'Quanto dura un turno.' },
   ],
   nostre: [
-    'Nel gioco in scatola le carte sono 40, i turni durano 30 secondi e nella prima manche non si può saltare. Qui è più corto e nessuno resta bloccato.',
+    'Nel gioco in scatola le parole sono sempre 40 e i turni durano 30 secondi. Qui, se siete pochi, è un po’ più corto.',
   ],
   fonte: ['Time’s Up!, regolamento italiano', 'https://www.goblins.net/files/downloads/Times_Up_ITA.pdf'],
 };
@@ -100,7 +102,7 @@ REGOLE.intesa = {
     ]],
     ['Il turno', [
       'Chi suggerisce dice **una parola a testa**, alternandosi, e insieme costruisce una frase. Per esempio, per «neve»: «Cade», «bianca», «dal», «cielo».',
-      'Quando la sa, chi indovina tocca «Stop». Il tempo si ferma e ha 3 secondi per rispondere: vale la prima cosa che dice.',
+      'Quando la sa, chi indovina tocca «Stop». Il tempo si ferma e ha 3 secondi per rispondere, contati sulla TV: vale la prima cosa che dice, e se non dice niente vale come sbagliata.',
       'Chi suggerisce segna se è giusta o sbagliata. Poi arriva una parola nuova e il tempo riparte da dove era.',
       'Con «Passo» si cambia parola. Lo possono usare tutti e tre, ma il conto è uno solo.',
     ]],
@@ -118,8 +120,9 @@ REGOLE.intesa = {
   scelte: [
     { t: 'Tempo di ogni turno', o: [['45 s', 'turno veloce'], ['60 s', 'come in TV'], ['90 s', 'turno lungo'], ['Senza tempo', 'il turno finisce quando lo fermate voi']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno, come in TV'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
+    { t: 'Raddoppio', o: [['No', 'ogni parola vale 1 punto'], ['Sì', 'due volte per turno chi indovina può raddoppiare la parola dopo, senza vederla: giusta 2 punti in più, sbagliata 2 in meno, come in TV']] },
   ],
-  nostre: ['In TV la squadra può anche raddoppiare due parole, e il tempo cambia con il gioco prima. Qui no.'],
+  nostre: ['In TV il tempo dipende da come è andato il gioco prima. Qui lo scegliete voi.'],
   fonte: ['Reazione a catena, le regole raccontate da Un due tre', 'https://unduetre.altervista.org/reazione-a-catena-le-novita-delledizione-2024-condotta-da-pino-insegno/'],
 };
 REGOLE.canta = {
@@ -156,7 +159,7 @@ REGOLE.chi = {
       'Si fa **una** domanda da sì o no: «È una donna?», «È ancora in vita?».',
       'Gli altri rispondono la verità. Poi si abbassano i personaggi esclusi e tocca alla squadra dopo.',
       'Se alla domanda non si può rispondere sì o no, se ne fa un’altra.',
-      'Invece della domanda si può tentare il nome. Se è sbagliato, si salta il turno dopo.',
+      'Invece della domanda si può tentare il nome. Attenti: chi sbaglia ha perso, se non avete scelto diverso. Se resta in gioco una squadra sola, vince lei.',
     ]],
     ['Chi vince', [
       'Chi indovina il nome per primo. Il giro però si completa: se nello stesso giro ci riesce anche un altro, si vince insieme.',
@@ -166,9 +169,9 @@ REGOLE.chi = {
   scelte: [
     { t: 'Personaggi', o: [['Tutti', 'persone reali e inventate'], ['Persone reali', 'solo gente vera'], ['Inventati', 'film, serie, fumetti e cartoni'], ['Solo italiani', 'solo personaggi italiani']] },
     { t: 'Sulla scacchiera', s: 'Quanti personaggi restano in gioco. Più sono, più dura.' },
+    { t: 'Se sbagli il nome', o: [['Hai perso', 'siete fuori, come nella scatola'], ['Salti un turno', 'e poi si continua']] },
   ],
   nostre: [
-    'Nella scatola chi sbaglia il nome ha perso subito. Qui salta un turno.',
     'Nella scatola il personaggio si pesca e si gioca in due. Qui lo scegliete voi e si gioca fino in quattro.',
   ],
   fonte: ['Indovina chi? (Guess Who?), regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/guess-who/'],
@@ -184,8 +187,8 @@ REGOLE.navale = {
     ]],
     ['Il turno', [
       'Si sceglie una casella, per esempio C4, entro {tempo}. Se il tempo finisce, il colpo parte a caso.',
-      '**Acqua:** non c’è niente, tocca agli altri.',
-      '**Colpito:** c’è una nave. Si tira ancora, fino a 3 tiri in un turno.',
+      '**Acqua:** non c’è niente.',
+      '**Colpito:** c’è una nave. Che si colpisca o no, poi tocca agli altri: se volete più tiri lo scegliete prima.',
       '**Affondata:** la nave è stata colpita in tutte le sue caselle, e si vede intera. Chi la perde fa una mini penitenza.',
     ]],
     ['Chi vince', [
@@ -195,10 +198,12 @@ REGOLE.navale = {
   ],
   scelte: [
     { t: 'Quanto lunga?', o: [['Veloce, 8 × 8', 'mare piccolo, si colpisce più spesso'], ['Classica, 10 × 10', 'il mare di sempre']] },
+    { t: 'I tiri', o: [['Uno', 'uno a testa, colpito o no, come nella scatola'], ['Fino a 3', 'chi colpisce tira ancora, al massimo 3 tiri per turno'], ['A salve', 'ogni turno tanti tiri quante navi avete ancora a galla: è una variante ufficiale']] },
+    { t: 'Le navi', o: [['Possono toccarsi', 'si possono mettere anche attaccate, come nella scatola'], ['Non si toccano', 'come su carta: tra due navi c’è almeno una casella di mare. Di spigolo possono stare vicine']] },
     { t: 'Tempo', s: 'Quanto c’è per scegliere dove sparare.' },
   ],
   nostre: [
-    'Nella versione su carta due navi non possono toccarsi e c’è un colpo a testa. Qui possono toccarsi, e chi colpisce tira ancora.',
+    'Nella scatola si gioca in due. Qui fino in quattro, e ognuno spara a quello dopo.',
   ],
   fonte: ['Battaglia navale', 'https://it.wikipedia.org/wiki/Battaglia_navale_(gioco)'],
 };
@@ -226,7 +231,7 @@ REGOLE.tris = {
 /* quiz */
 REGOLE.sapientoni = {
   scopo: 'Rispondere alle domande del tabellone e arrivare alla fine con più punti degli altri.',
-  chi: 'Da 2 a 8, squadre o persone.',
+  chi: 'Da 2 a 8 squadre, o fino a 30 persone ognuna per sé.',
   parti: [
     ['Il tabellone', [
       'Ogni colonna è una categoria. Le caselle valgono da 100 a 500: più valgono, più la domanda è difficile.',
@@ -252,7 +257,7 @@ REGOLE.sapientoni = {
       'Poi ci sono 45 secondi per scrivere la risposta. Giusta: la puntata si aggiunge. Sbagliata: si toglie.',
     ]],
     ['Chi vince', [
-      'Chi ha più punti dopo la finale. In classifica: 3 punti al primo e 1 al secondo. Se in testa sono pari, 3 a testa e niente al secondo.',
+      'Chi ha più punti dopo la finale. In classifica: 3 punti al primo e 1 al secondo. Se in testa sono pari c’è lo spareggio: una domanda secca, e vale il primo che si prenota.',
     ]],
   ],
   scelte: [
@@ -335,10 +340,12 @@ REGOLE.numero = {
       'Poi appaiono tutti insieme, dal più vicino al più lontano.',
     ]],
     ['Punti', [
-      '1 punto a chi va più vicino, sopra o sotto è uguale. Se in due sono alla stessa distanza, 1 a testa.',
+      '1 punto a chi va più vicino, sopra o sotto è uguale se non avete scelto «Senza superare». Se in due sono alla stessa distanza, 1 a testa.',
     ]],
   ],
-  scelte: [],
+  scelte: [
+    { t: 'Chi vince', o: [['Il più vicino', 'sopra o sotto non importa'], ['Senza superare', 'il più vicino tra chi non supera la risposta. Se la superano tutti, il più vicino']] },
+  ],
 };
 REGOLE.stress = {
   scopo: 'Rispondere a cinque domande facili mentre qualcuno fa di tutto per distrarvi.',
@@ -369,14 +376,15 @@ REGOLE.cinque = {
       'Gli altri votano se le risposte valgono. In parità valgono.',
     ]],
     ['Punti', [
-      'Se valgono: 1 punto. Se no: mini penitenza.',
+      'Se valgono: 1 punto. Se no: mini penitenza, e la stessa frase passa a un altro, che non può ripetere le risposte già dette. Se sbagliano in tre si cambia frase.',
     ]],
     ['Chi vince', ['Chi arriva per primo al traguardo.']],
   ],
   scelte: [
     { t: 'Traguardo', s: 'Quanti punti servono per vincere la gara.' },
+    { t: 'Se sbagli', o: [['Ci prova un altro', 'la stessa frase passa a un altro, al massimo due volte'], ['Solo penitenza', 'la frase finisce lì']] },
   ],
-  nostre: ['Nella scatola, se uno sbaglia, la stessa frase passa a chi viene dopo. Qui c’è la mini penitenza e la frase cambia.'],
+  nostre: ['Nella scatola non ci sono penitenze, e se nessuno risponde il punto va a chi aveva provato per primo. Qui non lo prende nessuno.'],
   fonte: ['5 Second Rule, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/5-second-rule/'],
 };
 
@@ -397,11 +405,11 @@ REGOLE.impostore = {
     ['Il voto', [
       'Si discute per {tempo}, poi si vota in segreto. Non si può votare se stessi.',
       'Se in testa sono pari si rivota una volta. Se sono ancora pari non viene scoperto nessuno.',
-      'Si vota una volta sola, anche se gli impostori sono di più.',
+      'Se gli impostori sono di più si continua: chi è fuori non parla e non vota, gli altri dicono un’altra parola e rivotano.',
       'L’impostore scoperto ha un’ultima possibilità: un tentativo per dire la parola degli altri.',
     ]],
     ['Punti', [
-      '1 punto a chi ha votato un impostore. 2 a ogni impostore non scoperto. 1 all’impostore scoperto che indovina la parola.',
+      '1 punto a chi ha votato un impostore. 2 a ogni impostore non scoperto. 1 all’impostore scoperto che indovina la parola, e la partita finisce lì.',
     ]],
   ],
   scelte: [
@@ -410,9 +418,10 @@ REGOLE.impostore = {
     { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
+    { t: 'Quante votazioni', o: [['Finché serve', 'si va avanti finché li trovate tutti, o restano tanti quanti gli altri: allora vincono loro'], ['Una per impostore', 'due impostori, due voti']] },
+    { t: 'Se scoperto indovina la parola', o: [['1 punto', 'a lui, e 1 a chi l’aveva votato'], ['Vince lui', '3 punti a lui e niente agli altri']] },
     { t: 'Tempo', s: 'Quanto si discute prima del voto.' },
   ],
-  nostre: ['Nel gioco da cui viene si continua a votare finché gli impostori sono tutti fuori, o vincono loro. Qui è un voto solo, così nessuno resta a guardare.'],
   fonte: ['Undercover, come si gioca', 'https://yanstarstudio.com/undercover-how-to-play'],
 };
 REGOLE.lupus = {
@@ -656,13 +665,13 @@ REGOLE.carte = {
     ]],
     ['Il turno', [
       'Sulla TV appare una frase con uno, due o tre buchi. Ognuno la completa con le sue carte, nell’ordine che vuole.',
-      'Con una carta libera scrivete quello che vi pare.',
+      'Con una carta libera scrivete quello che vi pare. Se i buchi sono tre, prima di scegliere ricevete una carta in più.',
       'Le frasi appaiono una alla volta, senza nomi, e qualcuno le legge ad alta voce. In tanti se ne leggono al massimo 8: chi resta fuori ha la precedenza dopo.',
       'Ognuno vota la più bella, mai la propria. Poi si scopre chi le ha scritte.',
       'Le carte usate si ripescano. Una volta a partita si può cambiare tutta la mano.',
     ]],
     ['Punti', [
-      '1 punto per ogni voto ricevuto, e 1 in più alla frase più votata.',
+      '1 punto per ogni voto ricevuto, e 1 in più alla frase più votata. Con il giudice, 1 punto solo alla frase che sceglie lui.',
     ]],
     ['Chi vince', [
       'Chi ha più punti dopo l’ultima frase. In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
@@ -670,12 +679,13 @@ REGOLE.carte = {
   ],
   scelte: [
     { t: 'Quante frasi', s: 'Quanto dura la partita.' },
+    { t: 'Chi sceglie la più bella', o: [['Votano tutti', 'mai la propria'], ['Un giudice', 'uno diverso a ogni frase, come nella scatola: quella volta non gioca, legge e decide']] },
     { t: 'Carte in mano', s: 'Più ne avete, più c’è da scegliere.' },
     { t: 'Carte libere a testa', s: 'Quante volte in tutta la partita potete scrivere voi.' },
     { t: 'Tempo per scegliere', s: 'Quanto c’è per completare ogni frase.' },
   ],
   nostre: [
-    'Nel gioco in scatola le carte in mano sono 10 e a ogni giro sceglie un giudice. Qui votano tutti.',
+    'Nel gioco in scatola le carte in mano sono 10 e a ogni giro sceglie un giudice. Qui di solito votano tutti, così nessuno resta fermo.',
   ],
   fonte: ['Cards Against Humanity, regolamento', 'https://officialgamerules.org/game-rules/cards-against-humanity/'],
 };
@@ -690,7 +700,7 @@ REGOLE.meme = {
       'In tanti non si leggono tutti: chi resta fuori ha la precedenza dopo.',
     ]],
     ['Punti', [
-      'Con almeno 6 battute: 3 punti alla più votata, 2 alla seconda, 1 alla terza. Con meno, 3 punti solo alla prima.',
+      'Con almeno 6 battute: 3 punti alla più votata, 2 alla seconda, 1 alla terza. Con meno, 3 punti solo alla prima. Con il giudice, 3 punti a chi sceglie lui.',
     ]],
     ['Chi vince', [
       'Chi ha più punti dopo l’ultima foto. In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
@@ -698,13 +708,14 @@ REGOLE.meme = {
   ],
   scelte: [
     { t: 'Chi sceglie la foto', o: [['A caso', 'la pesca il sito'], ['Uno di voi', 'ogni volta una persona diversa, tra 6 foto']] },
+    { t: 'Chi sceglie la più divertente', o: [['Votano tutti', 'mai la propria'], ['Un giudice', 'uno diverso a ogni foto, come nella scatola: quella volta non scrive, legge e decide']] },
     { t: 'Quante foto', s: 'Quanto dura la partita.' },
     { t: 'Quante battute si leggono', s: 'Quante ne appaiono sulla TV per ogni foto.' },
     { t: 'Tempo per scrivere', s: 'Quanto c’è per ogni foto.' },
     { t: 'Foto vostre', s: 'Le foto che aggiungete si mescolano ai meme. Con almeno 6 si può giocare solo con le vostre.' },
   ],
   nostre: [
-    'Nel gioco in scatola si usano battute già scritte e sceglie un giudice, che dà un punto solo. Qui le scrivete voi e votano tutti.',
+    'Nel gioco in scatola si usano battute già scritte e sceglie un giudice, che dà un punto solo. Qui le scrivete voi, e di solito votano tutti.',
   ],
   fonte: ['What Do You Meme?, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/what-do-you-meme/'],
 };
@@ -721,7 +732,7 @@ REGOLE.nomi = {
       'Si può consegnare anche con qualche casella vuota: vale zero solo quella.',
     ]],
     ['Il controllo', [
-      'Si guarda una categoria alla volta. Chi non è d’accordo con una parola tocca «Non valido» dal suo telefono.',
+      'Si guarda una categoria alla volta. Chi non è d’accordo con una parola tocca «Non valida» dal suo telefono.',
       'Se lo fa più della metà, la parola non vale.',
     ]],
     ['Punti', [
@@ -733,18 +744,19 @@ REGOLE.nomi = {
     ]],
   ],
   scelte: [
-    { t: 'Il tempo parte', o: [
-      ['Quando finisce il primo', 'gli altri hanno solo il tempo che resta'],
-      ['Quando finiscono in 2', 'serve che consegnino in due'],
-      ['Quando finiscono in 3', 'serve che consegnino in tre'],
-      ['Dall’inizio', 'il tempo è uguale per tutti e si può usare tutto, anche se qualcuno ha già finito'],
+    { t: 'Il tempo', o: [
+      ['Dopo il primo', 'parte quando uno ha scritto tutto: gli altri hanno solo quello che resta'],
+      ['Dopo 2', 'parte quando hanno scritto tutto in due'],
+      ['Dopo 3', 'parte quando hanno scritto tutto in tre'],
+      ['Tempo massimo', 'uguale per tutti dalla lettera, e si può usare tutto anche se qualcuno ha già finito'],
     ] },
     { t: 'Quanto tempo', s: 'Quanto resta da quando il tempo parte.' },
     { t: 'Quante lettere', s: 'Quanto dura la partita.' },
-    { t: 'Quali lettere', o: [['Solo lettere italiane', 'niente H, J, K, W, X e Y'], ['Anche le altre', 'possono uscire tutte']] },
+    { t: 'Quali lettere', o: [['Italiane', 'niente H, J, K, W, X e Y'], ['Facili', 'niente nemmeno Q, U e Z'], ['Tutte', 'può uscire tutto l’alfabeto']] },
+    { t: 'Se scrivi solo tu', o: [['10 punti', 'come ogni parola che ha una persona sola'], ['20 punti', 'se in una categoria sei l’unico ad avere una parola valida, vale doppio']] },
     { t: 'Tempo per votare', s: 'Quanto c’è per controllare ogni categoria. Se avete votato tutti si va avanti prima.' },
   ],
-  nostre: ['C’è chi dà 20 punti a chi è l’unico ad avere scritto qualcosa in quella categoria. Qui il massimo è 10.'],
+  nostre: ['Ogni famiglia ha le sue regole. Queste sono le più comuni; le altre si scelgono prima.'],
   fonte: ['Nomi, cose, città: le regole', 'https://www.nostrofiglio.it/giochi/nomi-cose-citta'],
 };
 REGOLE.bomba = {
@@ -817,12 +829,14 @@ REGOLE.tombola = {
       'Se vincono in più persone con lo stesso numero, il premio si divide.',
     ]],
     ['Punti', [
-      'In classifica: 1 punto per ambo, terno, quaterna e cinquina, 3 per la tombola.',
+      'In classifica: 1 punto per ambo, terno, quaterna e cinquina, 3 per la tombola. 1 anche per il tombolino, se lo giocate.',
     ]],
   ],
   scelte: [
     { t: 'Cartelle su ogni telefono', o: [['Una', 'una a testa'], ['Due', 'due a testa'], ['Tre', 'tre a testa'], ['Solo di carta', 'la TV fa solo da tabellone']] },
     { t: 'Premi', o: [['Senza soldi', 'si gioca per i punti'], ['Con i soldi', 'dite quanto c’è in palio e il sito lo divide tra i premi']] },
+    { t: 'Chi vince un premio', o: [['Può vincere anche il prossimo', 'pure con la stessa riga'], ['Non con la stessa riga', 'per il premio dopo gli serve un’altra riga, o un’altra cartella']] },
+    { t: 'Tombolino', s: 'Se è acceso si continua dopo la tombola, e c’è un premio anche per chi la fa per secondo.' },
     { t: 'Estrazione', o: [['A mano', 'si preme per ogni numero'], ['Ogni 6 s', 'va da sola, veloce'], ['Ogni 10 s', 'va da sola, con calma']] },
   ],
   fonte: ['Come si gioca a tombola', 'https://filmora.wondershare.it/christmas/come-si-gioca-tombola.html'],
@@ -851,7 +865,7 @@ REGOLE.oca = {
       'Chi non beve usa una bibita, o fa quello che c’è scritto in «Se non bevi». Chi guida non beve.',
     ]],
     ['Chi vince', [
-      'Chi arriva all’ultima casella con il numero esatto. Chi lo supera torna indietro dei passi in più.',
+      'Chi arriva all’ultima casella con il numero esatto. Chi lo supera torna indietro dei passi in più, se non avete scelto che basta arrivarci.',
       'Chi vince distribuisce 10 sorsi, al massimo 3 a persona. In classifica: 3 punti, anche a tutta la sua squadra.',
     ]],
   ],
@@ -860,6 +874,8 @@ REGOLE.oca = {
     { t: 'Le oche', o: [['Una a testa', 'ognuno ha la sua, fino a 10 persone'], ['A squadre', 'una per squadra, tira ogni volta una persona diversa']] },
     { t: 'Chi comincia', o: [['A caso', 'l’ordine lo decide il sito'], ['Il più alto', 'tirate tutti: comincia chi fa di più. Chi è pari ritira'], ['Il più basso', 'tirate tutti: comincia chi fa di meno. Chi è pari ritira']] },
     { t: 'Il tabellone', o: [['Corto, 30', 'partita veloce'], ['Normale, 50', 'la strada è più lunga']] },
+    { t: 'L’arrivo', o: [['Numero esatto', 'chi supera l’ultima casella torna indietro, come nell’oca classica'], ['Basta arrivarci', 'vince anche chi la supera: si finisce prima']] },
+    { t: 'Se raggiungi un’altra oca', o: [['Niente', 'state insieme sulla stessa casella'], ['Vi scambiate', 'lei va dove eri tu prima di tirare, come nell’oca classica']] },
   ],
   nostre: [
     'L’oca classica ha 63 caselle. Ponte, locanda, pozzo, labirinto, prigione e morte ci sono ancora: qui sono taxi, after, bagno, macchina, posto di blocco ed ex.',

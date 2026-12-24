@@ -81,11 +81,11 @@ const fresh = () => ({
   liv: 't', // tono delle frasi: s soft, h hard, t tutti e due
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
   con: 'scegli', // Quanto mi conosci?: si 'scegli' tra quattro risposte o si 'scrivi'
-  tabu: 3, // Taboo: turni per squadra
+  tabu: 0, // Taboo: turni per squadra (0 = tutti parlano una volta)
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
-  oca: { p: '', n: 50, o: '', d: [] }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere
+  oca: { p: '', n: 50, o: '', d: [], a: '', s: 0 }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere, a 'basta' se per vincere basta arrivarci, s 1 se ci si scambia di posto
   dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio
   vostre: {}, // gioco: 1 = frasi e domande inventate da voi invece di quelle pronte
   passi: {}, // gioco: quante parole si possono saltare in un turno (99 = senza limite)
@@ -131,21 +131,29 @@ const fresh = () => ({
   lup: null,
   beve: false,
   libero: { t: '', n: 1, sel: [] },
+  nav: { colpo: 'uno', largo: 0 }, // Battaglia navale: tiri per turno (uno | tre | salve), 1 se le navi non si toccano
+  chiN: 'perso', // Indovina chi: chi sbaglia il nome ha 'perso' oppure 'salta' un turno
+  cinP: 1, // Cinque secondi: 1 se la frase sbagliata passa a un altro
+  numS: 0, // Chi va più vicino: 1 se non si può superare la risposta
+  tomR: 0, // Tombola: 1 se non si vincono due premi con la stessa riga
+  tomB: 0, // Tombola: 1 se c'è anche il tombolino
+  intRad: 0, // L'intesa vincente: 1 se si può raddoppiare
+  manR: { n: 0, salta: 0, uno: 1, rumori: 1 }, // Tre manche: parole (0 da sole), si salta nella prima, un tentativo solo, rumori nella terza
+  tabP: 'loro', // Taboo: ogni Taboo e ogni passo danno un punto agli altri, oppure 'meno' (il Taboo ne toglie uno a chi parla)
   sec: 60,
-  segreti: 'tel', // parole segrete: 'tel' sui telefoni, 'gira' sulla TV con gli altri di spalle
   bombaM: 'tel',
   miccia: 'm', // La bomba: corta, media o lunga
-  car: { f: 5, n: 7, l: 1, t: 90 }, // Carte: frasi, carte in mano, carte libere, secondi
-  mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre
+  car: { f: 5, n: 7, l: 1, t: 90, g: 0 }, // Carte: frasi, carte in mano, carte libere, secondi, 1 se sceglie un giudice
+  mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [] }, // Trivia: quante domande, secondi, categorie (nessuna = tutte)
-  imp: { cat: true, aiuto: false, n: 0, inf: 0, voti: 'fine' }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato, votazioni
+  imp: { cat: true, aiuto: false, n: 0, inf: 0, voti: 'fine', vince: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato, votazioni, 1 se vince chi, scoperto, indovina la parola
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
   conC: 1, // Quanto mi conosci: quante domande può cambiare chi è di turno (dal computer si cambia sempre)
   // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), dopo quanti che finiscono,
-  // secondi che restano agli altri, secondi dall'inizio, secondi per votare (0 = senza tempo), quali lettere (it | facili | tutte), già uscite
+  // secondi che restano agli altri, secondi dall'inizio, secondi per votare (0 = senza tempo), quali lettere (it | facili | tutte), 1 se chi è l'unico ad avere scritto prende 20, già uscite
   nom: {
     c: ['Nome di persona', 'Cosa', 'Città', 'Animale', 'Personaggio famoso', 'Motivo per lasciare qualcuno'],
     mie: [],
@@ -156,6 +164,7 @@ const fresh = () => ({
     t: 90,
     v: 30,
     l: 'it',
+    x: 0,
     uscite: [],
   },
   ril: false, // Lo faresti per soldi: dopo il voto si chiede la cifra a chi ha detto no

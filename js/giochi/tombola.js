@@ -1,6 +1,6 @@
 // Gioco: Tombola. La TV estrae e tiene il tabellone; le cartelle stanno sui telefoni e si segnano da sole, oppure sono di carta.
 // Premi: js/tv/premi.js. La smorfia: js/testi/smorfia.js.
-const PASSI = [2, 3, 4, 5, 15]; // quanti numeri servono, premio per premio: sulla stessa riga, l'ultimo su tutta la cartella
+const PASSI = [2, 3, 4, 5, 15, 15]; // quanti numeri servono, premio per premio: sulla stessa riga, l'ultimo su tutta la cartella
 // una cartella: 3 righe da 9 caselle, 5 numeri per riga, almeno uno per colonna (0 = vuota)
 const cartella = () => {
   for (;;) {
@@ -50,8 +50,17 @@ const segnati = (g, usciti, livello) => {
 };
 const haVinto = (R, id) => {
   const u = new Set(R.u);
-  return cartelle(R, id).some(g => segnati(g, u, R.liv) >= PASSI[R.liv]);
+  return cartelle(R, id).some((g, k) => tomBuone(R, id, g, k, u).length > 0);
 };
+// dove ha vinto: le righe, oppure la cartella intera ('*') per tombola e tombolino. Una riga già premiata non conta più, se si è
+// scelto così (S.tomR); la cartella che ha fatto tombola non fa anche il tombolino. R.gia = { id: ['cartella.riga'] }
+const tomBuone = (R, id, g, k, u) => {
+  const gia = R.gia?.[id] || [],
+    si = x => g.slice(x * 9, x * 9 + 9).filter(n => n && u.has(n)).length;
+  if (R.liv >= 4) return !gia.includes(k + '.*') && segnati(g, u, 4) >= 15 ? [k + '.*'] : [];
+  return [0, 1, 2].filter(x => si(x) >= PASSI[R.liv] && !(S.tomR && gia.includes(`${k}.${x}`))).map(x => `${k}.${x}`);
+};
+const tomNomi = () => (S.tomB ? [...TOMBOLA, 'Tombolino'] : TOMBOLA);
 const tomVoce = n => {
   if (!S.voce || !S.sound || !self.speechSynthesis) return;
   try {
@@ -85,17 +94,19 @@ const tomEstrai = R => {
   tomControlla(R);
   if (R.s === 'gioco') tomOgni(R);
 };
-const tomPremio = (R, i) => (premi('tombola').on ? premiDividi('tombola').v[i] : 0);
+const tomPremio = (R, i) => (premi('tombola').on ? premiDividi('tombola').v[i] || 0 : 0);
 const tomTabellone = R => {
   const u = new Set(R.u),
     ora = R.u.at(-1);
   return `<div class="tabellone" role="img" aria-label="Numeri usciti: ${R.u.length} su 90">${Array.from({ length: 90 }, (_, i) => `<span class="${i + 1 === ora ? 'ora' : u.has(i + 1) ? 'si' : ''}">${i + 1}</span>`).join('')}</div>`;
 };
 const tomScala = R =>
-  `<div class="tappe">${TOMBOLA.map((t, i) => {
-    const w = R.w[i];
-    return `<div class="${i === R.liv && R.s !== 'fine' ? 'ora' : w ? 'si' : ''}"><b>${t}${tomPremio(R, i) ? `<span>${euro(tomPremio(R, i))}</span>` : ''}</b><small>${w ? NN(w) : i === R.liv ? 'Si gioca per questo' : '&nbsp;'}</small></div>`;
-  }).join('')}</div>`;
+  `<div class="tappe">${tomNomi()
+    .map((t, i) => {
+      const w = R.w[i];
+      return `<div class="${i === R.liv && R.s !== 'fine' ? 'ora' : w ? 'si' : ''}"><b>${t}${tomPremio(R, i) ? `<span>${euro(tomPremio(R, i))}</span>` : ''}</b><small>${w ? NN(w) : i === R.liv ? 'Si gioca per questo' : '&nbsp;'}</small></div>`;
+    })
+    .join('')}</div>`;
 
 G.tombola = {
   n: 'Tombola',
@@ -145,25 +156,38 @@ G.tombola = {
           [1, 'Con i soldi'],
         ],
         premi('tombola').on ? 1 : 0,
-      )}${R.altre ? `<h3>Estrazione</h3>${tomTempi()}<label class="row">Voce che legge i numeri <button class="sw" role="switch" aria-checked="${!!S.voce}" data-a="tomV" data-v="" aria-label="Voce che legge i numeri"></button></label>` : `<div class="row">${apriScelte('Numeri automatici e voce')}</div>`}</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
+      )}${
+        R.altre
+          ? `<h3>Chi vince un premio</h3>${seg(
+              'tomR',
+              [
+                [0, 'Può vincere anche il prossimo'],
+                [1, 'Non con la stessa riga'],
+              ],
+              S.tomR,
+            )}<label class="row">Tombolino, a chi fa tombola per secondo <button class="sw" role="switch" aria-checked="${!!S.tomB}" data-a="tomB" data-v="" aria-label="Tombolino"></button></label><h3>Estrazione</h3>${tomTempi()}<label class="row">Voce che legge i numeri <button class="sw" role="switch" aria-checked="${!!S.voce}" data-a="tomV" data-v="" aria-label="Voce che legge i numeri"></button></label>`
+          : `<div class="row">${apriScelte('Altre scelte')}</div>`
+      }</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
     if (R.s === 'fine')
-      return `${big('Tombola!')}${mid(R.w[4]?.length ? `Vince <b>${NN(R.w[4])}</b>` : 'Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${TOMBOLA.map(
-        (t, i) =>
-          `<div><b style="min-width:6rem">${t}</b><span class="g">${R.w[i]?.length ? NN(R.w[i]) : 'Nessuno'}</span>${tomPremio(R, i) && R.w[i]?.length ? `<b>${euro(cent(tomPremio(R, i) / R.w[i].length))}${R.w[i].length > 1 ? ' a testa' : ''}</b>` : ''}</div>`,
-      ).join('')}</div>${again('Altra partita')}`;
+      return `${big('Tombola!')}${mid(R.w[4]?.length ? `Vince <b>${NN(R.w[4])}</b>` : 'Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${tomNomi()
+        .map(
+          (t, i) =>
+            `<div><b style="min-width:6rem">${t}</b><span class="g">${R.w[i]?.length ? NN(R.w[i]) : 'Nessuno'}</span>${tomPremio(R, i) && R.w[i]?.length ? `<b>${euro(cent(tomPremio(R, i) / R.w[i].length))}${R.w[i].length > 1 ? ' a testa' : ''}</b>` : ''}</div>`,
+        )
+        .join('')}</div>${again('Altra partita')}`;
     const ora = R.u.at(-1);
     if (R.s === 'vinto') {
       const L = here(),
         n = R.sel.length;
-      return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${big(n ? `${TOMBOLA[R.liv]}!` : `Chi ha fatto ${TOMBOLA[R.liv].toLowerCase()}?`)}${
+      return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${big(n ? `${tomNomi()[R.liv]}!` : `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`)}${
         n
           ? mid(
               `<b>${NN(R.sel)}</b>${tomPremio(R, R.liv) ? `: ${euro(cent(tomPremio(R, R.liv) / n))}${n > 1 ? ' a testa' : ''}` : ''}`,
             )
           : ''
-      }${mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu')}${pick(L)}${row(n ? btn('tomOk', R.liv < 4 ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
+      }${mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu')}${pick(L)}${row(n ? btn('tomOk', tomNomi()[R.liv + 1] ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
     }
-    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${TOMBOLA[R.liv]} con la cartella di carta`, 'sm')}`;
+    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${tomNomi()[R.liv]} con la cartella di carta`, 'sm')}`;
   },
   tel: (R, id) => {
     if (!R.q || R.s === 'set')
@@ -173,9 +197,9 @@ G.tombola = {
       k: 'tom' + R.id,
       c: cartelle(R, id),
       u: R.u,
-      t: R.s === 'fine' ? 'Partita finita' : `Si gioca per: ${TOMBOLA[R.liv].toLowerCase()}`,
-      w: TOMBOLA.filter((_, i) => R.w[i]?.includes(id)),
-      ora: R.s === 'vinto' && R.sel.includes(id) ? TOMBOLA[R.liv] : '',
+      t: R.s === 'fine' ? 'Partita finita' : `Si gioca per: ${tomNomi()[R.liv].toLowerCase()}`,
+      w: tomNomi().filter((_, i) => R.w[i]?.includes(id)),
+      ora: R.s === 'vinto' && R.sel.includes(id) ? tomNomi()[R.liv] : '',
     };
   },
   uscito: () => {},
@@ -201,6 +225,10 @@ Object.assign(ACT, {
     S.tomT = +v;
     if (S.R.u.length || !S.tomT) tomOgni(S.R);
   },
+  tomR: v => {
+    S.tomR = +v;
+  },
+  tomB: () => (S.tomB = S.tomB ? 0 : 1),
   tomV: () => (S.voce = !S.voce),
   tomP: v => (premi('tombola').on = !!+v),
   tomVia: () => (S.R.s = 'gioco'),
@@ -221,9 +249,14 @@ Object.assign(ACT, {
   tomOk: () => {
     const R = S.R;
     R.w[R.liv] = [...R.sel];
-    give(R.sel, R.liv < 4 ? 1 : 3);
+    give(R.sel, R.liv === 4 ? 3 : 1);
+    if (R.q) {
+      const u = new Set(R.u);
+      for (const id of R.sel.filter(tel))
+        ((R.gia ||= {})[id] ||= []).push(...cartelle(R, id).flatMap((g, k) => tomBuone(R, id, g, k, u)));
+    }
     R.sel = [];
-    if (R.liv === 4) {
+    if (!tomNomi()[R.liv + 1]) {
       R.s = 'fine';
       return vittoria();
     }

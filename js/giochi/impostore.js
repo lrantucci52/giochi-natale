@@ -15,7 +15,7 @@ G.impostore = {
     'Non si ripete una parola già detta. Poi discutete per {tempo} e si vota.',
     'Se gli impostori sono più di uno si va avanti: chi è fuori non parla e non vota, gli altri dicono un’altra parola e rivotano.',
     'Con «Infiltrato» nessuno sa di bluffare: quasi tutti hanno la stessa parola, qualcuno ne ha una simile, come panettone e pandoro.',
-    '1 punto a chi ha votato un impostore, 2 a ogni impostore non scoperto, 1 all’impostore scoperto che indovina la parola.',
+    '1 punto a chi ha votato un impostore, 2 a ogni impostore non scoperto, 1 all’impostore scoperto che indovina la parola: se volete, in quel caso vince lui.',
   ],
   init: R => {
     R.ps = mix(here()).map(p => p.id);
@@ -97,6 +97,18 @@ G.impostore = {
               : []),
           ]
         : []),
+      [
+        'Se scoperto indovina la parola',
+        S.imp.vince ? 'Vince da solo: 3 punti a lui, niente a chi l’ha scoperto' : '1 punto a lui, e 1 a chi l’aveva votato',
+        seg(
+          'impL',
+          [
+            [0, '1 punto'],
+            [1, 'Vince lui'],
+          ],
+          S.imp.vince ? 1 : 0,
+        ),
+      ],
     ];
   },
   segreto: (R, id) => {
@@ -285,6 +297,9 @@ Object.assign(ACT, {
   impN: v => {
     S.imp.n = +v;
   },
+  impL: v => {
+    S.imp.vince = +v;
+  },
   impQ: v => {
     S.imp.voti = v;
   },
@@ -343,7 +358,9 @@ Object.assign(ACT, {
       if (!R.fuori.includes(i)) d[i] = (d[i] || 0) + 2;
       else if (R.w && i === R.top) d[i] = (d[i] || 0) + 1;
     });
-    award(Object.entries(d));
+    // «Vince lui»: chi si salva indovinando la parola prende tutto
+    if (R.w && R.reg.vince) for (const i in d) d[i] = i === R.top ? 3 : 0;
+    award(Object.entries(d).filter(x => x[1]));
     R.s = 5;
   },
 });
