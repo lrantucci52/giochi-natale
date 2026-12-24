@@ -81,6 +81,7 @@ node tests/struttura.js                      pochi secondi: file pronti aggiorna
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D)
+node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
