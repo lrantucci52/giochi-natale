@@ -299,7 +299,7 @@ const T = (n, c, x = '') => {
     };
     return [prova(0, [-5, 2]), prova(1, [-5, 2]), prova(1, [7, 2])];
   }, id);
-  T('Chi va più vicino: senza superare la risposta', num.join() === '1,0,1', num);
+  T('Chi va più vicino: senza superare la risposta', num.join() === '1,0,', num);
 
   /* L'oca */
   const oca = await J(() => {

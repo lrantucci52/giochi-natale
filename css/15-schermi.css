@@ -712,6 +712,11 @@
     grid-column: 3;
     grid-row: 1 / 3;
   }
+  .partita .cast .big {
+    font-size: 27px;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
   .cinque.quattro {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -752,7 +757,25 @@
     min-height: 8rem;
   }
 }
+@media (max-width: 360px) {
+  .partita .cast .big {
+    font-size: 22px;
+  }
+}
 @media (max-height: 500px) {
+  .cast {
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+  .cast > div {
+    flex: 0 1 18rem;
+    min-width: 0;
+    padding: 0.2rem 0.5rem;
+    gap: 0.3rem;
+  }
+  .cast .av {
+    font-size: 2.2rem;
+  }
   .partita .top h1 small {
     display: none;
   }

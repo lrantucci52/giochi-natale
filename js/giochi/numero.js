@@ -16,7 +16,7 @@ G.numero = {
     [
       'Chi vince',
       S.numS
-        ? 'Il più vicino tra chi non supera la risposta. Se la superano tutti, il più vicino'
+        ? 'Il più vicino tra chi non supera la risposta. Se la superano tutti, nessun punto'
         : 'Il più vicino, sopra o sotto',
       seg(
         'numS',
@@ -51,7 +51,7 @@ G.numero = {
               .filter(x => x[1] !== '')
               .sort((x, y) => Math.abs(x[1] - a) - Math.abs(y[1] - a))
               .map(([k, v]) => `<span class="chip" aria-pressed="${R.sel.includes(k)}">${av(k)}${N(k)}&ensp;${f(+v)}</span>`)
-              .join('')}</div>${again()}`
+              .join('')}</div>${S.numS && !R.sel.length && Object.values(R.v).some(v => v !== '') ? mid('L’avete superata tutti: nessun punto.') : ''}${again()}`
     }`;
   },
   svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,
@@ -77,9 +77,9 @@ Object.assign(ACT, {
       a = tx(R).c,
       tutti = Object.entries(R.v).filter(x => x[1] !== '' && isFinite(x[1])),
       sotto = S.numS ? tutti.filter(x => +x[1] <= a) : [],
-      e = sotto.length ? sotto : tutti,
+      e = S.numS ? sotto : tutti,
       m = Math.min(...e.map(x => Math.abs(x[1] - a)));
-    if (!e.length) return say('Scrivete almeno un numero');
+    if (!tutti.length) return say('Scrivete almeno un numero');
     R.sel = e.filter(x => Math.abs(x[1] - a) === m).map(x => x[0]);
     give(R.sel, 1);
     R.s = 3;

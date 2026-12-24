@@ -73,7 +73,7 @@ REGOLE.intesa = {
     ]],
     ['Che cosa non si può fare', [
       'Dire la parola, un suo pezzo o una sua variante, neanche in un’altra lingua: vale come risposta sbagliata.',
-      'Dire due parole di fila, o aiutarsi con i gesti.',
+      'Dire due parole di fila, o aiutarsi con i gesti. Con l’apostrofo vale come una parola sola: «cos’è».',
     ]],
     ['Punti', [
       'Giusta: 1 punto in più. Sbagliata: 1 punto in meno, ma mai sotto zero. Passo: niente.',
@@ -83,7 +83,7 @@ REGOLE.intesa = {
     ]],
   ],
   scelte: [
-    { t: 'Tempo di ogni turno', o: [['45 s', 'turno veloce'], ['60 s', 'come in TV'], ['90 s', 'turno lungo'], ['Senza tempo', 'il turno finisce quando lo fermate voi']] },
+    { t: 'Tempo di ogni turno', o: [['45 s', 'turno veloce'], ['60 s', 'più o meno come in TV'], ['90 s', 'turno lungo'], ['Senza tempo', 'il turno finisce quando lo fermate voi']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno, come in TV'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Raddoppio', o: [['No', 'ogni parola vale 1 punto'], ['Sì', 'due volte per turno chi indovina può raddoppiare la parola dopo, senza vederla: giusta 2 punti in più, sbagliata 2 in meno, come in TV. Se la passate, il raddoppio è perso']] },
   ],
@@ -153,7 +153,7 @@ REGOLE.navale = {
     ['Il turno', [
       'Si sceglie una casella, per esempio C4, entro {tempo}. Se il tempo finisce, il colpo parte a caso.',
       '**Acqua:** non c’è niente.',
-      '**Colpito:** c’è una nave. Che si colpisca o no, poi tocca agli altri: se volete più tiri lo scegliete prima.',
+      '**Colpito:** c’è una nave. Quanti tiri avete dipende da che cosa avete scelto; di solito uno.',
       '**Affondata:** la nave è stata colpita in tutte le sue caselle, e si vede intera. Chi la perde fa una mini penitenza.',
     ]],
     ['Chi vince', [
@@ -309,8 +309,10 @@ REGOLE.numero = {
     ]],
   ],
   scelte: [
-    { t: 'Chi vince', o: [['Il più vicino', 'sopra o sotto non importa'], ['Senza superare', 'il più vicino tra chi non supera la risposta. Se la superano tutti, il più vicino']] },
+    { t: 'Chi vince', o: [['Il più vicino', 'sopra o sotto non importa'], ['Senza superare', 'il più vicino tra chi non supera la risposta. Se la superano tutti, nessun punto']] },
   ],
+  nostre: ['In Wits & Wagers si scommette anche sulle risposte degli altri, e vince sempre chi va più vicino senza superare.'],
+  fonte: ['Wits & Wagers, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/wits-and-wagers/'],
 };
 REGOLE.stress = {
   scopo: 'Rispondere a cinque domande facili mentre qualcuno fa di tutto per distrarvi.',
@@ -387,6 +389,7 @@ REGOLE.impostore = {
     { t: 'Se scoperto indovina la parola', o: [['1 punto', 'a lui, e 1 a chi l’aveva votato'], ['Vince lui', '3 punti a lui e niente agli altri']] },
     { t: 'Tempo', s: 'Quanto si discute prima del voto.' },
   ],
+  nostre: ['In Undercover gli infiltrati vincono quando resta un solo altro giocatore. Qui basta che siano tanti quanti gli altri, e i punti sono i nostri.'],
   fonte: ['Undercover, come si gioca', 'https://yanstarstudio.com/undercover-how-to-play'],
 };
 REGOLE.lupus = {
@@ -473,6 +476,8 @@ REGOLE.vero = {
     { t: 'Quanti raccontano', s: 'Quante persone, una alla volta.' },
     { t: 'Tempo', s: 'Quanto si possono fare domande a chi racconta.' },
   ],
+  nostre: ['Di solito si dicono due verità e una bugia, e gli altri cercano la bugia. Qui si racconta una cosa sola, vera o inventata.'],
+  fonte: ['Due verità e una bugia (Two truths and a lie)', 'https://officialgamerules.org/game-rules/two-truths-and-a-lie/'],
 };
 REGOLE.completa = {
   scopo: 'Completare una frase, e poi capire chi ha scritto che cosa.',
@@ -868,6 +873,8 @@ REGOLE.cavalli = {
     { t: 'Quanti cavalli', s: 'Più sono, più è difficile indovinare.' },
     { t: 'Chi beve un sorso', o: [['Chi perde', 'tutti, tranne chi ha il cavallo vincente'], ['Chi ha l’ultimo', 'solo chi ha puntato su quello che arriva ultimo'], ['Decide chi vince', 'fa bere chi vuole, fino a 3 sorsi'], ['Nessuno', 'si gioca solo per i punti']] },
   ],
+  nostre: ['Con le carte i cavalli sono i quattro assi: si gira una carta alla volta e avanza quello dello stesso seme. Qui corrono da soli, ognuno con la sua percentuale.'],
+  fonte: ['Corsa dei cavalli con le carte (Horserace)', 'https://en.wikipedia.org/wiki/Horserace_(drinking_game)'],
 };
 
 /* fuori dai giochi: stesse voci, chiavi che non sono in G */
@@ -885,7 +892,8 @@ REGOLE.santa = {
     ]],
     ['Variante con furto', [
       'Si può fare a voce, con «Chi scarta adesso». Invece di prendere un pacco nuovo si può rubare un regalo già aperto. Chi lo perde sceglie subito un altro pacco.',
-      'Ogni regalo si ruba al massimo due volte. In questo caso i voti si danno alla fine.',
+      'Nello stesso turno un regalo si ruba una volta sola, e dopo tre furti il turno finisce. Alla fine chi ha scartato per primo può fare un ultimo scambio.',
+      'In questo caso i voti si danno alla fine.',
     ]],
   ],
   scelte: [

@@ -155,7 +155,7 @@ const santaView = () => {
     }${bye}</div>`;
   }
   if (s.k < 0)
-    return `<div class="stage"><h2>Pronti sotto l’albero?</h2>${btn('santaNext', 'Estrai la prima persona', 'pri')}${santaChi()}${s.m === 'ordine' ? '<p class="rule">Variante con furto: invece di prendere un pacco nuovo si può rubare un regalo già aperto. Chi lo perde sceglie subito un altro pacco. Ogni regalo si ruba al massimo due volte. In questo caso date i voti alla fine.</p>' : ''}${bye}</div>`;
+    return `<div class="stage"><h2>Pronti sotto l’albero?</h2>${btn('santaNext', 'Estrai la prima persona', 'pri')}${santaChi()}${s.m === 'ordine' ? '<p class="rule">Variante con furto: invece di prendere un pacco nuovo si può rubare un regalo già aperto. Chi lo perde sceglie subito un altro pacco. Nello stesso turno un regalo si ruba una volta sola, e dopo tre furti il turno finisce. Alla fine chi ha scartato per primo può fare un ultimo scambio. In questo caso date i voti alla fine.</p>' : ''}${bye}</div>`;
   if (s.k >= s.o.length) {
     const b = Object.values(s.v),
       m = Math.max(...b.map(x => x.v)),
