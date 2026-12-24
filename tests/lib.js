@@ -91,9 +91,12 @@ const finte = c =>
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#58a"/><circle cx="400" cy="300" r="180" fill="#fc5"/></svg>',
     });
   });
+// VP=820x1180 lo schermo principale è un tablet (o un telefono) invece della TV
+const VP = process.env.VP?.split('x').map(Number);
 const tv = async (b, o = {}) => {
   const c = await b.newContext({
-    viewport: o.vp || { width: 1920, height: 1080 },
+    viewport: o.vp || (VP ? { width: VP[0], height: VP[1] } : { width: 1920, height: 1080 }),
+    hasTouch: !!VP,
     reducedMotion: o.calm ? 'reduce' : 'no-preference',
   });
   await finte(c);
