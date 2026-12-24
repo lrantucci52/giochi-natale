@@ -1,0 +1,343 @@
+/* TV: il tavolo dei giochi di carte (js/tv/panno.js, js/tv/tavolo.js) */
+.tavolo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 25%);
+  gap: 1.8rem;
+  width: 100%;
+  flex: 1;
+  min-height: 26rem;
+}
+/* il tavolo non arriva dal basso come le altre pagine: le carte stanno sopra e lo seguirebbero male */
+.nuova .stage > .tavolo {
+  animation: none;
+}
+.panno {
+  border-radius: 2.4rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 42%, #2f8a60, #1d6545 58%, #134a32);
+  box-shadow:
+    inset 0 0 0 0.55rem #0d3524,
+    inset 0 0 0 0.65rem #ffffff1f,
+    inset 0 0.6rem 3.4rem #0007;
+}
+#strato {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 2.4rem;
+  color: #fff;
+}
+#strato > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition:
+    transform var(--v, 0.55s) cubic-bezier(0.25, 0.8, 0.3, 1) var(--rit, 0s),
+    opacity 0.3s var(--rit, 0s);
+}
+#strato.fermo > div,
+#strato.fermo .gira {
+  transition: none;
+}
+.cr {
+  width: var(--cw);
+  height: var(--ch);
+  transform-style: preserve-3d;
+}
+.gira {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1) var(--rit, 0s);
+}
+.gira.giu {
+  transform: rotateY(180deg);
+}
+.davanti,
+.dietro {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--cw) * 0.055);
+  backface-visibility: hidden;
+  background: #fdfbf4;
+  box-shadow:
+    0 0 0 1px #0003,
+    0 0.15rem 0.5rem #0005;
+}
+.davanti + .dietro {
+  transform: rotateY(180deg);
+}
+.gira img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nel .dietro,
+.sotto .dietro {
+  box-shadow: 0 0 0 1px #0002;
+}
+.vince .davanti {
+  box-shadow:
+    0 0 0 0.28rem #ffd60a,
+    0 0.5rem 1.6rem #0008;
+}
+.perde .gira {
+  filter: brightness(0.72);
+  transition:
+    filter 0.3s 0.5s,
+    transform 0.45s;
+}
+.pz {
+  width: 0;
+  height: 0;
+  white-space: nowrap;
+}
+.chi {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.9rem 0.25rem 0.25rem;
+  border-radius: 3rem;
+  background: #0009;
+  font-size: max(14px, 1.1rem);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.chi .av {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.lat .chi {
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.3rem 0.5rem 0.4rem;
+  border-radius: 1.2rem;
+  width: 7.2rem;
+}
+.chi b {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lat .chi b {
+  max-width: 100%;
+  font-size: max(13px, 1rem);
+}
+.tocca .chi {
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 0 0.25rem #ffd60a;
+}
+.quante {
+  font-size: max(13px, 0.95rem);
+  font-weight: 600;
+}
+.conto {
+  display: grid;
+  grid-template-columns: 7.2rem 6.1rem;
+  align-items: center;
+  width: max-content;
+  gap: 0 0.6rem;
+  transform-origin: left;
+}
+.conto > * {
+  transform: translateY(-50%);
+}
+.conto > span {
+  display: grid;
+  gap: 0.3rem;
+}
+.conto .facce {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 0;
+}
+.conto .facce .av + .av {
+  margin-left: -0.7em;
+}
+.conto b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  font-size: max(13px, 1.1rem);
+  line-height: 1.15;
+}
+.conto strong {
+  font-size: 3.4rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: right;
+}
+.conto.su strong {
+  color: #ffd60a;
+}
+
+/* a destra: chi tocca, la briscola, i punti */
+.tavlato {
+  display: grid;
+  align-content: center;
+  gap: 1.3rem;
+  text-align: left;
+  overflow: auto;
+  padding: 0.3rem;
+}
+.tavlato > .big {
+  text-align: left;
+}
+.tavlato > .row {
+  justify-content: flex-start;
+}
+.tavturno {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.tavturno .av {
+  width: 4rem;
+  height: 4rem;
+}
+.tavturno p {
+  flex: 1;
+}
+.tavturno small,
+.tavinfo small {
+  display: block;
+  color: var(--mu);
+  font-size: max(14px, 1.05rem);
+}
+.tavturno p b {
+  display: block;
+  font-size: clamp(24px, 2.2rem, 100px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.orat {
+  font-size: clamp(26px, 2.6rem, 110px);
+}
+.orat.fine {
+  color: var(--ac);
+}
+.tavinfo {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.tavinfo b {
+  font-size: clamp(20px, 1.6rem, 72px);
+  text-transform: capitalize;
+}
+.semino {
+  width: 3.2rem;
+  height: 3.2rem;
+  flex: none;
+}
+.tavvinte {
+  display: grid;
+  background: var(--card);
+  border-radius: 1.2rem;
+  padding: 0.4rem 1.2rem;
+}
+.tavvinte p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  font-size: max(15px, 1.15rem);
+}
+.tavvinte p + p {
+  border-top: 1px solid var(--sep);
+}
+.tavvinte span {
+  flex: 1;
+}
+.tavvinte i {
+  display: flex;
+  gap: 0.35rem;
+}
+.tavvinte u {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: var(--fill);
+}
+.tavvinte .si {
+  background: var(--gn);
+}
+.tifo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.6rem;
+  color: var(--mu);
+  font-size: 0.8rem;
+}
+.tifo .av {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+/* le carte di chi gioca senza telefono */
+.tvmano {
+  display: grid;
+  gap: 0.8rem;
+}
+.tvcarte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr));
+  gap: 0.5rem;
+}
+.tvcarte button {
+  padding: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: transform 0.12s;
+}
+.tvcarte button:hover {
+  transform: translateY(-0.4rem);
+}
+.tvcarte button:disabled {
+  opacity: 0.4;
+}
+.tvcarte img {
+  display: block;
+  width: 100%;
+}
+/* chi si siede */
+.siedono {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  width: min(100%, 76rem);
+}
+.siedono.cop {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.siedono .preso,
+.fuorit .preso {
+  box-shadow: inset 0 0 0 0.2rem var(--acf);
+}
+.fuorit {
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
+  .tavolo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 58vh auto;
+    flex: none;
+  }
+  .siedono.cop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

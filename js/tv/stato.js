@@ -84,6 +84,7 @@ const fresh = () => ({
   tabu: 3, // Taboo: turni per squadra
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
+  tav: {}, // giochi di carte: { gioco: scelte fatte prima di iniziare } (js/tv/tavolo.js)
   oca: { p: '', n: 50, o: '' }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso'
   dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio
   vostre: {}, // gioco: 1 = frasi e domande inventate da voi invece di quelle pronte

@@ -1,0 +1,6 @@
+Carte napoletane (carte/n00.webp ... n39.webp)
+Dal file «Carte napoletane al completo.jpg» di Wikimedia Commons, rilasciato dall'autore nel pubblico dominio:
+https://commons.wikimedia.org/wiki/File:Carte_napoletane_al_completo.jpg
+Ritagliate, centrate e ripulite per questo sito.
+
+I dorsi delle carte (carte/*-dietro.webp) e i simboli dei semi sono disegnati per questo sito.

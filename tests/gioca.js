@@ -9,6 +9,7 @@ const NT = +process.env.TEL || 0,
   GIRI = +process.env.GIRI || 3,
   OUT = process.env.OUT || __dirname + '/out/foto';
 fs.mkdirSync(OUT, { recursive: true });
+const GIOCO_CARTE = ['briscola'];
 (async () => {
   const b = await L.chromium.launch();
   const p = await L.tv(b);
@@ -250,6 +251,14 @@ fs.mkdirSync(OUT, { recursive: true });
       if (NT && !NV) await att(250);
       else await click('nomT', R(has('nomT'))?.[1]);
       return NV ? undefined : 'attesa';
+    }
+    // giochi di carte: chi ha il telefono gioca da lì, per gli altri passa il tempo e gioca il computer
+    if (GIOCO_CARTE.includes(g)) {
+      if (st.s === 'fine') return 'fine';
+      if (st.s === 'gioco' && NT && Math.random() < 0.6) {
+        await att(250);
+        return 'attesa';
+      }
     }
     // L’oca: mentre i dadi volano e le oche camminano si aspetta; con i telefoni tira e sceglie chi è di turno
     if (g === 'oca') {

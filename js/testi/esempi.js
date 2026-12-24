@@ -1,5 +1,6 @@
 // Un turno tipo, mostrato nelle regole di ogni gioco.
 const ESEMPI = {
+ "briscola": "Briscola: coppe. Anna gioca il tre di denari, Luca l’asso di denari: sta prendendo lui, 21 punti. Poi Sara mette il due di coppe: è briscola e prende tutto lei.",
  "vero": "Anna racconta: “Ho dormito in una stalla in Umbria.” Gli altri fanno domande, poi votano vero o falso. Se è inventata, prende il punto chi ha detto falso.",
  "cinque": "Frase: “Dimmi tre cose che porti in spiaggia.” OK. Risposta: “Telo, crema, birra!” Se le dice prima del suono, è un punto.",
  "probabile": "“Chi è più probabile che vomiti in un taxi?” Tutti votano un nome. Cinque votano Luca: chi l’ha votato prende il punto.",
