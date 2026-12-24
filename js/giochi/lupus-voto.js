@@ -305,6 +305,10 @@ Object.assign(ACT, {
   lupV1: () => {
     const R = S.R;
     basta(R);
+    if (R.L.chiedi) {
+      R.s = 'gufo'; // il narratore ha usato il PC: il nome del gufo si dice adesso, davanti a tutti
+      return;
+    }
     R.sos = [];
     R.ct = null;
     dico(R, racconta('voto'));
@@ -376,5 +380,6 @@ Object.assign(ACT, {
           ? racconta('grazia', { nome: name(salvo) })
           : racconta('nessuno'),
     );
+    lupAvanti(R);
   },
 });

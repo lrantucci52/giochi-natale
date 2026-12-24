@@ -323,7 +323,7 @@ const Tel = {
       mis = pid && misTel(pid);
     if (mis) s.mis = mis;
     if (pid && inPausa()) s.pa = puoRiprendere(pid) ? 2 : 1;
-    if (pid && Comando.puo(pid))
+    if (pid && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
         ...Comando.schermata(),
         ad: Comando.admin() === pid ? 1 : 0,

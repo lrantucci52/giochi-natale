@@ -6,7 +6,7 @@ const lupOzioso = (R, k, id) => {
     n = L.notte;
   if (k === 'mitomane' && L.mito?.id === id) return 'Sei rimasto un contadino: di notte non fai più niente.';
   const si =
-    { lupo: morde(R), veggente: true, gufo: true, guardia: morde(R), mitomane: n === 2, medium: false, strega: false }[k] ||
+    { lupo: morde(R), veggente: true, gufo: true, guardia: protegge(R), mitomane: n === 2, medium: false, strega: false }[k] ||
     false;
   if (si) return '';
   if (k === 'medium' && n > 1) return L.rogo ? 'Non devi scegliere nessuno.' : 'Al rogo non è ancora andato nessuno.';
@@ -84,7 +84,7 @@ const lupAdesso = (R, id) => {
           mitomane: `Hai scelto ${name(mia)}. Domattina scopri che cosa sei diventato.`,
         }[k],
       ]);
-    if (k === 'guardia' && lupTel() && morde(R) && lupVietato(R))
+    if (k === 'guardia' && lupTel() && protegge(R) && lupVietato(R))
       r.push([
         'Stanotte non vale',
         `${lupVietato(R) === id ? 'Proteggere te' : name(lupVietato(R))}. Lo hai già scelto la notte scorsa, e due notti di fila lo stesso nome non si può.`,
@@ -101,20 +101,22 @@ const lupAdesso = (R, id) => {
     ]);
   if (k === 'lupo') r.push(['I lupi sono', tuoi.length ? `${names([id, ...tuoi])}` : 'Solo tu.']);
   if (k === 'massoni' && tuoi.length) r.push(['L’altro massone è', names(tuoi)]);
-  if (k === 'veggente' && L.visioni[id]?.length)
+  const visti = k === 'veggente' ? (L.visioni[id] || []).filter(v => R.s !== 'notte' || v !== mia) : [];
+  if (visti.length)
     r.push([
-      'Finora hai scoperto',
-      L.visioni[id].map(v => `${name(v)}: ${L.vis0[v] ? 'è un lupo' : 'non è un lupo'}`).join('\n'),
+      R.s === 'notte' ? 'Prima avevi scoperto' : 'Finora hai scoperto',
+      visti.map(v => `${name(v)}: ${L.vis0[v] ? 'è un lupo' : 'non è un lupo'}`).join('\n'),
     ]);
   if (k === 'medium' && L.notte > 1 && L.rogo && R.s !== 'rogo')
     r.push(['I morti dicono', `${name(L.rogo)} ${L.eraLupo ? 'era un lupo' : 'non era un lupo'}.`]);
-  if (k === 'strega')
+  if (k === 'strega' && !L.usatoPc)
     r.push([
       'Pozioni rimaste',
       [L.heal && 'quella che salva', L.pois && 'quella che elimina'].filter(Boolean).join(' e ') || 'nessuna',
     ]);
   return r;
 };
+const lupMitPc = (R, id) => !lupTel() && lupPc() && R.s === 'notte' && R.L.notte === 2 && R.L.r[id] === 'mitomane' && vivo(R, id);
 // la carta girata: fig la figura, p che cosa sapere adesso, i la spiegazione con l'esempio, atti le scelte che si fanno sulla carta
 const lupCarta = (R, id) => {
   const L = R.L,
@@ -123,8 +125,17 @@ const lupCarta = (R, id) => {
     inizio = R.s === 'ruoli',
     strega = R.s === 'strega' && k === 'strega' && vivo(R, id),
     // la guardia che può scegliere se stessa lo fa qui: nella pagina il suo nome non c'è, come per tutti
-    me = k === 'guardia' && S.lup.io && lupTel() && R.s === 'notte' && morde(R) && vivo(R, id) && L.prot !== id,
-    atti = strega && !L.st.ok ? stregaO(R) : me ? [['io', 'Proteggi te']] : [];
+    me = k === 'guardia' && S.lup.io && lupTel() && R.s === 'notte' && protegge(R) && vivo(R, id) && L.prot !== id,
+    // con il narratore al PC il mitomane sceglie qui, e nessun altro lo vede
+    mit = lupMitPc(R, id),
+    atti =
+      strega && !L.st.ok
+        ? stregaO(R)
+        : me
+          ? [['io', 'Proteggi te']]
+          : mit
+            ? L.vivi.filter(i => i !== id).map(i => [i, name(i)])
+            : [];
   return {
     carta: 1,
     fig: k,
@@ -140,14 +151,16 @@ const lupCarta = (R, id) => {
               ['Che cosa fai', x.b],
               ...lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel()),
             ]
-          : [...lupAdesso(R, id), ...(vivo(R, id) ? [['In breve', x.t]] : [])],
+          : [...lupAdesso(R, id), ...(vivo(R, id) && !lupAdesso(R, id).length ? [['Che cosa fai', x.t]] : [])],
     es: [
       ['Che cosa fai', x.b],
       ['Per esempio', x.e],
       ['Vinci', `${x.v[0].toUpperCase()}${x.v.slice(1)}.`],
       ['Come sai le cose', lupTel() ? x.tel : x.narr],
     ],
-    ...(atti.length ? { atti, my: strega ? L.st.v : L.sc[id] === id ? ['io'] : [], ok: 'Fatto' } : {}),
+    ...(atti.length
+      ? { atti, my: strega ? L.st.v : mit ? [L.sc[id]].filter(Boolean) : L.sc[id] === id ? ['io'] : [], ok: 'Fatto' }
+      : {}),
   };
 };
 
@@ -209,7 +222,12 @@ const lupSchermo = (R, id) => {
     );
   }
   if (R.s === 'notte') {
-    if (!lupTel()) return attesa(`Notte ${L.notte}`, 'Chiudi gli occhi. Aprili solo quando il narratore chiama il tuo ruolo.');
+    if (!lupTel())
+      return {
+        ...attesa(`Notte ${L.notte}`, 'Chiudi gli occhi. Aprili solo quando il narratore chiama il tuo ruolo.'),
+        k: `n${R.id}.${L.notte}`,
+        my: lupMitPc(R, id) ? [L.sc[id]].filter(Boolean) : undefined,
+      };
     const my = L.sc[id] ?? null;
     return {
       v: 'scegli',
@@ -224,7 +242,7 @@ const lupSchermo = (R, id) => {
       no:
         L.r[id] === 'lupo' && morde(R)
           ? diRuolo(R, 'lupo').filter(i => i !== id)
-          : L.r[id] === 'guardia' && morde(R) && lupVietato(R)
+          : L.r[id] === 'guardia' && protegge(R) && lupVietato(R)
             ? [lupVietato(R)]
             : undefined,
       fermo: my && L.r[id] === 'veggente' ? 1 : undefined, // ha già avuto la risposta: non può chiederne un'altra
@@ -244,6 +262,8 @@ const lupSchermo = (R, id) => {
   return {
     v: 'attesa',
     ...({
+      segna: { t: 'È mattina', s: 'Il narratore dice chi non si sveglia.' },
+      gufo: { t: 'Si vota', s: 'Prima si dice chi ha scelto il gufo.' },
       alba: { t: 'Sei ancora in gioco', s: 'Se stanotte è cambiato qualcosa per te, lo leggi sulla carta.' },
       giorno: { t: 'Si discute', s: 'Ascolta, accusa, difenditi. Tra poco si vota.' },
       dif: sos
@@ -297,6 +317,11 @@ Object.assign(G.lupus, {
     const L = R.L;
     if (!R.ps.includes(id) || !L) return;
     if (R.s === 'ruoli' && segretoVoto(R, id, k, 'lr')) return;
+    if (lupMitPc(R, id)) {
+      const x = Array.isArray(v) && k === `n${R.id}.${L.notte}` && v.find(i => i !== L.sc[id] && i !== id && vivo(R, i));
+      if (x) L.sc[id] = x;
+      return;
+    }
     if (R.s === 'notte' && lupTel() && Array.isArray(v)) {
       if (!lupCarta(R, id).atti?.length || k !== `n${R.id}.${L.notte}`) return;
       v = v.includes('io') ? id : null;
@@ -310,7 +335,7 @@ Object.assign(G.lupus, {
       k === `n${R.id}.${L.notte}` &&
       vivo(R, v) &&
       (v !== id || (S.lup.io && L.r[id] === 'guardia' && L.prot !== id)) &&
-      !(L.r[id] === 'guardia' && morde(R) && v === L.prot) &&
+      !(L.r[id] === 'guardia' && v === L.prot) &&
       !(L.r[id] === 'lupo' && morde(R) && eLupo(R, v)) &&
       !(L.r[id] === 'veggente' && L.sc[id])
     ) {

@@ -1,7 +1,9 @@
 // Lupus, la guida del narratore: in ogni momento gli dice chi chiamare, che cosa leggere e che cosa toccare.
-// guida(R) prepara i dati una volta sola; li mostrano il telefono del narratore (V.guida). Sulla TV non passa mai:
-// guidaTv serve solo nella partita di prova, con le persone d'esempio.
+// guida(R) prepara i dati per il suo telefono (V.guida). Sulla TV quei dati non passano mai.
+// Il narratore può usare anche il PC (lupPc): la TV gli mostra solo chi chiamare e che cosa leggere (guidaTv), uguale qualunque cosa succeda.
+// Al mattino, con gli occhi aperti, tocca chi non si sveglia: R.s 'segna'.
 const narrTel = () => attivo(P(S.lup.narr));
+const lupPc = () => !lupTel() && (!!S.R?.L?.pc || !tel(S.lup.narr));
 const chiamati = R => {
   // i ruoli da chiamare stanotte, nell'ordine giusto; si chiamano anche se eliminati, se no si capirebbe chi erano
   const n = R.L.notte,
@@ -9,13 +11,22 @@ const chiamati = R => {
   return [
     n === 1 && c('massoni') && 'massoni',
     n > 1 && c('medium') && R.L.rogo && 'medium',
-    c('guardia') && morde(R) && 'guardia',
+    c('guardia') && protegge(R) && 'guardia',
     'veggente',
     'lupo',
     c('strega') && morde(R) && 'strega',
     c('gufo') && 'gufo',
     n === 2 && c('mitomane') && 'mitomane',
   ].filter(Boolean);
+};
+// dal PC i lupi si chiamano prima del veggente: così il narratore, che li vede svegliarsi, sa già che cosa rispondergli.
+// Il criceto si sveglia la prima notte, solo per farsi vedere
+const chiamatiPc = R => {
+  const c = chiamati(R).filter(k => k !== 'lupo');
+  c.splice(c.indexOf('veggente'), 0, 'lupo');
+  if (c.includes('strega')) c.splice(c.indexOf('lupo') + 1, 0, ...c.splice(c.indexOf('strega'), 1));
+  if (R.L.notte === 1 && R.L.orig.includes('criceto')) c.splice(c.indexOf('veggente'), 0, 'criceto');
+  return c;
 };
 // il momento in cui si chiama un ruolo
 const chiamata = (R, k) => {
@@ -113,16 +124,41 @@ const guida = R => {
                 ? 'Adesso chiama il prossimo.'
                 : 'Leggi, aspetta il silenzio, poi chiama il primo ruolo.'
               : 'Li hai chiamati tutti.',
-            b: ora ? [] : [['nFine', '', 'Sveglia il villaggio', 'pri']],
+            b: ora ? [] : [[lupPc() && !L.man.lupo ? 'lupSeg' : 'nFine', '', 'Sveglia il villaggio', 'pri']],
           }),
       passi: c.map(k => [k, CHIAMATE[k].b, L.passo === k ? 'qui' : L.fatti.includes(k) ? 'fatto' : k === ora ? 'ora' : '']),
     };
   }
+  if (R.s === 'segna')
+    return {
+      t: 'Chi non si sveglia?',
+      fai: 'Fai aprire gli occhi a tutti, poi tocca chi è uscito stanotte.',
+      na: 'segna',
+      o: gente(L.vivi.map(P)),
+      nomi: 1,
+      sel: L.segna,
+      b: [['segnaF', '', L.segna.length ? 'Conferma' : 'Ci sono ancora tutti', 'pri']],
+    };
+  if (R.s === 'gufo')
+    return {
+      t: 'Chi ha scelto il gufo?',
+      fai: 'Dillo a tutti e tocca il nome: va al ballottaggio.',
+      na: 'gufoV',
+      o: gente(L.vivi.map(P)),
+      nomi: 1,
+      sel: [],
+      b: [['gufoV', 'nessuno', 'Nessuno', '']],
+    };
   if (R.s === 'alba')
     return {
       t: `Mattina del giorno ${L.notte}`,
       leggi: L.frase,
-      ...(cac || { b: [['lupG', '', fine ? 'Scopri chi ha vinto' : 'Avvia la discussione', 'pri']] }),
+      ...(cac || {
+        b: [
+          ['lupG', '', fine ? 'Scopri chi ha vinto' : 'Avvia la discussione', 'pri'],
+          ...(L.foto ? [['lupCorr', '', 'Correggi chi è uscito', '']] : []),
+        ],
+      }),
     };
   if (R.s === 'giorno')
     return {
@@ -217,28 +253,39 @@ const guida = R => {
     };
   return { t: { fine: 'Partita finita' }[R.s] || 'Lupus in fabula', fai: 'Guarda la TV.' };
 };
-// la notte sul computer: a sinistra chi chiamare, a destra che cosa leggere e toccare
+// la notte dal PC: a sinistra chi chiamare, a destra che cosa leggere. Niente nomi e niente risposte: la TV la vedono tutti
 const guidaTv = R => {
-  const g = guida(R);
-  return `<div class="guida"><div class="passi">${big(`Notte ${R.L.notte}`, 'l')}${g.passi
+  const L = R.L,
+    c = chiamatiPc(R),
+    k = L.passo,
+    x = k && CHIAMATE[k],
+    ora = c.find(y => !L.fatti.includes(y)),
+    leggi = x ? (k === 'lupo' && !morde(R) ? x.prima[0] : x.si[L.notte % x.si.length]) : L.fatti.length ? '' : L.frase;
+  return `<div class="guida"><div class="passi">${big(`Notte ${L.notte}`, 'l')}${c
     .map(
-      ([k, t, c]) =>
-        `<button class="btn ${c === 'ora' && !R.L.passo ? 'pri' : ''} ${c}" data-a="passoA" data-v="${k}" ${c === 'qui' ? 'aria-current="step"' : ''}>${c === 'fatto' ? ico('check') : ''}${esc(t)}</button>`,
+      y =>
+        `<button class="btn ${y === ora && !k ? 'pri' : ''} ${L.fatti.includes(y) ? 'fatto' : ''} ${y === k ? 'qui' : ''}" data-a="passoA" data-v="${y}" ${y === k ? 'aria-current="step"' : ''}>${L.fatti.includes(y) ? ico('check') : ''}${esc(CHIAMATE[y].b)}</button>`,
     )
-    .join('')}${btn('nFine', 'Sveglia il villaggio', g.b[0]?.[0] === 'nFine' ? 'pri' : '')}</div>
-  <div class="cosa">${R.L.passo ? `<div class="chiama">${CartaR.ruolo(R.L.passo)}<h2>${esc(g.t)}</h2></div>` : '<div class="luna"></div>'}${g.leggi ? `<div class="leggi"><small>Leggi ad alta voce</small>${esc(g.leggi)}</div>` : ''}${g.fai ? mid(esc(g.fai), 'mu') : ''}${
-    g.o?.length
-      ? `<div class="row many">${g.o.map(([v, t]) => (g.nomi ? chip(v, g.na, g.sel.includes(v)) : `<button class="chip nudo" data-a="${g.na}" data-v="${v}" aria-pressed="${g.sel.includes(v)}">${esc(t)}</button>`)).join('')}</div>`
-      : ''
-  }${g.esito ? big(esc(g.esito), 'l') : ''}${g.poi ? `<div class="leggi"><small>Alla fine leggi</small>${esc(g.poi)}</div>` : ''}${g.b
-    .filter(x => x[0] !== 'nFine')
-    .map(([a, v, t, c]) => btn(a, t, c, v))
-    .join('')}</div></div>`;
+    .join('')}${btn('lupSeg', 'Sveglia il villaggio', ora ? '' : 'pri')}</div>
+  <div class="cosa">${x ? `<div class="chiama">${CartaR.ruolo(k)}<h2>${esc(x.b)}</h2></div>` : '<div class="luna"></div>'}${leggi ? `<div class="leggi"><small>Leggi ad alta voce</small>${esc(leggi)}</div>` : ''}${mid(
+    esc(
+      x
+        ? (k === 'lupo' && !morde(R) ? 'Guarda chi sono.' : x.pc) + ' Se è già fuori, chiama lo stesso e aspetta 5 secondi.'
+        : ora
+          ? `${name(S.lup.narr)}, chiama i ruoli uno alla volta e tieni a mente le scelte: qui non si scrive niente di segreto.`
+          : 'Li hai chiamati tutti.',
+    ),
+    'mu',
+  )}${x ? `<div class="leggi"><small>Alla fine leggi</small>${esc(x.no)}</div>${btn('passoF', 'Fatto', 'pri')}` : ''}</div></div>`;
 };
+const segnaTv = R =>
+  `${big('Chi non si sveglia?', 'l')}${mid(`Tutti aprono gli occhi. ${N(S.lup.narr)}, tocca chi è uscito stanotte.`, 'mu')}<div class="row ${R.L.vivi.length > 14 ? 'many' : ''}" style="max-width:76rem">${R.L.vivi.map(i => chip(i, 'segna', R.L.segna.includes(i))).join('')}</div>${btn('segnaF', R.L.segna.length ? 'Conferma' : 'Ci sono ancora tutti', 'pri')}`;
+const gufoTv = R =>
+  `${big('Chi ha scelto il gufo?', 'l')}${mid(`${N(S.lup.narr)}, dillo a tutti e tocca il nome: va al ballottaggio.`, 'mu')}<div class="row ${R.L.vivi.length > 14 ? 'many' : ''}" style="max-width:76rem">${R.L.vivi.map(i => chip(i, 'gufoV', false)).join('')}</div>${btn('gufoV', 'Nessuno', 'sm', 'nessuno')}`;
 
 Object.assign(ACT, {
   passoA: v => {
-    if (chiamati(S.R).includes(v)) S.R.L.passo = v;
+    if (chiamati(S.R).includes(v) || chiamatiPc(S.R).includes(v)) S.R.L.passo = v;
   },
   passoF: () => {
     const L = S.R.L;

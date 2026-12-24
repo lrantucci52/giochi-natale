@@ -317,7 +317,7 @@ module.exports = () => {
     bomba: R => (R.s === 1 && R.end ? [{ che: 'quando scoppia', vede: [], fa: r => (r.end += 7000) }] : []),
     lupus: R => {
       const L = R.L;
-      if (!L?.r || ['fine', 'chi', 'set'].includes(R.s) || L.cac || !(lupTel() || narrTel())) return [];
+      if (!L?.r || ['fine', 'chi', 'set'].includes(R.s) || L.cac) return [];
       const v = L.vivi.filter(i => i !== S.lup.narr),
         a = v.find(i => L.r[i] === 'lupo'),
         b = v.find(i => L.r[i] === 'contadino'),

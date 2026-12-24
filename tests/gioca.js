@@ -379,7 +379,7 @@ fs.mkdirSync(OUT, { recursive: true });
       await click(x[0], x[1]);
       return;
     }
-    if (g === 'lupus' && !st.end && !A.some(x => !['lupNarr', 'lupSp', 'pausa'].includes(x[0]))) {
+    if (g === 'lupus' && !st.end && !A.some(x => !['lupNarr', 'lupSp', 'pausa', 'lupPc', 'lupCorr'].includes(x[0]))) {
       await att(300); // il narratore sta guidando dal suo telefono
       return 'attesa';
     }

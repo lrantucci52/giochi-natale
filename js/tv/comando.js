@@ -21,12 +21,7 @@ const Comando = {
     'pt',
     'undo',
     'zero',
-    // Lupus: le spiegazioni si aprono sulla TV; la notte della partita di prova mostra i segreti
     'lupI',
-    'passoA',
-    'passoF',
-    'nPick',
-    'stPick',
   ],
   scegli() {
     if (S.soloPc) return;

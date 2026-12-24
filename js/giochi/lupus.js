@@ -1,11 +1,11 @@
 // Lupus in fabula: scelta del narratore, ruoli, notte ed eliminazioni.
-// Racconta una persona che non gioca (modo 'narr', guidata passo per passo dal suo telefono)
+// Racconta una persona che non gioca (modo 'narr', guidata passo per passo dal suo telefono, oppure dal PC senza segreti)
 // oppure il sito (modo 'tel': tutti giocano e scelgono dal telefono).
-// R.s: chi racconta, set ruoli, ruoli in segreto, notte, strega, alba, giorno, v1 sospettati, esito, moneta, dif, v2, unico, rogo, fine.
+// R.s: chi racconta, set ruoli, ruoli in segreto, notte, strega, segna (il narratore dice chi non si sveglia), alba, giorno, gufo, v1 sospettati, esito, moneta, dif, v2, unico, rogo, fine.
 // S.lup, le regole scelte prima: ballo ballottaggio a due, obbligo ogni giorno esce qualcuno, voto 'turno' | 'insieme' | 'segreto' ('' decide il numero),
 //      svela che cosa si dice di chi esce ('no' | 'lupo' | 'ruolo'), fuori che cosa fa chi è uscito ('vota' | 'guarda' | 'sa'), calma, voce.
 // R.L: r ruolo di ognuno, vivi, notte, sc scelte dai telefoni, man scelte segnate dal narratore, passo e fatti chiamate della notte,
-//      heal/pois pozioni, rogo ultimo mandato al rogo, storia, frase da leggere adesso. Il resto è in lupus-voto, lupus-guida, lupus-telefono.
+//      pc il narratore usa il PC, foto la notte prima dei morti (per correggere), heal/pois pozioni, rogo ultimo mandato al rogo, storia, frase da leggere adesso. Il resto è in lupus-voto, lupus-guida, lupus-telefono.
 const FACOLT = Object.keys(RUOLI).filter(k => !RUOLI[k].base);
 const lupTel = () => S.lup.modo === 'tel';
 const lupGente = () => (lupTel() ? conTel(here()) : here().filter(p => p.id !== S.lup.narr));
@@ -31,6 +31,7 @@ const lupVietato = R => {
   const x = R.L.prot;
   return x && vivo(R, x) ? x : null;
 };
+const protegge = R => R.L.notte > 1; // la guardia comincia dalla seconda notte, come nel gioco in scatola
 const morde = R => R.L.notte > 1 || !S.lup.calma; // la prima notte può essere senza vittima
 
 /* la storia: una frase diversa per ogni momento; se racconta il sito, la legge anche a voce */
@@ -86,7 +87,20 @@ const lupCheck = R => {
 const nuovaNotte = R => {
   const L = R.L;
   L.notte++;
-  Object.assign(L, { sc: {}, man: {}, morti: [], st: { v: [], ok: false }, vitt: null, gufo: null, passo: null, fatti: [] });
+  if (narrTel()) L.pc = 0;
+  Object.assign(L, {
+    sc: {},
+    man: {},
+    morti: [],
+    segna: [],
+    foto: null,
+    chiedi: 0,
+    st: { v: [], ok: false },
+    vitt: null,
+    gufo: null,
+    passo: null,
+    fatti: [],
+  });
   R.s = 'notte';
   R.sel = [];
   dico(R, L.notte === 1 ? racconta('inizio') + ' ' + racconta('notte') : racconta('notte'));
@@ -96,7 +110,9 @@ const nuovaNotte = R => {
 };
 // chi ha indicato un ruolo stanotte (i veggenti possono essere due, se il mitomane lo è diventato)
 const scelte = (R, k) =>
-  !diRuolo(R, k).length ? [] : (lupTel() ? diRuolo(R, k).map(i => R.L.sc[i]) : [R.L.man[k]]).filter(v => v && vivo(R, v));
+  !diRuolo(R, k).length
+    ? []
+    : (lupTel() || !R.L.man[k] ? diRuolo(R, k).map(i => R.L.sc[i]) : [R.L.man[k]]).filter(v => v && vivo(R, v));
 const vittima = R => {
   if (!morde(R)) return null;
   const c = scelte(R, 'lupo').filter(i => !eLupo(R, i)),
@@ -106,19 +122,29 @@ const vittima = R => {
     t = [...new Set(c)].filter(i => n(i) === m);
   return t.length ? t[rnd(t.length)] : null;
 };
-const risolvi = R => {
-  const L = R.L,
-    v = L.vitt,
+// la notte com'era prima dei morti: se il narratore ha sbagliato si torna qui
+const NOTTE = ['vivi', 'storia', 'r', 'heal', 'pois', 'mito', 'cac', 'prot'];
+// se racconta il sito nessuno deve toccare niente: dopo l'alba e dopo il rogo si va avanti da soli
+const lupAvanti = R => {
+  if (lupTel() && !R.L.cac) clock(R.s === 'alba' ? 25 : 18);
+};
+// detti: chi non si sveglia lo dice il narratore dal PC. Se no si calcola da quello che è stato scelto
+const risolvi = (R, detti) => {
+  const L = R.L;
+  L.foto = JSON.stringify(NOTTE.map(k => L[k] ?? null));
+  const v = detti ? null : L.vitt,
     prima = [...L.vivi],
-    g = morde(R) && scelte(R, 'guardia').find(i => i !== L.prot),
-    st = diRuolo(R, 'strega').length ? L.st.v : [],
+    g = !detti && protegge(R) && scelte(R, 'guardia').find(i => i !== L.prot),
+    st = !detti && diRuolo(R, 'strega').length ? L.st.v : [],
     cura = L.heal && v && st.includes('salva'),
     vel = L.pois && st.find(x => x[0] === 'x')?.slice(1),
     mit = L.notte === 2 && diRuolo(R, 'mitomane')[0],
     mt = mit && scelte(R, 'mitomane')[0],
-    visti = scelte(R, 'veggente');
+    visti = detti ? [] : scelte(R, 'veggente');
   L.gufo = scelte(R, 'gufo')[0] || null;
+  L.chiedi = detti && !L.gufo && L.orig.includes('gufo') ? 1 : 0; // lo si chiede quando si vota
   L.prot = g || null; // domani notte non si può ripetere
+  (detti || []).forEach(i => uccidi(R, i, 'notte'));
   if (cura) L.heal = false;
   if (vel) L.pois = false;
   if (v && v !== g && !cura && L.r[v] !== 'criceto') uccidi(R, v, 'notte');
@@ -141,6 +167,7 @@ const risolvi = R => {
   R.sel = [];
   basta(R);
   dico(R, L.alba + (L.cac ? ' ' + racconta('cacciatore', { nome: name(L.cac) }) : ''));
+  lupAvanti(R);
   [523, 659, 784].forEach((f, i) => beep(f, 0.4, 'sine', 0.25, i * 0.15));
 };
 const stregaO = (R, vitt = R.L.vitt) => [
@@ -193,14 +220,14 @@ const lupQr = () =>
   S.net
     ? `<div class="qrpoco">${qr()}<p><b>Collegate almeno un telefono</b><br><span class="mu">Le carte segrete si guardano lì, mai sulla TV: se ce n’è uno solo ve lo passate. ${codice()}</span></p></div>`
     : mid('Per Lupus serve almeno un telefono collegato, e adesso non c’è il collegamento a internet.');
-// di notte il telefono del narratore non risponde: la guida passa a un altro telefono, mai alla TV.
-// Prima chi non è in gioco; se ci sono ancora tutti, uno smette di giocare e racconta lui
+// di notte il telefono del narratore non risponde: si aspetta, si continua dal PC o la guida passa a un altro telefono. Prima chi non è
+// in gioco; se ci sono ancora tutti, uno smette di giocare e racconta lui
 const lupSostituto = R => {
   const p = P(S.lup.narr),
     c = conTel(here()).filter(x => attivo(x) && x.id !== S.lup.narr),
     fuori = c.filter(x => !vivo(R, x.id)),
     L = fuori.length ? fuori : c;
-  return `<div class="luna"></div>${big(`Notte ${R.L.notte}`, 'l')}${mid(p ? `Il telefono di <b>${N(p.id)}</b> non è collegato. Se torna si continua da lì, oppure ${N(p.id)} rientra da un altro telefono con il codice <b>${S.net ? codice() : ''}</b>.` : 'Il narratore è andato via.')}${L.length ? `${mid(fuori.length ? 'Oppure racconta qualcun altro, tra chi non è più in gioco:' : 'Oppure racconta uno di voi, che però smette di giocare:', 'mu')}<div class="row ${L.length > 14 ? 'many' : ''}">${L.map(x => chip(x.id, 'lupNarr', false)).join('')}</div>` : ''}`;
+  return `<div class="luna"></div>${big(`Notte ${R.L.notte}`, 'l')}${mid(p ? `Il telefono di <b>${N(p.id)}</b> non è collegato.` : 'Il narratore è andato via.')}${p ? btn('lupPc', 'Continua dal PC', 'pri') : ''}${L.length ? `${mid(fuori.length ? 'Oppure racconta chi non è più in gioco:' : p ? 'Oppure racconta un altro, che però smette di giocare:' : 'Racconta uno di voi, che però smette di giocare:', 'mu')}<div class="row ${L.length > 14 ? 'many' : ''}">${L.map(x => chip(x.id, 'lupNarr', false)).join('')}</div>` : ''}`;
 };
 const lupChi = R => {
   const t = conTel(here()).length;
@@ -208,9 +235,11 @@ const lupChi = R => {
     return `${big('Chi fa il narratore?', 'l')}${
       lupSenza()
         ? lupQr()
-        : `${mid('Non gioca, ma guida tutti dal suo telefono: i segreti restano lì, mai sulla TV.', 'mu')}<div class="row ${here().length > 14 ? 'many' : ''}" style="max-width:76rem">${(S.prova ? here() : conTel(here())).map(p => chip(p.id, 'lupN', p.id === S.lup.narr)).join('')}</div>`
+        : `${mid('Non gioca e guida tutti, dal suo telefono oppure da questo PC.', 'mu')}<div class="row ${here().length > 14 ? 'many' : ''}" style="max-width:76rem">${here()
+            .map(p => chip(p.id, 'lupN', p.id === S.lup.narr))
+            .join('')}</div>`
     }${btn('lupChi', 'Indietro', 'sm')}`;
-  return `${big('Chi racconta la storia?', 'l')}<div class="opts scelte"><button class="opt" data-a="lupM" data-v="narr"><span class="icona" style="--g:#4b55d6">${ico('book-open')}</span><b>Uno di voi</b>Fa il narratore e non gioca. Il suo telefono gli dice chi chiamare, che cosa leggere e che cosa toccare.</button><button class="opt" data-a="lupM" data-v="tel" ${t < 5 ? 'disabled' : ''}><span class="icona" style="--g:#2f9e4f">${ico('smartphone')}</span><b>Il sito</b>Giocate tutti. La storia va avanti da sola sulla TV e ognuno sceglie dal suo telefono.${t < 5 ? ` <span class="serve">Servono almeno 5 telefoni collegati: ${t ? `ora ${t > 1 ? 'sono' : 'è'} ${t}` : 'ora non ce ne sono'}.</span>` : ''}</button></div>`;
+  return `${big('Chi racconta la storia?', 'l')}<div class="opts scelte"><button class="opt" data-a="lupM" data-v="narr"><span class="icona" style="--g:#4b55d6">${ico('book-open')}</span><b>Uno di voi</b>Fa il narratore e non gioca. Il suo telefono, o il PC, gli dice chi chiamare e che cosa leggere.</button><button class="opt" data-a="lupM" data-v="tel" ${t < 5 ? 'disabled' : ''}><span class="icona" style="--g:#2f9e4f">${ico('smartphone')}</span><b>Il sito</b>Giocate tutti. La storia va avanti da sola sulla TV e ognuno sceglie dal suo telefono.${t < 5 ? ` <span class="serve">Servono almeno 5 telefoni collegati: ${t ? `ora ${t > 1 ? 'sono' : 'è'} ${t}` : 'ora non ce ne sono'}.</span>` : ''}</button></div>`;
 };
 // le regole che nei vari regolamenti cambiano: si scelgono qui. Di partenza ci sono quelle del gioco in scatola, tranne la prima notte
 // tranquilla: così nessuno esce prima di avere giocato
@@ -348,8 +377,7 @@ const lupSet = R => {
           : cont < 1
             ? 'Troppi ruoli: deve restare almeno un contadino. Spegnine uno.'
             : '',
-    testa = `<div class="row"><span class="mu">Racconta</span>${lupTel() ? `<span class="chip">${ico('smartphone')} il sito</span>` : tag(c.narr)}${btn('lupChi', 'Cambia', 'sm')}</div>${lupTel() && senza.length ? `<p class="rule">Senza telefono restano fuori: ${NN(senza.map(p => p.id))}.</p>` : ''}`,
-    muto = !lupTel() && !S.prova && !tel(c.narr), // il narratore ha perso il telefono
+    testa = `<div class="row"><span class="mu">Racconta</span>${lupTel() ? `<span class="chip">${ico('smartphone')} il sito</span>` : tag(c.narr)}${btn('lupChi', 'Cambia', 'sm')}</div>${lupTel() && senza.length ? `<p class="rule">Senza telefono restano fuori: ${NN(senza.map(p => p.id))}.</p>` : ''}${!lupTel() && !tel(c.narr) && c.on.mitomane && lupGente().some(p => !tel(p.id)) && !S.prova ? '<p class="rule">Il mitomane sceglie dal suo telefono: qui non ce l’hanno tutti, meglio togliere quel ruolo.</p>' : ''}`,
     avviso1 = err ? `<p class="mid" role="alert" style="color:var(--ac)">${err}</p>` : '';
   // i ruoli consigliati vanno già bene: si vedono le carte, si toccano per sapere che cosa fanno e si cambiano solo se si vuole
   if (R.f !== 'ruoli' && !(err && n >= 5)) {
@@ -360,7 +388,7 @@ const lupSet = R => {
       ['contadino', Math.max(0, cont)],
     ];
     return `${testa}<div class="mazzo ${L.length > 7 ? 'tanti' : ''}" role="group" aria-label="I ruoli per ${n}">${L.map(([k, q]) => `<button data-a="lupI" data-v="${k}" aria-label="${RUOLI[k].n}, ${q}: che cosa fa">${CartaR.ruolo(k)}${q > 1 ? `<b class="quante">× ${q}</b>` : ''}</button>`).join('')}</div>${mid('Toccate una carta per sapere che cosa fa.', 'mu')}
-  <p class="rule">${lupRiassunto()}.</p>${avviso1}${err ? '' : lupSenza() ? lupQr() : muto ? mid(`Il telefono di <b>${N(c.narr)}</b> non è collegato: aspettatelo, o cambiate chi racconta.`) : btn('lupVia', ico('play') + 'Avvia partita', 'pri grande')}<div class="row">${btn('lupPag', 'Cambia i ruoli', 'sm', 'ruoli')}${btn('lupPag', 'Cambia le regole', 'sm', 'regole')}</div>`;
+  <p class="rule">${lupRiassunto()}.</p>${avviso1}${err ? '' : lupSenza() ? lupQr() : btn('lupVia', ico('play') + 'Avvia partita', 'pri grande')}<div class="row">${btn('lupPag', 'Cambia i ruoli', 'sm', 'ruoli')}${btn('lupPag', 'Cambia le regole', 'sm', 'regole')}</div>`;
   }
   const riga = (k, x) =>
       `<div><button class="mini" data-a="lupI" data-v="${k}" aria-label="${RUOLI[k].n}: spiegazione ed esempio">${CartaR.ruolo(k)}</button><span class="g"><b>${RUOLI[k].n}</b><small>${esc(RUOLI[k].t)}${!RUOLI[k].base && c.on[k] && n < RUOLI[k].da ? ` <span style="color:var(--yw)">Consigliato da ${RUOLI[k].da} giocatori in su.</span>` : ''}</small></span>${x}</div>`,
@@ -419,10 +447,10 @@ G.lupus = {
     'Ognuno riceve una carta segreta: lupo, contadino o un ruolo speciale. Di notte i lupi scelgono chi mandare fuori.',
     'Di giorno si discute per {tempo}, poi si vota: i due più votati si difendono e il villaggio sceglie chi va al rogo.',
     'Il villaggio vince se manda fuori tutti i lupi. I lupi vincono quando sono almeno tanti quanti gli altri.',
-    'Racconta uno di voi, che non gioca, oppure il sito. Il telefono dice al narratore chi chiamare, che cosa leggere e che cosa toccare.',
+    'Racconta uno di voi, che non gioca, oppure il sito. Il narratore usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia.',
     'Se per un posto al ballottaggio ci sono più persone con gli stessi voti si tira a sorte: una moneta se sono due. Anche la parità finale la decide la moneta.',
     'Chi esce non parla più e non dice il suo ruolo: non lo dice neanche la TV. L’unico che si scopre è il cacciatore.',
-    'La guardia del corpo non può proteggere la stessa persona per due notti di fila.',
+    'La guardia del corpo comincia dalla seconda notte, e non può proteggere la stessa persona per due notti di fila.',
     'Con «Cambia le regole», prima di iniziare, si sceglie come votare, se qualcuno deve uscire per forza e che cosa si scopre di chi esce.',
     'Punti: 1 a testa se vince il villaggio, 2 se vincono i lupi, 3 al criceto mannaro se arriva alla fine. Il narratore prende sempre 1 punto.',
   ],
@@ -440,6 +468,8 @@ G.lupus = {
     R.s = 'chi';
     R.vis = {};
   },
+  // in partita chi comanda dal telefono vede solo la sua carta, come tutti: manda avanti il narratore, il PC o il sito
+  soloSuo: R => !!R.L && R.s !== 'fine',
   // la notte è blu, il voto è alla luce del fuoco
   ambiente: R =>
     ['ruoli', 'notte', 'strega'].includes(R.s)
@@ -455,13 +485,16 @@ G.lupus = {
     if (R.s === 'ruoli') return lupMazzo(R);
     if (R.s === 'fine') return lupFine(R);
     if (R.s === 'notte' && !lupTel()) {
-      if (!narrTel()) return S.prova ? guidaTv(R) : lupSostituto(R);
-      return `<div class="luna"></div>${big(`Notte ${L.notte}`)}${storia(R)}${mid(`Occhi chiusi. ${N(S.lup.narr)} chiama i ruoli uno alla volta.`, 'mu')}`;
+      if (lupPc()) return guidaTv(R);
+      if (!narrTel()) return lupSostituto(R);
+      return `<div class="luna"></div>${big(`Notte ${L.notte}`)}${storia(R)}${mid(`Occhi chiusi. ${N(S.lup.narr)} chiama i ruoli uno alla volta.`, 'mu')}${btn('lupPc', 'Continua dal PC', 'sm')}`;
     }
+    if (R.s === 'segna') return segnaTv(R);
+    if (R.s === 'gufo') return gufoTv(R);
     if (R.s === 'notte' || R.s === 'strega')
       return `<div class="luna"></div>${big(`Notte ${L.notte}`)}${storia(R)}${mid(R.s === 'strega' ? 'La notte sta per finire. Restate in silenzio.' : `In silenzio: scegliete sul telefono. Fatto da <b>${Object.keys(L.sc).filter(i => vivo(R, i)).length} su ${L.vivi.length}</b>`, 'mu')}${time()}${R.s === 'notte' ? btn('nFine', 'Chiudi la notte', 'sm') : ''}`;
     if (R.s === 'alba')
-      return `${mid(`Mattina del giorno ${L.notte}`, 'mu')}${big(L.morti.length ? `${NN(L.morti)} non si ${L.morti.length > 1 ? 'svegliano' : 'sveglia'}` : 'Ci siete ancora tutti')}${storia(R)}${S.lup.svela !== 'no' && L.morti.length ? `<div class="row">${L.morti.map(i => lupSvela(R, i)).join('')}</div>` : ''}${cacciatore(R)}${vivi(R)}${L.cac ? '' : btn('lupG', lupVince(R) ? 'Scopri chi ha vinto' : `Si discute: ${aParole(tempoDi('lupus'))}`, 'pri')}`;
+      return `${mid(`Mattina del giorno ${L.notte}`, 'mu')}${big(L.morti.length ? `${NN(L.morti)} non si ${L.morti.length > 1 ? 'svegliano' : 'sveglia'}` : 'Ci siete ancora tutti')}${storia(R)}${S.lup.svela !== 'no' && L.morti.length ? `<div class="row">${L.morti.map(i => lupSvela(R, i)).join('')}</div>` : ''}${cacciatore(R)}${vivi(R)}${L.cac ? '' : btn('lupG', lupVince(R) ? 'Scopri chi ha vinto' : `Si discute: ${aParole(tempoDi('lupus'))}`, 'pri')}${lupTel() || !L.foto ? '' : btn('lupCorr', 'Correggi chi è uscito', 'sm')}`;
     if (R.s === 'giorno')
       return `${big('Chi sono i lupi?', 'l')}${storia(R)}${time()}${vivi(R)}${row(btn('lupV1', 'Si vota', 'pri'), btn('lupSp', 'Dateci una spinta', 'sm'))}`;
     if (R.s === 'rogo')
@@ -477,6 +510,8 @@ G.lupus = {
   end: R => {
     if (R.s === 'notte') ACT.nFine();
     else if (R.s === 'strega') risolvi(R);
+    else if (R.s === 'alba') ACT.lupG();
+    else if (R.s === 'rogo') ACT.lupNotte();
     else if (R.s === 'giorno') {
       buzz();
       ACT.lupV1();
@@ -505,6 +540,8 @@ G.lupus = {
       start('lupus');
       return;
     }
+    L.foto = null;
+    L.segna = (L.segna || []).filter(i => !f.includes(i));
     f.forEach(i => {
       uccidi(R, i, 'via');
       if (L.cac === i) L.cac = null;
@@ -623,7 +660,43 @@ Object.assign(ACT, {
     uccidi(R, v, 'cacciatore');
     if (R.s === 'alba') L.morti.push(v);
     buzz();
+    lupAvanti(R);
     dico(R, racconta('colpo_cacciatore', { nome: name(v) }));
+  },
+  // il narratore passa dal telefono al PC, che di segreto non mostra niente
+  lupPc: () => {
+    const R = S.R;
+    if (R.s === 'notte' && !lupTel()) R.L.pc = 1;
+    R.L.usatoPc = 1;
+  },
+  lupSeg: () => {
+    S.R.s = 'segna';
+  },
+  segna: v => {
+    const R = S.R;
+    if (R.s === 'segna' && vivo(R, v)) toggle((R.L.segna ||= []), v);
+  },
+  segnaF: () => {
+    const R = S.R;
+    if (R.s === 'segna') risolvi(R, [...R.L.segna]);
+  },
+  // il narratore ha sbagliato: la mattina ricomincia da capo, con i nomi già segnati
+  lupCorr: () => {
+    const R = S.R,
+      L = R.L;
+    if (R.s !== 'alba' || !L.foto || lupTel()) return;
+    const notte = L.storia.filter(x => x[1] === 'notte' && x[2] === L.notte).map(x => x[0]);
+    JSON.parse(L.foto).forEach((x, i) => (L[NOTTE[i]] = x));
+    L.segna = notte;
+    L.frase = '';
+    R.s = 'segna';
+  },
+  gufoV: v => {
+    const R = S.R;
+    if (R.s !== 'gufo') return;
+    R.L.chiedi = 0;
+    R.L.gufo = vivo(R, v) ? v : null;
+    ACT.lupV1();
   },
   lupG: () => {
     const R = S.R;
