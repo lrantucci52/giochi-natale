@@ -166,6 +166,7 @@
       "js/tv/telefoni.js",
       "js/tv/assenze.js",
       "js/tv/pausa.js",
+      "js/tv/correggi.js",
       "js/tv/comando.js",
       "js/tv/comandi.js",
       "js/tv/disegno.js",

@@ -20,6 +20,9 @@ const Comando = {
     'ritocca',
     'pt',
     'undo',
+    'corr',
+    'corrA',
+    'corrU',
     'zero',
     'lupI',
     'briG', // le carte in mano non passano dai Comandi

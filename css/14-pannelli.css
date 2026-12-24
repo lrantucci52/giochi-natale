@@ -419,3 +419,47 @@ h3 small {
 #inpausa .stage {
   margin: auto;
 }
+
+/* correggere la partita (js/tv/correggi.js): il titolo del gioco si tiene premuto, e la riga sotto si riempie */
+.partita .top h1 {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.partita .top h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--tx);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.partita .top.tieni h1::after {
+  transform: scaleX(1);
+  transition: transform 0.95s linear 0.25s;
+}
+.corrn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.corrn input {
+  width: 5.2rem;
+  text-align: center;
+  font-weight: 700;
+}
+#side .corr > div {
+  flex-wrap: wrap;
+}
+#side .corr > div > .g {
+  flex: 1 1 7rem;
+}
+#side .corr .sottoz {
+  flex: 1 0 100%;
+  padding: 0.2rem 0 0.3rem;
+}
