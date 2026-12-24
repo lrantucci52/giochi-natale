@@ -48,6 +48,9 @@
   flex: none;
   width: 2.7rem;
 }
+.r2 > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .regole-l {
   width: min(100%, 68rem);
 }

@@ -212,7 +212,8 @@ const lupChi = R => {
     }${btn('lupChi', 'Indietro', 'sm')}`;
   return `${big('Chi racconta la storia?', 'l')}<div class="opts scelte"><button class="opt" data-a="lupM" data-v="narr"><span class="icona" style="--g:#4b55d6">${ico('book-open')}</span><b>Uno di voi</b>Fa il narratore e non gioca. Il suo telefono gli dice chi chiamare, che cosa leggere e che cosa toccare.</button><button class="opt" data-a="lupM" data-v="tel" ${t < 5 ? 'disabled' : ''}><span class="icona" style="--g:#2f9e4f">${ico('smartphone')}</span><b>Il sito</b>Giocate tutti. La storia va avanti da sola sulla TV e ognuno sceglie dal suo telefono.${t < 5 ? ` <span class="serve">Servono almeno 5 telefoni collegati: ${t ? `ora ${t > 1 ? 'sono' : 'è'} ${t}` : 'ora non ce ne sono'}.</span>` : ''}</button></div>`;
 };
-// le regole che nei vari regolamenti cambiano: si scelgono qui. Quelle già scelte sono quelle del gioco in scatola
+// le regole che nei vari regolamenti cambiano: si scelgono qui. Di partenza ci sono quelle del gioco in scatola, tranne la prima notte
+// tranquilla: così nessuno esce prima di avere giocato
 const lupRegole = () => {
   const c = S.lup,
     n = lupGente().length,

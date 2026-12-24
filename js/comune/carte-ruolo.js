@@ -62,7 +62,14 @@ const CartaR = {
       .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f3e9d3" opacity=".85"/>`)
       .join(
         '',
-      )}<circle cx="125" cy="128" r="93" fill="#f3e9d3" opacity=".13"/><circle cx="125" cy="128" r="82" fill="#f3e9d3"/><path d="M13 232q52-34 112-12t112-10v69H13z" fill="${l}"/><path d="${p(34, 228, 44)}${p(58, 222, 32)}${p(196, 222, 38)}${p(219, 222, 50)}" fill="${l}"/><path d="M13 262q60-24 118-8t106-12v37H13z" fill="${v}"/><path d="${p(27, 262, 30)}${p(224, 252, 28)}" fill="${v}"/><g transform="${k === 'criceto' ? 'translate(47 56) scale(.3)' : 'translate(62 65) scale(.246)'}"><path d="${FIGURE[k]}" fill="${v}"/></g><text x="125" y="318" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${n.length > 15 ? 25 : n.length > 14 ? 26 : 31}" fill="${v}">${n}</text></svg>`;
+      )}<circle cx="125" cy="128" r="93" fill="#f3e9d3" opacity=".13"/><circle cx="125" cy="128" r="82" fill="#f3e9d3"/><path d="M13 232q52-34 112-12t112-10v69H13z" fill="${l}"/><path d="${p(34, 228, 44)}${p(58, 222, 32)}${p(196, 222, 38)}${p(219, 222, 50)}" fill="${l}"/><path d="M13 262q60-24 118-8t106-12v37H13z" fill="${v}"/><path d="${p(27, 262, 30)}${p(224, 252, 28)}" fill="${v}"/><g transform="${k === 'criceto' ? 'translate(47 56) scale(.3)' : 'translate(62 65) scale(.246)'}"><path d="${FIGURE[k]}" fill="${v}"/></g><g text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" fill="${v}">${
+      n.length > 14
+        ? n
+            .split(/ (.+)/, 2)
+            .map((x, k) => `<text x="125" y="${305 + k * 27}" font-size="29">${x}</text>`)
+            .join('')
+        : `<text x="125" y="318" font-size="31">${n}</text>`
+    }</g></svg>`;
   },
   // il dorso: uguale per tutte le carte di un gioco, così da fuori non si capisce niente. col colore scuro, ic nome dell'icona
   dorso(col = '#1c2550', ic = 'moon') {
