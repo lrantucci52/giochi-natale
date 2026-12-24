@@ -129,6 +129,7 @@ G.tris = {
       ),
     ],
   ],
+  corrNota: 'Il numero sono i tris vinti.',
   corr: R => [
     ...(R.s === 'gioco' && R.storia?.length
       ? [

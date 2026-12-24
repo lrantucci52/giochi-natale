@@ -463,6 +463,7 @@ G.oca = {
   },
   suo: R => (R.s === 'casella' ? [[R.chi, 'ocaC']] : []),
   // js/tv/correggi.js: spostare le oche, far ripartire chi è fermo, dare il turno a un altro. All’arrivo si va solo con i dadi
+  corrNota: 'Il numero è la casella.',
   corr: R =>
     R.ord || !['tira', 'casella'].includes(R.s)
       ? []

@@ -4,6 +4,7 @@
      G[g].corr = R => [{ k: che cosa, id: di chi, v: quanto vale adesso, passo, min, max, nome, sotto,
        tasto: [valore, 'testo'] in vista, altro: [[k, id, valore, 'testo']] dietro «⋯» }]
      G[g].corrFa = (R, k, id, v) => mette il valore e restituisce quello di prima, oppure niente se adesso non si può.
+     G[g].corrNota = che cosa vuol dire il numero, in una frase
    Annullare è rimettere il valore di prima con la stessa corrFa. I giochi con i punti in R.pt non devono scrivere niente.
    R.corr le correzioni fatte, dalla più vecchia: [k, id, valore di prima, 'testo']. */
 const corrPunti = R => {
@@ -57,8 +58,8 @@ const corrVuoto = () =>
 const corrView = () => {
   const L = S.view === 'game' && S.R ? corrRighe(S.R) : [];
   return `<div class="head"><h2>Correggi la partita</h2><button class="tondo" data-a="side" data-v="" aria-label="Torna al gioco">${ico('x')}</button></div>
-  <p class="mu">Si fa solo da questo schermo: dai telefoni non si può.</p>
-  ${L.length ? `<div class="lista corr">${L.map(corrRiga).join('')}</div>` : `<p class="mid" style="margin-top:1.4rem">${corrVuoto()}</p>`}
+  <p class="mu">Solo da questo schermo, dai telefoni non si può.${L.length ? ' ' + (G[S.R.g].corrNota || 'Il numero sono i punti di questa partita.') : ''}</p>
+  ${L.length ? `<div class="lista corr" style="margin-top:0.9rem">${L.map(corrRiga).join('')}</div>` : `<p class="mid" style="margin-top:1.4rem">${corrVuoto()}</p>`}
   <div class="row l" style="margin-top:1.2rem">${btn('side', 'Fatto', 'pri')}${S.R?.corr?.length ? btn('corrU', 'Annulla l’ultima correzione') : ''}</div>`;
 };
 // tenere premuto il nome del gioco: la barra sotto si riempie, e se si lascia prima non succede niente
