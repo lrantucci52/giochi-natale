@@ -1,4 +1,4 @@
-// L'inizio di un gioco: il suo colore riempie lo schermo con la sua icona, poi si apre sulla partita. Un secondo, sopra a tutto,
+// L'inizio di un gioco: il suo colore riempie lo schermo con la sua figura, poi si apre sulla partita. Un secondo, sopra a tutto,
 // e non ferma niente: sotto si può già toccare.
 const sipario = g => {
   if (calm || !document.body.animate) return;
@@ -7,7 +7,7 @@ const sipario = g => {
   e.className = 'sipario';
   e.style.setProperty('--g', G[g].c);
   e.setAttribute('aria-hidden', 'true');
-  e.innerHTML = `<span>${ico(G[g].ic)}</span><b>${esc(G[g].n)}</b>`;
+  e.innerHTML = `${figura(g).replace('lazy', 'eager')}<b>${esc(G[g].n)}</b>`;
   document.body.append(e);
   const molla = 'cubic-bezier(0.2, 0.9, 0.25, 1)';
   e.firstChild.animate(

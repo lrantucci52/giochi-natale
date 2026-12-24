@@ -114,6 +114,10 @@ for (const k in TESTI) {
     if (/[<>]|undefined/.test(JSON.stringify(x))) no.push(`${k} ${i}: caratteri strani`);
   });
 }
+// ogni gioco ha la sua figura (tests/figure.js)
+const tipi = leggi('js/tv/elenco-giochi.js').split('const FRASI_G')[0];
+for (const [, k] of tipi.matchAll(/'([a-z]+)'/g))
+  if (!fs.existsSync(path.join(R, `figure/${k}.webp`))) no.push('manca la figura di ' + k);
 for (let n = 5; n <= 30; n++) {
   const c = CONSIGLIATI[n];
   if (!c || c.lupi > Math.floor(n / 3)) no.push('ruoli consigliati per ' + n);

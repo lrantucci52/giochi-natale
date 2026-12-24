@@ -36,7 +36,7 @@ G.emoji = {
   view: R => {
     const x = tx(R),
       p = emoChi(R);
-    return `${S.emo === 't' ? mid(x.s ? 'Serie TV' : 'Film', 'mu') : ''}<div class="card"><p style="font-size:clamp(56px,${here().length > 20 ? 5.5 : 8}rem,320px);line-height:1.15">${x.c}</p></div>${
+    return `${S.emo === 't' ? mid(x.s ? 'Serie TV' : 'Film', 'mu') : ''}<div class="card frase"><p style="font-size:clamp(56px,${here().length > 20 ? 5.5 : 8}rem,320px);line-height:1.15">${x.c}</p></div>${
       R.s === 0 && p
         ? `${mid(`<b>${N(p)}</b>, dillo ad alta voce!`)}${row(btn('emoR', 'Giusto', 'ok', 1), btn('emoR', 'Sbagliato', '', 0))}`
         : R.s === 0

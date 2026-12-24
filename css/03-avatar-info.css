@@ -30,7 +30,7 @@
 }
 .es {
   background: var(--fill);
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   padding: 0.8rem 1.1rem;
   text-align: left;
   font-size: max(16px, 1.2rem);
@@ -55,9 +55,7 @@
   clip-path: circle(50%);
   /* il colore scelto, con una luce morbida dall’alto */
   background: var(--s);
-  background:
-    radial-gradient(circle at 50% 12%, #ffffff8c, #fff0 62%),
-    color-mix(in srgb, var(--s) 78%, #fff);
+  background: radial-gradient(circle at 50% 12%, #ffffff8c, #fff0 62%), color-mix(in srgb, var(--s) 78%, #fff);
 }
 .av > .vis {
   position: absolute;
@@ -115,7 +113,7 @@
   height: 46px;
   min-height: 0;
   padding: 7px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: #a9a9b4; /* si devono vedere sia il cilindro nero sia l’aureola */
   display: grid;
   place-items: center;

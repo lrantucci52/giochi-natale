@@ -371,8 +371,7 @@ const V = {
   // si aspetta: di che gioco si parla, a chi tocca, come sto andando
   attesa: s => {
     m.className = 'c';
-    const g = s.g && el('span', { class: 'icona', style: `--g:${s.g[1]}` });
-    if (g) g.innerHTML = ico(s.g[0]);
+    const g = s.g && icona(s.g);
     return [
       g,
       el('h1', {}, s.t),

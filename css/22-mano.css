@@ -60,7 +60,7 @@ main.mia {
   align-items: center;
   min-height: 116px;
   padding: 10px 12px;
-  border-radius: 18px;
+  border-radius: var(--r-l);
   background: radial-gradient(ellipse at 50% 40%, #2b805a, #174f37);
   color: #fff;
 }

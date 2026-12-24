@@ -22,9 +22,10 @@
   --yw: #ffd60a;
   --glass: rgba(38, 38, 42, 0.78);
   --gb: rgba(255, 255, 255, 0.12);
-  --font:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter,
-    "Segoe UI Variable Display", system-ui, sans-serif;
+  --r-s: 0.8rem;
+  --r-m: 1.2rem;
+  --r-l: 1.6rem;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI Variable Display", system-ui, sans-serif;
 }
 [data-theme="light"] {
   color-scheme: light;

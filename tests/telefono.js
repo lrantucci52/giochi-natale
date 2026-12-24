@@ -92,7 +92,7 @@ fs.mkdirSync(O, { recursive: true });
       ACT.chiR(1);
       render();
     },
-    ['.facce', '.icona'],
+    ['.facce', '.disegno'],
   );
   await f(
     '07navi',
@@ -113,7 +113,7 @@ fs.mkdirSync(O, { recursive: true });
       ACT.navV();
       render();
     },
-    ['.mare', '.icona'],
+    ['.mare', '.disegno'],
   );
   await f(
     '09saptab',
@@ -148,7 +148,7 @@ fs.mkdirSync(O, { recursive: true });
       ACT.sapPr('p1');
       render();
     },
-    ['.icona', '.ok'],
+    ['.disegno', '.ok'],
   );
   await f(
     '12tombola',
@@ -172,7 +172,7 @@ fs.mkdirSync(O, { recursive: true });
       S.R.mosse = 1;
       render();
     },
-    ['.grande', '.icona'],
+    ['.grande', '.disegno'],
   );
   await f(
     '14botto',

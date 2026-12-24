@@ -265,7 +265,7 @@ const briTel = (R, id) => {
     tav = R.tav.map(([j, c]) => [c, name(R.po[j])]),
     comune = {
       m: 'n',
-      g: ['briscola', G.briscola.c],
+      g: ['briscola', G.briscola.c, 'briscola'],
       tav,
       br: R.mz.length ? R.br : null,
       sm: Mazzo.seme(R.br),
