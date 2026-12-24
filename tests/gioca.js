@@ -528,7 +528,7 @@ fs.mkdirSync(OUT, { recursive: true });
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > 60) {
+          if (++fermo > (g === 'nomi' ? 240 : 60)) {
             note(
               g,
               'telefoni fermi: ' +

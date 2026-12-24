@@ -172,7 +172,7 @@ G.conosci = {
       v: 'guida',
       k: `cp${R.id}.${R.giro}`,
       t: 'Quali ci vanno più vicino?',
-      fai: `${conDomanda(R)}\nDa 1 a ${CON_MAX} frasi.`,
+      fai: `${conDomanda(R)}\nDa 1 a ${CON_MAX} frasi.`.trim(),
       na: 'conosciT',
       o: R.gr.map((x, k) => [k, x.t]),
       sel: R.sel,

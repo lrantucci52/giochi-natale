@@ -67,7 +67,7 @@ TESTI.ridere = [
   {"t": "Sei un ex che si presenta al matrimonio e chiede un voto", "l": "s"},
   {"t": "Fai l’annuncio mortuario di uno dei presenti", "l": "s"},
   {"t": "Sei un cameriere che descrive chi hai davanti come il piatto del giorno", "l": "s"},
-  {"t": "Bestemmia senza bestemmiare: inventa cinque imprecazioni", "l": "s"},
+  {"t": "Inventa cinque imprecazioni che si possono dire davanti al prete", "l": "s"},
   {"t": "Sei uno spermatozoo in ritardo", "l": "h"},
   {"t": "Sei un pornodivo in pensione che ricorda i bei tempi", "l": "h"},
   {"t": "Sei un prete che confessa Babbo Natale", "l": "s"},

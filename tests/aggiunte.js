@@ -256,7 +256,7 @@ const T = (n, c, x = '') => {
   // scambio e «scegli un altro»
   await J(i => {
     ocaTocca(S.R, i);
-    S.R.ped.forEach(p => (p.pos = p.id === i ? 7 : 25));
+    S.R.ped.forEach(p => ((p.pos = p.id === i ? 7 : 25), (p.posto = p.id === i ? 0 : 1)));
     S.R.tab[6] = TESTI.oca.findIndex(x => x.m === 'scambio');
     S.R.s = 'casella';
     render();
@@ -264,6 +264,7 @@ const T = (n, c, x = '') => {
   await F[0].locator('.o button', { hasText: 'Luca' }).click();
   await fino(() => S.R.s === 'tira');
   T('scambio di posto dal telefono', await J(i => ocaDi(S.R, i[0]).pos === 25 && ocaDi(S.R, i[2]).pos === 7, id));
+  T('chi viene spostato non è più al posto di blocco', await J(i => !ocaDi(S.R, i).posto, id[2]));
   // qualcuno va via mentre tocca a lui, qualcuno arriva
   await J(i => {
     ocaTocca(S.R, i);

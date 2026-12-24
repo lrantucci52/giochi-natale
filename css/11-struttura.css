@@ -254,8 +254,12 @@ h3 {
 .chip.nudo {
   padding: 0.45rem 1.2rem;
 }
+.row.many {
+  gap: 0.45rem 0.6rem;
+}
 .many .chip {
   font-size: 1.05rem;
+  padding-block: 0.2rem;
 }
 .seg {
   display: inline-flex;

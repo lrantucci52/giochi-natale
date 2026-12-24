@@ -186,6 +186,12 @@ const salvata = k => {
     return null;
   }
 };
+// una serata salvata con una versione di prima: quello che manca, anche dentro i gruppi di scelte, prende il valore di partenza
+const completaSerata = d => {
+  const s = fresh();
+  for (const k in d) s[k] = s[k] && d[k] && [s[k], d[k]].every(x => x.constructor === Object) ? { ...s[k], ...d[k] } : d[k];
+  return s;
+};
 const load = () => salvata('') || salvata('scorta');
 const metteDaParte = () => {
   try {

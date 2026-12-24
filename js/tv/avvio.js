@@ -1,7 +1,7 @@
 // Avvio: riprende la serata salvata e collega i telefoni.
 {
   const d = load();
-  S = Object.assign(fresh(), d || {});
+  S = completaSerata(d || {});
   sistemaAvatar();
   if (!d) S.view = 'entra';
   if (S.R && !G[S.R.g]) S.R = null;

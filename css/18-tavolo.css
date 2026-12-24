@@ -158,7 +158,8 @@
   overflow: auto;
   padding: 0.4rem;
 }
-.ocalato > .mid {
+.ocalato > .mid,
+.ocalato > .big {
   text-align: center;
 }
 .ocalato .grande {
@@ -271,6 +272,11 @@
   font-weight: 700;
 }
 .ocacorsa small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  line-height: 1.2;
   color: var(--mu);
 }
 .ocapiatta {

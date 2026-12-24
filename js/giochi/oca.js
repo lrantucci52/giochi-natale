@@ -98,7 +98,11 @@ const ocaVai = (R, L, poi) => {
     const p = ocaDi(R, x.id);
     return { ...x, da: p.pos, dov: Oca.s && Oca.posti ? Oca.ferma(R, p) : null };
   });
-  for (const x of m) ocaDi(R, x.id).pos = x.via.at(-1);
+  for (const x of m) {
+    const p = ocaDi(R, x.id);
+    p.pos = x.via.at(-1);
+    p.fila = p.posto = 0; // chi viene spostato non è più in coda né al posto di blocco
+  }
   R.poi = poi;
   R.s = 'anda';
   if (m.length) Oca.sposta(R, m, () => ocaPoi(R));
@@ -135,7 +139,7 @@ const ocaCorsa = R =>
     .sort((a, b) => b.pos - a.pos)
     .map(
       p =>
-        `<div class="${p.id === R.t ? 'tocca' : ''}" style="--h:${p.c}"><i></i><span class="g">${N(p.id)}</span>${p.salta || p.fila || p.posto ? `<small>${p.posto ? 'al posto di blocco' : 'salta il turno'}</small>` : ''}<b>${p.pos}</b></div>`,
+        `<div class="${p.id === R.t ? 'tocca' : ''}" style="--h:${p.c}"><i></i><span class="g">${N(p.id)}${p.salta || p.fila || p.posto ? `<small>${p.posto ? 'serve un pari' : 'salta il turno'}</small>` : ''}</span><b>${p.pos}</b></div>`,
     )
     .join('')}</div>`;
 const ocaCarta = R => {
@@ -289,7 +293,7 @@ G.oca = {
           }
         : {
             w: R.fermi ? `${R.ris} è dispari: non ti muovi` : x.t,
-            s: x.alt && !R.fermi ? `Se non bevi: ${x.alt}` : '',
+            s: x.alt && !R.fermi ? `Se non bevi: ${x.alt[0].toLowerCase()}${x.alt.slice(1)}` : '',
             b: [['ocaF', '', 'Avanti', 'pri']],
           }),
       lib: 1,
