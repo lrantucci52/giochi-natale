@@ -27,7 +27,7 @@ G.emoji = {
   init: R => (R.i = deal('emoji')),
   view: R => {
     const x = tx(R);
-    return `${S.emo === 't' ? mid(x.s ? 'Serie TV' : 'Film', 'mu') : ''}<div class="card"><p style="font-size:clamp(56px,8rem,320px);line-height:1.15">${x.c}</p></div>${
+    return `${S.emo === 't' ? mid(x.s ? 'Serie TV' : 'Film', 'mu') : ''}<div class="card"><p style="font-size:clamp(56px,${here().length > 20 ? 5.5 : 8}rem,320px);line-height:1.15">${x.c}</p></div>${
       R.s === 0
         ? `${
             R.h
