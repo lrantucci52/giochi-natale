@@ -128,7 +128,7 @@ fs.mkdirSync(O, { recursive: true });
       R.dop = '';
       render();
     },
-    ['.riga', '.icona'],
+    ['.tabq button', '.tabq.guarda'],
   );
   await f(
     '10prenota',

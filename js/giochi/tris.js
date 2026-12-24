@@ -212,7 +212,9 @@ Object.assign(ACT, {
   trisR: v => {
     S.tris.tre = +v;
   },
-  trisV: () => trisPartita(S.R),
+  trisV: () => {
+    if (!sfidaPochi(S.R)) trisPartita(S.R);
+  },
   trisT: v => trisMossa(S.R, +v),
   trisA: () => {
     if (S.R.s === 'esito') trisNuovo(S.R);

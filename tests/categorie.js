@@ -51,13 +51,13 @@ const T = (n, c, x = '') => {
   await att(300);
   await p.screenshot({ path: OUT + 'cat_tab.png' });
   const chi = await J(() => S.people.findIndex(x => x.id === capo(S.R.sq[S.R.t])));
-  await F[chi].waitForSelector('.riga button');
+  await F[chi].waitForSelector('.tabq button');
   T(
     'sul telefono le caselle ci sono, senza titoli vuoti',
-    (await F[chi].locator('.riga b').count()) === 0 && (await F[chi].locator('.riga button').count()) === 25,
+    (await F[chi].locator('.tabq b').count()) === 0 && (await F[chi].locator('.tabq button').count()) === 25,
   );
   await F[chi].screenshot({ path: OUT + 'cat_tel.png' });
-  await F[chi].locator('.riga button').nth(7).click();
+  await F[chi].locator('.tabq button').nth(7).click();
   await p.waitForFunction(() => S.R.s === 'dom');
   T(
     'aperta la casella si vede la categoria',

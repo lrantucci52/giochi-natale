@@ -144,17 +144,18 @@ const fresh = () => ({
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
-  // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), secondi dopo il primo,
-  // secondi dall'inizio, secondi per votare (0 = senza tempo), lettere difficili, lettere già uscite stasera
+  // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), dopo quanti che finiscono,
+  // secondi che restano agli altri, secondi dall'inizio, secondi per votare (0 = senza tempo), quali lettere (it | facili | tutte), già uscite
   nom: {
     c: ['Nome di persona', 'Cosa', 'Città', 'Animale', 'Personaggio famoso', 'Motivo per lasciare qualcuno'],
     mie: [],
     g: 5,
     m: 'primo',
+    n: 1,
     p: 20,
     t: 90,
     v: 30,
-    d: 0,
+    l: 'it',
     uscite: [],
   },
   ril: false, // Lo faresti per soldi: dopo il voto si chiede la cifra a chi ha detto no

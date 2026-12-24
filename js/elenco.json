@@ -201,6 +201,7 @@
       "js/telefono/mano.js",
       "js/telefono/banco.js",
       "js/telefono/aiuto-carte.js",
+      "js/telefono/sapientoni.js",
       "js/telefono/foglio.js",
       "js/telefono/carte.js",
       "js/telefono/meme.js",

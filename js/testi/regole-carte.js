@@ -23,7 +23,7 @@ REGOLE.briscola = {
     [
       'Il turno',
       [
-        'Ognuno gioca una carta. Non c’è obbligo di rispondere al seme: si gioca quello che si vuole.',
+        'Ognuno gioca una carta. Non c’è obbligo di rispondere al seme: si gioca quello che si vuole. Per decidere ci sono {tempo}.',
         'Prende la briscola più alta. Se non ce ne sono, prende la carta più alta del seme giocato per primo.',
         'Chi ha preso pesca per primo, poi gli altri a turno, e gioca per primo il giro dopo.',
         'La carta scoperta si pesca per ultima. Finito il mazzo si giocano le carte rimaste in mano.',
@@ -70,6 +70,20 @@ REGOLE.briscola = {
         ['No', 'Ognuno vede solo le sue.'],
       ],
     },
+    {
+      t: 'Le carte in mano',
+      o: [
+        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono.'],
+        ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
+      ],
+    },
+    {
+      t: 'Chi è senza telefono',
+      o: [
+        ['Su un telefono', 'Guarda le sue carte e gioca dal telefono di un altro, che glielo passa.'],
+        ['Sulla TV', 'Tiene premuto sulla TV per vedere le sue carte, e gli altri si girano.'],
+      ],
+    },
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
   ],
   nostre: ['Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.'],
@@ -102,6 +116,7 @@ REGOLE.uno = {
         'Chi non può giocare pesca una carta. Può pescare anche chi avrebbe una carta buona, ma poi non può giocare quelle che aveva già.',
         'Se la carta pescata va bene si può giocare subito, altrimenti il turno passa.',
         'Finito il mazzo si rimischiano gli scarti, tranne l’ultima carta.',
+        'Per decidere ci sono {tempo}. Se finiscono si pesca, e tocca a chi viene dopo.',
       ],
     ],
     [
@@ -220,6 +235,20 @@ REGOLE.uno = {
       o: [
         ['A chi vince', 'Chi vince la mano prende il valore delle carte rimaste agli altri.'],
         ['Ognuno i suoi', 'Ognuno segna le carte che gli restano. Quando uno arriva al totale, vince chi ne ha meno.'],
+      ],
+    },
+    {
+      t: 'Le carte in mano',
+      o: [
+        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono.'],
+        ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
+      ],
+    },
+    {
+      t: 'Chi è senza telefono',
+      o: [
+        ['Su un telefono', 'Guarda le sue carte e gioca dal telefono di un altro, che glielo passa.'],
+        ['Sulla TV', 'Tiene premuto sulla TV per vedere le sue carte, e gli altri si girano.'],
       ],
     },
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade si pesca e si va avanti.' },
