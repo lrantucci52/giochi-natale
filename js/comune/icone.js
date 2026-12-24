@@ -150,6 +150,9 @@ const ICO = {
   blackjack: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><path d="M12 2.5V7M12 17v4.5M2.5 12H7M17 12h4.5"/>',
   // carta con un segno, disegno nostro
   uno: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="m10 9.5 2.5-2v9"/>',
+  // due carte e il seme di picche, disegno nostro
+  poker:
+    '<rect x="3" y="4" width="11" height="16" rx="2"/><path d="M17 4.600l2.300.6a2 2 0 0 1 1.400 2.400l-2.900 10.800a2 2 0 0 1-.8 1.100"/><path d="M8.500 8c1.500 2 3.200 2.800 3.200 4.400a1.600 1.600 0 0 1-2.700 1.100l.6 2.300H7.400l.6-2.300a1.600 1.600 0 0 1-2.700-1.100C5.300 10.800 7 10 8.500 8Z"/>',
   // tre carte a ventaglio, disegno nostro
   tressette:
     '<rect x="7.500" y="3" width="9" height="13.500" rx="1.800"/><path d="M4.800 6.200 3.300 6.800a1.600 1.600 0 0 0-.9 2.100l3.900 9.600a1.600 1.600 0 0 0 2.100.9M19.200 6.200l1.500.6a1.600 1.600 0 0 1 .9 2.100l-3.900 9.600a1.600 1.600 0 0 1-2.100.9"/><path d="M10.500 7h3l-1.600 2.200a1.700 1.700 0 1 1-1.500 2.500"/>',

@@ -203,6 +203,53 @@ AIUTI.blackjack = {
     ],
   ],
 };
+AIUTI.poker = {
+  b: 'Punti',
+  t: 'Dal punto più alto al più basso',
+  m: 'f',
+  r: [
+    ['testo', 'Contano le cinque carte migliori tra le tue due e le cinque sul tavolo.'],
+    [
+      'mani',
+      [
+        [[13, 25, 24, 23, 22], 'Scala reale', 'Dal 10 all’asso, tutte dello stesso seme'],
+        [[8, 7, 6, 5, 4], 'Scala colore', 'Cinque in fila dello stesso seme'],
+        [[7, 20, 33, 46, 12], 'Poker', 'Quattro uguali'],
+        [[12, 25, 38, 8, 21], 'Full', 'Un tris e una coppia'],
+        [[0, 10, 7, 5, 2], 'Colore', 'Cinque dello stesso seme'],
+        [[8, 20, 32, 44, 4], 'Scala', 'Cinque in fila. L’asso sta in cima o prima del 2'],
+        [[11, 24, 37, 6, 14], 'Tris', 'Tre uguali'],
+        [[10, 23, 8, 21, 39], 'Due coppie', ''],
+        [[0, 13, 34, 45, 3], 'Coppia', 'Due uguali'],
+        [[12, 23, 33, 42, 1], 'Carta alta', 'Niente di tutto questo'],
+      ],
+    ],
+    [
+      'testo',
+      'A parità di punto vince chi ha le carte più alte. I semi valgono tutti uguale: se le cinque carte sono pari il piatto si divide.',
+    ],
+    [
+      'elenco',
+      'Le mosse',
+      [
+        ['Check', 'Resti senza mettere niente, se nessuno ha puntato'],
+        ['Vedi', 'Metti quanto gli altri (call)'],
+        ['Rilancia', 'Metti di più, e gli altri devono adeguarsi (raise)'],
+        ['Lascia', 'Butti le carte e perdi quello che hai già messo (fold)'],
+        ['All in', 'Metti tutto. Da ognuno puoi vincere al massimo quanto hai messo tu'],
+      ],
+    ],
+    [
+      'elenco',
+      'Sul tavolo',
+      [
+        ['Bui', 'Le puntate obbligate dei due dopo il mazziere'],
+        ['D', 'Il mazziere: a ogni mano passa a chi viene dopo'],
+        ['Piatto a parte', 'Quello che si giocano gli altri quando uno è all in con meno fiches'],
+      ],
+    ],
+  ],
+};
 const Aiuto = {
   apri(k) {
     const a = AIUTI[k],
@@ -213,18 +260,22 @@ const Aiuto = {
         tipo === 'testo'
           ? el('p', { class: 's' }, x)
           : tipo === 'carte'
-            ? el(
-                'div',
-                { class: 'valori' },
-                ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))),
-              )
-            : tipo === 'righe'
+            ? el('div', { class: 'valori' }, ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))))
+            : tipo === 'mani'
               ? el(
                   'div',
-                  { class: 'righec' },
-                  ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('p', {}, el('b', {}, n), el('small', {}, v)))),
+                  { class: 'manip' },
+                  ...x.map(([L, n, v]) =>
+                    el('div', {}, el('div', {}, ...L.map(c => cartina(c, a.m))), el('p', {}, el('b', {}, n), el('small', {}, v))),
+                  ),
                 )
-              : el('section', {}, el('h2', {}, x), el('dl', {}, ...y.flatMap(([p, q]) => [el('dt', {}, p), el('dd', {}, q)]))),
+              : tipo === 'righe'
+                ? el(
+                    'div',
+                    { class: 'righec' },
+                    ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('p', {}, el('b', {}, n), el('small', {}, v)))),
+                  )
+                : el('section', {}, el('h2', {}, x), el('dl', {}, ...y.flatMap(([p, q]) => [el('dt', {}, p), el('dd', {}, q)]))),
       ),
     );
     d.addEventListener('click', e => e.target === d && d.close());

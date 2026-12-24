@@ -248,3 +248,175 @@
   color: var(--mu);
   font-size: 15px;
 }
+/* il poker sulla TV */
+.pokposto i {
+  position: absolute;
+  width: var(--cw);
+  height: var(--ch);
+  transform: translate(-50%, -50%);
+  border-radius: calc(var(--cw) * 0.07);
+  box-shadow: inset 0 0 0 0.12rem #ffffff2b;
+}
+.pokpiatto span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+  border-radius: 2rem;
+  background: #0009;
+}
+.pokpiatto small {
+  font-size: max(13px, 1rem);
+  opacity: 0.8;
+}
+.pokpiatto b {
+  font-size: max(17px, 1.6rem);
+}
+.pokchi i {
+  font-style: normal;
+  font-weight: 700;
+  color: #ffd60a;
+}
+.tocca .pokchi i {
+  color: #7a5200;
+}
+.pokbtn span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: max(22px, 1.9rem);
+  height: max(22px, 1.9rem);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fffdf5;
+  color: #17181c;
+  font-size: max(13px, 1.05rem);
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 0.14rem #d8cfb4,
+    0 0.2rem 0.5rem #0008;
+}
+.pokfic {
+  --fi: clamp(20px, calc(var(--cw) * 0.42), 2.6rem);
+}
+.pokdice span {
+  font-size: max(13px, 1.05rem);
+  font-weight: 650;
+}
+.pokdice.perc span {
+  font-size: max(17px, 1.6rem);
+}
+/* il poker sul telefono */
+@media (max-height: 620px) {
+  .panno1.pokpunta:not(.bancom) {
+    min-height: 0;
+  }
+  .pokpunta .pokpila {
+    --fi: 54px;
+    padding-top: 16px;
+  }
+}
+.pokcom {
+  min-height: 92px;
+}
+.pokcom p {
+  display: grid;
+  justify-items: end;
+}
+.pokcom p b {
+  font-size: 22px;
+  line-height: 1.1;
+}
+.pokcarte {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+}
+.pokcom .cartina {
+  flex: 0 1 44px;
+}
+.pokcom .vuota {
+  aspect-ratio: 364 / 510;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px #ffffff33;
+}
+.pokmie {
+  flex: 1;
+  display: grid;
+  align-content: center;
+}
+.pokmie.via {
+  opacity: 0.35;
+}
+.pokho {
+  margin: 0;
+  min-height: 24px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 650;
+}
+.pokfi {
+  margin: 0;
+  text-align: center;
+}
+.panno1.pokpunta:not(.bancom) {
+  min-height: 116px;
+  padding: 8px 14px;
+}
+.pokpunta {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 26px;
+}
+.pokpunta > div:last-child {
+  display: grid;
+}
+.pokpunta .cifram {
+  font-size: 44px;
+}
+.pokpila {
+  --fi: 76px;
+  padding-top: 40px;
+}
+.pokpronte .btn b,
+.pokpronte .btn small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.pokpronte .btn {
+  flex-direction: column;
+  gap: 0;
+  padding: 5px 2px;
+}
+.manip {
+  display: grid;
+  gap: 14px;
+}
+.manip > div {
+  display: grid;
+  grid-template-columns: 158px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.manip > div > div {
+  display: flex;
+  gap: 2px;
+}
+.manip .cartina {
+  width: 30px;
+}
+.manip p {
+  margin: 0;
+}
+.manip b,
+.manip small {
+  display: block;
+  line-height: 1.3;
+}
+.manip small {
+  color: var(--mu);
+  font-size: 14px;
+}

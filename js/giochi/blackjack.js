@@ -266,6 +266,9 @@ const bjFine = R => {
   tavPremia(R, m <= 0 ? null : L.length > 1 ? L : L[0]);
 };
 const bjAvanti = R => {
+  // le fiches date o tolte dallo schermo principale entrano adesso, a conti chiusi
+  (R.regalo || []).forEach((n, i) => n && (R.fi[i] = Math.max(0, R.fi[i] + n)));
+  R.regalo = null;
   // finite le mani, o nessuno ha più fiches
   const vivi = R.po.some((id, i) => bjDentro(R, i) || (R.aiuta && !R.pr[i]));
   if (R.giro + 1 >= R.giri || !vivi) return bjFine(R);
@@ -705,6 +708,7 @@ G.blackjack = {
       aiuta: sceltaT('blackjack', 'pr'),
       re: Object.fromEntries(BJ_RE.map(k => [k, sceltaT('blackjack', k)])),
       asv: null,
+      regalo: null,
       fi: Array(n).fill(dote),
       pr: Array(n).fill(0),
       ult: Array(n).fill(0),
@@ -831,6 +835,13 @@ G.blackjack = {
                 : 'Le tue carte'
               : 'Le tue carte',
     };
+  },
+  // le fiches date o tolte dallo schermo principale: valgono dalla mano dopo
+  fiches: (R, id, n) => {
+    const i = seduto(R, id);
+    if (R.g !== 'blackjack' || R.s !== 'gioco' || i < 0) return false;
+    (R.regalo ||= R.po.map(() => 0))[i] += Math.round(n / 10) * 10;
+    return true;
   },
   uscito: (R, via) => {
     if (R.s === 'set') return tavUscito(R, via);

@@ -517,3 +517,128 @@ REGOLE.blackjack = {
     'https://comune.venezia.it/sites/comune.venezia.it/files/documenti/Personale/BLACK%20JACK%20MANUALE%20TECNICO.pdf',
   ],
 };
+REGOLE.poker = {
+  scopo: 'Vincere le fiches degli altri: con il punto più alto, o convincendoli a lasciare.',
+  chi: 'Da 2 a 10 persone, ognuna per sé. È il Texas Hold’em, il poker dei tornei.',
+  parti: [
+    [
+      'Prima di iniziare',
+      [
+        'Un mazzo di 52 carte francesi, senza jolly. Tutti partono con le stesse fiches, finte.',
+        'La D sul tavolo indica il mazziere, estratto a sorte. A ogni mano passa a chi siede dopo, in senso orario.',
+        'I due dopo il mazziere mettono i bui prima di vedere le carte: il piccolo buio e il grande buio, che è il doppio.',
+        'Poi arrivano due carte a testa, solo sul telefono.',
+      ],
+    ],
+    [
+      'Le quattro puntate',
+      [
+        'Si punta quattro volte: con le due carte in mano, dopo le prime tre carte comuni (flop), dopo la quarta (turn) e dopo la quinta (river). Prima di ogni uscita una carta si scarta coperta.',
+        'Al primo giro comincia chi siede dopo il grande buio, e il grande buio parla per ultimo: può rilanciare anche se tutti hanno solo visto. Negli altri giri comincia il primo dopo il mazziere.',
+        'In due il mazziere mette il piccolo buio: parla per primo al primo giro e per ultimo negli altri.',
+      ],
+    ],
+    [
+      'Il turno',
+      [
+        'Per ogni mossa ci sono {tempo}.',
+        'Check: se nessuno ha puntato resti senza mettere niente.',
+        'Vedi: metti quanto basta per pareggiare la puntata più alta.',
+        'Punta o rilancia: il rilancio deve essere almeno grande come l’ultimo. Se uno ha puntato 50 e un altro è salito a 120, il prossimo va almeno a 190.',
+        'Lascia: butti le carte e perdi quello che hai già messo. Nessuno le vede.',
+        'Il giro finisce quando tutti hanno parlato e messo la stessa cifra.',
+      ],
+    ],
+    [
+      'All in',
+      [
+        'Chi non ha abbastanza fiches può mettere tutte quelle che ha e restare in gioco fino alla fine.',
+        'Da ognuno può vincere al massimo quanto ha messo lui. Il resto forma un piatto a parte, che si giocano gli altri.',
+        'Un all in più piccolo di un rilancio intero non fa ripartire le puntate: chi ha già parlato può solo vedere o lasciare.',
+        'La parte di puntata che nessuno ha visto torna indietro.',
+        'Quando non si può più puntare, chi è rimasto scopre le carte e le comuni escono una dopo l’altra. In TV si legge quante probabilità ha ognuno.',
+      ],
+    ],
+    [
+      'I punti',
+      [
+        'Contano le cinque carte migliori tra le tue due e le cinque comuni. Puoi usarne due, una o nessuna delle tue.',
+        'Dal più alto: scala reale (dal 10 all’asso dello stesso seme), scala colore, poker, full, colore, scala, tris, due coppie, coppia, carta alta.',
+        'L’asso è la carta più alta, ma può stare anche prima del 2: asso, 2, 3, 4, 5 è la scala più bassa. Regina, re, asso, 2, 3 non è una scala.',
+        'A parità di punto decidono le carte più alte, fino alla quinta. I semi valgono tutti uguale: se le cinque carte sono pari il piatto si divide.',
+      ],
+    ],
+    [
+      'Chi vince la mano',
+      [
+        'Se restano in due o più, scopre per primo chi ha puntato per ultimo nell’ultimo giro. Se nessuno ha puntato, il primo dopo il mazziere.',
+        'Se tutti lasciano, chi resta prende il piatto senza mostrare le carte. Se vuole le mostra dal telefono.',
+        'Se il piatto non si divide in parti uguali, la fiche che avanza va al primo dopo il mazziere.',
+      ],
+    ],
+    ['Chi vince', ['Con un numero di mani, chi ha più fiches alla fine. Se no, chi resta da solo con tutte le fiches.']],
+  ],
+  scelte: [
+    { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },
+    {
+      t: 'Quanto si gioca',
+      o: [
+        ['10 mani', 'Poi si contano le fiches.'],
+        ['20 mani', 'Una partita più lunga.'],
+        ['Fino all’ultimo', 'Come nei tornei: chi finisce le fiches esce, e vince chi le prende tutte.'],
+      ],
+    },
+    { t: 'Fiches a testa', s: 'Con quante si comincia. Con meno fiches si arriva prima all’all in.' },
+    {
+      t: 'I bui',
+      o: [
+        ['Ogni 4 mani', 'Salgono in fretta: 10 e 20, poi 20 e 40, 30 e 60, 50 e 100, e così via.'],
+        ['Ogni 8 mani', 'Salgono allo stesso modo, ma più piano.'],
+        ['Fissi', 'Restano 10 e 20.'],
+      ],
+    },
+    {
+      t: 'Quanto si può puntare',
+      o: [
+        ['Senza limite', 'In ogni momento si possono mettere tutte le fiches (no limit).'],
+        ['Il piatto', 'Al massimo quanto c’è nel piatto, contando quello che serve per vedere (pot limit).'],
+        [
+          'Limite fisso',
+          'Si punta e si rilancia di un grande buio nei primi due giri e del doppio negli ultimi due. Al massimo una puntata e tre rilanci per giro, tranne quando si gioca in due.',
+        ],
+      ],
+    },
+    {
+      t: 'Chi finisce le fiches',
+      o: [
+        [
+          'Rientra',
+          'Una volta sola, con le fiches dell’inizio. Alla fine si tolgono dal conto. Se si gioca fino all’ultimo si rientra solo nelle prime 8 mani, e non si toglie niente.',
+        ],
+        ['È fuori', 'Guarda come va a finire.'],
+      ],
+    },
+    {
+      t: 'L’ante',
+      o: [
+        ['No', 'Prima delle carte mettono fiches solo i due bui.'],
+        ['Sì', 'Tutti mettono anche un quarto del grande buio. Non conta per vedere.'],
+      ],
+    },
+    {
+      t: 'Chi perde alla fine',
+      o: [
+        ['Può coprirle', 'Chi vede di avere perso non mostra le carte. Se qualcuno è all in si scoprono tutti.'],
+        ['Le mostra', 'Chi arriva alla fine scopre sempre le carte.'],
+      ],
+    },
+    { t: 'Tempo', s: 'Quanto c’è per ogni mossa. Se scade fai check, o lasci se c’è da mettere.' },
+  ],
+  nostre: [
+    'La fiche più piccola è 5 e le puntate sono multiple di 5.',
+    'Se puoi fare check il pulsante «Lascia» non c’è: buttare le carte non servirebbe a niente.',
+    'Quando esce qualcuno il mazziere può restare un giro su un posto vuoto, come nei tornei: così nessuno salta o paga due volte il grande buio.',
+    'Le fiches non si cambiano con tagli più grandi: la TV fa i conti da sola.',
+  ],
+  fonte: ['Regole dei direttori di torneo (TDA)', 'https://www.pokertda.com/view-poker-tda-rules/'],
+};

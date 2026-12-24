@@ -38,9 +38,9 @@ const Mano = {
     return R;
   },
   // quante righe e quanto grandi: di ogni carta si deve sempre vedere l'angolo, e il dito deve poterla prendere
-  misura(L, W, H, mazzo) {
+  misura(L, W, H, mazzo, grande) {
     // la stessa mano si ridisegna spesso: il conto si fa una volta sola
-    const chiave = [L, W, H, mazzo].join();
+    const chiave = [L, W, H, mazzo, grande].join();
     if (Mano.fatta?.chiave === chiave) return Mano.fatta.m;
     const n = L.length,
       viste = {},
@@ -61,7 +61,7 @@ const Mano = {
           x = col > 1 ? Math.min((W - w) / (col - 1), w * 1.05) : w,
           y = r > 1 ? Math.min((H - h) / (r - 1), h * 1.05) : h,
           // quanto si può toccare di ogni carta, quanto è grande, e il meno righe possibile: poche carte stanno a ventaglio
-          voto = Math.min(x, 46) * Math.min(y, 88) + Math.min(w, 120) * 16 - r * 500 - Math.max(0, 34 - x) * 60;
+          voto = Math.min(x, 46) * Math.min(y, 88) + Math.min(w, grande) * 16 - r * 500 - Math.max(0, 34 - x) * 60;
         if (!m || voto > m.voto) m = { voto, R, r, w, h, x, y };
       }
     m ||= { R: [L], r: 1, w: 40, h: 40 / forma, x: (W - 40) / Math.max(1, n - 1), y: 0 };
@@ -69,12 +69,12 @@ const Mano = {
     return m;
   },
   // le carte tue, disposte in un riquadro largo W e alto H
-  ventaglio(s, W, H) {
+  ventaglio(s, W, H, grande = 120) {
     const box = (Mano.box ||= el('div', { class: 'ventaglio' })),
       L = s.h.filter(c => !(Mano.via && Mano.via.c === c && Mano.via.k === s.k && Date.now() - Mano.via.da < 5000)),
       // sopra resta il posto per la carta alzata
       su = 22,
-      p = Mano.misura(L, W, H - su, s.m),
+      p = Mano.misura(L, W, H - su, s.m, grande),
       buone = s.o && s.o.map(o => o[0]),
       // una riga sola si apre a ventaglio, come in mano
       apre = p.r === 1 && L.length > 2 && p.x < p.w * 0.9;
@@ -176,6 +176,8 @@ const Mano = {
   buona: c => !!schermo.o?.some(o => o[0] === c),
   conSegno: (c, x) => !!x && !!schermo.o?.some(o => o[0] === `${c}|${x}`),
   tocca(c) {
+    // dove le carte non si giocano (il poker) un tocco le copre
+    if (schermo.v !== 'mano') return Mano.copri(true);
     if (Mano.su === c && Mano.buona(c)) return Mano.gioca(c);
     Mano.su = Mano.su === c ? null : c;
     vibra(8);
@@ -259,9 +261,13 @@ const segnali = (s, su) =>
     }),
   );
 // di solito c'è solo l'occhio in alto; a carte coperte il pulsante per scoprirle sta dove si gioca
-const tastoCopri = () => {
-  const b = el('button', { class: 'btn sm2 occhio', 'aria-label': 'Copri le carte', on: { click: () => Mano.copri(true) } });
-  b.innerHTML = ico('eye-off');
+const tastoCopri = (si = true) => {
+  const b = el('button', {
+    class: 'btn sm2 occhio',
+    'aria-label': si ? 'Copri le carte' : 'Scopri le carte',
+    on: { click: () => Mano.copri(si) },
+  });
+  b.innerHTML = ico(si ? 'eye-off' : 'eye');
   return b;
 };
 const tastoAiuto = s =>
@@ -348,4 +354,4 @@ Object.assign(V, {
 });
 // girato il telefono o cambiata la barra del browser, le carte si rimettono a posto
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => Mano.sbircia(false));
-addEventListener('resize', () => schermo?.v === 'mano' && !dito && disegna());
+addEventListener('resize', () => ['mano', 'poker'].includes(schermo?.v) && !dito && disegna());
