@@ -143,6 +143,7 @@ const fresh = () => ({
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
+  conC: 1, // Quanto mi conosci: quante domande può cambiare chi è di turno (dal computer si cambia sempre)
   // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), dopo quanti che finiscono,
   // secondi che restano agli altri, secondi dall'inizio, secondi per votare (0 = senza tempo), quali lettere (it | facili | tutte), già uscite
   nom: {

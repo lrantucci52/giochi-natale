@@ -120,7 +120,10 @@ const T = (n, c, x = '') => {
   await A.screenshot({ path: OUT + 'tur_jeo_dom.png' });
   await p.screenshot({ path: OUT + 'tur_jeo_tv.png' });
   await tocca(A, 'Mostra la risposta');
-  T('vede la risposta e segna lui', (await legge(A, q.c)) && (await tv('sapS')) && !(await B.locator('#m .btn').count()));
+  T(
+    'vede la risposta e segna lui',
+    (await fino(() => S.R.s === 'risp')) && (await legge(A, q.c)) && (await tv('sapS')) && !(await B.locator('#m .btn').count()),
+  );
   await tocca(A, 'Sì');
   T('punti e avanti', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[0]));
   await tocca(A, 'Avanti');
@@ -317,16 +320,50 @@ const T = (n, c, x = '') => {
 
   /* Quanto mi conosci: la domanda la cambia il protagonista */
   await J(i => {
+    S.conC = 1;
     start('conosci');
     S.R.ps = [i];
     render();
   }, id[1]);
   await legge(B, 'Si parla di te');
+  T(
+    'Quanto mi conosci: sugli altri telefoni non si decide niente',
+    !(await A.locator('#m .btn').count()) && !(await C.locator('#m .btn').count()),
+  );
+  T(
+    'nemmeno se comandano; dal computer sempre',
+    !(await comandi()).some(a => /^(voti|hint|con)/.test(a)) && (await tv('voti')) && (await tv('hint')),
+  );
   const dom = await J(() => S.R.i);
-  await tocca(B, 'Un’altra');
-  T('Quanto mi conosci: cambia domanda chi è estratto', (await fino(d => S.R.i !== d, dom)) && !(await tv('voti')));
-  await tocca(B, 'Si risponde');
+  await B.screenshot({ path: OUT + 'tur_conosci.png' });
+  await p.screenshot({ path: OUT + 'tur_conosci_tv.png' });
+  await tocca(B, 'Cambiala');
+  T('la domanda la cambia chi è estratto', await fino(d => S.R.i !== d, dom));
+  T(
+    'una volta sola, se si è deciso così',
+    (await fino(() => S.R.cambi === 0)) &&
+      (await B.waitForFunction(() => !/Cambiala/.test(document.querySelector('#m').textContent)).then(() => true)),
+  );
+  const dom2 = await J(() => (ACT.conCa(), S.R.i));
+  T('e il comando ripetuto non vale', dom2 === (await J(() => S.R.i)) && dom2 !== dom);
+  await J(() => (ACT.hint(), render()));
+  T('dal computer si cambia lo stesso', await J(d => S.R.i !== d, dom2));
+  await tocca(B, 'Usa questa');
   T('e fa partire le risposte', await fino(() => S.R.s === 2 && !!S.R.b));
+  // la sua domanda: si risponde scrivendo, anche se si giocava con le risposte pronte
+  await J(i => {
+    start('conosci');
+    S.R.ps = [i];
+    render();
+  }, id[1]);
+  await B.waitForSelector('#fra');
+  await B.fill('#fra', 'Che cosa rubo in albergo?');
+  await B.locator('#fra').press('Enter');
+  T(
+    'ne scrive una sua e si parte',
+    await fino(() => S.R.s === 2 && S.R.b?.type === 'testo' && app.innerText.includes('Che cosa rubo in albergo?')),
+  );
+  T('rispondono gli altri, non lei', await J(i => !S.R.b.who.includes(i), id[1]));
 
   /* Sfide lampo: gli sfidanti partono, gli altri votano */
   await J(([a, b]) => {

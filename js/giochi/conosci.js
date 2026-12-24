@@ -1,6 +1,7 @@
 // Gioco: Quanto mi conosci?. Come è fatto un gioco: vedi js/tv/partita.js. Le domande: js/testi/conosci.js.
 // Due modi, scelti prima: S.con 'scegli' (quattro risposte pronte) o 'scrivi' (ognuno scrive la sua, chi è estratto premia le più vicine).
 // Se le domande le inventate voi si scrive sempre. R.f è il modo di questo turno: 4 oppure 's'.
+// La domanda la decide solo chi è estratto, dal suo telefono: la usa, la cambia (R.cambi, S.conC) o ne scrive una sua. Il computer può sempre.
 const CON_MAX = 3; // quante risposte può premiare chi è estratto
 const conScrive = () => S.con === 'scrivi' || !!S.vostre.conosci;
 const conDomanda = R => (R.i == null ? R.dom || '' : tx(R).t.replaceAll('{nome}', name(R.ps[0])));
@@ -27,6 +28,7 @@ const conRisposte = (R, nomi) =>
     .join('')}</div>`;
 G.conosci = {
   n: 'Quanto mi conosci?',
+  pc: 1,
   min: 2,
   sub: 'Che cosa risponde?',
   ic: 'heart-handshake',
@@ -38,7 +40,8 @@ G.conosci = {
     'Si sceglie tra 4 risposte: lei risponde in segreto, gli altri provano a dire la stessa cosa. 1 punto a chi indovina, 1 a lei se la indovina almeno metà del gruppo.',
     'Oppure si scrive: ognuno manda una frase dal telefono. Appaiono sulla TV senza nomi e lei premia da 1 a 3 frasi, quelle che ci vanno più vicino. 1 punto a chi le ha scritte.',
     'Le domande possono essere pronte o inventate da voi: in quel caso si risponde sempre scrivendo.',
-    'La persona estratta può sempre cambiare domanda. Dopo 3 domande tocca a un’altra.',
+    'Se la domanda non le piace, la persona estratta la cambia dal suo telefono o ne scrive una sua. Quante può cambiarne lo decidete prima.',
+    'Dopo 3 domande tocca a un’altra persona.',
   ],
   telefoni: 1,
   filtro: x => !x.o === conScrive(),
@@ -61,12 +64,34 @@ G.conosci = {
             ),
           ],
         ]),
+    ...(S.vostre.conosci
+      ? []
+      : [
+          [
+            'Cambi di domanda',
+            S.conC
+              ? `Chi è estratto ne può cambiare ${S.conC === 1 ? 'una' : S.conC} su tre. Dal computer si cambia sempre`
+              : 'Chi è estratto si tiene quelle che escono. Dal computer si cambia sempre',
+            seg(
+              'conC',
+              [
+                [0, 'Nessuno'],
+                [1, 1],
+                [2, 2],
+                [3, 3],
+              ],
+              S.conC,
+            ),
+          ],
+        ]),
     quantiOpz('conosci', 'Persone da indovinare', 'Tre domande su ognuna'),
   ],
+  suo: R => (R.s === 0 ? [[R.ps[0], 'voti hint']] : []),
   svela: R => suspense(`${N(R.ps[0])} ha risposto`),
   init: R => {
     R.ps = draw('conosci', 1);
     R.giro = 1;
+    R.cambi = S.conC;
     conNuova(R);
   },
   view: R => {
@@ -90,7 +115,7 @@ G.conosci = {
                 ? `<b>${N(R.autore)}</b> scrive la domanda dal telefono, oppure ditela ad alta voce`
                 : 'Fate una domanda ad alta voce, poi si risponde',
             )
-      }${row(btn('voti', 'Si risponde', 'pri'), frasePronta(R))}${giro}`;
+      }${row(btn('voti', 'Si risponde', 'pri'), frasePronta(R))}${R.autore || !tel(a) ? '' : mid(`Decide <b>${N(a)}</b> dal suo telefono. Da qui si può sempre cambiare`, 'mu')}${giro}`;
     if (R.s === 2) {
       const testa = q ? big(q, 'l') : big(`La vostra domanda su ${N(a)}`, 'l');
       if (R.b) return `${testa}${votoView(R)}`;
@@ -165,19 +190,34 @@ G.conosci = {
         lib: 1,
       };
     if (id !== a) return null;
-    if (R.s === 0)
+    if (R.s === 0) {
+      const q = conDomanda(R),
+        pronta = R.i != null;
+      // la domanda la scrive un altro (Inventate da voi)
+      if (R.autore)
+        return {
+          v: 'parola',
+          k: `cd${R.id}.${R.giro}.${q}`,
+          t: 'Si parla di te',
+          w: q || `${name(R.autore)} scrive la domanda`,
+          b: [['voti', '', 'Si risponde', 'pri']],
+          lib: 1,
+        };
       return {
-        v: 'parola',
-        k: `cd${R.id}.${R.giro}.${R.i ?? ''}`,
+        v: 'frase',
+        k: `cq${R.id}.${R.giro}.${R.i ?? q}`,
         t: 'Si parla di te',
-        w: conDomanda(R) || (R.autore ? `${name(R.autore)} scrive la domanda` : 'Fatevi venire una domanda'),
-        s: 'Se non ti va, cambiala.',
+        s: q ? 'Usa questa domanda, oppure scrivine una tua.' : 'Scrivi una domanda su di te, oppure dilla a voce.',
+        ini: 'Una domanda su di te…',
+        sp: q || undefined,
+        es: pronta ? tx(R).es : undefined,
         b: [
-          ['voti', '', 'Si risponde', 'pri'],
-          ['hint', '', R.i == null ? 'Suggeriscimi una domanda' : 'Un’altra', ''],
+          ['voti', '', q ? 'Usa questa' : 'Detta a voce', 'pri'],
+          ...(pronta && R.cambi > 0 ? [['conCa', '', R.cambi === 1 ? 'Cambiala' : `Cambiala (${R.cambi})`, '']] : []),
         ],
         lib: 1,
       };
+    }
     if (R.s === 2 && R.f === 's')
       return { v: 'attesa', t: 'Parlano di te', s: 'Gli altri scrivono come risponderesti. Poi scegli le frasi più vicine.' };
     if (R.s !== 3 || !R.gr.length) return null;
@@ -198,6 +238,11 @@ G.conosci = {
       R.dom = String(v).slice(0, 90);
       R.i = null;
     }
+    // la sua: non ci sono risposte pronte, quindi si scrive
+    if (R.s === 0 && id === R.ps[0] && !R.autore && k === `cq${R.id}.${R.giro}.${R.i ?? conDomanda(R)}` && String(v).trim()) {
+      Object.assign(R, { dom: String(v).trim().slice(0, 90), i: null, f: 's' });
+      ACT.voti();
+    }
   },
 };
 
@@ -205,6 +250,16 @@ G.conosci = {
 Object.assign(ACT, {
   conM: v => {
     S.con = v;
+  },
+  conC: v => {
+    S.conC = +v;
+  },
+  // dal telefono, finché ne restano. Dal computer c'è «Un'altra» (hint), senza limite
+  conCa: () => {
+    const R = S.R;
+    if (R.s !== 0 || R.i == null || !(R.cambi > 0)) return;
+    R.cambi--;
+    R.i = deal('conosci');
   },
   conosciT: v => {
     const R = S.R;
