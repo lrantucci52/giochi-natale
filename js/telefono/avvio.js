@@ -35,6 +35,7 @@ const avvio = async () => {
       attesa.da = Date.now();
       manda({ t: attesa.t, k: attesa.k, v: attesa.v });
     }
+    if (salto && Date.now() - salto.da > 1800) mandaSalto();
     if (misInvio && Date.now() - misInvio.da > 1800) {
       misInvio.da = Date.now();
       manda({ t: 'mis', k: misInvio.k, v: misInvio.v });

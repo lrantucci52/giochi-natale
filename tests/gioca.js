@@ -307,7 +307,13 @@ fs.mkdirSync(OUT, { recursive: true });
         await click(x[0], x[1]);
         return;
       }
-      if (st.s === 'set' && has('sapC').filter(x => x[3] === 'true').length < 3) {
+      // una partita su due con tutte le categorie insieme
+      if (st.s === 'set' && !visti.has('categorie')) {
+        visti.add('categorie');
+        await click('sapTutte', Math.random() < 0.5 ? 1 : 0);
+        return;
+      }
+      if (st.s === 'set' && has('sapC').length && has('sapC').filter(x => x[3] === 'true').length < 3) {
         await click('sapL', 1);
         const x = R(has('sapC').filter(x => x[3] !== 'true'));
         await click(x[0], x[1]);

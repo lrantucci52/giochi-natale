@@ -1,6 +1,6 @@
 // Gioco: Jeopardy, quiz a tabellone. Le domande: js/testi/sapientoni.js. Chi gioca: js/tv/sfidanti.js.
 // Con i telefoni c'è un presentatore: vede la risposta e giudica, gli altri si prenotano. Senza, risponde chi ha scelto la casella
-// e chi viene dopo può rubare. R.tab il tabellone, R.pt i punti, R.t chi sceglie, R.d la domanda aperta.
+// e chi viene dopo può rubare. R.tab il tabellone (k la categoria di ogni colonna: null se sono tutte insieme), R.pt i punti, R.t chi sceglie, R.d la domanda aperta.
 const VALORI = [100, 200, 300, 400, 500];
 const sapPt = n => n.toLocaleString('it-IT').replace('-', '−');
 const sapPunti = (R, fatto = () => false) =>
@@ -46,6 +46,13 @@ const sapPesca = (R, k, i) => {
   S.used.sapientoni.push(x);
   return x;
 };
+// tutte insieme: ogni casella prende una categoria diversa, finché ce ne sono
+const sapMista = R => {
+  const ok = categorieOk(CATEGORIE, TESTI.sapientoni).map(x => x[0]);
+  R.mazzo = (R.mazzo || []).filter(k => ok.includes(k));
+  if (!R.mazzo.length) R.mazzo = mix(ok);
+  return R.mazzo.pop();
+};
 const sapEsito = (R, i, giusto) => {
   const d = R.d;
   R.pt[i] += giusto ? d.val : -d.val;
@@ -72,10 +79,10 @@ const sapFine = R => {
   vittoria();
 };
 const sapTabellone = R =>
-  `<div class="quiz" style="--n:${R.tab.length}">${R.tab
+  `<div class="quiz ${R.tab[0].k == null ? 'miste' : ''}" style="--n:${R.tab.length}">${R.tab
     .map(
       (c, j) =>
-        `<div><b class="${CATEGORIE[c.k].length > 14 ? 'lungo' : ''}">${CATEGORIE[c.k]}</b>${R.val.map((_, i) => (c.f.includes(i) ? '<span></span>' : `<button data-a="sapQ" data-v="${j}.${i}" aria-label="${CATEGORIE[c.k]} da ${R.val[i]}">${R.val[i]}</button>`)).join('')}</div>`,
+        `<div>${c.k == null ? '' : `<b class="${CATEGORIE[c.k].length > 14 ? 'lungo' : ''}">${CATEGORIE[c.k]}</b>`}${R.val.map((_, i) => (c.f.includes(i) ? '<span></span>' : `<button data-a="sapQ" data-v="${j}.${i}" aria-label="${CATEGORIE[c.k] || `Colonna ${j + 1}`} da ${R.val[i]}">${R.val[i]}</button>`)).join('')}</div>`,
     )
     .join('')}</div>`;
 
@@ -91,7 +98,7 @@ G.sapientoni = {
   c: '#4a4fe0',
   tv: 'Scegliete una casella. Chi sbaglia perde i punti.',
   how: [
-    'Scegliete le categorie: sul tabellone vanno solo quelle, con domande che valgono da 100 a 500.',
+    'Scegliete le categorie, oppure tutte insieme: sul tabellone ci sono domande che valgono da 100 a 500.',
     'Una squadra sceglie una casella. Con i telefoni si prenota chi tocca per primo e ha 10 secondi per rispondere a voce.',
     'Il presentatore vede la risposta sul suo telefono e decide se è giusta: non può aiutare nessuno.',
     'Senza telefoni risponde chi ha scelto. Anche la squadra dopo dice la sua: se la prima sbaglia, può rubare.',
@@ -108,27 +115,36 @@ G.sapientoni = {
   view: R => {
     if (R.s === 'set') {
       const n = R.cat.length,
+        ok = categorieOk(CATEGORIE, TESTI.sapientoni),
         // a sinistra chi gioca e come, a destra le categorie: tutto in una schermata
         come = `<div class="blocco"><h3>Come si gioca</h3>${seg(
           'sapL',
           [
-            [0, '5 domande per categoria'],
-            [1, 'Veloce, 3 domande'],
+            [0, S.quizT ? '25 domande' : '5 domande per categoria'],
+            [1, S.quizT ? 'Veloce, 15 domande' : 'Veloce, 3 domande'],
           ],
           R.corto,
         )}${conTel(here()).length ? `<div class="row"><span>Presentatore</span>${R.pres ? tag(R.pres) : '<b>Nessuno</b>'}${btn('sapP', 'Cambia', 'sm')}</div>` : ''}</div>`;
-      return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div><div class="blocco"><h3>Quali categorie? Da 3 a 6</h3><div class="row many">${categorieOk(
-        CATEGORIE,
-        TESTI.sapientoni,
-      )
-        .map(
-          ([i, x]) => `<button class="chip nudo" data-a="sapC" data-v="${i}" aria-pressed="${R.cat.includes(i)}">${x}</button>`,
-        )
-        .join(
-          '',
-        )}</div><div class="row">${btn('sapK', ico('shuffle') + 'Altre a caso', 'sm')}</div></div></div>${n > 2 && R.sel.length > 1 ? btn('sapV', 'Avvia partita', 'pri') : ''}`;
+      return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div><div class="blocco"><h3>Quali categorie?</h3>${seg(
+        'sapTutte',
+        [
+          [0, 'Da 3 a 6, scelte da voi'],
+          [1, 'Tutte insieme'],
+        ],
+        S.quizT,
+      )}${
+        S.quizT
+          ? '<p class="mu">In ogni casella ce n’è una diversa: la scoprite quando l’aprite.</p>'
+          : `<div class="row many">${ok
+              .map(
+                ([i, x]) =>
+                  `<button class="chip nudo" data-a="sapC" data-v="${i}" aria-pressed="${R.cat.includes(i)}">${x}</button>`,
+              )
+              .join('')}</div><div class="row">${btn('sapK', ico('shuffle') + 'Altre a caso', 'sm')}</div>`
+      }</div></div>${(S.quizT || n > 2) && R.sel.length > 1 ? btn('sapV', 'Avvia partita', 'pri') : ''}`;
     }
-    if (R.s === 'tab') return `${sapPunti(R)}${mid(`Sceglie <b>${N(R.sq[R.t])}</b>`)}${sapTabellone(R)}`;
+    if (R.s === 'tab')
+      return `${sapPunti(R)}${mid(`Sceglie <b>${N(R.sq[R.t])}</b>${R.tab[0].k == null ? '. La categoria è una sorpresa' : ''}`)}${sapTabellone(R)}`;
     const d = R.d,
       q = d && TESTI.sapientoni[d.i],
       sopra = d && mid(`${CATEGORIE[q.k]}, ${d.solo ? 'doppio rischio da' : 'da'} ${sapPt(d.val || 0)}`, 'mu');
@@ -198,7 +214,8 @@ G.sapientoni = {
         k: `st${R.id}.${R.mosse}`,
         t: 'Scegliete una casella',
         val: R.val,
-        c: R.tab.map(c => [CATEGORIE[c.k], c.f]),
+        s: R.tab[0].k == null ? 'La categoria è una sorpresa.' : undefined,
+        c: R.tab.map(c => [CATEGORIE[c.k] || '', c.f]),
       };
     if (R.s === 'doppio' && mio && a === sceglie)
       return {
@@ -284,6 +301,9 @@ Object.assign(ACT, {
     if (!R.cat.includes(+v) && R.cat.length > 5) return say('Al massimo 6 categorie');
     toggle(R.cat, +v);
   },
+  sapTutte: v => {
+    S.quizT = +v;
+  },
   sapK: () => (S.R.cat = sapCaso()),
   sapL: v => {
     S.R.corto = +v;
@@ -297,10 +317,7 @@ Object.assign(ACT, {
     const R = S.R;
     if (R.modo === 'pers' && R.sel.includes(R.pres)) R.pres = sapPresenta(R);
     R.val = R.corto ? [100, 300, 500] : VALORI;
-    R.tab = R.cat.map(k => ({
-      k,
-      f: [],
-    }));
+    R.tab = (S.quizT ? Array(5).fill(null) : R.cat).map(k => ({ k, f: [] }));
     R.dop = `${rnd(R.tab.length)}.${1 + rnd(R.val.length - 1)}`;
     Object.assign(R, { sq: mix(R.sel), pt: {}, t: 0, mosse: 0, s: 'tab' });
     R.sq.forEach(i => (R.pt[i] = 0));
@@ -311,7 +328,7 @@ Object.assign(ACT, {
       c = R.tab[j];
     if (!c || !(i in R.val) || c.f.includes(i)) return;
     c.f.push(i);
-    R.d = { i: sapPesca(R, c.k, i), val: R.val[i], no: [], prn: null, n: ++R.mosse };
+    R.d = { i: sapPesca(R, c.k ?? sapMista(R), i), val: R.val[i], no: [], prn: null, n: ++R.mosse };
     if (v === R.dop) {
       R.d.solo = 1;
       R.d.val = 0;

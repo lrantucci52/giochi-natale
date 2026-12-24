@@ -27,6 +27,18 @@ const NUOVE = [
   [15, 38, 70, 24, 'b', 0, ''],
   [25, 55, 50, 18, 'b', 0, ''],
 ];
+// chiedere un'altra foto, o ripensarci: la TV la cambia quando lo chiede metà dei telefoni
+const mandaSalto = () => {
+  salto.da = Date.now();
+  manda({ t: 'voto', k: 'salta' + salto.k, v: salto.v });
+};
+const saltaFoto = s => {
+  vibra(10);
+  salto = { k: s.k, v: !s.salta, da: 0 };
+  schermo = { ...schermo, salta: salto.v };
+  mandaSalto();
+  disegna();
+};
 // B = { t: la battuta sopra la foto, b: le caselle, su: quale si scrive (-1 quella sopra) }
 const battuta = s => {
   if (bozza.m) return bozza.m;
@@ -144,7 +156,15 @@ Object.assign(V, {
     i.value = q ? q[6] : B.t;
     accendi();
     return [
-      el('h1', { class: 'corto' }, s.t),
+      el(
+        'div',
+        { class: 'testata' },
+        el('h1', { class: 'corto' }, s.t),
+        s.salta == null
+          ? null
+          : el('button', { class: 'salta', 'aria-pressed': String(s.salta), on: { click: () => saltaFoto(s) } }, 'Altra foto'),
+      ),
+      s.salta ? el('p', { class: 's nota', role: 'status' }, 'Cambia se la chiede metà di voi.') : null,
       el(
         'div',
         { class: `quadro ${Q.rotta ? 'rotta' : ''}` },

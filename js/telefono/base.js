@@ -31,6 +31,7 @@ let codice = decodeURIComponent(location.hash.slice(1))
   mio = Date.now(),
   schermo = null,
   attesa = null,
+  salto = null, // Che meme!: ha chiesto un'altra foto, o ci ha ripensato, e la TV non l'ha ancora saputo { k, v, da }
   prenota = null, // nome scritto prima di aver trovato la TV: parte appena risponde
   visto = 0,
   scarto = -1e9, // ora della TV meno ora del telefono

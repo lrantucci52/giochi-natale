@@ -72,6 +72,10 @@ const ricevi = async o => {
     if (s.k !== attesa.k || (cambio ? !s.cam : JSON.stringify(s.my) === JSON.stringify(attesa.v))) attesa = null;
     else if (!cambio) s.my = attesa.v;
   }
+  if (salto) {
+    if (s.k !== salto.k || s.salta == null || s.salta === salto.v) salto = null;
+    else s.salta = salto.v;
+  }
   if (s.k !== prima?.k) {
     bozza = {};
     if (s.k && s.k !== 'sq') {

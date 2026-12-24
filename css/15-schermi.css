@@ -119,6 +119,9 @@
     gap: 0.4rem 0.7rem;
   }
   .card,
+  .blocco .many {
+    gap: 0.4rem 0.6rem;
+  }
   .blocco {
     gap: 0.6rem;
   }

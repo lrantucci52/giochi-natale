@@ -253,6 +253,43 @@ const T = (n, c, x = '') => {
     if (i === 2) T('niente codice nelle scritte', await J(() => !document.querySelector('.meme .scritta *, .meme figcaption *')));
     await p.click('[data-a=memP]');
   }
+  /* la foto non fa ridere: si cambia anche quando qualcuno ha già scritto */
+  await J(() => {
+    start('meme');
+    render();
+  });
+  const foto = () => J(() => S.R.foto),
+    chiede = i => F[i].locator('.salta').click(),
+    segnato = i => J(i => !!S.R.salta[S.people[i].id], i);
+  let f0 = await foto();
+  await scrivono(2);
+  await fino(() => Object.keys(S.R.b.v).length === 2);
+  await p.click('[data-a=memN]');
+  T('dalla TV chiede conferma', (await foto()) === f0 && /perdono 2 battute/.test(await testo()));
+  await p.screenshot({ path: OUT + 'mem_conferma.png' });
+  await p.click('[data-a=memN]');
+  T('e poi cambia', (await foto()) !== f0 && (await J(() => !Object.keys(S.R.b.v).length && S.R.s === 'scrive')));
+  await F[0].waitForFunction(() => /Foto nuova/.test(document.querySelector('h1')?.textContent));
+  T('il telefono riparte vuoto', (await F[0].inputValue('#txt')) === '');
+  f0 = await foto();
+  await F[2].fill('#txt', 'Sto scrivendo');
+  for (const i of [0, 1, 2]) await chiede(i);
+  T('tre su sette non bastano', (await fino(() => Object.keys(S.R.salta).length === 3)) && (await foto()) === f0);
+  T('la TV dice quanti ne servono', await fino(() => /chiedono in 3, ne servono 4/.test(app.innerText)));
+  T('chi scriveva non perde il testo', (await F[2].inputValue('#txt')) === 'Sto scrivendo');
+  await p.screenshot({ path: OUT + 'mem_salta.png' });
+  await F[0].screenshot({ path: OUT + 'mem_salta_tel.png' });
+  await F[1].screenshot({ path: OUT + 'mem_salta_tel320.png' });
+  await chiede(0);
+  T('ci si può ripensare', await fino(() => !S.R.salta[S.people[0].id]));
+  await scrivono(1);
+  await chiede(3);
+  T('chiedere non toglie le battute', (await fino(() => Object.keys(S.R.salta).length === 3)) && (await foto()) === f0);
+  await chiede(4);
+  T('con metà dei telefoni la foto cambia', await fino(x => S.R.foto !== x && !Object.keys(S.R.salta).length, 5000, f0));
+  T('e nessuno resta segnato', !(await segnato(4)));
+  await F[4].waitForFunction(() => document.querySelector('.salta')?.getAttribute('aria-pressed') === 'false');
+  T('resta la prima foto della partita: nessun giro perso', await J(() => S.R.q === 0 && !S.R.storia.length));
   /* la sceglie una persona */
   await J(() => {
     S.mem.s = 'uno';

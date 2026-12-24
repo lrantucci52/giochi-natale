@@ -94,7 +94,8 @@ G.trivia = {
     'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
   ],
   opz: () => {
-    const t = triTemi();
+    const t = triTemi(),
+      cultura = TEMI.indexOf('Cultura generale');
     return [
       [
         'Quante domande',
@@ -116,8 +117,15 @@ G.trivia = {
       ],
       [
         'Categorie',
-        t.length === categorieOk(TEMI, TESTI.trivia).length ? 'Tutte' : t.length === 1 ? 'Solo una' : `${t.length} scelte`,
-        `${btn('triK', 'Tutte', 'sm')}${btn('triK', 'Solo cultura generale', 'sm', TEMI.indexOf('Cultura generale'))}`,
+        t.length === 1 ? 'Solo una' : S.tri.k.length ? `${t.length} scelte da voi` : 'Tutte insieme, o toccate quelle che volete',
+        seg(
+          'triK',
+          [
+            ['', 'Tutte insieme'],
+            [cultura, 'Cultura generale'],
+          ],
+          S.tri.k.length > 1 ? null : (S.tri.k[0] ?? ''),
+        ),
         `<div class="row many l">${categorieOk(TEMI, TESTI.trivia)
           .map(
             ([i, x]) =>

@@ -104,6 +104,7 @@ const fresh = () => ({
     a: 0,
     e: null,
   },
+  quizT: 0, // Jeopardy: 1 = tutte le categorie insieme, una a sorpresa in ogni casella
   chiMiei: [], // Indovina chi: personaggi aggiunti da voi
   chiQ: 24, // e quanti sulla scacchiera
   R: null,

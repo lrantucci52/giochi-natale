@@ -180,11 +180,12 @@ Object.assign(V, {
   },
   tabellone: s => [
     el('h1', {}, s.t),
+    s.s ? el('p', { class: 's' }, s.s) : null,
     ...s.c.map(([n, f], j) =>
       el(
         'div',
         { class: 'riga' },
-        el('b', {}, n),
+        n ? el('b', {}, n) : null,
         el(
           'div',
           { style: `--n:${s.val.length}` },

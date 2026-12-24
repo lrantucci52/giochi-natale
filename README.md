@@ -74,7 +74,7 @@ TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo 
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
 node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del gioco, Soft e Normale, dati salvati, versione nuova
-node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js    i giochi più complicati, uno per uno
+node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)

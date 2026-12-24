@@ -250,6 +250,7 @@ const Tel = {
               max: b.max,
               ph: b.ph,
               foto: b.foto && fotoDi(R.foto, 1),
+              salta: G[R.g].salta?.(R, id),
             }
           : G[R.g].tel?.(R, id);
       const r = G[R.g].ruolo?.(R, id);

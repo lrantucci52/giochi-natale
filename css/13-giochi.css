@@ -616,6 +616,9 @@
   grid-template-rows: 3.6rem;
   grid-auto-rows: minmax(3rem, min(6rem, 9vh));
 }
+.quiz.miste > div {
+  grid-template-rows: none;
+}
 .quiz b {
   display: grid;
   place-items: center;
@@ -1197,6 +1200,10 @@ dialog .carta {
 /* le scritte sono dentro: la foto prende tutto lo spazio */
 .meme.sola .istantanea:only-child {
   --alta: 62vh;
+}
+/* senza telefoni: sotto ci sono i nomi da toccare */
+.meme.conchi .istantanea:only-child {
+  --alta: 42vh;
 }
 .meme.sola figcaption.lunga + .istantanea {
   --alta: 45vh;

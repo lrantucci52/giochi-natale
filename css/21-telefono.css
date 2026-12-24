@@ -915,6 +915,29 @@ body:has(#mis.giu:not([hidden])) main {
 h1.corto {
   font-size: 24px;
 }
+.testata {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.testata h1 {
+  text-align: left;
+}
+.salta {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ac);
+  font-size: 15px;
+  font-weight: 600;
+}
+.salta[aria-pressed="true"] {
+  background: var(--acf);
+  color: #fff;
+}
 .quadro {
   overflow: hidden;
   width: fit-content;
