@@ -1,13 +1,12 @@
 // La carta segreta: coperta è uguale per tutti, un tocco la apre in grande e la gira, un altro la ricopre.
 // Si usa aggiungendo carta: 1 a un segreto (v: 'segreto') o a un ruolo. Campi, tutti facoltativi tranne w:
 //   w il segreto, l una riga piccola sopra, d una sotto, fig la figura di un ruolo di Lupus (se no la carta ha solo la scritta),
-//   gr una griglia, p [[titolo, testo]] che cosa sapere adesso, i oppure es [[titolo, testo]] quello che si legge con la «i»,
+//   gr una griglia, p [[titolo, testo]] che cosa sapere adesso, i oppure es [[titolo, testo]] la spiegazione con l'esempio, che sta sempre sotto,
 //   atti [[valore, scritta]] le scelte da fare sulla carta (my quelle fatte, ok il tasto per finire), b come si chiama la carta,
 //   ck cambia quando cambia il momento: la carta si ricopre. ic l'icona del dorso.
-// Si ricopre da sola anche dopo 40 secondi senza toccarla e quando si mette via il telefono.
+// Si ricopre da sola anche dopo un minuto senza toccarla e quando si mette via il telefono.
 const Coperta = {
   su: null, // quale carta è aperta
-  spiega: false,
   fatto: '',
   via: 0,
   poi: null, // che cosa fare quando si ricopre
@@ -66,7 +65,6 @@ const Coperta = {
   apri(s, poi) {
     Coperta.su = Coperta.chiave(s);
     Coperta.poi = poi;
-    Coperta.spiega = false;
     vibra(12);
     const e = el('div', {
       id: 'cartona',
@@ -86,7 +84,7 @@ const Coperta = {
   },
   aspetta() {
     clearTimeout(Coperta.via);
-    Coperta.via = setTimeout(() => Coperta.chiudi(), 40000);
+    Coperta.via = setTimeout(() => Coperta.chiudi(), 60000);
   },
   chiudi(subito) {
     const e = $('#cartona'),
@@ -117,56 +115,55 @@ const Coperta = {
     const sotto = el(
       'div',
       { class: 'sotto-c' },
-      Coperta.spiega && es
-        ? el('div', { class: 'carta spiegata' }, ...righe(es))
-        : el(
-            'div',
-            { class: 'carta' },
-            s.d ? el('p', {}, s.d) : null,
-            ...righe(s.p || []),
-            s.atti
-              ? el(
-                  'div',
-                  { class: 'atti' },
-                  ...s.atti.map(([v, t]) =>
-                    el(
-                      'button',
-                      {
-                        'aria-pressed': sel.includes(v),
-                        on: {
-                          click: () => {
-                            vibra(10);
-                            s.my = sel.includes(v)
-                              ? sel.filter(x => x !== v)
-                              : [...sel.filter(x => (x === 'salva') !== (v === 'salva')), v]; // una pozione per tipo
-                            rispondi(s.my);
-                            Coperta.riempi(s);
-                          },
-                        },
-                      },
-                      t,
-                    ),
-                  ),
-                  el(
-                    'button',
-                    {
-                      class: 'btn pri',
-                      on: {
-                        click: () => {
-                          manda({ t: 'visto', k: schermo.k });
-                          Coperta.chiudi();
-                        },
+      el(
+        'div',
+        { class: 'carta' },
+        s.d ? el('p', {}, s.d) : null,
+        ...righe(s.p || []),
+        s.atti
+          ? el(
+              'div',
+              { class: 'atti' },
+              ...s.atti.map(([v, t]) =>
+                el(
+                  'button',
+                  {
+                    'aria-pressed': sel.includes(v),
+                    on: {
+                      click: () => {
+                        vibra(10);
+                        s.my = sel.includes(v)
+                          ? sel.filter(x => x !== v)
+                          : [...sel.filter(x => (x === 'salva') !== (v === 'salva')), v]; // una pozione per tipo
+                        rispondi(s.my);
+                        Coperta.riempi(s);
                       },
                     },
-                    s.ok,
-                  ),
-                )
-              : null,
-          ),
+                  },
+                  t,
+                ),
+              ),
+              el(
+                'button',
+                {
+                  class: 'btn pri',
+                  on: {
+                    click: () => {
+                      manda({ t: 'visto', k: schermo.k });
+                      Coperta.chiudi();
+                    },
+                  },
+                },
+                s.ok,
+              ),
+            )
+          : null,
+      ),
+      // sotto a quello che serve adesso, la spiegazione: si scorre con il dito
+      es ? el('div', { class: 'carta spiegata' }, ...righe(es)) : null,
     );
     if (prima) {
       e.querySelector('.sotto-c').replaceWith(sotto);
-      e.querySelector('.inf')?.setAttribute('aria-expanded', Coperta.spiega);
       sotto.scrollTop = y;
       return;
     }
@@ -186,30 +183,7 @@ const Coperta = {
             : null,
         );
     e.replaceChildren(
-      el(
-        'div',
-        { class: 'rovescia on' },
-        el('div', {}, Coperta.dorso(s)),
-        el('div', { class: 'davanti' }, faccia),
-        es
-          ? el(
-              'button',
-              {
-                class: 'inf',
-                'aria-label': 'Spiegazione con un esempio',
-                'aria-expanded': false,
-                on: {
-                  click: () => {
-                    Coperta.spiega = !Coperta.spiega;
-                    Coperta.riempi(s);
-                    $('#cartona .sotto-c').scrollTop = 0;
-                  },
-                },
-              },
-              'i',
-            )
-          : '',
-      ),
+      el('div', { class: 'rovescia on' }, el('div', {}, Coperta.dorso(s)), el('div', { class: 'davanti' }, faccia)),
       s.fig ? el('p', { class: 'squadra' }, s.l) : '',
       sotto,
       el('button', { class: 'btn rigira', on: { click: () => Coperta.chiudi() } }, 'Ricopri la carta'),

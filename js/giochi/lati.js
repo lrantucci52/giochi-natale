@@ -8,7 +8,7 @@ G.lati = {
   how: [
     'Appaiono due opzioni. Votate dal telefono, oppure al tre andate a sinistra o a destra della TV.',
     'Una persona per lato ha 10 secondi per difendere la scelta.',
-    '1 punto a chi sta in maggioranza, niente se è parità. Chi resta completamente solo prende 3 punti per il coraggio.',
+    '1 punto a chi sta in maggioranza, niente se è parità. Chi resta completamente solo prende 3 punti.',
   ],
   telefoni: 1,
   init: R => (R.i = deal('lati')),

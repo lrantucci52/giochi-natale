@@ -78,7 +78,7 @@ G.lingua = {
     'Chi non ha il telefono dice la lettera a voce, e dopo si segna sulla TV.',
     'Scoperta la lingua, provate a indovinare che cosa vuol dire. Poi toccate «Traduci».',
     'Una lingua facile vale 1 punto, una media 2, una difficile 3. Chi indovina il significato ne prende 1 in più.',
-    'Dentro molte frasi c’è il nome di uno di voi. Non è quasi mai un complimento.',
+    'Dentro molte frasi c’è il nome di uno di voi.',
     'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
   ],
   opz: () => [

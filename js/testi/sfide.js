@@ -68,10 +68,10 @@ TESTI.sfide = [
   {"t": "Traduttore simultaneo", "p": "Il gruppo parla in una lingua inventata: traducete voi. Vota il gruppo", "c": "niente", "l": "s", "es": ["Una persona dice tre frasi senza senso, voi due le traducete una dopo l’altra."]},
   {"t": "Morte in scena", "p": "Recitate la morte più lunga e più ridicola in 20 secondi: vota il gruppo", "c": "niente", "l": "s", "es": ["Causa della morte scelta dal gruppo, per esempio «un tortellino»."]},
   {"t": "Sussurro", "p": "Uno sussurra, l’altro ha 15 secondi per far ridere chi sussurra: poi si cambia", "c": "niente", "l": "s"},
-  {"t": "Schiaffo alla mano", "p": "Mani sopra e mani sotto: chi è sotto prova a colpire, chi è sopra a scappare", "c": "niente", "l": "s", "es": ["Al meglio di cinque. Piano, che poi serve per bere."]},
+  {"t": "Schiaffo alla mano", "p": "Mani sopra e mani sotto: chi è sotto prova a colpire, chi è sopra a scappare", "c": "niente", "l": "s", "es": ["Al meglio di cinque. Piano."]},
   {"t": "Conta a insulti", "p": "Contate insieme da 1 a 20 alternandovi, ma al posto dei multipli di 3 dite un insulto", "c": "niente", "l": "s", "es": ["Uno, due, «cretino», quattro, cinque, «babbeo»…"]},
   {"t": "Bicchiere capovolto", "p": "Mettete il bicchiere sul bordo del tavolo e fatelo atterrare a testa in giù con un colpo di dito", "c": "2 bicchieri di plastica", "l": "s", "es": ["Vince chi ci riesce per primo."]},
-  {"t": "Cravatta al buio", "p": "Fate il nodo alla cravatta o alla sciarpa del vicino a occhi chiusi: vota il gruppo", "c": "2 cravatte o sciarpe", "l": "s", "es": ["60 secondi. Il nodo deve reggere, il vicino deve respirare."]},
+  {"t": "Cravatta al buio", "p": "Fate il nodo alla cravatta o alla sciarpa del vicino a occhi chiusi: vota il gruppo", "c": "2 cravatte o sciarpe", "l": "s", "es": ["60 secondi. Il nodo deve reggere, ma senza stringere."]},
   {"t": "Pubblicità", "p": "Uno sceglie l’oggetto, l’altro ne fa lo spot in 15 secondi, poi si cambia: vota il gruppo", "c": "niente", "l": "s", "es": ["«Stanco delle solite ciabatte? Prova queste, già calde.»"]},
   {"t": "Il più tardi possibile", "p": "Mandate insieme un messaggio a un amico assente: perde chi riceve la risposta per primo", "c": "i vostri telefoni", "l": "h", "es": ["Il testo è uguale per tutti e due: «Oh, ho fatto una cazzata»."]},
   {"t": "Rubabandiera", "p": "Un calzino in mezzo, voi due ai lati: il gruppo conta e al «tre» parte la guerra", "c": "1 calzino", "l": "s", "es": ["Vince chi lo porta dalla sua parte senza farsi toccare."]},
@@ -84,5 +84,5 @@ TESTI.sfide = [
   {"t": "Preservativo e banana", "p": "Mettete un preservativo su una banana a occhi chiusi: vince il più veloce che lo fa bene", "c": "2 preservativi, 2 banane", "l": "h", "es": ["Un arbitro controlla il risultato."]},
   {"t": "Complimento sporco", "p": "A turno un complimento sporco all’altro: perde chi ride, arrossisce o si ripete", "c": "niente", "l": "h", "es": ["«Hai un gomito che meriterebbe un sito suo.»"]},
   {"t": "Telefono erotico", "p": "Leggete a turno il menù di una pizzeria con voce da telefono erotico: vota il gruppo", "c": "un telefono", "l": "h", "es": ["«Quattro… formaggi… tutti insieme.»"]},
-  {"t": "Orgasmo da Oscar", "p": "Il finto orgasmo più credibile in 10 secondi: vota il gruppo", "c": "niente", "l": "h", "es": ["Vale anche al maschile. Avvisate i vicini."]}
+  {"t": "Orgasmo da Oscar", "p": "Il finto orgasmo più credibile in 10 secondi: vota il gruppo", "c": "niente", "l": "h", "es": ["Vale anche al maschile."]}
 ];

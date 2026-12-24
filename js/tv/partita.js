@@ -103,15 +103,6 @@ const fixup = () => {
     return start(R.g);
   }
   if (G[R.g].uscito) return G[R.g].uscito(R, via);
-  if (R.g === 'manche') {
-    if (S.teams.filter(t => team(t.id).length > 1).length < 2) return start('manche');
-    if (R.s < 2 && (via(R.ps[0]) || P(R.ps[0]).team !== R.team)) {
-      R.q--;
-      mancheTurn(R);
-      basta(R);
-    }
-    return;
-  }
   if ($('#app [data-a=next].pri')) return;
   if (R.g === 'stress' && R.ps[2] && via(R.ps[2])) R.ps.pop();
   if (R.ps.some(via)) {

@@ -129,7 +129,7 @@ const T = (n, c, x = '') => {
     await J(() =>
       [1, 2, 3].every(d => {
         S.diff = d;
-        return ['emoji', 'numero', 'bomba', 'canta', 'stress', 'intesa', 'manche', 'impostore', 'cinque'].every(k =>
+        return ['emoji', 'numero', 'bomba', 'canta', 'stress', 'intesa', 'impostore', 'cinque'].every(k =>
           Array.from({ length: 60 }, () => TESTI[k][deal(k)].f).every(f => f === d),
         );
       }),

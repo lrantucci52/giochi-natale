@@ -140,7 +140,6 @@ const fresh = () => ({
   tomR: 0, // Tombola: 1 se non si vincono due premi con la stessa riga
   tomB: 0, // Tombola: 1 se c'è anche il tombolino
   intRad: 0, // L'intesa vincente: 1 se si può raddoppiare
-  manR: { n: 0, salta: 0, uno: 1, rumori: 1 }, // Tre manche: parole (0 da sole), si salta nella prima, un tentativo solo, rumori nella terza
   tabP: 'loro', // Taboo: ogni Taboo e ogni passo danno un punto agli altri, oppure 'meno' (il Taboo ne toglie uno a chi parla)
   sec: 60,
   bombaM: 'tel',

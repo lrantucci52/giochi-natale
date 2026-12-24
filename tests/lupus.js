@@ -467,9 +467,8 @@ const strumenti = p => {
       return false;
     },
     // gira la carta, legge, la ricopre
-    legge: async (f, i) => {
+    legge: async f => {
       await f.click('.copre');
-      if (i) await f.click('#cartona .inf');
       const t =
         (await f.innerText('#cartona')) +
         ' ' +
@@ -492,8 +491,8 @@ const narratore = async b => {
     render();
   });
   await F[1].click('text=Che cosa fanno i ruoli?');
-  await F[1].click('.ruoli .inf');
-  T('sul telefono la «i» di ogni ruolo', /Per esempio/.test(await F[1].innerText('.ruoli')));
+  await F[1].click('.ruoli .voceR');
+  T('sul telefono ogni ruolo si tocca e si spiega', /Per esempio/.test(await F[1].innerText('.ruoli')));
   await F[1].click('text=Chiudi l’elenco dei ruoli');
   await J(() => {
     ACT.lupVia();
@@ -504,11 +503,15 @@ const narratore = async b => {
   const coperte = await Promise.all(F.slice(1).map(f => f.innerText('#m')));
   T('da coperte le carte sono tutte uguali', new Set(coperte).size === 1);
   T('e nella pagina non c’è scritto il ruolo', !/lupo|veggente|contadino/i.test(coperte.join()));
-  const carta = await legge(F[1], 1);
+  const carta = await legge(F[1]);
   T(
     'un tocco la gira: ruolo, che cosa fare, esempio, come si vince',
     /Lupo/.test(carta) && /Che cosa fai/.test(carta) && /Vinci/.test(carta) && /Per esempio/.test(carta),
     carta,
+  );
+  T(
+    'niente «i» da cercare, e niente scritto due volte',
+    !(await F[1].locator('.inf').count()) && carta.split('Che cosa fai').length === 2,
   );
   T(
     'ricoprirla dice alla TV che è stata vista',
