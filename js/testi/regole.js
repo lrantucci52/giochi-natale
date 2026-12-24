@@ -77,6 +77,7 @@ REGOLE.intesa = {
     ]],
     ['Punti', [
       'Giusta: 1 punto in più. Sbagliata: 1 punto in meno, ma mai sotto zero. Passo: niente.',
+      'A fine turno sulla TV ci sono tutte le parole uscite: se una è segnata male, toccatela e si corregge.',
     ]],
     ['Chi vince', [
       'Il terzetto con più punti quando chiudete la partita. In classifica: 3 punti a testa.',
@@ -248,6 +249,7 @@ REGOLE.trivia = {
     ['Punti', [
       'Una domanda facile vale 1 punto, una media 2, una difficile 3.',
       'Il più veloce tra chi risponde giusto ne prende 1 in più. Chi sbaglia non perde niente.',
+      'L’ultima domanda vale il doppio.',
     ]],
     ['Chi vince', [
       'Chi ha più punti dopo l’ultima domanda. In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
@@ -257,6 +259,7 @@ REGOLE.trivia = {
     { t: 'Quante domande', s: 'Quanto dura la partita.' },
     { t: 'Tempo per rispondere', s: 'Quanti secondi per ogni domanda.' },
     { t: 'Categorie', s: 'Tutte insieme, oppure solo quelle che toccate.' },
+    { t: 'L’ultima domanda', o: [['Vale doppio', 'facile 2 punti, media 4, difficile 6'], ['Come le altre', 'vale quanto dice la sua difficoltà']] },
   ],
 };
 REGOLE.lingua = {

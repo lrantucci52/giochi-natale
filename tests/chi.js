@@ -63,14 +63,29 @@ const T = (n, c, x = '') => {
   T('senza codice dentro', R50.includes('Zia <b>Pina</b>'));
   await F[0].screenshot({ path: OUT + 'chi_tel1.png' });
   await F[1].screenshot({ path: OUT + 'chi_tel1p.png' });
-  // chi non ha il telefono sceglie sulla TV
-  await L.premi(p, 'chiAp');
-  await p.locator('.n50 button').nth(7).click();
-  await att(200);
   await F[0].locator('.faccia').nth(7).click(); // lo stesso: va bene
   await F[0].waitForSelector('.faccione');
   await F[0].screenshot({ path: OUT + 'chi_tel3.png' });
   await F[1].locator('.faccia').nth(20).click();
+  // chi non ha il telefono sceglie su quello di un altro, che prima ha scelto per sé. Sulla TV mai
+  T('sulla TV non si sceglie', (await p.locator('[data-a=chiAp],[data-a=chiK]').count()) === 0);
+  let g;
+  for (let k = 0; k < 40 && !g; k++) {
+    for (const f of F) if (await f.locator('.btn', { hasText: 'Sono Ciro' }).count()) g = f;
+    await att(100);
+  }
+  T('un telefono si presta', !!g);
+  await g.screenshot({ path: OUT + 'chi_presta.png' });
+  await p.screenshot({ path: OUT + 'chi_presta_tv.png' });
+  await g.locator('.btn', { hasText: 'Sono Ciro' }).click();
+  await g.locator('.faccia').nth(7).click();
+  T('scelto sul telefono prestato', await fino(() => S.R.sc[S.people[2].id] != null));
+  await g.locator('.btn', { hasText: 'Ne voglio un altro' }).click();
+  T('si può cambiare', await fino(() => S.R.sc[S.people[2].id] == null));
+  await g.locator('.btn', { hasText: 'Sono Ciro' }).count(); // resta nelle sue mani
+  await g.locator('.faccia').nth(7).click();
+  await g.locator('.btn', { hasText: 'Fatto' }).click();
+  T('poi il telefono torna suo', await fino(() => !S.R.pren));
   T('tutti pronti', await fino(() => S.R.sq.every(i => S.R.sc[i] != null)));
   T(
     'la TV non segna chi è stato scelto',

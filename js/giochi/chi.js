@@ -120,7 +120,50 @@ const chiScacchiera = (R, a, tocca) =>
       return `<button class="casella ${giu ? 'giu' : ''}" data-a="${tocca}" data-v="${i}" ${tocca === 'chiT' ? `aria-pressed="${giu}"` : giu ? 'disabled' : ''}>${dentro}</button>`;
     })
     .join('')}</div>`;
-// i 50 tra cui si sceglie; con «tocca» li sceglie il capitano senza telefono, con gli altri girati
+// il capitano senza telefono sceglie su quello di un altro, che se lo fa passare: R.pren { lato chi sceglie, su il telefono, st: 0 da passare, 1 sta scegliendo }
+const chiPresta = R => {
+  const p = R.pren;
+  if (p && R.sq.includes(p.lato) && !capoTel(p.lato) && vicini().some(x => x.id === p.su)) return p;
+  const lato = R.sq.find(i => !capoTel(i) && R.sc[i] == null),
+    su =
+      lato &&
+      porta(
+        [capo(lato)],
+        here().flatMap(x => (latoDi(R, x.id) && latoDi(R, x.id) !== lato ? [x.id] : [])),
+      )?.su[0];
+  return (R.pren = su ? { lato, su, st: 0 } : null);
+};
+const chiPrestaTel = (R, id) => {
+  const p = chiPresta(R),
+    a = latoDi(R, id);
+  // prima sceglie per sé, poi lo presta
+  if (p?.su !== id || (a && capo(a) === id && R.sc[a] == null)) return null;
+  const chi = name(capo(p.lato)),
+    k = `cq${R.id}.${R.giri}.${p.lato}.${p.st}`;
+  if (R.sc[p.lato] != null)
+    return {
+      v: 'parola',
+      k: k + 'f',
+      t: 'Il tuo personaggio',
+      w: chiPersona(R.sc[p.lato]).t,
+      s: 'Tienilo a mente, poi premi «Fatto» e ridai il telefono.',
+      b: [
+        ['chiPre', 'fatto', 'Fatto', 'pri'],
+        ['chiPre', 'altro', 'Ne voglio un altro', ''],
+      ],
+    };
+  return p.st
+    ? { v: 'personaggio', k, o: R.rosa, miei: S.chiMiei, my: null }
+    : {
+        v: 'parola',
+        k,
+        t: `Passa il telefono a ${chi}`,
+        w: 'Scegli il personaggio',
+        s: 'Gli altri non guardano.',
+        b: [['chiPre', 'via', `Sono ${chi}`, 'pri']],
+      };
+};
+// i 50 tra cui si sceglie; con «tocca» li sceglie il capitano senza telefono, con gli altri girati: solo se non c’è nemmeno un telefono
 const chiRosaView = (R, tocca) =>
   `<div class="scacchi n50">${R.rosa
     .map(k => {
@@ -207,10 +250,11 @@ G.chi = {
     if (R.s === 'segreti') {
       const senza = R.sq.find(i => !capoTel(i) && R.sc[i] == null),
         tutti = R.sq.every(i => R.sc[i] != null);
-      if (senza && R.apre === senza)
+      const p = chiPresta(R);
+      if (senza && !p && R.apre === senza)
         return `${mid(`<b>${N(senza)}</b>, tocca il tuo personaggio e tienilo a mente`)}${chiRosaView(R, 1)}`;
-      return `${mid(tutti ? `<b>Tutti pronti.</b> Adesso ne restano ${S.chiQ}, con dentro i vostri` : `Guardateli bene: ogni capitano ne sceglie uno in segreto${senza ? '' : ', dal telefono'}`)}<div class="row">${R.sq.map(i => latoTag(i, R.sc[i] != null ? ico('check') : '')).join('')}</div>${chiRosaView(R)}${row(
-        senza
+      return `${mid(tutti ? `<b>Tutti pronti.</b> Adesso ne restano ${S.chiQ}, con dentro i vostri` : `Guardateli bene: ogni capitano ne sceglie uno in segreto${senza && !p ? '' : ', dal telefono'}`)}<div class="row">${R.sq.map(i => latoTag(i, R.sc[i] != null ? ico('check') : '')).join('')}</div>${p ? avviso(`<b>${N(capo(p.lato))}</b> sceglie sul telefono di <b>${N(p.su)}</b>`, 'smartphone') : ''}${chiRosaView(R)}${row(
+        senza && !p
           ? btn('chiAp', `${T(senza) ? `Sceglie ${N(capo(senza))}` : `Sceglie ${N(senza)}`}, gli altri si girano`, 'pri', senza)
           : btn('chiVia', tutti ? 'Si comincia' : 'Scegli a caso per chi manca', tutti ? 'pri' : ''),
         Object.keys(R.sc).length ? '' : btn('chiAl', 'Altri 50', ''),
@@ -264,6 +308,8 @@ G.chi = {
             s: R.agg[id] ? 'Aggiunto! Se vuoi, scrivine un altro.' : 'Se vuoi: comparirà tra quelli da scegliere.',
           }
         : { v: 'attesa', t: 'Indovina chi?', s: 'I personaggi aggiunti bastano. Guarda la TV.' };
+    const pre = R.s === 'segreti' && chiPrestaTel(R, id);
+    if (pre) return pre;
     if (!a) return { v: 'attesa', t: 'Indovina chi?', s: 'Stavolta fai il tifo. Guarda la TV.' };
     if (R.s === 'segreti')
       return mio
@@ -359,7 +405,12 @@ G.chi = {
       if (k === `ca${R.id}.${R.agg[id] || 0}` && chiAggiungi(v)) R.agg[id] = (R.agg[id] || 0) + 1;
       return;
     }
-    const a = latoDi(R, id);
+    const a = latoDi(R, id),
+      p = R.s === 'segreti' && R.pren;
+    if (p && p.su === id && p.st && k === `cq${R.id}.${R.giri}.${p.lato}.1`) {
+      if (R.rosa.includes(v)) R.sc[p.lato] = v;
+      return;
+    }
     if (!a || capo(a) !== id) return;
     if (k === `cs${R.id}.${R.giri}` && R.s === 'segreti' && R.rosa.includes(v)) R.sc[a] = v;
     else if (R.s === 'gioco' && chiTurno(R) === a) {
@@ -407,6 +458,15 @@ Object.assign(ACT, {
     R.s = 'segreti';
   },
   chiAp: v => (S.R.apre = v),
+  // sul telefono prestato
+  chiPre: v => {
+    const R = S.R,
+      p = R.pren;
+    if (R.g !== 'chi' || R.s !== 'segreti' || !p) return;
+    if (v === 'via') p.st = 1;
+    else if (v === 'altro') delete R.sc[p.lato];
+    else R.pren = null;
+  },
   chiAl: () => {
     S.R.giri++;
     chiRosa(S.R);

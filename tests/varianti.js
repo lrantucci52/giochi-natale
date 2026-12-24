@@ -121,6 +121,50 @@ const T = (n, c, x = '') => {
     return a;
   });
   T('Intesa: la parola dopo vale doppio, giusta e sbagliata', rad.join() === '1,1,1,3,1,0,', rad);
+  const cor = await J(() => {
+    ACT.fineT();
+    render({});
+    const R = S.R,
+      a = [R.usc.map(x => x.e + (x.x2 ? 2 : '')).join(' '), document.querySelectorAll('.tabufine button').length];
+    ACT.intC(3); // la sbagliata da due diventa un passo
+    a.push(R.n, S.tab.intesa.at(-1).n);
+    ACT.intC(0); // la prima giusta diventa sbagliata: sotto zero non si va
+    a.push(R.n);
+    return a.join();
+  });
+  T('Intesa: a fine turno si corregge una parola', cor === 'si si2 passo no2,4,3,3,2', cor);
+  /* Trivia: l’ultima vale doppio */
+  const tri = await J(() => {
+    const r = [];
+    for (const d of [2, 1]) {
+      S.tri.d = d;
+      start('trivia');
+      const R = S.R,
+        id = here()[0].id,
+        giusta = () => {
+          const q = R.q;
+          R.v = { [id]: R.o.indexOf(0) };
+          R.fila = [id];
+          const prima = R.pt[id] || 0;
+          triSvela(R);
+          return (R.pt[id] - prima - 1) / triDomanda(R).f;
+        };
+      R.L = R.L.slice(0, 3);
+      triAvanti(R);
+      r.push(giusta());
+      ACT.triA();
+      r.push(giusta());
+      ACT.triA();
+      r.push(R.s); // con il doppio, prima dell’ultima c’è la classifica
+      if (R.s === 'gradu') ACT.triA();
+      r.push(giusta());
+      ACT.triA();
+      r.push(R.s);
+    }
+    S.tri.d = 2;
+    return r.join();
+  });
+  T('Trivia: l’ultima domanda vale doppio, se si vuole', tri === '1,1,gradu,2,fine,1,1,dom,1,fine', tri);
 
   /* Battaglia navale */
   const nav = await J(() => {
