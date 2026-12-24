@@ -245,6 +245,12 @@ const GIOCO_CARTE = ['briscola', 'uno'];
       await click('drank');
       return;
     }
+    // La corsa: chi è senza telefono dice il cavallo e si tocca la sua scheda
+    if (g === 'cavalli' && st.s === 'punta' && st.a.some(x => x[0] === 'cavP')) {
+      const x = st.a.filter(x => x[0] === 'cavP');
+      await click('cavP', x[Math.floor(Math.random() * x.length)][1]);
+      return;
+    }
     if (st.b) {
       if (st.man) {
         const f = await p.$('#manI');
@@ -354,14 +360,6 @@ const GIOCO_CARTE = ['briscola', 'uno'];
       });
       await p.clock.runFor(40);
       return 'attesa';
-    }
-    if (g === 'cavalli' && st.s === 'punta') {
-      const x = R(has('cavP'));
-      if (x) return void (await click(x[0], x[1]));
-      if (NT && Math.random() < 0.8) {
-        await att(200);
-        return 'attesa';
-      }
     }
     // Taboo: chi ha la carta sul telefono la gioca da lì; se nessuno preme lo si fa sulla TV
     if (g === 'tabu' && st.s === 2 && Math.random() < 0.9) {

@@ -81,14 +81,14 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
   await F[0].locator('.puntate button').nth(2).click();
   T(
     'la faccia va sotto al cavallo',
-    await fino(() => document.querySelectorAll('.cavallo')[2].querySelectorAll('.chi .av').length === 1),
+    await fino(() => document.querySelectorAll('.cavallo')[2].querySelectorAll('.tifosi .av').length === 1),
   );
   await L.att(500);
   await F[0].locator('.puntate button').nth(5).click();
   T(
     'si può cambiare idea',
     await fino(() => {
-      const q = [...document.querySelectorAll('.cavallo')].map(e => e.querySelectorAll('.chi .av').length);
+      const q = [...document.querySelectorAll('.cavallo')].map(e => e.querySelectorAll('.tifosi .av').length);
       return q[5] === 1 && q[2] === 0;
     }),
   );
@@ -129,7 +129,7 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
   );
   T(
     'bevono gli altri',
-    /Bea e Dora bevono un sorso/.test((await p.innerText('.cavfine')).replace(/\s+/g, ' ')),
+    /(Bea e Dora|Dora e Bea) bevono un sorso/.test((await p.innerText('.cavfine')).replace(/\s+/g, ' ')),
     await p.innerText('.cavfine'),
   );
   T('chi ha vinto lo legge sul telefono', await F[0].waitForSelector('text=Hai vinto!', { timeout: 6000 }).then(() => true));
@@ -139,7 +139,7 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
   /* chi beve: le altre scelte */
   for (const [b, x] of [
     ['ultimo', /Dora aveva l’ultimo: un sorso/],
-    ['regala', /Ada e Ciro danno 3 sorsi a chi vogliono/],
+    ['regala', /(Ada e Ciro|Ciro e Ada) danno 3 sorsi a chi vogliono/],
     ['no', /^((?!sors).)*$/],
   ]) {
     await J(b => {

@@ -340,6 +340,7 @@ const Pista = {
   t: 0, // secondi dal via; sotto zero si aspetta la partenza
   ora: 0,
   chiesto: 0,
+  piano: 0, // fotogrammi lenti di fila
   via: false, // la corsa è partita o sta per partire
   posti: '',
   monta(R) {
@@ -385,9 +386,18 @@ const Pista = {
     Pista.chiesto = 0;
     const R = S.R;
     if (S.view !== 'game' || R?.g !== 'cavalli' || R.id !== Pista.per || !Pista.box.isConnected) return;
-    const vero = Math.min(0.1, (ora - Pista.ora) / 1000 || 0.016),
+    // il tempo della corsa è quello vero anche se il computer disegna piano
+    const vero = Math.min(0.5, (ora - Pista.ora) / 1000 || 0.016),
       ferma = side || shotOn || $('#regole').open; // un pannello copre la corsa: la si aspetta
     Pista.ora = ora;
+    // troppo lento per il 3D anche alla risoluzione più bassa: si passa alle corsie viste dall'alto
+    Pista.piano = Pista.s && Pista.via && !ferma && vero > 0.2 ? Pista.piano + 1 : 0;
+    if (Pista.piano > 7) {
+      Pista.s = null;
+      Pista.box.classList.add('piatta');
+      for (const e of Pista.nomi.children) e.style.transform = '';
+      Pista.nomi.hidden = false;
+    }
     if (Pista.via && !ferma) {
       const [k] = R.ord,
         manca = PISTA_L - (Pista.t > 0 ? pistaDove(R.via[k], Pista.t) : 0),
