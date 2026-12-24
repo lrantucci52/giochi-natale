@@ -240,7 +240,6 @@ TESTI.bomba = [
   {"t": "Scuse per non restituire dei soldi", "l": "s", "f": 2},
   {"t": "Cose che si dicono prima di fare una cazzata", "l": "s", "f": 1},
   {"t": "Cose che un gatto farebbe con i pollici", "l": "s", "f": 2},
-  {"t": "Cose che si trovano in un sottoscala", "l": "s", "f": 2},
   {"t": "Cose che hanno le palle", "l": "s", "f": 3},
   {"t": "Cose che si montano", "l": "s", "f": 2},
   {"t": "Cose che perdono pelo", "l": "s", "f": 2},

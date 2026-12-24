@@ -343,7 +343,7 @@ TESTI.sapientoni = [
   {"k": 14, "v": 100, "t": "Chi ha fondato Facebook?", "c": "Mark Zuckerberg", "l": "s"},
   {"k": 14, "v": 200, "t": "Che cosa significa FOMO?", "c": "Fear of missing out (paura di perdersi qualcosa)", "l": "s"},
   {"k": 14, "v": 300, "t": "Su quale piattaforma i creatori vendono contenuti, spesso piccanti, in abbonamento?", "c": "OnlyFans", "l": "h"},
-  {"k": 14, "v": 400, "t": "Quale app di incontri fa scrivere per prime le donne?", "c": "Bumble", "l": "s"},
+  {"k": 14, "v": 400, "t": "Quale app di incontri è diventata famosa perché dovevano scrivere per prime le donne?", "c": "Bumble", "l": "s"},
   {"k": 15, "v": 100, "t": "Come si chiama il fratello di Super Mario?", "c": "Luigi", "l": "s"},
   {"k": 15, "v": 200, "t": "In quale gioco si costruisce con i cubi e ci si difende dai Creeper?", "c": "Minecraft", "l": "s"},
   {"k": 15, "v": 300, "t": "In quale gioco spaziale un impostore uccide i compagni di equipaggio?", "c": "Among Us", "l": "s"},

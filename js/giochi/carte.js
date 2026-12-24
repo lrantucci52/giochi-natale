@@ -205,7 +205,7 @@ G.carte = {
         ? carLista(
             R.fila
               .filter(i => i !== w)
-              .slice(0, 8)
+              .slice(0, 6) // il resto sta nel riepilogo finale
               .map(i => [i, R.gio[i], R.ct?.[i] || 0]),
           )
         : ''
