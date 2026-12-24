@@ -201,7 +201,7 @@ fs.mkdirSync(O, { recursive: true });
       Object.assign(S.R, { team: 't0', ps: ['p1'] });
       render();
     },
-    ['h1', 'h1'],
+    ['.parola,h1', 'h1'],
   );
   await f(
     '17taboocarta',
@@ -222,7 +222,7 @@ fs.mkdirSync(O, { recursive: true });
       S.R.autore = 'p2';
       render();
     },
-    ['h1', '#txt'],
+    ['.parola,h1', '#txt'],
   );
   await f(
     '19conoscipremia',

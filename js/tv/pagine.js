@@ -134,7 +134,7 @@ Object.assign(VIEW, {
   },
   santa: () => santaView(),
   game: () =>
-    `<div class="stage">${S.R.s === 'prima' ? primaView(S.R) : G[S.R.g][S.R.s === 'svela' ? 'svela' : 'view'](S.R)}</div>`,
+    `<div class="stage">${S.R.sqv ? squadreGioco(S.R) : mancaTel(S.R) && S.R.s !== 'prima' ? serveTel(S.R) : S.R.s === 'prima' ? primaView(S.R) : G[S.R.g][S.R.s === 'svela' ? 'svela' : 'view'](S.R)}</div>`,
 });
 
 /* azioni dei pulsanti */

@@ -16,6 +16,7 @@ const Comando = {
     'aggiungi',
     'statoG',
     'ocaU',
+    'sqSposta',
     'ritocca',
     'pt',
     'undo',

@@ -5,15 +5,21 @@ const fissa = () => {
   S.prossimo = Date.now() + (a + Math.random() * (b - a)) * 6e4;
 };
 // Vale in ogni gioco e nel Secret Santa, ma solo nel passaggio tra un turno e l'altro (dopo uno di questi pulsanti):
-// mai mentre corre il tempo, si vota o si guarda un segreto. Se il turno nuovo ha già il tempo avviato, aspetta.
+// mai mentre si vota, si guarda un segreto o cammina una pedina. Se il turno nuovo ha già il tempo avviato, il tempo si ferma e riparte dopo.
 const CONFINI =
-  'avvia next libera mancheN conosciN tabuN compN compF sapA nomA chiN navA tomOk tomNo lupNotte santaNext santaOpen'.split(' ');
+  'avvia next libera mancheN conosciN tabuN compN compF sapA nomA chiN navA carA disA linA memA triA trisA ocaF tomOk tomNo lupNotte santaNext santaOpen'.split(
+    ' ',
+  );
 const maybeShot = () => {
   const [, a, b] = FREQ[S.freq],
     ora = Date.now();
-  if (!a || shotOn || side || !['game', 'santa', 'libero'].includes(S.view) || !drinkers().length) return;
+  if (!a || shotOn || side || !['game', 'santa', 'libero'].includes(S.view) || S.R?.s === 'anda' || !drinkers().length) return;
   if (!S.prossimo || ora - S.prossimo > 72e5 || S.prossimo - ora > b * 6e4) return fissa(); // inizio serata, o computer rimasto spento
   if (ora > S.prossimo) shot();
+};
+// dopo un pulsante, dalla TV o da un telefono: prima si guarda se c'è una missione da votare
+const passaggio = a => {
+  if (CONFINI.includes(a) && !misTv(true)) maybeShot();
 };
 const shot = () => {
   let d = drinkers();

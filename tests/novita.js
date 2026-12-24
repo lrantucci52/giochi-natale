@@ -169,7 +169,9 @@ const T = (n, c, x = '') => {
   T('a inizio serata non esce subito', await J(() => !shotOn && S.prossimo > Date.now() + 34 * 6e4));
   await J(() => {
     S.prossimo = Date.now() - 1;
-    document.querySelector('#app [data-a=timer]').click();
+    ACT.timer(20);
+    passaggio('timer');
+    render();
   });
   T('mai mentre parte il tempo', await J(() => !shotOn && S.R.end > 0));
   await J(() => {
@@ -276,26 +278,47 @@ const T = (n, c, x = '') => {
     render();
   });
   T('aprire e chiudere le persone non fa ripartire il tempo', await J(() => !S.R.end && S.R.hold === 1));
-  await F[1].waitForSelector('text=Giusta');
-  await F[1].click('text=Giusta');
+  await F[1].click('button:text-is("Giusta")');
   T('Giusta: un punto, parola nuova e il tempo riparte da dov’era', await fino(() => S.R.n === 1 && S.R.end > 0 && !S.R.hold));
   T('stesso tempo di prima', await J(w => S.R.i !== w.i && Math.abs(S.R.end - Date.now() - w.r) < 1500, w0));
   await p.keyboard.press(' ');
-  await p.keyboard.press(' ');
-  T('barra spaziatrice: ferma, e un secondo colpo non segna niente', await J(() => S.R.hold === 1 && S.R.n === 1));
+  T('con i telefoni la barra spaziatrice non ferma niente', await J(() => !S.R.hold));
+  await att(900); // un passo subito dopo la parola nuova non vale
+  await F[4].click('.grande');
+  await fino(() => S.R.hold === 1);
   await p.screenshot({ path: __dirname + '/out/stop.png' });
-  await p.click('text=Passo, ne restano 3');
+  await F[1].locator('button', { hasText: 'Passo' }).click();
+  await fino(() => S.R.skip === 2);
   T('Passo: ne restano due e si riparte', await J(() => S.R.skip === 2 && S.R.n === 1 && S.R.end > 0));
   await p.screenshot({ path: __dirname + '/out/stop0.png' });
-  await p.click('text=Stop');
-  await p.click('text=Sbagliata');
-  T('Sbagliata toglie un punto', await J(() => S.R.n === 0 && S.R.end > 0));
+  await F[4].click('.grande');
+  await F[1].click('button:text-is("Sbagliata")');
+  T('Sbagliata toglie un punto', await fino(() => S.R.n === 0 && S.R.end > 0));
+  /* senza telefoni si fa tutto dal computer */
+  await J(() => {
+    window.giu = true;
+    for (const x of S.people)
+      Object.defineProperty(x, 'senza', { get: () => window.giu, set() {}, configurable: true, enumerable: true });
+    S.segreti = 'gira';
+    render();
+  });
+  await p.keyboard.press(' ');
+  await p.keyboard.press(' ');
+  T('senza telefoni la barra ferma, e un secondo colpo non segna niente', await J(() => S.R.hold === 1 && S.R.n === 0));
+  await J(() => document.querySelector('[data-a=hit][data-v="1"]').click());
+  T('e si segna sulla TV', await J(() => S.R.n === 1 && S.R.end > 0));
+  await J(() => {
+    window.giu = false;
+    S.segreti = 'tel';
+    render();
+  });
 
   /* bomba */
   await J(() => {
     start('bomba');
     render();
-    document.querySelector('[data-a=bombaV]').click();
+    ACT.bombaV();
+    render();
   });
   const chi = await J(() => S.people.findIndex(x => x.id === S.R.ha));
   await F[chi].waitForSelector('.grande');

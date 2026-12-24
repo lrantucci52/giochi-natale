@@ -19,6 +19,7 @@ G.canta = {
     R.i = deal('canta');
   },
   parola: 1,
+  sqPuo: 1,
   view: R => {
     const x = tx(R),
       f = porta([R.ps[0]]);

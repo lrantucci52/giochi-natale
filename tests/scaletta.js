@@ -122,7 +122,8 @@ const T = (n, c, x = '') => {
   });
   T(
     'un tipo rimasto vuoto sparisce',
-    (await p.locator('[data-a=cat][data-v=sfide]').count()) === 0 && (await schede()).length === 5,
+    (await p.locator('[data-a=cat][data-v=sfide]').count()) === 0 &&
+      (await schede()).length === (await J(() => TIPI.sfide[1].length)),
   );
   await p.click('[data-a=cat][data-v=tutti]');
   await p.click('[data-a=scegliG]');

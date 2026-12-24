@@ -26,7 +26,7 @@ G.impostore = {
     );
     R.boh = R.reg.n < 0 && max > 1; // quanti sono si scopre solo alla fine
     R.vis = {};
-    R.first = R.ps.find(i => !R.imp.includes(i));
+    R.first = R.ps[rnd(R.ps.length)]; // chiunque: se fosse sempre un innocente, la TV ne svelerebbe uno
   },
   opz: () => {
     const n = here().length,

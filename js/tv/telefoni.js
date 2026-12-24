@@ -212,6 +212,7 @@ const Tel = {
       // si accettano solo i comandi che quel telefono sta mostrando in questo momento
       if (s.k === m.k && tastiDi(s).some(b => b[0] === m.a && b[1] === m.v)) {
         ACT[m.a](m.v);
+        passaggio(m.a);
       }
     }
   },
@@ -257,6 +258,7 @@ const Tel = {
           : 'Non vieni estratto e nessuno ti aspetta. I tuoi punti restano.',
         rientra: p.solo ? 'Ci ripenso, gioco' : 'Rientro in gioco',
       };
+    if (R?.sqv && S.teams.length && !p.f) return { me, v: 'squadra', k: 'sq' };
     if (R?.s === 'prima')
       return { me, g: [G[R.g].ic, G[R.g].c], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
     if (shotOn) s = shotOn.ids.includes(p.id) && !shotOn.pen ? { v: 'attesa', t: 'Shottino!', s: 'Tocca a te. Salute!' } : null;
