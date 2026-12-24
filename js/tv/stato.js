@@ -140,7 +140,7 @@ const fresh = () => ({
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [] }, // Trivia: quante domande, secondi, categorie (nessuna = tutte)
   imp: { cat: true, aiuto: false, n: 0, inf: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato
-  mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Missione segreta (js/tv/missione.js)
+  mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
   // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), secondi dopo il primo,

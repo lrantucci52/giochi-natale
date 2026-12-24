@@ -896,7 +896,7 @@ main.dis {
     padding: 8px 10px;
   }
 }
-/* missione segreta: una linguetta in fondo, che si apre su tutto lo schermo */
+/* sfida segreta: una linguetta in fondo, che si apre su tutto lo schermo */
 #mis {
   position: fixed;
   z-index: 8;

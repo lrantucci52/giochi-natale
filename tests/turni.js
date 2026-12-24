@@ -143,7 +143,11 @@ const T = (n, c, x = '') => {
   await J(() => ((window.paz = Tel.pazienza), (Tel.pazienza = 1e12)));
   await p.clock.runFor(31000);
   await J(() => (Tel.pazienza = window.paz));
-  T('scaduto: si guarda la risposta, niente punti persi da soli', await fino(i => S.R.s === 'risp' && S.R.pt[i] === 0, id[2]), await J(() => JSON.stringify([S.R.s, S.R.pt, S.R.t, S.R.end])));
+  T(
+    'scaduto: si guarda la risposta, niente punti persi da soli',
+    await fino(i => S.R.s === 'risp' && S.R.pt[i] === 0, id[2]),
+    await J(() => JSON.stringify([S.R.s, S.R.pt, S.R.t, S.R.end])),
+  );
   T('e lo segna ancora chi è di turno', await legge(C, 'Tempo! La risposta era'));
   await tocca(C, 'Sì');
   T('vale lo stesso', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[2]));

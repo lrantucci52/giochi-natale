@@ -12,10 +12,10 @@ const impoView = () => {
   )}</div>
   ${riga('Shottini a testa', 'Al massimo, in tutta la serata', `<button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>`)}
   ${riga('Fallo uscire adesso', '', btn('shot', 'Shottino', 'sm'))}
-  ${riga('Missione segreta', MIS_INFO, sw('misO', S.mis.on, 'Missione segreta'))}${
+  ${riga('Sfida segreta', MIS_INFO, sw('misO', S.mis.on, 'Sfida segreta'))}${
     S.mis.on
       ? riga('Quanto spesso', 'Servono almeno tre persone e due telefoni', seg('misF', MIS_FREQ, S.mis.ogni)) +
-        riga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Missione', 'sm'))
+        riga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Sfida', 'sm'))
       : ''
   }</div>
   <h3>Dati</h3><p class="mu sotto">Si salvano da soli a ogni mossa. Se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
@@ -56,7 +56,7 @@ Object.assign(ACT, {
     S.sera = v;
     if (v !== 's') return;
     // quello che è già pronto per dopo si ripulisce subito
-    if (S.mis.cur && !adatta(misTesto())) misFine();
+    if (S.mis.cur && !S.mis.cur.sh && !adatta(misTesto())) misFine();
     const R = S.R,
       g = R && G[R.g];
     if (g && R.s !== 'prima') {

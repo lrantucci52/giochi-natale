@@ -65,7 +65,13 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
     await f.screenshot({ path: `${OUT}frase_${g}_scritta.png` });
     await f.click('.manda');
     T('scritta: va sulla TV, sistemata', await fino(t => S.R.frase === t && S.R.s === 2, attesa), await J(() => S.R.frase));
-    T('come testo, non come codice', await fino(t => app.textContent.includes(t) && ![...app.querySelectorAll('b')].some(x => x.textContent === 'suocera'), attesa));
+    T(
+      'come testo, non come codice',
+      await fino(
+        t => app.textContent.includes(t) && ![...app.querySelectorAll('b')].some(x => x.textContent === 'suocera'),
+        attesa,
+      ),
+    );
     T('vota chi deve', await J(g => S.R.b.who.length === (g === 'mai' ? 2 : 3), g));
     await p.screenshot({ path: `${OUT}frase_${g}_tv.png` });
     for (const x of F) {

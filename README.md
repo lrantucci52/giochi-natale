@@ -42,7 +42,7 @@ js/tv/                 la TV
   scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
-  missione ruota foto  missione segreta, ruota, foto dei meme
+  missione ruota foto  sfida segreta, ruota, foto dei meme
   impostazioni         tutto quello che si cambia durante la serata, copia dei dati, «Ricomincia da zero»
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio

@@ -317,6 +317,20 @@ const V = {
                 on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
               }),
             ),
+            s.me.mis == null
+              ? null
+              : el(
+                  'div',
+                  {},
+                  el('span', {}, el('b', {}, 'Sfida segreta'), el('small', {}, 'Ogni tanto può arrivarti una sorpresa')),
+                  el('button', {
+                    class: 'sw',
+                    role: 'switch',
+                    'aria-checked': !!s.me.mis,
+                    'aria-label': 'Sfida segreta',
+                    on: { click: () => manda({ t: 'nomis', v: !!s.me.mis }) },
+                  }),
+                ),
             Tema.riga(),
             el(
               'div',

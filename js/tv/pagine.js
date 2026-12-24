@@ -86,7 +86,7 @@ Object.assign(VIEW, {
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join(
         '',
-      )}</div><div class="lista serata ${n > 1 ? 'due3' : ''}">${seraRiga()}${n > 1 ? `<div><span class="g">Missione segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Missione segreta')}</div>` : ''}</div>${
+      )}</div><div class="lista serata ${n > 1 ? 'due3' : ''}">${seraRiga()}${n > 1 ? `<div><span class="g">Sfida segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div>` : ''}</div>${
       n > 1
         ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`
