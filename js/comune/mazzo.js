@@ -5,12 +5,17 @@ const Mazzo = {
   SEMI: ['denari', 'coppe', 'spade', 'bastoni'],
   NUM: ['Asso', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Fante', 'Cavallo', 'Re'],
   // larghezza diviso altezza
-  FORMA: { n: 364 / 602, u: 0.65 },
+  FORMA: { n: 364 / 602, u: 0.65, f: 364 / 510 },
+  // quanto si deve vedere di una carta coperta da un'altra, in larghezza e in altezza: le napoletane non hanno il numero nell'angolo
+  VEDE: { n: [0.62, 0.5], u: [0.4, 0.27], f: [0.36, 0.3] },
+  // le carte che stanno vicine in mano: stesso seme o stesso colore
+  gruppo: (c, m = 'n') => (m === 'u' ? Math.floor(c / 25) : m === 'f' ? Math.floor((c % 54) / 13) : Mazzo.seme(c)),
   seme: c => Math.floor(c / 10),
   num: c => (c % 10) + 1,
   nome: (c, m = 'n') => Mazzo.altri[m]?.nome(c) || `${Mazzo.NUM[c % 10]} di ${Mazzo.SEMI[Mazzo.seme(c)]}`,
   // con l'articolo, dentro una frase: «l’asso di coppe», «il tre di spade»
-  il: (c, m = 'n') => Mazzo.altri[m]?.il?.(c) || (n => (/^[AEIOU]/.test(n) ? 'l’' : 'il ') + n[0].toLowerCase() + n.slice(1))(Mazzo.nome(c, m)),
+  il: (c, m = 'n') =>
+    Mazzo.altri[m]?.il?.(c) || (n => (/^[AEIOU]/.test(n) ? 'l’' : 'il ') + n[0].toLowerCase() + n.slice(1))(Mazzo.nome(c, m)),
   file: (c, m = 'n') => `carte/${m}${String(c).padStart(2, '0')}.webp`,
   // il davanti di una carta: solo numeri nostri, mai testo di altri
   faccia: (c, m = 'n') => Mazzo.altri[m]?.faccia(c) || `<img src="${Mazzo.file(c, m)}" alt="${Mazzo.nome(c, m)}" draggable="false">`,

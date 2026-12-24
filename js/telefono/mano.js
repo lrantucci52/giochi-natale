@@ -6,45 +6,76 @@ const Mano = {
   su: null, // la carta alzata
   via: null, // la carta appena giocata: { c, k, da }
   box: null,
-  // quante righe e quanto grandi: la misura più comoda da toccare che sta nello spazio
-  misura(n, W, H, forma) {
+  // le carte divise in righe, senza spezzare un colore se si può; se le righe non bastano per tutte, null
+  righe(L, r, gruppo, max) {
+    const n = L.length,
+      costo = (a, b) => (b - a > max ? 1e6 : (b - a - n / r) ** 2) + (b < n && gruppo(L[b]) === gruppo(L[b - 1]) ? 3 : 0),
+      // meglio[k][b]: il modo migliore di mettere le prime b carte in k righe
+      meglio = [Array.from({ length: n + 1 }, (_, b) => (b ? { v: 1e9 } : { v: 0 }))];
+    for (let k = 1; k <= r; k++)
+      meglio.push(
+        meglio[0].map((_, b) => {
+          let m = { v: 1e9 };
+          for (let a = k - 1; a < b; a++) {
+            const v = meglio[k - 1][a].v + costo(a, b);
+            if (v < m.v) m = { v, a };
+          }
+          return m;
+        }),
+      );
+    if (meglio[r][n].v >= 1e6) return null;
+    const R = [];
+    for (let k = r, b = n; k; b = meglio[k--][b].a) R.unshift(L.slice(meglio[k][b].a, b));
+    return R;
+  },
+  // quante righe e quanto grandi: di ogni carta si deve sempre vedere l'angolo, e il dito deve poterla prendere
+  misura(L, W, H, mazzo) {
+    const n = L.length,
+      forma = Mazzo.FORMA[mazzo],
+      [vx, vy] = Mazzo.VEDE[mazzo],
+      gruppo = c => Mazzo.gruppo(c, mazzo);
     let m = null;
-    for (let righe = 1; righe <= 4; righe++) {
-      const col = Math.ceil(n / righe);
-      if (righe > 1 && col < 3) break;
-      for (const vx of [1.06, 0.9, 0.75, 0.62, 0.5, 0.4])
-        for (const vy of [1.05, 0.8, 0.6, 0.45]) {
-          if (righe === 1 && vy < 1) continue;
-          const w = Math.min(W / (1 + (col - 1) * vx), (H / (1 + (righe - 1) * vy)) * forma, 190),
-            // quanto se ne vede e si tocca, più che quanto è grande
-            voto =
-              Math.min(w * Math.min(vx, 1), 74) * 2 +
-              w * 0.5 * Math.min(vx, 1) * Math.min(vy, 1) -
-              (vx < 1 ? 6 : 0) -
-              (vy < 1 ? 4 : 0) -
-              righe * 2;
-          if (!m || voto > m.voto) m = { voto, righe, col, w, h: w / forma, vx, vy };
-        }
-    }
-    return m;
+    for (let r = 1; r <= Math.min(7, Math.ceil(n / 2) || 1); r++)
+      for (let w = 40; w <= 190; w += 2) {
+        const h = w / forma,
+          // il minimo da tenere scoperto: l'angolo con il numero
+          R =
+            h <= H && (r === 1 || (H - h) / (r - 1) >= h * vy) && (n ? Mano.righe(L, r, gruppo, 1 + Math.floor((W - w) / (w * vx))) : [[]]);
+        if (!R) continue;
+        const col = Math.max(...R.map(x => x.length)),
+          x = col > 1 ? Math.min((W - w) / (col - 1), w * 1.05) : w,
+          y = r > 1 ? Math.min((H - h) / (r - 1), h * 1.05) : h,
+          // quanto si può toccare di ogni carta, quanto è grande, e il meno righe possibile: poche carte stanno a ventaglio
+          voto = Math.min(x, 46) * Math.min(y, 88) + Math.min(w, 120) * 16 - r * 500 - Math.max(0, 34 - x) * 60;
+        if (!m || voto > m.voto) m = { voto, R, r, w, h, x, y };
+      }
+    return m || { R: [L], r: 1, w: 40, h: 40 / forma, x: (W - 40) / Math.max(1, n - 1), y: 0 };
   },
   // le carte tue, disposte in un riquadro largo W e alto H
   ventaglio(s, W, H) {
     const box = (Mano.box ||= el('div', { class: 'ventaglio' })),
       L = s.h.filter(c => !(Mano.via && Mano.via.c === c && Mano.via.k === s.k && Date.now() - Mano.via.da < 5000)),
-      p = Mano.misura(Math.max(L.length, 1), W, H - 26, Mazzo.FORMA[s.m]),
+      // sopra resta il posto per la carta alzata
+      su = 22,
+      p = Mano.misura(L, W, H - su, s.m),
       buone = s.o && s.o.map(o => o[0]),
-      righe = Array.from({ length: p.righe }, (_, r) => L.slice(r * p.col, (r + 1) * p.col));
+      // una riga sola si apre a ventaglio, come in mano
+      apre = p.r === 1 && L.length > 2 && p.x < p.w * 0.9;
     if (Mano.su != null && !L.includes(Mano.su)) Mano.su = null;
-    const alto = 26 + p.h * (1 + (righe.filter(r => r.length).length - 1) * p.vy);
-    box.style.cssText = `width:${W}px;height:${alto}px;--cw:${p.w}px`;
+    box.style.cssText = `width:${W}px;height:${su + p.h + (p.r - 1) * p.y + (apre ? 14 : 0)}px;--cw:${p.w}px`;
     for (const [c, e] of Mano.carte)
       if (!L.includes(c)) {
         Mano.carte.delete(c);
         e.remove();
       }
     let ritardo = 0;
-    righe.forEach((R, r) =>
+    p.R.forEach((R, r) => {
+      const alzata = R.indexOf(Mano.su),
+        // accanto alla carta alzata le altre si stringono, così la si vede intera
+        intera = alzata >= 0 && alzata < R.length - 1 && p.x < p.w,
+        larga = p.w + (R.length - 1) * p.x,
+        stretto = intera ? (larga - p.w * 2) / Math.max(1, R.length - 2) : p.x,
+        passo = intera && stretto > p.w * 0.26 ? stretto : p.x;
       R.forEach((c, i) => {
         let e = Mano.carte.get(c);
         const nata = !e;
@@ -52,34 +83,36 @@ const Mano = {
           e = Mano.nuova(c, s.m);
           Mano.carte.set(c, e);
         }
-        const larga = p.w * (1 + (R.length - 1) * p.vx),
-          x = (W - larga) / 2 + i * p.w * p.vx,
-          su = Mano.su === c,
-          y = 26 + r * p.h * p.vy - (su ? 22 : 0),
+        const mezzo = i - (R.length - 1) / 2,
+          gira = apre ? mezzo * Math.min(3, 15 / R.length) : 0,
+          x = (W - larga) / 2 + i * passo + (passo !== p.x && i > alzata ? p.w - passo : 0),
+          y = su + r * p.y + (apre ? mezzo * mezzo * (14 / ((R.length - 1) / 2) ** 2) : 0) - (i === alzata ? su : 0),
           prima = e.dove;
-        e.dove = [x, y];
-        e.style.cssText = `transform:translate(${x}px,${y}px);z-index:${r * 30 + i}`;
-        e.className = `cartam ${su ? 'su' : ''} ${buone && !buone.includes(c) ? 'no' : ''}`;
-        e.setAttribute('aria-pressed', su);
+        e.dove = [x, y, gira];
+        e.style.cssText = `transform:${Mano.posto(e.dove)};z-index:${r * 30 + i}`;
+        e.className = `cartam ${i === alzata ? 'su' : ''} ${buone && !buone.includes(c) ? 'no' : ''}`;
+        e.setAttribute('aria-pressed', i === alzata);
         if (nata) {
           e.animate(
             [
               { transform: `translate(${W / 2 - p.w / 2}px,${-H * 0.7}px) rotate(-8deg) scale(.7)`, opacity: 0 },
-              { transform: `translate(${x}px,${y}px)`, opacity: 1 },
+              { transform: Mano.posto(e.dove), opacity: 1 },
             ],
-            { duration: 380, delay: ritardo, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' },
+            // tante carte insieme arrivano più in fretta
+            { duration: 380, delay: Math.min(ritardo, 700), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' },
           );
-          ritardo += 90;
-        } else if (prima && (prima[0] !== x || prima[1] !== y))
-          e.animate([{ transform: `translate(${prima[0]}px,${prima[1]}px)` }, { transform: `translate(${x}px,${y}px)` }], {
+          ritardo += 70;
+        } else if (prima && prima.some((v, q) => v !== e.dove[q]))
+          e.animate([{ transform: Mano.posto(prima) }, { transform: Mano.posto(e.dove) }], {
             duration: 240,
             easing: 'cubic-bezier(.2,.8,.2,1)',
           });
         if (e.parentNode !== box) box.append(e);
-      }),
-    );
+      });
+    });
     return box;
   },
+  posto: ([x, y, g]) => `translate(${x}px,${y}px) rotate(${g || 0}deg)`,
   nuova(c, m) {
     const e = el('button', { 'aria-label': Mazzo.nome(c, m) });
     e.innerHTML = Mazzo.faccia(c, m);
@@ -107,7 +140,7 @@ const Mano = {
         if (ev.type === 'pointerup') Mano.tocca(c);
         return;
       }
-      e.dove = [e.dove[0] + ev.clientX - d.x, e.dove[1] + ev.clientY - d.y];
+      e.dove = [e.dove[0] + ev.clientX - d.x, e.dove[1] + ev.clientY - d.y, 0];
       if (su && Mano.buona(c)) Mano.gioca(c);
       else disegna();
     };

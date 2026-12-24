@@ -129,6 +129,8 @@ const uno = () => {
       po: S.people.slice(0, n).map(p => p.id),
       tot: Array(n).fill(0),
       serve: 500,
+      // le regole di partenza, quelle del foglio Mattel
+      re: Object.fromEntries(UNO_RE.map(k => [k, k === 'du' ? 2 : 0])),
       cumulo: 0,
       finche: 0,
       nr: -1,

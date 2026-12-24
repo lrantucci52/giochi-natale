@@ -404,7 +404,7 @@ const T = (n, c, x = '') => {
         const r = via(Array(n).fill([]), 13);
         // metà con le regole ufficiali, metà con quelle di casa a caso
         S.tav.uno = { n, m: g % 3 ? 0 : 200 };
-        if (g % 2) for (const k of UNO_RE) S.tav.uno[k] = k === 'du' ? pick([2, 4]) : rnd(k === 'sf' ? 3 : 2);
+        if (g % 2) for (const k of UNO_RE) S.tav.uno[k] = k === 'du' ? [2, 4][rnd(2)] : rnd(k === 'sf' ? 3 : 2);
         G.uno.via(r);
         let k = 0;
         while (r.s !== 'fine' && k++ < 20000) {

@@ -2,11 +2,12 @@
 // colore × 25 + posto (0 lo zero, poi due per ogni numero da 1 a 9, due salta, due cambia giro, due +2), da 100 i quattro jolly, da 104 i quattro +4.
 const Uno = {
   COLORI: ['rosso', 'giallo', 'verde', 'blu'],
+  // fondo, numero sul bianco, segno nell'angolo (sul giallo il bianco non si leggerebbe)
   TINTE: [
-    ['#e23b36', '#b31f25'],
-    ['#f6b81a', '#cf8a00'],
-    ['#2fa257', '#1b7540'],
-    ['#2c74dd', '#1a4fa8'],
+    ['#dc332f', '#d42a27', '#fff'],
+    ['#f8bd1d', '#b87400', '#3d2a00'],
+    ['#229150', '#1c8447', '#fff'],
+    ['#2569d6', '#1f61cb', '#fff'],
   ],
   colore: c => (c < 100 ? Math.floor(c / 25) : null),
   // 0…9, 'salta', 'giro', '+2', 'jolly', '+4'
@@ -23,6 +24,9 @@ const Uno = {
       Uno.tipo(c),
     ),
   forma: 0.65,
+  // la foglia: due angoli tondi e due vivi. È il disegno di tutte le carte: bianca con il numero dentro
+  foglia: (x, y, w, h, r, q, f) =>
+    `<path d="M${x + r} ${y}H${x + w - q}a${q} ${q} 0 0 1 ${q} ${q}V${y + h - r}a${r} ${r} 0 0 1 ${-r} ${r}H${x + q}a${q} ${q} 0 0 1 ${-q} ${-q}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}Z" ${f}/>`,
   // i quattro petali: il segno dei jolly e del dorso
   petali: (x, y, r) =>
     [0, 1, 2, 3]
@@ -33,56 +37,41 @@ const Uno = {
       .join(''),
   segni: {
     salta: (f, k = 9) => `<g fill="none" stroke="${f}" stroke-width="${k}"><circle r="27"/><path d="M-19 19 19 -19"/></g>`,
-    giro: f =>
-      `<g fill="${f}"><path d="M-26 9V-3A17 17 0 0 1 -9 -20H7V-31L27 -14 7 3V-8H-7A7 7 0 0 0 -14 -1V9Z"/><path d="M26 -9V3A17 17 0 0 1 9 20H-7V31L-27 14 -7 -3V8H7A7 7 0 0 0 14 1V-9Z"/></g>`,
+    giro: (f, k = 9) =>
+      `<g transform="rotate(38)" fill="none" stroke="${f}" stroke-width="${k}" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 25V-24M-27 -13 -15 -25 -3 -13"/><path d="M15 -25V24M27 13 15 25 3 13"/></g>`,
   },
-  cartine: (L, w) =>
-    L.map(
-      ([x, y, r, col]) =>
-        `<rect x="${-w / 2}" y="${-w * 0.75}" width="${w}" height="${w * 1.5}" rx="${w * 0.16}" transform="translate(${x} ${y}) rotate(${r})" fill="${col}" stroke="#fff" stroke-width="3.5"/>`,
-    ).join(''),
+  // l'angolo in alto a sinistra è grande apposta: con tante carte in mano è l'unico pezzo che si vede
   faccia(c) {
     const t = Uno.tipo(c),
       nero = c >= 100,
-      [a, b] = nero ? ['#2b2c33', '#141519'] : Uno.TINTE[Uno.colore(c)],
-      testo = (x, y, d, s, f = '#fff', extra = '') =>
-        `<text x="${x}" y="${y}" font-size="${d}" font-weight="850" font-family="Inter,system-ui,sans-serif" text-anchor="middle" letter-spacing="-.04em" fill="${f}" ${extra}>${s}</text>`,
+      [fondo, scuro, segno] = nero ? ['#1d1e24', '#1d1e24', '#fff'] : Uno.TINTE[Uno.colore(c)],
+      testo = (x, y, d, s, f, extra = '') =>
+        `<text x="${x}" y="${y}" font-size="${d}" font-weight="800" font-family="Inter,system-ui,sans-serif" text-anchor="middle" letter-spacing="-.045em" fill="${f}" ${extra}>${s}</text>`,
       num = typeof t === 'number',
       // sotto il 6 e il 9 una riga, perché girati sono uguali
-      riga = (t === 6 || t === 9) && num,
+      riga = num && (t === 6 || t === 9),
       angolo = num
-        ? `${testo(22, 35, 27, t)}${riga ? '<rect x="14" y="39" width="16" height="3.5" rx="1.7" fill="#fff"/>' : ''}`
+        ? `${testo(29, 45, 42, t, segno)}${riga ? `<rect x="19" y="49.5" width="20" height="4.5" rx="2.2" fill="${segno}"/>` : ''}`
         : t === 'jolly'
-          ? Uno.petali(22, 25, 11)
+          ? Uno.petali(32, 34, 16)
           : t === '+2' || t === '+4'
-            ? testo(28, 35, 24, t)
-            : `<g transform="translate(23 26) scale(.36)">${Uno.segni[t]('#fff', 12)}</g>`,
-      centro = num
-        ? `${testo(81.5, 153.5, 106, t, b)}${testo(77, 149, 106, t)}${riga ? `<rect x="59.5" y="164.5" width="44" height="8" rx="4" fill="${b}"/><rect x="55" y="160" width="44" height="8" rx="4" fill="#fff"/>` : ''}`
-        : t === 'salta' || t === 'giro'
-          ? `<g transform="translate(80.5 122.5) scale(1.32)">${Uno.segni[t](b)}</g><g transform="translate(77 119) scale(1.32)">${Uno.segni[t]('#fff')}</g>`
-          : t === '+2'
-            ? Uno.cartine(
-                [
-                  [92, 104, 10, b],
-                  [64, 128, -8, a],
-                ],
-                44,
-              )
-            : t === 'jolly'
-              ? Uno.petali(77, 118.5, 48)
-              : Uno.cartine(
-                  [
-                    [48, 122, -21, Uno.TINTE[0][0]],
-                    [67, 112, -7, Uno.TINTE[1][0]],
-                    [88, 112, 7, Uno.TINTE[2][0]],
-                    [107, 122, 21, Uno.TINTE[3][0]],
-                  ],
-                  37,
-                );
-    return `<svg class="unoc" viewBox="0 0 154 237" role="img" aria-label="${Uno.nome(c)}"><rect width="154" height="237" fill="#fff"/><rect x="7" y="7" width="140" height="223" rx="11" fill="${a}"/><circle cx="77" cy="118.5" r="62" fill="${nero ? '#ffffff14' : '#ffffff2b'}"/>${centro}${angolo}<g transform="rotate(180 77 118.5)">${angolo}</g></svg>`;
+            ? testo(36, 45, 36, t, segno)
+            : `<g transform="translate(33 34) scale(.58)">${Uno.segni[t](segno, 10)}</g>`,
+      dentro = num
+        ? `${testo(75, 153.5, 98, t, scuro)}${riga ? `<rect x="56" y="163" width="42" height="8" rx="4" fill="${scuro}"/>` : ''}`
+        : t === '+2'
+          ? testo(74, 141, 66, t, scuro)
+          : t === 'jolly'
+            ? Uno.petali(77, 118.5, 38)
+            : t === '+4'
+              ? Uno.TINTE.map(
+                  ([f], i) =>
+                    `<rect x="-17" y="-26" width="34" height="52" rx="7" transform="translate(${[52, 69, 86, 103][i]} ${[121, 114, 114, 121][i]}) rotate(${[-20, -7, 7, 20][i]})" fill="${f}" stroke="#fff" stroke-width="4"/>`,
+                ).join('')
+              : `<g transform="translate(77 118.5) scale(1.22)">${Uno.segni[t](scuro, 10)}</g>`;
+    return `<svg class="unoc" viewBox="0 0 154 237" role="img" aria-label="${Uno.nome(c)}"><rect width="154" height="237" fill="#fff"/><rect x="6" y="6" width="142" height="225" rx="12" fill="${fondo}"/>${Uno.foglia(28, 51.5, 98, 134, 50, 12, 'fill="#fff"')}${dentro}${angolo}<g transform="rotate(180 77 118.5)">${angolo}</g></svg>`;
   },
 };
 // il dorso è un'immagine sola, già pronta: sul tavolo ce ne sono tanti
-Uno.dietro = `<img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 237"><rect width="154" height="237" fill="#fff"/><rect x="7" y="7" width="140" height="223" rx="11" fill="#1f2026"/><g fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="9"><circle cx="77" cy="118.5" r="62"/><circle cx="77" cy="118.5" r="84"/><circle cx="77" cy="118.5" r="106"/><circle cx="77" cy="118.5" r="128"/></g>${Uno.petali(77, 118.5, 40)}</svg>`)}">`;
+Uno.dietro = `<img alt="" draggable="false" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 237"><rect width="154" height="237" fill="#fff"/><rect x="6" y="6" width="142" height="225" rx="12" fill="#1d1e24"/>${[0, 1].map(i => Uno.foglia(30 - i * 9, 56 - i * 13, 94 + i * 18, 125 + i * 26, 48 + i * 9, 11 + i * 2, 'fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="2.5"')).join('')}${Uno.petali(77, 118.5, 30)}</svg>`)}">`;
 Mazzo.altri.u = Uno;

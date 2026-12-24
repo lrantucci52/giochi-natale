@@ -338,64 +338,6 @@ const briTel = (R, id) => {
 };
 
 G.briscola = {
-  regolamento: {
-    fonte: ['Briscola, pagat.com', 'https://www.pagat.com/it/aceten/briscola.html'],
-    parti: [
-      [
-        'Il mazzo e i punti',
-        [
-          'Quaranta carte in quattro semi: denari, coppe, spade e bastoni.',
-          'Dalla più forte alla più debole: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2.',
-          'Asso 11 punti, tre 10, re 4, cavallo 3, fante 2, le altre niente. In tutto 120.',
-        ],
-      ],
-      [
-        'Si comincia',
-        [
-          'Tre carte a testa. Poi se ne scopre una, che resta sotto il mazzo: il suo seme è la briscola.',
-          'Si gioca in senso antiorario. Comincia chi sta dopo il mazziere, e a ogni mano il mazziere cambia.',
-        ],
-      ],
-      [
-        'Il giro',
-        [
-          'Ognuno gioca una carta. Non c’è obbligo di rispondere al seme: si gioca quello che si vuole.',
-          'Prende la briscola più alta. Se non ce ne sono, prende la carta più alta del seme giocato per primo.',
-          'Chi ha preso pesca per primo, poi gli altri a turno, e gioca per primo il giro dopo. La carta scoperta si pesca per ultima.',
-        ],
-      ],
-      [
-        'In quanti si gioca',
-        [
-          'In 2 uno contro uno. In 3 ognuno per sé, e si toglie un due.',
-          'In 4 a coppie, uno di fronte all’altro. In 6 tre contro tre, seduti alternati, e si tolgono i quattro due.',
-          'I punti di una squadra si sommano.',
-        ],
-      ],
-      [
-        'Parole e segni',
-        [
-          'A coppie non si parla delle carte che si hanno, ma i segni con il viso sono ammessi: asso, labbra strette sui denti; tre, bocca storta; re, occhi al cielo; cavallo, punta della lingua; fante, alzata di spalle.',
-        ],
-      ],
-      [
-        'Chi vince',
-        [
-          'Con 61 punti si vince la mano. A 60 pari non vince nessuno e si rigioca. In 3 vince chi ha più punti.',
-          'Di solito si gioca al meglio di tre o di cinque: vince chi arriva a 2 o a 3 mani.',
-        ],
-      ],
-      [
-        'Le regole che potete cambiare',
-        [
-          'Si scelgono prima di iniziare. Se non toccate niente giocate con quelle qui sopra.',
-          'Se la carta scoperta è un asso o un tre: resta, oppure si rimette nel mazzo e se ne gira un’altra.',
-          'Finito il mazzo, i compagni si possono vedere le ultime tre carte, oppure no. È un’usanza di casa, già accesa.',
-          'I punti: contati alla fine, oppure sempre in vista.',
-        ],
-      ],
-    ],
-  },
   n: 'Briscola',
   min: 2,
   prep: 1,

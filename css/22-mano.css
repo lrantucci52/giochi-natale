@@ -33,8 +33,12 @@ main.mia {
   color: #fff;
 }
 .tavolino .s {
-  color: #ffffffc4;
-  font-size: 15px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
 }
 .giocate {
   flex: 1;
@@ -128,9 +132,18 @@ main.mia {
     0 0 0 3px var(--ac),
     0 10px 24px #0007;
 }
-.cartam.no svg,
-.cartam.no img {
-  filter: brightness(0.55);
+/* le carte che adesso non si possono giocare restano leggibili, dietro un velo */
+.cartam::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #14151c;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cartam.no::after {
+  opacity: 0.42;
 }
 .cartam.vola {
   position: fixed;
