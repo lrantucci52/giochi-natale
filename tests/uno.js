@@ -614,7 +614,7 @@ const T = (n, c, x = '') => {
         [...document.querySelectorAll('.cartam')].every(e => e.getBoundingClientRect().right <= innerWidth + 1),
     ),
   );
-  await F[1].locator('.sm2').tap();
+  await F[1].locator('.sm2:not(.occhio)').tap();
   await foto(F[1], 'uno_aiuto');
   await F[1].locator('.aiutoc .btn').tap();
   // la fine

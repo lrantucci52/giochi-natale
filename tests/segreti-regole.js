@@ -314,6 +314,26 @@ module.exports = () => {
               : [];
           })
         : [],
+    // due carte in mano a due persone si scambiano. Quella appena pescata si mostra a tutti, quindi non si tocca. Le scambiate
+    // hanno lo stesso valore e nessuna delle due deve cambiare le accuse o le carte permesse di chi non c'entra
+    tressette: R =>
+      ['scarta', 'tira', 'presa'].includes(R.p) && R.s === 'gioco' && !R.guarda
+        ? R.mani.flatMap((L, k) => {
+            const j = (k + 1) % R.po.length,
+              libera = q => R.mani[q].findIndex(c => R.nuova?.[q] !== c),
+              a = libera(k),
+              b = libera(j);
+            return a < 0 || b < 0
+              ? []
+              : [
+                  {
+                    che: 'le carte in mano',
+                    vede: [R.po[k], R.po[j], ...inMano(R, k), ...inMano(R, j)],
+                    fa: r => ([r.mani[k][a], r.mani[j][b]] = [r.mani[j][b], r.mani[k][a]]),
+                  },
+                ];
+          })
+        : [],
     // la carta scambiata è una del mazzo: la TV non deve cambiare. Chi ha contestato un +4 vede le carte di chi l'ha giocato
     uno: R =>
       R.s === 'gioco' && !['conta', 'dopo'].includes(R.p) && !R.guarda && R.mz.length

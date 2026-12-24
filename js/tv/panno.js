@@ -198,3 +198,34 @@ const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5 }) => {
     fuori = ((carte - 1) / 2) * larga * stretta + larga * 1.25;
   return { ...p, px: x, py: y, lat, giro, mano, mucchio: { x: cx + p.ny * fuori, y: cy - p.nx * fuori, r: giro } };
 };
+// fine di una mano: ogni lato mette in fila le carte che valgono (val), dalla più preziosa, e i punti di R.punti salgono
+const filePunti = (R, t, c, ch, val) => {
+  const n = lati(R),
+    alta = t.h / n,
+    s = Math.min(0.92, (alta * 0.62) / ch),
+    carte = [],
+    pezzi = [];
+  for (let l = 0; l < n; l++) {
+    const L = [...R.prese[l]].filter(val).sort((a, b) => val(b) - val(a) || a - b),
+      y = (t.h * (l + 0.5)) / n,
+      sx = t.rem * 17.4,
+      dx = t.w - sx - t.rem * 1.5 - c * s,
+      passo = Math.min(c * s * 0.78, dx / Math.max(1, L.length - 1));
+    pezzi.push({
+      id: 'l' + l,
+      x: t.rem * 1.8,
+      y,
+      k: `conto ${R.p === 'dopo' && [R.vinta].flat().includes(l) ? 'su' : ''}`,
+      h: `<span><span class="facce">${delLato(R, l).map(av).join('')}</span><b>${esc(chiLato(R, l))}</b></span><strong class="cifre" data-conta="${R.punti[l]}">${R.punti[l]}</strong>`,
+    });
+    [...R.prese[l].filter(x => !val(x)), ...L].forEach(x => {
+      const i = L.indexOf(x);
+      carte.push(
+        i < 0
+          ? { id: x, c: x, x: -c * 2, y, s, giu: 1, o: 0 }
+          : { id: x, c: x, x: sx + (c * s) / 2 + i * passo, y, r: 0, s, z: 10 + i, rit: 0.15 + i * 0.07 },
+      );
+    });
+  }
+  return { carte, pezzi };
+};

@@ -298,10 +298,13 @@ const bjScena = (R, t) => {
     // in tanti, o su uno schermo piccolo, il nome sta sopra le fiches
     stretti = n > 7 || posto < 8 * rem,
     // la cifra accanto alla puntata: a sinistra per l'ultimo a destra, sopra quando i posti sono stretti
-    quanto = (v, x) =>
-      stretti
-        ? `<b class="cifre sopraf" style="--i:${Math.min(9, Fiches.conta(v).length)}">${v}</b>`
-        : `<b class="cifre ${x > t.w - posto ? 'sin' : ''}">${v}</b>`,
+    quanto = (v, x, ora) =>
+      // in dieci su un telefono le cifre si toccherebbero: si legge solo quella di chi gioca
+      posto < 44 && !ora
+        ? ''
+        : stretti
+          ? `<b class="cifre sopraf" style="--i:${Math.min(9, Fiches.conta(v).length)}">${v}</b>`
+          : `<b class="cifre ${x > t.w - posto ? 'sin' : ''}">${v}</b>`,
     carte = [],
     pezzi = [],
     dado = { x: t.w - 0.75 * c - 1.6 * rem, y: 0.6 * ch + 1.6 * rem, r: 0, giu: 1, s: 0.86 },
@@ -447,7 +450,7 @@ const bjScena = (R, t) => {
           x: persa ? cx : via ? p.x : hx - (vinta ? f * (m > 1 ? 0.24 : 0.55) : 0),
           y: persa ? yb - ch : via ? p.y : yf - (file ? (q > 1 ? 0.1 : 0.42) * ch : 0),
           k: 'fic',
-          h: Fiches.pila(h.b) + (casa || paga || m > 1 ? '' : quanto(h.b, p.x)),
+          h: Fiches.pila(h.b) + (casa || paga || m > 1 ? '' : quanto(h.b, p.x, R.mn[R.k] === h)),
           z: 6,
           o: casa ? 0 : 1,
           v: casa ? 0.8 : undefined,
@@ -506,7 +509,7 @@ const bjBottoni = R => {
 const bjClassifica = R => {
   const L = R.po.map((id, i) => [id, bjNetto(R, i), i]).sort((a, b) => b[1] - a[1]);
   return `<div class="tavvinte">${L.slice(0, 6)
-    .map(([id, x, i]) => `<p><span>${N(id)}${tifoView(R, i)}</span><b class="cifre">${x}</b></p>`)
+    .map(([id, x, i]) => `<p><span>${N(id)}${tifoView(R, i)}</span><b class="cifre">${x < 0 ? `−${-x}` : x}</b></p>`)
     .join('')}</div>`;
 };
 const bjLato = R => {
@@ -589,12 +592,12 @@ G.blackjack = {
     'Tutti ricevono le stesse fiches, finte. A ogni mano ognuno punta dal telefono, poi arrivano due carte a testa.',
     'Bisogna avvicinarsi a 21 senza superarlo. Le figure valgono 10, l’asso vale 1 oppure 11, come ti conviene.',
     'Quando tocca a te: «Carta» ne prende un’altra, «Stai» ti ferma. Se superi 21 sballi e perdi la puntata.',
-    'Alla fine gioca il banco, cioè la TV: pesca fino a 16 e si ferma a 17. Chi ha di più vince quanto ha puntato, a pari punti la puntata torna indietro.',
-    'Asso e una carta da 10 nelle prime due carte sono un blackjack: batte ogni altro 21 e paga 3 a 2, cioè 150 se hai puntato 100.',
+    'Alla fine gioca il banco, cioè la TV: pesca fino a 16 e poi si ferma. Chi ha di più vince quanto ha puntato, a pari punti la puntata torna indietro.',
+    'Asso e una carta da 10 nelle prime due carte sono un blackjack: batte ogni altro 21 e paga di più: 3 a 2, cioè 150 se hai puntato 100, o 6 a 5 se l’avete scelto.',
     '«Raddoppia»: metti un’altra puntata uguale, prendi una carta sola e ti fermi.',
-    '«Dividi»: con due carte dello stesso valore ne fai due mani, ognuna con la sua puntata. Se ne esce un’altra uguale si può dividere ancora, fino a quattro mani. Due assi divisi ricevono una carta per uno, e un 21 fatto così non è un blackjack.',
+    '«Dividi»: con due carte dello stesso valore ne fai due mani, ognuna con la sua puntata. Quante volte si può dividere si sceglie prima. Due assi divisi ricevono una carta per uno, e un 21 fatto così non è un blackjack.',
     'Se il banco mostra un asso puoi assicurarti con metà puntata: se ha blackjack l’assicurazione rende il doppio, se no la perdi.',
-    'Con un asso o un 10 il banco guarda subito la carta coperta: se ha blackjack la mano finisce lì.',
+    'Se il banco ha la carta coperta e mostra un asso o un 10, la guarda subito: se ha blackjack la mano finisce lì.',
     'Si usano sei mazzi, rimischiati quando ne resta un quarto. Si gioca in 10 al massimo: chi resta fuori fa il tifo.',
     'Vince chi ha più fiches dopo l’ultima mano: 3 punti in classifica, 1 a chi ha tifato giusto.',
   ],

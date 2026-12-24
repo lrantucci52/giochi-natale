@@ -73,7 +73,7 @@ REGOLE.briscola = {
     {
       t: 'Le carte in mano',
       o: [
-        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono.'],
+        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono. Con l’occhio in alto si coprono, e tenendo premuto si sbirciano.'],
         ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
       ],
     },
@@ -88,6 +88,172 @@ REGOLE.briscola = {
   ],
   nostre: ['Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.'],
   fonte: ['Briscola, pagat.com', 'https://www.pagat.com/it/aceten/briscola.html'],
+};
+REGOLE.tressette = {
+  scopo: 'A vincere si prendono più punti degli altri. A perdere vale il contrario: se ne prendono il meno possibile.',
+  chi: 'In 2, in 3 o in 5 ognuno per sé, in 4 a due coppie oppure ognuno per sé a perdere.',
+  parti: [
+    [
+      'Il mazzo',
+      [
+        'Quaranta carte in quattro semi: denari, coppe, spade e bastoni. Nessun seme comanda sugli altri.',
+        'Dalla più forte alla più debole: 3, 2, asso, re, cavallo, fante, 7, 6, 5, 4.',
+      ],
+    ],
+    [
+      'Prima di iniziare',
+      [
+        'Si danno le carte cinque alla volta, in senso antiorario: dieci a testa in 2 e in 4, otto in 5. In 4 i compagni siedono di fronte.',
+        'In 3 sono tredici a testa. Il mazziere ne riceve quattordici e ne mette via una coperta, che va a chi fa l’ultima presa.',
+        'In 2 le venti carte che restano fanno il mazzo da cui si pesca.',
+        'Comincia chi sta dopo il mazziere. A ogni mano il mazziere cambia.',
+      ],
+    ],
+    [
+      'Il turno',
+      [
+        'Chi comincia il giro gioca la carta che vuole. Gli altri devono rispondere con una carta dello stesso seme.',
+        'Chi non ha quel seme gioca una carta qualsiasi, ma non può prendere. Il telefono fa scegliere solo le carte permesse.',
+        'Prende la carta più alta del seme giocato per primo. Chi ha preso comincia il giro dopo.',
+        'In 2, dopo ogni presa, ognuno pesca una carta e la mostra: prima chi ha preso, poi l’altro. L’obbligo di rispondere vale sempre.',
+        'Per giocare una carta ci sono {tempo}.',
+      ],
+    ],
+    [
+      'Le accuse',
+      [
+        'Tre assi, tre 2 o tre 3 valgono 3 punti, e si dice quale seme manca. Tutti e quattro valgono 4 punti.',
+        'La napoletana vale 3 punti: asso, 2 e 3 dello stesso seme. La stessa carta può servire per due accuse.',
+        'Si dichiarano al primo giro, quando tocca a te e prima di giocare la carta. Dopo non valgono più.',
+        'In 2 si può accusare anche più avanti, ma solo quello che si forma con la carta appena pescata.',
+        'A perdere le accuse non ci sono.',
+      ],
+    ],
+    [
+      'I segnali',
+      [
+        'Solo a coppie, e solo per chi comincia il giro. Per il resto non si parla delle carte.',
+        'Busso: chiede al compagno di giocare la sua carta più alta di quel seme e, se prende, di tornare a quel seme.',
+        'Striscio: di quel seme ho altre carte, dal re in giù. Volo: di quel seme non ne ho più.',
+      ],
+    ],
+    [
+      'Punti',
+      [
+        'L’asso vale 1 punto. Il 3, il 2, il re, il cavallo e il fante valgono un terzo di punto. Le altre carte niente.',
+        'L’ultima presa vale 1 punto. Alla fine i terzi che avanzano si buttano: tra due parti sono sempre 11 punti, più le accuse.',
+        'Cappotto: una parte fa tutte le prese. Stramazzo: agli altri resta meno di un punto. Se fa tutto una persona sola si dice cappottone o stramazzone.',
+      ],
+    ],
+    [
+      'I punti a perdere',
+      [
+        'Ognuno segna i punti delle sue carte, senza i terzi che avanzano. Chi fa l’ultima presa segna tutto quello che manca a 11.',
+        'Se uno solo li prende tutti e 11, lui segna zero e gli altri 11 a testa.',
+      ],
+    ],
+    [
+      'Chi vince',
+      [
+        'A vincere, chi arriva al traguardo. Se a fine mano ci arrivano in due vince chi ha di più, e se sono pari si gioca un’altra mano.',
+        'A perdere, appena uno arriva al traguardo si finisce, e vince chi ha meno punti. A pari punti vincono insieme.',
+      ],
+    ],
+  ],
+  scelte: [
+    { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },
+    {
+      t: 'Quanto si gioca',
+      o: [
+        ['A 21', 'Il traguardo più usato, due o tre mani in 4.'],
+        ['A 11', 'Una partita breve.'],
+        ['A 31', 'Una partita lunga. A perdere è il traguardo più usato.'],
+        ['A 41', 'La più lunga.'],
+      ],
+    },
+    {
+      t: 'Come si vince',
+      o: [
+        ['A vincere', 'Il tressette classico: chi prende più punti.'],
+        ['A perdere', 'Si chiama anche traversone o ciapanò, e si gioca ognuno per sé. In 3 si parte da qui, in 5 è l’unico modo.'],
+      ],
+    },
+    {
+      t: 'Le accuse',
+      o: [
+        ['Si dichiarano', 'Le dice chi le ha, con il pulsante «Accusa». Chi se ne dimentica perde i punti.'],
+        ['Automatiche', 'Il gioco le dichiara da solo quando tocca a te.'],
+        ['No', 'Contano solo le carte prese.'],
+      ],
+    },
+    {
+      t: 'I segnali',
+      o: [
+        ['Sì', 'Si danno insieme alla carta, e si può dire solo il vero.'],
+        ['Muti', 'Nessun segnale.'],
+      ],
+    },
+    {
+      t: 'Il cappotto',
+      o: [
+        ['Vince tutto', 'Con cappotto o stramazzo si vince subito la partita: nel regolamento valgono due e tre partite.'],
+        ['Toglie le accuse', 'Chi lo subisce perde i punti delle accuse di quella mano.'],
+        ['Normale', 'Si contano i punti come sempre.'],
+      ],
+    },
+    {
+      t: 'Chiamarsi fuori',
+      o: [
+        [
+          'Si può',
+          'Chi comincia il giro può dire di avere già i punti che servono. Se è vero vince subito, se ha sbagliato il conto perde.',
+        ],
+        ['No', 'Si gioca ogni mano fino in fondo.'],
+      ],
+    },
+    {
+      t: 'Chi non ha neanche un punto in mano',
+      o: [
+        ['Si ridanno', 'Se le dieci carte di uno valgono meno di un punto la mano va a monte.'],
+        ['Si gioca', 'Si tengono le carte che arrivano.'],
+      ],
+    },
+    {
+      t: 'Chi comincia',
+      o: [
+        ['Dopo il mazziere', 'Chi sta alla destra di chi dà le carte.'],
+        ['Il 4 di denari', 'La prima mano la comincia chi ha questa carta. Poi si gira come sempre.'],
+      ],
+    },
+    {
+      t: 'La carta pescata',
+      o: [
+        ['Si mostra', 'In 2 la vedono tutti, sulla TV, finché chi l’ha pescata non gioca.'],
+        ['Resta coperta', 'La vede solo chi la pesca.'],
+      ],
+    },
+    {
+      t: 'Le carte in mano',
+      o: [
+        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono. Con l’occhio in alto si coprono, e tenendo premuto si sbirciano.'],
+        ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
+      ],
+    },
+    {
+      t: 'Chi è senza telefono',
+      o: [
+        ['Su un telefono', 'Guarda le sue carte e gioca dal telefono di un altro, che glielo passa.'],
+        ['Sulla TV', 'Tiene premuto sulla TV per vedere le sue carte, e gli altri si girano.'],
+      ],
+    },
+    { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
+  ],
+  nostre: [
+    'In 3 a vincere si gioca come in 4, ma ognuno per sé. Il terziglio, con le chiamate, non c’è.',
+    'A perdere il regolamento fa uscire chi arriva al traguardo e continuare gli altri: qui si finisce al primo.',
+    'Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.',
+  ],
+  fonte: ['Tressette, pagat.com', 'https://www.pagat.com/tressette/tressette.html'],
 };
 REGOLE.uno = {
   scopo: 'Restare senza carte prima degli altri.',
@@ -240,7 +406,7 @@ REGOLE.uno = {
     {
       t: 'Le carte in mano',
       o: [
-        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono.'],
+        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono. Con l’occhio in alto si coprono, e tenendo premuto si sbirciano.'],
         ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
       ],
     },
@@ -299,7 +465,7 @@ REGOLE.blackjack = {
       [
         'Se il banco mostra un asso si può puntare in più, fino a metà della puntata, che abbia blackjack.',
         'Se ce l’ha l’assicurazione paga 2 a 1, se no è persa. Poi la mano continua.',
-        'Chi ha già un blackjack può prendere subito una vincita pari alla puntata, invece di rischiare un pareggio.',
+        'Se il blackjack paga 3 a 2, chi ne ha già uno può prendere subito una vincita pari alla puntata, invece di rischiare un pareggio.',
       ],
     ],
     [
