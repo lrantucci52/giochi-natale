@@ -73,6 +73,18 @@
 .vota.folla .av {
   font-size: 1.05rem;
 }
+/* fino a trenta persone: due righe, e tutto il resto della schermata un po' più stretto */
+.vota.folla:has(> :nth-child(25)) > * {
+  width: 5rem;
+  font-size: max(11px, 0.8rem);
+}
+.memedue .vota.folla > * {
+  width: 4.2rem;
+  font-size: max(11px, 0.78rem);
+}
+.stage:has(.folla) {
+  gap: 0.8rem;
+}
 .vota .si .av {
   opacity: 1;
 }
