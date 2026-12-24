@@ -1,5 +1,6 @@
 // Icone: Lucide (licenza ISC, vedi lib/LICENSE-lucide.txt)
 const ICO = {
+  'arrow-up': '<path d="m5 12 7-7 7 7" /> <path d="M12 19V5" />',
   'dice-1': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <path d="M12 12h.01" />',
   'dice-2': '<rect width="18" height="18" x="3" y="3" rx="2" ry="2" /> <path d="M15 9h.01" /> <path d="M9 15h.01" />',
   'dice-3':

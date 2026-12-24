@@ -579,7 +579,7 @@ fs.mkdirSync(OUT, { recursive: true });
           }
           continue;
         }
-        if (x === 'bloccato' && ++vuoti < 4) {
+        if (x === 'bloccato' && ++vuoti < (NT ? 12 : 4)) {
           await att(400); // un telefono ha appena cambiato la partita: la TV si ridisegna un attimo dopo
           continue;
         }

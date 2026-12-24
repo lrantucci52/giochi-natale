@@ -82,6 +82,7 @@ const fresh = () => ({
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
   con: 'scegli', // Quanto mi conosci?: si 'scegli' tra quattro risposte o si 'scrivi'
   tabu: 3, // Taboo: turni per squadra
+  sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   oca: { p: '', n: 50, o: '' }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso'

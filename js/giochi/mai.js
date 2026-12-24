@@ -1,4 +1,4 @@
-// Gioco: Non ho mai. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/mai.js.
+// Gioco: Non ho mai. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/mai.js. Chi le sceglie: js/tv/scelta-frase.js.
 // R.si chi l'ha fatto, R.no chi mai. S.mai: quante volte ognuno ha detto sì, per il riepilogo.
 const maiRisponde = R => (R.i == null ? others(R.ps[0]) : here()); // se la frase è sua, chi la dice non risponde
 G.mai = {
@@ -12,21 +12,28 @@ G.mai = {
   telefoni: 1,
   vostre: 'Le frasi',
   how: [
-    'Una persona estratta legge la frase sulla TV. Se preferite inventarle voi, lo scegliete prima di partire.',
+    'Chi è di turno sceglie la frase dal suo telefono: ne usa una pronta, la scrive, oppure la dice a voce.',
     'Ognuno risponde dal telefono se l’ha fatto o no. Senza telefoni, alza la mano chi l’ha fatto.',
     'La TV mostra chi ha detto sì e chi ha detto no. Uno dei sì, a sorpresa, racconta com’è andata, se gli va.',
     'Si vince vivendo: 1 punto a chi l’ha fatto.',
   ],
+  frasi: {
+    inizio: 'Non ho mai',
+    intera: 1,
+    togli: /^(io\s+)?non ho mai\s+/i,
+    via: () => ACT.maiV(),
+  },
   opz: () => [quantiOpz('mai', 'Quante frasi', 'Una a testa')],
   init: R => {
     R.ps = draw('mai', 1);
-    R.i = S.vostre.mai ? null : deal('mai');
+    R.i = vostreDi('mai') ? null : deal('mai');
   },
   view: R => {
-    const f = R.i == null ? '' : card(tx(R).t, R.s ? '' : info(R), 'l');
+    if (sceglieLui(R)) return fraseVista(R) + giroView('mai');
+    const f = fraseDi(R) ? card(esc(fraseDi(R)), R.i != null && (!R.s || R.b) ? info(R) : '', 'l') : '';
     if (R.s === 0)
       return `${cast(['Tocca a'])}${f || mid('Inventa una frase: «Non ho mai…»')}${row(btn('maiV', R.i == null ? 'Frase detta, si risponde' : 'Si risponde', 'pri'), frasePronta(R))}${giroView('mai')}`;
-    const t = f || mid(`La frase di <b>${N(R.ps[0])}</b>`);
+    const t = f || (R.b ? big(`Ascoltate ${N(R.ps[0])}`, 'l') : mid(`La frase di <b>${N(R.ps[0])}</b>`));
     if (R.s === 2)
       return R.b
         ? `${t}${votoView(R)}`
@@ -42,21 +49,8 @@ G.mai = {
     )}${giroFine('mai', 'Il prossimo')}${S.maiN > 3 ? btn('maiR', ico('trophy') + 'Chi ha vissuto di più', 'sm') : ''}`;
   },
   svela: () => suspense('La verità, adesso'),
-  tel: (R, id) =>
-    R.s === 0 && R.ps[0] === id
-      ? {
-          v: 'parola',
-          k: `ma${R.id}.${R.i ?? ''}`,
-          t: 'Tocca a te',
-          w: R.i == null ? 'Non ho mai…' : tx(R).t,
-          s: R.i == null ? 'Di’ a voce una cosa che non hai mai fatto.' : 'Leggila ad alta voce.',
-          b: [
-            ['maiV', '', 'Detta, si risponde', 'pri'],
-            ['hint', '', R.i == null ? 'Suggeriscimi una frase' : 'Un’altra', ''],
-          ],
-          lib: 1,
-        }
-      : null,
+  tel: fraseTel,
+  voto: fraseScritta,
   chiuso: (R, b) => {
     R.sel = Object.keys(b.v).filter(i => b.v[i] === 's');
     R.no = Object.keys(b.v).filter(i => b.v[i] === 'n');
@@ -72,8 +66,9 @@ Object.assign(ACT, {
     R.s = 2;
     if (conTel(w).length || S.prova)
       apriVoto(R, {
-        t: R.i == null ? 'L’hai mai fatto?' : tx(R).t,
-        s: R.i == null ? `La frase l’ha detta ${name(R.ps[0])}.` : 'E tu? La verità.',
+        t: fraseDi(R) || 'Tu l’hai mai fatto?',
+        s: fraseDi(R) ? 'E tu? La verità.' : `La frase la dice a voce ${name(R.ps[0])}.`,
+        es: R.i == null ? undefined : tx(R).es,
         who: w,
         o: [
           ['s', 'Io sì'],

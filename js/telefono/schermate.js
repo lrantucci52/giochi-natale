@@ -492,6 +492,16 @@ const V = {
     ),
     s.my ? inviato('Inviata: «' + s.my + '»') : null,
   ],
+  // la frase da votare: una pronta, una scritta, o detta a voce
+  frase: s => [
+    el('h1', {}, s.t),
+    el('p', { class: 's' }, s.s),
+    s.sp ? el('p', { class: 'spunto' }, s.sp) : null,
+    ...info(s),
+    el('div', { class: 'fianco' }, ...pulsanti(s).reverse()),
+    riga({ id: 'fra', placeholder: s.ini, 'aria-label': 'Scrivi la tua frase', maxlength: 90 }, v => rispondi(v)),
+    ...pulsanti({ ...s, b: s.b2 }, 'lieve'),
+  ],
   numero: s => [
     el('h1', {}, s.t),
     s.s ? el('p', { class: 's' }, s.s) : null,

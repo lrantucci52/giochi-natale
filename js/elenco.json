@@ -81,6 +81,7 @@
       "js/tv/capitani.js",
       "js/tv/squadre-gioco.js",
       "js/tv/voto.js",
+      "js/tv/scelta-frase.js",
       "js/tv/segreti.js",
       "js/tv/rivela.js",
       "js/tv/gara.js",
