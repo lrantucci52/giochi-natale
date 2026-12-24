@@ -85,6 +85,7 @@ const fresh = () => ({
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
+  cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
   tav: {}, // giochi di carte: { gioco: scelte fatte prima di iniziare } (js/tv/tavolo.js)
   oca: { p: '', n: 50, o: '', d: [], a: '', s: 0 }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere, a 'basta' se per vincere basta arrivarci, s 1 se ci si scambia di posto
   dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio

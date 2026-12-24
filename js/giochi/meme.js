@@ -15,7 +15,7 @@ const memAvanti = R => {
   Object.assign(R, { gio: {}, ct: null, pod: {}, let: [], n: 0, cambiate: 0 });
   const v = conTel(here()).filter(p => !Tel.perso(p));
   // con il giudice (S.mem.g) a ogni foto uno non scrive: legge le battute e sceglie lui
-  R.giu = S.mem.g && v.length && here().length > 3 ? fair('memeG', v) : null;
+  R.giu = S.mem.g && v.length && here().length > 2 ? fair('memeG', v) : null;
   if (S.mem.s === 'caso') return memScrivi(R, memPesca(R));
   R.chi = R.giu || fair('memeC', v.length ? v : here());
   memScelte(R);

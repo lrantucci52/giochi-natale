@@ -73,6 +73,29 @@ for (const p in pagine) {
       visti[n] = f;
     }
 }
+// un nome stilato da solo in un file di una parte del sito vale ovunque: se un altro file lo usa per un'altra cosa eredita anche quello.
+// Qui sotto quelli condivisi di proposito; gli altri vanno chiamati in modo diverso
+const CONDIVISI = new Set(
+  (
+    'av btn due qr ocanomi chi davanti dietro tavlato cartina faccina facce fonte fuori lista pila podio prima rovescia tarocco scorri sotto sottoz ' +
+    'team teams volume carta ruoli f n s'
+  ).split(' '),
+);
+for (const p in pagine) {
+  const soli = {},
+    usi = {};
+  for (const f of pagine[p].filter(x => /^css\/(?!0[1-4]|11|15)/.test(x)))
+    for (const [, sel] of leggi(f)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .matchAll(/([^{}]+)\{/g))
+      for (const x of sel.split(',').map(x => x.trim())) {
+        if (/^\.[\w-]+$/.test(x)) soli[x.slice(1)] ??= f;
+        for (const [, c] of x.matchAll(/\.([a-zA-Z][\w-]*)/g)) (usi[c] ||= new Set()).add(f);
+      }
+  for (const c in soli)
+    if (!CONDIVISI.has(c))
+      for (const f of usi[c]) if (f !== soli[c]) no.push(`${p}: .${c} è di ${soli[c]}, ma lo usa anche ${f}`);
+}
 // i testi
 const testi = pagine['index.html']
     .filter(x => x.startsWith('js/testi/'))

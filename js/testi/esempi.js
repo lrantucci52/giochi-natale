@@ -30,6 +30,7 @@ const ESEMPI = {
  "mai": "“Non ho mai vomitato in macchina di qualcuno.” In TV: l’hanno fatto Marco e Giulia. Adesso raccontano di chi era la macchina.",
  "disegna": "Giulia sceglie “squalo in piscina”. Disegna una scaletta, poi una pinna. Marco urla “mia suocera al mare!”, Sara urla “squalo in piscina!”: 3 punti a Giulia e 3 a Sara.",
  "tabu": "Parola: Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini!” Indovinata: un punto. Se dici “moglie”, gli avversari premono Taboo!",
+ "cavalli": "Marco punta sul favorito, Giulia su Zio Pino che vince 4 volte su 100. All’ultima curva Zio Pino li passa tutti: 5 punti a Giulia, un sorso agli altri.",
  "oca": "Marta fa 4 e finisce su Batteria scarica: beve un sorso chi ha il telefono sotto il 50%. Chi non beve presta il caricatore.",
  "nomi": "Lettera B. Animale: Marco scrive “Balena”, Sara e Luca “Bue”: 10 punti a Marco, 5 a testa agli altri. Giulia scrive “Bestia”: sei no su dieci, zero.",
  "lingua": "“Marco küsst wie ein Staubsauger.” Olandese? No, tedesco. Vuol dire: “Marco bacia come un aspirapolvere”."

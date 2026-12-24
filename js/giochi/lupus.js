@@ -387,7 +387,7 @@ const lupSet = R => {
       ...FACOLT.filter(k => c.on[k]).map(k => [k, RUOLI[k].q]),
       ['contadino', Math.max(0, cont)],
     ];
-    return `${testa}<div class="mazzo ${L.length > 7 ? 'tanti' : ''}" role="group" aria-label="I ruoli per ${n}">${L.map(([k, q]) => `<button data-a="lupI" data-v="${k}" aria-label="${RUOLI[k].n}, ${q}: che cosa fa">${CartaR.ruolo(k)}${q > 1 ? `<b class="quante">× ${q}</b>` : ''}</button>`).join('')}</div>${mid('Toccate una carta per sapere che cosa fa.', 'mu')}
+    return `${testa}<div class="mazzo ${L.length > 7 ? 'tanti' : ''}" role="group" aria-label="I ruoli per ${n}">${L.map(([k, q]) => `<button data-a="lupI" data-v="${k}" aria-label="${RUOLI[k].n}, ${q}: che cosa fa">${CartaR.ruolo(k)}${q > 1 ? `<b class="copie">× ${q}</b>` : ''}</button>`).join('')}</div>${mid('Toccate una carta per sapere che cosa fa.', 'mu')}
   <p class="rule">${lupRiassunto()}.</p>${avviso1}${err ? '' : lupSenza() ? lupQr() : btn('lupVia', ico('play') + 'Avvia partita', 'pri grande')}<div class="row">${btn('lupPag', 'Cambia i ruoli', 'sm', 'ruoli')}${btn('lupPag', 'Cambia le regole', 'sm', 'regole')}</div>`;
   }
   const riga = (k, x) =>

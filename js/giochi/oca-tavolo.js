@@ -231,7 +231,6 @@ const ocaQ = (k, n, lw) => {
           : [((k - 1) % FOGLIO.col) * FOGLIO.w, Math.floor((k - 1) / FOGLIO.col) * FOGLIO.h, FOGLIO.w];
   return [p[0] / W, p[1] / H, p[2] / W, FOGLIO.h / H];
 };
-const FERMO3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const Oca = {
   box: null,
   s: null,
@@ -299,6 +298,7 @@ const Oca = {
       return;
     }
     const dt = Math.min(0.05, (ora - Oca.ora) / 1000 || 0.016);
+    if (Oca.occupato()) Oca.s.ritmo(dt);
     Oca.ora = ora;
     const ancora = Oca.disegna(R, ora, dt);
     let poi = null;
