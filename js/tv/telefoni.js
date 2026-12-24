@@ -287,6 +287,7 @@ const Tel = {
               ph: b.ph,
               foto: b.foto && fotoDi(R.foto, 1),
               salta: G[R.g].salta?.(R, id),
+              ...b.tel, // una schermata sua invece di quella del tipo di voto
             }
           : G[R.g].tel?.(R, id);
       const r = G[R.g].ruolo?.(R, id);

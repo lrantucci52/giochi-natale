@@ -206,7 +206,10 @@ const T = (n, v, x = '') => {
     start('probabile');
     render();
   });
-  T('la frase appare subito', await J(() => app.innerText.includes(tx(S.R).t)));
+  T(
+    'la frase appare subito, sulla TV o sul telefono di chi la sceglie',
+    await J(() => app.innerText.includes(tx(S.R).t) !== sceglieLui(S.R)),
+  );
   await J(() => {
     ACT.prob();
     const i = S.people.map(x => x.id),

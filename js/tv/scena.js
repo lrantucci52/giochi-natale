@@ -1,5 +1,5 @@
 // Il 3D del sito, senza librerie: poche forme (scatole tonde, tubi, sfere), una luce con la sua ombra morbida, colori opachi.
-// Lo usano i dadi (js/tv/dadi.js) e l’oca (js/giochi/oca-tavolo.js). Si disegna solo quando qualcosa si muove.
+// Lo usano i dadi (js/tv/dadi.js), l’oca (js/giochi/oca-tavolo.js) e i cavalli (js/giochi/cavalli-pista.js). Si disegna solo quando qualcosa si muove.
 // Scena(tela) risponde null se il computer non sa disegnare in 3D: chi la usa ha sempre una versione piatta.
 const Mat = {
   per: (a, b) => {
@@ -65,6 +65,7 @@ const Mat = {
   },
   dritta: (r, a, b) => new Float32Array([1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, 2 / (a - b), 0, 0, 0, (b + a) / (a - b), 1]),
 };
+const FERMO3 = [1, 0, 0, 0, 1, 0, 0, 0, 1]; // nessun giro
 /* LE FORME: { p posizioni, n direzioni, u posto sulla figura, c colore fisso (il quarto numero a 1 = colore di chi la usa), i triangoli } */
 const Forma = {
   nuova: () => ({ p: [], n: [], u: [], c: [], i: [] }),
@@ -400,9 +401,18 @@ const Scena = tela => {
       tutte(vero, false);
       return V;
     },
+    // computer lento: se i fotogrammi arrivano in ritardo si disegna un po' meno fitto, così il movimento resta liscio
+    nitido: 1,
+    lenti: 0,
+    ritmo: dt => {
+      io.lenti = dt > 0.026 ? io.lenti + 1 : Math.max(0, io.lenti - 0.5);
+      if (io.lenti < 14 || io.nitido < 0.55) return;
+      io.nitido *= 0.8;
+      io.lenti = 0;
+    },
     // la tela segue la grandezza del suo spazio nella pagina
     misura: () => {
-      const d = Math.min(2, devicePixelRatio || 1),
+      const d = Math.min(2, devicePixelRatio || 1) * io.nitido,
         w = Math.round(tela.clientWidth * d),
         h = Math.round(tela.clientHeight * d);
       if (!w || !h) return false;

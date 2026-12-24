@@ -12,6 +12,7 @@
       "css/16-prima.css",
       "css/17-ruota.css",
       "css/18-tavolo.css",
+      "css/23-cavalli.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -54,6 +55,7 @@
       "js/testi/nomi.js",
       "js/testi/tabu.js",
       "js/testi/oca.js",
+      "js/testi/cavalli.js",
       "js/testi/trivia.js",
       "js/testi/disegna.js",
       "js/testi/carte.js",
@@ -132,11 +134,13 @@
       "js/giochi/tabu.js",
       "js/giochi/oca-tavolo.js",
       "js/giochi/oca.js",
+      "js/giochi/cavalli.js",
+      "js/giochi/cavalli-pista.js",
       "js/giochi/lingua.js",
       "js/giochi/mai.js",
       "js/giochi/tombola.js",
       "js/tv/scaletta.js",
-    "js/tv/elenco-giochi.js",
+      "js/tv/elenco-giochi.js",
       "js/tv/pagine.js",
       "js/tv/impostazioni.js",
       "js/tv/turno.js",
@@ -155,7 +159,8 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
-      "css/21-telefono.css"
+      "css/21-telefono.css",
+      "css/23-cavalli.css"
     ],
     "js": [
       "js/comune/icone.js",
@@ -179,6 +184,7 @@
       "js/telefono/collegamento.js",
       "js/telefono/schermate.js",
       "js/telefono/tavoli.js",
+      "js/telefono/cavalli.js",
       "js/telefono/foglio.js",
       "js/telefono/carte.js",
       "js/telefono/meme.js",
