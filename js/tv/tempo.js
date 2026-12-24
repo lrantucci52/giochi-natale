@@ -51,7 +51,8 @@ const onTick = () => {
   }
   if (l !== lastS) {
     lastS = l;
-    if (l && l <= 5 && R.len >= 3 && !G[R.g].tic) beep(l === 1 ? 760 : 560, 0.12);
+    // sul tavolo da gioco si sente solo quando il tempo si vede: è quello di una persona
+    if (l && l <= 5 && R.len >= 3 && !G[R.g].tic && (c || !G[R.g].scena)) beep(l === 1 ? 760 : 560, 0.12);
   }
   const barra = $('#barra');
   if (barra) barra.style.transform = `scaleX(${Math.max(0, (R.end - Date.now()) / (R.len * 1000))})`;

@@ -11,6 +11,7 @@ const NT = +process.env.TEL || 0,
   GIRI = +process.env.GIRI || 3,
   OUT = process.env.OUT || __dirname + '/out/foto';
 fs.mkdirSync(OUT, { recursive: true });
+const GIOCO_CARTE = ['briscola', 'uno'];
 (async () => {
   const b = await L.chromium.launch();
   const p = await L.tv(b);
@@ -319,6 +320,17 @@ fs.mkdirSync(OUT, { recursive: true });
       if (NT && !NV) await att(250);
       else await click('nomT', R(has('nomT'))?.[1]);
       return NV ? undefined : 'attesa';
+    }
+    // giochi di carte: chi ha il telefono gioca da lì, per gli altri passa il tempo e gioca il computer
+    if (GIOCO_CARTE.includes(g)) {
+      if (st.s === 'fine') return 'fine';
+      if (st.s === 'gioco' && NT && Math.random() < 0.6) {
+        await att(250);
+        return 'attesa';
+      }
+      // chi può giocare una carta quasi sempre la gioca, se no a Uno si pesca all'infinito
+      const x = R(has('unoG')) || R(has('tavG'));
+      if (x && Math.random() < 0.9) return void (await click(x[0], x[1]));
     }
     // L’oca: mentre i dadi volano e le oche camminano si aspetta; con i telefoni tira e sceglie chi è di turno
     if (g === 'oca') {
@@ -669,7 +681,18 @@ fs.mkdirSync(OUT, { recursive: true });
           await inv(g);
           break;
         }
-        if (++n > (g === 'completa' && !NT ? 40 : g === 'lupus' ? 1200 : g === 'manche' ? 900 : 400)) {
+        if (
+          ++n >
+          (g === 'completa' && !NT
+            ? 40
+            : g === 'uno'
+              ? 6000
+              : g === 'lupus' || GIOCO_CARTE.includes(g)
+                ? 1500
+                : g === 'manche'
+                  ? 900
+                  : 400)
+        ) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;
         }

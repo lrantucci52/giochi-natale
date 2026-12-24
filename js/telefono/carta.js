@@ -188,7 +188,7 @@ const Coperta = {
     e.replaceChildren(
       el(
         'div',
-        { class: 'gira on' },
+        { class: 'rovescia on' },
         el('div', {}, Coperta.dorso(s)),
         el('div', { class: 'davanti' }, faccia),
         es

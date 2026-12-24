@@ -374,10 +374,10 @@ button.scheda:hover {
   justify-items: center;
   gap: 0.7rem;
 }
-.esce .gira {
+.esce .rovescia {
   width: 9rem;
 }
-.esce .gira.on > div {
+.esce .rovescia.on > div {
   animation-delay: 0.9s;
 }
 .chiama {
@@ -385,7 +385,7 @@ button.scheda:hover {
   align-items: center;
   gap: 1.4rem;
 }
-.chiama .cartina {
+.chiama .tarocco {
   width: 5.4rem;
 }
 /* a fine partita si scoprono tutte */
@@ -427,7 +427,7 @@ button.scheda:hover {
   width: 4.6rem;
   padding: 0.25rem;
 }
-.scoperte.folla .cartina {
+.scoperte.folla .tarocco {
   width: 80%;
   margin: 0 auto;
 }
@@ -445,7 +445,7 @@ button.scheda:hover {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
   }
-  .ruolo-i .cartina {
+  .ruolo-i .tarocco {
     width: 11rem;
   }
   .alrogo {
@@ -459,7 +459,7 @@ button.scheda:hover {
   .estrai > .preso,
   .dopoSorte,
   .arde .av,
-  .gira.on > div {
+  .rovescia.on > div {
     animation-duration: 0.01s;
     animation-delay: 0s;
   }

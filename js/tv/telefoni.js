@@ -21,7 +21,7 @@ const telStato = () =>
     : Tel.su
       ? ''
       : 'Mi collego alla rete dei telefoni…';
-const TURNI = ['mira', 'tris', 'tabellone']; // schermate che ha solo chi è di turno
+const TURNI = ['mira', 'tris', 'tabellone', 'mano', 'bj']; // schermate che ha solo chi è di turno
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso
@@ -219,6 +219,9 @@ const Tel = {
         ACT[m.a](m.v);
         passaggio(m.a);
       }
+      // una cifra scelta sul telefono: s.n è [azione, minimo, massimo, passo], e l'azione sa di chi è
+      else if (s.k === m.k && s.n?.[0] === m.a && Number.isInteger(m.v) && m.v >= s.n[1] && m.v <= s.n[2] && m.v % s.n[3] === 0)
+        ACT[m.a](`${gioca}|${m.v}`);
     }
   },
   schermo(tid) {
@@ -303,6 +306,7 @@ const Tel = {
       s &&
       R &&
       !R.b &&
+      !(['mano', 'bj'].includes(s.v) && s.lib) &&
       tastiDi(s).length &&
       ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca')
     )

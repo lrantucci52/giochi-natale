@@ -197,10 +197,10 @@ const lupSvela = (R, i) => {
     k = R.L.r[i],
     dorso = CartaR.dorso();
   if (s === 'ruolo')
-    return `<div class="esce"><div class="gira on"><div>${dorso}</div><div>${CartaR.ruolo(k)}</div></div><p class="mid">${N(i)} era: <b>${RUOLI[k].n}</b></p></div>`;
+    return `<div class="esce"><div class="rovescia on"><div>${dorso}</div><div>${CartaR.ruolo(k)}</div></div><p class="mid">${N(i)} era: <b>${RUOLI[k].n}</b></p></div>`;
   if (s === 'lupo')
-    return `<div class="esce">${k === 'lupo' ? `<div class="gira on"><div>${dorso}</div><div>${CartaR.ruolo(k)}</div></div>` : `<div class="gira"><div>${dorso}</div></div>`}<p class="mid">${N(i)} <b>${k === 'lupo' ? 'era un lupo' : 'non era un lupo'}</b></p></div>`;
-  return `<div class="esce"><div class="gira"><div>${dorso}</div></div><p class="mid mu">Il ruolo di ${N(i)} resta segreto</p></div>`;
+    return `<div class="esce">${k === 'lupo' ? `<div class="rovescia on"><div>${dorso}</div><div>${CartaR.ruolo(k)}</div></div>` : `<div class="rovescia"><div>${dorso}</div></div>`}<p class="mid">${N(i)} <b>${k === 'lupo' ? 'era un lupo' : 'non era un lupo'}</b></p></div>`;
+  return `<div class="esce"><div class="rovescia"><div>${dorso}</div></div><p class="mid mu">Il ruolo di ${N(i)} resta segreto</p></div>`;
 };
 // la «i» di un ruolo: la carta, e accanto che cosa fa con parole semplici
 const ruoloEs = k => {

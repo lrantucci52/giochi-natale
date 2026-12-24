@@ -56,7 +56,21 @@ const cambiato = R => {
   R.cam = R.ver = R.pre = null;
 };
 /* avvio */
-const LUNGHI = ['oca', 'disegna', 'carte', 'meme', 'nomi', 'lupus', 'chi', 'navale', 'sapientoni', 'tombola'];
+const LUNGHI = [
+  'oca',
+  'disegna',
+  'carte',
+  'meme',
+  'nomi',
+  'lupus',
+  'chi',
+  'navale',
+  'sapientoni',
+  'tombola',
+  'briscola',
+  'uno',
+  'blackjack',
+];
 // il tavolo per un gioco: persone d'esempio se si è in pochi, squadre se servono
 const preparaGente = g => {
   const o = G[g];

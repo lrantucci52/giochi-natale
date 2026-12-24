@@ -131,7 +131,7 @@ const primaView = R => {
         }${btn('chiGioca', veri().some(p => p.solo) ? 'Cambia' : 'Qualcuno non gioca?', 'sm')}</div>`
   }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.length ? '' : '<b class="mid">Nessuna</b>'}${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;${capitani ? `<small class="capo2">${ico('crown')}${N(capo(t.id))}</small>` : `<b>${team(t.id).length}</b>`}</span>`).join('')}${btn('sqApri', sq.length ? 'Cambia' : 'Giocate a squadre', 'sm')}</div>` : ''}${
     qrQui
-      ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? 'Serve almeno un telefono' : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? 'La parola la vede solo chi fa indovinare. ' : ''}Inquadrate il codice. ${codice()}</span></p></div>`
+      ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? 'Serve almeno un telefono' : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? (o.parola === 'carte' ? 'Le carte in mano non vanno sulla TV. ' : 'La parola la vede solo chi fa indovinare. ') : ''}Inquadrate il codice. ${codice()}</span></p></div>`
       : ''
   }${
     senzaTel ? '' : btn('avvia', o.teams ? 'Avanti: le squadre' : o.prep ? 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')

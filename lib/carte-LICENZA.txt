@@ -1,0 +1,10 @@
+Carte napoletane (carte/n00.webp ... n39.webp)
+Dal file «Carte napoletane al completo.jpg» di Wikimedia Commons, rilasciato dall'autore nel pubblico dominio:
+https://commons.wikimedia.org/wiki/File:Carte_napoletane_al_completo.jpg
+Ritagliate, centrate e ripulite per questo sito.
+
+I dorsi delle carte (carte/*-dietro.webp) e i simboli dei semi sono disegnati per questo sito.
+
+Carte francesi, solo le figure (carte/f10.webp ... f51.webp)
+Dal mazzo SVG di Adrian Kennard, rilasciato con CC0 1.0 (pubblico dominio): https://www.me.uk/cards/
+Colori cambiati e bordi tolti per questo sito. Numeri, assi, jolly, dorsi e fiches sono disegnati per questo sito.

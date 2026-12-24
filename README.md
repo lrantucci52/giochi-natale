@@ -20,8 +20,10 @@ js/elenco.json         i file della TV e del telefono, in ordine
 css/                   stile, caricato in ordine numerico
   01 02 03 04          comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
-  21                   solo telefono
+  19                   il tavolo dei giochi di carte
+  21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
+carte/                 le carte da gioco (napoletane: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 figure/                immagini grandi fatte da noi
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
@@ -35,6 +37,7 @@ js/tv/                 la TV
   suoni tempo pezzi    suoni, conto alla rovescia, pezzi di pagina
   persone punti squadre estrazioni voto shottino santa
   prova                partite di prova con persone d'esempio, quando si è in meno del minimo
+  panno tavolo         i giochi di carte: il tavolo dove le carte volano da sole al loro posto; chi si siede, il computer al posto di chi manca, il tifo
   sfidanti premi festa chi gioca squadra contro squadra, l'unico strumento dei premi, coriandoli
   capitani             «Solo i capitani»: una risposta per squadra, e chi risponde se il capitano si scollega
   comando              chi comanda la TV dal suo telefono: vede gli stessi pulsanti (una persona sola)
@@ -47,7 +50,7 @@ js/tv/                 la TV
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
-js/telefono/           il telefono: base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
+js/telefono/           il telefono (mano: le carte in mano; aiuto-carte: valori e regole in breve): base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
 lib/ font/ icone/      qrcode-generator, carattere Inter, icona (con le licenze, anche delle figure di Lupus da game-icons.net)
 tests/                 le prove
 ```
@@ -81,12 +84,15 @@ node tests/struttura.js                      pochi secondi: file pronti aggiorna
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D)
+node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
 node tests/squadre.js                        «Solo i capitani»: chi risponde, chi lo sostituisce, i punti
 node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, cose e città
 node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del gioco, Soft e Normale, dati salvati, versione nuova
+node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
+node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi

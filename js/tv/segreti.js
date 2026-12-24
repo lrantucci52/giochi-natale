@@ -1,6 +1,6 @@
 // Parole e ruoli segreti. Di spalle alla TV non ci si sta: il segreto appare solo sul telefono di chi lo deve vedere.
 // Se non ha il telefono guarda quello di un compagno; se in squadra non ce n'è, ne prende uno in prestito.
-// Le parole da far indovinare (parola: 1) sulla TV non ci vanno mai: senza nemmeno un telefono si aspetta che se ne colleghi uno.
+// Le parole da far indovinare (parola: 1) e le carte in mano (parola: 'carte') sulla TV non ci vanno mai: senza nemmeno un telefono si aspetta che se ne colleghi uno.
 const vicini = () => conTel(here()).filter(p => !Tel.perso(p)); // telefoni accesi adesso
 // devono: chi deve vedere la parola, no: chi la deve indovinare.
 // Risponde null (nessun telefono) oppure { su: telefoni che la mostrano, t: che cosa dire sulla TV, presta: telefono prestato }
@@ -31,9 +31,14 @@ const porta = (devono, no = []) => {
     : null;
 };
 // senza un telefono il gioco non parte, e se se ne va l'ultimo si ferma
-const mancaTel = R => !!G[R.g].parola && !anyTel() && (R.s === 'prima' || R.s < 3);
+const mancaTel = R => {
+  const o = G[R.g];
+  // con le carte in mano, da soli davanti alla TV non c'è niente da nascondere
+  if (!o.parola || anyTel() || (o.parola === 'carte' && veri().filter(p => !p.off).length < 2)) return false;
+  return R.s === 'prima' || R.s < 3;
+};
 const serveTel = R =>
-  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(R.g === 'tabu' ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
+  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : R.g === 'tabu' ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
 // nessun telefono rimasto a metà turno: si torna a «pronti», con il tempo che restava
 const portaSenza = R => {

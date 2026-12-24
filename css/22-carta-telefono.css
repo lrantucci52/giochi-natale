@@ -80,23 +80,23 @@
   transition: opacity 0.24s;
   pointer-events: none;
 }
-.cartona .gira {
+.cartona .rovescia {
   flex: none;
   height: min(49dvh, 108vw);
 }
 /* le scelte della strega devono vedersi senza scorrere troppo */
-.cartona:has(.atti) .gira {
+.cartona:has(.atti) .rovescia {
   height: min(34dvh, 90vw);
 }
 @media (max-height: 640px) {
-  .cartona .gira {
+  .cartona .rovescia {
     height: 43dvh;
   }
 }
 .cartona .davanti {
   filter: drop-shadow(0 10px 26px #000a);
 }
-.cartona .gira .inf {
+.cartona .rovescia .inf {
   position: absolute;
   top: -4px;
   right: -52px;

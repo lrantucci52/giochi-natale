@@ -22,6 +22,9 @@ const Comando = {
     'undo',
     'zero',
     'lupI',
+    'briG', // le carte in mano non passano dai Comandi
+    'unoG',
+    'unoJ',
   ],
   scegli() {
     if (S.soloPc) return;
