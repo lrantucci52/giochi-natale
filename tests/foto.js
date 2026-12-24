@@ -398,7 +398,6 @@ fs.mkdirSync(O, { recursive: true });
     render();
   });
   await f('82tabucarta', () => {
-    S.segreti = 'gira';
     S.R.s = 2;
     S.R.i = TESTI.tabu.reduce(
       (a, x, i) => (x.t.length + x.v.join('').length > TESTI.tabu[a].t.length + TESTI.tabu[a].v.join('').length ? i : a),
@@ -414,7 +413,6 @@ fs.mkdirSync(O, { recursive: true });
     render();
   });
   await f('84conosci', () => {
-    S.segreti = 'tel';
     S.con = 'scrivi';
     start('conosci');
     S.R.i = TESTI.conosci.findIndex(x => !x.o);

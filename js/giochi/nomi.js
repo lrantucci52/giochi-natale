@@ -35,8 +35,13 @@ const nomVia = R => {
   here().forEach(p => segnaP(R, p.id, 0));
   clock(3);
 };
+// in prova solo le lettere per cui le persone d'esempio hanno le parole
 const nomPesca = () => {
-  const L = [...LETTERE, ...(S.nom.d ? LETTERE_DURE : '')];
+  const L = [
+    ...LETTERE,
+    ...(S.nom.l === 'facili' || S.prova ? '' : LETTERE_RARE),
+    ...(S.nom.l === 'tutte' && !S.prova ? LETTERE_FUORI : ''),
+  ];
   let n = L.filter(x => !S.nom.uscite.includes(x));
   if (!n.length) {
     S.nom.uscite = [];
@@ -70,7 +75,15 @@ const nomTuttiFinito = R => {
     render({});
   }, 700);
 };
-// il primo che finisce fa partire il tempo per gli altri
+// Si consegna quando si vuole, anche con qualche casella vuota. Il tempo per gli altri parte quando hanno scritto tutto i primi 1, 2 o 3,
+// oppure quando ha consegnato almeno metà: così uno che consegna subito non mette fretta a nessuno.
+const nomPrimi = R => Math.max(1, Math.min(S.nom.n, nomTel().length - 1)),
+  nomPieni = R => Object.keys(R.w).filter(i => P(i) && R.w[i].f && nomPieno(R, R.w[i].w)).length,
+  nomDati = R => Object.keys(R.w).filter(i => P(i) && R.w[i].f).length;
+const nomConsegna = (R, id) => {
+  if (nomPieni(R) >= nomPrimi(R) || nomDati(R) >= Math.max(2, nomTel().length / 2)) nomPrimo(R, id);
+};
+// i secondi per chi sta ancora scrivendo
 const nomPrimo = (R, chi) => {
   if (R.stop) return;
   R.stop = chi;
@@ -116,11 +129,24 @@ const nomApri = R => {
 const nomGiudica = (R, id) => R.gr[R.giri[R.c]].map((x, g) => [g, x]).filter(([, x]) => !x.ko && !x.ids.includes(id));
 const nomVotanti = (R, c) => here().filter(p => p.f || R.vt[c]?.[p.id] || (tel(p.id) && !Tel.perso(p))),
   nomNo = (R, c, g) => Object.entries(R.vt[c] || {}).filter(([i, v]) => P(i) && !P(i).off && v.no.includes(g)).length;
-const nomPt = (R, c, g) => {
+const nomBase = (R, c, g) => {
   const x = R.gr[c][g];
   return (
     R.esi[c]?.[g] ?? R.ov[c + '.' + g] ?? (x.ko || nomNo(R, c, g) > nomVotanti(R, c).length / 2 ? 0 : x.ids.length > 1 ? 5 : 10)
   );
+};
+// con S.nom.x la parola di chi è rimasto l'unico ad averne scritta una valida vale 20
+const nomPt = (R, c, g) => {
+  const n = nomBase(R, c, g),
+    solo =
+      S.nom.x &&
+      n === 10 &&
+      R.esi[c]?.[g] == null &&
+      R.ov[c + '.' + g] == null &&
+      here().length > 1 &&
+      !R.gr[c].some((_, k) => k !== g && nomBase(R, c, k)) &&
+      !here().some(p => R.ov[`${c}.${p.id}`]);
+  return solo ? 20 : n;
 };
 const nomFatti = R => {
   const c = R.giri[R.c],
@@ -240,11 +266,13 @@ const nomScriveView = R => {
     corre = R.end || R.rest != null;
   return `${mid(`Lettera ${R.q + 1} di ${S.nom.g}`, 'mu')}<div class="nomdue">${nomTessera(R.let)}<ol class="nomcat ${R.cat.length > 6 ? 'due2' : ''}">${R.cat.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
   ${corre ? time('breve') : ''}${mid(
-    R.stop
-      ? `<b>${R.stop === 'tv' ? 'Qualcuno' : N(R.stop)}</b> ha finito!${S.nom.m === 'primo' ? ' Gli altri si sbrighino' : ''}`
-      : S.nom.m === 'primo'
-        ? `Il primo che finisce fa partire ${S.nom.p} secondi per gli altri`
-        : 'Una parola per categoria, tutte con questa lettera',
+    S.nom.m === 'subito'
+      ? 'Una parola per categoria, tutte con questa lettera'
+      : R.stop
+        ? `<b>${R.stop === 'tv' ? 'Qualcuno' : N(R.stop)}</b> ha finito! Gli altri si sbrighino`
+        : nomPieni(R)
+          ? `${nomPieni(R) === 1 ? 'Uno ha' : `${nomPieni(R)} hanno`} finito. Al ${nomPrimi(R)}º partono ${S.nom.p} secondi`
+          : `${nomPrimi(R) === 1 ? 'Il primo che scrive tutto fa' : `I primi ${nomPrimi(R)} che scrivono tutto fanno`} partire ${S.nom.p} secondi per gli altri`,
     R.stop ? '' : 'mu',
   )}
   ${L.length ? `<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${R.w[p.id]?.f ? 'si' : n(p) ? 'vivo' : ''}">${av(p.id)}${N(p.id)}<small>${n(p)} di ${R.cat.length}</small></div>`).join('')}</div>` : ''}
@@ -270,7 +298,7 @@ const nomVotaView = R => {
     carta.length
       ? 'Toccate la parola o il nome per cambiare i punti: 10 se è l’unica, 5 se l’ha scritta anche un altro'
       : tutti
-        ? `Una non va bene? Bocciatela dal telefono: con più della metà dei no vale zero. <b>${n} di ${tutti}</b> hanno controllato`
+        ? `Una non va bene? Toccate «Non valida» sul telefono: con più della metà dei voti vale zero. <b>${n} di ${tutti}</b> hanno controllato`
         : 'Una non va bene? Toccatela qui',
     'mu',
   )}${row(btn('nomN', R.c < R.giri.length - 1 ? 'Avanti' : 'I punti', 'pri'), R.c ? altro(btn('nomI', 'Categoria di prima', 'sm')) : '')}`;
@@ -287,9 +315,10 @@ G.nomi = {
   prep: 1,
   how: [
     'Esce una lettera. Sul telefono ognuno scrive una parola per categoria che comincia così.',
-    'Poi si guardano le parole di tutti, una categoria alla volta. Valgono tutte: chi non è d’accordo la boccia dal telefono, e se lo fa più della metà vale zero.',
+    'Se non trovi tutto puoi consegnare lo stesso: le caselle vuote valgono zero.',
+    'Poi si guardano le parole di tutti, una categoria alla volta. Valgono tutte: chi non è d’accordo tocca «Non valida» dal telefono, e se lo fa più della metà vale zero.',
     '10 punti se l’hai scritta solo tu, 5 se l’ha scritta anche un altro.',
-    'Il tempo parte dall’inizio, oppure quando il primo ha finito: lo scegliete prima.',
+    'Il tempo lo scegliete prima: parte quando i primi 1, 2 o 3 hanno scritto tutto, oppure è un massimo uguale per tutti.',
     'Gli articoli non contano: «Il cane» va bene per la C. Per i personaggi famosi vale anche il cognome.',
     'Le categorie si scelgono prima, e se ne possono inventare di vostre, anche dal telefono.',
     'Senza telefono si scrive su un foglio e i punti si segnano toccando il nome sulla TV.',
@@ -297,15 +326,19 @@ G.nomi = {
   ],
   opz: () => [
     [
-      'Il tempo parte',
-      S.nom.m === 'primo' ? 'Chi finisce mette fretta agli altri' : 'Uguale per tutti, dalla lettera',
+      'Il tempo',
+      S.nom.m === 'subito'
+        ? 'Un tempo massimo dalla lettera: si può usare tutto, nessuno mette fretta'
+        : `Parte quando ${S.nom.n === 1 ? 'il primo ha scritto tutto' : `i primi ${S.nom.n} hanno scritto tutto`}`,
       seg(
         'nomM',
         [
-          ['primo', 'Quando il primo finisce'],
-          ['subito', 'Dall’inizio'],
+          [1, 'Dopo il primo'],
+          [2, 'Dopo 2'],
+          [3, 'Dopo 3'],
+          ['subito', 'Tempo massimo'],
         ],
-        S.nom.m,
+        S.nom.m === 'subito' ? 'subito' : S.nom.n,
       ),
     ],
     S.nom.m === 'primo'
@@ -338,14 +371,31 @@ G.nomi = {
     ],
     [
       'Quali lettere',
-      S.nom.d ? 'Possono uscire anche H, Q, U, Z e le straniere' : 'Solo quelle con cui si trova sempre qualcosa',
+      {
+        it: 'Senza H, J, K, W, X e Y',
+        facili: 'Senza H, J, K, W, X, Y e senza Q, U, Z',
+        tutte: 'Tutto l’alfabeto, anche H e le straniere',
+      }[S.nom.l],
       seg(
         'nomX',
         [
-          [0, 'Normali'],
-          [1, 'Anche difficili'],
+          ['it', 'Italiane'],
+          ['facili', 'Facili'],
+          ['tutte', 'Tutte'],
         ],
-        S.nom.d,
+        S.nom.l,
+      ),
+    ],
+    [
+      'Se scrivi solo tu',
+      S.nom.x ? 'La parola vale 20, quando gli altri non hanno trovato niente' : 'La parola vale 10, come le altre uniche',
+      seg(
+        'nomU',
+        [
+          [0, '10 punti'],
+          [1, '20 punti'],
+        ],
+        S.nom.x,
       ),
     ],
     [
@@ -400,13 +450,23 @@ G.nomi = {
         ferma: R.rest != null ? 1 : 0,
         stop: R.stop && (R.stop === 'tv' ? 'Qualcuno' : name(R.stop)),
         primo: S.nom.m === 'primo' ? S.nom.p : 0,
+        n: nomPrimi(R),
         fin: R.s === 'raccoglie' ? 1 : 0,
       };
     if (R.s === 'vota') {
       const c = R.giri[R.c],
         o = nomGiudica(R, id);
       return o.length
-        ? { v: 'boccia', k: nomKV(R), t: R.cat[c], l: R.let, o: o.map(([g, x]) => [g, x.w]), my: R.vt[c]?.[id] ?? null, lib: 1 }
+        ? {
+            v: 'boccia',
+            k: nomKV(R),
+            t: R.cat[c],
+            l: R.let,
+            q: `${R.c + 1} di ${R.giri.length}`,
+            o: o.map(([g, x]) => [g, x.w]),
+            my: R.vt[c]?.[id] ?? null,
+            lib: 1,
+          }
         : { v: 'attesa', t: R.cat[c], s: 'Guarda la TV.' };
     }
     if (R.s === 'ris') {
@@ -433,10 +493,10 @@ G.nomi = {
     if ((R.s === 'scrive' || R.s === 'raccoglie') && k === nomK(R)) {
       if (!Array.isArray(v?.w)) return;
       const x = { w: R.cat.map((_, i) => Parole.pulisci(v.w[i])), f: v.f ? 1 : 0, u: v.u ? 1 : 0 };
-      if (x.f && !nomPieno(R, x.w)) x.f = 0;
+      if (x.f && !x.w.some(Boolean)) x.f = 0;
       R.w[id] = x;
       if (x.f && R.s === 'scrive') {
-        nomPrimo(R, id);
+        nomConsegna(R, id);
         nomTuttiFinito(R);
       }
       if (x.u) {
@@ -479,14 +539,17 @@ G.nomi = {
 
 /* azioni dei pulsanti */
 const nomImposta = k => v => {
-  S.nom[k] = k === 'm' ? v : +v;
+  S.nom[k] = k === 'l' ? v : +v;
 };
 Object.assign(ACT, {
-  nomM: nomImposta('m'),
+  nomM: v => {
+    if (v === 'subito') S.nom.m = v;
+    else Object.assign(S.nom, { m: 'primo', n: +v });
+  },
   nomP: nomImposta('p'),
   nomD: nomImposta('t'),
   nomQ: nomImposta('g'),
-  nomX: nomImposta('d'),
+  nomX: nomImposta('l'),
   nomW: nomImposta('v'),
   nomB: v => {
     S.R.tab = v;
@@ -511,15 +574,18 @@ Object.assign(ACT, {
     S.R.cat = nomBuone(S.nom.c);
     nomVia(S.R);
   },
+  nomU: v => {
+    S.nom.x = +v;
+  },
   nomH: () => S.R.s === 'scrive' && nomPrimo(S.R, 'tv'),
   nomS: () => S.R.s === 'scrive' && nomFerma(S.R),
-  // punti a mano: 10, 5, 0 e da capo. Si parte da quello che c'è
+  // punti a mano: (20,) 10, 5, 0 e da capo. Si parte da quello che c'è
   nomT: v => {
     const R = S.R,
       c = R.giri[R.c],
       k = `${c}.${v}`,
       ora = v in R.gr[c] ? nomPt(R, c, +v) : R.ov[k];
-    R.ov[k] = { 10: 5, 5: 0 }[ora] ?? 10;
+    R.ov[k] = { 20: 10, 10: 5, 5: 0 }[ora] ?? (S.nom.x ? 20 : 10);
   },
   nomI: () => {
     const R = S.R;

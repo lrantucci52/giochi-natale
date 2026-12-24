@@ -61,7 +61,9 @@ TESTI.nomi = [
 ];
 // le lettere: quelle con cui si trova sempre qualcosa, e quelle in più per chi vuole soffrire
 const LETTERE = 'ABCDEFGILMNOPRSTV',
-  LETTERE_DURE = 'HJKQUWZ';
+  // le tre che fanno penare, e quelle che non sono dell'alfabeto italiano o con cui non comincia niente (H)
+  LETTERE_RARE = 'QUZ',
+  LETTERE_FUORI = 'HJKWXY';
 // che cosa scrivono le persone d'esempio nelle partite di prova, per le categorie già scelte: due parole a lettera, nell'ordine di LETTERE
 const NOMI_PROVA = {
   'Nome di persona':

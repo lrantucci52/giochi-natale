@@ -1,4 +1,6 @@
 // Gioca da sola i giochi fino in fondo, con telefoni e senza: TEL telefoni, VOCE persone senza telefono (in tutto al massimo 30), G giochi, GIRI.
+// SEGRETI=1: a ogni passo controlla che dalla TV e dai telefoni degli altri non si capisca niente di segreto (segreti-regole.js).
+// STACCA=1: ogni tanto un telefono si scollega davvero a metà partita e poi rientra; a volte si va avanti sulla TV, a volte lo si aspetta.
 // CATTIVI=1: nomi e risposte con dentro del codice.
 const L = require('./lib'),
   fs = require('fs');
@@ -9,6 +11,7 @@ const NT = +process.env.TEL || 0,
   GIRI = +process.env.GIRI || 3,
   OUT = process.env.OUT || __dirname + '/out/foto';
 fs.mkdirSync(OUT, { recursive: true });
+const GIOCO_CARTE = ['briscola', 'uno'];
 (async () => {
   const b = await L.chromium.launch();
   const p = await L.tv(b);
@@ -84,7 +87,15 @@ fs.mkdirSync(OUT, { recursive: true });
       if (L.CATTIVI) (await L.pulita(tel[i])).forEach(x => note('telefono ' + k, x));
     }
   };
+  if (process.env.SEGRETI) await p.evaluate(`(${require('./segreti-regole')})()`);
+  const gia = new Set(); // lo stesso segreto scoperto si dice una volta sola
   const inv = async w => {
+    if (process.env.SEGRETI)
+      for (const x of await p.evaluate(() => window.__segreti())) {
+        const k = x.split(' (momento')[0].replace(/telefono di .*/, 'telefono');
+        if (!gia.has(k)) note('SEGRETO', x);
+        gia.add(k);
+      }
     const r = await p.evaluate(() => {
       const e = [];
       for (const x of S.people) {
@@ -117,25 +128,64 @@ fs.mkdirSync(OUT, { recursive: true });
               s = { ...Tel.schermo(t) };
             delete s.ruolo;
             if (s.v === 'segreto') continue;
+            // chi è fuori non vede i ruoli, se non lo si è scelto; e nessuno legge il ruolo di un altro
+            if (!lupTel() && pid === S.lup.narr) continue;
             const j = JSON.stringify(s);
-            if (/"(Lupo|Lupo mannaro|Veggente|Guardia|Massoni|Strega)"/.test(j)) e.push('ruolo in chiaro ' + j.slice(0, 200));
+            if (s.v !== 'guida' && Object.values(RUOLI).some(x => j.includes('"' + x.n + '"')))
+              e.push('ruolo in chiaro ' + j.slice(0, 200));
           }
-          if (lupTel() || (R.s === 'notte' && narrTel()))
+          // sulla TV nessun ruolo, né scritto né disegnato, se non quando la regola scelta lo fa scoprire (o si narra dal computer)
+          // si legge la pagina che la TV disegnerebbe adesso; il gufo non è un segreto: il nome che ha scelto lo sanno tutti
+          const svela = S.lup.svela !== 'no' && ['alba', 'rogo'].includes(R.s),
+            tutto = G.lupus
+              .view(R)
+              .replace(R.L.frase, '')
+              .replace('scelto dal gufo', '')
+              .replace('Il gufo ha già', '')
+              .toLowerCase();
+          if (!svela && !(R.s === 'notte' && lupPc()))
             for (const k in RUOLI)
-              if (
-                app.innerText
-                  .replace(R.L.frase, '')
-                  .toLowerCase()
-                  .includes(' ' + RUOLI[k].n.toLowerCase()) &&
-                !R.L.cac &&
-                !['alba', 'rogo'].includes(R.s)
-              )
+              if (tutto.includes(RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);
         }
       }
       return e;
     });
     r.forEach(x => note('INVARIANTE ' + w, x));
+  };
+  // il telefono k va su una pagina vuota (come chi chiude il browser) e più tardi torna: per la TV è scollegato finché non torna
+  const via = new Set();
+  if (process.env.STACCA)
+    await p.evaluate(() => {
+      window.__persi = [];
+      Tel.perso = x => !!x.tel && __persi.includes(x.name);
+    });
+  const persi = () =>
+    p.evaluate(
+      L => (__persi = L),
+      [...via].map(k => NOMI[k]),
+    );
+  const stacca = async () => {
+    if (Math.random() < 0.06 && via.size < Math.max(1, NT / 3)) {
+      const k = Math.floor(Math.random() * NT);
+      if (via.has(k)) return;
+      via.add(k);
+      await tel[k].goto('about:blank');
+      await persi();
+    } else if (via.size && Math.random() < 0.08) {
+      const k = [...via][0];
+      await tel[k].goto(L.B + 't.html' + L.Q + '#' + cod);
+      await att(700);
+      via.delete(k);
+      await persi();
+    }
+    // un telefono che si aspetta: qualcuno preme «Vai avanti sulla TV», oppure lo si mette in pausa
+    await p.evaluate(caso => {
+      if (attesi().length && caso < 0.5) {
+        ACT[caso < 0.4 ? 'daTv' : 'pausaA']();
+        render({});
+      }
+    }, Math.random());
   };
   const click = async (a, v) =>
     p.evaluate(
@@ -208,7 +258,10 @@ fs.mkdirSync(OUT, { recursive: true });
           await p.click('#manF button');
         } else {
           const o = st.a.filter(x => x[0] === 'manV');
-          await click('manV', o[Math.floor(Math.random() * o.length)][1]);
+          if (o.length) await click('manV', o[Math.floor(Math.random() * o.length)][1]);
+          else if (g === 'lupus')
+            await att(300); // lo tocca il narratore dal suo telefono
+          else await click('man', st.voce[0]); // la sua scelta non è più in vista: si ricomincia da lui
         }
         return;
       }
@@ -268,6 +321,17 @@ fs.mkdirSync(OUT, { recursive: true });
       else await click('nomT', R(has('nomT'))?.[1]);
       return NV ? undefined : 'attesa';
     }
+    // giochi di carte: chi ha il telefono gioca da lì, per gli altri passa il tempo e gioca il computer
+    if (GIOCO_CARTE.includes(g)) {
+      if (st.s === 'fine') return 'fine';
+      if (st.s === 'gioco' && NT && Math.random() < 0.6) {
+        await att(250);
+        return 'attesa';
+      }
+      // chi può giocare una carta quasi sempre la gioca, se no a Uno si pesca all'infinito
+      const x = R(has('unoG')) || R(has('tavG'));
+      if (x && Math.random() < 0.9) return void (await click(x[0], x[1]));
+    }
     // L’oca: mentre i dadi volano e le oche camminano si aspetta; con i telefoni tira e sceglie chi è di turno
     if (g === 'oca') {
       if (['tiro', 'anda'].includes(st.s)) {
@@ -302,7 +366,7 @@ fs.mkdirSync(OUT, { recursive: true });
     // Taboo: chi ha la carta sul telefono la gioca da lì; se nessuno preme lo si fa sulla TV
     if (g === 'tabu' && st.s === 2 && Math.random() < 0.9) {
       const x = R(has('tabuE'));
-      if (Math.random() < 0.5) await click(x[0], x[1]);
+      if (x && Math.random() < 0.5) await click(x[0], x[1]);
       else await att(200);
       return;
     }
@@ -344,7 +408,7 @@ fs.mkdirSync(OUT, { recursive: true });
       await click(x[0], x[1]);
       return;
     }
-    if (g === 'lupus' && st.s === 'notte' && !st.end && !has('passoA').length) {
+    if (g === 'lupus' && !st.end && !A.some(x => !['lupNarr', 'lupSp', 'pausa', 'lupPc', 'lupCorr'].includes(x[0]))) {
       await att(300); // il narratore sta guidando dal suo telefono
       return 'attesa';
     }
@@ -382,7 +446,11 @@ fs.mkdirSync(OUT, { recursive: true });
       if (st.s === 'doppio' || st.s === 'finP') {
         for (const i of await p.$$eval('#app input[type=number]', L => L.map(x => x.id)))
           // intanto può aver risposto il capitano dal telefono: il campo sparisce
-          await p.fill('#' + i, String(10 + Math.floor(Math.random() * 90)), { timeout: 1500 }).catch(() => {});
+          await p
+            .fill('#' + i, String(10 + Math.floor(Math.random() * 90)), {
+              timeout: 1500,
+            })
+            .catch(() => {});
         if (st.s === 'doppio') return void (await p.click('#sapF button').catch(() => {}));
       }
       const q = has('sapQ');
@@ -465,6 +533,7 @@ fs.mkdirSync(OUT, { recursive: true });
         await click(x[0], x[1]);
         return;
       }
+    if (g === 'tris' && st.s === 'fine') return 'fine'; // il pulsante grande è la rivincita
     const pri = A.filter(x => x[2]);
     if (pri.length) {
       const x = R(pri);
@@ -497,7 +566,7 @@ fs.mkdirSync(OUT, { recursive: true });
           'lupF',
           'lupVo',
           'lupI',
-          'lupPc',
+          'lupNarr',
           'contaX',
           'chiudi',
           'gara',
@@ -550,10 +619,11 @@ fs.mkdirSync(OUT, { recursive: true });
     return 'bloccato';
   };
   // OPZ='S.ril=true;S.imp.inf=1' accende le scelte che di partenza sono spente
-  // senza nessun telefono le parole si leggono sulla TV, scelto prima; Taboo invece non parte
-  if (!NT) await p.evaluate(() => (S.segreti = 'gira'));
   if (process.env.OPZ) await p.evaluate(x => (0, eval)(x), process.env.OPZ);
-  const giochi = (GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]))).filter(g => NT || g !== 'tabu');
+  const giochi = await p.evaluate(
+    ([L, n]) => (L.length ? L : TILES.filter(k => G[k])).filter(g => n || !G[g].parola), // senza telefoni le parole da indovinare non si vedono
+    [GIOCHI, NT],
+  );
   for (const g of giochi) {
     const t0 = Date.now();
     await p.evaluate(() => {
@@ -572,12 +642,16 @@ fs.mkdirSync(OUT, { recursive: true });
         seq = [];
       for (;;) {
         await foto();
+        if (process.env.STACCA) await stacca();
         await inv(g);
         const x = await passo(g);
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > (g === 'nomi' ? 240 : 60)) {
+          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200 }[g] || 60)) {
+            for (const [i, f] of tel.entries())
+              if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(await f.innerText('#m')))
+                await f.screenshot({ path: `${OUT}/fermo${i}.png` });
             note(
               g,
               'telefoni fermi: ' +
@@ -596,8 +670,20 @@ fs.mkdirSync(OUT, { recursive: true });
           }
           continue;
         }
-        if (x === 'bloccato' && ++vuoti < (NT ? 12 : 4)) {
-          await att(400); // un telefono ha appena cambiato la partita: la TV si ridisegna un attimo dopo
+        // il pulsante ce l'ha solo chi è di turno, sul suo telefono, e lì il dito finto non si decide: si preme al posto suo
+        if (x === 'bloccato' && vuoti > 8)
+          await p.evaluate(() => {
+            const T = Object.keys(S.phones).flatMap(t =>
+                P(S.phones[t].pid) && !Tel.perso(P(S.phones[t].pid)) ? tastiDi(Tel.schermo(t)) : [],
+              ),
+              L = T.filter(b => !['hint', 'swap'].includes(b[0])),
+              b = L[rnd(L.length)];
+            if (!b) return;
+            ACT[b[0]](b[1]);
+            render({});
+          });
+        if (x === 'bloccato' && ++vuoti < (NT ? 60 : 4)) {
+          await att(400); // un telefono ha appena cambiato la partita: la TV si ridisegna un attimo dopo, oppure il pulsante ce l'ha solo chi è di turno
           continue;
         }
         fermo = 0;
@@ -612,7 +698,18 @@ fs.mkdirSync(OUT, { recursive: true });
           await inv(g);
           break;
         }
-        if (++n > (g === 'completa' && !NT ? 40 : g === 'lupus' ? 1200 : 400)) {
+        if (
+          ++n >
+          (g === 'completa' && !NT
+            ? 40
+            : g === 'uno'
+              ? 6000
+              : g === 'lupus' || GIOCO_CARTE.includes(g)
+                ? 1500
+                : g === 'manche'
+                  ? 900
+                  : 400)
+        ) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;
         }
@@ -630,6 +727,13 @@ fs.mkdirSync(OUT, { recursive: true });
       await p.evaluate(() => S.people.reduce((a, x) => a + x.pts, 0)),
     );
   }
+  if (process.env.SEGRETI)
+    console.log(
+      'segreti provati:',
+      Object.entries(await p.evaluate(() => window.__segretiVisti))
+        .map(x => `${x[0]} ${x[1]}`)
+        .join(', '),
+    );
   console.log('ERRORI', err.length);
   await b.close();
 })().catch(e => {

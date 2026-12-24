@@ -156,13 +156,16 @@ const ocaProssimo = R => {
   }
   ocaTocca(R, R.ped[da % R.ped.length].id);
 };
-// una casella alla volta; all’arrivo si rimbalza indietro
+// una casella alla volta; all’arrivo si rimbalza indietro, se non si è scelto che basta arrivarci
 const ocaVia = (R, da, n) => {
   const v = [];
   let d = Math.sign(n),
     p = da;
   for (let k = 0; k < Math.abs(n); k++) {
-    if (p === R.n) d = -1;
+    if (p === R.n && d > 0) {
+      if (S.oca.a === 'basta') break;
+      d = -1;
+    }
     if (p === 0 && d < 0) break;
     p += d;
     v.push(p);
@@ -206,6 +209,18 @@ const ocaArrivo = R => {
     return;
   }
   if (p.pos === 0) return ocaProssimo(R);
+  // chi si fa raggiungere va dove era l'altro prima di tirare (una volta per tiro)
+  const q = S.oca.s && R.da != null && R.da !== p.pos ? R.ped.filter(x => x !== p && x.pos === p.pos) : [],
+    da = R.da;
+  R.da = null;
+  if (q.length) {
+    say(`${names(q.map(x => x.id))} ${q.length > 1 ? 'vanno' : 'va'} al posto di ${name(p.id)}`);
+    return ocaVai(
+      R,
+      q.map(x => ({ id: x.id, via: [da], volo: 1 })),
+      'casella',
+    );
+  }
   R.s = 'casella';
   R.fermi = 0;
   beep(620, 0.1);
@@ -241,7 +256,7 @@ G.oca = {
     'Si beve a sorsi, mai alla goccia. Chi non beve usa una bibita o fa quello che dice «Se non bevi». Chi guida non beve.',
     'Sull’oca si rifanno gli stessi passi. Se una casella vi sposta, quella dove arrivate non conta.',
     'Una regola nuova resta scritta e vale finché non ne arriva un’altra.',
-    'Vince chi arriva all’ultima casella con il numero esatto: chi lo supera torna indietro. Negli ultimi 6 passi si tira un dado solo.',
+    'Vince chi arriva all’ultima casella con il numero esatto: chi lo supera torna indietro. Negli ultimi 6 passi si tira un dado solo. Se volete fare prima, scegliete che basta arrivarci.',
     'Chi vince prende 3 punti in classifica, anche per tutta la sua squadra.',
   ],
   opz: () => [
@@ -289,6 +304,30 @@ G.oca = {
           [50, 'Normale, 50'],
         ],
         S.oca.n,
+      ),
+    ],
+    [
+      'L’arrivo',
+      S.oca.a === 'basta' ? 'Vince chi ci arriva o lo supera' : 'Serve il numero giusto, chi lo supera torna indietro',
+      seg(
+        'ocaA',
+        [
+          ['', 'Numero esatto'],
+          ['basta', 'Basta arrivarci'],
+        ],
+        S.oca.a,
+      ),
+    ],
+    [
+      'Se raggiungi un’altra oca',
+      S.oca.s ? 'Lei va dove eri tu prima di tirare' : 'State insieme sulla stessa casella',
+      seg(
+        'ocaR',
+        [
+          [0, 'Niente'],
+          [1, 'Vi scambiate'],
+        ],
+        S.oca.s,
       ),
     ],
   ],
@@ -340,7 +379,7 @@ G.oca = {
     } else
       lato = `<div class="ocaturno">${T(R.t) ? av(R.chi) : av(R.t)}<p>${ocaChi(R)}</p></div>${
         R.s === 'tira'
-          ? `${btn('ocaL', ico('dices') + (due > 1 ? 'Tira i dadi' : 'Tira il dado'), 'pri grande')}${p.posto ? mid('Serve un numero pari', 'mu') : R.n - p.pos < 7 ? mid(`Serve ${R.n - p.pos} giusto`, 'mu') : ''}`
+          ? `${btn('ocaL', ico('dices') + (due > 1 ? 'Tira i dadi' : 'Tira il dado'), 'pri grande')}${p.posto ? mid('Serve un numero pari', 'mu') : R.n - p.pos < 7 && S.oca.a !== 'basta' ? mid(`Serve ${R.n - p.pos} giusto`, 'mu') : ''}`
           : `<p class="big ocaris">${R.s === 'anda' && R.ris ? R.ris : '&nbsp;'}</p>`
       }${reg}${ocaCorsa(R)}`;
     return `<div class="oca"><div class="ocacampo" id="ocaCampo"></div><div class="ocalato">${lato}</div></div>`;
@@ -470,6 +509,7 @@ const ocaTirato = R => {
     }
     p.posto = 0;
   }
+  R.da = p.pos;
   ocaVai(R, [{ id: p.id, via: ocaVia(R, p.pos, R.ris) }], 'casella');
 };
 
@@ -484,6 +524,10 @@ Object.assign(ACT, {
     S.oca.n = +v;
   },
   ocaO: v => (S.oca.o = v),
+  ocaA: v => (S.oca.a = v),
+  ocaR: v => {
+    S.oca.s = +v;
+  },
   ocaD: v => {
     S.oca.d = ocaBeve();
     toggle(S.oca.d, v);

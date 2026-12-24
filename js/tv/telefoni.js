@@ -21,7 +21,7 @@ const telStato = () =>
     : Tel.su
       ? ''
       : 'Mi collego alla rete dei telefoni…';
-const TURNI = ['mira', 'tris', 'tabellone']; // schermate che ha solo chi è di turno
+const TURNI = ['mira', 'tris', 'tabellone', 'mano', 'bj']; // schermate che ha solo chi è di turno
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso
@@ -219,6 +219,9 @@ const Tel = {
         ACT[m.a](m.v);
         passaggio(m.a);
       }
+      // una cifra scelta sul telefono: s.n è [azione, minimo, massimo, passo], e l'azione sa di chi è
+      else if (s.k === m.k && s.n?.[0] === m.a && Number.isInteger(m.v) && m.v >= s.n[1] && m.v <= s.n[2] && m.v % s.n[3] === 0)
+        ACT[m.a](`${gioca}|${m.v}`);
     }
   },
   schermo(tid) {
@@ -249,6 +252,7 @@ const Tel = {
         squadre: S.teams.length
           ? S.teams.map(t => [t.id, t.name, t.col, risponde(t)?.id, team(t.id).map(x => [x.id, x.name])])
           : undefined,
+        rg: S.view === 'game' && S.R && !p.off ? regTel(S.R) : undefined,
       },
       R = S.view === 'game' && S.R,
       id = (R && latoId(p)) || p.id;
@@ -297,7 +301,16 @@ const Tel = {
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti
-    if (s && R && !R.b && tastiDi(s).length && ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca'))
+    if (s && R?.b?.turno && R.b.who.includes(id))
+      s = { ...s, tu: 1 }; // un voto a turno (Lupus)
+    else if (
+      s &&
+      R &&
+      !R.b &&
+      !(['mano', 'bj'].includes(s.v) && s.lib) &&
+      tastiDi(s).length &&
+      ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca')
+    )
       s = { ...s, tu: 1 };
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
@@ -323,7 +336,7 @@ const Tel = {
       mis = pid && misTel(pid);
     if (mis) s.mis = mis;
     if (pid && inPausa()) s.pa = puoRiprendere(pid) ? 2 : 1;
-    if (pid && Comando.puo(pid))
+    if (pid && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
         ...Comando.schermata(),
         ad: Comando.admin() === pid ? 1 : 0,

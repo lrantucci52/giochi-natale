@@ -1,5 +1,8 @@
 // Un turno tipo, mostrato nelle regole di ogni gioco.
 const ESEMPI = {
+ "briscola": "Briscola: coppe. Anna gioca il tre di denari, Luca l’asso di denari: sta prendendo lui, 21 punti. Poi Sara mette il due di coppe: è briscola e prende tutto lei.",
+ "uno": "Sul tavolo c’è il 7 rosso. Anna gioca il 7 blu: ora comanda il blu. Luca non ha né blu né 7: pesca una carta, è il 3 blu, e può giocarla subito.",
+ "blackjack": "Anna punta 50 e riceve un 9 e un 7: 16. Chiede carta, arriva un 4: fa 20 e si ferma. Il banco fa 18: Anna riprende i suoi 50 e ne vince altri 50.",
  "vero": "Anna racconta: “Ho dormito in una stalla in Umbria.” Gli altri fanno domande, poi votano vero o falso. Se è inventata, prende il punto chi ha detto falso.",
  "cinque": "Frase: “Dimmi tre cose che porti in spiaggia.” OK. Risposta: “Telo, crema, birra!” Se le dice prima del suono, è un punto.",
  "probabile": "“Chi è più probabile che vomiti in un taxi?” Tutti votano un nome. Cinque votano Luca: chi l’ha votato prende il punto.",

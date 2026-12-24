@@ -1,0 +1,177 @@
+// Telefono: «Quanto valgono le carte». Un foglio che si apre sopra la mano e non si chiude quando il gioco va avanti.
+// AIUTI: b il pulsante, t il titolo, r i pezzi: ['carte', [[carta, nome, valore]]], ['righe', [[carta, nome, che cosa fa]]], ['elenco', titolo, [[a, b]]] o ['testo', frase].
+const AIUTI = {
+  briscola: {
+    b: 'Valori',
+    t: 'Quanto valgono le carte',
+    m: 'n',
+    r: [
+      ['testo', 'Dalla più forte alla più debole. Vale per ogni seme.'],
+      [
+        'carte',
+        [
+          [0, 'Asso', '11 punti'],
+          [2, 'Tre', '10 punti'],
+          [9, 'Re', '4 punti'],
+          [8, 'Cavallo', '3 punti'],
+          [7, 'Fante', '2 punti'],
+        ],
+      ],
+      ['testo', 'Poi 7, 6, 5, 4 e 2: non danno punti, e il 2 è il più debole.'],
+      [
+        'elenco',
+        'Chi prende',
+        [
+          ['C’è una briscola', 'Vince la briscola più alta'],
+          ['Nessuna briscola', 'Vince la più alta del seme uscito per primo'],
+          ['Per vincere', '61 punti su 120'],
+        ],
+      ],
+      [
+        'elenco',
+        'Parole da tavolo',
+        [
+          ['Carico', 'Un asso o un tre: tanti punti'],
+          ['Liscio', 'Una carta che non vale niente'],
+          ['Strozzare', 'Prendere con una carta più alta dello stesso seme'],
+        ],
+      ],
+      [
+        'elenco',
+        'I segni con il compagno, per le briscole',
+        [
+          ['Asso', 'Labbra strette sopra i denti'],
+          ['Tre', 'Bocca storta da un lato'],
+          ['Re', 'Occhi al cielo'],
+          ['Cavallo', 'Punta della lingua'],
+          ['Fante', 'Alzata di spalle'],
+        ],
+      ],
+    ],
+  },
+};
+AIUTI.uno = {
+  b: 'Le carte',
+  t: 'Che cosa fanno le carte',
+  m: 'u',
+  r: [
+    ['testo', 'Si gioca una carta dello stesso colore, dello stesso numero o dello stesso simbolo.'],
+    [
+      'righe',
+      [
+        [69, 'Salta turno', 'Chi viene dopo non gioca'],
+        [96, 'Cambia giro', 'Si gira al contrario'],
+        [23, 'Più due', 'Chi viene dopo pesca 2 e salta'],
+        [100, 'Cambia colore', 'Decidi tu il colore'],
+        [104, 'Più quattro', 'Colore, e chi viene dopo pesca 4'],
+      ],
+    ],
+    [
+      'elenco',
+      'Il +4',
+      [
+        ['Quando si può', 'Solo se non hai carte del colore sul tavolo'],
+        ['È un bluff?', '«Non ci credo!»: se avevi ragione pesca 4 chi l’ha giocato, se no ne peschi 6 tu'],
+      ],
+    ],
+    [
+      'elenco',
+      'Uno!',
+      [
+        ['Quando si dice', 'Mentre giochi la penultima carta'],
+        ['Se te lo scordi', 'Peschi 2 carte, se qualcuno se ne accorge in tempo'],
+      ],
+    ],
+    [
+      'elenco',
+      'Se si gioca a punti',
+      [
+        ['Numeri', 'Il loro valore'],
+        ['Simboli', '20 punti'],
+        ['Jolly e +4', '50 punti'],
+      ],
+    ],
+  ],
+};
+AIUTI.blackjack = {
+  b: 'Aiuto',
+  t: 'Quanto valgono e che cosa fare',
+  m: 'f',
+  r: [
+    [
+      'righe',
+      [
+        [0, 'Asso', '1 oppure 11, come ti conviene'],
+        [25, 'Fante, donna e re', '10'],
+        [32, 'Dal 2 al 10', 'Quanto c’è scritto'],
+      ],
+    ],
+    [
+      'elenco',
+      'I pulsanti',
+      [
+        ['Carta', 'Ne prendi un’altra'],
+        ['Stai', 'Ti fermi così'],
+        ['Raddoppia', 'Punti il doppio e prendi una carta sola'],
+        ['Dividi', 'Due carte uguali diventano due mani, con due puntate'],
+      ],
+    ],
+    [
+      'elenco',
+      'Che cosa conviene',
+      [
+        ['11 o meno', 'Prendi: non puoi sballare'],
+        ['Da 12 a 16', 'Stai se il banco mostra da 2 a 6, se no prendi'],
+        ['17 o più', 'Stai'],
+        ['10 e 11', 'Raddoppia, se il banco mostra meno di te'],
+        ['Due assi o due 8', 'Dividi'],
+        ['Due 10', 'Non dividere: hai già 20'],
+        ['Assicurazione', 'Quasi mai: alla lunga si perde'],
+      ],
+    ],
+    [
+      'elenco',
+      'Quanto si vince',
+      [
+        ['Vinci', 'Quanto hai puntato'],
+        ['Blackjack', 'Una volta e mezzo: 150 su 100'],
+        ['Pari', 'La puntata torna a te'],
+      ],
+    ],
+  ],
+};
+const Aiuto = {
+  apri(k) {
+    const a = AIUTI[k],
+      d = el('dialog', { class: 'aiutoc', 'aria-label': a.t });
+    d.append(
+      el(
+        'div',
+        { class: 'testam' },
+        el('h1', {}, a.t),
+        el('button', { class: 'btn sm2', on: { click: () => d.close() } }, 'Chiudi'),
+      ),
+      ...a.r.map(([tipo, x, y]) =>
+        tipo === 'testo'
+          ? el('p', { class: 's' }, x)
+          : tipo === 'carte'
+            ? el(
+                'div',
+                { class: 'valori' },
+                ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))),
+              )
+            : tipo === 'righe'
+              ? el(
+                  'div',
+                  { class: 'righec' },
+                  ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('p', {}, el('b', {}, n), el('small', {}, v)))),
+                )
+              : el('section', {}, el('h2', {}, x), el('dl', {}, ...y.flatMap(([p, q]) => [el('dt', {}, p), el('dd', {}, q)]))),
+      ),
+    );
+    d.addEventListener('click', e => e.target === d && d.close());
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d);
+    d.showModal();
+  },
+};

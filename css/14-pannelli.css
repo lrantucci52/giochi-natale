@@ -162,6 +162,41 @@
   width: min(92vw, 46rem);
   font-size: 1.15rem;
 }
+/* il regolamento: si legge a colonne, il tasto resta sempre in vista */
+#regole.largo {
+  width: min(94vw, 82rem);
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+}
+#regole.largo[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+#regole .foglio {
+  outline: none;
+  overflow-y: auto;
+  padding: 1.8rem 2.2rem 1.2rem;
+  display: grid;
+  gap: 1rem;
+}
+#regole.largo form {
+  padding: 1rem 2.2rem 1.4rem;
+  border-top: 1px solid var(--sep);
+}
+#regole .scopo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+#regole .regola {
+  columns: 2;
+  column-gap: 2.6rem;
+}
+#regole .fonte a {
+  color: inherit;
+}
 #regole::backdrop {
   background: #0009;
 }
@@ -230,6 +265,104 @@
 }
 .rosso {
   color: var(--ac);
+}
+/* le cose a portata di mano: tessere che si accendono con un tocco */
+.rapidi {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin: 0.7rem 0;
+}
+.rapido {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  min-height: 4.8rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 1.2rem;
+  background: var(--card);
+  text-align: left;
+}
+.rapido > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 1.3rem;
+}
+.rapido[aria-pressed="true"] > i {
+  background: var(--acf);
+  color: #fff;
+}
+.rapido > span {
+  min-width: 0;
+}
+.rapido b,
+.rapido small {
+  display: block;
+}
+.rapido b {
+  font-size: max(14px, 1.08rem);
+  line-height: 1.2;
+}
+.rapido small {
+  color: var(--mu);
+  font-size: max(12px, 0.9rem);
+}
+.rapido:hover,
+#side .altre:hover {
+  background: var(--fill);
+}
+#side .altre {
+  width: 100%;
+  text-align: left;
+}
+#side .altre > .i {
+  color: var(--mu);
+}
+.indietro .i {
+  transform: rotate(180deg);
+}
+/* i comandi di una riga non si separano mai */
+.insieme {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+#side > .head {
+  flex-wrap: nowrap;
+  margin-bottom: 0.9rem;
+}
+.head > .row:has(.indietro) {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
+}
+/* pannello su uno schermo stretto: i tasti scendono sotto la loro scritta */
+@media (max-width: 480px) {
+  #side h2 {
+    font-size: 1.5rem;
+  }
+  #side .lista > div:not(.pers),
+  #side .lista .volume {
+    flex-wrap: wrap;
+  }
+  #side .lista > div:not(.pers) > .g {
+    flex: 1 1 9rem;
+  }
+  #side .volume input {
+    flex: 1 1 8rem;
+  }
+}
+@media (max-width: 380px) {
+  .rapidi {
+    grid-template-columns: 1fr;
+  }
 }
 h3 small {
   display: block;

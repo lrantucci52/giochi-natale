@@ -1,11 +1,10 @@
 // Parole e ruoli segreti. Di spalle alla TV non ci si sta: il segreto appare solo sul telefono di chi lo deve vedere.
 // Se non ha il telefono guarda quello di un compagno; se in squadra non ce n'è, ne prende uno in prestito.
-// S.segreti 'gira' (scelto prima di iniziare) o nessun telefono collegato: chi non ce l'ha guarda la TV e gli altri si girano.
+// Le parole da far indovinare (parola: 1) e le carte in mano (parola: 'carte') sulla TV non ci vanno mai: senza nemmeno un telefono si aspetta che se ne colleghi uno.
 const vicini = () => conTel(here()).filter(p => !Tel.perso(p)); // telefoni accesi adesso
 // devono: chi deve vedere la parola, no: chi la deve indovinare.
-// Risponde null (si usa la TV) oppure { su: telefoni che la mostrano, t: che cosa dire sulla TV, presta: telefono prestato }
+// Risponde null (nessun telefono) oppure { su: telefoni che la mostrano, t: che cosa dire sulla TV, presta: telefono prestato }
 const porta = (devono, no = []) => {
-  if (S.segreti === 'gira' && !devono.some(tel)) return null; // chi ha il telefono guarda sempre lì
   const R = S.R,
     con = devono.filter(tel),
     senza = devono.filter(i => !tel(i));
@@ -31,28 +30,22 @@ const porta = (devono, no = []) => {
       }
     : null;
 };
-// La parola segreta non va mai sulla TV per caso: senza nemmeno un telefono si aspetta che se ne colleghi uno, a meno che si sia
-// scelto prima «Sulla TV». Taboo (soloTel) non ha scelta: la carta la vedrebbe anche chi indovina.
+// senza un telefono il gioco non parte, e se se ne va l'ultimo si ferma
 const mancaTel = R => {
   const o = G[R.g];
-  return !!o.parola && !anyTel() && (o.soloTel || S.segreti !== 'gira') && (R.s === 'prima' || R.s < 3);
+  // con le carte in mano, da soli davanti alla TV non c'è niente da nascondere
+  if (!o.parola || anyTel() || (o.parola === 'carte' && veri().filter(p => !p.off).length < 2)) return false;
+  return R.s === 'prima' || R.s < 3;
 };
 const serveTel = R =>
-  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].soloTel ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}${G[R.g].soloTel ? '' : btn('segreti', 'Non abbiamo telefoni: leggiamo sulla TV', 'sm', 'gira')}`;
+  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : R.g === 'tabu' ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
-// nessun telefono rimasto a metà turno: prima di mostrare la parola sulla TV si dà il tempo di girarsi
-const portaSenza = (R, p) => {
-  if (mancaTel(R)) {
-    // si torna a «pronti», con il tempo che restava
-    if (R.s === 2) R.resto = Math.ceil((R.rest ?? Math.max(0, R.end - Date.now())) / 1000);
-    basta(R);
-    R.s = 0;
-    return;
-  }
-  if (R.s !== 2 || p) return;
-  R.resto = Math.ceil((R.rest || 0) / 1000);
-  R.s = 1;
-  clock(5);
+// nessun telefono rimasto a metà turno: si torna a «pronti», con il tempo che restava
+const portaSenza = R => {
+  if (!mancaTel(R)) return;
+  if (R.s === 2) R.resto = Math.ceil((R.rest ?? Math.max(0, R.end - Date.now())) / 1000);
+  basta(R);
+  R.s = 0;
 };
 const portaTempo = (R, sec) => {
   clock(R.resto || sec);
@@ -86,7 +79,6 @@ const visto = (R, id) => {
 };
 const daVedere = R => R.ps.filter(i => P(i) && !tel(i) && !R.vis[i] && !P(i).f);
 const ospite = R => {
-  if (S.segreti === 'gira') return null;
   const L = vicini().map(p => p.id);
   return R.ps.find(i => L.includes(i)) || L[0] || null;
 };

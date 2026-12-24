@@ -1,0 +1,277 @@
+/* Il telefono: le carte in mano (js/telefono/mano.js) e il foglio con i valori (js/telefono/aiuto-carte.js) */
+main.mia {
+  padding: 10px 0 0;
+  gap: 10px;
+  max-width: 560px;
+}
+.testam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+}
+.testam h1 {
+  font-size: 27px;
+}
+.testam .s {
+  grid-row: 2;
+}
+.btn.sm2 {
+  width: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 16px;
+}
+.tavolino {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 116px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, #2b805a, #174f37);
+  color: #fff;
+}
+.tavolino .s {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.giocate {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.cartina {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 50px;
+}
+.cartina small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cartina.bri {
+  padding-right: 12px;
+  box-sizing: content-box;
+  border-right: 1px solid #ffffff38;
+}
+.faccina {
+  display: block;
+  width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px #0006;
+}
+.faccina img,
+.faccina svg,
+.cartam svg,
+.cartam img {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+.semino {
+  width: 38px;
+  height: 38px;
+}
+.amico {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.amico small {
+  color: var(--mu);
+  font-size: 14px;
+  line-height: 1.2;
+  flex: 1;
+}
+.amico > div {
+  display: flex;
+}
+.amico .cartina {
+  width: 38px;
+  flex: none;
+}
+.amico .cartina + .cartina {
+  margin-left: var(--copre);
+}
+.ventaglio {
+  position: relative;
+  margin: auto;
+}
+.cartam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  padding: 0;
+  border-radius: calc(var(--cw, 90px) * 0.055);
+  overflow: hidden;
+  background: #fdfbf4;
+  box-shadow:
+    0 0 0 1px #0003,
+    0 3px 10px #0004;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cartam.su,
+.cartam.pronta {
+  box-shadow:
+    0 0 0 3px var(--ac),
+    0 10px 24px #0007;
+}
+/* le carte che adesso non si possono giocare restano leggibili, dietro un velo */
+.cartam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #14151c;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cartam.no::after {
+  opacity: 0.42;
+}
+.cartam.vola {
+  position: fixed;
+  z-index: 9;
+}
+.giocam {
+  flex: none;
+  min-height: 52px;
+  margin: 0;
+}
+p.giocam {
+  display: grid;
+  place-items: center;
+}
+.aiutoc {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 18px 18px max(24px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--card);
+  color: var(--tx);
+  overflow: auto;
+}
+.aiutoc[open] {
+  display: grid;
+  gap: 16px;
+  animation: su 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.aiutoc::backdrop {
+  background: #0009;
+}
+.aiutoc .testam {
+  position: sticky;
+  top: -18px;
+  padding: 18px 0 8px;
+  margin-top: -18px;
+  background: var(--card);
+  z-index: 1;
+}
+.aiutoc h1 {
+  font-size: 23px;
+}
+.aiutoc h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+.valori {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+}
+.valori .cartina {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.valori b,
+.valori small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.25;
+}
+.valori small,
+.aiutoc dd {
+  color: var(--mu);
+}
+.aiutoc dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.aiutoc dt {
+  font-weight: 600;
+}
+.aiutoc dd {
+  margin: 0;
+}
+/* i pulsanti sotto la mano: accanto, o due per riga quando sono quattro */
+.tastim {
+  display: flex;
+  gap: 10px;
+}
+.tastim > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.tastim .btn {
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.tastim.due {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.avvisom {
+  margin: 0;
+}
+.cartina.bri .faccina {
+  position: relative;
+}
+.righec {
+  display: grid;
+  gap: 12px;
+}
+.righec > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.righec p {
+  margin: 0;
+}
+.righec b,
+.righec small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.righec small {
+  color: var(--mu);
+  font-size: 15px;
+}

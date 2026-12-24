@@ -1,0 +1,980 @@
+// Le regole dei giochi con un regolamento, controllate da un arbitro scritto a parte leggendo i regolamenti e non il codice del gioco:
+// gioca a caso migliaia di mosse e a ogni passo confronta. Un gioco che non c'è ancora si salta. G=lupus,uno,briscola solo questi.
+// Fonti, regola per regola: Lupus in Tabula (dV Giochi), foglio Mattel di Uno, Pagat per la briscola.
+const L = require('./lib');
+const solo = (process.env.G || 'lupus,uno,briscola,navale,tombola,tris,chi,sapientoni').split(',');
+
+/* LUPUS: notti a caso. Chi deve uscire, chi si salva, chi vince */
+const lupus = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  for (let giro = 0; giro < 1500; giro++) {
+    start('lupus');
+    S.lup.modo = 'narr';
+    S.lup.narr = S.people[0].id;
+    S.lup.cust = true;
+    S.lup.lupi = 1 + (giro % 3);
+    S.lup.calma = giro % 2;
+    S.lup.on = Object.fromEntries(Object.keys(RUOLI).map(k => [k, Math.random() < 0.6]));
+    if (lupConti().cont < 1) S.lup.on = { guardia: true, strega: true };
+    ACT.lupVia();
+    const R = S.R,
+      G0 = R.L,
+      // lo stato dell'arbitro, tenuto per conto suo
+      io = { r: { ...G0.r }, vivi: [...R.ps], ieri: null, salva: 1, uccide: 1 };
+    const sono = k => io.vivi.filter(i => io.r[i] === k);
+    ACT.lupNotte();
+    for (let n = 1; n < 12 && R.s === 'notte'; n++) {
+      const v = io.vivi,
+        altri = k => v.filter(i => io.r[i] !== k),
+        sc = {
+          lupo: a(altri('lupo')),
+          veggente: a(altri('veggente')),
+          guardia: a(altri('guardia')),
+          mitomane: a(altri('mitomane')),
+          gufo: a(altri('gufo')),
+        };
+      if (Math.random() < 0.5 && io.ieri && v.includes(io.ieri)) sc.guardia = sc.lupo = io.ieri; // il caso della regola
+      if (io.r[sc.lupo] === 'lupo') sc.lupo = a(altri('lupo'));
+      // la guardia, dall'elenco che vede il narratore
+      if (sono('guardia').length && chiamati(R).includes('guardia')) {
+        R.L.passo = 'guardia';
+        const o = guida(R).o.map(x => x[0]);
+        if (io.ieri && o.includes(io.ieri)) male('la guardia può ripetere il nome', n);
+        if (o.includes(sono('guardia')[0])) male('la guardia può scegliere se stessa', n);
+        R.L.passo = null;
+      }
+      if (n === 1 && !S.lup.calma && chiamati(R).includes('guardia')) visto('guardia già la prima notte');
+      const colpo = (n > 1 || !S.lup.calma) && sono('lupo').length ? sc.lupo : null,
+        strega = sono('strega')[0],
+        cura = !!(strega && io.salva && colpo && Math.random() < 0.3),
+        velo = strega && io.uccide && (n > 1 || !S.lup.calma) && Math.random() < 0.3 ? a(v.filter(i => i !== strega)) : null;
+      Object.assign(R.L.man, sc);
+      R.L.st.v = [...(cura ? ['salva'] : []), ...(velo ? ['x' + velo] : [])];
+      const guarda = sono('guardia').length && chiamati(R).includes('guardia') && sc.guardia !== io.ieri ? sc.guardia : null;
+      const via = new Set();
+      if (colpo && colpo !== guarda && !cura && io.r[colpo] !== 'criceto') via.add(colpo);
+      if (sono('veggente').length && io.r[sc.veggente] === 'criceto') via.add(sc.veggente);
+      if (velo) via.add(velo);
+      if (guarda && guarda === colpo) visto('la guardia salva');
+      if (sc.guardia === io.ieri && colpo === io.ieri && colpo) visto('la guardia non può ripetere');
+      if (cura) ((io.salva = 0), visto('la strega salva'));
+      if (velo) io.uccide = 0;
+      const mito = n === 2 && sono('mitomane')[0],
+        copia = mito && io.r[sc.mitomane];
+      ACT.nFine();
+      io.ieri = guarda;
+      io.vivi = v.filter(i => !via.has(i));
+      if (mito && io.vivi.includes(mito) && ['lupo', 'veggente'].includes(copia))
+        ((io.r[mito] = copia), visto('il mitomane copia'));
+      if ([...io.vivi].sort().join() !== [...R.L.vivi].sort().join())
+        male('chi è vivo al mattino', { n, sc, cura, velo, devono: io.vivi, sono: R.L.vivi, r: io.r });
+      const spara = () => {
+        if (!R.L.cac) return;
+        const x = a(R.L.vivi);
+        ACT.cac(x);
+        io.vivi = io.vivi.filter(i => i !== x);
+        visto('il cacciatore spara');
+      };
+      if ([...via].some(i => io.r[i] === 'cacciatore') !== !!R.L.cac) male('il cacciatore spara se esce', n);
+      while (R.L.cac) spara();
+      const fine = () => {
+        const l = sono('lupo').length,
+          t = io.vivi.length - l;
+        return !l ? 'villaggio' : l >= t ? 'lupi' : null;
+      };
+      const vince = () => (fine() && sono('criceto').length ? 'criceto' : fine());
+      ACT.lupG();
+      if (vince() !== (R.s === 'fine' ? R.win : null)) male('chi vince al mattino', { dico: vince(), dice: R.win, s: R.s });
+      if (R.s === 'fine') {
+        visto('vince ' + R.win);
+        break;
+      }
+      const rogo = a(io.vivi);
+      ACT.rogo(rogo);
+      io.vivi = io.vivi.filter(i => i !== rogo);
+      while (R.L.cac) spara();
+      ACT.lupNotte();
+      if (vince() !== (R.s === 'fine' ? R.win : null)) male('chi vince la sera', { dico: vince(), dice: R.win, s: R.s });
+      if (R.s === 'fine') visto('vince ' + R.win);
+      else if (R.L.orig.includes('medium') && !chiamati(R).includes('medium')) male('il medium va chiamato', n);
+      else if (R.L.eraLupo !== (io.r[rogo] === 'lupo')) male('il medium sa se era un lupo', n);
+    }
+  }
+  return { err: [...err], conta };
+};
+
+/* UNO: carte a caso tra quelle permesse e no. Chi tocca, quante si pescano, che cosa si può giocare */
+const uno = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1),
+    // la carta letta dal suo nome, come la leggerebbe una persona
+    leggi = c => {
+      const n = Uno.nome(c),
+        col = ['rosso', 'giallo', 'verde', 'blu'].findIndex(x => n.endsWith(x));
+      return { col, f: col < 0 ? n : n.slice(0, n.lastIndexOf(' ')) };
+    };
+  for (let giro = 0; giro < 500; giro++) {
+    const n = 2 + (giro % 9);
+    const R = {
+      g: 'uno',
+      id: 'x' + giro,
+      s: 'gioco',
+      po: S.people.slice(0, n).map(p => p.id),
+      tot: Array(n).fill(0),
+      serve: 500,
+      cumulo: 0,
+      finche: 0,
+      re: { r22: 0, r44: 0, r42: 0, r24: 0, sf: 0, ob: 0, fi: 0, du: 2, sz: 0, id: 0, pc: 0, pu: 0 }, // il foglio Mattel
+      nr: -1,
+      maz: giro % n,
+      tifo: {},
+      tifaOk: 1,
+    };
+    S.R = R;
+    S.tav = {};
+    unoMano(R);
+    basta(R);
+    const tutte = () => R.mz.length + R.sc.length + R.mani.reduce((x, H) => x + H.length, 0),
+      m = R.maz,
+      d = x => (((m + x) % n) + n) % n,
+      p = leggi(R.sc[0]);
+    if (tutte() !== 108) male('108 carte', tutte());
+    // la prima carta scoperta, regolamento: +4 mai; +2 pesca e salta; salta; giro: comincia il mazziere; jolly: sceglie chi comincia
+    const atteso = { 'Più due': d(2), 'Salta turno': d(2), 'Cambia giro': d(0) }[p.f] ?? d(1);
+    if (p.f === 'Più quattro') male('prima carta +4', 0);
+    if (R.t !== atteso) male('chi comincia', { carta: p, n, t: R.t, atteso });
+    if (R.mani.some((H, k) => H.length !== (p.f === 'Più due' && k === d(1) ? 9 : 7))) male('sette carte', p);
+    if (p.f === 'Cambia colore' && R.p !== 'colore') male('jolly: si sceglie il colore', 0);
+    let dir = p.f === 'Cambia giro' ? -1 : 1;
+    const dopo = (k, q = 1) => (((k + dir * q) % n) + n) % n;
+    for (let passo = 0; passo < 900 && R.p !== 'conta'; passo++) {
+      const k = R.t,
+        H = R.mani[k],
+        prima = R.mani.map(x => x.length);
+      if (R.p === 'colore') {
+        unoColore(R, 0);
+        if (R.col !== 0 || R.t !== k) male('scelta del colore', 0);
+        continue;
+      }
+      const cima = leggi(R.sc.at(-1)),
+        buona = c => {
+          const x = leggi(c);
+          return x.col < 0 || x.col === R.col || (cima.col >= 0 && x.f === cima.f);
+        },
+        c = Math.random() < 0.15 ? a(H) : H.find(buona);
+      if (c == null || (Math.random() < 0.05 && R.p === 'tira')) {
+        const era = R.p;
+        unoPrendi(R);
+        if (era !== 'tira') continue;
+        const cima2 = R.mani[k].length - prima[k];
+        if (cima2 !== 1) male('si pesca una carta', cima2);
+        if (R.p === 'pescata') {
+          const altra = R.mani[k].find(x => x !== R.presa && buona(x));
+          if (altra != null) {
+            unoGioca(R, altra);
+            if (R.p !== 'pescata') male('pescata una, non se ne gioca un’altra', 0);
+          }
+          visto('tiene la carta pescata');
+          unoPassa(R);
+        }
+        if (R.t !== dopo(k)) male('dopo aver pescato tocca al prossimo', { k, t: R.t });
+        continue;
+      }
+      const x = leggi(c),
+        col = Math.floor(Math.random() * 4),
+        aveva = H.some(y => leggi(y).col === R.col);
+      unoGioca(R, c, col);
+      if (!buona(c)) {
+        if (R.sc.at(-1) === c) male('carta non permessa', { x, cima, col: R.col });
+        visto('carta sbagliata rifiutata');
+        continue;
+      }
+      if (R.sc.at(-1) !== c) male('carta permessa rifiutata', { x, cima, col: R.col });
+      if (tutte() !== 108) male('108 carte durante', tutte());
+      const sg = dopo(k);
+      if (R.p === 'conta') {
+        // ultima carta +2 o +4: chi segue pesca, e si contano
+        const piu = { 'Più due': 2, 'Più quattro': 4 }[x.f] || 0;
+        if (piu && R.mani[sg].length !== prima[sg] + piu) male('ultima carta con più', { piu });
+        const val = y => (/^\d$/.test(leggi(y).f) ? +leggi(y).f : leggi(y).col < 0 ? 50 : 20);
+        if (R.tot[k] !== R.mani.flat().reduce((s, y) => s + val(y), 0)) male('punti', R.tot);
+        visto('mani finite');
+        break;
+      }
+      if (x.f === 'Cambia giro') dir = -dir;
+      if (x.f === 'Più due') {
+        if (R.mani[sg].length !== prima[sg] + 2 || R.t !== dopo(k, 2)) male('+2: pesca 2 e salta', { n });
+      } else if (x.f === 'Salta turno') {
+        if (R.t !== dopo(k, 2)) male('salta', { n });
+      } else if (x.f === 'Cambia giro') {
+        if (R.t !== (n === 2 ? k : dopo(k))) male('cambia giro', { n, k, t: R.t });
+      } else if (x.f === 'Più quattro') {
+        if (R.p !== 'deb' || R.t !== sg || R.col !== col) male('+4: decide chi segue', { p: R.p });
+        const h = R.mani.map(z => z.length);
+        if (Math.random() < 0.5) {
+          unoSfida(R);
+          if (aveva ? R.mani[k].length !== h[k] + 4 || R.mani[sg].length !== h[sg] : R.mani[sg].length !== h[sg] + 6)
+            male('sfida al +4', { aveva });
+          G.uno.end(R);
+          if (R.t !== (aveva ? sg : dopo(sg))) male('dopo la sfida', { aveva });
+          visto(aveva ? 'sfida vinta' : 'sfida persa');
+        } else {
+          unoPrendi(R);
+          if (R.mani[sg].length !== h[sg] + 4 || R.t !== dopo(sg)) male('+4: pesca 4 e salta', 0);
+        }
+      } else if (R.t !== sg) male('tocca al prossimo', { k, t: R.t });
+      // la penultima carta senza dire «Uno»: 2 carte, solo finché il prossimo non gioca
+      if (R.mani[k].length === 1) R.un = k; // qui nessuno ha il telefono, quindi per il gioco l'avrebbe detto a voce
+      if (R.un != null && Math.random() < 0.5) {
+        const u = R.un,
+          q = R.mani[u].length;
+        unoBeccato(R, dopo(u));
+        if (R.mani[u].length !== q + 2 || R.un != null) male('beccato', q);
+        visto('beccato senza Uno');
+      }
+      basta(R);
+    }
+  }
+  return { err: [...err], conta };
+};
+
+/* UNO con le regole di casa: combinazioni a caso delle opzioni, ognuna come la spiega la pagina prima della partita */
+const unoCasa = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  if (typeof unoScambia === 'undefined') return { err: [], conta: { 'regole di casa': 'non ci sono in questa versione' } };
+  for (let giro = 0; giro < 1500; giro++) {
+    const n = 2 + (giro % 7),
+      re = Object.fromEntries(
+        ['r22', 'r44', 'r42', 'r24', 'ob', 'fi', 'sz', 'id', 'pc', 'pu'].map(k => [k, Math.random() < 0.4 ? 1 : 0]),
+      );
+    re.sf = Math.floor(Math.random() * 3);
+    re.du = a([2, 4]);
+    const male = (che, x) => err.add(`${che} ${JSON.stringify({ x, re, n }).slice(0, 300)}`),
+      R = {
+        g: 'uno',
+        id: 'c' + giro,
+        s: 'gioco',
+        po: S.people.slice(0, n).map(p => p.id),
+        tot: Array(n).fill(0),
+        serve: 500,
+        re,
+        nr: -1,
+        maz: giro % n,
+        tifo: {},
+        tifaOk: 1,
+      };
+    S.R = R;
+    S.tav = {};
+    unoMano(R);
+    basta(R);
+    const f = c =>
+        c >= 100 ? (c < 104 ? 'J' : 'J4') : ({ 10: 'salta', 11: 'giro', 12: '+2' }[Uno.tipo(c)] ?? String(Uno.tipo(c))),
+      col = c => (c >= 100 ? -1 : Uno.colore(c)),
+      piu = c => ({ '+2': 2, '+4': 4, J4: 4 })[f(c)] || 0,
+      tutte = () => R.mz.length + R.sc.length + R.mani.reduce((x, H) => x + H.length, 0),
+      dopo = (k, q = 1) => (((k + R.dir * q) % n) + n) % n;
+    if (re.pc && !/^\d$/.test(f(R.sc[0]))) male('la prima carta è un numero', f(R.sc[0]));
+    let debito = 0;
+    for (let passo = 0; passo < 700 && R.p !== 'conta'; passo++) {
+      const k = R.t,
+        H = [...R.mani[k]],
+        l = R.mani.map(x => x.length),
+        cima = R.sc.at(-1),
+        ho = H.some(c => col(c) === R.col),
+        si = c => col(c) < 0 || col(c) === R.col || (col(cima) >= 0 && f(c) === f(cima)),
+        va = c => si(c) && !(f(c) === 'J4' && re.sf === 1 && ho);
+      if (tutte() !== 108) return { err: [`108 carte ${tutte()} ${JSON.stringify(re)}`], conta };
+      if (R.mz.length + R.sc.length < 45) break; // con le mani enormi il mazzo può non bastare: non succede giocando davvero
+      if (R.p === 'colore') {
+        unoColore(R, a([0, 1, 2, 3]));
+        // all'inizio della mano chi ha scelto il colore poi gioca
+        if (piu(cima)) debito += piu(cima);
+        if (debito && R.p !== 'deb') {
+          if (R.mani[dopo(k)].length !== l[dopo(k)] + debito) male('non può rispondere: pesca tutto', { debito });
+          debito = 0;
+        }
+        basta(R);
+        continue;
+      }
+      if (R.p === 'scambia') {
+        const j = a(R.po.flatMap((_, i) => (i === k ? [] : [i]))),
+          mia = R.mani[k].join(),
+          sua = R.mani[j].join();
+        unoScambia(R, k);
+        if (R.p !== 'scambia') male('non si scambia con sé stessi', 0);
+        unoScambia(R, j);
+        if (R.mani[k].join() !== sua || R.mani[j].join() !== mia) male('il 7 scambia le mani', 0);
+        if (R.t !== dopo(k)) male('dopo il 7 tocca al prossimo', 0);
+        visto('il 7 scambia');
+        basta(R);
+        continue;
+      }
+      if (R.p === 'deb') {
+        if (R.deb.n !== debito) male('quante se ne pescano', { debito, dice: R.deb.n });
+        const risp = c => {
+            const [x, y] = [piu(c), piu(cima)];
+            return !!x && !!re[`r${x}${y}`] && !(x === 2 && y === 4 && col(c) !== R.col);
+          },
+          L = H.filter(risp);
+        if (JSON.stringify([...unoLecite(R)].sort()) !== JSON.stringify([...L].sort()))
+          male('come si risponde', { cima: f(cima), dice: unoLecite(R).map(f), devono: L.map(f) });
+        const no = H.find(c => !risp(c)),
+          sc = R.sc.length;
+        if (no != null) unoGioca(R, no, 0);
+        if (R.sc.length !== sc) {
+          male('risposta non permessa', f(no));
+          break;
+        }
+        if (L.length && Math.random() < 0.8) {
+          const c = a(L);
+          unoGioca(R, c);
+          visto(`${f(c) === 'J4' ? '+4' : '+2'} su ${piu(cima) === 4 ? '+4' : '+2'}`);
+          if (R.p === 'conta') break;
+          if (f(c) === '+2') {
+            debito += 2;
+            const sg = dopo(k);
+            if (R.p !== 'deb') {
+              if (R.mani[sg].length !== l[sg] + debito || R.t !== dopo(k, 2)) male('chi non risponde le pesca tutte', { debito });
+              debito = 0;
+            }
+          }
+          basta(R);
+          continue;
+        }
+        if (piu(cima) === 4 && Math.random() < 0.4) {
+          const da = R.deb.da,
+            vero = R.bluff;
+          unoSfida(R);
+          if (re.sf) {
+            if (R.p === 'svela') male('non si contesta', 0);
+          } else {
+            const [chi, quante] = vero ? [da, debito] : [k, debito + 2];
+            if (R.mani[chi].length !== l[chi] + quante) male('la sfida', { vero, debito });
+            G.uno.end(R);
+            if (R.t !== (vero ? k : dopo(k))) male('dopo la sfida', { vero });
+            visto('sfida');
+            debito = 0;
+            basta(R);
+            continue;
+          }
+        }
+        unoPrendi(R);
+        if (R.mani[k].length !== l[k] + debito || R.t !== dopo(k)) male('pesca tutto e salta', { debito });
+        debito = 0;
+        basta(R);
+        continue;
+      }
+      // la carta identica fuori turno
+      const cj =
+          R.giocate && col(cima) >= 0
+            ? R.mani.flatMap((M, i) => (i === k ? [] : M.filter(c => col(c) === col(cima) && f(c) === f(cima)).map(c => [i, c])))
+            : [],
+        s0 = R.sc.length;
+      let c,
+        chi = k;
+      if (cj.length && Math.random() < 0.7) {
+        const [i, x] = cj[0];
+        unoSalta(R, x);
+        if (!re.id) {
+          if (R.sc.length !== s0) male('fuori turno non si può', f(x));
+        } else {
+          if (R.sc.at(-1) !== x) {
+            male('carta identica rifiutata', f(x));
+            break;
+          }
+          visto('carta identica fuori turno');
+          c = x;
+          chi = i;
+        }
+      }
+      if (c == null) {
+        const L = H.filter(va),
+          deve = re.ob && L.some(x => f(x) !== 'J4' || !ho),
+          vietata = H.find(x => !va(x));
+        if (vietata != null && Math.random() < 0.3) {
+          unoGioca(R, vietata, 0);
+          if (R.sc.length !== s0) {
+            male('carta non permessa', { c: f(vietata), cima: f(cima) });
+            break;
+          }
+        }
+        if (!L.length || Math.random() < 0.2) {
+          unoPrendi(R);
+          const prese = R.mani[k].slice(l[k]);
+          if (deve) {
+            if (prese.length) male('deve giocare, non può pescare', 0);
+            visto('chi può deve giocare');
+          } else {
+            if (!re.fi && prese.length !== 1) male('ne pesca una', prese.length);
+            if (re.fi && (prese.slice(0, -1).some(va) || !si(prese.at(-1))) && prese.length < 40)
+              male('pesca finché va bene', prese.map(f));
+            if (re.fi && prese.length > 1) visto('pesca finché va bene');
+            if (R.p === 'pescata') {
+              const u = prese.at(-1),
+                obbl = re.ob && va(u) && (f(u) !== 'J4' || !R.mani[k].some(x => col(x) === R.col));
+              unoPassa(R);
+              if (obbl) {
+                if (R.p !== 'pescata') male('la carta pescata va giocata', f(u));
+                else unoGioca(R, u);
+                // si ricomincia dal giro dopo senza altri controlli su questa carta
+                if (R.p === 'conta') break;
+                if (R.p === 'deb') debito += 2;
+                basta(R);
+                continue;
+              }
+            }
+            if (R.t !== dopo(k)) male('dopo aver pescato tocca al prossimo', 0);
+            basta(R);
+            continue;
+          }
+        }
+        if (!L.length) break;
+        c = a(L);
+        unoGioca(R, c);
+        if (R.sc.at(-1) !== c) {
+          male('carta permessa rifiutata', { c: f(c), cima: f(cima), col: R.col });
+          break;
+        }
+      }
+      if (R.p === 'conta') break;
+      const t = f(c),
+        sg = dopo(chi);
+      if (t === '+2') {
+        debito = 2;
+        if (R.p !== 'deb') {
+          if (R.mani[sg].length !== l[sg] + 2 || R.t !== dopo(chi, 2)) male('+2', 0);
+          debito = 0;
+        }
+      } else if (t === 'salta') {
+        if (R.t !== dopo(chi, 2)) male('salta', 0);
+      } else if (t === 'giro') {
+        if (R.t !== (n === 2 ? chi : dopo(chi))) male('cambia giro', 0);
+      } else if (t === '0' && re.sz) {
+        // le mani girano nel verso in cui si gioca
+        const M = l.map((x, i) => x - (i === chi ? 1 : 0));
+        if (M.some((x, i) => R.mani[dopo(i)].length !== x)) male('lo 0 passa le carte', { M, dir: R.dir });
+        if (R.t !== sg) male('dopo lo 0 tocca al prossimo', 0);
+        visto('lo 0 passa le carte');
+      } else if (t === '7' && re.sz) {
+        if (n > 2 && R.p !== 'scambia') male('il 7 fa scegliere', R.p);
+      } else if (!t.startsWith('J') && R.t !== sg) male('tocca al prossimo', t);
+      if (R.mani[chi].length === 1 && R.p === 'tira' && !(re.sz && '07'.includes(t))) {
+        R.un = chi;
+        unoBeccato(R, dopo(chi));
+        if (R.mani[chi].length !== 1 + re.du) male('chi dimentica Uno', re.du);
+        visto('dimentica Uno');
+      }
+      basta(R);
+    }
+    if (R.p === 'conta') {
+      const val = y => (/^\d$/.test(f(y)) ? +f(y) : col(y) < 0 ? 50 : 20),
+        V = R.mani.map(H => H.reduce((x, y) => x + val(y), 0)),
+        T = re.pu ? V : V.map((_, i) => (i === R.vinta ? V.reduce((x, y) => x + y, 0) : 0));
+      if (R.mani[R.vinta].length || R.tot.join() !== T.join()) male('i punti', { T, tot: R.tot });
+      // si arriva alla fine: con «ognuno i suoi» vince chi ne ha meno
+      R.serve = 1;
+      const tot = [...R.tot];
+      unoContati(R);
+      const m = re.pu ? Math.min(...tot) : Math.max(...tot),
+        v = tot.flatMap((x, i) => (x === m ? [i] : []));
+      if (Math.max(...tot) && [R.vince].flat().join() !== v.join()) male('chi vince ai punti', { tot, vince: R.vince });
+      visto('mani finite');
+    }
+    basta(R);
+  }
+  return { err: [...err], conta };
+};
+
+/* BRISCOLA: chi prende, chi pesca, i punti */
+const briscola = () => {
+  const err = new Set(),
+    conta = {},
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1),
+    ordine = [1, 3, 10, 9, 8, 7, 6, 5, 4, 2],
+    vale = { 1: 11, 3: 10, 10: 4, 9: 3, 8: 2 },
+    num = c => (c % 10) + 1,
+    seme = c => Math.floor(c / 10);
+  for (let giro = 0; giro < 600; giro++) {
+    const n = [2, 3, 4, 6][giro % 4],
+      cop = n > 3;
+    const R = {
+      g: 'briscola',
+      id: 'b' + giro,
+      s: 'gioco',
+      cop,
+      po: S.people.slice(0, n).map(p => p.id),
+      nr: -1,
+      maz: giro % n,
+      vv: Array(cop ? 2 : n).fill(0),
+      serve: 99,
+      tifo: {},
+    };
+    S.R = R;
+    briMano(R);
+    const br = R.br,
+      tot = Array(cop ? 2 : n).fill(0),
+      due = [...R.mz, ...R.mani.flat()].filter(c => num(c) === 2).length;
+    if (R.mz.length + n * 3 !== { 2: 40, 3: 39, 4: 40, 6: 36 }[n] || due !== { 2: 4, 3: 3, 4: 4, 6: 0 }[n])
+      male('le carte', { n, due });
+    if (R.t !== (R.maz + 1) % n) male('comincia chi viene dopo il mazziere', 0);
+    let mano = 0;
+    while (R.p === 'tira' && mano++ < 60) {
+      const primo = R.t,
+        tav = [];
+      for (let j = 0; j < n; j++) {
+        const k = (primo + j) % n,
+          H = R.mani[k];
+        if (R.t !== k) male('il turno', { k, t: R.t });
+        const c = H[Math.floor(Math.random() * H.length)];
+        briGioca(R, c); // qualunque carta è permessa: non c'è obbligo di seme
+        tav.push([k, c]);
+      }
+      if (R.p !== 'presa') male('finito il giro si prende', R.p);
+      const g = tav.some(x => seme(x[1]) === seme(br)) ? seme(br) : seme(tav[0][1]),
+        chi = tav.filter(x => seme(x[1]) === g).sort((x, y) => ordine.indexOf(num(x[1])) - ordine.indexOf(num(y[1])))[0][0];
+      if (R.ult[0] !== chi) male('chi prende', { tav, br, chi, dice: R.ult });
+      tot[cop ? chi % 2 : chi] += tav.reduce((s, x) => s + (vale[num(x[1])] || 0), 0);
+      const resto = [...R.mz];
+      briRaccogli(R);
+      if (resto.length) {
+        // il primo a pescare è chi ha preso, l'ultima carta è la briscola scoperta
+        if (!R.mani[chi].includes(resto.at(-1))) male('pesca per primo chi ha preso', 0);
+        if (resto.length === n && !R.mani[(chi + n - 1) % n].includes(br)) male('la briscola va all’ultimo', 0);
+      }
+      if (R.p === 'tira' && R.t !== chi) male('gioca chi ha preso', 0);
+    }
+    if (tot.join() !== R.punti?.join() || tot.reduce((s, x) => s + x, 0) !== 120) male('i punti', { tot, p: R.punti });
+    const m = Math.max(...tot),
+      v = tot.filter(x => x === m).length > 1 ? null : tot.indexOf(m);
+    if (R.vinta !== v) male('chi vince la mano', { tot, v: R.vinta });
+    visto('mani in ' + n);
+  }
+  return { err: [...err], conta };
+};
+
+/* BATTAGLIA NAVALE: flotte giuste, acqua, colpito, affondato, chi tira e chi vince */
+const navale = () => {
+  const err = new Set(),
+    conta = {},
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  for (let giro = 0; giro < 360; giro++) {
+    S.people.forEach(p => (p.team = null));
+    S.teams = [];
+    const n = 2 + (giro % 3),
+      colpo = ['uno', 'tre', 'salve'][Math.floor(giro / 6) % 3],
+      largo = giro % 12 > 5 ? 1 : 0;
+    S.nav = { colpo, largo };
+    S.R = { g: 'navale', id: 'n' + giro, s: 'set', fmt: giro % 2, sel: S.people.slice(0, n).map(p => p.id) };
+    ACT.navM();
+    const R = S.R;
+    if (R.s === 'navi') ACT.navV();
+    const lato = giro % 2 ? 10 : 8,
+      caselle = ([x, y, l, v]) => Array.from({ length: l }, (_, i) => (y + (v ? i : 0)) * lato + x + (v ? 0 : i)),
+      mare = Object.fromEntries(R.sq.map(i => [i, R.navi[i].map(caselle)])),
+      colpiti = Object.fromEntries(R.sq.map(i => [i, new Set()]));
+    for (const i of R.sq) {
+      const t = mare[i].flat();
+      if (mare[i].map(x => x.length).join() !== '5,4,3,3,2') male('le navi', mare[i]);
+      if (new Set(t).size !== 17 || t.some(c => c < 0 || c >= lato * lato)) male('navi sovrapposte o fuori', mare[i]);
+      if (largo) {
+        const vicine = (c, d) => Math.abs((c % lato) - (d % lato)) + Math.abs(Math.floor(c / lato) - Math.floor(d / lato)) < 2; // di spigolo si può
+        if (mare[i].some((x, k) => mare[i].some((y, j) => j > k && x.some(c => y.some(d => vicine(c, d))))))
+          male('navi attaccate', mare[i]);
+        visto('navi staccate');
+      }
+    }
+    const giu = i => mare[i].flat().every(y => colpiti[i].has(y)),
+      diritto = i =>
+        colpo === 'uno' ? 1 : colpo === 'tre' ? 3 : Math.max(1, mare[i].filter(x => !x.every(y => colpiti[i].has(y))).length);
+    let tiri = 1,
+      turno = 0,
+      max = diritto(R.sq[0]);
+    const vinti = [];
+    for (let k = 0; k < 2000 && R.s === 'gioco'; k++) {
+      const a = R.sq[turno],
+        b = R.sq[(turno + 1) % n],
+        libere = Array.from({ length: lato * lato }, (_, i) => i).filter(i => !colpiti[b].has(i));
+      if (navTurno(R) !== a) male('a chi tocca', { turno, t: R.t });
+      const c = libere[Math.floor(Math.random() * libere.length)],
+        nave = mare[b].find(x => x.includes(c));
+      colpiti[b].add(c);
+      navSpara(R, c);
+      const x = !nave ? 'a' : nave.every(y => colpiti[b].has(y)) ? 'f' : 'c';
+      if (R.ult.x !== x) male('esito del colpo', { x, dice: R.ult.x });
+      visto({ a: 'acqua', c: 'colpito', f: 'affondato' }[x]);
+      const tutta = giu(b);
+      if (tutta) vinti.push(a);
+      if (tiri === 1) visto(`${colpo}: ${max} tiri`);
+      if ((x !== 'a' || colpo === 'salve') && tiri < max && !tutta) tiri++;
+      else {
+        tiri = 1;
+        turno++;
+        max = diritto(R.sq[turno % n]);
+      }
+      navAvanti(R);
+      if (turno === n) {
+        turno = 0;
+        if (vinti.length !== (R.s === 'fine' ? R.vinti.length : 0)) male('fine del giro', { vinti, s: R.s });
+      } else if (R.s !== 'gioco') male('finita prima della fine del giro', 0);
+    }
+    if (R.s !== 'fine' || R.vinti.join() !== vinti.join()) male('chi vince', { vinti, dice: R.vinti });
+    basta(R);
+  }
+  return { err: [...err], conta };
+};
+
+/* TOMBOLA: cartelle giuste, premi in ordine sulla stessa riga, tutti quelli che vincono insieme */
+const tombola = () => {
+  const err = new Set(),
+    conta = {},
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  for (let i = 0; i < 3000; i++) {
+    const g = cartella(),
+      r = [0, 1, 2].map(k => g.slice(k * 9, k * 9 + 9)),
+      n = g.filter(Boolean);
+    if (n.length !== 15 || new Set(n).size !== 15 || r.some(x => x.filter(Boolean).length !== 5)) male('cartella', g);
+    for (let c = 0; c < 9; c++) {
+      const col = r.map(x => x[c]).filter(Boolean);
+      if (!col.length || col.some(x => (x === 90 ? 8 : Math.floor(x / 10)) !== c) || col.some((x, k) => k && x <= col[k - 1]))
+        male('colonna', col);
+    }
+    visto('cartelle');
+  }
+  for (let giro = 0; giro < 240; giro++) {
+    S.tomR = giro % 2;
+    S.tomB = Math.floor(giro / 2) % 2;
+    S.people.forEach((p, i) => (p.tel = 'T' + i)); // le cartelle sono sui telefoni
+    S.R = { g: 'tombola', id: 't' + giro };
+    G.tombola.init(S.R);
+    const R = S.R,
+      q = 1 + (giro % 3),
+      ids = S.people.slice(0, 8).map(p => p.id);
+    // le cartelle le tiene l'arbitro, e chiede al gioco chi ha vinto
+    R.q = q;
+    R.s = 'gioco';
+    const mie = Object.fromEntries(ids.map(i => [i, cartelle(R, i)])),
+      fuori = [],
+      ultimo = S.tomB ? 5 : 4,
+      gia = new Set(); // righe e cartelle già premiate
+    if (new Set(R.sacco).size !== 90) male('90 numeri', R.sacco.length);
+    let liv = 0;
+    while (fuori.length < 90 && liv <= ultimo) {
+      fuori.push(R.sacco.pop());
+      R.u.push(fuori.at(-1));
+      const serve = [2, 3, 4, 5, 15, 15][liv],
+        buone = i =>
+          mie[i].flatMap((g, k) =>
+            liv > 3
+              ? g.filter(x => x && fuori.includes(x)).length === 15 && !gia.has(`${i} ${k} tutta`)
+                ? [`${i} ${k} tutta`]
+                : []
+              : [0, 1, 2]
+                  .filter(r => g.slice(r * 9, r * 9 + 9).filter(x => x && fuori.includes(x)).length >= serve)
+                  .map(r => `${i} ${k} ${r}`)
+                  .filter(x => !S.tomR || !gia.has(x)),
+          ),
+        io = ids.filter(i => buone(i).length),
+        tu = ids.filter(i => haVinto(R, i));
+      if (io.join() !== tu.join()) male('chi vince', { liv, io, tu });
+      if (!io.length) continue;
+      visto(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola', 'tombolino'][liv]);
+      io.flatMap(buone).forEach(x => gia.add(x));
+      if (io.length > 1) visto('premio diviso');
+      R.s = 'vinto';
+      R.sel = io;
+      ACT.tomOk();
+      liv++;
+      if (liv <= ultimo && R.liv !== liv) male('premi in ordine', { liv, dice: R.liv });
+      if (liv > ultimo && R.s !== 'fine') male('dopo l’ultimo premio si finisce', R.s);
+    }
+    S.people.forEach(p => (p.tel = null));
+    basta(R);
+  }
+  return { err: [...err], conta };
+};
+
+/* TRIS: file, pareggi, turni, al meglio di, solo tre segni */
+const tris = () => {
+  const err = new Set(),
+    conta = {},
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  for (let giro = 0; giro < 600; giro++) {
+    const m = [3, 5, 7][giro % 3],
+      tre = giro % 2;
+    S.tris = { m, tre };
+    S.R = { g: 'tris', id: 'r' + giro, sel: S.people.slice(0, 2).map(p => p.id) };
+    trisPartita(S.R);
+    const R = S.R,
+      pt = [0, 0];
+    for (let nr = 0; R.s !== 'fine' && nr < 200; nr++) {
+      let chi = nr % 2;
+      const c = Array(9).fill(null),
+        ordine = [[], []];
+      for (let k = 0; k < 300; k++) {
+        if (R.t !== chi) male('a chi tocca', { nr, k });
+        const libere = c.flatMap((x, i) => (x == null ? [i] : [])),
+          i = libere[Math.floor(Math.random() * libere.length)],
+          piena = c.findIndex(x => x != null);
+        if (piena >= 0) {
+          const era = R.mosse;
+          trisMossa(R, piena);
+          if (R.mosse !== era) male('casella già presa', piena);
+        }
+        trisMossa(R, i);
+        if (tre && ordine[chi].length === 3) c[ordine[chi].shift()] = null;
+        c[i] = chi;
+        ordine[chi].push(i);
+        if (c.join() !== R.c.join()) male('le caselle', { c, dice: R.c });
+        const righe = [0, 1, 2].flatMap(x => [
+            [x * 3, x * 3 + 1, x * 3 + 2],
+            [x, x + 3, x + 6],
+          ]),
+          fatta = [...righe, [0, 4, 8], [2, 4, 6]].some(f => f.every(x => c[x] === chi));
+        if (fatta) {
+          pt[chi]++;
+          visto('tris');
+        } else if (!c.includes(null)) {
+          visto('pareggio');
+          if (tre) male('con tre segni non si pareggia', c);
+        }
+        if (fatta || !c.includes(null)) break;
+        chi = 1 - chi;
+      }
+      if (pt.join() !== R.pt.join()) male('i punti', { pt, dice: R.pt });
+      const vinta = pt.some(x => x === (m + 1) / 2);
+      if (vinta !== (R.s === 'fine')) male('al meglio di', { m, pt, s: R.s });
+      if (!vinta) trisNuovo(R);
+    }
+    basta(R);
+  }
+  return { err: [...err], conta };
+};
+
+/* INDOVINA CHI: chi deve indovinare chi, un turno a testa, il nome sbagliato, chi vince nello stesso giro */
+const chi = () => {
+  const err = new Set(),
+    conta = {},
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  for (let giro = 0; giro < 200; giro++) {
+    S.people.forEach(p => (p.team = null));
+    S.teams = [];
+    S.chiN = giro % 2 ? 'salta' : 'perso';
+    start('chi');
+    const R = S.R,
+      n = 2 + (giro % 3);
+    R.sel = S.people.slice(0, n).map(p => p.id);
+    ACT.chiG();
+    if (new Set(R.rosa).size !== 50) male('50 personaggi', R.rosa.length);
+    ACT.chiVia();
+    if (R.c.length !== S.chiQ || new Set(R.c.map(x => x.k)).size !== S.chiQ) male('la scacchiera', R.c.length);
+    if (R.sq.some(i => R.c[R.seg[i]]?.k !== R.sc[i])) male('il personaggio scelto è sulla scacchiera', R.seg);
+    let turno = 0,
+      finita = false;
+    const salta = {},
+      out = {},
+      vinti = [];
+    for (let k = 0; k < 900 && !finita; k++) {
+      const a = R.sq[turno],
+        b = R.sq[(turno + 1) % n];
+      if (chiTurno(R) !== a) {
+        male('a chi tocca', { turno, t: R.t });
+        break;
+      }
+      if (Math.random() < 0.6) {
+        ACT.chiR(Math.random() < 0.5 ? 1 : 0);
+        ACT.chiN();
+        visto('domande');
+      } else {
+        const giusto = Math.random() < 0.15,
+          i = giusto ? R.seg[b] : R.c.findIndex((_, j) => j !== R.seg[b]);
+        chiProva(R, i);
+        if (giusto) vinti.push(a);
+        else (S.chiN === 'perso' ? out : salta)[turno] = 1;
+        if (R.vinti.length !== vinti.length) male('il nome', { giusto });
+        visto(giusto ? 'nome giusto' : `nome sbagliato, ${S.chiN === 'perso' ? 'ha perso' : 'salta un turno'}`);
+        ACT.chiN();
+      }
+      const vivi = R.sq.filter((_, i) => !out[i]);
+      if (vivi.length === 1 && !vinti.length) {
+        vinti.push(vivi[0]);
+        visto('resta uno solo');
+        finita = true;
+      }
+      // tocca al prossimo ancora in gioco; chi salta sta fermo una volta, e il giro si completa sempre
+      while (!finita) {
+        if (++turno === n) {
+          turno = 0;
+          if (vinti.length) {
+            finita = true;
+            break;
+          }
+        }
+        if (out[turno]) continue;
+        if (!salta[turno]) break;
+        salta[turno] = 0;
+      }
+      if (finita !== (R.s === 'fine')) {
+        male('quando finisce', { finita, s: R.s });
+        break;
+      }
+    }
+    if (vinti.length && R.vinti.join() !== vinti.join()) male('chi vince', { vinti, dice: R.vinti });
+  }
+  return { err: [...err], conta };
+};
+
+/* JEOPARDY: a chi tocca, i punti, il doppio rischio, stesso numero di domande a testa, la finale, chi vince */
+const sapientoni = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1);
+  for (let giro = 0; giro < 300; giro++) {
+    S.people.forEach(p => (p.team = null));
+    S.teams = [];
+    S.sapM = 'turni';
+    S.sapE = giro % 2 ? 'niente' : 'perde';
+    S.quizT = giro % 3 === 0 ? 1 : 0;
+    start('sapientoni');
+    const R = S.R,
+      n = 2 + (giro % 7);
+    R.modo = 'pers';
+    R.sel = S.people.slice(0, n).map(p => p.id);
+    R.corto = giro % 5 === 0 ? 1 : 0;
+    ACT.sapV();
+    const perde = S.sapE === 'perde',
+      pt = Object.fromEntries(R.sq.map(i => [i, 0])),
+      fatte = Object.fromEntries(R.sq.map(i => [i, 0])),
+      caselle = R.tab.length * R.val.length,
+      usate = new Set();
+    let t = 0,
+      doppi = 0;
+    if (R.val.join() !== (R.corto ? '100,300,500' : '100,200,300,400,500')) male('i valori', R.val);
+    for (let k = 0; k < 60 && R.s === 'tab'; k++) {
+      const chi = R.sq[t % n],
+        libere = R.tab.flatMap((c, j) => R.val.map((_, i) => `${j}.${i}`).filter(x => !usate.has(x))),
+        v = a(libere),
+        giusta = Math.random() < 0.5;
+      if (R.sq[R.t] !== chi) male('a chi tocca', { t, dice: R.t });
+      ACT.sapQ(v);
+      usate.add(v);
+      let vale = R.val[+v.split('.')[1]];
+      if (R.d.solo) {
+        doppi++;
+        if (perde) {
+          if (R.s !== 'doppio') male('doppio rischio: prima si punta', R.s);
+          const tetto = Math.max(500, pt[chi]);
+          vale = a([1, tetto, tetto + 300]);
+          sapDoppio(R, vale);
+          vale = Math.min(vale, tetto);
+        } else vale *= 2;
+      }
+      if (R.s !== 'dom') male('la domanda', R.s);
+      if (Math.random() < 0.3) {
+        // il tempo finisce: la risposta si vede, e se l'aveva detta vale
+        G.sapientoni.end(R);
+        if (R.s !== 'risp') male('tempo scaduto', R.s);
+      } else ACT.sapM();
+      const punti = JSON.stringify(R.pt);
+      ACT.sapS(giusta ? 1 : 0);
+      pt[chi] += giusta ? vale : perde ? -vale : 0;
+      if (R.sq.some(i => R.pt[i] !== pt[i])) male('i punti', { vale, giusta, prima: punti, dopo: R.pt });
+      fatte[chi]++;
+      ACT.sapA();
+      t++;
+    }
+    const q = Object.values(fatte);
+    // una casella che avanza va bene (Rantu, 24/12), ma nessuno deve restare senza domande
+    if (Math.min(...q) < 1 || Math.max(...q) - Math.min(...q) > 1) male('quante domande a testa', { n, q });
+    if (caselle - t >= n) male('restano caselle per un altro giro', { n, t });
+    if (doppi > 1) male('un doppio rischio solo', doppi);
+    if (R.s !== 'finP') male('poi la finale', R.s);
+    const pu = {};
+    R.sq.forEach(i => {
+      const tetto = pt[i] > 0 ? pt[i] : 300;
+      pu[i] = a([0, tetto, tetto + 5000]);
+      R.pu[i] = puntata(R, i, pu[i]);
+      pu[i] = Math.min(pu[i], tetto);
+    });
+    ACT.sapD();
+    ACT.sapFR();
+    const ok = R.sq.filter(() => Math.random() < 0.5);
+    ok.forEach(i => ACT.sapO(i));
+    R.sq.forEach(i => (pt[i] += ok.includes(i) ? pu[i] : -pu[i]));
+    ACT.sapT();
+    if (R.sq.some(i => R.pt[i] !== pt[i])) male('i punti della finale', { pt, dice: R.pt });
+    const m = Math.max(...Object.values(pt)),
+      top = R.sq.filter(i => pt[i] === m);
+    if (top.length > 1) {
+      if (R.s !== 'spa' || R.spa.L.join() !== top.join()) male('chi va allo spareggio', { top, s: R.s });
+      const fuori = R.sq.find(i => !top.includes(i));
+      if (fuori) {
+        ACT.sapSp(fuori);
+        if (R.spa.prn) male('si prenota chi non è in parità', fuori);
+      }
+      let w = null;
+      for (let k = 0; k < 20 && !w; k++) {
+        if (Math.random() < 0.3) ACT.sapSn();
+        const primo = a(top);
+        ACT.sapSp(primo);
+        ACT.sapSp(top.find(i => i !== primo));
+        if (R.spa.prn !== primo) male('vale il primo che si prenota', { primo, dice: R.spa.prn });
+        ACT.sapSv();
+        const ok = k === 19 || Math.random() < 0.5;
+        ACT.sapSg(ok ? 1 : 0);
+        if (ok) w = primo;
+        else if (R.s !== 'spa' || R.spa.prn) male('spareggio sbagliato: un’altra domanda', R.s);
+      }
+      top.splice(0, top.length, w);
+      visto('spareggio');
+    }
+    if (R.s !== 'fine' || R.top.join() !== top.join()) male('chi vince', { pt, top: R.top });
+    visto(`in ${n}`);
+    basta(R);
+  }
+  return { err: [...err], conta };
+};
+
+(async () => {
+  const b = await L.chromium.launch();
+  for (const [g, f] of Object.entries({ lupus, uno, unoCasa, briscola, navale, tombola, tris, chi, sapientoni })) {
+    if (!solo.includes(g.replace('Casa', ''))) continue;
+    const p = await L.tv(b, { rete: false, calm: 1 });
+    if (!(await p.evaluate(g => !!G[g], g.replace('Casa', '')))) {
+      console.log(`${g}: non c’è in questa versione`);
+      continue;
+    }
+    await p.evaluate(() => {
+      for (let i = 0; i < 12; i++) entra('Prova ' + (i + 1), false);
+      S.sound = false;
+    });
+    const r = await p.evaluate(f);
+    console.log(
+      `${g}: ${r.err.length} regole sbagliate. Provati: ${Object.entries(r.conta)
+        .map(([k, n]) => `${k} ${n}`)
+        .join(', ')}`,
+    );
+    r.err.slice(0, 12).forEach(x => L.note('REGOLA', g + ': ' + x));
+    await p.close();
+  }
+  await b.close();
+  const n = L.err.filter(x => !/ERR_UNSAFE_PORT/.test(x)).length; // il collegamento qui è spento apposta
+  console.log('ERRORI', n);
+  process.exit(n ? 1 : 0);
+})();

@@ -1,6 +1,7 @@
 // Il turno è di chi ce l’ha: se una persona ha sul suo telefono i pulsanti di quello che sta facendo, li ha solo lei.
 // Sulla TV e sul telefono di chi comanda spariscono, così nessuno può chiuderle il turno per scherzo o per sbaglio.
-// Se il suo telefono si scollega, o si va avanti sulla TV, tornano da soli.
+// Se il suo telefono si scollega, o si va avanti sulla TV, tornano da soli. Il computer può sempre fare tutto: con «Fai da qui»
+// i pulsanti tornano per quel turno (R.qui); i giochi con pc: 1 li lasciano sempre. data-pc: solo sul computer, non a chi comanda.
 // Per i pulsanti con lo stesso nome non serve scrivere niente. Un gioco aggiunge suo: R => [[id, 'azioni', 'altre']]:
 // le azioni che dal telefono si fanno in un altro modo, e quelle che restano solo sul computer (saltare il turno).
 const tastiDi = s => [
@@ -38,17 +39,27 @@ const soloSuo = html => {
   const t = turno();
   if (!t.mio.size) return html;
   const q = document.createElement('template'),
-    chi = new Set();
+    chi = new Set(),
+    R = S.R;
   q.innerHTML = html;
-  let primo;
-  for (const e of q.content.querySelectorAll('[data-a]')) {
+  const suoi = [...q.content.querySelectorAll('[data-a]')].filter(e => {
     const L = turnoDi(t, e.dataset.a, e.dataset.v);
-    if (!L) continue;
-    L.forEach(i => chi.add(i));
+    L?.forEach(i => chi.add(i));
+    return L;
+  });
+  R.quiK = `${R.s}|${[...chi]}`;
+  if (G[R.g].pc || R.qui === R.quiK) {
+    suoi.forEach(e => (e.dataset.pc = 1));
+    return q.innerHTML;
+  }
+  let primo;
+  for (const e of suoi) {
     const riga = e.closest('.lista,.row,.scacchi,.mari,.quiz,.provini,.risp,.trisboard') || e;
     if (!primo) {
-      primo = document.createElement('p');
+      primo = document.createElement('button');
       primo.className = 'mid mu daltel';
+      primo.dataset.a = 'qui';
+      primo.dataset.pc = 1;
       riga.before(primo);
     }
     if (e.matches(TAVOLE)) {
@@ -61,7 +72,12 @@ const soloSuo = html => {
     }
   }
   if (!primo) return html;
-  if (chi.size < 3) primo.innerHTML = `${ico('smartphone')}<span>Dal telefono di <b>${NN([...chi])}</b></span>`;
+  if (chi.size < 3) primo.innerHTML = `${ico('smartphone')}<span>Dal telefono di <b>${NN([...chi])}</b></span><i>Fai da qui</i>`;
   else primo.remove();
   return q.innerHTML;
+};
+
+/* azioni dei pulsanti */
+ACT.qui = () => {
+  S.R.qui = S.R.quiK;
 };

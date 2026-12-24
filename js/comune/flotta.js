@@ -2,18 +2,20 @@
 const Flotta = (() => {
   const celle = ([x, y, n, v]) => Array.from({ length: n }, (_, i) => [x + (v ? 0 : i), y + (v ? i : 0)]);
   const dentro = (nave, lato) => celle(nave).every(([x, y]) => x >= 0 && y >= 0 && x < lato && y < lato);
-  // due navi non stanno sulla stessa casella; vicine sì
-  const staccate = (a, b) => celle(a).every(([x, y]) => celle(b).every(([p, q]) => x !== p || y !== q));
-  const libera = (nave, altre, lato) => dentro(nave, lato) && altre.every(a => staccate(nave, a));
+  // due navi non stanno sulla stessa casella; con largo = 1 nemmeno fianco a fianco, di spigolo sì
+  const staccate = (a, b, largo) =>
+    celle(a).every(([x, y]) => celle(b).every(([p, q]) => Math.abs(x - p) + Math.abs(y - q) > (largo ? 1 : 0)));
+  const libera = (nave, altre, lato, largo) => dentro(nave, lato) && altre.every(a => staccate(nave, a, largo));
   // il posto libero più vicino a quello voluto; entro: quante caselle al massimo
-  const vicino = ([x, y, n, v], altre, lato, entro = 99) => {
+  const vicino = ([x, y, n, v], altre, lato, largo, entro = 99) => {
     const L = [];
     for (let b = 0; b < lato; b++)
-      for (let a = 0; a < lato; a++) if (libera([a, b, n, v], altre, lato)) L.push([Math.hypot(a - x, b - y), [a, b, n, v]]);
+      for (let a = 0; a < lato; a++)
+        if (libera([a, b, n, v], altre, lato, largo)) L.push([Math.hypot(a - x, b - y), [a, b, n, v]]);
     L.sort((a, b) => a[0] - b[0]);
     return L[0]?.[0] <= entro ? L[0][1] : null;
   };
-  const ok = (navi, lato, tipi) =>
+  const ok = (navi, lato, tipi, largo) =>
     Array.isArray(navi) &&
     navi.length === tipi.length &&
     navi.every(
@@ -23,15 +25,16 @@ const Flotta = (() => {
         n.every(Number.isInteger) &&
         n[2] === tipi[i] &&
         (n[3] === 0 || n[3] === 1) &&
-        libera(n, navi.slice(0, i), lato),
+        libera(n, navi.slice(0, i), lato, largo),
     );
-  const caso = (lato, tipi) => {
+  const caso = (lato, tipi, largo) => {
     for (;;) {
       const navi = [];
       for (const n of tipi) {
         const posti = [];
         for (let y = 0; y < lato; y++)
-          for (let x = 0; x < lato; x++) for (const v of [0, 1]) if (libera([x, y, n, v], navi, lato)) posti.push([x, y, n, v]);
+          for (let x = 0; x < lato; x++)
+            for (const v of [0, 1]) if (libera([x, y, n, v], navi, lato, largo)) posti.push([x, y, n, v]);
         if (!posti.length) break;
         navi.push(posti[Math.floor(Math.random() * posti.length)]);
       }

@@ -91,7 +91,11 @@ const T = (n, c, x = '') => {
   );
   T('niente codice dentro', await J(() => !document.querySelector('.meme figcaption i')));
   await p.screenshot({ path: OUT + 'mem_leggi.png' });
-  for (let i = 0; i < 8; i++) await p.click('[data-a=memP]');
+  // le legge uno dal telefono; il computer può farlo lo stesso, con «Fai da qui»
+  for (let i = 0; i < 8; i++) {
+    if (await p.locator('[data-a=qui]').count()) await p.click('[data-a=qui]');
+    await p.click('[data-a=memP]');
+  }
   T('si vota', await J(() => S.R.s === 'voto'));
   await F[0].waitForSelector('.o button');
   T(
@@ -251,6 +255,7 @@ const T = (n, c, x = '') => {
       );
     }
     if (i === 2) T('niente codice nelle scritte', await J(() => !document.querySelector('.meme .scritta *, .meme figcaption *')));
+    if (await p.locator('[data-a=qui]').count()) await p.click('[data-a=qui]');
     await p.click('[data-a=memP]');
   }
   /* la foto non fa ridere: si cambia anche quando qualcuno ha già scritto */

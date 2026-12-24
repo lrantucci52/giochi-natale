@@ -31,7 +31,7 @@ document.addEventListener('keydown', e => {
   // Intesa vincente: la barra ferma il tempo, e non tocca mai il pulsante sotto (due colpi non segnano la risposta)
   if (e.key === ' ' && S.view === 'game' && S.R?.g === 'intesa' && S.R.s === 2 && !side && !shotOn && !$('#regole').open) {
     e.preventDefault();
-    if (e.repeat || S.R.hold || turnoDi(turno(), 'fermaI')) return; // con il telefono ferma chi gioca
+    if (e.repeat || S.R.hold || tel(S.R.ps[2])) return; // se ha il telefono, ferma chi indovina da lì
     ACT.fermaI();
     return render({});
   }
@@ -55,6 +55,7 @@ document.addEventListener('keyup', e => {
   hold(0);
 });
 $('#regole').addEventListener('close', () => {
+  $('#regole').className = '';
   if (S.R && !S.R.man2 && !side) play();
   render();
 });

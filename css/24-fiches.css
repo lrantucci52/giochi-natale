@@ -1,0 +1,211 @@
+/* Le fiches (js/comune/fiches.js) e il tavolo del banco, sulla TV e sul telefono */
+.fiche {
+  display: block;
+  width: 100%;
+}
+.colonna {
+  position: relative;
+  display: block;
+  width: var(--fi, 3.4rem);
+  height: var(--fi, 3.4rem);
+}
+.colonna i,
+.pilam i {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--i) * var(--fi, 3.4rem) * 0.085);
+  width: 100%;
+  font-style: normal;
+}
+.colonna i:first-child .fiche {
+  filter: drop-shadow(0 0.25rem 0.3rem #0008);
+}
+.fic {
+  --fi: clamp(26px, calc(var(--cw) * 0.72), 4.4rem);
+}
+.fic.mini {
+  --fi: clamp(20px, calc(var(--cw) * 0.45), 2.6rem);
+}
+.fic .colonna {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.fic > b {
+  position: absolute;
+  left: calc(var(--fi) * 0.62);
+  transform: translateY(-50%);
+  font-size: max(14px, 1.3rem);
+  text-shadow: 0 1px 4px #000a;
+}
+.bjscritta svg {
+  position: absolute;
+  width: min(46rem, 62vw);
+  transform: translateX(-50%);
+  fill: #ffffff52;
+  font-weight: 700;
+}
+.bjtot span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.15rem 0.7rem;
+  border-radius: 2rem;
+  background: #fff;
+  color: #000;
+  font-size: max(14px, 1.25rem);
+  font-weight: 750;
+  box-shadow: 0 0.15rem 0.6rem #0006;
+}
+.bjtot.bene span {
+  background: #ffd60a;
+}
+.bjtot.male span {
+  background: #ff3b30;
+  color: #fff;
+}
+.suoi .davanti {
+  box-shadow:
+    0 0 0 0.2rem #ffd60a,
+    0 0.3rem 0.9rem #0007;
+}
+.chi.banco {
+  padding: 0.5rem 1.1rem;
+}
+.chi.stretta {
+  flex-direction: column;
+  gap: 0;
+  padding: 0.3rem 0.6rem;
+  border-radius: 1.2rem;
+}
+.chi.stretta .av {
+  display: none;
+}
+.chi.stretta b {
+  max-width: 7rem;
+}
+.spento {
+  opacity: 0.45;
+}
+.tvfic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 5.4rem));
+  gap: 0.7rem;
+}
+.tvfic button {
+  padding: 0;
+  transition: transform 0.12s;
+}
+.tvfic button:hover {
+  transform: translateY(-0.3rem);
+}
+.tvfic button:disabled {
+  opacity: 0.35;
+}
+/* telefono */
+.panno1 {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 40%, #2b805a, #174f37);
+  color: #fff;
+}
+.panno1:not(.bancom) {
+  flex: 1;
+  min-height: 190px;
+}
+.panno1 small {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pilam {
+  --fi: 104px;
+  position: relative;
+  width: var(--fi);
+  height: var(--fi);
+  margin-top: 60px;
+  padding: 0;
+}
+.pilam i:last-child {
+  animation: cadef 0.22s cubic-bezier(0.3, 0.8, 0.4, 1);
+}
+@keyframes cadef {
+  from {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+.pilam.vuota {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: 150px;
+  height: 150px;
+  border: 2px dashed #ffffff66;
+  border-radius: 50%;
+  color: #ffffffd0;
+  font-size: 16px;
+}
+.cifram {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.tagli {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  justify-items: center;
+}
+.tagli button {
+  width: 100%;
+  max-width: 92px;
+  padding: 0;
+  transition: transform 0.1s;
+}
+.tagli button:active {
+  transform: scale(0.92);
+}
+.tagli button:disabled {
+  opacity: 0.3;
+}
+.filac {
+  display: flex;
+  justify-content: center;
+}
+.filac .faccina {
+  width: var(--w);
+  flex: none;
+  border-radius: calc(var(--w) * 0.06);
+}
+.filac .faccina + .faccina {
+  margin-left: calc(var(--w) * -0.56);
+}
+.manibj {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.manibj > div {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 18px;
+}
+.manibj .ora {
+  box-shadow: inset 0 0 0 3px var(--ac);
+}
+.manibj b {
+  margin-top: 6px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.manibj small {
+  color: var(--mu);
+  font-size: 15px;
+}

@@ -21,6 +21,10 @@ const Comando = {
     'pt',
     'undo',
     'zero',
+    'lupI',
+    'briG', // le carte in mano non passano dai Comandi
+    'unoG',
+    'unoJ',
   ],
   scegli() {
     if (S.soloPc) return;
@@ -78,6 +82,7 @@ const Comando = {
     return box.filter(
       e =>
         !e.disabled &&
+        !e.dataset.pc &&
         !pc.has(e.dataset.a) &&
         e.offsetParent &&
         !Comando.MAI.includes(e.dataset.a) &&
