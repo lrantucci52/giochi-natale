@@ -631,7 +631,11 @@ main.dis {
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
+.dparola .lunga {
+  font-size: 17px; /* due righe al massimo: sui telefoni piccoli i pulsanti restano in vista */
+}
 .dparola span {
+  flex: none;
   color: var(--mu);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -642,7 +646,7 @@ main.dis {
 }
 .foglio {
   display: block;
-  width: min(100%, calc(100dvh - 330px));
+  width: min(100%, calc(100dvh - 344px));
   min-width: 200px;
   aspect-ratio: 1;
   margin: 0 auto;

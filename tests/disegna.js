@@ -104,7 +104,21 @@ const T = (n, c, x = '') => {
     T('annulla dopo aver pulito', (await uguali(f)) && (await J(() => Quadro.tela.linee.length > 3)));
     await f.screenshot({ path: OUT + `dis_tel_${i}.png` });
     await p.screenshot({ path: OUT + `dis_tv_${i}.png` });
-    T('sta in una schermata', await f.evaluate(() => document.scrollingElement.scrollHeight <= innerHeight + 1));
+    // con tutte le parole, anche le più lunghe: i pulsanti non devono finire sotto lo schermo
+    const tutte = await J(() => TESTI.disegna.map(x => x.t ?? x)),
+      alte = await f.evaluate(tutte => {
+        const b = document.querySelector('.dparola b'),
+          prima = [b.textContent, b.className];
+        const no = tutte.filter(t => {
+          b.textContent = t;
+          b.className = t.length > 16 ? 'lunga' : '';
+          const cd = document.querySelector('#cd');
+          return cd.scrollWidth > cd.offsetWidth + 1 || document.scrollingElement.scrollHeight > innerHeight + 1;
+        });
+        [b.textContent, b.className] = prima;
+        return no;
+      }, tutte);
+    T('sta in una schermata', tutte.length > 50 && !alte.length, `${alte.length} di ${tutte.length} ${alte.slice(0, 4).join(', ')}`);
     await p.reload();
     await p.waitForFunction(() => S.net && Tel.su);
     T('TV ricaricata: il disegno torna', await uguali(f));

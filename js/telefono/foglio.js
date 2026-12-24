@@ -114,7 +114,7 @@ Object.assign(V, {
     });
     m.className = 'dis';
     return [
-      el('p', { class: 'dparola' }, el('b', {}, s.w), el('span', { id: 'cd', 'data-fine': s.fine }, '')),
+      el('p', { class: 'dparola' }, el('b', { class: s.w.length > 16 ? 'lunga' : '' }, s.w), el('span', { id: 'cd', 'data-fine': s.fine }, '')),
       F.e,
       el(
         'div',
