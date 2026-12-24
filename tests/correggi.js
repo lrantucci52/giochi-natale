@@ -128,6 +128,43 @@ const T = (n, ok, extra = '') => {
     }, g);
     T(`${g}: punti corretti e annullati`, r.su === (g === 'sapientoni' ? 100 : 1) && r.giu && r.n > 1, r);
   }
+  /* fiches: a mano aperta arrivano alla prossima, il pannello non mostra carte e una correzione vecchia non si annulla */
+  for (const g of ['blackjack', 'poker']) {
+    const r = await J(g => {
+      start(g);
+      if (S.R.s === 'set') ACT.tavV();
+      const R = S.R,
+        vai = f => {
+          for (let k = 0; k < 400 && !f(); k++) G[g].end(R);
+        },
+        v = () => corrRighe(R).map(x => x.v);
+      vai(() => R.p === 'tira');
+      ACT.side('corr');
+      render({});
+      const x = corrRighe(R)[0],
+        fi = R.fi[0];
+      ACT.corr(`${x.k}|${x.id}|${x.v + 500}`);
+      const dopo = [v()[0] - x.v, R.fi[0] - fi];
+      ACT.corrU();
+      const torna = v()[0] === x.v;
+      ACT.corr(`${x.k}|${x.id}|${x.v + 500}`);
+      render({});
+      const html = $('#side').innerHTML,
+        carte = Francese.NUM.some(n => html.includes(n + ' di'));
+      ACT.side();
+      const giro = R.giro;
+      vai(() => R.giro > giro || R.s === 'fine');
+      const arrivate = R.regalo === null;
+      const ora = v().join();
+      ACT.side('corr');
+      ACT.corrU();
+      const ferma = v().join() === ora;
+      ACT.side();
+      render({});
+      return { dopo, torna, carte, arrivate, ferma };
+    }, g);
+    T(`${g}: fiches date a mano aperta`, r.dopo.join() === '500,0' && r.torna && !r.carte && r.arrivate && r.ferma, r);
+  }
   // un gioco che non ha niente da correggere lo dice
   await J(() => (start('vero'), ACT.side('corr'), render({})));
   T('gli altri giochi rimandano alla classifica', /si correggono in Classifica/.test(await J(() => $('#side').innerText)));

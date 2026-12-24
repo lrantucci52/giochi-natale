@@ -347,6 +347,25 @@ module.exports = () => {
               : [],
           )
         : [],
+    // le due carte in mano: chi ha lasciato o non le ha mostrate non le fa vedere mai. Si cambiano con altre due del mazzo;
+    // a carte scoperte la percentuale di vittoria è già scritta e non cambia
+    poker: R =>
+      R.s === 'gioco' && R.mz.length > 9
+        ? R.mani.flatMap((L, k) =>
+            L?.length && !(R.scop[k] && !R.lascia[k])
+              ? [
+                  {
+                    che: 'le carte in mano',
+                    vede: [R.po[k], ...inMano(R, k)],
+                    fa: r => {
+                      [r.mani[k][0], r.mz[0]] = [r.mz[0], r.mani[k][0]];
+                      [r.mani[k][1], r.mz[1]] = [r.mz[1], r.mani[k][1]];
+                    },
+                  },
+                ]
+              : [],
+          )
+        : [],
     // la carta coperta del banco: non la vede nessuno, neanche dopo che il banco l'ha guardata
     blackjack: R =>
       R.s === 'gioco' && R.bn.length > 1 && !R.scop

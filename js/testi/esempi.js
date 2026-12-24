@@ -1,5 +1,6 @@
 // Un turno tipo, mostrato nelle regole di ogni gioco.
 const ESEMPI = {
+ "poker": "Anna ha due re, Luca asso e 9. Sul tavolo escono re, 9, 4, 2 e 9. Anna ha un full di re, Luca solo un tris di 9: se Luca non lascia prima, il piatto è di Anna.",
  "tressette": "Anna comincia con il re di coppe. Luca ha coppe e deve rispondere: mette il 4. Sara gioca il tre di coppe, la carta più alta, e prende due terzi di punto.",
  "briscola": "Briscola: coppe. Anna gioca il tre di denari, Luca l’asso di denari: sta prendendo lui, 21 punti. Poi Sara mette il due di coppe: è briscola e prende tutto lei.",
  "uno": "Sul tavolo c’è il 7 rosso. Anna gioca il 7 blu: ora comanda il blu. Luca non ha né blu né 7: pesca una carta, è il 3 blu, e può giocarla subito.",

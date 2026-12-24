@@ -21,7 +21,7 @@ const telStato = () =>
     : Tel.su
       ? ''
       : 'Mi collego alla rete dei telefoni…';
-const TURNI = ['mira', 'tris', 'tabellone', 'mano', 'bj']; // schermate che ha solo chi è di turno
+const TURNI = ['mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso
@@ -307,7 +307,7 @@ const Tel = {
       s &&
       R &&
       !R.b &&
-      !(['mano', 'bj'].includes(s.v) && s.lib) &&
+      !(['mano', 'bj', 'poker'].includes(s.v) && s.lib) &&
       tastiDi(s).length &&
       ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca')
     )

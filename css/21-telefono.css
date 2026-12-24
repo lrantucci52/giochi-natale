@@ -1453,6 +1453,10 @@ main.c .cm {
   column-gap: 12px;
   align-items: center;
 }
+/* mai più larga dello schermo, nemmeno per un attimo mentre la pagina cambia: se no il telefono allarga tutto */
+img {
+  max-width: 100%;
+}
 .k .disegno {
   grid-row: 1 / 3;
   width: 68px;

@@ -111,6 +111,7 @@ node tests/varianti.js                       ogni variante cambia davvero la par
 node tests/regole.js                         arbitro scritto dai regolamenti, non dal codice: migliaia di partite a caso
 node tests/correggi.js                       correggere la partita dallo schermo principale
 node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti suoi; frase scelta dal telefono; pause
+node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
