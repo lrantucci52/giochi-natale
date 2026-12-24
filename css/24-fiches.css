@@ -30,6 +30,17 @@
   position: absolute;
   transform: translate(-50%, -50%);
 }
+.mucchio {
+  position: absolute;
+  display: flex;
+  gap: calc(var(--fi) * 0.08);
+  transform: translate(-50%, -50%);
+}
+.fic .mucchio .colonna {
+  position: relative;
+  flex: none;
+  transform: none;
+}
 .fic > b {
   position: absolute;
   left: calc(var(--fi) * 0.62);
@@ -73,6 +84,7 @@
 .chi.stretta {
   flex-direction: column;
   gap: 0;
+  max-width: var(--posto);
   padding: 0.3rem 0.6rem;
   border-radius: 1.2rem;
 }
@@ -80,7 +92,16 @@
   display: none;
 }
 .chi.stretta b {
-  max-width: 7rem;
+  max-width: 100%;
+}
+.fic > b.sopraf {
+  left: 0;
+  top: calc(var(--fi) * (-0.72 - var(--i) * 0.085));
+  transform: translate(-50%, -50%);
+}
+.fic > b.sin {
+  left: auto;
+  right: calc(var(--fi) * 0.62);
 }
 .spento {
   opacity: 0.45;
@@ -114,6 +135,18 @@
 .panno1:not(.bancom) {
   flex: 1;
   min-height: 190px;
+}
+.bancom {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 10px 16px;
+}
+.bancom p {
+  display: grid;
+}
+.bancom b {
+  font-size: 26px;
+  line-height: 1.1;
 }
 .panno1 small {
   font-size: 15px;
@@ -188,6 +221,12 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
+}
+.manibj.tante {
+  flex-wrap: wrap;
+}
+.manibj.tante > div {
+  flex: 0 0 calc(50% - 6px);
 }
 .manibj > div {
   flex: 1;

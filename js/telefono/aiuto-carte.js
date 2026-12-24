@@ -50,6 +50,69 @@ const AIUTI = {
     ],
   },
 };
+const TRE_CARTE = [
+  [2, 'Tre', '⅓'],
+  [1, 'Due', '⅓'],
+  [0, 'Asso', '1 punto'],
+  [9, 'Re', '⅓'],
+  [8, 'Cavallo', '⅓'],
+];
+AIUTI.tressette = {
+  b: 'Valori',
+  t: 'Quanto valgono le carte',
+  m: 'n',
+  r: [
+    ['testo', 'Dalla più forte alla più debole. Vale per ogni seme.'],
+    ['carte', TRE_CARTE],
+    ['testo', 'Poi il fante, che vale ⅓, e 7, 6, 5 e 4, che non danno punti.'],
+    [
+      'elenco',
+      'I punti',
+      [
+        ['Tre terzi', 'Fanno un punto; a fine mano quello che avanza si butta'],
+        ['Ultima presa', 'Un punto in più'],
+        ['In tutto', '11 punti ogni mano'],
+      ],
+    ],
+    [
+      'elenco',
+      'Le accuse, al primo giro',
+      [
+        ['Tre 3, tre 2 o tre assi', '3 punti, e si dice quale seme manca'],
+        ['Tutti e quattro', '4 punti'],
+        ['Napoletana', 'Asso, due e tre dello stesso seme: 3 punti'],
+      ],
+    ],
+    [
+      'elenco',
+      'I segnali di chi comincia, a coppie',
+      [
+        ['Busso', 'Gioca la tua più alta e, se prendi, torna a questo seme'],
+        ['Striscio', 'Di questo seme ne ho altre, basse'],
+        ['Volo', 'Di questo seme non ne ho più'],
+      ],
+    ],
+  ],
+};
+AIUTI.tressettep = {
+  b: 'Valori',
+  t: 'A perdere: meno punti è meglio',
+  m: 'n',
+  r: [
+    ['testo', 'Dalla più forte alla più debole. Vale per ogni seme.'],
+    ['carte', TRE_CARTE],
+    ['testo', 'Poi il fante, che vale ⅓, e 7, 6, 5 e 4, che non danno punti.'],
+    [
+      'elenco',
+      'I punti',
+      [
+        ['Tre terzi', 'Fanno un punto; quello che avanza si butta'],
+        ['Ultima presa', 'Chi la fa si prende tutto quello che manca a 11'],
+        ['Cappotto', 'Chi li prende tutti e 11 ne segna zero, e gli altri 11 a testa'],
+      ],
+    ],
+  ],
+};
 AIUTI.uno = {
   b: 'Le carte',
   t: 'Che cosa fanno le carte',

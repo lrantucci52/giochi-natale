@@ -15,6 +15,38 @@ main.mia {
 }
 .testam .s {
   grid-row: 2;
+  grid-column: 1 / -1;
+}
+.testab {
+  display: flex;
+  gap: 8px;
+}
+.testab .btn {
+  margin: 0;
+}
+.btn.sm2.occhio {
+  padding: 0 11px;
+}
+.occhio svg {
+  width: 22px;
+  height: 22px;
+}
+/* carte coperte: il dorso sta sopra la carta, e tenendo premuto diventa trasparente */
+.dorso {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.16s;
+  pointer-events: none;
+}
+.coperte .dorso {
+  opacity: 1;
+}
+.coperte.sbircia .dorso {
+  opacity: 0;
+}
+.coperte .cartam.no::after {
+  opacity: 0;
 }
 .btn.sm2 {
   width: auto;
@@ -274,4 +306,22 @@ p.giocam {
 .righec small {
   color: var(--mu);
   font-size: 15px;
+}
+.segnali {
+  display: flex;
+  gap: 8px;
+}
+.segnali .btn {
+  flex: 1;
+  margin: 0;
+  padding: 0 6px;
+}
+.segnali .btn[aria-pressed] {
+  background: var(--ac);
+  color: #fff;
+}
+@media (max-width: 350px) {
+  main.mia .testam h1 {
+    font-size: 22px;
+  }
 }

@@ -142,6 +142,8 @@
       "js/giochi/navale.js",
       "js/giochi/tris.js",
       "js/giochi/briscola.js",
+      "js/giochi/tressette.js",
+      "js/giochi/blackjack.js",
       "js/giochi/uno.js",
       "js/giochi/sapientoni.js",
       "js/giochi/trivia.js",

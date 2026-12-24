@@ -23,6 +23,10 @@ const Comando = {
     'zero',
     'lupI',
     'briG', // le carte in mano non passano dai Comandi
+    'treG',
+    'treS',
+    'treA',
+    'treF',
     'unoG',
     'unoJ',
   ],

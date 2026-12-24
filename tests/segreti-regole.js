@@ -317,6 +317,26 @@ module.exports = () => {
               : [];
           })
         : [],
+    // due carte in mano a due persone si scambiano. Quella appena pescata si mostra a tutti, quindi non si tocca. Le scambiate
+    // hanno lo stesso valore e nessuna delle due deve cambiare le accuse o le carte permesse di chi non c'entra
+    tressette: R =>
+      ['scarta', 'tira', 'presa'].includes(R.p) && R.s === 'gioco' && !R.guarda
+        ? R.mani.flatMap((L, k) => {
+            const j = (k + 1) % R.po.length,
+              libera = q => R.mani[q].findIndex(c => R.nuova?.[q] !== c),
+              a = libera(k),
+              b = libera(j);
+            return a < 0 || b < 0
+              ? []
+              : [
+                  {
+                    che: 'le carte in mano',
+                    vede: [R.po[k], R.po[j], ...inMano(R, k), ...inMano(R, j)],
+                    fa: r => ([r.mani[k][a], r.mani[j][b]] = [r.mani[j][b], r.mani[k][a]]),
+                  },
+                ];
+          })
+        : [],
     // la carta scambiata è una del mazzo: la TV non deve cambiare. Chi ha contestato un +4 vede le carte di chi l'ha giocato
     uno: R =>
       R.s === 'gioco' && !['conta', 'dopo'].includes(R.p) && !R.guarda && R.mz.length
@@ -336,6 +356,23 @@ module.exports = () => {
                 ]
               : [],
           )
+        : [],
+    // la carta coperta del banco: non la vede nessuno, neanche dopo che il banco l'ha guardata
+    blackjack: R =>
+      R.s === 'gioco' && R.bn.length > 1 && !R.scop
+        ? [
+            {
+              che: 'la carta coperta del banco',
+              vede: [],
+              fa: r => {
+                const ventuno = bjBanco21(r),
+                  k = r.mz.findIndex(
+                    c => c !== r.bn[1] && Francese.num(c) !== Francese.num(r.bn[1]) && (bjTot([r.bn[0], c]).n === 21) === ventuno,
+                  );
+                if (k >= 0 && k < r.mz.length - 8) [r.bn[1], r.mz[k]] = [r.mz[k], r.bn[1]];
+              },
+            },
+          ]
         : [],
     bomba: R => (R.s === 1 && R.end ? [{ che: 'quando scoppia', vede: [], fa: r => (r.end += 7000) }] : []),
     lupus: R => {

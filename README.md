@@ -93,6 +93,8 @@ node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, co
 node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del gioco, Soft e Normale, dati salvati, versione nuova
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
+node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
+node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi

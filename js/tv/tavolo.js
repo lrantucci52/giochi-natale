@@ -23,6 +23,8 @@ const lati = R => (R.cop ? 2 : R.po.length),
       t = L.length > 1 && L.every(i => P(i)?.team && P(i).team === P(L[0]).team) && T(P(L[0]).team);
     return t ? t.name : names(L);
   };
+// il nome di un lato: la persona, o la coppia
+const chiLato = (R, l) => (R.cop ? nomeLato(R, l) : name(delLato(R, l)[0]));
 const seduto = (R, id) => R.po.indexOf(id);
 // chi si siede: prima chi c'è davvero, poi chi ha il telefono, poi chi ha giocato meno. A coppie si rispettano le squadre
 const siede = (g, n, cop, resta = []) => {

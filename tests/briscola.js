@@ -242,7 +242,7 @@ const T = (n, c, x = '') => {
     await F[1].evaluate(() => document.documentElement.scrollHeight <= innerHeight + 4),
     await F[1].evaluate(() => document.documentElement.scrollHeight + ' ' + innerHeight),
   );
-  await F[1].locator('.sm2').tap();
+  await F[1].locator('.sm2:not(.occhio)').tap();
   await F[1].screenshot({ path: OUT + 'briscola_aiuto.png' });
   await J(() => {
     ACT.pausa();

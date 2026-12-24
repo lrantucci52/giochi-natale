@@ -6,6 +6,15 @@ const Mano = {
   su: null, // la carta alzata
   via: null, // la carta appena giocata: { c, k, da }
   box: null,
+  coperte: false, // le carte girate, per chi ha qualcuno accanto: tenendo premuto si sbirciano
+  copri(si) {
+    Mano.coperte = si;
+    Mano.su = null;
+    vibra(12);
+    disegna();
+  },
+  sbircia: si => Mano.box?.classList.toggle('sbircia', si),
+  segno: '', // il segnale da dire con la carta (s.sgn: [[lettera, nome]]; in s.o c'è «carta|lettera» se con quella carta si può)
   // le carte divise in righe, senza spezzare un colore se si può; se le righe non bastano per tutte, null
   righe(L, r, gruppo, max) {
     const n = L.length,
@@ -72,6 +81,8 @@ const Mano = {
       // una riga sola si apre a ventaglio, come in mano
       apre = p.r === 1 && L.length > 2 && p.x < p.w * 0.9;
     if (Mano.su != null && !L.includes(Mano.su)) Mano.su = null;
+    box.classList.toggle('coperte', Mano.coperte);
+    if (!Mano.coperte) Mano.sbircia(false);
     box.style.cssText = `width:${W}px;height:${su + p.h + (p.r - 1) * p.y + (apre ? 14 : 0)}px;--cw:${p.w}px`;
     for (const [c, e] of Mano.carte)
       if (!L.includes(c)) {
@@ -102,6 +113,7 @@ const Mano = {
         e.style.cssText = `transform:${Mano.posto(e.dove)};z-index:${r * 30 + i}`;
         e.className = `cartam ${i === alzata ? 'su' : ''} ${buone && !buone.includes(c) ? 'no' : ''}`;
         e.setAttribute('aria-pressed', i === alzata);
+        e.setAttribute('aria-label', Mano.coperte ? 'Carta coperta' : Mazzo.nome(c, s.m));
         if (nata) {
           e.animate(
             [
@@ -124,10 +136,11 @@ const Mano = {
   },
   posto: ([x, y, g]) => `translate(${x}px,${y}px) rotate(${g || 0}deg)`,
   nuova(c, m) {
-    const e = el('button', { 'aria-label': Mazzo.nome(c, m) });
-    e.innerHTML = Mazzo.faccia(c, m);
+    const e = el('button');
+    e.innerHTML = `${Mazzo.faccia(c, m)}<span class="dorso">${Mazzo.dietro(m)}</span>`;
     let da = null;
     e.addEventListener('pointerdown', ev => {
+      if (Mano.coperte) return Mano.sbircia(true);
       da = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, tira: false };
       e.setPointerCapture?.(ev.pointerId);
     });
@@ -158,11 +171,12 @@ const Mano = {
     e.addEventListener('keydown', ev => {
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       ev.preventDefault();
-      Mano.tocca(c);
+      if (!Mano.coperte) Mano.tocca(c);
     });
     return e;
   },
   buona: c => !!schermo.o?.some(o => o[0] === c),
+  conSegno: (c, x) => !!x && !!schermo.o?.some(o => o[0] === `${c}|${x}`),
   tocca(c) {
     if (Mano.su === c && Mano.buona(c)) return Mano.gioca(c);
     Mano.su = Mano.su === c ? null : c;
@@ -177,7 +191,8 @@ const Mano = {
     Mano.via = { c, k: s.k, da: Date.now() };
     Mano.su = null;
     vibra(20);
-    manda({ t: 'act', k: s.k, a: s.na, v: c });
+    manda({ t: 'act', k: s.k, a: s.na, v: Mano.conSegno(c, Mano.segno) ? `${c}|${Mano.segno}` : c });
+    Mano.segno = '';
     const r = e.getBoundingClientRect(),
       o = e.cloneNode(true);
     o.className = 'cartam vola';
@@ -197,7 +212,7 @@ const Mano = {
 // una carta da guardare, non da toccare
 const cartina = (c, m, sotto, classe = '') => {
   const f = el('span', { class: 'faccina' });
-  f.innerHTML = Mazzo.faccia(c, m);
+  f.innerHTML = classe === 'coperta' ? Mazzo.dietro(m) : Mazzo.faccia(c, m);
   return el('div', { class: `cartina ${classe}` }, f, sotto ? el('small', {}, sotto) : null);
 };
 // quello che c'è sul tavolo, in piccolo: per non dover sempre alzare gli occhi
@@ -222,6 +237,37 @@ const tavoloPiccolo = s =>
         : [el('p', { class: 's' }, s.tx || 'Nessuna carta sul tavolo')]),
     ),
   );
+// i segnali al compagno: se ne sceglie uno, o nessuno, e parte insieme alla carta
+const segnali = (s, su) =>
+  el(
+    'div',
+    { class: 'segnali', role: 'group', 'aria-label': 'Segnale al compagno' },
+    ...s.sgn.map(([x, t]) => {
+      const si = Mano.conSegno(su, x);
+      return el(
+        'button',
+        {
+          class: 'btn sm2',
+          disabled: si ? false : '',
+          'aria-pressed': si && Mano.segno === x,
+          on: {
+            click: () => {
+              Mano.segno = Mano.segno === x ? '' : x;
+              vibra(8);
+              disegna();
+            },
+          },
+        },
+        t,
+      );
+    }),
+  );
+// di solito c'è solo l'occhio in alto; a carte coperte il pulsante per scoprirle sta dove si gioca
+const tastoCopri = () => {
+  const b = el('button', { class: 'btn sm2 occhio', 'aria-label': 'Copri le carte', on: { click: () => Mano.copri(true) } });
+  b.innerHTML = ico('eye-off');
+  return b;
+};
 const tastoAiuto = s =>
   s.aiuto &&
   el(
@@ -240,8 +286,9 @@ Object.assign(V, {
   mano: s => {
     m.className = 'mia';
     Mazzo.prendi(s.m);
+    const cop = Mano.coperte;
     // la carta appena pescata è già alzata
-    if (s.alza != null && Mano.alzata !== s.k) {
+    if (!cop && s.alza != null && Mano.alzata !== s.k) {
       Mano.alzata = s.k;
       Mano.su = s.alza;
     }
@@ -249,11 +296,24 @@ Object.assign(V, {
       altri = s.b?.length || 0,
       // il pulsante per giocare sta accanto agli altri; i quattro colori sono due righe
       basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
-      sopra = 300 + (s.ami ? 74 * s.ami.length : 0) + basso,
+      sopra =
+        300 +
+        (cop ? 34 : 0) +
+        (s.s && innerHeight < 640 ? 10 : 0) +
+        (s.ami ? 74 * s.ami.length : 0) +
+        (s.sgn && !cop ? 54 : 0) +
+        basso,
       su = Mano.su,
       nome = su != null && s.h.includes(su) ? Mazzo.il(su, s.m) : '';
     return [
-      el('div', { class: 'testam' }, el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null, tastoAiuto(s)),
+      el(
+        'div',
+        { class: 'testam' },
+        el('h1', {}, s.t),
+        el('div', { class: 'testab' }, cop ? null : tastoCopri(), tastoAiuto(s)),
+        // quello che direbbe che carte ho non si legge a carte coperte
+        s.s && !(cop && s.sp) ? el('p', { class: 's' }, s.s) : null,
+      ),
       tavoloPiccolo(s),
       ...(s.ami || []).map(([n, L]) =>
         // tante carte: si coprono un po’, ma l’angolo si vede sempre
@@ -261,28 +321,35 @@ Object.assign(V, {
           'div',
           { class: 'amico', style: `--copre:${Math.min(8, (W - 88 - 38) / Math.max(1, L.length - 1) - 38)}px` },
           el('small', {}, `Le carte di ${n}`),
-          el('div', {}, ...L.map(c => cartina(c, s.m))),
+          el('div', {}, ...L.map(c => cartina(c, s.m, '', cop ? 'coperta' : ''))),
         ),
       ),
       Mano.ventaglio(s, W, Math.max(130, innerHeight - sopra - 76)),
-      s.av?.[su] ? el('p', { class: 'f avvisom' }, s.av[su]) : null,
+      s.sgn && !cop ? segnali(s, su) : null,
+      cop
+        ? el('p', { class: 'f avvisom' }, 'Tieni premuto sulle carte per sbirciare')
+        : s.av?.[su]
+          ? el('p', { class: 'f avvisom' }, s.av[su])
+          : null,
       el(
         'div',
-        { class: `tastim ${altri > 3 ? 'due' : ''}` },
-        ...pulsanti(s),
-        s.o?.length
-          ? el(
-              'button',
-              {
-                class: 'btn pri giocam',
-                disabled: su != null && Mano.buona(su) ? false : '',
-                on: { click: () => Mano.gioca(Mano.su) },
-              },
-              nome ? `Gioca ${nome}` : 'Tocca una carta',
-            )
-          : s.o || altri
-            ? null
-            : el('p', { class: 'f giocam' }, 'Intanto puoi già scegliere la carta'),
+        { class: `tastim ${altri > 3 && !cop ? 'due' : ''}` },
+        ...(cop ? [] : pulsanti(s)),
+        cop
+          ? el('button', { class: `btn giocam ${s.o ? 'pri' : ''}`, on: { click: () => Mano.copri(false) } }, 'Scopri le carte')
+          : s.o?.length
+            ? el(
+                'button',
+                {
+                  class: 'btn pri giocam',
+                  disabled: su != null && Mano.buona(su) ? false : '',
+                  on: { click: () => Mano.gioca(Mano.su) },
+                },
+                nome ? `${s.fai || 'Gioca'} ${nome}` : 'Tocca una carta',
+              )
+            : s.o || altri
+              ? null
+              : el('p', { class: 'f giocam' }, 'Intanto puoi già scegliere la carta'),
       ),
     ];
   },
@@ -293,4 +360,5 @@ Object.assign(V, {
   },
 });
 // girato il telefono o cambiata la barra del browser, le carte si rimettono a posto
+for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => Mano.sbircia(false));
 addEventListener('resize', () => schermo?.v === 'mano' && !dito && disegna());

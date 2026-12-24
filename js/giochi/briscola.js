@@ -131,7 +131,6 @@ const briContati = R => {
   good();
   clock(12);
 };
-const briChi = (R, l) => (R.cop ? nomeLato(R, l) : name(delLato(R, l)[0]));
 /* il tavolo */
 const briScena = (R, t) => {
   const n = R.po.length,
@@ -142,7 +141,7 @@ const briScena = (R, t) => {
     cy = t.h / 2,
     carte = [],
     pezzi = [];
-  if (R.p === 'conta' || R.p === 'dopo') return { c, ...briScenaConta(R, t, c, ch) };
+  if (R.p === 'conta' || R.p === 'dopo') return { c, ...filePunti(R, t, c, ch, briVal) };
   const mz = { 2: [0.17, 0.5], 3: [0.17, 0.76], 4: [0.21, 0.24], 6: [0.15, 0.5] }[n],
     mx = mz[0] * t.w,
     my = mz[1] * t.h,
@@ -193,7 +192,7 @@ const briScena = (R, t) => {
       });
     else carte.push({ id: x, x: mx - i * 0.35, y: my - i * 0.5, s: 0.86, giu: 1, z: 3, k: 'nel', da: daMazzo });
   });
-  if (R.mz.length > 1) pezzi.push({ id: 'n', x: mx - c * 0.2, y: my + ch * 0.55, k: 'mucchio', h: `${R.mz.length} carte`, z: 4 });
+  if (R.mz.length > 1) pezzi.push({ id: 'n', x: mx - c * 0.2, y: my + ch * 0.55, k: 'nmazzo', h: `${R.mz.length} carte`, z: 4 });
   // le carte giocate, davanti a chi le ha messe
   R.tav.forEach(([i, x], j) => {
     const q = S0[i],
@@ -228,38 +227,6 @@ const briScena = (R, t) => {
   );
   return { c, carte, pezzi, apre };
 };
-// fine della mano: ogni lato mette in fila le carte che valgono, e i punti salgono
-const briScenaConta = (R, t, c, ch) => {
-  const n = lati(R),
-    righe = n > 4 ? 6 : n,
-    alta = t.h / righe,
-    s = Math.min(0.92, (alta * 0.62) / ch),
-    carte = [],
-    pezzi = [];
-  for (let l = 0; l < n; l++) {
-    const L = [...R.prese[l]].filter(briVal).sort((a, b) => briVal(b) - briVal(a) || a - b),
-      y = alta * (l + 0.5),
-      sx = t.rem * 17.4,
-      dx = t.w - sx - t.rem * 1.5 - c * s,
-      passo = Math.min(c * s * 0.78, dx / Math.max(1, L.length - 1));
-    pezzi.push({
-      id: 'l' + l,
-      x: t.rem * 1.8,
-      y,
-      k: `conto ${R.p === 'dopo' && R.vinta === l ? 'su' : ''}`,
-      h: `<span><span class="facce">${delLato(R, l).map(av).join('')}</span><b>${esc(briChi(R, l))}</b></span><strong class="cifre" data-conta="${R.punti[l]}">${R.punti[l]}</strong>`,
-    });
-    [...R.prese[l].filter(x => !briVal(x)), ...L].forEach(x => {
-      const i = L.indexOf(x);
-      carte.push(
-        i < 0
-          ? { id: x, c: x, x: -c * 2, y, s, giu: 1, o: 0 }
-          : { id: x, c: x, x: sx + (c * s) / 2 + i * passo, y, r: 0, s, z: 10 + i, rit: 0.15 + i * 0.07 },
-      );
-    });
-  }
-  return { carte, pezzi };
-};
 const briLato = R => {
   const conta = R.p !== 'tira' && R.p !== 'presa',
     n = lati(R),
@@ -271,15 +238,15 @@ const briLato = R => {
         ? `<div class="tavvinte">${Array.from(
             { length: n },
             (_, l) =>
-              `<p><span>${esc(briChi(R, l))}${tifoView(R, l)}</span>${R.serve > 1 ? `<i>${Array.from({ length: R.serve }, (_, j) => `<u class="${j < R.vv[l] ? 'si' : ''}"></u>`).join('')}</i>` : ''}${vista ? `<b class="cifre">${briSomma(R.prese[l])}</b>` : ''}</p>`,
+              `<p><span>${esc(chiLato(R, l))}${tifoView(R, l)}</span>${R.serve > 1 ? `<i>${Array.from({ length: R.serve }, (_, j) => `<u class="${j < R.vv[l] ? 'si' : ''}"></u>`).join('')}</i>` : ''}${vista ? `<b class="cifre">${briSomma(R.prese[l])}</b>` : ''}</p>`,
           ).join('')}</div>`
         : '';
   if (R.s === 'fine')
-    return `${big(R.vince == null ? 'Pari!' : `${R.cop ? 'Vincono' : 'Vince'} ${esc(briChi(R, R.vince))}!`, 'l')}${partita}${tavFine(R)}`;
+    return `${big(R.vince == null ? 'Pari!' : `${R.cop ? 'Vincono' : 'Vince'} ${esc(chiLato(R, R.vince))}!`, 'l')}${partita}${tavFine(R)}`;
   if (conta)
     return R.p === 'conta'
       ? `${big('Contiamo i punti', 'l')}${partita}`
-      : `${big(R.vinta == null ? 'Pari: la mano non conta' : `La mano è di ${esc(briChi(R, R.vinta))}`, 'l')}${partita}${btn('briA', 'Prossima mano', 'pri')}`;
+      : `${big(R.vinta == null ? 'Pari: la mano non conta' : `La mano è di ${esc(chiLato(R, R.vinta))}`, 'l')}${partita}${btn('briA', 'Prossima mano', 'pri')}`;
   const sopra =
     R.p === 'tira'
       ? turnoT(R)
@@ -309,8 +276,8 @@ const briTel = (R, id) => {
     const l = k < 0 ? R.tifo[id] : latoT(R, k),
       vinto = l != null && l === R.vince;
     return attendi(
-      vinto ? 'Hai vinto!' : `${R.cop ? 'Vincono' : 'Vince'} ${briChi(R, R.vince)}`,
-      `${R.punti.map((p, x) => `${briChi(R, x)} ${p}`).join(', ')}.`,
+      vinto ? 'Hai vinto!' : `${R.cop ? 'Vincono' : 'Vince'} ${chiLato(R, R.vince)}`,
+      `${R.punti.map((p, x) => `${chiLato(R, x)} ${p}`).join(', ')}.`,
     );
   }
   if (conta) return attendi('Si contano i punti', 'Guarda la TV.');

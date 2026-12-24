@@ -88,7 +88,10 @@ Object.assign(V, {
   },
   bj: s => {
     m.className = 'mia';
-    const alta = Math.max(84, Math.min(190, (innerHeight - 420) / (s.mn.length > 1 ? 1.15 : 1))),
+    const righe = Math.ceil(s.mn.length / 2),
+      sotto = Math.max(0, Math.ceil((s.b?.length || 0) / 2) - 1) * 64 + (s.s ? (s.s.length > 36 ? 52 : 26) : 0),
+      alta = Math.max(56, Math.min(210, (innerHeight - 418 - sotto - (righe - 1) * 80) / righe)),
+      altaBanco = Math.max(58, Math.min(100, innerHeight * 0.115)),
       fila = (L, h) => {
         const w = Math.min(
           h * Francese.forma,
@@ -106,10 +109,10 @@ Object.assign(V, {
       };
     return [
       el('div', { class: 'testam' }, el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null, tastoAiuto(s)),
-      el('div', { class: 'panno1 bancom' }, el('small', {}, `Banco ${s.bt}`), fila(s.bn, 84)),
+      el('div', { class: 'panno1 bancom' }, el('p', {}, el('small', {}, 'Banco'), el('b', {}, s.bt)), fila(s.bn, altaBanco)),
       el(
         'div',
-        { class: 'manibj' },
+        { class: `manibj ${s.mn.length > 2 ? 'tante' : ''}` },
         ...s.mn.map(h =>
           el('div', { class: h.ora ? 'ora' : '' }, fila(h.c, alta), el('b', {}, h.t), el('small', {}, `Puntata ${h.b}`)),
         ),
