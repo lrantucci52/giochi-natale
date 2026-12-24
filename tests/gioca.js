@@ -71,7 +71,7 @@ fs.mkdirSync(OUT, { recursive: true });
           r.push('tagliato: ' + e.textContent.slice(0, 40));
       });
       const t = document.querySelector('#app').innerText;
-      for (const x of ['undefined', 'NaN', '[object', 'null']) if (t.includes(x)) r.push('testo ' + x);
+      for (const x of [/undefined/, /NaN/, /\[object/, /\bnull\b/]) if (x.test(t)) r.push('testo ' + x);
       return r.slice(0, 4);
     });
     if (L.CATTIVI) (await L.pulita(p)).forEach(x => note('TV ' + k, x));
@@ -281,6 +281,23 @@ fs.mkdirSync(OUT, { recursive: true });
       }
       const x = R(has('ocaS'));
       if (x) return void (await click(x[0], x[1]));
+    }
+    // La corsa: si corre a salti, disegnare ogni fotogramma qui sarebbe lentissimo
+    if (g === 'cavalli' && st.s === 'corsa') {
+      await p.evaluate(() => {
+        Pista.t += 2.5;
+        Pista.muovi();
+      });
+      await p.clock.runFor(40);
+      return 'attesa';
+    }
+    if (g === 'cavalli' && st.s === 'punta') {
+      const x = R(has('cavP'));
+      if (x) return void (await click(x[0], x[1]));
+      if (NT && Math.random() < 0.8) {
+        await att(200);
+        return 'attesa';
+      }
     }
     // Taboo: chi ha la carta sul telefono la gioca da lì; se nessuno preme lo si fa sulla TV
     if (g === 'tabu' && st.s === 2 && Math.random() < 0.9) {

@@ -3,7 +3,7 @@ V.cavalli = s => [
   el('h1', {}, s.t),
   el(
     'div',
-    { class: 'punta' },
+    { class: 'puntate' },
     ...s.c.map(([c, nome, p, pt, scuro], k) =>
       el(
         'button',

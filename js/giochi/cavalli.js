@@ -64,7 +64,7 @@ const cavScheda = (R, k) => {
     chi = cavCon(R, k),
     voce = R.b && cavVoce(R),
     posto = R.s === 'arrivo' ? R.ord.indexOf(k) + 1 : 0,
-    dentro = `<span class="su">${cavNum(k)}<b class="posto" data-posto="${k}">${posto ? posto + 'º' : ''}</b></span><b class="nome">${esc(t.t)}</b><small class="d">${esc(t.d)}</small><span class="quota"><b>${x.p}%</b><small>${punti(x.pt)}</small></span><span class="chi ${chi.length > 8 ? 'folla' : ''}">${chi.map(av).join('')}</span>`,
+    dentro = `<span class="su">${cavNum(k)}<b class="posto" data-posto="${k}">${posto ? posto + 'º' : ''}</b></span><b class="nome">${esc(t.t)}</b>${R.s === 'punta' ? `<small>${esc(t.d)}</small>` : ''}<span class="quota"><b>${x.p}%</b><small>${punti(x.pt)}</small></span><span class="chi ${chi.length > 8 ? 'folla' : ''}">${chi.map(av).join('')}</span>`,
     classe = `cavallo ${posto === 1 ? 'primo' : ''}`;
   return voce
     ? `<button class="${classe}" data-a="cavP" data-v="${k}" style="--h:${CAV_COLORI[k]}" aria-label="${esc(t.t)}, numero ${k + 1}, vince ${x.p} volte su 100">${dentro}</button>`
@@ -145,7 +145,7 @@ G.cavalli = {
             ? `${manca.length > 1 ? 'Mancano' : 'Manca'} <b>${NN(manca)}</b>`
             : `Hanno puntato in ${n} su ${w.length}`;
       sotto = `${
-        voce && voci.length > 1 && voci.length < 11
+        voce && voci.length > 1 && voci.length < 9
           ? `<div class="row many">${voci.map(i => `<button class="chip" data-a="man" data-v="${i}" aria-pressed="${i === voce}">${av(i)}${N(i)}${i in R.b.v ? `&ensp;${cavNum(R.b.v[i])}` : ''}</button>`).join('')}</div>`
           : ''
       }${R.b.corre ? time('breve') : ''}${btn('chiudiV', n ? `Si parte: ${n} di ${w.length}` : 'Si parte', n === w.length ? 'pri' : '')}`;
@@ -158,9 +158,9 @@ G.cavalli = {
       titolo = `Vince <b>${esc(cavNome(R, k))}</b>`;
       sotto = `<p class="mid cavfine"><span>${
         v.length ? seGara(`${punti(R.c[k].pt)} a <b>${NN(v)}</b>`, `Bravi: <b>${NN(v)}</b>`) : 'Nessuno ci aveva puntato'
-      }</span>${b.chi.length ? `<span>${ico('beer')}<b>${b.chi.length < 6 ? NN(b.chi) : tutti ? 'Tutti' : `In ${b.chi.length}`}</b>&nbsp;${b.t}</span>` : ''}</p>${again('Altra corsa')}`;
+      }</span>${b.chi.length ? `<span>${ico('beer')} <b>${b.chi.length < 6 ? NN(b.chi) : tutti ? 'Tutti' : `In ${b.chi.length}`}</b> ${b.t}</span>` : ''}</p>${again('Altra corsa')}`;
     }
-    return `<div class="cavalli"><p class="big l cronaca" id="cronaca" role="status">${titolo}</p><div class="cavcampo" id="cavCampo"></div><div class="cavschede n${R.c.length}">${R.c.map((_, k) => cavScheda(R, k)).join('')}</div><div class="cavsotto">${sotto}</div></div>`;
+    return `<div class="cavalli ${R.s}"><p class="big l cronaca" id="cronaca" role="status">${titolo}</p><div class="cavcampo" id="cavCampo"></div><div class="cavschede n${R.c.length}">${R.c.map((_, k) => cavScheda(R, k)).join('')}</div><div class="cavsotto">${sotto}</div></div>`;
   },
   chiuso: (R, b) => {
     R.gio = b.v;

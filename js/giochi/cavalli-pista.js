@@ -5,7 +5,7 @@ const PISTA_L = 150, // quanto è lunga
   CORSIA = 0.95,
   CAV_MANTI = ['#7a4524', '#2b2320', '#b98a5a', '#d8d0c4', '#94552c', '#4c3a31', '#a39f9d', '#c9a27a'];
 /* IL COPIONE: l’arrivo è già deciso, qui si inventa come ci si arriva. Per ogni cavallo t il tempo al traguardo e d quanto sta
-   avanti o indietro rispetto a un passo regolare, in sette punti della corsa. Chi vince quasi sempre rimonta da dietro. */
+   avanti o indietro rispetto a un passo regolare, in sette punti della corsa, f in quanto si ferma. Chi vince quasi sempre rimonta da dietro. */
 const pistaCopione = ord => {
   const r = [],
     a = (x, y) => x + Math.random() * (y - x),
@@ -17,7 +17,7 @@ const pistaCopione = ord => {
     const d = [0, a(-1.2, 1.4), a(-3.4, 3.4), a(-4, 4), a(-3.4, 3.4), a(-1.6, 1), 0];
     if (!posto) [d[4], d[5]] = rimonta ? [a(-4.4, -2.2), a(-2, -0.8)] : [a(0.5, 2), a(0.2, 0.9)];
     else if (posto === duello) [d[4], d[5]] = [a(1.5, 3.4), a(1.2, 2)];
-    r[k] = { t: +t.toFixed(3), d: d.map(x => +x.toFixed(2)), f: +Math.random().toFixed(2) };
+    r[k] = { t: +t.toFixed(3), d: d.map(x => +x.toFixed(2)), f: posto ? +a(0.6, 1).toFixed(2) : 1.6 };
   });
   return r;
 };
@@ -43,8 +43,8 @@ const pistaDove = (x, t) => {
     );
   };
   if (t < x.t) return dentro(t / x.t);
-  // dopo il traguardo rallenta fino a fermarsi
-  return PISTA_L + (PISTA_L / x.t) * 1.05 * 1.5 * (1 - Math.exp(-(t - x.t) / 1.5));
+  // dopo il traguardo rallenta fino a fermarsi: chi ha vinto più avanti degli altri, da solo
+  return PISTA_L + ((PISTA_L * 1.05) / x.t) * x.f * (1 - Math.exp(-(t - x.t) / x.f));
 };
 /* LE FORME */
 const cavForme = s => {
@@ -347,8 +347,8 @@ const Pista = {
     if (!posto) return;
     if (!Pista.box || Pista.s?.fine()) {
       Pista.box = document.createElement('div');
-      Pista.box.innerHTML = '<canvas></canvas><div class="ocanomi"></div><p class="cronaca" role="status"></p>';
-      [Pista.tela, Pista.nomi, Pista.voce] = Pista.box.children;
+      Pista.box.innerHTML = '<canvas></canvas><div class="ocanomi"></div>';
+      [Pista.tela, Pista.nomi] = Pista.box.children;
       Pista.s = calm ? null : Scena(Pista.tela);
       Pista.f = Pista.s && cavForme(Pista.s);
       Pista.per = null;
@@ -358,8 +358,9 @@ const Pista = {
       Object.assign(Pista, { per: R.id, t: R.s === 'arrivo' ? 99 : 0, via: false, cam: null, posti: '', detto: {}, lento: 1 });
       Pista.nomi.innerHTML = R.c.map((_, k) => `<span class="corsia">${cavNum(k)}</span>`).join('');
       Pista.box.classList.toggle('piatta', !Pista.s);
-      Pista.dici('');
     }
+    // la pagina si è ridisegnata a metà corsa: la telecronaca riprende da dov'era
+    if (R.s === 'corsa' && Pista.detto.x) $('#cronaca').textContent = Pista.detto.x;
     // anche dopo aver ricaricato la pagina: si riparte dal via, l'arrivo è già scritto
     if (R.s === 'corsa' && !Pista.via) Object.assign(Pista, { via: true, t: -3.2, detto: {} });
     Pista.muovi();
@@ -367,17 +368,18 @@ const Pista = {
   muovi() {
     Pista.chiesto ||= requestAnimationFrame(Pista.passo);
   },
+  // la telecronaca sta nel titolo, sopra la pista
   dici(t) {
-    if (Pista.voce.textContent === t) return;
-    Pista.voce.textContent = t;
-    if (t && Pista.voce.animate)
-      Pista.voce.animate(
-        [
-          { opacity: 0, transform: 'translateY(0.6rem)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        220,
-      );
+    const e = $('#cronaca');
+    if (!e || e.textContent === t) return;
+    e.textContent = t;
+    e.animate?.(
+      [
+        { opacity: 0, transform: 'translateY(0.6rem)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      220,
+    );
   },
   passo(ora) {
     Pista.chiesto = 0;
@@ -399,7 +401,11 @@ const Pista = {
     }
     const X = R.c.map((_, k) => (R.via ? pistaDove(R.via[k], Pista.t) : 0)),
       ancora = Pista.s ? Pista.disegna(R, X, vero) : Pista.piatta(X);
-    if (R.s === 'corsa') Pista.classifica(R, X);
+    if (R.s === 'corsa') {
+      Pista.classifica(R, X);
+      const e = $('#strada');
+      if (e) e.style.transform = `scaleX(${Math.min(1, Math.max(...X) / PISTA_L)})`;
+    }
     if (R.s === 'corsa' && Pista.t > R.via[R.ord[0]].t + 1.9) {
       cavArrivo(R);
       render({});
@@ -432,6 +438,7 @@ const Pista = {
       nome = k => cavNome(R, k),
       dici = x => {
         D.t = t;
+        D.x = x;
         Pista.dici(x);
       };
     for (const [x, y] of [
@@ -502,17 +509,17 @@ const Pista = {
       fermo = R.s === 'punta' || Pista.t <= 0,
       arrivo = R.s === 'arrivo';
     /* la ripresa: di fianco e un po' dall'alto. Segue i primi, si ferma sul traguardo, poi va dal vincitore */
-    const serve = largo * 0.62 + 2.3, // quanto deve entrare in altezza
+    const serve = largo * 0.7 + 1.25, // quanto deve entrare in altezza
       base = Math.max(serve / 0.52, 15 / (prop * 0.52)),
       w = arrivo ? R.ord[0] : -1,
       meta = arrivo
-        ? { x: X[w] + 0.2, z: zeta(w), y: 0.85, d: Math.max(5.6, 7 / prop) }
+        ? { x: X[w] - 0.4, z: zeta(w), y: 1, d: Math.max(6, 8 / prop) }
         : fermo
-          ? { x: 1.6 + Math.min(3, prop), z: 0, y: 0.5, d: base * 0.94 }
+          ? { x: 1.6 + Math.min(3, prop), z: -0.2, y: 0.55 + n * 0.05, d: base }
           : {
               x: Math.min(PISTA_L + 1.5, ordine[0] * 0.6 + ordine[Math.min(3, n - 1)] * 0.4 + 0.8),
-              z: 0,
-              y: 0.5,
+              z: -0.2,
+              y: 0.75,
               d: base * (Pista.t > PISTA_T - 4 ? 0.95 : 1.02),
             },
       c = (Pista.cam ||= { ...meta }),
@@ -581,7 +588,7 @@ const Pista = {
         cose.push({ f: dietro ? F.dietro : F.davanti, m: A, c: manto });
         cose.push({ f: F.sotto, m: Mat.per(A, Mat.per(sposta4(0, -0.43, 0), gira4(giu))), c: manto });
       }
-      teste.push([x + 0.1, 2.12, z]);
+      teste.push([x + 0.2, 1.98, z]);
     });
     Pista.prima = X;
     const a = arrivo ? 0.3 : 0.52, // quanto si guarda dall'alto
@@ -593,7 +600,8 @@ const Pista = {
         centro: [c.x, 0, 0],
         buio: chiaro ? 0.2 : 0.55,
       });
-    Pista.etichette(teste, V);
+    Pista.nomi.hidden = arrivo;
+    if (!arrivo) Pista.etichette(teste, V);
     return resta > 0.004 || !!corrono;
   },
   // i pezzi larghi quanto le corsie: si rifanno solo se cambia il numero di cavalli
