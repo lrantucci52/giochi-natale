@@ -159,8 +159,11 @@ const T = (n, c, x = '') => {
     render();
   });
   T('con zero passo il pulsante non c’è', (await p.locator('[data-a=passo]').count()) === 0);
-  await p.click('[data-a=hit][data-v="1"]');
-  await p.click('[data-a=fineT]');
+  await J(() => {
+    ACT.hit('1');
+    ACT.fineT();
+    render();
+  });
   T('il turno si chiude a mano', await J(() => S.R.s === 3 && S.R.n === 1));
   await J(() => (S.sec = 60));
 

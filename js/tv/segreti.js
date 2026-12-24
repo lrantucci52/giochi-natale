@@ -31,9 +31,24 @@ const porta = (devono, no = []) => {
       }
     : null;
 };
+// La parola segreta non va mai sulla TV per caso: senza nemmeno un telefono si aspetta che se ne colleghi uno, a meno che si sia
+// scelto prima «Sulla TV». Taboo (soloTel) non ha scelta: la carta la vedrebbe anche chi indovina.
+const mancaTel = R => {
+  const o = G[R.g];
+  return !!o.parola && !anyTel() && (o.soloTel || S.segreti !== 'gira') && (R.s === 'prima' || R.s < 3);
+};
+const serveTel = R =>
+  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].soloTel ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}${G[R.g].soloTel ? '' : btn('segreti', 'Non abbiamo telefoni: leggiamo sulla TV', 'sm', 'gira')}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
 // nessun telefono rimasto a metà turno: prima di mostrare la parola sulla TV si dà il tempo di girarsi
 const portaSenza = (R, p) => {
+  if (mancaTel(R)) {
+    // si torna a «pronti», con il tempo che restava
+    if (R.s === 2) R.resto = Math.ceil((R.rest ?? Math.max(0, R.end - Date.now())) / 1000);
+    basta(R);
+    R.s = 0;
+    return;
+  }
   if (R.s !== 2 || p) return;
   R.resto = Math.ceil((R.rest || 0) / 1000);
   R.s = 1;
@@ -61,7 +76,7 @@ const attendi = (t, s) => ({ v: 'attesa', t, s });
 // il telefono prestato, finché non comincia il turno
 const portaPassa = (p, id, devono) =>
   p?.presta === id && !devono.includes(id)
-    ? { v: 'attesa', t: `Passa il telefono a ${names(devono)}`, s: 'La parola segreta appare qui.' }
+    ? { v: 'attesa', t: `Passa il telefono a ${names(devono)}`, s: 'Quello che deve leggere appare qui.' }
     : null;
 
 /* segreti da leggere uno alla volta (parola dell'Impostore, ruolo di Lupus): chi ha il telefono guarda lì.

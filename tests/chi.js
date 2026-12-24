@@ -45,14 +45,14 @@ const T = (n, c, x = '') => {
     render();
   });
   await p.screenshot({ path: OUT + 'chi_set.png' });
-  await p.click('[data-a=chiG]');
+  await L.premi(p, 'chiG');
   const rosa = () => p.locator('.n50 .casella b').allInnerTexts();
   const prima = await rosa();
   T(
     'la TV mostra 50 personaggi diversi, con i vostri',
     prima.length === 50 && new Set(prima).size === 50 && prima.includes('Prof di latino'),
   );
-  await p.click('[data-a=chiAl]');
+  await L.premi(p, 'chiAl');
   const R50 = await rosa();
   T('se ne chiedono altri 50', R50.filter(x => !prima.includes(x)).length > 40);
   await p.screenshot({ path: OUT + 'chi_rosa.png' });
@@ -64,7 +64,7 @@ const T = (n, c, x = '') => {
   await F[0].screenshot({ path: OUT + 'chi_tel1.png' });
   await F[1].screenshot({ path: OUT + 'chi_tel1p.png' });
   // chi non ha il telefono sceglie sulla TV
-  await p.click('[data-a=chiAp]');
+  await L.premi(p, 'chiAp');
   await p.locator('.n50 button').nth(7).click();
   await att(200);
   await F[0].locator('.faccia').nth(7).click(); // lo stesso: va bene
@@ -81,7 +81,7 @@ const T = (n, c, x = '') => {
   T('si cambia finché non si comincia', await fino(() => S.R.sc[S.people[1].id] === S.R.rosa[30]));
   await att(200);
   await p.screenshot({ path: OUT + 'chi_pronti.png' });
-  await p.click('[data-a=chiVia]');
+  await L.premi(p, 'chiVia');
   const c = await J(() => ({
     n: S.R.c.length,
     diversi: new Set(S.R.c.map(x => x.t)).size,
@@ -101,10 +101,10 @@ const T = (n, c, x = '') => {
   // un turno dal telefono
   const chi = async () => J(() => S.people.findIndex(p => p.id === chiTurno(S.R)));
   for (let g = 0; g < 3 && (await chi()) !== 0; g++) {
-    await p.click('[data-a=chiR][data-v="0"]');
-    await p.click('[data-a=chiN]');
+    await L.premi(p, 'chiR', '0');
+    await J(() => (ACT.chiN(), render({}))); // chi abbassa le caselle dal telefono ha lì il suo «Fatto»
   }
-  await p.click('[data-a=chiR][data-v="1"]');
+  await L.premi(p, 'chiR', '1');
   await F[0].waitForSelector('.facce');
   // due qualsiasi, ma non quello da indovinare
   const giu = await J(() => [2, 5, 7].filter(i => i !== S.R.seg[dopo(S.R, S.people[0].id)]).slice(0, 2));
@@ -116,8 +116,8 @@ const T = (n, c, x = '') => {
   await F[0].click('.btn.sotto');
   T('e passa il turno', await fino(() => S.R.f === 'chiede' && S.R.t !== S.R.sq.indexOf(S.people[0].id)));
   for (let g = 0; g < 3 && (await chi()) !== 0; g++) {
-    await p.click('[data-a=chiR][data-v="0"]');
-    await p.click('[data-a=chiN]');
+    await L.premi(p, 'chiR', '0');
+    await J(() => (ACT.chiN(), render({}))); // chi abbassa le caselle dal telefono ha lì il suo «Fatto»
   }
   await F[0].locator('.btn', { hasText: 'Diciamo il nome' }).click();
   await F[0].waitForSelector('.facce');
@@ -127,10 +127,10 @@ const T = (n, c, x = '') => {
   await F[0].click('.btn.sotto');
   T('indovinato', await fino(() => S.R.f === 'esito' && S.R.vinti.length === 1));
   await p.screenshot({ path: OUT + 'chi_esito.png' });
-  await p.click('[data-a=chiN]');
+  await L.premi(p, 'chiN');
   for (let g = 0; g < 4 && (await J(() => S.R.s !== 'fine')); g++) {
-    await p.click('[data-a=chiR][data-v="0"]');
-    await p.click('[data-a=chiN]');
+    await L.premi(p, 'chiR', '0');
+    await J(() => (ACT.chiN(), render({}))); // chi abbassa le caselle dal telefono ha lì il suo «Fatto»
   }
   T('fine e punti', await J(() => S.R.s === 'fine' && S.people[0].pts === 3));
   await att(300);

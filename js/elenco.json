@@ -82,6 +82,7 @@
       "js/tv/punti.js",
       "js/tv/squadre.js",
       "js/tv/capitani.js",
+      "js/tv/squadre-gioco.js",
       "js/tv/voto.js",
       "js/tv/segreti.js",
       "js/tv/rivela.js",

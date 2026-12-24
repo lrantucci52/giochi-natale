@@ -118,7 +118,7 @@ const T = (n, c, x = '') => {
   await att(1500);
   await p.screenshot({ path: OUT + 'car_leggi.png' });
   for (let i = 0; i < 3; i++) {
-    await p.click('[data-a=carP]');
+    await L.premi(p, 'carP');
     await att(150);
   }
   T('si vota', await fino(() => S.R.s === 'voto'));
@@ -153,7 +153,7 @@ const T = (n, c, x = '') => {
   await p.screenshot({ path: OUT + 'car_ris.png' });
   // due e tre buchi
   for (const n of [2, 3]) {
-    await p.click('[data-a=carA]');
+    await L.premi(p, 'carA');
     await fino(() => S.R.s === 'gioca');
     if (n === 2) T('si torna a otto carte', await J(() => Object.values(S.R.mani).every(m => m.length === 8)));
     await frase(n);
@@ -182,7 +182,7 @@ const T = (n, c, x = '') => {
     await att(3200);
     await p.screenshot({ path: OUT + `car_leggi${n}.png` });
     for (let i = 0; i < 3; i++) {
-      await p.click('[data-a=carP]');
+      await L.premi(p, 'carP');
       await att(150);
     }
     for (const f of F) {
@@ -192,10 +192,10 @@ const T = (n, c, x = '') => {
     }
     await fino(() => S.R.s === 'ris', 9000);
   }
-  await p.click('[data-a=carA]');
+  await L.premi(p, 'carA');
   T('finita', await fino(() => S.R.s === 'fine', 9000));
   await att(1000);
-  await p.click('[data-a=carR]');
+  await L.premi(p, 'carR');
   await att(300);
   await p.screenshot({ path: OUT + 'car_riep.png' });
   T('riepilogo con i nomi', /Ada/.test(await p.locator('.dette').innerText()) && (await J(() => S.R.storia.length)) === 3);

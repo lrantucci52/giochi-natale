@@ -21,6 +21,7 @@ G.intesa = {
     R.skip = passiDi('intesa');
   },
   parola: 1,
+  sqPuo: 1,
   opz: () => [
     [
       'Tempo di ogni turno',

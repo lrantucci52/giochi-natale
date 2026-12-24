@@ -71,8 +71,8 @@ const primaOpz = g => {
       ),
     ]);
   // chi ha il telefono i segreti li vede sempre e solo lì: si sceglie solo per chi non ce l'ha
-  if (o.parola && here().some(p => !tel(p.id)))
-    (anyTel() || S.segreti === 'gira' ? poi : r).push([
+  if (o.parola && !o.soloTel && here().some(p => !tel(p.id)))
+    poi.push([
       anyTel() ? 'Chi è senza telefono' : 'La parola segreta',
       S.segreti === 'gira'
         ? 'La legge sulla TV, e chi non la deve vedere si gira'
@@ -121,9 +121,10 @@ const primaView = R => {
     poche = !R.altre && (tutte.length > 3 || tutte.some(x => x[3])),
     L = poche ? tutte.slice(0, 2) : tutte,
     nascoste = poche ? tutte.slice(2).map((x, i) => (i ? x[0][0].toLowerCase() + x[0].slice(1) : x[0])) : [],
-    qrQui = S.net && !anyTel() && ((o.parola && S.segreti !== 'gira') || o.telefoni),
+    senzaTel = mancaTel(R), // la parola segreta non può stare sulla TV: prima si collega un telefono
+    qrQui = S.net && !anyTel() && (senzaTel || o.telefoni),
     capitani = capiVa(R.g),
-    sq = (o.teams || capitani) && pronte();
+    sq = (o.sqPuo || capitani) && pronte();
   return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how
     .slice(0, 3)
     .map(x => `<li>${conTempo(R.g, x)}</li>`)
@@ -146,11 +147,24 @@ const primaView = R => {
               )}</span>`
             : ''
         }${btn('chiGioca', veri().some(p => p.solo) ? 'Cambia' : 'Qualcuno non gioca?', 'sm')}</div>`
-  }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;${capitani ? `<small class="capo2">${ico('crown')}${N(capo(t.id))}</small>` : `<b>${team(t.id).length}</b>`}</span>`).join('')}${btn('go', 'Cambia', 'sm', 'teams')}</div>` : ''}${
+  }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.length ? '' : '<b class="mid">Nessuna</b>'}${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;${capitani ? `<small class="capo2">${ico('crown')}${N(capo(t.id))}</small>` : `<b>${team(t.id).length}</b>`}</span>`).join('')}${btn('sqApri', sq.length ? 'Cambia' : 'Giocate a squadre', 'sm')}</div>` : ''}${
     qrQui
-      ? `<div class="qrpoco">${qr()}<p><b>Collegate i telefoni</b><br><span class="mu">Inquadrate il codice. ${codice()}</span></p></div>`
+      ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? (o.soloTel ? 'Serve almeno un telefono' : 'Collegate almeno un telefono') : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? 'La parola la vede solo chi fa indovinare. ' : ''}Inquadrate il codice. ${codice()}</span></p></div>`
       : ''
-  }${btn('avvia', o.prep ? 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')}</div></div>`;
+  }${
+    senzaTel
+      ? o.soloTel
+        ? ''
+        : btn('segreti', 'Non abbiamo telefoni: leggiamo sulla TV', 'sm', 'gira')
+      : btn('avvia', o.teams ? 'Avanti: le squadre' : o.prep ? 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')
+  }</div></div>`;
+};
+
+const partenza = g => {
+  S.giro = 1;
+  if (!S.prova && !S.fatti.includes(g)) S.fatti.push(g);
+  if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
+  start(g);
 };
 
 /* azioni dei pulsanti */
@@ -161,11 +175,10 @@ Object.assign(ACT, {
     apri(v);
   },
   avvia: () => {
-    const g = S.R.g;
-    S.giro = 1;
-    if (!S.prova && !S.fatti.includes(g)) S.fatti.push(g);
-    if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
-    start(g);
+    const R = S.R;
+    if (mancaTel(R)) return;
+    if (G[R.g].teams) squadreApri(R, 1);
+    else partenza(R.g);
   },
   chiGioca: () => {
     S.R.chi = !S.R.chi;

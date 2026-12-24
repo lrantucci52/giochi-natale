@@ -602,11 +602,11 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 2.6rem;
-  width: min(100%, 116vh, 90rem);
+  width: min(100%, 100vh, 90rem);
 }
 .mari.n3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  width: min(100%, 138vh);
+  width: min(100%, 126vh);
 }
 .mari.n4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1563,7 +1563,7 @@ dialog .carta {
 /* tris: il campo in mezzo, ai lati chi gioca con il punteggio */
 .trisboard {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(56vh, 40rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(51vh, 40rem) minmax(0, 1fr);
   gap: clamp(1rem, 4vw, 5rem);
   align-items: center;
   width: min(100%, 100rem);
@@ -1616,4 +1616,10 @@ dialog .carta {
     max-width: 24rem;
     justify-self: center;
   }
+}
+/* un'icona sola in cima a una pagina che spiega */
+.stage > .i {
+  width: 4.4rem;
+  height: 4.4rem;
+  color: var(--g);
 }

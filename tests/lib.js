@@ -41,6 +41,7 @@ setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m');
  const n=document.querySelector('#num'); if(n&&!m.querySelector('.f')){n.value=r(400);n.form.requestSubmit();return;}
  const v=document.querySelector('#voto'); if(v){v.value=1+r(100);v.dispatchEvent(new Event('input'));m.querySelector('.btn.pri').click();return;}
  if(typeof schermo!=='undefined'&&schermo?.v==='guida'){const b=[...m.querySelectorAll('.btn.pri:not(.hold)')].find(b=>!b.disabled),g=[...m.querySelectorAll('.o.g button')];if(b&&(!g.length||m.querySelector('[aria-pressed=true]'))&&Math.random()<.7)b.click();else if(g.length)g[r(g.length)].click();else m.querySelector('.btn:not(.hold)')?.click();return}
+ if(m.querySelector('.porto')){const b=[...m.querySelectorAll('.coppia button')];if(!b[1].disabled)b[r(3)?1:0].click();return} const tr=[...m.querySelectorAll('.tris button')].filter(b=>!b.disabled);if(tr.length){tr[r(tr.length)].click();return}
  const mare=[...m.querySelectorAll('.mare button.o-')],riga=[...m.querySelectorAll('.riga button')].filter(b=>!b.disabled); if(m.querySelector('.btn.grande')&&Math.random()<.4){m.querySelector('.btn.grande').click();return} if(riga.length){riga[r(riga.length)].click();return} if(mare.length){const ok=[...m.querySelectorAll('.btn.pri')].find(b=>!b.disabled);if(ok&&Math.random()<.6)ok.click();else mare[r(mare.length)].click();return}
  const o=[...m.querySelectorAll('.o:not(.ruolo):not(.f) button')].filter(b=>!b.disabled); if(o.length&&m.querySelector('h1')&&!m.querySelector('#nome')&&!m.querySelector('form')){ if(m.querySelector('.o button[aria-pressed=true]')&&!m.querySelector('.btn.pri:not(.hold)'))return; if(m.querySelector('.btn.pri:not(.hold)')&&Math.random()<.5){m.querySelector('.btn.pri:not(.hold)').click();return;} o[r(o.length)].click(); return;}
  if(m.querySelector('.parola')&&window.__agisci!==0){const b=[...m.querySelectorAll('.btn')].filter(b=>!b.disabled);if(b.length&&Math.random()<.4)b[r(b.length)].click()}
@@ -133,7 +134,31 @@ const pulita = p =>
       Boolean,
     );
   });
+// preme un pulsante dov'è adesso: sulla TV, o sul telefono di chi ha il turno (con gli stessi controlli del telefono vero)
+// (la TV a volte ridisegna un attimo dopo: si riprova per qualche secondo)
+const premi = async (p, a, v) => {
+  for (let n = 0; n < 40; n++) {
+    const fatto = await p.evaluate(
+      ([a, v]) => {
+        const e = [...document.querySelectorAll('#app [data-a],#nav [data-a],#top [data-a]')].find(
+          x => x.dataset.a === a && (v == null || x.dataset.v === v),
+        );
+        if (e) return (e.click(), true);
+        for (const t in S.phones) {
+          const s = Tel.schermo(t),
+            b = tastiDi(s).find(x => x[0] === a && (v == null || String(x[1]) === v));
+          if (b) return (Tel.fai(t, S.phones[t], { t: 'act', k: s.k, a, v: b[1] }), render({}), true);
+        }
+      },
+      [a, v == null ? null : String(v)],
+    );
+    if (fatto) return;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  throw Error(`il pulsante ${a} ${v ?? ''} non c’è né sulla TV né sui telefoni`);
+};
 module.exports = {
+  premi,
   chromium,
   CATTIVI,
   pulita,
