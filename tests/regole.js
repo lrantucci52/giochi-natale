@@ -590,12 +590,14 @@ const navale = () => {
       if (new Set(t).size !== 17 || t.some(c => c < 0 || c >= lato * lato)) male('navi sovrapposte o fuori', mare[i]);
       if (largo) {
         const vicine = (c, d) => Math.abs((c % lato) - (d % lato)) + Math.abs(Math.floor(c / lato) - Math.floor(d / lato)) < 2; // di spigolo si può
-        if (mare[i].some((x, k) => mare[i].some((y, j) => j > k && x.some(c => y.some(d => vicine(c, d)))))) male('navi attaccate', mare[i]);
+        if (mare[i].some((x, k) => mare[i].some((y, j) => j > k && x.some(c => y.some(d => vicine(c, d))))))
+          male('navi attaccate', mare[i]);
         visto('navi staccate');
       }
     }
     const giu = i => mare[i].flat().every(y => colpiti[i].has(y)),
-      diritto = i => (colpo === 'uno' ? 1 : colpo === 'tre' ? 3 : Math.max(1, mare[i].filter(x => !x.every(y => colpiti[i].has(y))).length));
+      diritto = i =>
+        colpo === 'uno' ? 1 : colpo === 'tre' ? 3 : Math.max(1, mare[i].filter(x => !x.every(y => colpiti[i].has(y))).length);
     let tiri = 1,
       turno = 0,
       max = diritto(R.sq[0]);
