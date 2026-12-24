@@ -212,7 +212,7 @@ const votoLive = R => {
         : mid(`Hanno votato <b>${w.length - manca.length} su ${w.length}</b>`, 'mu')
   }${urna(R, { L: l.o, voti, toccano: R.man })}${
     aVoce.length && !R.man
-      ? `<div class="row"><span class="mu">Senza telefono</span>${aVoce.map(i => chip(i, 'man', false)).join('')}</div>`
+      ? `<div class="row ${aVoce.length > 8 ? 'many' : ''}"><span class="mu">Senza telefono</span>${aVoce.map(i => chip(i, 'man', false)).join('')}</div>`
       : ''
   }${R.man ? '' : btn('chiudiV', 'Chiudi il voto', manca.length ? 'sm' : 'pri')}`;
 };

@@ -6,7 +6,7 @@
 }
 .gira {
   position: relative;
-  aspect-ratio: 5 / 7;
+  aspect-ratio: 25 / 42;
   perspective: 60rem;
 }
 .gira > div {

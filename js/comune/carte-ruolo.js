@@ -39,42 +39,88 @@ const TINTE_CARTE = {
   mitomane: ['#1d6f86', '#125265', '#0a3441'],
   criceto: ['#b4562f', '#87401f', '#552611'],
 };
+// che cosa c'è dietro la figura: raggi di sole, una falce di luna o un giro di stelle
+const CIELI = {
+  lupo: 'luna',
+  veggente: 'stelle',
+  guardia: 'sole',
+  contadino: 'sole',
+  medium: 'luna',
+  indemoniato: 'sole',
+  massoni: 'stelle',
+  gufo: 'luna',
+  cacciatore: 'sole',
+  strega: 'stelle',
+  mitomane: 'luna',
+  criceto: 'stelle',
+};
+const ROMANI = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+// Le carte sembrano tarocchi: numero romano in alto, scena sotto un arco, nome nel cartiglio. Sono disegnate qui, niente immagini
 const CartaR = {
-  // un abete: x, base, altezza
-  pino: (x, y, h) =>
-    `M${x} ${y - h}l${h * 0.2} ${h * 0.36}h-${h * 0.08}l${h * 0.17} ${h * 0.29}h-${h * 0.09}l${h * 0.15} ${h * 0.27}h-${h * 0.3}v${h * 0.08}h-${h * 0.1}v-${h * 0.08}h-${h * 0.3}l${h * 0.15}-${h * 0.27}h-${h * 0.09}l${h * 0.17}-${h * 0.29}h-${h * 0.08}z`,
-  stelle: [
-    [38, 44, 1.6],
-    [66, 30, 1.1],
-    [205, 38, 1.7],
-    [216, 74, 1.1],
-    [30, 92, 1.1],
-    [184, 26, 1],
-    [44, 180, 1.2],
-    [212, 172, 1.4],
-  ],
-  // la faccia: k il ruolo. Solo disegno, il nome del ruolo sta sotto la scena
+  CARTA: '#f2e6c9',
+  ORO: '#c4973f',
+  giro: (n, f) => Array.from({ length: n }, (_, i) => f((i / n) * Math.PI * 2 - Math.PI / 2, i)).join(''),
+  p: (a, r, x = 125, y = 182) => `${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r).toFixed(1)}`,
+  // una punta di raggio: angolo, da che raggio, fino a quale, larghezza
+  punta: (a, da, fino, l) => `M${CartaR.p(a - l, da)}L${CartaR.p(a, fino)}L${CartaR.p(a + l, da)}z`,
+  // dove il raggio incontra l'arco: niente ritagli (clipPath), che su Safari saltano se la prima carta è nascosta
+  bordo(a) {
+    let r = 60;
+    const dentro = (x, y) => x > 26 && x < 224 && y < 300 && (y > 146 || ((x - 125) / 99) ** 2 + ((y - 146) / 94) ** 2 < 1);
+    while (dentro(125 + Math.cos(a) * r, 182 + Math.sin(a) * r)) r += 2;
+    return r - 2;
+  },
+  // una stella a quattro punte
+  stella: (x, y, r) => {
+    const q = r * 0.24;
+    return `M${x} ${y - r}L${x + q} ${y - q}L${x + r} ${y}L${x + q} ${y + q}L${x} ${y + r}L${x - q} ${y + q}L${x - r} ${y}L${x - q} ${y - q}z`;
+  },
+  cielo(k) {
+    const { giro, punta, p, stella, CARTA: c, ORO: o } = CartaR,
+      disco = `<circle cx="125" cy="182" r="66" fill="${c}"/><circle cx="125" cy="182" r="61" fill="none" stroke="${o}" stroke-width="1.6"/>`;
+    if (CIELI[k] === 'sole')
+      return `<path d="${giro(12, a => punta(a, 68, 99, 0.13))}" fill="${o}"/><path d="${giro(12, a => punta(a + Math.PI / 12, 68, 86, 0.09))}" fill="${c}"/>${disco}`;
+    if (CIELI[k] === 'luna')
+      return `<path d="M125 86a96 96 0 1 0 90 62a82 82 0 1 1-90-62z" fill="${o}"/>${disco}<path d="${stella(196, 98, 10)}${stella(170, 80, 5)}" fill="${c}"/>`;
+    return `<circle cx="125" cy="182" r="86" fill="none" stroke="${o}" stroke-width="1.6"/><path d="${giro(12, (a, i) => stella(...p(a, 86).split(' ').map(Number), i % 3 ? 6 : 11))}" fill="${o}"/>${disco}`;
+  },
+  // la cornice: doppia riga e un fregio in ogni angolo
+  cornice(i, o) {
+    const fregio = (x, y, a, b) =>
+      `<path d="M${x} ${y + b * 26}q0 ${-b * 26} ${a * 26} ${-b * 26}M${x + a * 7} ${y + b * 19}q${a * 1} ${-b * 11} ${a * 12} ${-b * 12}" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${x + a * 5}" cy="${y + b * 5}" r="2.4" fill="${o}"/>`;
+    return (
+      `<rect x="8" y="8" width="234" height="404" rx="10" fill="none" stroke="${i}" stroke-width="2.4"/><rect x="14" y="14" width="222" height="392" rx="6" fill="none" stroke="${o}" stroke-width="1.2"/>` +
+      [
+        [20, 20, 1, 1],
+        [230, 20, -1, 1],
+        [20, 400, 1, -1],
+        [230, 400, -1, -1],
+      ]
+        .map(x => fregio(...x))
+        .join('')
+    );
+  },
+  // la faccia: k il ruolo
   ruolo(k) {
     const [c, l, v] = TINTE_CARTE[k],
+      { CARTA: ca, ORO: o } = CartaR,
       n = RUOLI[k].n,
-      p = CartaR.pino;
-    return `<svg class="cartina" viewBox="0 0 250 350" role="img" aria-label="${n}"><rect width="250" height="350" rx="17" fill="#f3e9d3"/><path d="M13 22a9 9 0 0 1 9-9h206a9 9 0 0 1 9 9v257H13z" fill="${c}"/>${CartaR.stelle
-      .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#f3e9d3" opacity=".85"/>`)
-      .join(
-        '',
-      )}<circle cx="125" cy="128" r="93" fill="#f3e9d3" opacity=".13"/><circle cx="125" cy="128" r="82" fill="#f3e9d3"/><path d="M13 232q52-34 112-12t112-10v69H13z" fill="${l}"/><path d="${p(34, 228, 44)}${p(58, 222, 32)}${p(196, 222, 38)}${p(219, 222, 50)}" fill="${l}"/><path d="M13 262q60-24 118-8t106-12v37H13z" fill="${v}"/><path d="${p(27, 262, 30)}${p(224, 252, 28)}" fill="${v}"/><g transform="${k === 'criceto' ? 'translate(47 56) scale(.3)' : 'translate(62 65) scale(.246)'}"><path d="${FIGURE[k]}" fill="${v}"/></g><g text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" fill="${v}">${
-      n.length > 14
-        ? n
-            .split(/ (.+)/, 2)
-            .map((x, k) => `<text x="125" y="${305 + k * 27}" font-size="29">${x}</text>`)
+      N = n.toUpperCase(),
+      due = N.length > 12,
+      arco = 'M24 322V146A101 96 0 0 1 226 146V322z';
+    return `<svg class="cartina" viewBox="0 0 250 420" role="img" aria-label="${n}"><rect width="250" height="420" rx="17" fill="${ca}"/>${CartaR.cornice(v, o)}<g><path d="${arco}" fill="${c}"/><path d="${CartaR.giro(24, a => CartaR.punta(a, 40, CartaR.bordo(a), 0.055))}" fill="${ca}" opacity=".09"/>${CartaR.cielo(k)}<path d="M24 288q52-26 101-8t101-10V322H24z" fill="${l}"/><path d="M24 306q52-18 101-6t101-8V322H24z" fill="${v}"/></g><path d="${arco}" fill="none" stroke="${v}" stroke-width="3"/><g transform="translate(125 182) scale(${k === 'criceto' ? 0.25 : 0.198}) translate(-256 -256)"><path d="${FIGURE[k]}" fill="${v}"/></g><g text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" fill="${v}"><text x="125" y="42" font-size="25">${ROMANI[Object.keys(TINTE_CARTE).indexOf(k)]}</text>${
+      due
+        ? N.split(/ (.+)/, 2)
+            .map((x, j) => `<text x="125" y="${355 + j * 27}" font-size="26" letter-spacing="1">${x}</text>`)
             .join('')
-        : `<text x="125" y="318" font-size="31">${n}</text>`
+        : `<text x="125" y="373" font-size="${N.length > 9 ? 25 : 30}" letter-spacing="${N.length > 9 ? 0 : 1.5}">${N}</text>`
     }</g></svg>`;
   },
   // il dorso: uguale per tutte le carte di un gioco, così da fuori non si capisce niente. col colore scuro, ic nome dell'icona
   dorso(col = '#1c2550', ic = 'moon') {
+    const { giro, punta, stella, CARTA: ca, ORO: o } = CartaR;
     let r = '';
-    for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) r += `M${45 + x * 40} ${33 + y * 44}l8 10-8 10-8-10z`;
-    return `<svg class="cartina" viewBox="0 0 250 350" aria-hidden="true"><rect width="250" height="350" rx="17" fill="#f3e9d3"/><rect x="11" y="11" width="228" height="328" rx="9" fill="${col}"/><path d="${r}" fill="#f3e9d3" opacity=".13"/><rect x="19" y="19" width="212" height="312" rx="5" fill="none" stroke="#f3e9d3" stroke-width="1.5" opacity=".5"/><circle cx="125" cy="175" r="54" fill="${col}"/><circle cx="125" cy="175" r="50" fill="none" stroke="#f3e9d3" stroke-width="2"/><circle cx="125" cy="175" r="44" fill="#f3e9d3"/><g transform="translate(98 148) scale(2.25)" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[ic]}</g></svg>`;
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 6 - (y % 2); x++) r += stella(40 + (y % 2) * 17 + x * 34, 40 + y * 34, 5);
+    return `<svg class="cartina" viewBox="0 0 250 420" aria-hidden="true"><rect width="250" height="420" rx="17" fill="${ca}"/><rect x="10" y="10" width="230" height="400" rx="9" fill="${col}"/><rect x="17" y="17" width="216" height="386" rx="5" fill="none" stroke="${o}" stroke-width="2"/><rect x="22" y="22" width="206" height="376" rx="3" fill="none" stroke="${ca}" stroke-width="1" opacity=".45"/><path d="${r}" fill="${ca}" opacity=".16"/><g transform="translate(0 28)"><circle cx="125" cy="182" r="84" fill="${col}"/><path d="${giro(16, (a, i) => punta(a, 48, i % 2 ? 66 : 82, 0.12))}" fill="${o}"/><circle cx="125" cy="182" r="50" fill="${col}"/><circle cx="125" cy="182" r="45" fill="${ca}"/><g transform="translate(98 155) scale(2.25)" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[ic]}</g></g></svg>`;
   },
 };

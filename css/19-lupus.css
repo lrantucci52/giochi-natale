@@ -418,8 +418,12 @@ button.scheda:hover {
   padding: 0.35rem;
 }
 .scoperte.folla > div {
-  width: 4.95rem;
+  width: 4.6rem;
   padding: 0.25rem;
+}
+.scoperte.folla .cartina {
+  width: 80%;
+  margin: 0 auto;
 }
 .scoperte.folla small {
   line-height: 1.1;

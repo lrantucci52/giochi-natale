@@ -19,7 +19,7 @@
 }
 .copre .figura {
   flex: none;
-  width: 44px;
+  width: 40px;
   transform: rotate(-4deg);
 }
 .copre b,
@@ -43,7 +43,7 @@
   background: none;
 }
 .copre.grande .figura {
-  width: min(56vw, 34dvh, 240px);
+  width: min(54vw, 28dvh, 230px);
   transform: none;
   filter: drop-shadow(0 14px 30px #0008);
 }
@@ -81,7 +81,16 @@
 }
 .cartona .gira {
   flex: none;
-  height: min(44dvh, 100vw);
+  height: min(49dvh, 108vw);
+}
+/* le scelte della strega devono vedersi senza scorrere troppo */
+.cartona:has(.atti) .gira {
+  height: min(34dvh, 90vw);
+}
+@media (max-height: 640px) {
+  .cartona .gira {
+    height: 43dvh;
+  }
 }
 .cartona .davanti {
   filter: drop-shadow(0 10px 26px #000a);
