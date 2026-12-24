@@ -9,7 +9,7 @@ const chiamati = R => {
   return [
     n === 1 && c('massoni') && 'massoni',
     n > 1 && c('medium') && R.L.rogo && 'medium',
-    n > 1 && 'guardia',
+    c('guardia') && morde(R) && 'guardia',
     'veggente',
     'lupo',
     c('strega') && morde(R) && 'strega',
@@ -59,9 +59,20 @@ const chiamata = (R, k) => {
   }[k];
   return {
     ...g,
-    fai: k === 'veggente' && ci.length > 1 ? 'Ora i veggenti sono due: si accordano su un nome. ' + x.fai : x.fai,
+    fai:
+      k === 'guardia' && lupVietato(R)
+        ? `${x.fai} Stanotte ${ci.includes(lupVietato(R)) ? 'non può scegliere se stessa' : `non può scegliere ${name(lupVietato(R))}`}: è lo stesso nome della notte scorsa.`
+        : k === 'veggente' && ci.length > 1
+          ? 'Ora i veggenti sono due: si accordano su un nome. ' + x.fai
+          : x.fai,
     na: 'nPick',
-    o: gente(L.vivi.filter(i => (k === 'lupo' ? !eLupo(R, i) : !ci.includes(i))).map(P)),
+    o: gente(
+      L.vivi
+        .filter(i =>
+          k === 'lupo' ? !eLupo(R, i) : k === 'guardia' ? i !== lupVietato(R) && (S.lup.io || !ci.includes(i)) : !ci.includes(i),
+        )
+        .map(P),
+    ),
     nomi: 1,
     sel: m ? [m] : [],
     esito: m && si ? si() : undefined,

@@ -21,11 +21,16 @@ const lupConti = () => {
   const c = S.lup,
     n = lupGente().length,
     f = FACOLT.filter(k => c.on[k]).reduce((a, k) => a + RUOLI[k].q, 0);
-  return { n, max: Math.max(1, Math.floor(n / 3)), cont: n - c.lupi - 2 - f };
+  return { n, max: Math.max(1, Math.floor(n / 3)), cont: n - c.lupi - 1 - f };
 };
 const vivo = (R, i) => R.L.vivi.includes(i),
   diRuolo = (R, k) => R.L.vivi.filter(i => R.L.r[i] === k),
   eLupo = (R, i) => R.L.r[i] === 'lupo';
+// la guardia non sceglie due notti di fila la stessa persona. Può scegliere se stessa solo se la regola lo dice (S.lup.io)
+const lupVietato = R => {
+  const x = R.L.prot;
+  return x && vivo(R, x) ? x : null;
+};
 const morde = R => R.L.notte > 1 || !S.lup.calma; // la prima notte può essere senza vittima
 
 /* la storia: una frase diversa per ogni momento; se racconta il sito, la legge anche a voce */
@@ -105,7 +110,7 @@ const risolvi = R => {
   const L = R.L,
     v = L.vitt,
     prima = [...L.vivi],
-    g = L.notte > 1 && scelte(R, 'guardia')[0],
+    g = morde(R) && scelte(R, 'guardia').find(i => i !== L.prot),
     st = diRuolo(R, 'strega').length ? L.st.v : [],
     cura = L.heal && v && st.includes('salva'),
     vel = L.pois && st.find(x => x[0] === 'x')?.slice(1),
@@ -113,6 +118,7 @@ const risolvi = R => {
     mt = mit && scelte(R, 'mitomane')[0],
     visti = scelte(R, 'veggente');
   L.gufo = scelte(R, 'gufo')[0] || null;
+  L.prot = g || null; // domani notte non si può ripetere
   if (cura) L.heal = false;
   if (vel) L.pois = false;
   if (v && v !== g && !cura && L.r[v] !== 'criceto') uccidi(R, v, 'notte');
@@ -285,6 +291,20 @@ const lupRegole = () => {
           [0, 'Si comincia subito'],
         ]),
       ],
+      ...(c.on.guardia
+        ? [
+            [
+              'La guardia del corpo',
+              c.io
+                ? 'Protegge chi vuole, mai lo stesso nome due notti di fila'
+                : 'Non può scegliere se stessa, né lo stesso nome due notti di fila',
+              si('io', [
+                [0, 'Solo gli altri'],
+                [1, 'Anche se stessa'],
+              ]),
+            ],
+          ]
+        : []),
       ...(lupTel() && voce()
         ? [
             [
@@ -335,7 +355,6 @@ const lupSet = R => {
     const L = [
       ['lupo', c.lupi],
       ['veggente', 1],
-      ['guardia', 1],
       ...FACOLT.filter(k => c.on[k]).map(k => [k, RUOLI[k].q]),
       ['contadino', Math.max(0, cont)],
     ];
@@ -345,7 +364,7 @@ const lupSet = R => {
   const riga = (k, x) =>
       `<div><button class="mini" data-a="lupI" data-v="${k}" aria-label="${RUOLI[k].n}: spiegazione ed esempio">${CartaR.ruolo(k)}</button><span class="g"><b>${RUOLI[k].n}</b><small>${esc(RUOLI[k].t)}${!RUOLI[k].base && c.on[k] && n < RUOLI[k].da ? ` <span style="color:var(--yw)">Consigliato da ${RUOLI[k].da} giocatori in su.</span>` : ''}</small></span>${x}</div>`,
     lock = `<span class="mu fisso">${ico('lock')}</span>`;
-  return `<div class="due inv"><div class="lista">${riga('lupo', `<button class="tondo" data-a="lupi" data-v="-1" aria-label="Un lupo in meno">${ico('minus')}</button><b class="quanti">${c.lupi}</b><button class="tondo" data-a="lupi" data-v="1" aria-label="Un lupo in più">${ico('plus')}</button>`)}${riga('veggente', lock)}${riga('guardia', lock)}${riga('contadino', `<b class="quanti">${Math.max(0, cont)}</b>`)}</div>
+  return `<div class="due inv"><div class="lista">${riga('lupo', `<button class="tondo" data-a="lupi" data-v="-1" aria-label="Un lupo in meno">${ico('minus')}</button><b class="quanti">${c.lupi}</b><button class="tondo" data-a="lupi" data-v="1" aria-label="Un lupo in più">${ico('plus')}</button>`)}${riga('veggente', lock)}${riga('contadino', `<b class="quanti">${Math.max(0, cont)}</b>`)}</div>
   <div class="lista r2">${FACOLT.map(k => riga(k, `<button class="sw" role="switch" aria-checked="${!!c.on[k]}" data-a="lupR" data-v="${k}" aria-label="${RUOLI[k].n}"></button>`)).join('')}</div></div>
   ${avviso1 || `<p class="mu">Giocate in ${n}${c.cust ? '' : ': questi sono i ruoli consigliati'}.</p>`}
   <div class="row">${err ? '' : btn('lupPag', 'Fatto', 'pri')}${c.cust ? btn('lupA', 'Torna ai ruoli consigliati', 'sm') : ''}</div>`;
@@ -402,6 +421,7 @@ G.lupus = {
     'Racconta uno di voi, che non gioca, oppure il sito. Il telefono dice al narratore chi chiamare, che cosa leggere e che cosa toccare.',
     'Se per un posto al ballottaggio ci sono più persone con gli stessi voti si tira a sorte: una moneta se sono due. Anche la parità finale la decide la moneta.',
     'Chi esce non parla più e non dice il suo ruolo: non lo dice neanche la TV. L’unico che si scopre è il cacciatore.',
+    'La guardia del corpo non può proteggere la stessa persona per due notti di fila.',
     'Con «Cambia le regole», prima di iniziare, si sceglie come votare, se qualcuno deve uscire per forza e che cosa si scopre di chi esce.',
     'Punti: 1 a testa se vince il villaggio, 2 se vincono i lupi, 3 al criceto mannaro se arriva alla fine. Il narratore prende sempre 1 punto.',
   ],
@@ -410,10 +430,11 @@ G.lupus = {
   init: R => {
     S.lup = {
       ...{ lupi: 1, on: {}, narr: null, modo: 'narr', cust: false },
-      ...{ ballo: 1, obbligo: 1, voto: '', svela: 'no', fuori: 'vota', calma: 1, voce: 1 },
+      ...{ ballo: 1, obbligo: 1, voto: '', svela: 'no', fuori: 'vota', calma: 1, voce: 1, io: 0 },
       ...S.lup,
     };
     S.lup.calma = +S.lup.calma;
+    S.lup.on.guardia ??= true; // le partite salvate da prima, quando c'era sempre
     if (!P(S.lup.narr) || P(S.lup.narr).off) S.lup.narr = null;
     R.s = 'chi';
     R.vis = {};
@@ -541,7 +562,7 @@ Object.assign(ACT, {
   },
   lupS: x => {
     const [k, v] = x.split('|');
-    S.lup[k] = ['ballo', 'obbligo', 'calma', 'voce'].includes(k) ? +v : v;
+    S.lup[k] = ['ballo', 'obbligo', 'calma', 'voce', 'io'].includes(k) ? +v : v;
     if (k === 'voce') parla(S.lup.voce ? 'Cala la notte. Chiudete gli occhi.' : '');
   },
   lupA: () => lupAuto(),
@@ -553,7 +574,6 @@ Object.assign(ACT, {
     const m = mix([
         ...Array(c.lupi).fill('lupo'),
         'veggente',
-        'guardia',
         ...FACOLT.filter(k => c.on[k]).flatMap(k => Array(RUOLI[k].q).fill(k)),
         ...Array(cont).fill('contadino'),
       ]),

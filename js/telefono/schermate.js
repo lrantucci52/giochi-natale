@@ -403,6 +403,7 @@ const V = {
               'aria-pressed': s.m ? (my || []).includes(v) : my === v,
               on: {
                 click: () => {
+                  if (s.no?.includes(v)) return Coperta.apri(s.ruolo);
                   if (s.fermo) return; // la scelta fatta non si cambia, ma da fuori la pagina è uguale a quella degli altri
                   navigator.vibrate?.(10);
                   rispondi(s.m ? ((my || []).includes(v) ? my.filter(x => x !== v) : [...(my || []), v]) : v);

@@ -6,7 +6,8 @@ const lupOzioso = (R, k, id) => {
     n = L.notte;
   if (k === 'mitomane' && L.mito?.id === id) return 'Sei rimasto un contadino: di notte non fai più niente.';
   const si =
-    { lupo: morde(R), veggente: true, gufo: true, guardia: n > 1, mitomane: n === 2, medium: false, strega: false }[k] || false;
+    { lupo: morde(R), veggente: true, gufo: true, guardia: morde(R), mitomane: n === 2, medium: false, strega: false }[k] ||
+    false;
   if (si) return '';
   if (k === 'medium' && n > 1) return L.rogo ? 'Non devi scegliere nessuno.' : 'Al rogo non è ancora andato nessuno.';
   if (k === 'massoni' && n === 1) return 'Stanotte scopri chi è l’altro massone: lo leggi qui.';
@@ -61,7 +62,7 @@ const lupAdesso = (R, id) => {
       ]);
     else if (no)
       r.push(['Adesso', `${no} Tocca un nome come fanno tutti: non ha effetto, serve solo a non far capire chi ha un potere.`]);
-    else if (!mia)
+    else if (!mia) {
       r.push([
         'Adesso tocca il nome di',
         {
@@ -72,16 +73,21 @@ const lupAdesso = (R, id) => {
           mitomane: 'chi vuoi copiare. Lo scopri domattina.',
         }[k],
       ]);
-    else
+    } else
       r.push([
         'Fatto',
         {
-          lupo: eLupo(R, mia) ? `${name(mia)} è un lupo come te: tocca un altro nome.` : `Hai scelto ${name(mia)}.`,
+          lupo: `Hai scelto ${name(mia)}.`,
           veggente: `${name(mia)} ${L.vis0[mia] ? 'è un lupo' : 'non è un lupo'}.`,
-          guardia: `Stanotte proteggi ${name(mia)}.`,
+          guardia: `Stanotte proteggi ${mia === id ? 'te' : name(mia)}.`,
           gufo: `Domani ${name(mia)} va al ballottaggio, se è ancora in gioco.`,
           mitomane: `Hai scelto ${name(mia)}. Domattina scopri che cosa sei diventato.`,
         }[k],
+      ]);
+    if (k === 'guardia' && lupTel() && morde(R) && lupVietato(R))
+      r.push([
+        'Stanotte non vale',
+        `${lupVietato(R) === id ? 'Proteggere te' : name(lupVietato(R))}. Lo hai già scelto la notte scorsa, e due notti di fila lo stesso nome non si può.`,
       ]);
     if (k === 'lupo' && lupTel() && morde(R)) {
       const c = tuoi.filter(i => vivo(R, i) && L.sc[i]).map(i => `${name(i)} ha scelto ${name(L.sc[i])}.`);
@@ -116,7 +122,9 @@ const lupCarta = (R, id) => {
     x = RUOLI[k],
     inizio = R.s === 'ruoli',
     strega = R.s === 'strega' && k === 'strega' && vivo(R, id),
-    atti = strega && !L.st.ok ? stregaO(R) : [];
+    // la guardia che può scegliere se stessa lo fa qui: nella pagina il suo nome non c'è, come per tutti
+    me = k === 'guardia' && S.lup.io && lupTel() && R.s === 'notte' && morde(R) && vivo(R, id) && L.prot !== id,
+    atti = strega && !L.st.ok ? stregaO(R) : me ? [['io', 'Proteggi te']] : [];
   return {
     carta: 1,
     fig: k,
@@ -124,21 +132,22 @@ const lupCarta = (R, id) => {
     w: x.n,
     // con la voce «carta coperta» nella pagina: k cambia quando cambia il momento, e la carta si ricopre
     ck: `${R.id}.${L.notte}.${R.s}`,
-    p: atti.length
-      ? lupAdesso(R, id).filter(y => y[0] === 'Tocca a te')
-      : inizio
-        ? [
-            ['Che cosa fai', x.b],
-            ...lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel()),
-          ]
-        : [...lupAdesso(R, id), ...(vivo(R, id) ? [['In breve', x.t]] : [])],
+    p:
+      strega && atti.length
+        ? lupAdesso(R, id).filter(y => y[0] === 'Tocca a te')
+        : inizio
+          ? [
+              ['Che cosa fai', x.b],
+              ...lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel()),
+            ]
+          : [...lupAdesso(R, id), ...(vivo(R, id) ? [['In breve', x.t]] : [])],
     es: [
       ['Che cosa fai', x.b],
       ['Per esempio', x.e],
       ['Vinci', `${x.v[0].toUpperCase()}${x.v.slice(1)}.`],
       ['Come sai le cose', lupTel() ? x.tel : x.narr],
     ],
-    ...(atti.length ? { atti, my: L.st.v, ok: 'Fatto' } : {}),
+    ...(atti.length ? { atti, my: strega ? L.st.v : L.sc[id] === id ? ['io'] : [], ok: 'Fatto' } : {}),
   };
 };
 
@@ -161,7 +170,7 @@ const lupAttende = (R, id) => {
 // la schermata di ognuno, momento per momento
 const lupSchermo = (R, id) => {
   const L = R.L,
-    ruoli = L ? L.orig : ['lupo', 'veggente', 'guardia', 'contadino', ...FACOLT.filter(k => S.lup.on[k])],
+    ruoli = L ? L.orig : ['lupo', 'veggente', 'contadino', ...FACOLT.filter(k => S.lup.on[k])],
     attesa = (t, s) => ({ v: 'attesa', t, s, ruoli }),
     narra = !lupTel() && id === S.lup.narr;
   if (R.s === 'chi' || R.s === 'set')
@@ -211,6 +220,13 @@ const lupSchermo = (R, id) => {
         : 'Gira la carta: ti dice che cosa fare. Poi ricoprila e tocca un nome.',
       nomi: 1,
       my,
+      // nomi che questa persona non può scegliere: toccandoli si gira la carta, che dice perché. Da fuori non si vede
+      no:
+        L.r[id] === 'lupo' && morde(R)
+          ? diRuolo(R, 'lupo').filter(i => i !== id)
+          : L.r[id] === 'guardia' && morde(R) && lupVietato(R)
+            ? [lupVietato(R)]
+            : undefined,
       fermo: my && L.r[id] === 'veggente' ? 1 : undefined, // ha già avuto la risposta: non può chiederne un'altra
       o: gente(L.vivi.filter(i => i !== id).map(P)),
     };
@@ -281,6 +297,11 @@ Object.assign(G.lupus, {
     const L = R.L;
     if (!R.ps.includes(id) || !L) return;
     if (R.s === 'ruoli' && segretoVoto(R, id, k, 'lr')) return;
+    if (R.s === 'notte' && lupTel() && Array.isArray(v)) {
+      if (!lupCarta(R, id).atti?.length || k !== `n${R.id}.${L.notte}`) return;
+      v = v.includes('io') ? id : null;
+      if (!v) delete L.sc[id];
+    }
     if (L.cac === id && k === 'cac' + R.id && vivo(R, v)) return ACT.cac(v);
     if (!vivo(R, id)) return;
     if (
@@ -288,7 +309,9 @@ Object.assign(G.lupus, {
       lupTel() &&
       k === `n${R.id}.${L.notte}` &&
       vivo(R, v) &&
-      v !== id &&
+      (v !== id || (S.lup.io && L.r[id] === 'guardia' && L.prot !== id)) &&
+      !(L.r[id] === 'guardia' && morde(R) && v === L.prot) &&
+      !(L.r[id] === 'lupo' && morde(R) && eLupo(R, v)) &&
       !(L.r[id] === 'veggente' && L.sc[id])
     ) {
       L.sc[id] = v;

@@ -91,7 +91,7 @@ const regole = async b => {
   T('e si leggono in una riga', /si dice se chi esce era un lupo/.test(await p.innerText('#app')));
   await J(() => {
     Object.assign(S.lup, { ballo: 1, obbligo: 1, voto: '', svela: 'no', fuori: 'vota', calma: 1 });
-    FACOLT.forEach(k => (S.lup.on[k] = ['strega', 'mitomane', 'cacciatore', 'gufo', 'medium'].includes(k)));
+    FACOLT.forEach(k => (S.lup.on[k] = ['guardia', 'strega', 'mitomane', 'cacciatore', 'gufo', 'medium'].includes(k)));
     S.lup.cust = true;
     ACT.lupVia();
     S.R.ps.forEach(i => (S.R.vis[i] = true));
@@ -237,6 +237,55 @@ const regole = async b => {
   );
   await J(() => document.querySelector(`[data-a=cac][data-v="${S.R.ps[11]}"]`).click());
   T('il cacciatore porta via una persona', await J(() => S.R.L.vivi.length === S.R.ps.length - 3));
+  /* la guardia del corpo: mai la stessa persona per due notti di fila */
+  const guardia = await J(() => {
+    const R = S.R,
+      L = R.L,
+      prima = JSON.stringify([L.vivi, L.storia, L.notte, L.r]),
+      g = R.ps[4],
+      a = R.ps[3],
+      b = R.ps[11],
+      notte = (chi, lupi) => {
+        nuovaNotte(R);
+        const nomi = chiamata(R, 'guardia').o.map(x => x[0]);
+        L.man = { guardia: chi, lupo: lupi };
+        L.vitt = lupi;
+        risolvi(R);
+        const morto = L.morti.includes(lupi);
+        L.vivi = [...R.ps];
+        L.cac = null;
+        return [nomi.includes(a), nomi.includes(b), nomi.includes(g), morto];
+      };
+    L.vivi = [...R.ps];
+    L.prot = null;
+    const esce = [notte(a, a), notte(a, a), notte(a, a), notte(b, b), notte(null, a), notte(b, b)];
+    S.lup.io = 1;
+    esce.push(notte(g, g), notte(g, g));
+    S.lup.io = 0;
+    [L.vivi, L.storia, L.notte, L.r] = JSON.parse(prima);
+    L.gufo = R.ps[1];
+    R.s = 'alba';
+    basta(R);
+    render();
+    return esce;
+  });
+  T(
+    'la guardia non ripete: seconda notte no, terza sì; se salta una notte può ripetere',
+    u(guardia.slice(0, 6), [
+      [true, true, false, false],
+      [false, true, false, true],
+      [true, true, false, false],
+      [false, true, false, false],
+      [true, false, false, true],
+      [true, true, false, false],
+    ]),
+    JSON.stringify(guardia),
+  );
+  T(
+    'se stessa solo se lo si sceglie prima, e mai due volte di fila',
+    guardia[6][2] && !guardia[6][3] && !guardia[7][2] && guardia[7][3],
+    JSON.stringify(guardia),
+  );
   /* il voto a turno, a voce, toccando i nomi sulla TV */
   await p.click('[data-a=lupG]');
   await p.click('[data-a=lupV1]');
@@ -568,6 +617,44 @@ const sito = async b => {
     T(n, re.test(t), t);
   };
   await dice('il lupo sa che cosa fare', 0, /chi volete eliminare/);
+  /* la guardia ha già protetto F[6] la notte prima; i lupi non possono scegliere un altro lupo */
+  await J(() => {
+    S.R.L.prot = S.R.ps[6];
+    render();
+  });
+  await att(400);
+  T(
+    'da fuori nessun nome è diverso dagli altri',
+    (await F[5].evaluate(
+      () => new Set([...document.querySelectorAll('.o.g button')].map(b => b.className + b.disabled)).size,
+    )) === 1,
+  );
+  await F[5].click(`.o.g button:has-text("${F[6].nome}")`);
+  T(
+    'la guardia non può ripetere, e la carta le dice perché',
+    /Stanotte non vale[\s\S]*due notti di fila/.test(await F[5].innerText('#cartona')),
+  );
+  await F[5].click('#cartona .rigira');
+  await F[0].click(`.o.g button:has-text("${F[1].nome}")`);
+  T('un lupo non può scegliere un altro lupo', /I lupi sono/.test(await F[0].innerText('#cartona')));
+  await F[0].click('#cartona .rigira');
+  T('e quelle scelte non valgono', await J(() => !Object.keys(S.R.L.sc).length));
+  await J(() => {
+    S.lup.io = 1;
+    render();
+  });
+  await att(400);
+  await F[5].click('.copre');
+  await F[5].click('text=Proteggi te');
+  T('con la regola giusta la guardia protegge se stessa, dalla carta', await fino(() => S.R.L.sc[S.R.ps[5]] === S.R.ps[5]));
+  await F[5].click('#cartona .atti .btn');
+  await J(() => {
+    S.lup.io = 0;
+    S.R.L.prot = null;
+    S.R.L.sc = {};
+    render();
+  });
+  await att(400);
   await dice('chi non ha poteri sa che deve solo toccare un nome', 6, /non ha effetto/);
   const fuori = await Promise.all(F.map(f => f.innerText('#m > h1, #m > p')));
   T('con la carta coperta tutti vedono la stessa cosa', new Set(fuori).size === 1, fuori.join());
