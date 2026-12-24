@@ -172,14 +172,6 @@ const lupSchermo = (R, id) => {
         : 'Tra poco ricevi il tuo ruolo qui. Intanto guarda che cosa fanno.',
     );
   if (narra) {
-    if (L.pc && R.s === 'notte')
-      return {
-        ...attesa('Sei il narratore', 'Stai usando il computer.'),
-        v: 'guida',
-        k: `g${R.id}pc`,
-        fai: 'Stai usando il computer.',
-        b: [['lupPc', '', 'Continua da qui', 'pri']],
-      };
     return {
       v: 'guida',
       k: `g${R.id}.${R.s}.${L.notte}.${L.passo || ''}.${L.fatti.length}.${R.lv?.i || 0}.${R.b?.k || ''}.${R.d || 0}${R.end || R.rest != null ? 'p' : ''}`,

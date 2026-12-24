@@ -454,27 +454,91 @@ const narratore = async b => {
   T('votano tutti e si vedono i voti', await fino(() => S.R.s === 'esito' && Object.keys(S.R.lv.v).length === 6));
   T('poi il ballottaggio parte da solo', await fino(() => S.R.s === 'dif' && S.R.sos.length === 2));
   T('chi è al ballottaggio lo legge', await F[1].waitForSelector('text=/Sei al ballottaggio/').then(() => true));
-  /* il narratore perde il telefono di notte: i segreti non passano da soli sulla TV */
+  /* la notte, dal telefono del narratore: fino all'alba da fuori non cambia niente, qualunque cosa segni */
   await J(() => {
-    basta(S.R);
-    S.R.b = null;
-    S.R.L.cac = null;
-    ACT.rogo(S.R.ps[4]);
+    const R = S.R,
+      k = ['lupo', 'veggente', 'guardia', 'strega', 'contadino', 'contadino'];
+    basta(R);
+    R.b = R.lv = R.sos = null;
+    Object.assign(R.L, { cac: null, rogo: null, storia: [], vivi: [...R.ps], notte: 1, heal: true, pois: true });
+    R.L.orig = ['lupo', 'veggente', 'guardia', 'strega', 'contadino'];
+    R.ps.forEach((i, j) => (R.L.r[i] = k[j]));
+    uccidi(R, R.ps[2], 'rogo'); // la guardia è fuori: si chiama lo stesso
+    window.suoni = [];
+    const o = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      suoni.push('nota');
+      return o.call(this);
+    };
+    if (window.speechSynthesis) speechSynthesis.speak = x => suoni.push(x.text);
     ACT.lupNotte();
-    S.people[0].off = true;
-    fixup();
+    render();
+    suoni.length = 0;
+  });
+  await F[0].waitForSelector('text=Chiama la guardia');
+  // quello che si vede e si sente: la TV e i telefoni di tutti tranne il narratore
+  const fuori = () =>
+    J(() =>
+      JSON.stringify([
+        app.innerText,
+        document.body.className,
+        S.people.slice(1).map(x => ({ ...Tel.schermo(x.tel), cm: 0 })),
+        window.suoni,
+      ]),
+    );
+  const prima = await fuori(),
+    diversi = [];
+  const fa = async t => {
+    await F[0].click(t);
+    await att(500);
+    if ((await fuori()) !== prima) diversi.push(t);
+  };
+  const nomeB = i => `.o.g button:has-text("${F[i].nome}")`;
+  await fa('text=Chiama la guardia');
+  T('un ruolo già fuori si chiama lo stesso', /chiamalo lo stesso/.test(await F[0].innerText('#m')));
+  await fa('text=Fatto');
+  await fa('text=Chiama il veggente');
+  await fa(nomeB(1));
+  await fa('text=Fatto');
+  await fa('text=Chiama i lupi');
+  await fa(nomeB(2)); // i lupi scelgono il veggente
+  await fa('text=Fatto');
+  await fa('text=Chiama la strega');
+  await fa(`text=Elimina ${F[5].nome}`);
+  await fa('text=Fatto');
+  T('fino all’alba TV, suoni e telefoni degli altri restano identici', !diversi.length, diversi.join());
+  await F[0].click('text=Sveglia il villaggio');
+  T(
+    'all’alba escono tutti insieme, compreso chi hanno scelto i lupi',
+    await fino(() => S.R.s === 'alba' && S.R.L.morti.length === 2 && S.R.L.morti.every(i => app.innerText.includes(name(i)))),
+  );
+  /* il telefono del narratore cade di notte: la guida passa a un altro telefono, mai alla TV */
+  await J(() => {
+    ACT.rogo('');
+    S.R.L.vivi = [...S.R.ps];
+    ACT.lupNotte();
+    S.phones[S.people[0].tel] = undefined;
+    delete S.phones[S.people[0].tel];
     render();
   });
   T(
-    'senza narratore la TV chiede chi continua',
-    await J(() => S.R.s === 'notte' && !document.querySelector('.guida') && /andato via|non è collegato/.test(app.innerText)),
+    'senza il telefono del narratore la TV non mostra segreti e chiede chi continua',
+    await J(
+      () =>
+        S.R.s === 'notte' &&
+        !document.querySelector('.guida,[data-a=passoA],[data-a=lupPc],#app svg[role=img]') &&
+        /non è collegato/.test(app.innerText) &&
+        /smette di giocare/.test(app.innerText),
+    ),
   );
   await p.screenshot({ path: OUT + 'lup-sostituto.png' });
+  await J(() => {
+    S.R.L.vivi = S.R.L.vivi.filter(i => i !== S.R.ps[4]);
+    render();
+  });
+  T('se c’è chi è già uscito propone solo lui', (await p.locator('[data-a=lupNarr]').count()) === 1);
   await p.click('[data-a=lupNarr]');
-  T(
-    'lo sostituisce chi è uscito, e continua dal suo telefono',
-    await F[5].waitForSelector('text=Leggi ad alta voce').then(() => true),
-  );
+  T('e continua dal suo telefono', await F[5].waitForSelector('text=Leggi ad alta voce').then(() => true));
   await p.context().close();
 };
 

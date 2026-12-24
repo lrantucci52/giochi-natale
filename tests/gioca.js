@@ -132,7 +132,7 @@ fs.mkdirSync(OUT, { recursive: true });
               .replace('scelto dal gufo', '')
               .replace('Il gufo ha già', '')
               .toLowerCase();
-          if (!svela && !(R.s === 'notte' && R.L.pc))
+          if (!svela && !(R.s === 'notte' && S.prova))
             for (const k in RUOLI)
               if (tutto.includes(RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);
@@ -315,7 +315,7 @@ fs.mkdirSync(OUT, { recursive: true });
       await click(x[0], x[1]);
       return;
     }
-    if (g === 'lupus' && !st.end && !A.some(x => !['lupPc', 'lupSp', 'pausa'].includes(x[0]))) {
+    if (g === 'lupus' && !st.end && !A.some(x => !['lupNarr', 'lupSp', 'pausa'].includes(x[0]))) {
       await att(300); // il narratore sta guidando dal suo telefono
       return 'attesa';
     }
@@ -459,7 +459,7 @@ fs.mkdirSync(OUT, { recursive: true });
           'lupF',
           'lupVo',
           'lupI',
-          'lupPc',
+          'lupNarr',
           'contaX',
           'chiudi',
           'gara',

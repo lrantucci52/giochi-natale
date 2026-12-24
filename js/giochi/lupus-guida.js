@@ -1,6 +1,7 @@
 // Lupus, la guida del narratore: in ogni momento gli dice chi chiamare, che cosa leggere e che cosa toccare.
-// guida(R) prepara i dati una volta sola; li mostrano il telefono del narratore (V.guida) o, se non ce l'ha, il computer (guidaTv).
-const narrTel = () => tel(S.lup.narr) && !S.R.L?.pc;
+// guida(R) prepara i dati una volta sola; li mostrano il telefono del narratore (V.guida). Sulla TV non passa mai:
+// guidaTv serve solo nella partita di prova, con le persone d'esempio.
+const narrTel = () => attivo(P(S.lup.narr));
 const chiamati = R => {
   // i ruoli da chiamare stanotte, nell'ordine giusto; si chiamano anche se eliminati, se no si capirebbe chi erano
   const n = R.L.notte,
@@ -225,7 +226,6 @@ const guidaTv = R => {
 };
 
 Object.assign(ACT, {
-  lupPc: () => (S.R.L.pc = !S.R.L.pc),
   passoA: v => {
     if (chiamati(S.R).includes(v)) S.R.L.passo = v;
   },

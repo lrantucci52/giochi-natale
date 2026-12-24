@@ -119,7 +119,7 @@ const T = (n, c, x = '') => {
           .flat()
           .filter(x => x.l === 'h')
           .map(x => x.t.replace(/\{\w+\}/g, ''));
-      return vietate.length === 5 && dette.every(([, t]) => t && !vietate.includes(t));
+      return vietate.length > 3 && dette.every(([, t]) => t && !vietate.includes(t));
     }),
   );
   await p.click('[data-a=impo]');

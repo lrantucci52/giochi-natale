@@ -20,9 +20,8 @@ const Comando = {
     'pt',
     'undo',
     'zero',
-    // Lupus: le spiegazioni si aprono sulla TV, e la notte guidata dal computer mostra i segreti
+    // Lupus: le spiegazioni si aprono sulla TV; la notte della partita di prova mostra i segreti
     'lupI',
-    'lupPc',
     'passoA',
     'passoF',
     'nPick',
