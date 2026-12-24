@@ -82,6 +82,13 @@ const T = (n, c, x = '') => {
     S.people.forEach(p => (p.senza = false));
     render();
   });
+  // il computer può sempre fare da sé, ma con un tocco in più
+  await J(() => (ACT.qui(), render()));
+  T(
+    '«Fai da qui»: i pulsanti tornano sul computer, non a chi comanda',
+    (await tv('disOk')) && !(await comandi()).some(a => /^(dis|qui)/.test(a)),
+  );
+  await J(() => ((S.R.qui = null), render()));
   await tocca(B, 'Hanno indovinato');
   T('chi ha indovinato lo dice chi disegna', await legge(B, 'Chi l’ha detta per primo?'));
   T('sulla TV i nomi non si toccano', !(await tv('disChi')));
@@ -98,29 +105,33 @@ const T = (n, c, x = '') => {
     render();
   }, id);
   T('Jeopardy: di base si gioca a turno, senza presentatore', await J(() => S.sapM === 'turni' && !S.R.pres));
-  T('sceglie la casella chi è di turno', (await legge(A, 'Scegliete una casella')) && !(await tv('sapQ')));
-  T('gli altri no', !(await B.locator('.riga button').count()));
+  T('sceglie la casella chi è di turno', (await legge(A, 'Tocca a te, scegli')) && !(await comandi()).includes('sapQ'));
+  T('il computer può sempre aprirla', await tv('sapQ'));
+  T('gli altri no', !(await B.locator('.tabq button').count()));
   await p.screenshot({ path: OUT + 'tur_jeo_tab.png' });
-  await A.locator('.riga button').first().click();
+  await A.locator('.tabq button').first().click();
   T('la domanda è sul suo telefono e sulla TV', await fino(() => S.R.s === 'dom'));
   const q = await J(() => TESTI.sapientoni[S.R.d.i]);
   T('la leggono tutti', (await legge(A, q.t)) && (await legge(B, q.t)) && (await J(q => app.textContent.includes(q), q.t)));
-  T('la risposta la apre solo chi è di turno', !(await tv('sapM')) && !(await testo(B)).includes(q.c));
+  T(
+    'la risposta la apre chi è di turno, o il computer',
+    (await tv('sapM')) && !(await comandi()).includes('sapM') && !(await testo(B)).includes(q.c),
+  );
   await A.screenshot({ path: OUT + 'tur_jeo_dom.png' });
   await p.screenshot({ path: OUT + 'tur_jeo_tv.png' });
   await tocca(A, 'Mostra la risposta');
-  T('vede la risposta e segna lui', (await legge(A, q.c)) && !(await tv('sapS')) && !(await B.locator('#m .btn').count()));
+  T('vede la risposta e segna lui', (await legge(A, q.c)) && (await tv('sapS')) && !(await B.locator('#m .btn').count()));
   await tocca(A, 'Sì');
   T('punti e avanti', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[0]));
   await tocca(A, 'Avanti');
-  T('tocca al prossimo', (await legge(B, 'Scegliete una casella')) && (await J(() => S.R.sq[S.R.t])) === id[1]);
+  T('tocca al prossimo', (await legge(B, 'Tocca a te, scegli')) && (await J(() => S.R.sq[S.R.t])) === id[1]);
   await B.screenshot({ path: OUT + 'tur_jeo_320.png' });
-  await B.locator('.riga button').nth(6).click();
+  await B.locator('.tabq button').nth(6).click();
   await tocca(B, 'Mostra la risposta');
   await tocca(B, 'No');
   T('se sbaglia perde i punti e basta, nessuno ruba', await fino(i => S.R.s === 'ris' && S.R.pt[i] === -S.R.d.val, id[1]));
   T('lo dice la TV', await fino(() => /perde [1-5]00/.test(app.textContent)), await J(() => app.textContent.slice(0, 300)));
-  T('gli altri non hanno pulsanti', !(await C.locator('#m .btn').count()) && !(await tv('sapS')));
+  T('gli altri non hanno pulsanti', !(await C.locator('#m .btn').count()));
   await J(() => {
     ACT.sapA();
     render();
@@ -131,7 +142,7 @@ const T = (n, c, x = '') => {
     render();
   });
   T('«Solo chi comanda»: le caselle sono sulla TV e sul suo telefono', (await tv('sapQ')) && (await comandi()).includes('sapQ'));
-  T('e gli altri guardano', (await legge(C, 'Sceglie Ciro')) && !(await C.locator('.riga button').count()));
+  T('e gli altri guardano', (await legge(C, 'Sceglie Ciro')) && !(await C.locator('.tabq button').count()));
   await J(() => (S.sapM = 'turni'));
   // il tempo: allo scadere si guarda la risposta, e se era giusta vale
   await J(() => {
@@ -148,7 +159,7 @@ const T = (n, c, x = '') => {
     await fino(i => S.R.s === 'risp' && S.R.pt[i] === 0, id[2]),
     await J(() => JSON.stringify([S.R.s, S.R.pt, S.R.t, S.R.end])),
   );
-  T('e lo segna ancora chi è di turno', await legge(C, 'Tempo! La risposta era'));
+  T('e lo segna ancora chi è di turno', await legge(C, 'Tempo! L’avevi detta giusta?'));
   await tocca(C, 'Sì');
   T('vale lo stesso', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[2]));
   // stesso numero di domande a testa, e «Non perdi niente»

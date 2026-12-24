@@ -4,7 +4,9 @@ const capo = id => (T(id) ? risponde(T(id))?.id : id),
   latoDi = (R, pid) => R.sq?.find(i => i === pid || (T(i) && P(pid)?.team === i)),
   dopo = (R, i, k = 1) => R.sq[(R.sq.indexOf(i) + k) % R.sq.length],
   capoTel = id => tel(capo(id));
-const sfidaInit = (R, max) => {
+// max quante squadre, tanti quante persone (se diverso)
+const sfidaMax = R => (R.modo === 'pers' && R.tanti) || R.max;
+const sfidaInit = (R, max, tanti) => {
   if (pronte().length < 2 && here().length > 3) {
     if (S.teams.length > 1) riempi();
     if (pronte().length < 2) makeTeams(here().length > 14 ? 3 : 2);
@@ -12,12 +14,13 @@ const sfidaInit = (R, max) => {
   }
   R.s = 'set';
   R.max = max;
+  R.tanti = tanti;
   R.modo = pronte().length > 1 ? 'sq' : 'pers';
   sfidaBase(R);
 };
 const sfidaBase = R => {
   const L = R.modo === 'sq' ? pronte() : here();
-  R.sel = L.length <= R.max ? L.map(x => x.id) : R.modo === 'sq' ? L.slice(0, R.max).map(x => x.id) : [];
+  R.sel = L.length <= sfidaMax(R) ? L.map(x => x.id) : R.modo === 'sq' ? L.slice(0, R.max).map(x => x.id) : [];
 };
 const latoTag = (id, t = '') =>
   `<span class="chip ${T(id) ? 'nudo t' : ''}" style="--h:${col(id)}">${T(id) ? '' : av(id)}${N(id)}${t}</span>`;
@@ -44,8 +47,10 @@ const sfidaView = R => {
           )
           .join('')}</div>`
       : pick(here(), 'sfida', R.sel)
-  }${sq ? btn('sqApri', 'Vedi o cambia le squadre', 'sm') : ''}${R.sel.length < 2 ? `<p class="mu">Toccate da 2 a ${R.max} ${sq ? 'squadre' : 'persone'}</p>` : ''}</div>`;
+  }${sq ? btn('sqApri', 'Vedi o cambia le squadre', 'sm') : ''}${R.sel.length < 2 ? `<p class="mu">Toccate da 2 a ${sfidaMax(R)} ${sq ? 'squadre' : 'persone'}</p>` : ''}</div>`;
 };
+// il pulsante per partire c'è solo quando sono almeno due: qui si ferma il tocco arrivato un attimo dopo
+const sfidaPochi = R => R.sel.length < 2 && (say('Scegliete chi gioca'), true);
 // se una squadra resta vuota o chi gioca da solo va via, si riparte
 const sfidaUscito = (R, via) => {
   R.sel = R.sel.filter(i => (T(i) ? team(i).length : !via(i)));
@@ -64,7 +69,7 @@ Object.assign(ACT, {
   },
   sfida: v => {
     const R = S.R;
-    if (!R.sel.includes(v) && R.sel.length >= R.max) return say(`Al massimo ${R.max}: toccane uno per toglierlo`);
+    if (!R.sel.includes(v) && R.sel.length >= sfidaMax(R)) return say(`Al massimo ${sfidaMax(R)}: toccane uno per toglierlo`);
     toggle(R.sel, v);
   },
 });

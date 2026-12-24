@@ -177,6 +177,7 @@ Object.assign(ACT, {
   navM: () => {
     const R = S.R,
       f = FORMATI[R.fmt];
+    if (sfidaPochi(R)) return;
     Object.assign(R, { sq: mix(R.sel), lato: f.lato, navi: {}, tiri: {}, vis: {}, vinti: [], mosse: 0, s: 'navi' });
     for (const i of R.sq) {
       R.navi[i] = Flotta.caso(f.lato, f.navi);

@@ -43,7 +43,7 @@ const T = (n, c, x = '') => {
   T('il tempo si sceglie: quando il primo finisce', await J(() => !!document.querySelector('[data-a=nomP]')));
   await p.click('[data-a=nomM][data-v=subito]');
   T('oppure dall’inizio', await J(() => !!document.querySelector('[data-a=nomD]') && !document.querySelector('[data-a=nomP]')));
-  await p.click('[data-a=nomM][data-v=primo]');
+  await p.click('[data-a=nomM][data-v="1"]');
   await p.click('[data-a=avvia]');
   T('sei categorie già scelte', await J(() => document.querySelectorAll('.scelte1 li').length === 6));
   // categorie: togliere, aggiungere, inventare dalla TV e dal telefono
@@ -73,6 +73,7 @@ const T = (n, c, x = '') => {
   await p.click('[data-a=nomY][data-v^="Cose di"]');
   T('si elimina', await J(() => S.nom.mie.length === 1 && S.nom.c.length === 6));
   await J(() => {
+    S.nom.l = 'facili';
     S.nom.uscite = [...LETTERE].filter(x => x !== 'B');
   });
   await p.click('[data-a=nomV]');
@@ -200,6 +201,49 @@ const T = (n, c, x = '') => {
   await F[0].waitForFunction(() => /\+45 punti/.test(document.querySelector('h1').textContent));
   await F[0].screenshot({ path: OUT + 'nomi_t_ris.png' });
   // secondo giro: tempo dall'inizio, uno senza telefono, uno va via
+  // le lettere: italiane di partenza, H e straniere solo se si vuole
+  T(
+    'lettere italiane: mai H, J, K, W, X, Y; ci sono Q, U e Z',
+    await J(() => {
+      const esce = l => {
+        Object.assign(S.nom, { l, uscite: [] });
+        return [...Array(26)].map(nomPesca);
+      };
+      const it = esce('it'),
+        facili = esce('facili'),
+        tutte = esce('tutte');
+      Object.assign(S.nom, { l: 'facili', uscite: [] });
+      return (
+        fresh().nom.l === 'it' &&
+        new Set(it).size === 20 &&
+        !it.some(x => 'HJKWXY'.includes(x)) &&
+        !facili.some(x => 'HJKWXYQUZ'.includes(x)) &&
+        new Set(tutte).size === 26
+      );
+    }),
+  );
+  // il tempo dopo due che finiscono, e la consegna con le caselle vuote
+  T(
+    'dopo 2: il primo non mette fretta, il secondo sì; metà che consegna basta',
+    await J(id => {
+      const R = { ...S.R, s: 'scrive', stop: '', w: {}, let: 'B', cat: ['Cosa', 'Città', 'Animale'] },
+        c = (i, w) => {
+          R.w[i] = { w, f: 1 };
+          nomConsegna(R, i);
+          return R.stop;
+        },
+        tutto = ['Borsa', 'Bari', 'Bue'];
+      S.nom.n = 2;
+      const a = c(id[0], tutto) === '' && c(id[1], tutto) === id[1];
+      Object.assign(R, { stop: '', w: {} });
+      const b = c(id[0], ['Borsa', '', '']) === '' && c(id[1], ['Borsa', '', '']) === id[1];
+      S.nom.n = 1;
+      Object.assign(R, { stop: '', w: {} });
+      const d = c(id[0], ['Borsa', '', '']) === '' && c(id[1], tutto) === id[1];
+      stop();
+      return a && b && d;
+    }, id),
+  );
   await J(() => {
     entra('Zia Pina', false);
     S.nom.m = 'subito';
@@ -220,6 +264,12 @@ const T = (n, c, x = '') => {
   await fino(i => S.R.w[i]?.f, id[0]);
   T('chi finisce non accorcia il tempo agli altri', await J(() => left() > 40));
   await scrivi(F[1], ['Carla']);
+  T(
+    'con le caselle vuote si consegna lo stesso',
+    /Consegna così, ne mancano 5/.test(await F[1].locator('main .btn').last().textContent()),
+  );
+  await F[1].locator('main .btn').last().click();
+  await fino(i => S.R.w[i]?.f, id[1]);
   await F[1].locator('#nm0').blur();
   await F[1].reload();
   await F[1].waitForSelector('#nm0');

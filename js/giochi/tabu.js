@@ -104,7 +104,7 @@ G.tabu = {
     if (R.s < 2)
       return parla
         ? portaPassa(f, id, [R.ps[0]]) ||
-            pronto(R, 'tabuVia', '', 'Parli tu', 'La carta appare qui. Le parole barrate sono vietate.')
+            pronto(R, 'tabuVia', '', 'Parli tu', 'La carta appare qui. Non puoi dire le cinque parole sotto.')
         : {
             v: 'attesa',
             t: 'Controlli tu',

@@ -79,6 +79,7 @@ const Comando = {
     return box.filter(
       e =>
         !e.disabled &&
+        !e.dataset.pc &&
         !pc.has(e.dataset.a) &&
         e.offsetParent &&
         !Comando.MAI.includes(e.dataset.a) &&
