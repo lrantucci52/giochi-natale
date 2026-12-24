@@ -213,7 +213,11 @@ const Aiuto = {
         tipo === 'testo'
           ? el('p', { class: 's' }, x)
           : tipo === 'carte'
-            ? el('div', { class: 'valori' }, ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))))
+            ? el(
+                'div',
+                { class: 'valori' },
+                ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))),
+              )
             : tipo === 'righe'
               ? el(
                   'div',

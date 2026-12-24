@@ -126,8 +126,8 @@ const T = (n, c, x = '') => {
     'si accusa al proprio turno, prima di giocare',
     await J(() => {
       const R = via(4, {}, [
-        [0, 10, 20],
-        [1, 11, 21, 4],
+        [0, 10, 20, 3, 4, 5, 13, 14, 23, 24],
+        [1, 11, 21, 6, 7, 8, 16, 17, 26, 27],
       ]);
       ACT.treA(1);
       const no = R.bon.join();

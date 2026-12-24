@@ -81,13 +81,11 @@ const setView = R => {
 };
 // quanto tempo ha chi tocca. Il computer ci pensa un attimo, così si vede che cosa fa
 const toccaT = (R, sec) => {
-  R.vede = null;
   // chi deve farsi dare un telefono ha un po' di tempo in più
   clock(robot(R.po[R.t]) ? sec || 1.3 : tempoDi(R.g) + (manoPresta(R) ? 15 : 0));
 };
-/* CHI NON HA IL TELEFONO guarda le sue carte su quello di un altro, che se lo fa passare: sulla TV mai, a meno che si sia scelto
-   prima «Sulla TV» (S.segreti, js/tv/segreti.js). R.pre chi presta, R.passa { t: posto, su: chi presta, ok: l'ha preso in mano } */
-const manoSegreta = R => R.s === 'gioco' && sullaTv(R.po[R.t]) && S.segreti !== 'gira' && !daSolo(R);
+/* CHI NON HA IL TELEFONO guarda le sue carte su quello di un altro, che se lo fa passare: sulla TV mai. R.pre chi presta, R.passa { t: posto, su: chi presta, ok: l'ha preso in mano } */
+const manoSegreta = R => R.s === 'gioco' && sullaTv(R.po[R.t]) && !daSolo(R);
 const manoPresta = R => {
   if (!manoSegreta(R)) return null;
   const n = R.po.length,
@@ -139,7 +137,8 @@ const tavUscito = R => {
   if (robot(R.po[R.t]) && left() > 2) toccaT(R);
 };
 /* la pagina: il tavolo a sinistra, a destra chi tocca, i punti e i pulsanti */
-const tavoloView = (R, lato) => `<div class="tavolo"><div class="panno" id="panno"></div><div class="tavlato">${lato}</div></div>`;
+const tavoloView = (R, lato) =>
+  `<div class="tavolo"><div class="panno" id="panno"></div><div class="tavlato">${lato}</div></div>`;
 const turnoT = (R, t = 'Tocca a') => {
   const id = R.po[R.t];
   return `<div class="tavturno">${av(id)}<p><small>${t}</small><b>${N(id)}</b></p>${robot(id) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
@@ -154,11 +153,9 @@ const manoTv = (R, a, carte, si = carte) => {
     return `<div class="tvmano">${
       p
         ? avviso(`<b>${N(p)}</b> passa il telefono a <b>${N(id)}</b>: le carte sono lì`, 'smartphone')
-        : `${avviso('Serve un telefono: le carte in mano non vanno sulla TV', 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}${btn('segreti', senzaTelT(G[R.g]), 'sm', 'gira')}`
+        : `${avviso('Serve un telefono: le carte in mano non vanno sulla TV', 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}`
     }</div>`;
   }
-  if (R.vede !== R.mosse && !daSolo(R))
-    return `<div class="tvmano">${avviso(`Guarda solo <b>${N(id)}</b>, gli altri si girano`)}${btn('tavG', 'Vedi le tue carte', 'pri')}</div>`;
   return `<div class="tvmano">${mid('Tocca la carta da giocare', 'mu')}<div class="tvcarte n${Math.min(12, carte.length)}">${carte
     .map(
       c =>
@@ -207,7 +204,9 @@ const tavPremia = (R, l, n = 3) => {
 const tavFine = R => {
   const fuori = panchina(R).filter(p => !p.f).length;
   return row(
-    fuori && R.vince != null && !Array.isArray(R.vince) ? btn('tavP', fuori > 1 ? 'Entrano i prossimi' : 'Entra chi è fuori', 'pri') : '',
+    fuori && R.vince != null && !Array.isArray(R.vince)
+      ? btn('tavP', fuori > 1 ? 'Entrano i prossimi' : 'Entra chi è fuori', 'pri')
+      : '',
     btn('tavR', 'Rivincita', fuori ? '' : 'pri'),
     S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso') : btn('go', 'Tutti i giochi', '', 'home'),
   );
@@ -237,9 +236,6 @@ Object.assign(ACT, {
     mischia(8);
   },
   tavV: () => S.R.s === 'set' && tavVia(S.R),
-  tavG: () => {
-    S.R.vede = S.R.mosse;
-  },
   tavQ: v => {
     if (S.R.passa) S.R.passa = +v ? { ...S.R.passa, ok: true } : null;
   },

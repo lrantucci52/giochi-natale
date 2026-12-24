@@ -5,6 +5,8 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
+      "css/05-regolamento.css",
+      "css/05-carte-ruolo.css",
       "css/11-struttura.css",
       "css/12-pagine.css",
       "css/13-giochi.css",
@@ -12,6 +14,7 @@
       "css/16-prima.css",
       "css/17-ruota.css",
       "css/18-tavolo.css",
+      "css/19-lupus.css",
       "css/19-panno.css",
       "css/23-uno.css",
       "css/24-fiches.css",
@@ -34,6 +37,7 @@
       "js/comune/frasi.js",
       "js/comune/parole.js",
       "js/comune/diretto.js",
+      "js/comune/regolamento.js",
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
       "js/comune/mazzo-francese.js",
@@ -73,7 +77,10 @@
       "js/testi/penitenze.js",
       "js/testi/finale.js",
       "js/testi/esempi.js",
+      "js/testi/regole.js",
+      "js/testi/regole-carte.js",
       "js/testi/lupus-ruoli.js",
+      "js/comune/carte-ruolo.js",
       "js/testi/lupus-storia.js",
       "js/tv/stato.js",
       "js/tv/suoni.js",
@@ -97,6 +104,7 @@
       "js/tv/foto.js",
       "js/tv/partita.js",
       "js/tv/prima.js",
+      "js/tv/regole.js",
       "js/tv/shottino.js",
       "js/tv/santa.js",
       "js/tv/missione.js",
@@ -133,8 +141,8 @@
       "js/giochi/tris.js",
       "js/giochi/briscola.js",
       "js/giochi/tressette.js",
-      "js/giochi/uno.js",
       "js/giochi/blackjack.js",
+      "js/giochi/uno.js",
       "js/giochi/sapientoni.js",
       "js/giochi/trivia.js",
       "js/giochi/disegna-foglio.js",
@@ -168,7 +176,10 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
+      "css/05-regolamento.css",
+      "css/05-carte-ruolo.css",
       "css/21-telefono.css",
+      "css/22-carta-telefono.css",
       "css/22-mano.css",
       "css/23-uno.css",
       "css/24-fiches.css"
@@ -187,15 +198,18 @@
       "js/comune/frasi.js",
       "js/comune/parole.js",
       "js/comune/diretto.js",
+      "js/comune/regolamento.js",
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
       "js/comune/mazzo-francese.js",
       "js/comune/fiches.js",
       "js/testi/lupus-ruoli.js",
+      "js/comune/carte-ruolo.js",
       "js/telefono/base.js",
       "js/telefono/tema.js",
       "js/telefono/avvisi.js",
       "js/telefono/pezzi.js",
+      "js/telefono/carta.js",
       "js/telefono/collegamento.js",
       "js/telefono/schermate.js",
       "js/telefono/tavoli.js",
@@ -210,6 +224,7 @@
       "js/telefono/comando.js",
       "js/telefono/missione.js",
       "js/telefono/personaggi.js",
+      "js/telefono/regole.js",
       "js/telefono/disegno.js",
       "js/telefono/avvio.js"
     ]
@@ -220,6 +235,13 @@
       "js/comune/pezzi-viso.js",
       "js/comune/ritratto.js",
       "js/testi/chi.js"
+    ]
+  },
+  "regole": {
+    "css": [],
+    "js": [
+      "js/testi/regole.js",
+      "js/testi/regole-carte.js"
     ]
   }
 }

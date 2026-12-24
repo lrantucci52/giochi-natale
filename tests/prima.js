@@ -34,11 +34,10 @@ const T = (n, v, x = '') => {
     for (const g of TILES.filter(k => G[k])) {
       ACT.play(g);
       render();
-      // con una parola segreta e nessun telefono si aspetta: qui si sceglie la TV, Taboo non può
+      // con una parola da far indovinare e nessun telefono si aspetta
       if (G[g].parola) {
         if (app.querySelector('[data-a=avvia]')) r.push(g + ' parte senza telefoni');
-        if (G[g].soloTel) continue;
-        app.querySelector('[data-a=segreti][data-v=gira]').click();
+        continue;
       }
       if (S.R.s !== 'prima' || !app.querySelector('[data-a=avvia].grande')) r.push(g + ' senza avvio');
       if (haDiff(g) && !app.querySelector('[data-a=diff]')) r.push(g + ' senza difficoltà');
@@ -47,7 +46,6 @@ const T = (n, v, x = '') => {
       if (!app.querySelector('[data-a=gara]')) r.push(g + ' senza punti');
       app.querySelector('[data-a=avvia]').click();
       if (G[g].teams) app.querySelector('[data-a=sqVia]').click();
-      S.segreti = 'tel';
       if (S.R.g !== g || S.R.s === 'prima') r.push(g + ' non parte');
       if (document.querySelector('#app [data-a=diff],#nav [data-a=diff],[data-a=gara],[data-a=liv]'))
         r.push(g + ' scelte dentro');
@@ -110,36 +108,22 @@ const T = (n, v, x = '') => {
   await f1.close();
   T('il tempo si ferma se cade il telefono con la parola', await fino(() => S.R.att === 1 && !S.R.end, 16000));
   await J(() => {
-    S.segreti = 'gira'; // chi ha scelto apposta la TV
     S.people[0].senza = true; // e l'altro telefono non si usa
     ACT.daTv();
     render();
   });
   T(
-    'senza altri telefoni prima ci si gira, poi appare sulla TV',
-    await J(() => S.R.s === 1 && !app.innerText.includes(tx(S.R).t) && /girati/i.test(app.innerText)),
+    'senza altri telefoni il gioco aspetta, e la parola non va sulla TV',
+    await J(() => S.R.s === 0 && /Serve un telefono/.test(app.innerText) && !app.innerText.includes(tx(S.R).t)),
   );
-  T('riparte da dov’era', await fino(() => S.R.s === 2 && S.R.end - Date.now() < 58000, 7000));
   await J(() => {
-    S.segreti = 'tel';
     Tel.pazienza = 1e9;
     S.people.forEach(x => (x.senza = false));
+    render();
+    ACT.turno();
+    render();
   });
-
-  /* scelta «Sulla TV» */
-  T(
-    'chi preferisce girarsi lo sceglie prima',
-    await J(() => {
-      S.segreti = 'gira';
-      start('canta');
-      S.R.s = 2;
-      clock(30);
-      render();
-      const r = app.innerText.includes(tx(S.R).t) && !JSON.stringify(Tel.schermo(S.people[0].tel)).includes(tx(S.R).t);
-      S.segreti = 'tel';
-      return r;
-    }),
-  );
+  T('riparte da dov’era', await fino(() => S.R.s === 2 && S.R.end - Date.now() < 58000, 7000));
 
   /* cambiare chi gioca */
   await J(() => {

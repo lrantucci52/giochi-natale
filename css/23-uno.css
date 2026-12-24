@@ -46,7 +46,7 @@
     0 0 0 0.32rem var(--uno),
     0 0 2.6rem 0.4rem var(--uno);
 }
-.cartina[class*=' u'] .faccina {
+.cartina[class*=" u"] .faccina {
   box-shadow: 0 0 0 3px var(--uno);
 }
 .unogiro svg {

@@ -30,7 +30,17 @@ const T = (n, c, x = '') => {
   const m = await J(() => {
     const L = Array.from({ length: 108 }, (_, c) => c),
       q = t => L.filter(c => Uno.tipo(c) === t).length;
-    return [q(0), q(1), q(9), q('salta'), q('giro'), q('+2'), q('jolly'), q('+4'), L.reduce((a, c) => a + Uno.punti(c), 0)].join();
+    return [
+      q(0),
+      q(1),
+      q(9),
+      q('salta'),
+      q('giro'),
+      q('+2'),
+      q('jolly'),
+      q('+4'),
+      L.reduce((a, c) => a + Uno.punti(c), 0),
+    ].join();
   });
   T('108 carte: 4 zeri, 8 per numero, 8 per simbolo, 4 jolly e 4 +4', m === '4,8,8,8,8,8,4,4,1240', m);
   // una mano preparata: [carte di ognuno], carta sul tavolo, e poi si vede che cosa succede
@@ -293,16 +303,159 @@ const T = (n, c, x = '') => {
   T('+4 su +2', (await lec({ r42: 1 }, [48, 104], 98, 3)) === '104');
   T('+4 su +4', (await lec({ r44: 1 }, [48, 105], 104, 1)) === '105');
   T('+2 su +4, solo del colore chiesto', (await lec({ r24: 1 }, [48, 23, 105], 104, 1)) === '48');
-  T('i +2 e i +4 si sommano', (await R(() => { const r = via([[23, 1], [104, 3], [4, 5]], 13, 0, { re: { r42: 1 } }); unoGioca(r, 23); unoGioca(r, 104, 2); unoPrendi(r); return quante(); })) === '1,1,8');
-  T('+4 solo senza il colore, senza contestare', (await R(() => { const r = via([[104, 1], [2, 3], [4, 5]], 13, 0, { re: { sf: 1 } }); const a = unoLecite(r).join(); r.mani[0] = [104, 30]; unoGioca(r, 104, 2); return a + quante() + r.t; })) === '11,6,22');
-  T('+4 sempre', (await R(() => { const r = via([[104, 1], [2, 3], [4, 5]], 13, 0, { re: { sf: 2 } }); unoGioca(r, 104, 2); unoSfida(r); return quante() + r.t; })) === '1,6,22');
-  T('chi può deve giocare', (await R(() => { const r = via([[1, 60], [2, 3]], 13, 0, { re: { ob: 1 } }); unoPrendi(r); return quante() + unoBottoni(r).length; })) === '2,20');
-  T('chi dimentica «Uno» ne pesca 4', (await R(() => { const r = via([[1, 60], [2, 3]], 13, 0, { re: { du: 4 } }); unoGioca(r, 1); r.un = 0; unoBeccato(r, 1); return quante(); })) === '5,2');
-  T('il 7 scambia le mani', (await R(() => { const r = via([[13, 60, 61], [2, 3], [4]], 1, 0, { re: { sz: 1 } }); unoGioca(r, 13); const a = r.p; unoScambia(r, 2); return a + r.mani.map(h => h.join('.')).join() + r.t; })) === 'scambia4,2.3,60.611');
-  T('con lo 0 ognuno passa le carte', (await R(() => { const r = via([[0, 60, 61], [2, 3], [4]], 1, 0, { re: { sz: 1 } }); unoGioca(r, 0); return r.mani.map(h => h.join('.')).join() + r.t; })) === '4,60.61,2.31');
-  T('la carta identica fuori turno, poi si va avanti da lì', (await R(() => { const r = via([[2, 60], [3, 4], [14, 30], [31, 32]], 13, 0, { re: { id: 1 } }); unoSalta(r, 14); return quante() + r.t; })) === '2,2,1,23');
-  T('fuori turno solo se è identica e se si è scelto', (await R(() => { const r = via([[2, 60], [3, 4], [14, 30]], 13); unoSalta(r, 14); r.re.id = 1; unoSalta(r, 3); return quante(); })) === '2,2,2');
-  T('ognuno segna i suoi: vince chi ne ha meno', (await R(() => { const r = via([[1], [100, 24], [4]], 13, 0, { re: { pu: 1, m: 200 } }); r.tot = [90, 180, 40]; unoGioca(r, 1); unoContati(r); return r.s + r.vince + r.tot.join(); })) === 'fine290,250,42');
+  T(
+    'i +2 e i +4 si sommano',
+    (await R(() => {
+      const r = via(
+        [
+          [23, 1],
+          [104, 3],
+          [4, 5],
+        ],
+        13,
+        0,
+        { re: { r42: 1 } },
+      );
+      unoGioca(r, 23);
+      unoGioca(r, 104, 2);
+      unoPrendi(r);
+      return quante();
+    })) === '1,1,8',
+  );
+  T(
+    '+4 solo senza il colore, senza contestare',
+    (await R(() => {
+      const r = via(
+        [
+          [104, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+        0,
+        { re: { sf: 1 } },
+      );
+      const a = unoLecite(r).join();
+      r.mani[0] = [104, 30];
+      unoGioca(r, 104, 2);
+      return a + quante() + r.t;
+    })) === '11,6,22',
+  );
+  T(
+    '+4 sempre',
+    (await R(() => {
+      const r = via(
+        [
+          [104, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+        0,
+        { re: { sf: 2 } },
+      );
+      unoGioca(r, 104, 2);
+      unoSfida(r);
+      return quante() + r.t;
+    })) === '1,6,22',
+  );
+  T(
+    'chi può deve giocare',
+    (await R(() => {
+      const r = via(
+        [
+          [1, 60],
+          [2, 3],
+        ],
+        13,
+        0,
+        { re: { ob: 1 } },
+      );
+      unoPrendi(r);
+      return quante() + unoBottoni(r).length;
+    })) === '2,20',
+  );
+  T(
+    'chi dimentica «Uno» ne pesca 4',
+    (await R(() => {
+      const r = via(
+        [
+          [1, 60],
+          [2, 3],
+        ],
+        13,
+        0,
+        { re: { du: 4 } },
+      );
+      unoGioca(r, 1);
+      r.un = 0;
+      unoBeccato(r, 1);
+      return quante();
+    })) === '5,2',
+  );
+  T(
+    'il 7 scambia le mani',
+    (await R(() => {
+      const r = via([[13, 60, 61], [2, 3], [4]], 1, 0, { re: { sz: 1 } });
+      unoGioca(r, 13);
+      const a = r.p;
+      unoScambia(r, 2);
+      return a + r.mani.map(h => h.join('.')).join() + r.t;
+    })) === 'scambia4,2.3,60.611',
+  );
+  T(
+    'con lo 0 ognuno passa le carte',
+    (await R(() => {
+      const r = via([[0, 60, 61], [2, 3], [4]], 1, 0, { re: { sz: 1 } });
+      unoGioca(r, 0);
+      return r.mani.map(h => h.join('.')).join() + r.t;
+    })) === '4,60.61,2.31',
+  );
+  T(
+    'la carta identica fuori turno, poi si va avanti da lì',
+    (await R(() => {
+      const r = via(
+        [
+          [2, 60],
+          [3, 4],
+          [14, 30],
+          [31, 32],
+        ],
+        13,
+        0,
+        { re: { id: 1 } },
+      );
+      unoSalta(r, 14);
+      return quante() + r.t;
+    })) === '2,2,1,23',
+  );
+  T(
+    'fuori turno solo se è identica e se si è scelto',
+    (await R(() => {
+      const r = via(
+        [
+          [2, 60],
+          [3, 4],
+          [14, 30],
+        ],
+        13,
+      );
+      unoSalta(r, 14);
+      r.re.id = 1;
+      unoSalta(r, 3);
+      return quante();
+    })) === '2,2,2',
+  );
+  T(
+    'ognuno segna i suoi: vince chi ne ha meno',
+    (await R(() => {
+      const r = via([[1], [100, 24], [4]], 13, 0, { re: { pu: 1, m: 200 } });
+      r.tot = [90, 180, 40];
+      unoGioca(r, 1);
+      unoContati(r);
+      return r.s + r.vince + r.tot.join();
+    })) === 'fine290,250,42',
+  );
   // «Uno!»
   T(
     'non detto e beccato: pesca 2',
@@ -499,7 +652,10 @@ const T = (n, c, x = '') => {
     await F[1].evaluate(() => document.documentElement.scrollHeight <= innerHeight + 4),
     await F[1].evaluate(() => document.documentElement.scrollHeight + ' ' + innerHeight),
   );
-  T('chi non è di turno non può sfidare', !(await F[2].evaluate(() => /Non ci credo/.test(document.querySelector('#m').textContent))));
+  T(
+    'chi non è di turno non può sfidare',
+    !(await F[2].evaluate(() => /Non ci credo/.test(document.querySelector('#m').textContent))),
+  );
   await F[1].locator('.btn', { hasText: 'Non ci credo' }).tap();
   T('sfida vinta dal telefono', await fino(() => S.R.p === 'svela' && S.R.mani[0].length === 16));
   await F[1].waitForSelector('.amico');
@@ -566,14 +722,29 @@ const T = (n, c, x = '') => {
   await foto(F[2], 'uno_tel_passa');
   await F[2].locator('.btn', { hasText: 'Sono Dora' }).tap();
   await F[2].waitForSelector('.cartam');
-  const diDora = await J(() => S.R.mani[3].map(c => Uno.nome(c)).sort().join());
+  const diDora = await J(() =>
+    S.R.mani[3]
+      .map(c => Uno.nome(c))
+      .sort()
+      .join(),
+  );
   T(
     'sul telefono prestato ci sono le carte di chi gioca',
-    (await F[2].evaluate(() => [...document.querySelectorAll('.cartam')].map(e => e.getAttribute('aria-label')).sort().join())) === diDora,
+    (await F[2].evaluate(() =>
+      [...document.querySelectorAll('.cartam')]
+        .map(e => e.getAttribute('aria-label'))
+        .sort()
+        .join(),
+    )) === diDora,
   );
   await foto(F[2], 'uno_tel_prestato');
   await J(() => {
-    S.R.mz.push(S.R.mz.splice(S.R.mz.findIndex(c => c < 100 && !unoBuona(S.R, c)), 1)[0]);
+    S.R.mz.push(
+      S.R.mz.splice(
+        S.R.mz.findIndex(c => c < 100 && !unoBuona(S.R, c)),
+        1,
+      )[0],
+    );
     render();
   });
   await F[2].locator('.btn', { hasText: 'Pesca' }).tap();
@@ -625,7 +796,10 @@ const T = (n, c, x = '') => {
     for (const x of S.people) delete x.f;
     render();
   });
-  T('3 punti a chi vince', await J(() => S.R.s === 'fine' && S.people.every(x => x.pts === (x.id === S.R.po[S.R.vince] ? 3 : 0))));
+  T(
+    '3 punti a chi vince',
+    await J(() => S.R.s === 'fine' && S.people.every(x => x.pts === (x.id === S.R.po[S.R.vince] ? 3 : 0))),
+  );
   await p.screenshot({ path: OUT + 'uno_fine.png' });
   for (const [w, h, n] of [
     [1366, 768, 10],
@@ -649,7 +823,8 @@ const T = (n, c, x = '') => {
       `${w}×${h}: niente fuori`,
       await J(
         w =>
-          document.scrollingElement.scrollWidth <= innerWidth + 1 && (w < 900 || document.scrollingElement.scrollHeight <= innerHeight + 2),
+          document.scrollingElement.scrollWidth <= innerWidth + 1 &&
+          (w < 900 || document.scrollingElement.scrollHeight <= innerHeight + 2),
         w,
       ),
     );

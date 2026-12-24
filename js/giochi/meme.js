@@ -13,9 +13,11 @@ const memAvanti = R => {
   R.q++;
   if (R.q >= S.mem.f) return premia(R);
   Object.assign(R, { gio: {}, ct: null, pod: {}, let: [], n: 0, cambiate: 0 });
-  if (S.mem.s === 'caso') return memScrivi(R, memPesca(R));
   const v = conTel(here()).filter(p => !Tel.perso(p));
-  R.chi = fair('memeC', v.length ? v : here());
+  // con il giudice (S.mem.g) a ogni foto uno non scrive: legge le battute e sceglie lui
+  R.giu = S.mem.g && v.length && here().length > 3 ? fair('memeG', v) : null;
+  if (S.mem.s === 'caso') return memScrivi(R, memPesca(R));
+  R.chi = R.giu || fair('memeC', v.length ? v : here());
   memScelte(R);
   R.s = 'sceglie';
 };
@@ -27,7 +29,7 @@ const memScrivi = (R, k, nuova) => {
   R.foto = k;
   R.s = 'scrive';
   R.salta = {};
-  apriVoto(R, { type: 'meme', t: nuova ? 'Foto nuova!' : 'Scrivi la battuta', who: here(), foto: 1 });
+  apriVoto(R, { type: 'meme', t: nuova ? 'Foto nuova!' : 'Scrivi la battuta', who: here().filter(p => p.id !== R.giu), foto: 1 });
   clock(S.mem.t);
 };
 /* LA FOTO NON FA RIDERE. Si cambia in ogni momento mentre si scrive: dalla TV, che chiede conferma se si perdono battute già
@@ -49,14 +51,14 @@ const memLeggi = R => {
   if (!L.length) return memFine(R);
   R.let = turnoLettura(R, L, S.mem.l || L.length);
   const v = conTel(here()).filter(p => !Tel.perso(p));
-  R.voce = v.length ? fair('memeV', v) : null;
+  R.voce = R.giu || (v.length ? fair('memeV', v) : null);
   R.n = 0;
   R.s = 'leggi';
 };
 const memTanti = R => R.let.length >= 6; // in tanti podio con 3, 2 e 1 punto; in pochi conta solo la prima
 const memFine = R => {
   const c = R.ct || {},
-    lv = [...new Set(Object.values(c))].sort((a, b) => b - a).slice(0, memTanti(R) ? 3 : 1);
+    lv = [...new Set(Object.values(c))].sort((a, b) => b - a).slice(0, memTanti(R) && !R.giu ? 3 : 1);
   here().forEach(p => segnaP(R, p.id, 0));
   R.pod = {};
   for (const i in c) if (lv.includes(c[i])) R.pod[i] = 3 - lv.indexOf(c[i]);
@@ -97,7 +99,7 @@ G.meme = {
   how: [
     'Sulla TV appare un meme famoso senza scritte, o una foto vostra. Ognuno scrive la sua battuta dal telefono: sopra la foto, oppure dentro, anche in più punti.',
     'La TV le mostra una alla volta sotto forma di meme, senza dire di chi sono.',
-    'Si vota la più divertente, mai la propria. Con almeno 6 battute: 3 punti alla prima, 2 alla seconda, 1 alla terza. In pochi conta solo la prima.',
+    'Si vota la più divertente, mai la propria. Con almeno 6 battute: 3 punti alla prima, 2 alla seconda, 1 alla terza. In pochi conta solo la prima. Oppure decide un giudice, uno diverso ogni volta.',
     'La foto non fa ridere? Mentre si scrive si cambia dalla TV, oppure dai telefoni se lo chiede metà di voi.',
     'Poi si scopre chi le ha scritte. Alla fine si rivedono tutti i meme.',
     'In classifica: 3 punti al primo della partita, 2 al secondo, 1 al terzo.',
@@ -117,6 +119,18 @@ G.meme = {
             ['uno', 'Uno di voi'],
           ],
           S.mem.s,
+        ),
+      ],
+      [
+        'Chi sceglie la più divertente',
+        S.mem.g ? 'Un giudice, uno diverso a ogni foto: quella volta non scrive' : 'Votate tutti, mai la vostra',
+        seg(
+          'memGi',
+          [
+            [0, 'Votano tutti'],
+            [1, 'Un giudice'],
+          ],
+          S.mem.g,
         ),
       ],
       [
@@ -189,7 +203,7 @@ G.meme = {
     if (R.s === 'voce')
       return `${memVedi(R.foto, '', 'sola conchi')}${mid('Senza telefoni: a turno ognuno dice la sua battuta. Chi vince?')}${pick(here(), 'uno', [])}${btn('memN', ico('shuffle') + 'Un’altra foto', 'sm')}`;
     if (R.s === 3) return `${memVedi(R.foto, '', 'sola')}${again()}`;
-    const testa = mid(`Meme ${R.q + 1} di ${S.mem.f}`, 'mu');
+    const testa = mid(`Meme ${R.q + 1} di ${S.mem.f}${R.giu ? `. Giudica <b>${N(R.giu)}</b>` : ''}`, 'mu');
     if (R.s === 'sceglie')
       return `${testa}${mid(`<b>${N(R.chi)}</b> sceglie la foto${tel(R.chi) ? ' dal telefono' : ''}`)}<div class="provini">${R.scelte.map(k => `<button data-a="memK" data-v="${k}" aria-label="${esc(fotoDi(k).t)}">${fotoHtml(k)}</button>`).join('')}</div>${row(R.cambiate ? '' : btn('memG', 'Altre sei', 'sm'), btn('memK', 'Una a caso', 'sm', R.scelte[0]))}`;
     if (R.s === 'scrive') {
@@ -198,7 +212,7 @@ G.meme = {
       return `${testa}<div class="memedue">${memVedi(R.foto, R.man ? { b: 'vuote' } : '')}<div>${time('breve')}${votoView(R)}${row(btn('memN', sure === R.b.k ? `Tocca ancora: si ${perse === 1 ? 'perde una battuta' : `perdono ${perse} battute`}` : ico('shuffle') + 'Un’altra foto', 'sm'))}${chiedono ? mid(`Un’altra foto: la ${chiedono === 1 ? 'chiede uno' : `chiedono in ${chiedono}`}, ne servono ${memServono(R)}`, 'mu') : ''}</div></div>`;
     }
     if (R.s === 'leggi')
-      return `${mid(`${R.n + 1} di ${R.let.length}${R.voce ? `, legge <b>${N(R.voce)}</b>` : ''}`, 'mu')}${memVedi(R.foto, R.gio[R.let[R.n]], 'sola cade')}${btn('memP', R.n < R.let.length - 1 ? 'La prossima' : R.let.length > 1 ? 'Si vota' : 'Avanti', 'pri')}`;
+      return `${mid(`${R.n + 1} di ${R.let.length}${R.voce ? `, legge <b>${N(R.voce)}</b>` : ''}`, 'mu')}${memVedi(R.foto, R.gio[R.let[R.n]], 'sola cade')}${btn('memP', R.n < R.let.length - 1 ? 'La prossima' : R.let.length > 1 ? (R.giu ? 'Decide il giudice' : 'Si vota') : 'Avanti', 'pri')}`;
     const lista =
       R.s === 'voto' &&
       memLista(
@@ -206,7 +220,7 @@ G.meme = {
         0,
       );
     if (R.s === 'voto')
-      return `${mid('Qual è la più divertente? Votate, mai la vostra', 'mu')}${
+      return `${mid(R.giu ? `Qual è la più divertente? Decide <b>${N(R.giu)}</b>` : 'Qual è la più divertente? Votate, mai la vostra', 'mu')}${
         R.man
           ? votoView(R)
           : R.let.length > 8
@@ -218,7 +232,7 @@ G.meme = {
       R.fila.length ? memLista(R.fila.slice(0, 6).map(i => [i, R.gio[i], R.ct?.[i] || 0, R.pod[i]])) : mid('Nessuna battuta')
     }${R.fila.length > 6 ? mid(R.fila.length === 7 ? 'E un’altra' : `E altre ${R.fila.length - 6}`, 'mu') : ''}</div></div>${btn('memA', R.q + 1 < S.mem.f ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
-  svela: () => suspense('Il meme più votato è di'),
+  svela: R => suspense(R.giu ? 'Il giudice ha scelto quello di' : 'Il meme più votato è di'),
   suo: R => (R.s === 'sceglie' ? [[R.chi, 'memK memG']] : []),
   tel: (R, id) => {
     if (R.s === 'fine' || R.s === 'riep' || R.s === 'ris')
@@ -231,6 +245,12 @@ G.meme = {
       return R.chi === id
         ? { v: 'provini', k: `mf${R.id}.${R.q}.${R.cambi}`, o: R.scelte.map(k => [k, fotoDi(k, 1)]), altre: !R.cambiate }
         : { v: 'attesa', t: 'Prepara la battuta', s: `${name(R.chi)} sceglie la foto.` };
+    if (R.s === 'scrive' && id === R.giu)
+      return {
+        v: 'attesa',
+        t: 'Stavolta giudichi tu',
+        s: 'Gli altri scrivono la battuta. Poi le leggi e scegli la più divertente.',
+      };
     if (R.s === 'leggi' && R.voce === id)
       return {
         v: 'parola',
@@ -266,6 +286,10 @@ G.meme = {
   },
   uscito: (R, via) => {
     if (via(R.voce)) R.voce = null;
+    if (R.giu && via(R.giu)) {
+      R.giu = null;
+      if (R.s === 'voto' && R.b) R.b.who = here().map(p => p.id);
+    }
     if (via(R.chi) && R.s === 'sceglie') memScrivi(R, R.scelte[0]);
   },
   end: R => {
@@ -303,6 +327,7 @@ Object.assign(ACT, {
   memF: memImposta('f'),
   memL: memImposta('l'),
   memT: memImposta('t'),
+  memGi: memImposta('g'),
   memO: memImposta('solo'),
   memK: v => {
     const R = S.R,
@@ -337,7 +362,7 @@ Object.assign(ACT, {
       t: 'Qual è la più divertente?',
       li: 1,
       barre: 3,
-      who: here(),
+      who: R.giu ? [R.giu] : here(),
       o: R.let.map((i, k) => [k, Scritte.riga(R.gio[i])]),
       mio: Object.fromEntries(R.let.map((i, k) => [i, k])),
     });

@@ -329,10 +329,10 @@ const treScena = (R, t) => {
     });
   });
   R.mz.forEach((x, i) => carte.push({ id: x, x: mx - i * 0.35, y: cy - i * 0.5, s: 0.86, giu: 1, z: 3, k: 'nel', da: daMazzo }));
-  if (R.mz.length) pezzi.push({ id: 'n', x: mx - c * 0.2, y: cy + ch * 0.55, k: 'quante', h: `${R.mz.length} carte`, z: 4 });
+  if (R.mz.length) pezzi.push({ id: 'n', x: mx - c * 0.2, y: cy + ch * 0.55, k: 'nmazzo', h: `${R.mz.length} carte`, z: 4 });
   if (R.scarto != null) {
     carte.push({ id: R.scarto, x: mx, y: t.h * 0.76, s: 0.7, giu: 1, z: 3 });
-    pezzi.push({ id: 'd', x: mx - c * 0.32, y: t.h * 0.76 + ch * 0.45, k: 'quante', h: 'Da parte', z: 4 });
+    pezzi.push({ id: 'd', x: mx - c * 0.32, y: t.h * 0.76 + ch * 0.45, k: 'nmazzo', h: 'Da parte', z: 4 });
   }
   R.tav.forEach(([i, x], j) => {
     const q = S0[i],
@@ -409,9 +409,9 @@ const treLato = R => {
       R.p === 'presa'
         ? `<div class="tavturno">${av(R.po[R.ult[0]])}<p><small>Prende</small><b>${N(R.po[R.ult[0]])}</b></p>${R.ult[1] ? `<b class="cifre orat">+${treDi(R.ult[1])}</b>` : ''}</div>`
         : turnoT(R, R.p === 'scarta' ? 'Mette via una carta' : 'Tocca a'),
-    // chi gioca senza telefono ha qui anche i suoi pulsanti; quello delle accuse solo quando sta guardando le sue carte
+    // da soli davanti alla TV, senza telefono, i pulsanti sono qui
     suoi = R.p !== 'presa' && sullaTv(id) && !manoSegreta(R),
-    L = suoi && (daSolo(R) || R.vede === R.mosse) ? treAccuse(R) : [],
+    L = suoi ? treAccuse(R) : [],
     tasti = suoi
       ? R.fuo === R.mosse
         ? `${mid(`Avete già ${R.serve} punti? Se il conto è sbagliato si perde la partita.`)}${row(btn('treF', 'Sono fuori', 'pri', 'si'), btn('treF', 'No', '', 'no'))}`

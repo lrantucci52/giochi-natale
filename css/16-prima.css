@@ -62,6 +62,11 @@
   justify-content: flex-start;
 }
 .prima .grande {
+  /* con tutte le scelte aperte la pagina scorre: per partire il tasto resta a portata di mano */
+  position: sticky;
+  bottom: 1.2rem;
+  z-index: 2;
+  box-shadow: 0 1.4rem 0 0.1rem var(--bg);
   width: 100%;
   min-height: 4.6rem;
   font-size: clamp(20px, 1.8rem, 80px);

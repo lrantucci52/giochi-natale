@@ -240,13 +240,12 @@ const T = (n, c, x = '') => {
     ACT.lupVia();
     render();
   });
-  await F[0].waitForSelector('.hold:not(.spiega)');
+  await F[0].waitForSelector('.copre');
   await F[0].reload();
-  await F[0].waitForSelector('.hold:not(.spiega)', { timeout: 9000 });
-  await F[0].dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
-  const ru = await F[0].innerText('.seg2 b');
+  await F[0].click('.copre', { timeout: 9000 });
+  const ru = await F[0].locator('#cartona .davanti svg').getAttribute('aria-label');
   T('ricarica: stesso ruolo', ru === (await J(() => RUOLI[S.R.L.r[S.people[0].id]].n)), ru);
-  await F[0].dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
+  await F[0].click('#cartona .rigira');
   await J(() => {
     nuovaNotte(S.R);
     render();

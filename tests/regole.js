@@ -569,10 +569,13 @@ const navale = () => {
     conta = {},
     male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
     visto = k => (conta[k] = (conta[k] || 0) + 1);
-  for (let giro = 0; giro < 200; giro++) {
+  for (let giro = 0; giro < 360; giro++) {
     S.people.forEach(p => (p.team = null));
     S.teams = [];
-    const n = 2 + (giro % 3);
+    const n = 2 + (giro % 3),
+      colpo = ['uno', 'tre', 'salve'][Math.floor(giro / 6) % 3],
+      largo = giro % 12 > 5 ? 1 : 0;
+    S.nav = { colpo, largo };
     S.R = { g: 'navale', id: 'n' + giro, s: 'set', fmt: giro % 2, sel: S.people.slice(0, n).map(p => p.id) };
     ACT.navM();
     const R = S.R;
@@ -585,9 +588,19 @@ const navale = () => {
       const t = mare[i].flat();
       if (mare[i].map(x => x.length).join() !== '5,4,3,3,2') male('le navi', mare[i]);
       if (new Set(t).size !== 17 || t.some(c => c < 0 || c >= lato * lato)) male('navi sovrapposte o fuori', mare[i]);
+      if (largo) {
+        const vicine = (c, d) => Math.abs((c % lato) - (d % lato)) + Math.abs(Math.floor(c / lato) - Math.floor(d / lato)) < 2; // di spigolo si può
+        if (mare[i].some((x, k) => mare[i].some((y, j) => j > k && x.some(c => y.some(d => vicine(c, d))))))
+          male('navi attaccate', mare[i]);
+        visto('navi staccate');
+      }
     }
+    const giu = i => mare[i].flat().every(y => colpiti[i].has(y)),
+      diritto = i =>
+        colpo === 'uno' ? 1 : colpo === 'tre' ? 3 : Math.max(1, mare[i].filter(x => !x.every(y => colpiti[i].has(y))).length);
     let tiri = 1,
-      turno = 0;
+      turno = 0,
+      max = diritto(R.sq[0]);
     const vinti = [];
     for (let k = 0; k < 2000 && R.s === 'gioco'; k++) {
       const a = R.sq[turno],
@@ -601,12 +614,14 @@ const navale = () => {
       const x = !nave ? 'a' : nave.every(y => colpiti[b].has(y)) ? 'f' : 'c';
       if (R.ult.x !== x) male('esito del colpo', { x, dice: R.ult.x });
       visto({ a: 'acqua', c: 'colpito', f: 'affondato' }[x]);
-      const tutta = mare[b].flat().every(y => colpiti[b].has(y));
+      const tutta = giu(b);
       if (tutta) vinti.push(a);
-      if (x !== 'a' && tiri < 3 && !tutta) tiri++;
+      if (tiri === 1) visto(`${colpo}: ${max} tiri`);
+      if ((x !== 'a' || colpo === 'salve') && tiri < max && !tutta) tiri++;
       else {
         tiri = 1;
         turno++;
+        max = diritto(R.sq[turno % n]);
       }
       navAvanti(R);
       if (turno === n) {
@@ -638,42 +653,54 @@ const tombola = () => {
     }
     visto('cartelle');
   }
-  for (let giro = 0; giro < 150; giro++) {
+  for (let giro = 0; giro < 240; giro++) {
+    S.tomR = giro % 2;
+    S.tomB = Math.floor(giro / 2) % 2;
+    S.people.forEach((p, i) => (p.tel = 'T' + i)); // le cartelle sono sui telefoni
     S.R = { g: 'tombola', id: 't' + giro };
     G.tombola.init(S.R);
     const R = S.R,
       q = 1 + (giro % 3),
       ids = S.people.slice(0, 8).map(p => p.id);
-    // qui nessuno ha il telefono: le cartelle le tiene l'arbitro, e chiede al gioco chi ha vinto
+    // le cartelle le tiene l'arbitro, e chiede al gioco chi ha vinto
     R.q = q;
     R.s = 'gioco';
     const mie = Object.fromEntries(ids.map(i => [i, cartelle(R, i)])),
-      fuori = [];
+      fuori = [],
+      ultimo = S.tomB ? 5 : 4,
+      gia = new Set(); // righe e cartelle già premiate
     if (new Set(R.sacco).size !== 90) male('90 numeri', R.sacco.length);
     let liv = 0;
-    while (fuori.length < 90 && liv < 5) {
+    while (fuori.length < 90 && liv <= ultimo) {
       fuori.push(R.sacco.pop());
       R.u.push(fuori.at(-1));
-      const serve = [2, 3, 4, 5, 15][liv],
-        vince = i =>
-          mie[i].some(g =>
-            liv === 4
-              ? g.filter(x => x && fuori.includes(x)).length === 15
-              : [0, 1, 2].some(r => g.slice(r * 9, r * 9 + 9).filter(x => x && fuori.includes(x)).length >= serve),
+      const serve = [2, 3, 4, 5, 15, 15][liv],
+        buone = i =>
+          mie[i].flatMap((g, k) =>
+            liv > 3
+              ? g.filter(x => x && fuori.includes(x)).length === 15 && !gia.has(`${i} ${k} tutta`)
+                ? [`${i} ${k} tutta`]
+                : []
+              : [0, 1, 2]
+                  .filter(r => g.slice(r * 9, r * 9 + 9).filter(x => x && fuori.includes(x)).length >= serve)
+                  .map(r => `${i} ${k} ${r}`)
+                  .filter(x => !S.tomR || !gia.has(x)),
           ),
-        io = ids.filter(vince),
+        io = ids.filter(i => buone(i).length),
         tu = ids.filter(i => haVinto(R, i));
       if (io.join() !== tu.join()) male('chi vince', { liv, io, tu });
       if (!io.length) continue;
-      visto(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola'][liv]);
+      visto(['ambo', 'terno', 'quaterna', 'cinquina', 'tombola', 'tombolino'][liv]);
+      io.flatMap(buone).forEach(x => gia.add(x));
       if (io.length > 1) visto('premio diviso');
       R.s = 'vinto';
       R.sel = io;
       ACT.tomOk();
       liv++;
-      if (liv < 5 && R.liv !== liv) male('premi in ordine', { liv, dice: R.liv });
-      if (liv === 5 && R.s !== 'fine') male('con la tombola si finisce', R.s);
+      if (liv <= ultimo && R.liv !== liv) male('premi in ordine', { liv, dice: R.liv });
+      if (liv > ultimo && R.s !== 'fine') male('dopo l’ultimo premio si finisce', R.s);
     }
+    S.people.forEach(p => (p.tel = null));
     basta(R);
   }
   return { err: [...err], conta };
@@ -746,6 +773,7 @@ const chi = () => {
   for (let giro = 0; giro < 200; giro++) {
     S.people.forEach(p => (p.team = null));
     S.teams = [];
+    S.chiN = giro % 2 ? 'salta' : 'perso';
     start('chi');
     const R = S.R,
       n = 2 + (giro % 3);
@@ -755,18 +783,12 @@ const chi = () => {
     ACT.chiVia();
     if (R.c.length !== S.chiQ || new Set(R.c.map(x => x.k)).size !== S.chiQ) male('la scacchiera', R.c.length);
     if (R.sq.some(i => R.c[R.seg[i]]?.k !== R.sc[i])) male('il personaggio scelto è sulla scacchiera', R.seg);
-    let turno = 0;
+    let turno = 0,
+      finita = false;
     const salta = {},
+      out = {},
       vinti = [];
-    for (let k = 0; k < 600 && R.s === 'gioco'; k++) {
-      while (salta[turno]) {
-        salta[turno] = 0;
-        turno++;
-        if (turno === n) {
-          turno = 0;
-          if (vinti.length) break;
-        }
-      }
+    for (let k = 0; k < 900 && !finita; k++) {
       const a = R.sq[turno],
         b = R.sq[(turno + 1) % n];
       if (chiTurno(R) !== a) {
@@ -782,21 +804,34 @@ const chi = () => {
           i = giusto ? R.seg[b] : R.c.findIndex((_, j) => j !== R.seg[b]);
         chiProva(R, i);
         if (giusto) vinti.push(a);
-        else salta[turno] = 1;
+        else (S.chiN === 'perso' ? out : salta)[turno] = 1;
         if (R.vinti.length !== vinti.length) male('il nome', { giusto });
-        visto(giusto ? 'nome giusto' : 'nome sbagliato, salta un turno');
+        visto(giusto ? 'nome giusto' : `nome sbagliato, ${S.chiN === 'perso' ? 'ha perso' : 'salta un turno'}`);
         ACT.chiN();
       }
-      turno++;
-      // chi salta alla fine del giro non lo allunga
-      while (turno < n && salta[turno]) {
-        salta[turno] = 0;
-        turno++;
+      const vivi = R.sq.filter((_, i) => !out[i]);
+      if (vivi.length === 1 && !vinti.length) {
+        vinti.push(vivi[0]);
+        visto('resta uno solo');
+        finita = true;
       }
-      if (turno >= n) {
-        turno = 0;
-        if (vinti.length !== (R.s === 'fine' ? R.vinti.length : 0)) male('il giro si completa', { vinti, s: R.s });
-      } else if (R.s === 'fine') male('finita prima della fine del giro', { turno });
+      // tocca al prossimo ancora in gioco; chi salta sta fermo una volta, e il giro si completa sempre
+      while (!finita) {
+        if (++turno === n) {
+          turno = 0;
+          if (vinti.length) {
+            finita = true;
+            break;
+          }
+        }
+        if (out[turno]) continue;
+        if (!salta[turno]) break;
+        salta[turno] = 0;
+      }
+      if (finita !== (R.s === 'fine')) {
+        male('quando finisce', { finita, s: R.s });
+        break;
+      }
     }
     if (vinti.length && R.vinti.join() !== vinti.join()) male('chi vince', { vinti, dice: R.vinti });
   }
@@ -886,7 +921,30 @@ const sapientoni = () => {
     if (R.sq.some(i => R.pt[i] !== pt[i])) male('i punti della finale', { pt, dice: R.pt });
     const m = Math.max(...Object.values(pt)),
       top = R.sq.filter(i => pt[i] === m);
-    if (R.top.join() !== top.join()) male('chi vince', { pt, top: R.top });
+    if (top.length > 1) {
+      if (R.s !== 'spa' || R.spa.L.join() !== top.join()) male('chi va allo spareggio', { top, s: R.s });
+      const fuori = R.sq.find(i => !top.includes(i));
+      if (fuori) {
+        ACT.sapSp(fuori);
+        if (R.spa.prn) male('si prenota chi non è in parità', fuori);
+      }
+      let w = null;
+      for (let k = 0; k < 20 && !w; k++) {
+        if (Math.random() < 0.3) ACT.sapSn();
+        const primo = a(top);
+        ACT.sapSp(primo);
+        ACT.sapSp(top.find(i => i !== primo));
+        if (R.spa.prn !== primo) male('vale il primo che si prenota', { primo, dice: R.spa.prn });
+        ACT.sapSv();
+        const ok = k === 19 || Math.random() < 0.5;
+        ACT.sapSg(ok ? 1 : 0);
+        if (ok) w = primo;
+        else if (R.s !== 'spa' || R.spa.prn) male('spareggio sbagliato: un’altra domanda', R.s);
+      }
+      top.splice(0, top.length, w);
+      visto('spareggio');
+    }
+    if (R.s !== 'fine' || R.top.join() !== top.join()) male('chi vince', { pt, top: R.top });
     visto(`in ${n}`);
     basta(R);
   }

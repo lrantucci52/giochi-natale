@@ -8,10 +8,26 @@ G.numero = {
   tv: 'Ognuno dice un numero: vince chi va più vicino.',
   how: [
     'Ognuno scrive il suo numero dal telefono, oppure lo dice e lo segnate accanto al nome.',
-    '1 punto a chi si avvicina di più.',
+    '1 punto a chi si avvicina di più. Se lo scegliete prima, senza superare la risposta giusta.',
   ],
   telefoni: 1,
   squadre: 2,
+  opz: () => [
+    [
+      'Chi vince',
+      S.numS
+        ? 'Il più vicino tra chi non supera la risposta. Se la superano tutti, il più vicino'
+        : 'Il più vicino, sopra o sotto',
+      seg(
+        'numS',
+        [
+          [0, 'Il più vicino'],
+          [1, 'Senza superare'],
+        ],
+        S.numS,
+      ),
+    ],
+  ],
   init: R => {
     R.i = deal('numero');
     R.v = {};
@@ -48,6 +64,9 @@ G.numero = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  numS: v => {
+    S.numS = +v;
+  },
   numeroV: () => {
     const R = S.R;
     R.s = 2;
@@ -56,7 +75,9 @@ Object.assign(ACT, {
   numero: () => {
     const R = S.R,
       a = tx(R).c,
-      e = Object.entries(R.v).filter(x => x[1] !== '' && isFinite(x[1])),
+      tutti = Object.entries(R.v).filter(x => x[1] !== '' && isFinite(x[1])),
+      sotto = S.numS ? tutti.filter(x => +x[1] <= a) : [],
+      e = sotto.length ? sotto : tutti,
       m = Math.min(...e.map(x => Math.abs(x[1] - a)));
     if (!e.length) return say('Scrivete almeno un numero');
     R.sel = e.filter(x => Math.abs(x[1] - a) === m).map(x => x[0]);

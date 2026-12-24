@@ -24,11 +24,11 @@ G.canta = {
     const x = tx(R),
       f = porta([R.ps[0]]);
     return R.s === 0
-      ? `${cast(['Canticchia'])}${portaView(f, R.team ? `Squadra ${N(R.team)}, di spalle alla TV` : 'Tutti gli altri di spalle alla TV')}${R.team ? mid(`Deve indovinare la squadra <b>${N(R.team)}</b>`) : ''}${btn('timer', `Via, ${aParole(tempoDi('canta'))}`, 'pri', 3)}`
+      ? `${cast(['Canticchia'])}${portaView(f, '')}${R.team ? mid(`Deve indovinare la squadra <b>${N(R.team)}</b>`) : ''}${btn('timer', `Via, ${aParole(tempoDi('canta'))}`, 'pri', 3)}`
       : R.s === 1
-        ? `${portaView(f, 'Giratevi!')}${count()}`
+        ? `${portaView(f, '')}${count()}`
         : R.s < 5
-          ? `${R.s === 2 ? time() : ''}${f && R.s < 4 ? `<div class="eletto">${av(R.ps[0])}${big('Mmm mmm mmm…', 'l')}</div>` : card(esc(x.t), mid(esc(x.c)))}${R.s === 2 ? row(btn('canta', 'Indovinata', 'ok', 'si'), unaltra()) : R.s === 3 ? (R.team ? mid('Tempo! Un tentativo per rubarla') + row(...S.teams.filter(t => t.id !== R.team).map(t => btn('ruba', 'Rubata da ' + esc(t.name), 'pri', t.id)), btn('step', 'Nessuno', '', 5)) : mid('Tempo!') + row(btn('canta', 'Indovinata all’ultimo', '', 'si'), btn('step', 'Nessuno', 'pri', 5))) : mid('Chi l’ha indovinata?') + pick(others(R.ps[0]), 'cantaP')}`
+          ? `${R.s === 2 ? time() : ''}${R.s < 4 ? `<div class="eletto">${av(R.ps[0])}${big('Mmm mmm mmm…', 'l')}</div>` : card(esc(x.t), mid(esc(x.c)))}${R.s === 2 ? row(btn('canta', 'Indovinata', 'ok', 'si'), unaltra()) : R.s === 3 ? (R.team ? mid('Tempo! Un tentativo per rubarla') + row(...S.teams.filter(t => t.id !== R.team).map(t => btn('ruba', 'Rubata da ' + esc(t.name), 'pri', t.id)), btn('step', 'Nessuno', '', 5)) : mid('Tempo!') + row(btn('canta', 'Indovinata all’ultimo', '', 'si'), btn('step', 'Nessuno', 'pri', 5))) : mid('Chi l’ha indovinata?') + pick(others(R.ps[0]), 'cantaP')}`
           : `${card(esc(x.t), mid(esc(x.c)))}${again()}`;
   },
   tel: (R, id) => {
@@ -71,7 +71,7 @@ G.canta = {
       lib: R.s === 3,
     };
   },
-  senza: R => portaSenza(R, porta([R.ps[0]])),
+  senza: R => portaSenza(R),
   end: R => {
     if (R.s === 1) {
       R.s = 2;

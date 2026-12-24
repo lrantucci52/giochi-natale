@@ -128,19 +128,24 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
               s = { ...Tel.schermo(t) };
             delete s.ruolo;
             if (s.v === 'segreto') continue;
+            // chi è fuori non vede i ruoli, se non lo si è scelto; e nessuno legge il ruolo di un altro
+            if (!lupTel() && pid === S.lup.narr) continue;
             const j = JSON.stringify(s);
-            if (/"(Lupo|Lupo mannaro|Veggente|Guardia|Massoni|Strega)"/.test(j)) e.push('ruolo in chiaro ' + j.slice(0, 200));
+            if (s.v !== 'guida' && Object.values(RUOLI).some(x => j.includes('"' + x.n + '"')))
+              e.push('ruolo in chiaro ' + j.slice(0, 200));
           }
-          if (lupTel() || (R.s === 'notte' && narrTel()))
+          // sulla TV nessun ruolo, né scritto né disegnato, se non quando la regola scelta lo fa scoprire (o si narra dal computer)
+          // si legge la pagina che la TV disegnerebbe adesso; il gufo non è un segreto: il nome che ha scelto lo sanno tutti
+          const svela = S.lup.svela !== 'no' && ['alba', 'rogo'].includes(R.s),
+            tutto = G.lupus
+              .view(R)
+              .replace(R.L.frase, '')
+              .replace('scelto dal gufo', '')
+              .replace('Il gufo ha già', '')
+              .toLowerCase();
+          if (!svela && !(R.s === 'notte' && lupPc()))
             for (const k in RUOLI)
-              if (
-                app.innerText
-                  .replace(R.L.frase, '')
-                  .toLowerCase()
-                  .includes(' ' + RUOLI[k].n.toLowerCase()) &&
-                !R.L.cac &&
-                !['alba', 'rogo'].includes(R.s)
-              )
+              if (tutto.includes(RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);
         }
       }
@@ -254,6 +259,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
         } else {
           const o = st.a.filter(x => x[0] === 'manV');
           if (o.length) await click('manV', o[Math.floor(Math.random() * o.length)][1]);
+          else if (g === 'lupus')
+            await att(300); // lo tocca il narratore dal suo telefono
           else await click('man', st.voce[0]); // la sua scelta non è più in vista: si ricomincia da lui
         }
         return;
@@ -292,12 +299,19 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
     const R = x => x[Math.floor(Math.random() * x.length)],
       A = st.a.filter(x => x[0] !== 'go'),
       has = k => A.filter(x => x[0] === k);
-    if (((g === 'carte' && st.s === 'gioca') || (g === 'meme' && ['scrive', 'sceglie'].includes(st.s) && NT)) && Math.random() < 0.95) {
+    if (
+      ((g === 'carte' && st.s === 'gioca') || (g === 'meme' && ['scrive', 'sceglie'].includes(st.s) && NT)) &&
+      Math.random() < 0.95
+    ) {
       await att(250);
       return 'attesa';
     }
     // Nomi, cose e città: chi ha il telefono scrive e vota da solo; per gli altri si segnano i punti sulla TV
-    if (g === 'nomi' && ((st.s === 'set' && Math.random() < 0.5) || (st.s === 'scrive' && NT)) && Math.random() < (st.end ? 0.8 : 0.97)) {
+    if (
+      g === 'nomi' &&
+      ((st.s === 'set' && Math.random() < 0.5) || (st.s === 'scrive' && NT)) &&
+      Math.random() < (st.end ? 0.8 : 0.97)
+    ) {
       if (st.s === 'set') await click('nomZ');
       else await att(250);
       return st.s === 'set' ? undefined : 'attesa';
@@ -377,7 +391,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
       await click(x[0], x[1]);
       return;
     }
-    if (g === 'lupus' && st.s === 'notte' && !st.end && !has('passoA').length) {
+    if (g === 'lupus' && !st.end && !A.some(x => !['lupNarr', 'lupSp', 'pausa', 'lupPc', 'lupCorr'].includes(x[0]))) {
       await att(300); // il narratore sta guidando dal suo telefono
       return 'attesa';
     }
@@ -447,7 +461,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
           return;
         }
     }
-    if (['chi', 'navale', 'sapientoni', 'tris'].includes(g) && st.s === 'set' && has('sfida').filter(x => x[3] === 'true').length < 2) {
+    if (
+      ['chi', 'navale', 'sapientoni', 'tris'].includes(g) &&
+      st.s === 'set' &&
+      has('sfida').filter(x => x[3] === 'true').length < 2
+    ) {
       const x = R(has('sfida').filter(x => x[3] !== 'true'));
       await click(x[0], x[1]);
       return;
@@ -531,7 +549,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
           'lupF',
           'lupVo',
           'lupI',
-          'lupPc',
+          'lupNarr',
           'contaX',
           'chiudi',
           'gara',
@@ -584,10 +602,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
     return 'bloccato';
   };
   // OPZ='S.ril=true;S.imp.inf=1' accende le scelte che di partenza sono spente
-  // senza nessun telefono le parole si leggono sulla TV, scelto prima; Taboo invece non parte
-  if (!NT) await p.evaluate(() => (S.segreti = 'gira'));
   if (process.env.OPZ) await p.evaluate(x => (0, eval)(x), process.env.OPZ);
-  const giochi = (GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]))).filter(g => NT || g !== 'tabu');
+  const giochi = await p.evaluate(
+    ([L, n]) => (L.length ? L : TILES.filter(k => G[k])).filter(g => n || !G[g].parola), // senza telefoni le parole da indovinare non si vedono
+    [GIOCHI, NT],
+  );
   for (const g of giochi) {
     const t0 = Date.now();
     await p.evaluate(() => {
@@ -612,7 +631,10 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > (['nomi', 'oca'].includes(g) ? 240 : 60)) {
+          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200 }[g] || 60)) {
+            for (const [i, f] of tel.entries())
+              if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(await f.innerText('#m')))
+                await f.screenshot({ path: `${OUT}/fermo${i}.png` });
             note(
               g,
               'telefoni fermi: ' +
@@ -661,7 +683,15 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette'];
         }
         if (
           ++n >
-          (g === 'completa' && !NT ? 40 : g === 'uno' ? 6000 : g === 'lupus' || GIOCO_CARTE.includes(g) ? 1500 : g === 'manche' ? 900 : 400)
+          (g === 'completa' && !NT
+            ? 40
+            : g === 'uno'
+              ? 6000
+              : g === 'lupus' || GIOCO_CARTE.includes(g)
+                ? 1500
+                : g === 'manche'
+                  ? 900
+                  : 400)
         ) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;

@@ -1,15 +1,16 @@
-// Lupus sul telefono: la carta segreta di ognuno (si legge solo tenendo premuto) e che cosa fare in ogni momento.
-// Quello che si vede senza premere è uguale per tutti: guardando il telefono del vicino non si scopre niente.
+// Lupus sul telefono: la carta segreta di ognuno (js/telefono/carta.js) e che cosa fare in ogni momento.
+// Con la carta coperta tutti i telefoni sono uguali: guardando quello del vicino non si scopre niente. Anche la strega decide dentro la carta.
 const lupOzioso = (R, k, id) => {
   // stanotte questo ruolo non ha niente da fare: la spiegazione, oppure niente se invece agisce
   const L = R.L,
     n = L.notte;
   if (k === 'mitomane' && L.mito?.id === id) return 'Sei rimasto un contadino: di notte non fai più niente.';
   const si =
-    { lupo: morde(R), veggente: true, gufo: true, guardia: n > 1, mitomane: n === 2, medium: false, strega: false }[k] || false;
+    { lupo: morde(R), veggente: true, gufo: true, guardia: protegge(R), mitomane: n === 2, medium: false, strega: false }[k] ||
+    false;
   if (si) return '';
   if (k === 'medium' && n > 1) return L.rogo ? 'Non devi scegliere nessuno.' : 'Al rogo non è ancora andato nessuno.';
-  if (k === 'massoni' && n === 1) return 'Stanotte scopri chi è l’altro massone: lo leggi qui sotto.';
+  if (k === 'massoni' && n === 1) return 'Stanotte scopri chi è l’altro massone: lo leggi qui.';
   return RUOLI[k].niente;
 };
 // che cosa deve fare adesso e che cosa ha scoperto, riga per riga
@@ -23,7 +24,7 @@ const lupAdesso = (R, id) => {
   if (fuori)
     return [
       ['Sei fuori', 'Non parlare più e non dire il tuo ruolo.'],
-      ...(S.lup.fantasmi
+      ...(S.lup.fuori !== 'sa'
         ? []
         : [
             [
@@ -55,10 +56,13 @@ const lupAdesso = (R, id) => {
           : `Chiudi gli occhi. Aprili solo quando il narratore chiama ${{ lupo: 'i lupi', massoni: 'i massoni', strega: 'la strega', guardia: 'la guardia' }[k] || 'il ' + RUOLI[k].n.toLowerCase()}.`,
       ]);
     else if (k === 'strega' && morde(R) && (L.heal || L.pois))
-      r.push(['Adesso', 'Prima scelgono i lupi, poi tocca a te. Intanto tocca un nome come fanno tutti: non ha effetto.']);
+      r.push([
+        'Adesso',
+        'Prima scelgono i lupi, poi tocca a te: rigira la carta quando la TV dice che è quasi mattina. Intanto tocca un nome come fanno tutti: non ha effetto.',
+      ]);
     else if (no)
       r.push(['Adesso', `${no} Tocca un nome come fanno tutti: non ha effetto, serve solo a non far capire chi ha un potere.`]);
-    else if (!mia)
+    else if (!mia) {
       r.push([
         'Adesso tocca il nome di',
         {
@@ -69,16 +73,21 @@ const lupAdesso = (R, id) => {
           mitomane: 'chi vuoi copiare. Lo scopri domattina.',
         }[k],
       ]);
-    else
+    } else
       r.push([
         'Fatto',
         {
           lupo: `Hai scelto ${name(mia)}.`,
           veggente: `${name(mia)} ${L.vis0[mia] ? 'è un lupo' : 'non è un lupo'}.`,
-          guardia: `Stanotte proteggi ${name(mia)}.`,
+          guardia: `Stanotte proteggi ${mia === id ? 'te' : name(mia)}.`,
           gufo: `Domani ${name(mia)} va al ballottaggio, se è ancora in gioco.`,
           mitomane: `Hai scelto ${name(mia)}. Domattina scopri che cosa sei diventato.`,
         }[k],
+      ]);
+    if (k === 'guardia' && lupTel() && protegge(R) && lupVietato(R))
+      r.push([
+        'Stanotte non vale',
+        `${lupVietato(R) === id ? 'Proteggere te' : name(lupVietato(R))}. Lo hai già scelto la notte scorsa, e due notti di fila lo stesso nome non si può.`,
       ]);
     if (k === 'lupo' && lupTel() && morde(R)) {
       const c = tuoi.filter(i => vivo(R, i) && L.sc[i]).map(i => `${name(i)} ha scelto ${name(L.sc[i])}.`);
@@ -88,44 +97,192 @@ const lupAdesso = (R, id) => {
   if (R.s === 'strega' && k === 'strega')
     r.push([
       'Tocca a te',
-      `${L.vitt ? `I lupi hanno scelto ${name(L.vitt)}.` : 'Stanotte i lupi non colpiscono nessuno.'} ${L.heal || L.pois ? 'Decidi con i pulsanti, poi premi Fatto.' : 'Hai finito le pozioni.'}`,
+      `${L.vitt ? `I lupi hanno scelto ${name(L.vitt)}.` : 'Stanotte i lupi non colpiscono nessuno.'} ${L.heal || L.pois ? 'Decidi qui, poi premi Fatto.' : 'Hai finito le pozioni.'}`,
     ]);
   if (k === 'lupo') r.push(['I lupi sono', tuoi.length ? `${names([id, ...tuoi])}` : 'Solo tu.']);
   if (k === 'massoni' && tuoi.length) r.push(['L’altro massone è', names(tuoi)]);
-  if (k === 'veggente' && L.visioni[id]?.length)
+  const visti = k === 'veggente' ? (L.visioni[id] || []).filter(v => R.s !== 'notte' || v !== mia) : [];
+  if (visti.length)
     r.push([
-      'Finora hai scoperto',
-      L.visioni[id].map(v => `${name(v)}: ${L.vis0[v] ? 'è un lupo' : 'non è un lupo'}`).join('\n'),
+      R.s === 'notte' ? 'Prima avevi scoperto' : 'Finora hai scoperto',
+      visti.map(v => `${name(v)}: ${L.vis0[v] ? 'è un lupo' : 'non è un lupo'}`).join('\n'),
     ]);
   if (k === 'medium' && L.notte > 1 && L.rogo && R.s !== 'rogo')
     r.push(['I morti dicono', `${name(L.rogo)} ${L.eraLupo ? 'era un lupo' : 'non era un lupo'}.`]);
-  if (k === 'strega')
+  if (k === 'strega' && !L.usatoPc)
     r.push([
       'Pozioni rimaste',
       [L.heal && 'quella che salva', L.pois && 'quella che elimina'].filter(Boolean).join(' e ') || 'nessuna',
     ]);
   return r;
 };
-// l squadra, w ruolo, p paragrafi [titolo, testo]. All'inizio c'è la spiegazione completa, poi quello che serve in quel momento
+const lupMitPc = (R, id) => !lupTel() && lupPc() && R.s === 'notte' && R.L.notte === 2 && R.L.r[id] === 'mitomane' && vivo(R, id);
+// la carta girata: fig la figura, p che cosa sapere adesso, i la spiegazione con l'esempio, atti le scelte che si fanno sulla carta
 const lupCarta = (R, id) => {
   const L = R.L,
     k = L.mito?.id === id && L.mito.e === 'contadino' ? 'contadino' : L.r[id],
     x = RUOLI[k],
-    sq = L.mito?.id === id ? RUOLI[k].sq : x.sq;
+    inizio = R.s === 'ruoli',
+    strega = R.s === 'strega' && k === 'strega' && vivo(R, id),
+    // la guardia che può scegliere se stessa lo fa qui: nella pagina il suo nome non c'è, come per tutti
+    me = k === 'guardia' && S.lup.io && lupTel() && R.s === 'notte' && protegge(R) && vivo(R, id) && L.prot !== id,
+    // con il narratore al PC il mitomane sceglie qui, e nessun altro lo vede
+    mit = lupMitPc(R, id),
+    atti =
+      strega && !L.st.ok
+        ? stregaO(R)
+        : me
+          ? [['io', 'Proteggi te']]
+          : mit
+            ? L.vivi.filter(i => i !== id).map(i => [i, name(i)])
+            : [];
   return {
-    l: `Squadra: ${sq}`,
+    carta: 1,
+    fig: k,
+    l: `Squadra: ${x.sq}`,
     w: x.n,
+    // con la voce «carta coperta» nella pagina: k cambia quando cambia il momento, e la carta si ricopre
+    ck: `${R.id}.${L.notte}.${R.s}`,
     p:
-      R.s === 'ruoli'
-        ? [
-            ['Chi sei', x.chi],
-            ['Che cosa fai', x.fa],
-            ['Come lo vieni a sapere', lupTel() ? x.tel : x.narr],
-            ['Come vinci', x.vinci],
-            ['Per esempio', x.es[0]],
-            ...lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel()),
-          ]
-        : [...lupAdesso(R, id), ...(vivo(R, id) ? [['Il tuo ruolo', x.t]] : [])],
+      strega && atti.length
+        ? lupAdesso(R, id).filter(y => y[0] === 'Tocca a te')
+        : inizio
+          ? [
+              ['Che cosa fai', x.b],
+              ...lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel()),
+            ]
+          : [...lupAdesso(R, id), ...(vivo(R, id) && !lupAdesso(R, id).length ? [['Che cosa fai', x.t]] : [])],
+    es: [
+      ['Che cosa fai', x.b],
+      ['Per esempio', x.e],
+      ['Vinci', `${x.v[0].toUpperCase()}${x.v.slice(1)}.`],
+      ['Come sai le cose', lupTel() ? x.tel : x.narr],
+    ],
+    ...(atti.length
+      ? { atti, my: strega ? L.st.v : mit ? [L.sc[id]].filter(Boolean) : L.sc[id] === id ? ['io'] : [], ok: 'Fatto' }
+      : {}),
+  };
+};
+
+// si vota a turno e non tocca a lui
+const lupAttende = (R, id) => {
+  const l = R.lv;
+  if (!R.b?.turno) return null;
+  const ora = R.b.who[0],
+    fatto = id in l.v,
+    prossimo = l.ord.slice(l.i + 1).find(i => votaUno(R, i)) === id;
+  return {
+    t: `Vota ${name(ora)}`,
+    s: fatto
+      ? `Hai votato ${nomeV(l.v[id])}. Guarda la TV.`
+      : prossimo
+        ? 'Poi tocca a te: pensa a un nome.'
+        : 'Tra poco tocca a te. Guarda la TV.',
+  };
+};
+// la schermata di ognuno, momento per momento
+const lupSchermo = (R, id) => {
+  const L = R.L,
+    ruoli = L ? L.orig : ['lupo', 'veggente', 'contadino', ...FACOLT.filter(k => S.lup.on[k])],
+    attesa = (t, s) => ({ v: 'attesa', t, s, ruoli }),
+    narra = !lupTel() && id === S.lup.narr;
+  if (R.s === 'chi' || R.s === 'set')
+    return attesa(
+      narra && R.s === 'set' ? 'Sei il narratore' : 'Lupus in fabula',
+      narra && R.s === 'set'
+        ? 'Scegliete i ruoli sulla TV e premete «Avvia partita». Poi ti guido io, passo per passo.'
+        : 'Tra poco ricevi il tuo ruolo qui. Intanto guarda che cosa fanno.',
+    );
+  if (narra) {
+    return {
+      v: 'guida',
+      k: `g${R.id}.${R.s}.${L.notte}.${L.passo || ''}.${L.fatti.length}.${R.lv?.i || 0}.${R.b?.k || ''}.${R.d || 0}${R.end || R.rest != null ? 'p' : ''}`,
+      ...guida(R),
+    };
+  }
+  if (!R.ps.includes(id)) return attesa('Giochi dalla prossima partita', 'Guarda la TV.');
+  if (R.s === 'ruoli') return segretoTel(R, id, 'lr', 'La tua carta');
+  if (R.s === 'fine') return attesa(R.vinc.includes(id) ? 'Hai vinto!' : 'Hai perso', 'Sulla TV ci sono i ruoli di tutti.');
+  if (L.cac === id)
+    return lupTel()
+      ? {
+          v: 'scegli',
+          k: 'cac' + R.id,
+          t: 'Chi porti con te?',
+          s: 'Eri il cacciatore: scegli una persona, esce anche lei.',
+          nomi: 1,
+          o: gente(L.vivi.map(P)),
+        }
+      : attesa('Chi porti con te?', 'Eri il cacciatore: di’ un nome ad alta voce.');
+  if (!vivo(R, id)) {
+    const come = L.storia.find(x => x[0] === id)?.[1];
+    return attesa(
+      'Sei fuori',
+      `${{ notte: 'Stanotte ti hanno eliminato.', rogo: 'Il villaggio ti ha mandato al rogo.', cacciatore: 'Il cacciatore ti ha portato con sé.' }[come] || ''} Non parlare più e non dire il tuo ruolo.${{ vota: ' Voti ancora i sospettati.', sa: ' Gira la carta: adesso puoi sapere tutto.' }[S.lup.fuori] || ''}`.trim(),
+    );
+  }
+  if (R.s === 'notte') {
+    if (!lupTel())
+      return {
+        ...attesa(`Notte ${L.notte}`, 'Chiudi gli occhi. Aprili solo quando il narratore chiama il tuo ruolo.'),
+        k: `n${R.id}.${L.notte}`,
+        my: lupMitPc(R, id) ? [L.sc[id]].filter(Boolean) : undefined,
+      };
+    const my = L.sc[id] ?? null;
+    return {
+      v: 'scegli',
+      k: `n${R.id}.${L.notte}`,
+      t: `Notte ${L.notte}`,
+      s: my
+        ? 'Scelta fatta. Gira la carta: c’è scritto che cosa succede.'
+        : 'Gira la carta: ti dice che cosa fare. Poi ricoprila e tocca un nome.',
+      nomi: 1,
+      my,
+      // nomi che questa persona non può scegliere: toccandoli si gira la carta, che dice perché. Da fuori non si vede
+      no:
+        L.r[id] === 'lupo' && morde(R)
+          ? diRuolo(R, 'lupo').filter(i => i !== id)
+          : L.r[id] === 'guardia' && protegge(R) && lupVietato(R)
+            ? [lupVietato(R)]
+            : undefined,
+      fermo: my && L.r[id] === 'veggente' ? 1 : undefined, // ha già avuto la risposta: non può chiederne un'altra
+      o: gente(L.vivi.filter(i => i !== id).map(P)),
+    };
+  }
+  if (R.s === 'strega')
+    return {
+      v: 'attesa',
+      k: `st${R.id}.${L.notte}`,
+      t: 'Quasi mattina',
+      s: 'Resta in silenzio e gira la carta: se devi fare qualcosa, è scritto lì.',
+      my: L.r[id] === 'strega' ? L.st.v : undefined,
+    };
+  const sospetti = R.sos || [],
+    sos = sospetti.includes(id);
+  return {
+    v: 'attesa',
+    ...({
+      segna: { t: 'È mattina', s: 'Il narratore dice chi non si sveglia.' },
+      gufo: { t: 'Si vota', s: 'Prima si dice chi ha scelto il gufo.' },
+      alba: { t: 'Sei ancora in gioco', s: 'Se stanotte è cambiato qualcosa per te, lo leggi sulla carta.' },
+      giorno: { t: 'Si discute', s: 'Ascolta, accusa, difenditi. Tra poco si vota.' },
+      dif: sos
+        ? {
+            t: sospetti[R.d] === id && R.end ? 'Tocca a te: difenditi!' : 'Sei al ballottaggio',
+            s: 'Hai pochi secondi per convincere gli altri.',
+          }
+        : { t: 'Parlano i sospettati', s: `Ascolta ${names(sospetti)}: poi voti tu.` },
+      v1: lupAttende(R, id) || { t: 'Si vota', s: R.cv ? 'Al tre indica chi sospetti.' : 'Guarda la TV.' },
+      v2: (!R.lv?.ord.includes(id) && { t: 'Gli altri stanno votando', s: 'Sei al ballottaggio: tu non voti.' }) ||
+        lupAttende(R, id) || { t: 'Si vota', s: R.cv ? 'Al tre indica chi mandare al rogo.' : 'Guarda la TV.' },
+      esito: { t: 'Voto chiuso', s: 'I voti sono sulla TV.' },
+      moneta: { t: 'Pari merito', s: 'Decide la sorte: guarda la TV.' },
+      unico: { t: sos ? 'Rogo o grazia?' : 'Si vota', s: sos ? 'Decidono gli altri.' : 'Guarda la TV.' },
+      rogo: {
+        t: 'Sei ancora in gioco',
+        s: L.ultimo ? `Al rogo è andata una persona: ${name(L.ultimo)}.` : 'Oggi al rogo non va nessuno.',
+      },
+    }[R.s] || { t: 'Lupus in fabula', s: 'Guarda la TV.' }),
   };
 };
 
@@ -134,121 +291,42 @@ Object.assign(G.lupus, {
     if (!R.L || ['ruoli', 'fine'].includes(R.s)) return null;
     if (!lupTel() && id === S.lup.narr)
       return {
-        b: 'tutti i ruoli',
+        carta: 1,
+        ck: `${R.id}.narr`,
+        b: 'I ruoli di tutti',
         l: 'Solo per te',
-        w: '',
-        p: R.ps.filter(i => P(i)).map(i => [RUOLI[R.L.r[i]].n + (vivo(R, i) ? '' : ', fuori'), name(i)]),
+        w: 'I ruoli di tutti',
+        p: Object.keys(RUOLI)
+          .map(k => [
+            RUOLI[k].n,
+            R.ps
+              .filter(i => P(i) && R.L.r[i] === k)
+              .map(i => name(i) + (vivo(R, i) ? '' : ' (fuori)'))
+              .join('\n'),
+          ])
+          .filter(x => x[1]),
       };
     return R.ps.includes(id) ? { ...lupCarta(R, id), su: R.s === 'notte' || R.s === 'strega' } : null;
   },
+  // di notte anche i telefoni sono scuri, tutti uguali
   tel: (R, id) => {
-    const L = R.L,
-      ruoli = L ? L.orig : ['lupo', 'veggente', 'guardia', 'contadino', ...FACOLT.filter(k => S.lup.on[k])],
-      attesa = (t, s) => ({ v: 'attesa', t, s, ruoli }),
-      narra = !lupTel() && id === S.lup.narr;
-    if (R.s === 'chi' || R.s === 'set')
-      return attesa(
-        narra && R.s === 'set' ? 'Sei il narratore' : 'Lupus in fabula',
-        narra && R.s === 'set'
-          ? 'Scegliete i ruoli sulla TV e premete «Avvia partita». Poi ti guido io, passo per passo.'
-          : 'Tra poco ricevi il tuo ruolo qui. Intanto guarda che cosa fanno.',
-      );
-    if (narra) {
-      if (L.pc && R.s === 'notte')
-        return {
-          ...attesa('Sei il narratore', 'Stai usando il computer.'),
-          v: 'guida',
-          k: `g${R.id}pc`,
-          fai: 'Stai usando il computer.',
-          b: [['lupPc', '', 'Continua da qui', 'pri']],
-        };
-      return {
-        v: 'guida',
-        k: `g${R.id}.${R.s}.${L.notte}.${L.passo || ''}.${L.fatti.length}.${R.ri || 0}.${R.d || 0}${R.end || R.rest != null ? 'p' : ''}`,
-        ...guida(R),
-      };
-    }
-    if (!R.ps.includes(id)) return attesa('Giochi dalla prossima partita', 'Guarda la TV.');
-    if (R.s === 'ruoli') return segretoTel(R, id, 'lr', 'Il tuo ruolo');
-    if (R.s === 'fine') return attesa(R.vinc.includes(id) ? 'Hai vinto!' : 'Hai perso', 'Sulla TV ci sono i ruoli di tutti.');
-    if (L.cac === id)
-      return lupTel()
-        ? {
-            v: 'scegli',
-            k: 'cac' + R.id,
-            t: 'Chi porti con te?',
-            s: 'Eri il cacciatore: scegli una persona, esce anche lei.',
-            nomi: 1,
-            o: gente(L.vivi.map(P)),
-          }
-        : attesa('Chi porti con te?', 'Eri il cacciatore: di’ un nome ad alta voce.');
-    if (!vivo(R, id)) {
-      const come = L.storia.find(x => x[0] === id)?.[1];
-      return attesa(
-        'Sei fuori',
-        `${{ notte: 'Stanotte ti hanno eliminato.', rogo: 'Il villaggio ti ha mandato al rogo.', cacciatore: 'Il cacciatore ti ha portato con sé.' }[come] || ''} Non parlare più e non dire il tuo ruolo.${S.lup.fantasmi ? ' Voti ancora i sospettati.' : ' Tieni premuto qui sotto: adesso puoi sapere tutto.'}`.trim(),
-      );
-    }
-    if (R.s === 'notte') {
-      if (!lupTel()) return attesa(`Notte ${L.notte}`, 'Chiudi gli occhi. Aprili solo quando il narratore chiama il tuo ruolo.');
-      const my = L.sc[id] ?? null;
-      return my && L.r[id] === 'veggente'
-        ? { v: 'attesa', t: `Notte ${L.notte}`, s: 'Scelta fatta. Tieni premuto per leggere che cosa succede.' }
-        : {
-            v: 'scegli',
-            k: `n${R.id}.${L.notte}`,
-            t: `Notte ${L.notte}`,
-            s: my
-              ? 'Scelta fatta. Tieni premuto per leggere che cosa succede.'
-              : 'Prima tieni premuto: ti dice che cosa fare stanotte. Poi tocca un nome.',
-            nomi: 1,
-            my,
-            o: gente(L.vivi.filter(i => i !== id && !(L.r[id] === 'lupo' && eLupo(R, i))).map(P)),
-          };
-    }
-    if (R.s === 'strega')
-      return L.r[id] === 'strega' && !L.st.ok && stregaO(R).length
-        ? {
-            v: 'scegli',
-            m: 1,
-            k: `st${R.id}.${L.notte}`,
-            t: 'Quasi mattina',
-            s: 'Tieni premuto per sapere chi è stato colpito. Ogni pozione si usa una volta sola in tutta la partita.',
-            due: 1,
-            my: L.st.v,
-            o: stregaO(R),
-            ok: 'Fatto',
-          }
-        : { v: 'attesa', t: 'Quasi mattina', s: 'Non devi fare niente. Resta in silenzio.' };
-    const sospetti = R.sos || [],
-      sos = sospetti.includes(id);
-    return {
-      v: 'attesa',
-      ...({
-        alba: { t: 'Sei ancora in gioco', s: 'Tieni premuto: se stanotte è cambiato qualcosa per te, lo leggi lì.' },
-        giorno: { t: 'Si discute', s: 'Ascolta, accusa, difenditi. Tra poco si vota.' },
-        dif: sos
-          ? {
-              t: sospetti[R.d] === id && R.end ? 'Tocca a te: difenditi!' : 'Sei al ballottaggio',
-              s: 'Hai pochi secondi per convincere gli altri.',
-            }
-          : { t: 'Parlano i sospettati', s: `Ascolta ${names(sospetti)}: poi voti tu.` },
-        v2: sos
-          ? { t: 'Gli altri stanno votando', s: 'Sei al ballottaggio: tu non voti.' }
-          : { t: 'Si vota', s: R.cv ? 'Al tre indica chi mandare al rogo.' : 'Guarda la TV.' },
-        unico: { t: sos ? 'Rogo o grazia?' : 'Si vota', s: sos ? 'Decidono gli altri.' : 'Guarda la TV.' },
-        sorte: { t: 'Decide la sorte', s: 'Guarda la TV.' },
-        rogo: {
-          t: 'Sei ancora in gioco',
-          s: L.ultimo ? `Al rogo è andata una persona: ${name(L.ultimo)}.` : 'Oggi al rogo non va nessuno.',
-        },
-      }[R.s] || { t: 'Si vota', s: R.cv ? 'Al tre indica chi sospetti.' : 'Guarda la TV.' }),
-    };
+    const s = lupSchermo(R, id);
+    return ['ruoli', 'notte', 'strega'].includes(R.s) ? { ...s, notte: 1 } : s;
   },
   voto: (R, id, k, v) => {
     const L = R.L;
     if (!R.ps.includes(id) || !L) return;
     if (R.s === 'ruoli' && segretoVoto(R, id, k, 'lr')) return;
+    if (lupMitPc(R, id)) {
+      const x = Array.isArray(v) && k === `n${R.id}.${L.notte}` && v.find(i => i !== L.sc[id] && i !== id && vivo(R, i));
+      if (x) L.sc[id] = x;
+      return;
+    }
+    if (R.s === 'notte' && lupTel() && Array.isArray(v)) {
+      if (!lupCarta(R, id).atti?.length || k !== `n${R.id}.${L.notte}`) return;
+      v = v.includes('io') ? id : null;
+      if (!v) delete L.sc[id];
+    }
     if (L.cac === id && k === 'cac' + R.id && vivo(R, v)) return ACT.cac(v);
     if (!vivo(R, id)) return;
     if (
@@ -256,9 +334,10 @@ Object.assign(G.lupus, {
       lupTel() &&
       k === `n${R.id}.${L.notte}` &&
       vivo(R, v) &&
-      v !== id &&
-      !(L.r[id] === 'veggente' && L.sc[id]) &&
-      !(L.r[id] === 'lupo' && eLupo(R, v))
+      (v !== id || (S.lup.io && L.r[id] === 'guardia' && L.prot !== id)) &&
+      !(L.r[id] === 'guardia' && v === L.prot) &&
+      !(L.r[id] === 'lupo' && morde(R) && eLupo(R, v)) &&
+      !(L.r[id] === 'veggente' && L.sc[id])
     ) {
       L.sc[id] = v;
       if (L.r[id] === 'veggente') vede(R, id, v);
@@ -270,7 +349,7 @@ Object.assign(G.lupus, {
             ACT.nFine();
             render({});
           }
-        }, 4000);
+        }, 6000);
       }
     }
     if (R.s === 'strega' && L.r[id] === 'strega' && k === `st${R.id}.${L.notte}` && Array.isArray(v)) {

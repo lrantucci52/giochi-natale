@@ -47,7 +47,14 @@ const T = (n, c, x = '') => {
     const no = [];
     for (const n of [2, 3, 4, 6])
       for (let g = 0; g < 150; g++) {
-        const R = (S.R = { g: 'briscola', id: ++S.bn, s: 'gioco', po: Array.from({ length: n }, (_, i) => 'x' + i), cop: n > 3, tifo: {} });
+        const R = (S.R = {
+          g: 'briscola',
+          id: ++S.bn,
+          s: 'gioco',
+          po: Array.from({ length: n }, (_, i) => 'x' + i),
+          cop: n > 3,
+          tifo: {},
+        });
         S.tav = { briscola: { n, m: 1 } };
         G.briscola.via(R);
         const usate = briMazzo(n).length;
@@ -123,7 +130,10 @@ const T = (n, c, x = '') => {
   T('le carte in mano e il mazzo non sono nella pagina della TV', !(await segreto()).length);
   const mani = await J(() => S.R.mani),
     viste = f => f.evaluate(() => [...document.querySelectorAll('.cartam')].map(e => e.getAttribute('aria-label')).sort());
-  T('ognuno vede le sue', JSON.stringify(await viste(F[1])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[1])));
+  T(
+    'ognuno vede le sue',
+    JSON.stringify(await viste(F[1])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[1])),
+  );
   T('chi non è di turno non ha il pulsante', !(await F[1].locator('.giocam.pri').count()));
   // un comando fuori turno non passa
   await F[1].evaluate(c => manda({ t: 'act', k: schermo.k, a: 'briG', v: c }), mani[1][0]);
@@ -159,7 +169,10 @@ const T = (n, c, x = '') => {
   T('tirandola in alto si gioca', await fino(() => S.R.tav.length === 3));
   // Dora è senza telefono: le guarda su quello di Eva, che non gioca. Sulla TV mai
   await F[3].waitForFunction(() => /Sono Dora/.test(document.querySelector('#m').textContent));
-  T('senza telefono: le carte non vanno sulla TV', !(await p.locator('[data-a=tavG], .tvcarte').count()) && !(await segreto()).length);
+  T(
+    'senza telefono: le carte non vanno sulla TV',
+    !(await p.locator('[data-a=tavG], .tvcarte').count()) && !(await segreto()).length,
+  );
   await p.screenshot({ path: OUT + 'briscola_senza.png' });
   await F[3].locator('.btn', { hasText: 'Sono Dora' }).tap();
   await F[3].waitForSelector('.cartam');
@@ -178,7 +191,10 @@ const T = (n, c, x = '') => {
     await F[3].locator('.btn', { hasText: 'Sono Eva' }).tap();
   } else console.log('    ha preso Dora: gioca ancora lei');
   await p.clock.runFor(2600);
-  T('si pesca e tocca a chi ha preso', await fino(() => S.R.p === 'tira' && S.R.mani.every(m => m.length === 3) && S.R.t === S.R.ult[0]));
+  T(
+    'si pesca e tocca a chi ha preso',
+    await fino(() => S.R.p === 'tira' && S.R.mani.every(m => m.length === 3) && S.R.t === S.R.ult[0]),
+  );
   await fino(() => true);
   T('le carte pescate non si vedono', !(await segreto()).length);
   // pausa della partita
@@ -304,7 +320,9 @@ const T = (n, c, x = '') => {
       await J(() => {
         const a = document.querySelector('#panno').getBoundingClientRect(),
           b = document.querySelector('#strato').getBoundingClientRect();
-        return Math.abs(a.left - b.left) + Math.abs(a.top - b.top) + Math.abs(a.width - b.width) + Math.abs(a.height - b.height) < 6;
+        return (
+          Math.abs(a.left - b.left) + Math.abs(a.top - b.top) + Math.abs(a.width - b.width) + Math.abs(a.height - b.height) < 6
+        );
       }),
       await J(() => ['#panno', '#strato'].map(x => JSON.stringify(document.querySelector(x).getBoundingClientRect())).join()),
     );

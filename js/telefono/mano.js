@@ -292,7 +292,8 @@ Object.assign(V, {
       altri = s.b?.length || 0,
       // il pulsante per giocare sta accanto agli altri; i quattro colori sono due righe
       basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
-      sopra = 300 + (cop ? 34 : 0) + (s.s && innerHeight < 640 ? 10 : 0) + (s.ami ? 74 * s.ami.length : 0) + (s.sgn && !cop ? 54 : 0) + basso,
+      sopra =
+        300 + (cop ? 34 : 0) + (s.s && innerHeight < 640 ? 10 : 0) + (s.ami ? 74 * s.ami.length : 0) + (s.sgn && !cop ? 54 : 0) + basso,
       su = Mano.su,
       nome = su != null && s.h.includes(su) ? Mazzo.il(su, s.m) : '';
     return [

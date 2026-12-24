@@ -17,7 +17,7 @@ const griglia = (n, celle, navi = []) =>
     ...navi.map(([k, x, giu]) => disegnoNave(k, x, 'b', giu ? { class: 'nave giu' } : {})),
   );
 // una nave da sistemare: segue il dito, sotto si vede dove cadrebbe; un tocco la gira sul punto toccato
-const nave = (mare, navi, k, lato) => {
+const nave = (mare, navi, k, lato, largo) => {
   const altre = navi.filter((_, i) => i !== k),
     [x, y, n, v] = navi[k],
     e = disegnoNave(k, navi[k], 'button', {
@@ -61,7 +61,7 @@ const nave = (mare, navi, k, lato) => {
     e.style.transform = `translate(${dx}px, ${dy}px)`;
     const q = dove(ev);
     d.posa.style.cssText = Flotta.area(q);
-    d.posa.classList.toggle('no', !Flotta.libera(q, altre, lato));
+    d.posa.classList.toggle('no', !Flotta.libera(q, altre, lato, largo));
   });
   const lascia = ev => {
     if (ev.pointerId !== d?.id) return;
@@ -69,7 +69,7 @@ const nave = (mare, navi, k, lato) => {
     d.posa.remove();
     d = null;
     // se lì è occupato, va nel posto libero accanto
-    if (q) metti(Flotta.vicino(q, altre, lato, 2));
+    if (q) metti(Flotta.vicino(q, altre, lato, largo, 2));
     else if (mosso) disegna();
   };
   for (const t of ['pointerup', 'pointercancel']) e.addEventListener(t, lascia);
@@ -81,7 +81,7 @@ const nave = (mare, navi, k, lato) => {
         ? Math.min(n - 1, Math.max(0, Math.floor((v ? (ev.clientY - r.top) / r.height : (ev.clientX - r.left) / r.width) * n)))
         : n >> 1,
       lim = a => Math.min(lato - n, Math.max(0, a));
-    metti(Flotta.vicino(v ? [lim(x - i), y + i, n, 0] : [x + i, lim(y - i), n, 1], altre, lato));
+    metti(Flotta.vicino(v ? [lim(x - i), y + i, n, 0] : [x + i, lim(y - i), n, 1], altre, lato, largo));
   });
   return e;
 };
@@ -144,13 +144,15 @@ Object.assign(V, {
         Array.from({ length: lato * lato }, () => el('span', { class: 'o-' })),
       );
     mare.classList.add('porto');
-    mare.append(...navi.map((_, k) => nave(mare, navi, k, lato)));
+    mare.append(...navi.map((_, k) => nave(mare, navi, k, lato, s.largo)));
     return [
       el('h1', {}, 'Metti le navi'),
       el(
         'p',
         { class: 's' },
-        bozza.no ? 'Lì non c’è posto: una nave non può stare sopra un’altra.' : 'Trascinale dove vuoi. Toccane una per girarla.',
+        bozza.no
+          ? `Lì non c’è posto: una nave non può stare ${s.largo ? 'attaccata a' : 'sopra'} un’altra.`
+          : `Trascinale dove vuoi${s.largo ? ', mai attaccate' : ''}. Toccane una per girarla.`,
       ),
       mare,
       el(
@@ -163,7 +165,7 @@ Object.assign(V, {
             on: {
               click: () => {
                 vibra(15);
-                bozza.navi = Flotta.caso(lato, s.tipi);
+                bozza.navi = Flotta.caso(lato, s.tipi, s.largo);
                 disegna();
               },
             },

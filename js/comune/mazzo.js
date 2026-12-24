@@ -18,7 +18,8 @@ const Mazzo = {
     Mazzo.altri[m]?.il?.(c) || (n => (/^[AEIOU]/.test(n) ? 'l’' : 'il ') + n[0].toLowerCase() + n.slice(1))(Mazzo.nome(c, m)),
   file: (c, m = 'n') => `carte/${m}${String(c).padStart(2, '0')}.webp`,
   // il davanti di una carta: solo numeri nostri, mai testo di altri
-  faccia: (c, m = 'n') => Mazzo.altri[m]?.faccia(c) || `<img src="${Mazzo.file(c, m)}" alt="${Mazzo.nome(c, m)}" draggable="false">`,
+  faccia: (c, m = 'n') =>
+    Mazzo.altri[m]?.faccia(c) || `<img src="${Mazzo.file(c, m)}" alt="${Mazzo.nome(c, m)}" draggable="false">`,
   dietro: (m = 'n') => Mazzo.altri[m]?.dietro || `<img src="carte/${m}-dietro.webp" alt="" draggable="false">`,
   // il segno di un seme, disegnato: denari, coppe, spade, bastoni
   semino: k =>

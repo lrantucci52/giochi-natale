@@ -20,9 +20,9 @@ const Uno = {
       : { jolly: 'Cambia colore', '+4': 'Più quattro' }[Uno.tipo(c)],
   il: c =>
     (t =>
-      typeof t === 'number' ? `${t === 1 || t === 8 ? 'l’' : t ? 'il ' : 'lo '}${t} ${Uno.COLORI[Uno.colore(c)]}` : `«${Uno.nome(c)}»`)(
-      Uno.tipo(c),
-    ),
+      typeof t === 'number'
+        ? `${t === 1 || t === 8 ? 'l’' : t ? 'il ' : 'lo '}${t} ${Uno.COLORI[Uno.colore(c)]}`
+        : `«${Uno.nome(c)}»`)(Uno.tipo(c)),
   forma: 0.65,
   // la foglia: due angoli tondi e due vivi. È il disegno di tutte le carte: bianca con il numero dentro
   foglia: (x, y, w, h, r, q, f) =>

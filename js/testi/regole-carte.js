@@ -70,23 +70,12 @@ REGOLE.briscola = {
         ['No', 'Ognuno vede solo le sue.'],
       ],
     },
-    {
-      t: 'Le carte in mano',
-      o: [
-        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono. Con l’occhio in alto si coprono, e tenendo premuto si sbirciano.'],
-        ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
-      ],
-    },
-    {
-      t: 'Chi è senza telefono',
-      o: [
-        ['Su un telefono', 'Guarda le sue carte e gioca dal telefono di un altro, che glielo passa.'],
-        ['Sulla TV', 'Tiene premuto sulla TV per vedere le sue carte, e gli altri si girano.'],
-      ],
-    },
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
   ],
-  nostre: ['Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.'],
+  nostre: [
+    'Con l’occhio in alto sul telefono si coprono le proprie carte, e tenendo premuto si sbirciano.',
+    'Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.',
+  ],
   fonte: ['Briscola, pagat.com', 'https://www.pagat.com/it/aceten/briscola.html'],
 };
 REGOLE.tressette = {
@@ -232,23 +221,10 @@ REGOLE.tressette = {
         ['Resta coperta', 'La vede solo chi la pesca.'],
       ],
     },
-    {
-      t: 'Le carte in mano',
-      o: [
-        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono. Con l’occhio in alto si coprono, e tenendo premuto si sbirciano.'],
-        ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
-      ],
-    },
-    {
-      t: 'Chi è senza telefono',
-      o: [
-        ['Su un telefono', 'Guarda le sue carte e gioca dal telefono di un altro, che glielo passa.'],
-        ['Sulla TV', 'Tiene premuto sulla TV per vedere le sue carte, e gli altri si girano.'],
-      ],
-    },
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
   ],
   nostre: [
+    'Con l’occhio in alto sul telefono si coprono le proprie carte, e tenendo premuto si sbirciano.',
     'In 3 a vincere si gioca come in 4, ma ognuno per sé. Il terziglio, con le chiamate, non c’è.',
     'A perdere il regolamento fa uscire chi arriva al traguardo e continuare gli altri: qui si finisce al primo.',
     'Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.',
@@ -403,23 +379,12 @@ REGOLE.uno = {
         ['Ognuno i suoi', 'Ognuno segna le carte che gli restano. Quando uno arriva al totale, vince chi ne ha meno.'],
       ],
     },
-    {
-      t: 'Le carte in mano',
-      o: [
-        ['Sui telefoni', 'Ognuno vede solo le sue, sul suo telefono. Con l’occhio in alto si coprono, e tenendo premuto si sbirciano.'],
-        ['Sulla TV', 'Solo se non c’è nessun telefono: si tiene premuto e gli altri si girano.'],
-      ],
-    },
-    {
-      t: 'Chi è senza telefono',
-      o: [
-        ['Su un telefono', 'Guarda le sue carte e gioca dal telefono di un altro, che glielo passa.'],
-        ['Sulla TV', 'Tiene premuto sulla TV per vedere le sue carte, e gli altri si girano.'],
-      ],
-    },
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade si pesca e si va avanti.' },
   ],
-  nostre: ['«Uno!» si dice toccando il pulsante sul telefono, e nello stesso modo si scopre chi se l’è dimenticato.'],
+  nostre: [
+    'Con l’occhio in alto sul telefono si coprono le proprie carte, e tenendo premuto si sbirciano.',
+    '«Uno!» si dice toccando il pulsante sul telefono, e nello stesso modo si scopre chi se l’è dimenticato.',
+  ],
   fonte: ['Foglio delle regole di UNO, Mattel', 'https://service.mattel.com/instruction_sheets/42885-0920_Uno_30th_Instr.pdf'],
 };
 REGOLE.blackjack = {

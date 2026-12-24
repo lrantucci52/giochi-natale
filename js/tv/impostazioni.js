@@ -1,37 +1,69 @@
 // Impostazioni della serata: schermo e suoni, sorprese, dati salvati, telefoni e «Ricomincia da zero».
-const impoView = () => {
-  const riga = (t, s, c) => `<div><span class="g">${t}${s ? `<small>${s}</small>` : ''}</span>${c}</div>`,
-    prima = salvata('prima');
-  return `<div class="head"><h2>Impostazioni</h2><button class="tondo" data-a="side" data-v="" aria-label="Chiudi">${ico('x')}</button></div>
-  <h3>Schermo e suoni</h3><div class="lista"><div>${audioView()}</div>${riga('Schermo intero', 'Per la TV. Si esce con Esc', interoBtn())}${riga('Aspetto', '', seg('tema', ASPETTI, S.tema))}</div>
-  <h3>La serata</h3><div class="lista">${seraRiga()}
-  <div class="larga"><span class="g">Shottino a sorpresa<small>Tra un turno e l’altro, solo a chi ha scelto «Beve»</small></span>${seg(
+// In cima le cose che servono durante la serata, a un tocco solo; il resto è diviso in tre pagine, con accanto come sono messe adesso
+let impoP = '';
+const impoRiga = (t, s, c) =>
+  `<div><span class="g">${t}${s ? `<small>${s}</small>` : ''}</span><span class="insieme">${c}</span></div>`;
+const rapido = (a, v, icona, t, s, on) =>
+  `<button class="rapido" data-a="${a}" data-v="${v}"${on === undefined ? '' : ` aria-pressed="${on}"`}><i>${ico(icona)}</i><span><b>${t}</b><small>${s}</small></span></button>`;
+const impoVoce = (k, icona, t, s, stato) =>
+  `<button class="altre" data-a="impoP" data-v="${k}">${ico(icona)}<span class="g"><b>${t}</b><small>${s}</small></span><span class="mu">${stato}</span>${ico('chevron-right')}</button>`;
+const IMPO = {
+  shot: [
+    'Shottino a sorpresa',
+    () => `<p class="mu sotto">Ogni tanto, tra un turno e l’altro, tocca a qualcuno. Solo a chi ha scelto «Beve».</p>
+  <div class="lista"><div class="larga"><span class="g">Quanto spesso</span>${seg(
     'freq',
     Object.entries(FREQ).map(([k, f]) => [k, f[0]]),
     S.freq,
   )}</div>
-  ${riga('Shottini a testa', 'Al massimo, in tutta la serata', `<button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>`)}
-  ${riga('Fallo uscire adesso', '', btn('shot', 'Shottino', 'sm'))}
-  ${riga('Sfida segreta', MIS_INFO, sw('misO', S.mis.on, 'Sfida segreta'))}${
+  ${impoRiga('Quanti a testa', 'Al massimo, in tutta la serata', `<button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>`)}
+  ${impoRiga('Fallo uscire adesso', '', btn('shot', 'Shottino', 'sm'))}</div>`,
+  ],
+  mis: [
+    'Sfida segreta',
+    () => `<p class="mu sotto">${MIS_INFO}.</p>
+  <div class="lista">${impoRiga('Sfida segreta', 'Servono almeno tre persone e due telefoni', sw('misO', S.mis.on, 'Sfida segreta'))}${
     S.mis.on
-      ? riga('Quanto spesso', 'Servono almeno tre persone e due telefoni', seg('misF', MIS_FREQ, S.mis.ogni)) +
-        riga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Sfida', 'sm'))
+      ? impoRiga('Quanto spesso', '', seg('misF', MIS_FREQ, S.mis.ogni)) +
+        impoRiga('Falla partire adesso', 'Arriva a uno a caso', btn('misN', 'Sfida', 'sm'))
       : ''
-  }</div>
-  <h3>Dati</h3><p class="mu sotto">Si salvano da soli a ogni mossa. Se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
-  <div class="lista">${riga('Azzera i punti', 'Restano persone, squadre e telefoni', btn('zero', sure === 'zero' ? 'Tocca ancora' : 'Azzera', 'sm'))}
-  ${riga('Ricomincia da zero', 'Cancella persone, squadre, punti, Secret Santa e partite', btn('reset', 'Ricomincia', 'sm rosso'))}
-  ${prima ? riga('Serata di prima', descrivi(prima), btn('prima', sure === 'prima' ? 'Tocca ancora' : 'Riprendi', 'sm')) : ''}
-  ${riga('Copia su file', 'Per continuare su un altro computer', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
-  ${S.net ? riga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm')) : ''}</div>`;
+  }</div>`,
+  ],
+  dati: [
+    'Punti e salvataggio',
+    () => {
+      const prima = salvata('prima');
+      return `<p class="mu sotto">Si salva tutto da solo a ogni mossa. Se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
+  <div class="lista">${prima ? impoRiga('Serata di prima', descrivi(prima), btn('prima', sure === 'prima' ? 'Tocca ancora' : 'Riprendi', 'sm')) : ''}
+  ${impoRiga('Copia su file', 'Per continuare su un altro computer', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
+  ${S.net ? impoRiga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm')) : ''}</div>
+  <h3>Cancellare</h3><div class="lista">${impoRiga('Azzera i punti', 'Restano persone, squadre e telefoni', btn('zero', sure === 'zero' ? 'Tocca ancora' : 'Azzera', 'sm rosso'))}
+  ${impoRiga('Ricomincia da zero', 'Cancella persone, squadre, punti, Secret Santa e partite', btn('reset', 'Ricomincia', 'sm rosso'))}</div>`;
+    },
+  ],
 };
+const impoView = () => {
+  const chiudi = `<button class="tondo" data-a="side" data-v="" aria-label="Chiudi">${ico('x')}</button>`,
+    pag = IMPO[impoP],
+    n = veri().length,
+    t = S.people.filter(p => p.tel && !p.f).length,
+    pieno = !!document.fullscreenElement;
+  if (pag)
+    return `<div class="head"><span class="row"><button class="tondo indietro" data-a="impoP" data-v="" aria-label="Torna alle impostazioni">${ico('chevron-right')}</button><h2>${pag[0]}</h2></span>${chiudi}</div>${pag[1]()}`;
+  return `<div class="head"><h2>Impostazioni</h2>${chiudi}</div>
+  <div class="lista"><div>${audioView()}</div></div>
+  <div class="rapidi">${rapido('sera', S.sera === 's' ? 'n' : 's', 'heart-handshake', 'Serata soft', S.sera === 's' ? 'Accesa' : 'Per genitori e parenti', S.sera === 's')}
+  ${rapido('tema', S.tema === 'light' ? 'dark' : 'light', S.tema === 'light' ? 'sun' : 'moon', S.tema === 'light' ? 'Chiaro' : 'Scuro', 'Aspetto della TV')}
+  ${rapido('full', '', 'maximize', 'Schermo intero', pieno ? 'Attivo' : 'Per la TV', pieno)}
+  ${rapido('persone', '', 'smartphone', 'Persone e telefoni', n ? `${n} ${n === 1 ? 'persona' : 'persone'}, ${t} con il telefono` : 'Fai entrare qualcuno')}</div>
+  <div class="lista">${impoVoce('shot', 'martini', 'Shottino a sorpresa', 'Solo per chi ha scelto «Beve»', FREQ[S.freq][0])}
+  ${impoVoce('mis', 'venetian-mask', 'Sfida segreta', 'Una sorpresa sul telefono di uno a caso', S.mis.on ? 'Accesa' : 'Spenta')}
+  ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
+};
+addEventListener('fullscreenchange', () => side === 'impo' && aggiorna());
 // Serata soft: un interruttore nella prima pagina, dove si aggiungono i giocatori e nelle impostazioni. Si cambia anche a metà di un gioco
 const seraRiga = (icona = '') =>
   `<div>${icona}<span class="g">Serata soft<small>Con genitori e parenti: niente sesso né parolacce pesanti</small></span>${sw('sera', S.sera === 's', 'Serata soft', S.sera === 's' ? 'n' : 's')}</div>`;
-const ASPETTI = [
-  ['dark', 'Scuro'],
-  ['light', 'Chiaro'],
-];
 const descrivi = d => {
   const n = d.people.filter(p => !p.f).length;
   return `${n} ${n === 1 ? 'persona' : 'persone'}, ${punti(d.people.reduce((a, p) => a + p.pts, 0))} in tutto`;
@@ -49,7 +81,19 @@ const cambiaSerata = d => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  impo: () => ACT.side('impo'),
+  impo: () => {
+    impoP = '';
+    ACT.side('impo');
+  },
+  impoP: v => {
+    impoP = v;
+    sure = '';
+    $('#side').scrollTop = 0;
+  },
+  persone: () => {
+    side = true;
+    $('#side').scrollTop = 0;
+  },
   tema: v => (S.tema = v),
   sera: v => {
     if (S.sera === v) return;

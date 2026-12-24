@@ -269,7 +269,7 @@ const T = (n, c, x = '') => {
     await J(() => !JSON.stringify(Tel.schermo(S.people[4].tel)).includes(tx(S.R).t)),
   );
   await F[4].click('.grande');
-  T('Stop dal telefono ferma il tempo', await fino(() => S.R.hold === 1 && !S.R.end && S.R.rest > 0));
+  T('Stop dal telefono ferma il tempo', await fino(() => S.R.hold > 0 && !S.R.end && S.R.rest > 0));
   const w0 = await J(() => ({ i: S.R.i, r: S.R.rest }));
   await p.click('text=Persone');
   await att(200);
@@ -277,7 +277,7 @@ const T = (n, c, x = '') => {
     ACT.side();
     render();
   });
-  T('aprire e chiudere le persone non fa ripartire il tempo', await J(() => !S.R.end && S.R.hold === 1));
+  T('aprire e chiudere le persone non fa ripartire il tempo', await J(() => !S.R.end && S.R.hold > 0));
   await F[1].click('button:text-is("Giusta")');
   T('Giusta: un punto, parola nuova e il tempo riparte da dov’era', await fino(() => S.R.n === 1 && S.R.end > 0 && !S.R.hold));
   T('stesso tempo di prima', await J(w => S.R.i !== w.i && Math.abs(S.R.end - Date.now() - w.r) < 1500, w0));
@@ -285,7 +285,7 @@ const T = (n, c, x = '') => {
   T('con i telefoni la barra spaziatrice non ferma niente', await J(() => !S.R.hold));
   await att(900); // un passo subito dopo la parola nuova non vale
   await F[4].click('.grande');
-  await fino(() => S.R.hold === 1);
+  await fino(() => S.R.hold > 0);
   await p.screenshot({ path: __dirname + '/out/stop.png' });
   await F[1].locator('button', { hasText: 'Passo' }).click();
   await fino(() => S.R.skip === 2);
@@ -294,22 +294,20 @@ const T = (n, c, x = '') => {
   await F[4].click('.grande');
   await F[1].click('button:text-is("Sbagliata")');
   T('Sbagliata toglie un punto', await fino(() => S.R.n === 0 && S.R.end > 0));
-  /* senza telefoni si fa tutto dal computer */
+  /* chi indovina non ha il telefono: ferma con la barra spaziatrice, segna chi suggerisce */
   await J(() => {
     window.giu = true;
-    for (const x of S.people)
+    for (const x of S.people.filter(x => x.id === S.R.ps[2]))
       Object.defineProperty(x, 'senza', { get: () => window.giu, set() {}, configurable: true, enumerable: true });
-    S.segreti = 'gira';
     render();
   });
   await p.keyboard.press(' ');
   await p.keyboard.press(' ');
-  T('senza telefoni la barra ferma, e un secondo colpo non segna niente', await J(() => S.R.hold === 1 && S.R.n === 0));
-  await J(() => document.querySelector('[data-a=hit][data-v="1"]').click());
-  T('e si segna sulla TV', await J(() => S.R.n === 1 && S.R.end > 0));
+  T('la barra ferma, e un secondo colpo non segna niente', await J(() => S.R.hold > 0 && S.R.n === 0));
+  await F[1].click('button:text-is("Giusta")');
+  T('e si segna dal telefono', await fino(() => S.R.n === 1 && S.R.end > 0));
   await J(() => {
     window.giu = false;
-    S.segreti = 'tel';
     render();
   });
 

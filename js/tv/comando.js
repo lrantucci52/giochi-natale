@@ -21,8 +21,8 @@ const Comando = {
     'pt',
     'undo',
     'zero',
-    'tavG', // le carte di chi gioca senza telefono si vedono e si toccano solo dalla TV
-    'briG',
+    'lupI',
+    'briG', // le carte in mano non passano dai Comandi
     'treG',
     'treS',
     'treA',

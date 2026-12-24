@@ -56,14 +56,13 @@ const T = (n, c, x = '') => {
   for (const g of ['intesa', 'manche', 'canta']) {
     await J(g => (ACT.play(g), render()), g);
     T(
-      g + ': senza telefoni si aspetta, oppure si sceglie apposta la TV',
-      (await p.locator('[data-a=avvia]').count()) === 0 && (await p.locator('[data-a=segreti][data-v=gira]').count()) === 1,
+      g + ': senza telefoni si aspetta, e la TV non si può scegliere',
+      (await p.locator('[data-a=avvia]').count()) === 0 &&
+        !/sulla TV/i.test(await J(() => document.querySelector('.prima').innerText)),
     );
   }
   await p.screenshot({ path: OUT + 'tab_canta.png' });
-  await p.click('[data-a=segreti][data-v=gira]');
-  T('scelto apposta, si può', (await p.locator('[data-a=avvia]').count()) === 1);
-  await J(() => ((S.segreti = 'tel'), (S.view = 'home'), (S.R = null), render()));
+  await J(() => ((S.view = 'home'), (S.R = null), render()));
 
   /* con un telefono: prima le squadre */
   const A = await entra('Ada');

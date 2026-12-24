@@ -108,10 +108,10 @@ const ridisegna = (from, leggero) => {
   if (S.prova && S.view !== 'game' && !(S.view === 'santa' && S.santa?.prova)) provaFine();
   if (!S.people.length && !S.visto && S.view === 'home') S.view = 'entra';
   let R = S.R;
-  const notte = S.view === 'game' && R.g === 'lupus' && ['notte', 'strega', 'ruoli'].includes(R.s);
+  const ambiente = (S.view === 'game' && G[R.g].ambiente?.(R)) || ''; // colori di un momento: la notte e il rogo di Lupus
   document.documentElement.dataset.theme = S.tema;
   document.documentElement.style.setProperty('--g', (S.view === 'game' && G[R.g].c) || '#e3262e');
-  document.body.className = `${{ game: 'gioco partita', entra: 'gioco' }[S.view] || ''} ${notte ? 'notte' : ''}`;
+  document.body.className = `${{ game: 'gioco partita', entra: 'gioco' }[S.view] || ''} ${ambiente}`;
   const nav = [
     ['home', 'Giochi', 'dices'],
     ['teams', 'Squadre', 'users'],

@@ -147,7 +147,9 @@ const briScena = (R, t) => {
     my = mz[1] * t.h,
     apre = R.mosse === 0,
     daMazzo = { x: mx, y: my, r: 0, s: 0.86, giu: 1 },
-    S0 = Array.from({ length: n }, (_, i) => sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length) }));
+    S0 = Array.from({ length: n }, (_, i) =>
+      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length) }),
+    );
   S0.forEach((q, i) => {
     const id = R.po[i],
       tocca = R.p === 'tira' && R.t === i;
@@ -190,7 +192,7 @@ const briScena = (R, t) => {
       });
     else carte.push({ id: x, x: mx - i * 0.35, y: my - i * 0.5, s: 0.86, giu: 1, z: 3, k: 'nel', da: daMazzo });
   });
-  if (R.mz.length > 1) pezzi.push({ id: 'n', x: mx - c * 0.2, y: my + ch * 0.55, k: 'quante', h: `${R.mz.length} carte`, z: 4 });
+  if (R.mz.length > 1) pezzi.push({ id: 'n', x: mx - c * 0.2, y: my + ch * 0.55, k: 'nmazzo', h: `${R.mz.length} carte`, z: 4 });
   // le carte giocate, davanti a chi le ha messe
   R.tav.forEach(([i, x], j) => {
     const q = S0[i],
@@ -345,7 +347,9 @@ G.briscola = {
   opz: () => [
     [
       'Al tavolo',
-      { 2: 'Uno contro uno', 3: 'Ognuno per sé', 4: 'A coppie, due contro due', 6: 'A squadre, tre contro tre' }[G.briscola.quanti()],
+      { 2: 'Uno contro uno', 3: 'Ognuno per sé', 4: 'A coppie, due contro due', 6: 'A squadre, tre contro tre' }[
+        G.briscola.quanti()
+      ],
       seg(
         'tavS',
         briQuanti().map(n => [`briscola|n|${n}`, `In ${n}`]),
@@ -354,7 +358,9 @@ G.briscola = {
     ],
     [
       'Quanto si gioca',
-      { 1: 'Una mano e basta, circa 5 minuti', 2: 'Vince chi arriva a 2 mani', 3: 'Vince chi arriva a 3 mani' }[sceltaT('briscola', 'm')],
+      { 1: 'Una mano e basta, circa 5 minuti', 2: 'Vince chi arriva a 2 mani', 3: 'Vince chi arriva a 3 mani' }[
+        sceltaT('briscola', 'm')
+      ],
       segT('briscola', 'm', [
         [1, 'Una mano'],
         [2, '2 vinte'],

@@ -17,12 +17,16 @@ const unoLecite = (R, k = R.t) => {
   const H = R.mani[k];
   // se il +4 non si contesta, con una carta del colore non si può proprio giocare
   const no4 = R.re.sf === 1 && unoColoreIn(R, k);
-  if (R.p === 'tira' || R.p === 'pescata') return H.filter(c => unoBuona(R, c) && (R.p === 'tira' || c === R.presa) && !(no4 && c >= 104));
+  if (R.p === 'tira' || R.p === 'pescata')
+    return H.filter(c => unoBuona(R, c) && (R.p === 'tira' || c === R.presa) && !(no4 && c >= 104));
   // rispondere a un +2 o a un +4: solo nei modi scelti prima. Un +2 sopra un +4 deve essere del colore chiesto
   if (R.p === 'deb') {
     const s = Uno.tipo(R.sc.at(-1))[1];
     return H.filter(
-      c => ['+2', '+4'].includes(Uno.tipo(c)) && R.re[`r${Uno.tipo(c)[1]}${s}`] && (s + Uno.tipo(c)[1] !== '42' || Uno.colore(c) === R.col),
+      c =>
+        ['+2', '+4'].includes(Uno.tipo(c)) &&
+        R.re[`r${Uno.tipo(c)[1]}${s}`] &&
+        (s + Uno.tipo(c)[1] !== '42' || Uno.colore(c) === R.col),
     );
   }
   return [];
@@ -85,7 +89,8 @@ const unoMano = R => {
     giocate: 0,
   });
   // la prima carta scoperta non può essere un +4: si rimette nel mazzo
-  while (Uno.tipo(mz.at(-1)) === '+4' || (R.re.pc && typeof Uno.tipo(mz.at(-1)) !== 'number')) mz.splice(rnd(mz.length - 1), 0, mz.pop());
+  while (Uno.tipo(mz.at(-1)) === '+4' || (R.re.pc && typeof Uno.tipo(mz.at(-1)) !== 'number'))
+    mz.splice(rnd(mz.length - 1), 0, mz.pop());
   const c = mz.pop(),
     t = Uno.tipo(c);
   R.mz = mz;
@@ -375,7 +380,13 @@ const unoScena = (R, t) => {
   pezzi.push({ id: 'giro', x: cx, y: cy, k: `unogiro ${R.dir < 0 ? 'anti' : ''}`, h: unoGiro, z: 1 });
   R.po.forEach((id, i) => {
     const H = R.mani[i],
-      q = sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, H.length), orario: 1, stretta: Math.min(0.5, 2.1 / H.length) }),
+      q = sedia(t, n, i, {
+        alta: ch * sm,
+        larga: c * sm,
+        carte: Math.max(1, H.length),
+        orario: 1,
+        stretta: Math.min(0.5, 2.1 / H.length),
+      }),
       tocca = !fine && R.p !== 'svela' && R.t === i,
       uno = H.length === 1 && !fine;
     pezzi.push({
@@ -397,12 +408,20 @@ const unoScena = (R, t) => {
         giu: fine ? 0 : 1,
         z: 10 + j,
         da: mazzo,
-        rit: apre ? 0.2 + (j * n + ((i - R.maz - 1 + n) % n)) * Math.min(0.06, 2.2 / (n * 7)) : nw >= 0 ? 0.05 + nw * 0.12 : fine ? 0.3 : 0,
+        rit: apre
+          ? 0.2 + (j * n + ((i - R.maz - 1 + n) % n)) * Math.min(0.06, 2.2 / (n * 7))
+          : nw >= 0
+            ? 0.05 + nw * 0.12
+            : fine
+              ? 0.3
+              : 0,
       });
     });
   });
   // del mazzo basta vedere le ultime carte: lo spessore dice quante ne restano
-  R.mz.slice(-24).forEach((x, i) => carte.push({ id: x, x: mazzo.x - i * 0.35, y: mazzo.y - i * 0.55, giu: 1, z: 3, k: i ? 'nel' : '' }));
+  R.mz
+    .slice(-24)
+    .forEach((x, i) => carte.push({ id: x, x: mazzo.x - i * 0.35, y: mazzo.y - i * 0.55, giu: 1, z: 3, k: i ? 'nel' : '' }));
   R.sc.slice(-6).forEach((x, i, L) =>
     carte.push({
       id: x,
@@ -458,7 +477,9 @@ const unoLato = R => {
           .sort((a, b) => (R.re.pu ? a[1] - b[1] : b[1] - a[1]))
           .slice(0, 6)
           .map(([id, x, i]) => `<p><span>${N(id)}${tifoView(R, i)}</span><b class="cifre">${x}</b></p>`)
-          .join('')}</div>${mid(R.re.pu ? `Quando uno arriva a ${R.serve} vince chi ne ha meno` : `Vince chi arriva a ${R.serve}`, 'mu')}`
+          .join(
+            '',
+          )}</div>${mid(R.re.pu ? `Quando uno arriva a ${R.serve} vince chi ne ha meno` : `Vince chi arriva a ${R.serve}`, 'mu')}`
       : '';
   if (R.s === 'fine')
     return `${big(Array.isArray(R.vince) ? `Pari tra ${names(R.vince.map(i => R.po[i]))}` : `Vince ${N(R.po[R.vince])}!`, 'l')}${classifica}${tavFine(R)}`;
@@ -518,7 +539,15 @@ const unoTel = (R, id) => {
   // ha la carta identica a quella sul tavolo: può giocarla subito
   const ug = unoUguale(R, k);
   if (ug !== null)
-    return { ...f, k: `uj${R.id}.${R.nr}.${R.mosse}.${R.un ?? ''}`, t: 'Hai la carta identica!', na: 'unoJ', o: [[ug, '']], b, lib: 1 };
+    return {
+      ...f,
+      k: `uj${R.id}.${R.nr}.${R.mosse}.${R.un ?? ''}`,
+      t: 'Hai la carta identica!',
+      na: 'unoJ',
+      o: [[ug, '']],
+      b,
+      lib: 1,
+    };
   if (mio && R.p === 'scambia')
     return {
       v: 'parola',
@@ -599,7 +628,9 @@ G.uno = {
       ],
       [
         'Quanto si gioca',
-        sceltaT('uno', 'm') ? `Più mani, vince chi arriva a ${sceltaT('uno', 'm')} punti` : 'Vince chi finisce le carte per primo',
+        sceltaT('uno', 'm')
+          ? `Più mani, vince chi arriva a ${sceltaT('uno', 'm')} punti`
+          : 'Vince chi finisce le carte per primo',
         segT('uno', 'm', [
           [0, 'Una mano'],
           [200, 'A 200'],
@@ -727,7 +758,8 @@ G.uno = {
   tel: (R, id) => prestito(R, id, i => unoTel(R, i)),
   uscito: (R, via) => {
     if (R.s === 'set') return tavUscito(R, via);
-    if (R.s === 'gioco' && !['conta', 'dopo', 'svela'].includes(R.p) && !R.po.every(robot) && robot(R.po[R.t]) && left() > 2) toccaT(R);
+    if (R.s === 'gioco' && !['conta', 'dopo', 'svela'].includes(R.p) && !R.po.every(robot) && robot(R.po[R.t]) && left() > 2)
+      toccaT(R);
   },
   senza: R => ['tira', 'pescata', 'colore', 'deb', 'scambia'].includes(R.p) && toccaT(R),
   end: R => {
@@ -742,7 +774,13 @@ G.uno = {
       say('Tempo scaduto: ha giocato il computer');
       return unoPensa(R);
     }
-    say(R.p === 'colore' ? 'Tempo scaduto: colore scelto dal computer' : R.p === 'pescata' ? 'Tempo scaduto' : 'Tempo scaduto: si pesca');
+    say(
+      R.p === 'colore'
+        ? 'Tempo scaduto: colore scelto dal computer'
+        : R.p === 'pescata'
+          ? 'Tempo scaduto'
+          : 'Tempo scaduto: si pesca',
+    );
     if (R.p === 'colore') return unoColore(R, unoTinta(R, R.t));
     if (R.p === 'pescata') return unoPassa(R);
     const t = R.t;
