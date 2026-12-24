@@ -2,6 +2,10 @@
 const cartaTesto = (s, x) => (x == null ? null : typeof x === 'string' ? x : s.o.find(o => o[0] === x)?.[1]);
 Object.assign(V, {
   carte: s => {
+    // se la serata diventa Soft alcune carte cambiano: quelle che non ha più in mano lasciano il buco vuoto
+    const persa = x => typeof x === 'number' && !s.o.some(o => o[0] === x);
+    if (Array.isArray(attesa?.v) && attesa.v.some(persa)) attesa = s.my = null;
+    if (bozza.b) bozza.b = bozza.b.map(x => (persa(x) ? null : x));
     const n = s.f.length - 1,
       B = (bozza.b ||= s.my ? [...s.my] : Array(n).fill(null)),
       piena = B.every(x => x != null),

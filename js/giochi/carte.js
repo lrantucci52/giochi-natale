@@ -46,8 +46,10 @@ const carFrase = R => {
 // v: per ogni buco il numero di una carta che ha in mano, oppure il testo scritto su una carta libera
 const carMette = (R, id, v) => {
   const M = R.mani[id];
-  if (R.s !== 'gioca' || !M || !Array.isArray(v) || v.length !== R.parti.length - 1 || new Set(v).size !== v.length) return;
-  const liberi = v.filter(x => typeof x === 'string');
+  if (R.s !== 'gioca' || !M || !Array.isArray(v) || v.length !== R.parti.length - 1) return;
+  const liberi = v.filter(x => typeof x === 'string'),
+    mie = v.filter(x => typeof x !== 'string');
+  if (new Set(mie).size !== mie.length) return;
   if (liberi.length > R.lib[id] || !v.every(x => (typeof x === 'string' ? x.trim() : M.includes(x)))) return;
   R.usate[id] = v;
   R.gio[id] = v.map(x => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 45) : RISPOSTE[x].t));
