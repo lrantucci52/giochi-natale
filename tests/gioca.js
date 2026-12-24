@@ -142,7 +142,7 @@ fs.mkdirSync(OUT, { recursive: true });
               .replace('scelto dal gufo', '')
               .replace('Il gufo ha già', '')
               .toLowerCase();
-          if (!svela && !(R.s === 'notte' && S.prova))
+          if (!svela && !(R.s === 'notte' && lupPc()))
             for (const k in RUOLI)
               if (tutto.includes(RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);

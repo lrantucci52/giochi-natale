@@ -270,7 +270,8 @@ const guidaTv = R => {
   <div class="cosa">${x ? `<div class="chiama">${CartaR.ruolo(k)}<h2>${esc(x.b)}</h2></div>` : '<div class="luna"></div>'}${leggi ? `<div class="leggi"><small>Leggi ad alta voce</small>${esc(leggi)}</div>` : ''}${mid(
     esc(
       x
-        ? (k === 'lupo' && !morde(R) ? 'Guarda chi sono.' : x.pc) + ' Se è già fuori, chiama lo stesso e aspetta 5 secondi.'
+        ? (k === 'lupo' && !morde(R) ? 'Guarda chi sono.' : x.pc) +
+            (k === 'lupo' || L.notte < 2 ? '' : ' Se quel ruolo è già fuori, chiamalo lo stesso e aspetta 5 secondi.')
         : ora
           ? `${name(S.lup.narr)}, chiama i ruoli uno alla volta e tieni a mente le scelte: qui non si scrive niente di segreto.`
           : 'Li hai chiamati tutti.',
