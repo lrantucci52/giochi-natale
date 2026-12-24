@@ -49,11 +49,14 @@ const disegna = () => {
                 'Comandi',
               )
             : '',
+          // le regole del gioco, sempre a portata di mano: prima e durante
+          s.me.rg ? libretto() : '',
           el('span', { class: 'p' }, s.me.pts + (Math.abs(s.me.pts) === 1 ? ' punto' : ' punti')),
         ]
       : []),
   );
   m.className = '';
+  if (modifica === 'regole' && !s.me?.rg) modifica = false;
   const vista =
       s.err != null && s.v === 'nome'
         ? 'nome'

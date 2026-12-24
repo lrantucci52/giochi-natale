@@ -249,6 +249,7 @@ const Tel = {
         squadre: S.teams.length
           ? S.teams.map(t => [t.id, t.name, t.col, risponde(t)?.id, team(t.id).map(x => [x.id, x.name])])
           : undefined,
+        rg: S.view === 'game' && S.R && !p.off ? regTel(S.R) : undefined,
       },
       R = S.view === 'game' && S.R,
       id = (R && latoId(p)) || p.id;

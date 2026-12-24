@@ -122,7 +122,10 @@ const T = (n, c, x = '') => {
   await tocca(A, 'Mostra la risposta');
   T(
     'vede la risposta e segna lui',
-    (await fino(() => S.R.s === 'risp')) && (await legge(A, q.c)) && (await tv('sapS')) && !(await B.locator('#m .btn').count()),
+    (await fino(() => S.R.s === 'risp')) &&
+      (await legge(A, q.c)) &&
+      (await fino(() => !!document.querySelector('#app [data-a=sapS]'))) &&
+      !(await B.locator('#m .btn').count()),
   );
   await tocca(A, 'Sì');
   T('punti e avanti', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[0]));
@@ -236,6 +239,82 @@ const T = (n, c, x = '') => {
     'finiti i passo il tasto sparisce a tutti',
     (await fino(() => S.R.skip === 0)) && (await att(500), !/Passo/.test((await tasti(A)) + (await tasti(B)))),
   );
+
+  /* L'impostore con più di uno: si rivota, chi è fuori non vota, i punti si danno alla fine */
+  await J(() => {
+    S.prova = false;
+    for (let i = 0; i < 6; i++) entra('Finto' + i, false);
+  });
+  const multi = await J(() => {
+    const giro = (voti, imp, mosse) => {
+      S.imp = { ...fresh().imp, n: imp, voti };
+      S.people.forEach(p => (p.pts = 0));
+      start('impostore');
+      const R = S.R;
+      R.vis = {};
+      const inn = R.ps.filter(i => !R.imp.includes(i)),
+        storia = [];
+      R.s = 1;
+      for (const m of mosse) {
+        const chi = m[0] === 'i' ? R.imp[+m[1]] : m[0] === 'n' ? inn[+m[1]] : null;
+        // votano tutti lo stesso, tranne lui; con la parità non esce nessuno
+        R.vt = Object.fromEntries(
+          impVivi(R)
+            .filter(i => i !== chi)
+            .map(i => [i, chi || (i === R.imp[0] ? inn[0] : R.imp[0])]),
+        );
+        R.top = chi;
+        ACT.impE();
+        if (R.s === 3) ACT.impW(m[2] === 'w' ? 1 : 0);
+        storia.push([R.s, impVivi(R).length, R.fuori.length]);
+      }
+      return { storia, pt: R.imp.map(i => P(i).pts), pn: P(inn[1]).pts, n: R.ps.length };
+    };
+    return [
+      giro('uno', 1, ['i0']),
+      giro('uno', 2, ['n0', 'i0']),
+      giro('fine', 2, ['n0', 'i0', 'i1']),
+      giro('fine', 2, ['i0w']),
+      giro('fine', 2, ['n0', 'n2', 'n3', 'n4', 'n5']),
+      giro('fine', 2, ['-', 'i0', 'i1']),
+    ];
+  });
+  T('un impostore: un voto solo', multi[0].storia.length === 1 && multi[0].storia[0][0] === 5 && multi[0].pn === 1);
+  T(
+    'due impostori, una votazione per impostore: dopo il primo voto si va avanti, dopo il secondo si finisce',
+    multi[1].storia[0][0] === 1 &&
+      multi[1].storia[0][1] === multi[1].n - 1 &&
+      multi[1].storia[1][0] === 5 &&
+      multi[1].pt[1] === 3,
+    JSON.stringify(multi[1]),
+  );
+  T(
+    'finché serve: tutti fuori, un punto per ogni voto giusto',
+    multi[2].storia[2][0] === 5 && multi[2].pt.join() === '0,1' && multi[2].pn === 2,
+    JSON.stringify(multi[2]),
+  );
+  T(
+    'se quello scoperto indovina la parola finisce lì',
+    multi[3].storia[0][0] === 5 && multi[3].pt.join() === '1,3',
+    JSON.stringify(multi[3]),
+  );
+  T(
+    'quando restano tanti quanti gli altri vincono loro',
+    multi[4].storia.at(-1)[0] === 5 && multi[4].pt.join() === '2,2',
+    JSON.stringify(multi[4]),
+  );
+  T(
+    'in parità non esce nessuno e si continua',
+    multi[5].storia[0][0] === 1 && multi[5].storia[0][2] === 0 && multi[5].storia[2][0] === 5,
+    JSON.stringify(multi[5]),
+  );
+  await J(() => {
+    S.people.filter(p => /^Finto/.test(p.name)).forEach(p => ACT.del && (S.people = S.people.filter(x => x !== p)));
+    S.imp = fresh().imp;
+    S.R = null;
+    S.view = 'home';
+    render();
+  });
 
   /* L'impostore in tre, con le persone d'esempio */
   await J(() => {

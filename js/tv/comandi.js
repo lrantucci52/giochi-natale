@@ -55,6 +55,7 @@ document.addEventListener('keyup', e => {
   hold(0);
 });
 $('#regole').addEventListener('close', () => {
+  $('#regole').className = '';
   if (S.R && !S.R.man2 && !side) play();
   render();
 });

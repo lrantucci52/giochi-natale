@@ -131,14 +131,6 @@ const ruota = (g, L) => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  regole: () => {
-    const o = G[S.R.g],
-      d = $('#regole');
-    d.innerHTML = `<h2>${o.n}</h2><ol>${o.how.map(x => `<li>${conTempo(S.R.g, x)}</li>`).join('')}${S.R.capi ? '<li><b>Solo i capitani:</b> la squadra decide insieme e risponde una volta sola, dal telefono del capitano. I punti della classifica vanno a tutta la squadra.</li>' : ''}</ol>${ESEMPI[S.R.g] ? `<div class="es" style="margin-bottom:1.2rem"><b>Un turno, per esempio</b><p>${esc(ESEMPI[S.R.g])}</p></div>` : ''}<p class="mu" style="margin-bottom:1rem">${o.need ? o.need + '. ' : ''}Domande, prove e penitenze si possono sempre rifiutare: se ne pesca un’altra.</p>${o.crediti ? `<p class="crediti" style="margin-bottom:1rem">${o.crediti}</p>` : ''}<form method="dialog"><button class="btn pri">Ho capito</button></form>`;
-    stop();
-    d.showModal();
-    return 2;
-  },
   next: () => {
     S.giro = S.giro < quanti(S.R.g) ? S.giro + 1 : 1;
     start(S.R.g);

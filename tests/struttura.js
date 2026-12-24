@@ -78,7 +78,9 @@ const testi = pagine['index.html']
     .filter(x => x.startsWith('js/testi/'))
     .map(leggi)
     .join('\n'),
-  { TESTI, ESEMPI, RUOLI, CONSIGLIATI } = new Function(testi + ';return {TESTI,ESEMPI,RUOLI,CONSIGLIATI}')();
+  { TESTI, ESEMPI, RUOLI, CONSIGLIATI } = new Function(
+    'const REGOLE = {};' + testi + ';return {TESTI,ESEMPI,RUOLI,CONSIGLIATI}',
+  )();
 for (const k in TESTI) {
   const s = TESTI[k].map(x => JSON.stringify({ ...x, l: 0, es: 0 }).toLowerCase());
   if (new Set(s).size !== s.length) no.push('doppioni in ' + k);

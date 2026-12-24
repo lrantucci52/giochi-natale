@@ -5,6 +5,7 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
+      "css/05-regolamento.css",
       "css/11-struttura.css",
       "css/12-pagine.css",
       "css/13-giochi.css",
@@ -31,6 +32,7 @@
       "js/comune/frasi.js",
       "js/comune/parole.js",
       "js/comune/diretto.js",
+      "js/comune/regolamento.js",
       "js/testi/elenco.js",
       "js/testi/vero.js",
       "js/testi/cinque.js",
@@ -66,6 +68,7 @@
       "js/testi/penitenze.js",
       "js/testi/finale.js",
       "js/testi/esempi.js",
+      "js/testi/regole.js",
       "js/testi/lupus-ruoli.js",
       "js/testi/lupus-storia.js",
       "js/tv/stato.js",
@@ -90,6 +93,7 @@
       "js/tv/foto.js",
       "js/tv/partita.js",
       "js/tv/prima.js",
+      "js/tv/regole.js",
       "js/tv/shottino.js",
       "js/tv/santa.js",
       "js/tv/missione.js",
@@ -155,6 +159,7 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
+      "css/05-regolamento.css",
       "css/21-telefono.css"
     ],
     "js": [
@@ -171,6 +176,7 @@
       "js/comune/frasi.js",
       "js/comune/parole.js",
       "js/comune/diretto.js",
+      "js/comune/regolamento.js",
       "js/testi/lupus-ruoli.js",
       "js/telefono/base.js",
       "js/telefono/tema.js",
@@ -187,6 +193,7 @@
       "js/telefono/comando.js",
       "js/telefono/missione.js",
       "js/telefono/personaggi.js",
+      "js/telefono/regole.js",
       "js/telefono/disegno.js",
       "js/telefono/avvio.js"
     ]
@@ -197,6 +204,12 @@
       "js/comune/pezzi-viso.js",
       "js/comune/ritratto.js",
       "js/testi/chi.js"
+    ]
+  },
+  "regole": {
+    "css": [],
+    "js": [
+      "js/testi/regole.js"
     ]
   }
 }

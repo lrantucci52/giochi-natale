@@ -162,6 +162,41 @@
   width: min(92vw, 46rem);
   font-size: 1.15rem;
 }
+/* il regolamento: si legge a colonne, il tasto resta sempre in vista */
+#regole.largo {
+  width: min(94vw, 82rem);
+  max-height: 90vh;
+  padding: 0;
+  overflow: hidden;
+}
+#regole.largo[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+#regole .foglio {
+  outline: none;
+  overflow-y: auto;
+  padding: 1.8rem 2.2rem 1.2rem;
+  display: grid;
+  gap: 1rem;
+}
+#regole.largo form {
+  padding: 1rem 2.2rem 1.4rem;
+  border-top: 1px solid var(--sep);
+}
+#regole .scopo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+#regole .regola {
+  columns: 2;
+  column-gap: 2.6rem;
+}
+#regole .fonte a {
+  color: inherit;
+}
 #regole::backdrop {
   background: #0009;
 }
