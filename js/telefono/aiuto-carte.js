@@ -93,6 +93,53 @@ AIUTI.uno = {
     ],
   ],
 };
+AIUTI.blackjack = {
+  b: 'Aiuto',
+  t: 'Quanto valgono e che cosa fare',
+  m: 'f',
+  r: [
+    [
+      'righe',
+      [
+        [0, 'Asso', '1 oppure 11, come ti conviene'],
+        [25, 'Fante, donna e re', '10'],
+        [32, 'Dal 2 al 10', 'Quanto c’è scritto'],
+      ],
+    ],
+    [
+      'elenco',
+      'I pulsanti',
+      [
+        ['Carta', 'Ne prendi un’altra'],
+        ['Stai', 'Ti fermi così'],
+        ['Raddoppia', 'Punti il doppio e prendi una carta sola'],
+        ['Dividi', 'Due carte uguali diventano due mani, con due puntate'],
+      ],
+    ],
+    [
+      'elenco',
+      'Che cosa conviene',
+      [
+        ['11 o meno', 'Prendi: non puoi sballare'],
+        ['Da 12 a 16', 'Stai se il banco mostra da 2 a 6, se no prendi'],
+        ['17 o più', 'Stai'],
+        ['10 e 11', 'Raddoppia, se il banco mostra meno di te'],
+        ['Due assi o due 8', 'Dividi'],
+        ['Due 10', 'Non dividere: hai già 20'],
+        ['Assicurazione', 'Quasi mai: alla lunga si perde'],
+      ],
+    ],
+    [
+      'elenco',
+      'Quanto si vince',
+      [
+        ['Vinci', 'Quanto hai puntato'],
+        ['Blackjack', 'Una volta e mezzo: 150 su 100'],
+        ['Pari', 'La puntata torna a te'],
+      ],
+    ],
+  ],
+};
 const Aiuto = {
   apri(k) {
     const a = AIUTI[k],

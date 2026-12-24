@@ -8,7 +8,7 @@ const TIPI = {
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'soldi']],
   squadre: ['A squadre', ['tabu', 'intesa', 'manche', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'tris', 'sfide', 'ridere']],
-  carte: ['Con le carte', ['briscola', 'uno']],
+  carte: ['Con le carte', ['briscola', 'uno', 'blackjack']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'libero', 'premi']],
 };
 const FRASI_G = {
@@ -39,6 +39,7 @@ const FRASI_G = {
   tris: 'Tre in fila, uno contro uno, al meglio di quante volete',
   briscola: 'Le tue carte sul telefono, il tavolo sulla TV: in 2, 3, 4 o 6',
   uno: 'Stesso colore o stesso numero: resta senza carte prima degli altri',
+  blackjack: 'Vicino a 21 senza sballare: tutti contro il banco, con le fiches',
   navale: 'Trovate e affondate le navi dell’altra squadra',
   bomba: 'Di’ una cosa giusta e passala prima che scoppi',
   cinque: 'Tre risposte in cinque secondi',
@@ -81,6 +82,7 @@ const DURATE = {
   tris: 5,
   briscola: 10,
   uno: 10,
+  blackjack: 10,
   navale: 20,
   bomba: 5,
   cinque: 10,

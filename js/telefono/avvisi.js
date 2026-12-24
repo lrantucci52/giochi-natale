@@ -11,7 +11,7 @@ const Avvisi = {
   tocca(s) {
     vibra([90, 60, 90]);
     // quando due si alternano in fretta basta sentire il telefono
-    if (Date.now() - Avvisi.da < (s.v === 'mano' ? 90000 : 15000)) return;
+    if (Date.now() - Avvisi.da < (['mano', 'bj'].includes(s.v) ? 90000 : 15000)) return;
     Avvisi.da = Date.now();
     $('.lampo')?.remove();
     const e = el('div', { class: 'lampo', role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` }, 'Tocca a te!');

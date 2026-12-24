@@ -14,6 +14,7 @@
       "css/18-tavolo.css",
       "css/19-panno.css",
       "css/23-uno.css",
+      "css/24-fiches.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -35,6 +36,8 @@
       "js/comune/diretto.js",
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
+      "js/comune/mazzo-francese.js",
+      "js/comune/fiches.js",
       "js/testi/elenco.js",
       "js/testi/vero.js",
       "js/testi/cinque.js",
@@ -127,6 +130,7 @@
       "js/giochi/tris.js",
       "js/giochi/briscola.js",
       "js/giochi/uno.js",
+      "js/giochi/blackjack.js",
       "js/giochi/sapientoni.js",
       "js/giochi/trivia.js",
       "js/giochi/disegna-foglio.js",
@@ -162,7 +166,8 @@
       "css/04-scritte.css",
       "css/21-telefono.css",
       "css/22-mano.css",
-      "css/23-uno.css"
+      "css/23-uno.css",
+      "css/24-fiches.css"
     ],
     "js": [
       "js/comune/icone.js",
@@ -180,6 +185,8 @@
       "js/comune/diretto.js",
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
+      "js/comune/mazzo-francese.js",
+      "js/comune/fiches.js",
       "js/testi/lupus-ruoli.js",
       "js/telefono/base.js",
       "js/telefono/tema.js",
@@ -189,6 +196,7 @@
       "js/telefono/schermate.js",
       "js/telefono/tavoli.js",
       "js/telefono/mano.js",
+      "js/telefono/banco.js",
       "js/telefono/aiuto-carte.js",
       "js/telefono/foglio.js",
       "js/telefono/carte.js",
