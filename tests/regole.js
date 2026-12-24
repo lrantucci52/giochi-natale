@@ -2,7 +2,7 @@
 // gioca a caso migliaia di mosse e a ogni passo confronta. Un gioco che non c'è ancora si salta. G=lupus,uno,briscola solo questi.
 // Fonti, regola per regola: Lupus in Tabula (dV Giochi), foglio Mattel di Uno, Pagat per la briscola.
 const L = require('./lib');
-const solo = (process.env.G || 'lupus,uno,briscola,navale,tombola,tris,chi,sapientoni').split(',');
+const solo = (process.env.G || 'lupus,uno,briscola,navale,tombola,tris,chi,sapientoni,nomi,blackjack').split(',');
 
 /* LUPUS: notti a caso. Chi deve uscire, chi si salva, chi vince */
 const lupus = () => {
@@ -951,9 +951,349 @@ const sapientoni = () => {
   return { err: [...err], conta };
 };
 
+/* NOMI, COSE E CITTÀ: punti decisi da Rantu il 24/12. 10 da soli, 5 in compagnia, 0 se non comincia con la lettera
+   o se più della metà di chi vota dice di no. Si consegna anche incompleti; il tempo parte dopo i primi 1, 2 o 3 completi */
+const nomi = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1),
+    persona = Tel.perso;
+  Tel.perso = () => false;
+  for (let giro = 0; giro < 200; giro++) {
+    const n = 3 + (giro % 10), // con meno persone è una prova, e si aggiungono quelle finte
+      modo = a(['it', 'facili', 'tutte']);
+    S.people.forEach((p, i) => {
+      p.team = null;
+      p.off = i >= n;
+      p.tel = 'finto' + i;
+    });
+    Object.assign(S.nom, { m: giro % 4 ? 'primo' : 'subito', n: 1 + (giro % 3), l: modo, g: 5, v: 30, x: giro % 2, uscite: [] });
+    start('nomi');
+    const R = S.R,
+      ps = here().map(p => p.id),
+      pt = Object.fromEntries(ps.map(i => [i, 0])),
+      uscite = [];
+    ACT.nomV();
+    for (let q = 0; q < 5; q++) {
+      if (R.s !== 'lettera') male('prima esce la lettera', R.s);
+      G.nomi.end(R);
+      const l = R.let;
+      if (uscite.includes(l)) male('lettera già uscita', { l, uscite });
+      uscite.push(l);
+      if (modo !== 'tutte' && 'HJKWXY'.includes(l)) male('lettera non italiana', l);
+      if (modo === 'facili' && 'QUZ'.includes(l)) male('lettera difficile', l);
+      if (modo === 'tutte' && 'HJKWXY'.includes(l)) visto('straniere');
+      // poche parole, così capitano spesso uguali; alcune con l'articolo o il maiuscolo, alcune sbagliate, alcune vuote
+      // a volte una categoria la trova uno solo: con la regola dei 20 punti vale doppio
+      const scritte = {},
+        solo = R.cat.map(() => (Math.random() < 0.3 ? a(ps) : null));
+      let pieni = 0,
+        dati = 0;
+      mix(ps).forEach((id, k) => {
+        const w = R.cat.map((_, c) => {
+          if (solo[c] && solo[c] !== id) return '';
+          const x = Math.random();
+          return x < (k % 2 ? 0 : 0.15)
+            ? ''
+            : x < (k % 2 ? 0 : 0.25)
+              ? l === 'B'
+                ? 'Zzz'
+                : 'Bzz'
+              : `${a(['', '', 'il '])}${a([l, l.toLowerCase()])}${a(['alfa', 'orma', 'erto', 'iudo'])}${c}`;
+        });
+        scritte[id] = w;
+        const pieno = w.every(x => x && !/zz/i.test(x)),
+          prima = !!R.stop;
+        G.nomi.voto(R, id, nomK(R), { w, f: 1 });
+        if (w.some(Boolean)) dati++;
+        if (pieno) pieni++;
+        else if (w.some(Boolean)) visto('consegna incompleta');
+        if (w.some(Boolean) && !R.w[id].f) male('non ha potuto consegnare', w);
+        if (S.nom.m === 'primo' && !prima) {
+          const serve = Math.max(1, Math.min(S.nom.n, n - 1)),
+            deve = pieni >= serve || dati >= Math.max(2, n / 2);
+          if (!!R.stop !== deve) male('quando parte il tempo', { n, serve, pieni, dati, stop: R.stop });
+          if (R.stop && (R.end || 0) - Date.now() > S.nom.p * 1000 + 50) male('quanto tempo resta', S.nom.p);
+        }
+      });
+      nomFerma(R);
+      if (R.s === 'raccoglie') G.nomi.end(R);
+      const da = Object.fromEntries(ps.map(i => [i, 0])),
+        base = x => x.toLowerCase().replace(/^il /, '');
+      for (let c = 0; R.s === 'vota' && c < 20; c++) {
+        const cat = R.giri[R.c],
+          L = R.gr[cat],
+          no = L.map(() => 0);
+        mix(ps).forEach(id => {
+          const boccia = L.map((_, g) => g).filter(() => Math.random() < 0.55);
+          G.nomi.voto(R, id, nomKV(R), { no: boccia, f: 1 });
+          boccia.forEach(g => L[g].ids.includes(id) || no[g]++); // la propria non si boccia
+        });
+        const vale = id => {
+            const w = scritte[id][cat],
+              g = L.findIndex(x => x.ids.includes(id)),
+              uguali = ps.filter(i => scritte[i][cat] && base(scritte[i][cat]) === base(w)).length;
+            return !w || /zz/i.test(w) || no[g] > n / 2 ? 0 : uguali > 1 ? 5 : 10;
+          },
+          prese = ps.filter(vale);
+        for (const id of ps) {
+          const w = scritte[id][cat];
+          if (!w) continue;
+          const g = L.findIndex(x => x.ids.includes(id)),
+            val = S.nom.x && prese.length === 1 && prese[0] === id ? 20 : vale(id);
+          if (nomPt(R, cat, g) !== val) male('i punti di una parola', { w, no: no[g], n, val, dice: nomPt(R, cat, g) });
+          visto(`parole da ${val}`);
+          da[id] += val;
+        }
+        nomAvanti(R);
+      }
+      if (R.s !== 'ris') male('poi i punti', R.s);
+      for (const id of ps) {
+        pt[id] += da[id];
+        if ((R.pt[id] || 0) !== pt[id]) male('i punti della partita', { deve: pt[id], dice: R.pt[id] });
+      }
+      ACT.nomA();
+    }
+    if (R.s !== 'fine') male('cinque lettere e poi si vince', R.s);
+    basta(R);
+  }
+  Tel.perso = persona;
+  return { err: [...err], conta };
+};
+
+/* BLACKJACK: regolamento dei casinò, con tutte le varianti a caso. L'arbitro rifà i conti da solo, carta per carta */
+const blackjack = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 260)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1),
+    num = c => (c % 54) % 13, // 0 asso … 12 re
+    vale = c => (num(c) > 8 ? 10 : num(c) + 1),
+    tot = L => {
+      let n = 0,
+        assi = 0;
+      for (const c of L) num(c) ? (n += vale(c)) : ((n += 11), assi++);
+      while (n > 21 && assi) {
+        n -= 10;
+        assi--;
+      }
+      return { n, morbido: assi > 0 };
+    },
+    ventuno = L => L.length === 2 && tot(L).n === 21;
+  for (let giro = 0; giro < 400; giro++) {
+    const n = 1 + (giro % 10),
+      re = { mo: a([0, 1]), cop: a([0, 1]), ra: a([0, 1]), dv: a([4, 2]), resa: a([0, 1]), pg: a([0, 1]) },
+      dote = a([500, 1000, 2000]),
+      pr = a([0, 1]),
+      m = 10;
+    S.people.forEach((p, i) => (p.off = i >= n));
+    (S.tav ||= {}).blackjack = { n, m, fi: dote, pr, ...re };
+    start('blackjack');
+    const R = S.R;
+    if (R.po.length !== n) {
+      male('quanti al tavolo', { n, dice: R.po.length });
+      continue;
+    }
+    if (R.fi.some(x => x !== dote)) male('stesse fiches a tutti', R.fi);
+    const fi = Array(n).fill(dote),
+      avute = Array(n).fill(0);
+    let mani = 0;
+    G.blackjack.end(R);
+    while (R.s === 'gioco' && mani < 20) {
+      const dove = { re, giro, mano: mani };
+      // chi è a secco riceve metà della dote, una volta sola
+      fi.forEach((x, i) => {
+        if (x < 10 && pr && !avute[i]) {
+          avute[i] = dote / 2;
+          fi[i] += dote / 2;
+          visto('prestito');
+        }
+      });
+      if (R.mischiate) {
+        const L = {};
+        R.mz.forEach(c => (L[c % 54] = (L[c % 54] || 0) + 1));
+        if (R.mz.length !== 312 || Object.keys(L).length !== 52 || L[52] || L[53] || Object.values(L).some(x => x !== 6))
+          male('sei mazzi senza jolly', R.mz.length);
+      } else if (R.mz.length < 78) male('si rimischia a un quarto', R.mz.length);
+      const punta = fi.map((x, i) => {
+        if (x < 10) return 0;
+        const max = Math.floor(x / 10) * 10,
+          vuole = a([10, 50, 100, dote / 2, x, x + 500, 1]);
+        bjMetti(R, i, vuole);
+        return Math.max(10, Math.min(max, Math.floor(vuole / 10) * 10));
+      });
+      if (punta.join() !== R.bet.join()) male('le puntate', { punta, dice: R.bet });
+      punta.forEach((x, i) => (fi[i] -= x));
+      G.blackjack.end(R); // si danno le carte
+      const io = R.mn.map(h => ({ i: h.i, b: h.b, c: [...h.c], dv: 0, fine: '' }));
+      if (io.some(h => h.c.length !== 2) || R.bn.length !== (re.cop ? 2 : 1)) male('due carte a testa', dove);
+      if (io.map(h => h.i).join() !== punta.flatMap((x, i) => (x ? [i] : [])).join()) male('chi gioca la mano', dove);
+      const su = R.bn[0],
+        bjb = re.cop && ventuno(R.bn),
+        ass = Array(n).fill(0);
+      G.blackjack.end(R);
+      if ((R.p === 'assic') !== (num(su) === 0 && io.some(h => fi[h.i] >= h.b / 2)))
+        male('assicurazione solo con un asso', { su: num(su), p: R.p });
+      if (R.p === 'assic') {
+        io.forEach(h => {
+          const si = Math.random() < 0.5;
+          if (si && fi[h.i] >= h.b / 2) {
+            ass[h.i] = h.b / 2;
+            fi[h.i] -= h.b / 2;
+            visto('assicurazione');
+          }
+          bjAssicura(R, h.i, si);
+        });
+        G.blackjack.end(R);
+      }
+      if (bjb) {
+        visto('il banco ha blackjack subito');
+        if (R.p !== 'banco') male('con il blackjack del banco la mano finisce', R.p);
+      }
+      // le persone, una mano alla volta
+      let k = 0;
+      for (let giri = 0; giri < 300 && !['banco', 'paga'].includes(R.p); giri++) {
+        if (R.p === 'vede') {
+          k = R.k;
+          const h = io[k];
+          if (!h.fine) {
+            if (h.dv && h.c.length === 1) h.c.push(R.mn[k].c[1]);
+            if (tot(h.c).n !== 21 && !(h.dv && num(h.c[0]) === 0)) male('si salta un turno', { mano: h.c.map(num), ...dove });
+            h.fine = 'sta';
+          }
+          G.blackjack.end(R);
+          continue;
+        }
+        const h = io[R.k],
+          vera = R.mn[R.k];
+        if (R.p !== 'tira' || !h || h.fine) {
+          male('momento strano', { p: R.p, k: R.k, ...dove });
+          break;
+        }
+        if (h.dv && h.c.length === 1) h.c.push(vera.c[1]);
+        if (h.c.join() !== vera.c.join()) male('le carte in mano', dove);
+        const { n: t, morbido } = tot(h.c),
+          due = h.c.length === 2,
+          soldi = fi[h.i] >= h.b,
+          puo = {
+            sta: t > 11,
+            doppio: due && soldi && (!re.ra || (!morbido && t >= 9 && t <= 11)),
+            divide: due && soldi && vale(h.c[0]) === vale(h.c[1]) && io.filter(x => x.i === h.i).length < re.dv,
+            resa: due && !!re.resa && !h.dv,
+          },
+          dice = bjPuo(R);
+        for (const x in puo)
+          if (!!dice[x] !== puo[x]) male(`si può: ${x}`, { mano: h.c.map(num), fi: fi[h.i], b: h.b, deve: puo[x], ...dove });
+        // chi non ha più niente da decidere non deve essere interrogato
+        if (t === 21) male('con 21 non si chiede niente', h.c.map(num));
+        const L = ['carta', ...Object.keys(puo).filter(x => puo[x])],
+          fa = puo.divide && Math.random() < 0.7 ? 'divide' : a(L),
+          lunghe = R.mz.length;
+        if (fa === 'sta') {
+          bjSta(R);
+          h.fine = 'sta';
+        } else if (fa === 'resa') {
+          bjResa(R);
+          h.fine = 'resa';
+        } else if (fa === 'divide') {
+          fi[h.i] -= h.b;
+          h.dv = 1;
+          io.splice(R.k + 1, 0, { i: h.i, b: h.b, c: [h.c.pop()], dv: 1, fine: '' });
+          bjDividi(R);
+          h.c.push(vera.c[1]);
+          // assi divisi: una carta sola
+          if (num(h.c[0]) === 0) visto('assi divisi');
+        } else {
+          if (fa === 'doppio') {
+            fi[h.i] -= h.b;
+            h.b *= 2;
+            bjDoppio(R);
+          } else bjCarta(R);
+          h.c.push(vera.c.at(-1));
+          if (R.mz.length !== lunghe - 1) male('una carta sola', fa);
+          const x = tot(h.c).n;
+          if (x > 21) h.fine = 'sballa';
+          else if (x === 21 || fa === 'doppio') h.fine = 'sta';
+          if (!!h.fine !== (R.p === 'vede')) male('la mano finisce', { fa, x, p: R.p });
+        }
+        visto(fa);
+      }
+      if (!bjb && io.some(h => !h.fine)) male('qualcuno non ha giocato', dove);
+      for (let j = 0; j < 20 && R.p === 'banco'; j++) G.blackjack.end(R);
+      // il banco
+      const B = R.bn,
+        fermo = L => tot(L).n > 17 || (tot(L).n === 17 && !(re.mo && tot(L).morbido)),
+        nat = h => !h.dv && ventuno(h.c),
+        serve = !ventuno(B) && io.some(h => !['sballa', 'resa'].includes(h.fine) && !nat(h));
+      if (B[0] !== su) male('la carta scoperta del banco', dove);
+      if (serve ? !fermo(B) : B.length !== 2) male('quando si ferma il banco', { b: B.map(num), serve, ...dove });
+      for (let j = 2; j < B.length; j++) if (fermo(B.slice(0, j))) male('il banco pesca troppo', { b: B.map(num), ...dove });
+      if (B.length > 2 && tot(B.slice(0, -1)).n === 17) visto('il banco pesca con asso e 6');
+      const tb = tot(B).n;
+      for (const h of io) {
+        const x = tot(h.c).n;
+        let torna = 0,
+          che = 'persa';
+        if (x > 21) che = 'sballa';
+        else if (h.fine === 'resa') {
+          che = 'resa';
+          torna = h.b / 2;
+        } else if (ventuno(B)) {
+          if (nat(h)) {
+            che = 'pari';
+            torna = h.b;
+          }
+        } else if (nat(h)) {
+          che = 'blackjack';
+          torna = h.b + (re.pg ? h.b * 1.2 : h.b * 1.5);
+        } else if (tb > 21 || x > tb) {
+          che = 'vinta';
+          torna = h.b * 2;
+        } else if (x === tb) {
+          che = 'pari';
+          torna = h.b;
+        }
+        visto(che);
+        fi[h.i] += Math.round(torna);
+      }
+      if (ventuno(B)) ass.forEach((x, i) => (fi[i] += x * 3)); // 2 a 1, più quello che si era messo
+      if (R.fi.some((x, i) => x !== fi[i])) male('le fiches', { deve: fi, dice: R.fi, b: B.map(num), ...dove });
+      if (R.fi.some(x => x < 0 || x % 1)) male('fiches rotte', R.fi);
+      mani++;
+      G.blackjack.end(R);
+      G.blackjack.end(R);
+    }
+    const netto = fi.map((x, i) => x - avute[i]),
+      top = Math.max(...netto),
+      deve = top <= 0 ? [] : netto.flatMap((x, i) => (x === top ? [i] : []));
+    if (R.s !== 'fine') male('la partita finisce', { mani, s: R.s });
+    if ([R.vince ?? []].flat().join() !== deve.join()) male('chi vince', { netto, dice: R.vince });
+    if (mani < m && fi.some((x, i) => x >= 10 || (pr && !avute[i]))) male('finita troppo presto', { mani, fi });
+    visto('partite');
+    basta(R);
+  }
+  S.people.forEach(p => (p.off = false));
+  return { err: [...err], conta };
+};
+
 (async () => {
   const b = await L.chromium.launch();
-  for (const [g, f] of Object.entries({ lupus, uno, unoCasa, briscola, navale, tombola, tris, chi, sapientoni })) {
+  for (const [g, f] of Object.entries({
+    lupus,
+    uno,
+    unoCasa,
+    briscola,
+    navale,
+    tombola,
+    tris,
+    chi,
+    sapientoni,
+    nomi,
+    blackjack,
+  })) {
     if (!solo.includes(g.replace('Casa', ''))) continue;
     const p = await L.tv(b, { rete: false, calm: 1 });
     if (!(await p.evaluate(g => !!G[g], g.replace('Casa', '')))) {
