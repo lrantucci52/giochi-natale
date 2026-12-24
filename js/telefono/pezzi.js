@@ -124,6 +124,7 @@ const ruoliView = L => {
             el(
               'div',
               {},
+              Coperta.figura(k),
               el('span', {}, el('b', {}, x.n), el('small', {}, x.t)),
               el(
                 'button',
@@ -141,10 +142,9 @@ const ruoliView = L => {
                 'div',
                 { class: 'carta' },
                 ...[
-                  ['Che cosa fa', x.fa],
-                  ['Quando non fa niente', x.niente],
-                  ['Quando vince', x.vinci],
-                  ['Per esempio', x.es.join('\n')],
+                  ['Che cosa fa', x.b],
+                  ['Per esempio', x.e],
+                  ['Vince', x.v[0].toUpperCase() + x.v.slice(1) + '.'],
                 ].map(([t, y]) => el('p', {}, el('b', {}, t), y)),
               ),
           );

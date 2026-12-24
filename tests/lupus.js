@@ -1,4 +1,5 @@
-// Lupus: regole del ballottaggio, narratore dal telefono e dal computer, istruzioni sul telefono di ognuno: node lupus.js
+// Lupus: regole del voto, sorte, segreti mai sulla TV, carta che si gira, voto a turno, narratore dal telefono: node lupus.js
+// (le partite intere le gioca gioca.js: G=lupus TEL=30 node gioca.js)
 const L = require('./lib');
 const { note, att, NOMI } = L,
   OUT = __dirname + '/out/';
@@ -9,363 +10,558 @@ const T = (n, c, x = '') => {
     console.log(' ok', n);
   } else note('FALLITO', n + ' ' + x);
 };
+const u = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* 1. le regole, senza telefoni (con S.prova, come con le persone d'esempio) */
+const regole = async b => {
+  const p = await L.tv(b, { calm: 1, clock: false }),
+    J = (f, a) => p.evaluate(f, a);
+  await J(
+    N => {
+      N.forEach(n => entra(n, false));
+      S.view = 'home';
+      start('lupus');
+      render();
+    },
+    NOMI.slice(0, 13),
+  );
+  T('prima si sceglie chi racconta', await J(() => app.innerText.includes('Chi racconta la storia?')));
+  T('il sito chiede 5 telefoni', await J(() => document.querySelector('[data-a=lupM][data-v=tel]').disabled));
+  await p.click('[data-a=lupM][data-v=narr]');
+  T(
+    'senza telefoni non si gioca: si chiede di collegarne uno',
+    await J(() => /Collegate almeno un telefono/.test(app.innerText) && !document.querySelector('[data-a=lupN]')),
+  );
+  await J(() => {
+    ACT.lupN(S.people[0].id);
+    render();
+  });
+  T('neanche se il narratore era già scelto', (await p.locator('[data-a=lupVia]').count()) === 0);
+  await J(() => {
+    ACT.lupVia();
+    render();
+  });
+  T(
+    'e neanche a carte già date: mai sulla TV',
+    await J(() => /mai sulla TV/.test(app.innerText) && !document.querySelector('#hold')),
+  );
+  await J(() => {
+    start('lupus');
+    S.prova = 1;
+    ACT.lupM('narr');
+    ACT.lupN(S.people[0].id);
+    render();
+  });
+  T('pulsante Avvia partita', (await p.innerText('[data-a=lupVia]')).includes('Avvia partita'));
+  T(
+    'in vista poche cose: le carte, Avvia partita, Cambia i ruoli, Cambia le regole',
+    (await p.locator('#app .btn:not(.sm)').count()) === 1 && (await p.locator('[data-a=lupPag]').count()) === 2,
+  );
+  T(
+    'le regole di partenza: ballottaggio, uno esce sempre, ruoli segreti',
+    await J(() => S.lup.ballo === 1 && S.lup.obbligo === 1 && S.lup.svela === 'no'),
+  );
+  for (const k of await J(() => Object.keys(RUOLI))) {
+    await J(k => ACT.lupI(k), k);
+    const t = await p.innerText('#regole');
+    if (!/Per esempio/.test(t) || !/Che cosa fa/.test(t) || /undefined/.test(t)) note('FALLITO', 'spiegazione di ' + k);
+    await p.click('#regole .pri');
+  }
+  T('la «i» di ogni ruolo spiega con un esempio', true);
+  await p.click('[data-a=lupPag][data-v=regole]');
+  for (const [k, v] of [
+    ['ballo', 0],
+    ['obbligo', 0],
+    ['voto', 'segreto'],
+    ['svela', 'lupo'],
+    ['fuori', 'sa'],
+    ['calma', 0],
+  ])
+    await p.click(`[data-a=lupS][data-v="${k}|${v}"]`);
+  T(
+    'le regole si cambiano prima di iniziare',
+    await J(() =>
+      ((l, a) => JSON.stringify(l) === JSON.stringify(a))(
+        ['ballo', 'obbligo', 'voto', 'svela', 'fuori', 'calma'].map(k => S.lup[k]),
+        [0, 0, 'segreto', 'lupo', 'sa', 0],
+      ),
+    ),
+  );
+  await p.click('[data-a=lupPag].pri');
+  T('e si leggono in una riga', /si dice se chi esce era un lupo/.test(await p.innerText('#app')));
+  await J(() => {
+    Object.assign(S.lup, { ballo: 1, obbligo: 1, voto: '', svela: 'no', fuori: 'vota', calma: 1 });
+    FACOLT.forEach(k => (S.lup.on[k] = ['strega', 'mitomane', 'cacciatore', 'gufo', 'medium'].includes(k)));
+    S.lup.cust = true;
+    ACT.lupVia();
+    S.R.ps.forEach(i => (S.R.vis[i] = true));
+    render();
+  });
+  // v: quanti voti prende ogni persona, in ordine; -1 in fondo a o.no i voti a «Nessuno»
+  const conta = (v, o = {}) =>
+    J(
+      ([v, o]) => {
+        const R = S.R;
+        Object.assign(S.lup, { ballo: o.ballo ?? 1, obbligo: o.obbligo ?? 1 });
+        R.L.notte = 2;
+        R.L.cac = null;
+        R.L.r = Object.fromEntries(R.ps.map((i, k) => [i, k === 11 ? 'lupo' : 'contadino']));
+        R.L.vivi = [...R.ps];
+        R.L.gufo = o.gufo != null ? R.ps[o.gufo] : null;
+        R.b = R.cv = R.mon = null;
+        R.fase = R.s = o.v2 ? 'v2' : 'v1';
+        R.sos = (o.v2 || []).map(i => R.ps[i]);
+        const c = Object.fromEntries(v.map((n, i) => [R.ps[i], n]).filter(x => x[1]));
+        if (o.no) c.nessuno = o.no;
+        lupConta(R, c);
+        const n = L => L.map(i => R.ps.indexOf(i)).sort((a, b) => a - b);
+        return [
+          R.s,
+          R.s === 'moneta' ? n(R.mon.fra) : R.s === 'rogo' ? n([R.L.ultimo].filter(Boolean)) : n(R.sos),
+          R.s === 'moneta' ? R.mon.presi.length : 0,
+        ];
+      },
+      [v, o],
+    );
+  for (const [n, v, o, a] of [
+    ['5 3 1: ballottaggio tra i primi due', [5, 3, 1], {}, ['dif', [0, 1], 0]],
+    ['4 4 2: ballottaggio tra i due in testa', [4, 4, 2], {}, ['dif', [0, 1], 0]],
+    ['5 3 3: moneta per il secondo posto', [5, 3, 3], {}, ['moneta', [1, 2], 1]],
+    ['3 3 3: se ne estraggono due', [3, 3, 3], {}, ['moneta', [0, 1, 2], 2]],
+    ['4 1 1 1: sorteggio per un posto', [4, 1, 1, 1], {}, ['moneta', [1, 2, 3], 1]],
+    ['un solo nome: va al rogo', [0, 6], {}, ['rogo', [1], 0]],
+    ['un solo nome, ma si può non mandare fuori nessuno: rogo o grazia', [0, 6], { obbligo: 0 }, ['unico', [1], 0]],
+    ['nessun voto, ma qualcuno deve uscire: due a sorte', [], {}, ['moneta', [...Array(12).keys()], 2]],
+    ['nessun voto e si può: nessuno esce', [], { obbligo: 0 }, ['rogo', [], 0]],
+    ['«Nessuno» in testa: nessuno esce', [3, 2], { obbligo: 0, no: 4 }, ['rogo', [], 0]],
+    ['«Nessuno» alla pari con il primo: nessuno esce', [4, 2], { obbligo: 0, no: 4 }, ['rogo', [], 0]],
+    ['«Nessuno» dietro: ballottaggio', [4, 2], { obbligo: 0, no: 3 }, ['dif', [0, 1], 0]],
+    ['gufo più il più votato', [4, 2, 1], { gufo: 5 }, ['dif', [0, 5], 0]],
+    ['gufo e pari merito: moneta', [3, 3, 1], { gufo: 5 }, ['moneta', [0, 1], 1]],
+    ['gufo già votato', [3, 1], { gufo: 0 }, ['dif', [0, 1], 0]],
+    ['senza ballottaggio esce il più votato', [5, 3, 1], { ballo: 0 }, ['rogo', [0], 0]],
+    ['senza ballottaggio, pari in due: ballottaggio', [3, 3, 1], { ballo: 0 }, ['dif', [0, 1], 0]],
+    ['senza ballottaggio, pari in tre: se ne estraggono due', [2, 2, 2, 1], { ballo: 0 }, ['moneta', [0, 1, 2], 2]],
+    ['ballottaggio: esce chi ha più voti', [2, 4], { v2: [0, 1] }, ['rogo', [1], 0]],
+    ['ballottaggio pari: moneta', [3, 3], { v2: [0, 1] }, ['moneta', [0, 1], 1]],
+    ['ballottaggio pari, ma si può: nessuno esce', [3, 3], { v2: [0, 1], obbligo: 0 }, ['rogo', [], 0]],
+  ]) {
+    const r = await conta(v, o);
+    T(n, u(r, a), JSON.stringify(r));
+  }
+  const q = await J(() => {
+    // la sorte è giusta: 3000 monete e 3000 sorteggi di due su tre
+    const R = S.R,
+      [a, b, c] = R.ps;
+    let testa = 0;
+    const n = [0, 0, 0];
+    for (let k = 0; k < 3000; k++) {
+      lupSorte(R, [a, b], 1, 'rogo');
+      testa += R.mon.presi[0] === a;
+      lupSorte(R, [a, b, c], 2, 'dif');
+      R.mon.presi.forEach(i => n[R.ps.indexOf(i)]++);
+    }
+    return [testa / 3000, ...n.map(x => x / 3000)];
+  });
+  T(
+    'la moneta è al 50% e il sorteggio è uguale per tutti',
+    Math.abs(q[0] - 0.5) < 0.04 && q.slice(1).every(x => Math.abs(x - 2 / 3) < 0.04),
+    q.join(),
+  );
+  T(
+    'la moneta manda avanti da sola',
+    await J(async () => {
+      Object.assign(S.lup, { obbligo: 1 });
+      const R = S.R;
+      R.sos = [R.ps[0]];
+      R.ct = {};
+      lupSorte(R, [R.ps[1], R.ps[2]], 1, 'dif');
+      render();
+      const chi = R.mon.presi[0];
+      await new Promise(r => setTimeout(r, 6500));
+      return R.s === 'dif' && R.sos.length === 2 && R.sos[1] === chi;
+    }),
+  );
+  /* la notte passo per passo, dal computer */
+  await J(() => {
+    const R = S.R,
+      k = ['lupo', 'lupo', 'lupo', 'veggente', 'guardia', 'strega', 'mitomane', 'cacciatore', 'gufo', 'medium'];
+    basta(R);
+    Object.assign(R.L, { cac: null, vivi: [...R.ps], notte: 1, storia: [], rogo: null, gufo: null, heal: true, pois: true });
+    R.ps.forEach((i, j) => (R.L.r[i] = k[j] || 'contadino'));
+    R.s = 'rogo';
+    ACT.lupNotte();
+    render();
+  });
+  const ordine = await J(() => [...document.querySelectorAll('.passi [data-a=passoA]')].map(e => e.innerText.trim()));
+  T(
+    'un pulsante per ogni ruolo, in ordine',
+    u(
+      ordine,
+      ['la guardia', 'il veggente', 'i lupi', 'la strega', 'il gufo', 'il mitomane'].map(x => 'Chiama ' + x),
+    ),
+    ordine.join(),
+  );
+  const fai = async (k, v) => {
+    await p.click(`[data-a=passoA][data-v=${k}]`);
+    for (const x of v)
+      await J(
+        ([a, i]) =>
+          document
+            .querySelector(
+              `.cosa [data-a=${a}][data-v="${i[0] === 'x' ? 'x' + S.R.ps[i.slice(1)] : i === 'salva' ? i : S.R.ps[i]}"]`,
+            )
+            .click(),
+        x,
+      );
+    const t = await p.innerText('.cosa');
+    await p.click('[data-a=passoF]');
+    return t;
+  };
+  await fai('guardia', [['nPick', 3]]);
+  T('il veggente ha la risposta', /È un lupo/.test(await fai('veggente', [['nPick', 0]])));
+  await fai('lupo', [['nPick', 7]]);
+  T('la strega sa chi è stato colpito', (await fai('strega', [['stPick', 'x10']])).includes(await J(() => name(S.R.ps[7]))));
+  await fai('gufo', [['nPick', 1]]);
+  T('il mitomane diventa lupo', /Diventa un lupo/.test(await fai('mitomane', [['nPick', 2]])));
+  await p.click('[data-a=nFine]');
+  const r = await J(() => {
+    const R = S.R,
+      L = R.L;
+    return [R.s, L.morti.map(i => R.ps.indexOf(i)).sort(), L.cac === R.ps[7], L.r[R.ps[6]], L.gufo === R.ps[1], L.pois, L.heal];
+  });
+  T('la mattina è giusta', u(r, ['alba', [10, 7], true, 'lupo', true, false, true]), JSON.stringify(r));
+  T(
+    'della mattina la TV non dice i ruoli (il cacciatore sì, deve agire)',
+    await J(() => !/lupo|veggente|contadino/i.test(app.innerText.replace(S.R.L.frase, ''))),
+  );
+  await J(() => document.querySelector(`[data-a=cac][data-v="${S.R.ps[11]}"]`).click());
+  T('il cacciatore porta via una persona', await J(() => S.R.L.vivi.length === S.R.ps.length - 3));
+  /* il voto a turno, a voce, toccando i nomi sulla TV */
+  await p.click('[data-a=lupG]');
+  await p.click('[data-a=lupV1]');
+  const turni = await J(() => [
+    S.lup.voto || lupModo(),
+    S.R.lv.ord.length,
+    S.R.lv.ord[0] === S.R.ps[S.R.ps.indexOf(S.R.L.storia.at(-1)[0]) + 1] || S.R.lv.ord[0] === S.R.ps[0],
+  ]);
+  T('in 12 si vota a turno, anche chi è uscito', u(turni.slice(0, 2), ['turno', 12]), JSON.stringify(turni));
+  const vota = i => J(i => document.querySelector(`.urna [data-a=manV][data-v="${S.R.ps[i]}"]`).click(), i);
+  const chi = () => J(() => S.R.ps.indexOf(S.R.b?.who[0]));
+  let primo = await chi();
+  await J(() => (window.__r = S.R));
+  T(
+    'non si può votare per sé',
+    (await p.locator(`.urna [data-a=manV][data-v="${await J(i => S.R.ps[i], primo)}"]`).count()) === 0,
+  );
+  await vota(primo === 3 ? 4 : 3);
+  await att(1200);
+  T(
+    'il voto si vede subito, con chi ha votato chi',
+    await J(
+      ([a, b]) => document.querySelector(`[data-voto="${S.R.ps[a]}|${S.R.ps[b]}"]`) && / ha votato /.test(app.innerText),
+      [primo, primo === 3 ? 4 : 3],
+    ),
+  );
+  T('e tocca a un altro', (await chi()) !== primo);
+  await p.screenshot({ path: OUT + 'lup-turno.png' });
+  await J(() => {
+    const R = S.R;
+    R.lv.v = { [R.ps[0]]: R.ps[3], [R.ps[1]]: R.ps[3], [R.ps[2]]: R.ps[3], [R.ps[3]]: R.ps[4] };
+    lupChiuso(R);
+    render();
+  });
+  await p.click('[data-a=lupEs]');
+  T('gufo più il più votato', u(await J(() => [S.R.s, S.R.sos.map(i => S.R.ps.indexOf(i)).sort()]), ['dif', [1, 3]]));
+  await J(() => {
+    ACT.lupV2();
+    render();
+  });
+  T(
+    'al ballottaggio votano solo gli altri in gioco',
+    await J(() => S.R.lv.ord.length === S.R.L.vivi.length - 2 && !S.R.lv.ord.some(i => S.R.sos.includes(i))),
+  );
+  /* chi esce */
+  const rogo = async (v, i) => {
+    await J(
+      ([v, i]) => {
+        S.lup.svela = v;
+        S.R.L.vivi = [...S.R.ps];
+        S.R.L.cac = null;
+        S.R.L.r[S.R.ps[i]] = i ? 'veggente' : 'lupo';
+        ACT.rogo(S.R.ps[i]);
+        S.R.L.frase = '';
+        render();
+      },
+      [v, i],
+    );
+    return (
+      (await p.innerText('#app')) +
+      ' ' +
+      (await J(() => [...document.querySelectorAll('#app svg[aria-label]')].map(x => x.getAttribute('aria-label')).join()))
+    );
+  };
+  const a = await rogo('no', 0),
+    c = await rogo('no', 3);
+  T(
+    'di base la TV non dice che cosa era, e un lupo e un buono si vedono uguali',
+    !/lupo|veggente/i.test(a + c) && a.replaceAll(NOMI[1], 'X') === c.replaceAll(NOMI[4], 'X'),
+    a + '\n' + c,
+  );
+  T(
+    'se si vuole dice solo se era un lupo',
+    /era un lupo/.test(await rogo('lupo', 0)) &&
+      /non era un lupo/.test(await rogo('lupo', 3)) &&
+      !/Veggente/.test(await rogo('lupo', 3)),
+  );
+  T('oppure il ruolo', /Veggente/.test(await rogo('ruolo', 3)));
+  await J(() => {
+    S.prova = 0; // nella prova i punti non contano
+    S.R.L.mito = { id: S.R.ps[6], e: 'lupo' };
+    S.R.L.vivi = S.R.ps.slice(3, 6);
+    ACT.lupNotte();
+    render();
+  });
+  T(
+    'fine: vince il villaggio, e ora si vedono tutte le carte',
+    await J(() => S.R.win === 'villaggio' && /Mitomane, poi lupo/.test(app.innerText)),
+  );
+  T('un punto anche al narratore', await J(() => P(S.lup.narr).pts === 1));
+  await p.context().close();
+};
+
+const entrano = async (b, p, n) => {
+  const cod = await p.evaluate(() => S.net.codice),
+    F = await Promise.all(NOMI.slice(0, n).map(x => L.phone(b, cod, x, { bot: false })));
+  for (const [i, f] of F.entries()) {
+    await f.fill('#nome', f.nome);
+    await f.click('form .btn');
+    await f.waitForSelector('.edav .pri');
+    await f.click('.edav .pri');
+    await p.waitForFunction(n => S.people.length > n, i);
+  }
+  return F;
+};
+const strumenti = p => {
+  const J = (f, a) => p.evaluate(f, a);
+  return {
+    J,
+    fino: async (f, a) => {
+      for (let i = 0; i < 80; i++) {
+        if (await J(f, a)) return true;
+        await att(100);
+      }
+      return false;
+    },
+    // gira la carta, legge, la ricopre
+    legge: async (f, i) => {
+      await f.click('.copre');
+      if (i) await f.click('#cartona .inf');
+      const t =
+        (await f.innerText('#cartona')) +
+        ' ' +
+        ((await f.locator('#cartona .davanti svg').count()) ? await f.getAttribute('#cartona .davanti svg', 'aria-label') : '');
+      await f.click('#cartona .rigira');
+      return t;
+    },
+  };
+};
+
+/* 2. uno di loro racconta, dal telefono */
+const narratore = async b => {
+  const p = await L.tv(b, { calm: 1, clock: false }),
+    { J, fino, legge } = strumenti(p),
+    F = await entrano(b, p, 7);
+  await J(() => {
+    start('lupus');
+    ACT.lupM('narr');
+    ACT.lupN(S.people[0].id);
+    render();
+  });
+  await F[1].click('text=Che cosa fanno i ruoli?');
+  await F[1].click('.ruoli .inf');
+  T('sul telefono la «i» di ogni ruolo', /Per esempio/.test(await F[1].innerText('.ruoli')));
+  await F[1].click('text=Chiudi l’elenco dei ruoli');
+  await J(() => {
+    ACT.lupVia();
+    S.R.ps.forEach((i, k) => (S.R.L.r[i] = ['lupo', 'veggente', 'guardia'][k] || 'contadino'));
+    render();
+  });
+  await F[1].waitForSelector('.copre.grande');
+  const coperte = await Promise.all(F.slice(1).map(f => f.innerText('#m')));
+  T('da coperte le carte sono tutte uguali', new Set(coperte).size === 1);
+  T('e nella pagina non c’è scritto il ruolo', !/lupo|veggente|contadino/i.test(coperte.join()));
+  const carta = await legge(F[1], 1);
+  T(
+    'un tocco la gira: ruolo, che cosa fare, esempio, come si vince',
+    /Lupo/.test(carta) && /Che cosa fai/.test(carta) && /Vinci/.test(carta) && /Per esempio/.test(carta),
+    carta,
+  );
+  T(
+    'ricoprirla dice alla TV che è stata vista',
+    await fino(() => S.R.vis[S.R.ps[0]] && document.querySelectorAll('.distribuite .vista').length === 1),
+  );
+  await F[2].click('.copre');
+  await F[2].waitForSelector('#cartona');
+  await F[0].click('text=Comincia lo stesso');
+  await F[2].waitForFunction(() => !document.querySelector('#cartona'));
+  T('se cambia il momento la carta si ricopre da sola', true);
+  await F[0].waitForSelector('text=Chiama il veggente');
+  const muta = () =>
+    J(
+      () =>
+        !/lupi|lupo|veggente|guardia|contadino/i.test(app.innerText.replace(S.R.L.frase, '')) &&
+        !document.querySelector('#app svg[role=img]'),
+    );
+  T('sulla TV niente ruoli', await muta());
+  await F[0].click('text=Chiama il veggente');
+  await F[0].click(`.o.g button:has-text("${F[1].nome}")`);
+  await F[0].waitForSelector('.esito');
+  T('la risposta sta solo sul telefono del narratore', /È un lupo/.test(await F[0].innerText('.esito')) && (await muta()));
+  await F[0].click('.btn.pri');
+  T('il narratore ha la carta con i ruoli di tutti', new RegExp('Lupo\\s+' + F[1].nome).test(await legge(F[0])));
+  await F[0].click('text=Chiama i lupi');
+  await F[0].click('text=Fatto');
+  await F[0].click('text=Sveglia il villaggio');
+  T('il narratore porta alla mattina', await fino(() => S.R.s === 'alba'));
+  await F[0].click('text=Avvia la discussione');
+  await F[0].click('text=Si vota');
+  T('si vota a turno dal telefono', await fino(() => S.R.s === 'v1' && S.R.b?.turno && S.R.lv.ord.length === 6));
+  const nome = f => J(n => S.people.find(x => x.name === n).id, f.nome);
+  const id = await Promise.all(F.map(nome));
+  const ord = await J(() => S.R.lv.ord);
+  let primo = F[id.indexOf(ord[0])];
+  await primo.waitForSelector('text=Chi sospetti?');
+  const altro = F[id.indexOf(ord[1])];
+  T(
+    'gli altri aspettano, il prossimo lo sa',
+    /Poi tocca a te/.test(await altro.innerText('#m')) && (await altro.locator('.o.g button').count()) === 0,
+  );
+  for (const i of ord) {
+    const f = F[id.indexOf(i)],
+      v = i === id[1] ? id[2] : id[1];
+    await f.waitForSelector('text=Chi sospetti?');
+    await f.click(`.o.g button:has-text("${F[id.indexOf(v)].nome}")`);
+    if (i === ord[0]) {
+      T(
+        'il voto arriva in TV con chi l’ha dato',
+        await fino(([a, b]) => !!document.querySelector(`[data-voto="${a}|${b}"]`), [i, v]),
+      );
+      await fino(i => S.R.b?.who[0] !== i, i);
+      T('chi ha votato lo rilegge', await f.waitForSelector('text=Hai votato').then(() => true));
+    }
+  }
+  T('votano tutti e si vedono i voti', await fino(() => S.R.s === 'esito' && Object.keys(S.R.lv.v).length === 6));
+  T('poi il ballottaggio parte da solo', await fino(() => S.R.s === 'dif' && S.R.sos.length === 2));
+  T('chi è al ballottaggio lo legge', await F[1].waitForSelector('text=/Sei al ballottaggio/').then(() => true));
+  /* il narratore perde il telefono di notte: i segreti non passano da soli sulla TV */
+  await J(() => {
+    basta(S.R);
+    S.R.b = null;
+    S.R.L.cac = null;
+    ACT.rogo(S.R.ps[4]);
+    ACT.lupNotte();
+    S.people[0].off = true;
+    fixup();
+    render();
+  });
+  T(
+    'senza narratore la TV chiede chi continua',
+    await J(() => S.R.s === 'notte' && !document.querySelector('.guida') && /andato via|non è collegato/.test(app.innerText)),
+  );
+  await p.screenshot({ path: OUT + 'lup-sostituto.png' });
+  await p.click('[data-a=lupNarr]');
+  T(
+    'lo sostituisce chi è uscito, e continua dal suo telefono',
+    await F[5].waitForSelector('text=Leggi ad alta voce').then(() => true),
+  );
+  await p.context().close();
+};
+
+/* 3. racconta il sito */
+const sito = async b => {
+  const p = await L.tv(b, { calm: 1, clock: false }),
+    { J, fino, legge } = strumenti(p),
+    F = await entrano(b, p, 7);
+  await J(() => {
+    start('lupus');
+    ACT.lupM('tel');
+    S.lup.on = { strega: true, mitomane: true };
+    S.lup.cust = true;
+    S.lup.calma = 0;
+    S.lup.fuori = 'sa';
+    ACT.lupVia();
+    const k = ['lupo', 'lupo', 'veggente', 'strega', 'mitomane', 'guardia', 'contadino'];
+    S.R.ps.forEach((i, j) => (S.R.L.r[i] = k[j]));
+    S.R.ps.forEach(i => (S.R.vis[i] = true));
+    S.R.L.notte = 1;
+    ACT.lupNotte();
+    render();
+  });
+  await F[6].waitForSelector('text=Notte 2');
+  const dice = async (n, i, re) => {
+    const t = await legge(F[i]);
+    T(n, re.test(t), t);
+  };
+  await dice('il lupo sa che cosa fare', 0, /chi volete eliminare/);
+  await dice('chi non ha poteri sa che deve solo toccare un nome', 6, /non ha effetto/);
+  const fuori = await Promise.all(F.map(f => f.innerText('#m > h1, #m > p')));
+  T('con la carta coperta tutti vedono la stessa cosa', new Set(fuori).size === 1, fuori.join());
+  const tocca = (i, j) => F[i].click(`.o.g button:has-text("${F[j].nome}")`);
+  await tocca(0, 5);
+  await tocca(1, 5);
+  await tocca(2, 0);
+  await F[2].waitForSelector('text=Scelta fatta');
+  await dice('il veggente legge la risposta', 2, new RegExp(F[0].nome + ' è un lupo'));
+  await tocca(2, 1);
+  await att(400);
+  T('e non può chiederne un’altra', await J(() => S.R.L.sc[S.R.ps[2]] === S.R.ps[0]));
+  await tocca(3, 0);
+  await tocca(4, 0);
+  await tocca(5, 6);
+  await tocca(6, 0);
+  T('la notte finisce da sola', await fino(() => S.R.s === 'strega'));
+  await F[3].waitForSelector('text=Quasi mattina');
+  const quasi = await Promise.all(F.slice(1).map(f => f.waitForSelector('text=Quasi mattina').then(() => f.innerText('#m'))));
+  T('nessuno capisce chi è la strega', new Set(quasi).size === 1);
+  await F[3].click('.copre');
+  T('la strega sa chi salvare', new RegExp('I lupi hanno scelto ' + F[5].nome).test(await F[3].innerText('#cartona')));
+  await F[3].click(`#cartona .atti >> text=Salva ${F[5].nome}`);
+  await F[3].click('#cartona .atti .btn');
+  T('la pozione arriva', await fino(() => S.R.L.st.v.join() === 'salva' && S.R.L.st.ok));
+  await J(() => {
+    basta(S.R);
+    G.lupus.end(S.R);
+    render();
+  });
+  await F[4].waitForSelector('text=Sei ancora in gioco');
+  await dice('il mitomane scopre il nuovo ruolo', 4, /Adesso sei un lupo/);
+  await dice('gli altri lupi lo sanno', 0, new RegExp('un lupo in più: ' + F[4].nome));
+  T('salvato dalla strega', await J(() => S.R.L.morti.length === 0 && S.R.L.heal === false));
+  await J(() => {
+    ACT.rogo(S.R.ps[6]);
+    render();
+  });
+  await F[6].waitForSelector('text=Sei fuori');
+  await dice('se lo si è scelto, chi è fuori sa tutto', 6, new RegExp(F[0].nome + ': lupo'));
+  await J(() => {
+    S.lup.fuori = 'vota';
+    render();
+  });
+  await att(400);
+  const t = await legge(F[6]);
+  T('di base chi è fuori non sa i ruoli', !new RegExp(F[0].nome + ': lupo').test(t), t);
+  await p.context().close();
+};
+
 (async () => {
   const b = await L.chromium.launch();
-  /* 1. le regole, senza telefoni */
-  {
-    const p = await L.tv(b, { calm: 1, clock: false }),
-      J = (f, a) => p.evaluate(f, a);
-    await J(
-      N => {
-        N.forEach(n => entra(n, false));
-        S.view = 'home';
-        start('lupus');
-        render();
-      },
-      NOMI.slice(0, 13),
-    );
-    T('prima si sceglie chi racconta', await J(() => app.innerText.includes('Chi racconta la storia?')));
-    T('il sito chiede 5 telefoni', await J(() => document.querySelector('[data-a=lupM][data-v=tel]').disabled));
-    await p.screenshot({ path: OUT + 'lup-chi.png' });
-    await p.click('[data-a=lupM][data-v=narr]');
-    await p.click('[data-a=lupN]');
-    T('pulsante Avvia partita', (await p.innerText('[data-a=lupVia]')).includes('Avvia partita'));
-    T(
-      'i ruoli consigliati si leggono, gli interruttori stanno dietro un tasto',
-      (await p.locator('[data-a=lupR]').count()) === 0,
-    );
-    await p.click('[data-a=altreS]');
-    await p.click('[data-a=lupI][data-v=mitomane]');
-    T('la «i» spiega il ruolo con un esempio', /Per esempio/.test(await p.innerText('#regole')));
-    await p.screenshot({ path: OUT + 'lup-i.png' });
-    await p.click('#regole .pri');
-    await p.screenshot({ path: OUT + 'lup-ruoli.png' });
-    await J(() => {
-      FACOLT.forEach(k => (S.lup.on[k] = ['strega', 'mitomane', 'cacciatore', 'gufo', 'medium'].includes(k)));
-      S.lup.cust = true;
-      ACT.lupVia();
-      S.R.ps.forEach(i => (S.R.vis[i] = true));
-      render();
-    });
-    // voti → chi va al ballottaggio (il numero è quanti voti prende ogni persona, in ordine)
-    const prova = (v, gufo) =>
-      J(
-        ([v, gufo]) => {
-          const R = S.R;
-          R.L.notte = 2;
-          R.L.vivi = [...R.ps];
-          R.L.gufo = gufo != null ? R.ps[gufo] : null;
-          R.s = 'v1';
-          R.b = R.cv = null;
-          lupConta(R, Object.fromEntries(v.map((n, i) => [R.ps[i], n]).filter(x => x[1])));
-          return [R.s, R.sos.map(i => R.ps.indexOf(i)).sort((a, b) => a - b), (R.dentro || []).length];
-        },
-        [v, gufo],
-      );
-    const u = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    const casi = [
-      ['5 3 1: i primi due', [5, 3, 1], null, 'dif', [0, 1]],
-      ['4 4 2: i due in testa', [4, 4, 2], null, 'dif', [0, 1]],
-      ['5 3 3: in tre', [5, 3, 3], null, 'dif', [0, 1, 2]],
-      ['3 3 3: in tre', [3, 3, 3], null, 'dif', [0, 1, 2]],
-      ['un solo nome: rogo o grazia', [0, 6], null, 'unico', [1]],
-      ['nessun voto: nessun rogo', [], null, 'rogo', []],
-      ['2 2 2 2: voto lampo', [2, 2, 2, 2], null, 'lampo', [0, 1, 2, 3]],
-      ['4 1 1 1: il primo è dentro, lampo tra gli altri', [4, 1, 1, 1], null, 'lampo', [1, 2, 3]],
-      ['gufo più il più votato', [4, 2, 1], 5, 'dif', [0, 5]],
-      ['gufo più pari merito', [3, 3, 1], 5, 'dif', [0, 1, 5]],
-      ['gufo già votato', [3, 1], 0, 'dif', [0, 1]],
-      ['solo il gufo', [], 4, 'unico', [4]],
-    ];
-    for (const [n, v, g, s, q] of casi) {
-      const r = await prova(v, g);
-      T('voti ' + n, r[0] === s && (s === 'rogo' || u(r[1], q)), JSON.stringify(r));
-    }
-    await prova([4, 1, 1, 1], null);
-    let r = await J(() => {
-      const R = S.R;
-      lupConta(R, {});
-      return [R.s, R.sos.length, R.sos.includes(R.ps[0])];
-    });
-    T('ancora pari dopo il lampo: la sorte, fino a tre', u(r, ['dif', 3, true]), JSON.stringify(r));
-    r = await J(() => {
-      const R = S.R,
-        [a, b] = R.sos,
-        c = { [a]: 2, [b]: 2 },
-        s = [];
-      ACT.lupV2();
-      lupConta(R, c);
-      s.push(R.s, R.ri, R.sos.length);
-      ACT.lupV2();
-      lupConta(R, c);
-      s.push(R.s);
-      ACT.rogo(R.scelto);
-      s.push(R.s, [a, b].includes(R.L.ultimo));
-      return s;
-    });
-    T('parità al ballottaggio: si rivota, poi la sorte', u(r, ['dif', 1, 2, 'sorte', 'rogo', true]), JSON.stringify(r));
-    /* la notte dal computer, passo per passo */
-    await J(() => {
-      const R = S.R;
-      R.L.cac = null;
-      R.L.vivi = [...R.ps];
-      R.L.notte = 1;
-      R.L.storia = [];
-      R.L.rogo = null;
-      const k = ['lupo', 'lupo', 'lupo', 'veggente', 'guardia', 'strega', 'mitomane', 'cacciatore', 'gufo', 'medium'];
-      R.ps.forEach((i, j) => (R.L.r[i] = k[j] || 'contadino'));
-      R.s = 'rogo';
-      ACT.lupNotte();
-      render();
-    });
-    const ordine = await J(() => [...document.querySelectorAll('.passi [data-a=passoA]')].map(e => e.innerText.trim()));
-    T(
-      'un pulsante per ogni ruolo, in ordine',
-      u(ordine, [
-        'Chiama la guardia',
-        'Chiama il veggente',
-        'Chiama i lupi',
-        'Chiama la strega',
-        'Chiama il gufo',
-        'Chiama il mitomane',
-      ]),
-      ordine.join(),
-    );
-    await p.screenshot({ path: OUT + 'lup-notte1.png' });
-    const fai = async (k, v) => {
-      await p.click(`[data-a=passoA][data-v=${k}]`);
-      for (const x of v)
-        await J(
-          ([a, i]) =>
-            document
-              .querySelector(
-                `.cosa [data-a=${a}][data-v="${i[0] === 'x' ? 'x' + S.R.ps[i.slice(1)] : i === 'salva' ? i : S.R.ps[i]}"]`,
-              )
-              .click(),
-          x,
-        );
-      const t = await p.innerText('.cosa');
-      if (k === 'lupo') await p.screenshot({ path: OUT + 'lup-notte2.png' });
-      if (k === 'strega') await p.screenshot({ path: OUT + 'lup-notte3.png' });
-      await p.click('[data-a=passoF]');
-      return t;
-    };
-    await fai('guardia', [['nPick', 3]]);
-    T('il veggente ha la risposta', /È un lupo/.test(await fai('veggente', [['nPick', 0]])));
-    await fai('lupo', [['nPick', 7]]);
-    T('la strega sa chi è stato colpito', (await fai('strega', [['stPick', 'x10']])).includes(await J(() => name(S.R.ps[7]))));
-    await fai('gufo', [['nPick', 1]]);
-    T('il mitomane diventa lupo', /Diventa un lupo/.test(await fai('mitomane', [['nPick', 2]])));
-    await p.screenshot({ path: OUT + 'lup-notte4.png' });
-    await p.click('[data-a=nFine]');
-    r = await J(() => {
-      const R = S.R,
-        L = R.L;
-      return [R.s, L.morti.map(i => R.ps.indexOf(i)).sort(), L.cac === R.ps[7], L.r[R.ps[6]], L.gufo === R.ps[1], L.pois, L.heal];
-    });
-    T('la mattina è giusta', u(r, ['alba', [10, 7], true, 'lupo', true, false, true]), JSON.stringify(r));
-    await p.screenshot({ path: OUT + 'lup-alba.png' });
-    await J(() => document.querySelector(`[data-a=cac][data-v="${S.R.ps[11]}"]`).click());
-    T('il cacciatore porta via una persona', await J(() => S.R.L.vivi.length === S.R.ps.length - 3));
-    await p.click('[data-a=lupG]');
-    await p.screenshot({ path: OUT + 'lup-giorno.png' });
-    await p.click('[data-a=lupV1]');
-    for (const [i, n] of [
-      [0, 3],
-      [3, 2],
-      [4, 2],
-    ])
-      for (let k = 0; k < n; k++) await J(i => document.querySelector(`[data-a=contaV][data-v="${S.R.ps[i]}"]`).click(), i);
-    await p.screenshot({ path: OUT + 'lup-voto.png' });
-    await p.click('[data-a=contaF]');
-    r = await J(() => [S.R.s, S.R.sos.map(i => S.R.ps.indexOf(i)).sort()]);
-    T('a voce: il gufo più il più votato', u(r, ['dif', [0, 1]]), JSON.stringify(r));
-    await p.click('[data-a=difVia]');
-    await p.screenshot({ path: OUT + 'lup-difesa.png' });
-    await J(() => ACT.lupV2());
-    await J(() => render());
-    await J(() => document.querySelector(`[data-a=contaV][data-v="${S.R.ps[1]}"]`).click());
-    await p.click('[data-a=contaF]');
-    await p.screenshot({ path: OUT + 'lup-rogo.png' });
-    T('al rogo il più votato', await J(() => S.R.L.ultimo === S.R.ps[1] && S.R.s === 'rogo'));
-    await J(() => {
-      // restano solo lupi in minoranza di uno: la partita finisce e si vede chi ha vinto
-      S.R.L.vivi = S.R.ps.slice(3, 6);
-      ACT.lupNotte();
-      render();
-    });
-    T('fine: vince il villaggio', await J(() => S.R.win === 'villaggio' && /Mitomane, poi lupo/.test(app.innerText)));
-    T('un punto anche al narratore', await J(() => P(S.lup.narr).pts === 1));
-    await p.screenshot({ path: OUT + 'lup-fine.png' });
-    await p.context().close();
-  }
-  /* 2. con i telefoni: narratore dal suo, poi racconta il sito */
-  {
-    const p = await L.tv(b, { calm: 1, clock: false }),
-      J = (f, a) => p.evaluate(f, a),
-      cod = await J(() => S.net.codice),
-      fino = async (f, a) => {
-        for (let i = 0; i < 80; i++) {
-          if (await J(f, a)) return true;
-          await att(100);
-        }
-        return false;
-      };
-    const F = await Promise.all(NOMI.slice(0, 7).map(n => L.phone(b, cod, n, { bot: false })));
-    for (const [i, f] of F.entries()) {
-      await f.fill('#nome', f.nome);
-      await f.click('form .btn');
-      await f.waitForSelector('.edav .pri');
-      await f.click('.edav .pri');
-      await fino(n => S.people.length > n, i);
-    }
-    const tieni = async f => {
-      await f.dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
-      return f.innerText('.seg2');
-    };
-    const lascia = f => f.dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });
-    const id = n => J(n => S.people.find(x => x.name === n).id, n);
-    const [n0, n1, n2, n3] = await Promise.all(NOMI.slice(0, 4).map(id));
-    await J(n0 => {
-      start('lupus');
-      ACT.lupM('narr');
-      ACT.lupN(n0);
-      render();
-    }, n0);
-    await F[1].click('text=Che cosa fanno i ruoli?');
-    await F[1].click('.ruoli .inf');
-    T('sul telefono la «i» di ogni ruolo', /Per esempio/.test(await F[1].innerText('.ruoli')));
-    await F[1].screenshot({ path: OUT + 'lupt-ruoli.png' });
-    await F[1].click('text=Chiudi l’elenco dei ruoli');
-    await J(
-      ([a, b, c]) => {
-        ACT.lupVia();
-        const r = S.R.L.r;
-        Object.keys(r).forEach(i => (r[i] = 'contadino'));
-        r[a] = 'lupo';
-        r[b] = 'veggente';
-        r[c] = 'guardia';
-        render();
-      },
-      [n1, n2, n3],
-    );
-    await F[1].waitForSelector('text=Ho visto');
-    const carta = await tieni(F[1]);
-    T(
-      'la carta spiega tutto',
-      /Lupo/.test(carta) && /Che cosa fai/.test(carta) && /Come vinci/.test(carta) && /Per esempio/.test(carta),
-    );
-    await F[1].screenshot({ path: OUT + 'lupt-carta.png' });
-    await lascia(F[1]);
-    await F[0].waitForSelector('text=Comincia lo stesso');
-    await F[0].screenshot({ path: OUT + 'lupt-narr0.png' });
-    await F[0].click('text=Comincia lo stesso');
-    await F[0].waitForSelector('text=Chiama il veggente');
-    await F[0].screenshot({ path: OUT + 'lupt-narr1.png' });
-    T('sulla TV niente nomi né ruoli', await J(() => !/lupi|veggente|È un/i.test(app.innerText.replace(S.R.L.frase, ''))));
-    await p.screenshot({ path: OUT + 'lup-notte-tv.png' });
-    await F[0].click('text=Chiama il veggente');
-    await F[0].click(`.o.g button:has-text("${F[1].nome}")`);
-    await F[0].waitForSelector('.esito');
-    T('la risposta sta solo sul telefono del narratore', /È un lupo/.test(await F[0].innerText('.esito')));
-    await F[0].screenshot({ path: OUT + 'lupt-narr2.png' });
-    await F[0].click('.btn.pri');
-    await F[0].click('text=Chiama i lupi');
-    await F[0].waitForSelector('text=Chiama i lupi');
-    await F[0].click('text=Fatto');
-    await F[0].waitForSelector('text=Sveglia il villaggio');
-    await F[0].click('text=Sveglia il villaggio');
-    T('il narratore porta alla mattina', await fino(() => S.R.s === 'alba'));
-    await F[0].waitForSelector('text=Avvia la discussione');
-    await F[0].screenshot({ path: OUT + 'lupt-narr3.png' });
-    await F[0].click('text=Avvia la discussione');
-    await F[0].click('text=Si vota');
-    T('se tutti hanno il telefono si vota lì', await fino(() => S.R.s === 'v1' && !!S.R.b && S.R.b.who.length === 6));
-    await F[2].waitForSelector('text=Chi sospetti?');
-    for (const f of F.slice(1)) await f.locator('.o.g button').first().click();
-    T('si va al ballottaggio', await fino(() => ['dif', 'unico'].includes(S.R.s)));
-    // il telefono del narratore si ferma: si continua dal computer
-    await J(() => {
-      S.R.s = 'rogo';
-      S.R.b = null;
-      S.R.L.cac = null;
-      ACT.lupNotte();
-      ACT.lupPc();
-      render();
-    });
-    T('il narratore può passare al computer', await J(() => !!document.querySelector('.guida .passi')));
-    /* racconta il sito */
-    await J(() => {
-      start('lupus');
-      ACT.lupM('tel');
-      S.lup.on = { strega: true, mitomane: true };
-      S.lup.cust = true;
-      S.lup.calma = false;
-      ACT.lupVia();
-      const k = ['lupo', 'lupo', 'veggente', 'strega', 'mitomane', 'guardia', 'contadino'];
-      S.R.ps.forEach((i, j) => (S.R.L.r[i] = k[j]));
-      S.R.ps.forEach(i => (S.R.vis[i] = true));
-      S.R.L.notte = 1;
-      ACT.lupNotte();
-      S.R.L.notte = 2;
-      render();
-    });
-    await F[6].waitForSelector('text=Notte 2');
-    const dice = async (i, re) => {
-      const t = await tieni(F[i]);
-      await lascia(F[i]);
-      return re.test(t) || t;
-    };
-    let r = await dice(0, /chi volete eliminare/);
-    T('il lupo sa che cosa fare', r === true, r);
-    r = await dice(6, /non ha effetto/);
-    T('chi non ha poteri sa che deve solo toccare un nome', r === true, r);
-    const primo = await Promise.all(F.map(f => f.innerText('#m h1')));
-    T('senza premere tutti vedono la stessa cosa', new Set(primo).size === 1, primo.join());
-    await tieni(F[4]);
-    await F[4].screenshot({ path: OUT + 'lupt-notte.png' });
-    await lascia(F[4]);
-    const tocca = (i, j) => F[i].click(`.o.g button:has-text("${F[j].nome}")`);
-    await tocca(0, 5);
-    await tocca(1, 5);
-    await tocca(2, 0);
-    await F[2].waitForSelector('text=Scelta fatta');
-    r = await dice(2, /Marco è un lupo/);
-    T('il veggente legge la risposta', r === true, r);
-    await tocca(3, 0);
-    await tocca(4, 0);
-    await tocca(5, 6);
-    await tocca(6, 0);
-    T('la notte finisce da sola', await fino(() => S.R.s === 'strega'));
-    await F[3].waitForSelector('text=Elimina');
-    r = await dice(3, /I lupi hanno scelto Chiara/);
-    T('la strega sa chi salvare', r === true, r);
-    await F[3].screenshot({ path: OUT + 'lupt-strega.png' });
-    await F[3].click('text=Salva la vittima');
-    await fino(() => S.R.L.st.v.length === 1);
-    await J(() => {
-      ACT.pausa();
-      G.lupus.end(S.R);
-      render();
-    });
-    await F[4].waitForSelector('text=Sei ancora in gioco');
-    r = await dice(4, /Adesso sei un lupo/);
-    T('il mitomane scopre il nuovo ruolo', r === true, r);
-    r = await dice(0, /un lupo in più: Alessandro/);
-    T('gli altri lupi lo sanno', r === true, r);
-    T('salvato dalla strega', await J(() => S.R.L.morti.length === 0 && S.R.L.heal === false));
-    await tieni(F[4]);
-    await F[4].screenshot({ path: OUT + 'lupt-mitomane.png' });
-    await lascia(F[4]);
-    await J(() => {
-      ACT.rogo(S.R.ps[6]);
-      render();
-    });
-    await F[6].waitForSelector('text=Sei fuori');
-    r = await dice(6, /Marco: lupo/);
-    T('chi è fuori può sapere tutto', r === true, r);
-    await F[6].screenshot({ path: OUT + 'lupt-fuori.png' });
-  }
+  const chi = (process.env.SOLO || 'regole,narratore,sito').split(',');
+  await Promise.all(
+    Object.entries({ regole, narratore, sito })
+      .filter(([k]) => chi.includes(k))
+      .map(([, f]) => f(b)),
+  );
   console.log(L.err.length ? `lupus: errori ${L.err.length}` : `lupus: OK ${ok}, errori 0`);
   await b.close();
 })().catch(e => {

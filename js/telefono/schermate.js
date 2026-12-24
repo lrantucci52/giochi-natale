@@ -66,6 +66,12 @@ const pulsanti = (s, classe = '') =>
       l,
     ),
   );
+// «Nessuno» tra i nomi da votare
+const nessunoAv = () => {
+  const e = el('span', { class: 'av nulla' });
+  e.innerHTML = ico('ban');
+  return e;
+};
 const V = {
   avatar: s => {
     mioAv ||= Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
@@ -397,12 +403,13 @@ const V = {
               'aria-pressed': s.m ? (my || []).includes(v) : my === v,
               on: {
                 click: () => {
+                  if (s.fermo) return; // la scelta fatta non si cambia, ma da fuori la pagina è uguale a quella degli altri
                   navigator.vibrate?.(10);
                   rispondi(s.m ? ((my || []).includes(v) ? my.filter(x => x !== v) : [...(my || []), v]) : v);
                 },
               },
             },
-            nomi ? av(l, v, a) : null,
+            nomi ? (v === 'nessuno' ? nessunoAv() : av(l, v, a)) : null,
             l,
           ),
         ),
@@ -452,6 +459,7 @@ const V = {
       : null,
   ],
   segreto: s => {
+    if (s.carta) return Coperta.pagina(s);
     const b = el(
       'button',
       { class: 'btn', disabled: !s.my && '', on: { click: () => rispondi(true) } },
@@ -548,7 +556,7 @@ const V = {
       },
     });
     return [
-      el('h1', {}, s.t),
+      s.fig ? el('div', { class: 'chiama' }, Coperta.figura(s.fig), el('h1', {}, s.t)) : el('h1', {}, s.t),
       s.leggi ? el('div', { class: 'leggi' }, el('small', {}, 'Leggi ad alta voce'), s.leggi) : null,
       s.fai ? el('p', { class: 's' }, s.fai) : null,
       s.o?.length
@@ -559,7 +567,7 @@ const V = {
               el(
                 'button',
                 { 'aria-pressed': s.sel.includes(v) || !!s.ct?.[i], on: premi(s.na, v) },
-                s.nomi ? av(l, v, a) : null,
+                s.nomi ? (v === 'nessuno' ? nessunoAv() : av(l, v, a)) : null,
                 l,
                 s.ct ? el('b', { class: 'voti' }, s.ct[i]) : null,
               ),

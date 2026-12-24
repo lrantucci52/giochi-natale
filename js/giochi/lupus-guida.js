@@ -24,6 +24,7 @@ const chiamata = (R, k) => {
     m = L.man[k],
     g = {
       t: x.b,
+      fig: k,
       leggi: k === 'lupo' && !morde(R) ? x.prima[0] : x.si[L.notte % x.si.length],
       fai: x.fai,
       poi: x.no,
@@ -122,6 +123,25 @@ const guida = R => {
         ['pausa', '', 'Pausa', ''],
       ],
     };
+  if (R.s === 'esito') return { t: 'I voti', fai: 'Sono sulla TV.', b: [['lupEs', '', 'Avanti', 'pri']] };
+  if (R.s === 'moneta') return { t: 'Pari merito', leggi: L.frase, fai: 'Decide la sorte: guardate la TV.' };
+  if (R.b?.turno) {
+    const i = R.b.who[0];
+    return {
+      t: `Vota ${name(i)}`,
+      leggi: R.lv.i ? '' : L.frase,
+      ...(R.man
+        ? {
+            fai: `${name(i)} dice un nome ad alta voce: toccalo.`,
+            na: 'manV',
+            o: opzioni(R.b, i),
+            nomi: 1,
+            sel: [],
+          }
+        : { fai: `${name(i)} vota dal telefono. I voti sono sulla TV.` }),
+      b: [['chiudiV', '', 'Salta il suo voto', '']],
+    };
+  }
   if (R.b) {
     const w = chiVota(R.b);
     return {
@@ -133,11 +153,11 @@ const guida = R => {
   }
   if (R.cv)
     return {
-      t: { v1: 'Chi sospettate?', lampo: 'Voto lampo', v2: 'Chi va al rogo?' }[R.s],
+      t: { v1: 'Chi sospettate?', v2: 'Chi va al rogo?' }[R.s],
       leggi: R.s === 'v2' ? '' : L.frase,
       fai: `Al tre indicano tutti insieme. Per ogni dito puntato, tocca il nome.${R.s === 'v2' ? ` Non votano ${names(R.sos)}.` : ''}`,
       na: 'contaV',
-      o: gente(nomiCv(R).map(P)),
+      o: nomiCv(R).map(i => [i, nomeV(i)]),
       nomi: 1,
       sel: [],
       ct: nomiCv(R).map(i => quantiV(R, i)),
@@ -183,7 +203,7 @@ const guida = R => {
       leggi: L.frase,
       ...(cac || { b: [['lupNotte', '', fine ? 'Scopri chi ha vinto' : 'Cala la notte', 'pri']] }),
     };
-  return { t: { sorte: 'Decide la sorte', fine: 'Partita finita' }[R.s] || 'Lupus in fabula', fai: 'Guarda la TV.' };
+  return { t: { fine: 'Partita finita' }[R.s] || 'Lupus in fabula', fai: 'Guarda la TV.' };
 };
 // la notte sul computer: a sinistra chi chiamare, a destra che cosa leggere e toccare
 const guidaTv = R => {
@@ -194,7 +214,7 @@ const guidaTv = R => {
         `<button class="btn ${c === 'ora' && !R.L.passo ? 'pri' : ''} ${c}" data-a="passoA" data-v="${k}" ${c === 'qui' ? 'aria-current="step"' : ''}>${c === 'fatto' ? ico('check') : ''}${esc(t)}</button>`,
     )
     .join('')}${btn('nFine', 'Sveglia il villaggio', g.b[0]?.[0] === 'nFine' ? 'pri' : '')}</div>
-  <div class="cosa">${R.L.passo ? `<h2>${esc(g.t)}</h2>` : '<div class="luna"></div>'}${g.leggi ? `<div class="leggi"><small>Leggi ad alta voce</small>${esc(g.leggi)}</div>` : ''}${g.fai ? mid(esc(g.fai), 'mu') : ''}${
+  <div class="cosa">${R.L.passo ? `<div class="chiama">${CartaR.ruolo(R.L.passo)}<h2>${esc(g.t)}</h2></div>` : '<div class="luna"></div>'}${g.leggi ? `<div class="leggi"><small>Leggi ad alta voce</small>${esc(g.leggi)}</div>` : ''}${g.fai ? mid(esc(g.fai), 'mu') : ''}${
     g.o?.length
       ? `<div class="row many">${g.o.map(([v, t]) => (g.nomi ? chip(v, g.na, g.sel.includes(v)) : `<button class="chip nudo" data-a="${g.na}" data-v="${v}" aria-pressed="${g.sel.includes(v)}">${esc(t)}</button>`)).join('')}</div>`
       : ''

@@ -71,7 +71,7 @@ const visto = (R, id) => {
 };
 const daVedere = R => R.ps.filter(i => P(i) && !tel(i) && !R.vis[i] && !P(i).f);
 const ospite = R => {
-  if (S.segreti === 'gira') return null;
+  if (S.segreti === 'gira' && G[R.g].parola) return null; // solo dove si può scegliere
   const L = vicini().map(p => p.id);
   return R.ps.find(i => L.includes(i)) || L[0] || null;
 };
@@ -81,13 +81,16 @@ const segretoTel = (R, id, base, titolo) => {
     altri = ospite(R) === id && (!mio || R.vis[id]) ? daVedere(R) : [],
     x = altri[0] || (mio ? id : null);
   if (!x) return null;
+  const c = G[R.g].segreto(R, x);
   return {
     v: 'segreto',
     k: `${base}${R.id}.${x}`,
     t: x === id ? titolo : `Passa il telefono a ${name(x)}`,
-    ...(x === id ? {} : { s: `Tieni premuto solo se sei ${name(x)}, poi premi «Ho visto» e ridallo.` }),
+    ...(x === id
+      ? {}
+      : { s: `${c.carta ? 'Gira la carta' : 'Tieni premuto'} solo se sei ${name(x)}, poi premi «Ho visto» e ridallo.` }),
     my: R.vis[x] || null,
-    ...G[R.g].segreto(R, x),
+    ...c,
   };
 };
 const segretoVoto = (R, id, k, base) => {

@@ -117,19 +117,21 @@ fs.mkdirSync(OUT, { recursive: true });
               s = { ...Tel.schermo(t) };
             delete s.ruolo;
             if (s.v === 'segreto') continue;
+            // chi è fuori non vede i ruoli, se non lo si è scelto; e nessuno legge il ruolo di un altro
+            if (!lupTel() && pid === S.lup.narr) continue;
             const j = JSON.stringify(s);
-            if (/"(Lupo|Lupo mannaro|Veggente|Guardia|Massoni|Strega)"/.test(j)) e.push('ruolo in chiaro ' + j.slice(0, 200));
+            if (s.v !== 'guida' && Object.values(RUOLI).some(x => j.includes('"' + x.n + '"')))
+              e.push('ruolo in chiaro ' + j.slice(0, 200));
           }
-          if (lupTel() || (R.s === 'notte' && narrTel()))
+          // sulla TV nessun ruolo, né scritto né disegnato, se non quando la regola scelta lo fa scoprire (o si narra dal computer)
+          const svela = S.lup.svela !== 'no' && ['alba', 'rogo'].includes(R.s),
+            tutto =
+              app.innerText.replace(R.L.frase, '').toLowerCase() +
+              ' ' +
+              [...app.querySelectorAll('svg[aria-label]')].map(x => x.getAttribute('aria-label').toLowerCase()).join(' ');
+          if (!svela && !(R.s === 'notte' && !lupTel() && !narrTel()))
             for (const k in RUOLI)
-              if (
-                app.innerText
-                  .replace(R.L.frase, '')
-                  .toLowerCase()
-                  .includes(' ' + RUOLI[k].n.toLowerCase()) &&
-                !R.L.cac &&
-                !['alba', 'rogo'].includes(R.s)
-              )
+              if (tutto.includes(' ' + RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);
         }
       }

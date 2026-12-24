@@ -67,18 +67,22 @@ const disegna = () => {
     parti = (V[vista] || V.attesa)(s).filter(Boolean);
   if (s.ruolo && !modifica)
     parti.splice(
-      s.ruolo.su ? 2 : parti.length, // di notte sta sopra i nomi: prima si legge che cosa fare, poi si tocca
+      s.ruolo.su ? (vista === 'attesa' ? 3 : 2) : parti.length, // di notte sta sopra i nomi: prima si legge che cosa fare, poi si tocca
       0,
-      el(
-        'div',
-        { class: `o ruolo ${s.ruolo.su ? 'su' : ''}` },
-        ...(r => [r[1], r[0]])(tieni(s.ruolo, `Tieni premuto: ${s.ruolo.b || 'il mio ruolo'}`)).map(x => {
-          if (x.className !== 'seg2') x.className = 'btn hold';
-          return x;
-        }),
-      ),
+      s.ruolo.carta
+        ? Coperta.piccola(s.ruolo)
+        : el(
+            'div',
+            { class: `o ruolo ${s.ruolo.su ? 'su' : ''}` },
+            ...(r => [r[1], r[0]])(tieni(s.ruolo, `Tieni premuto: ${s.ruolo.b || 'il mio ruolo'}`)).map(x => {
+              if (x.className !== 'seg2') x.className = 'btn hold';
+              return x;
+            }),
+          ),
     );
   m.replaceChildren(...parti);
+  Coperta.guarda(s);
+  document.body.classList.toggle('notte', !!s.notte && !modifica);
   missione();
   if (vista === 'carte') m.classList.toggle('scorre', document.documentElement.scrollHeight > innerHeight + 4);
   if (f) {

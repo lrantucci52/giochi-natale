@@ -20,6 +20,13 @@ const Comando = {
     'pt',
     'undo',
     'zero',
+    // Lupus: le spiegazioni si aprono sulla TV, e la notte guidata dal computer mostra i segreti
+    'lupI',
+    'lupPc',
+    'passoA',
+    'passoF',
+    'nPick',
+    'stPick',
   ],
   scegli() {
     if (S.soloPc) return;

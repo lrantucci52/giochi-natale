@@ -5,6 +5,7 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
+      "css/05-carte-ruolo.css",
       "css/11-struttura.css",
       "css/12-pagine.css",
       "css/13-giochi.css",
@@ -12,6 +13,7 @@
       "css/16-prima.css",
       "css/17-ruota.css",
       "css/18-tavolo.css",
+      "css/19-lupus.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -67,6 +69,7 @@
       "js/testi/finale.js",
       "js/testi/esempi.js",
       "js/testi/lupus-ruoli.js",
+      "js/comune/carte-ruolo.js",
       "js/testi/lupus-storia.js",
       "js/tv/stato.js",
       "js/tv/suoni.js",
@@ -151,7 +154,9 @@
       "css/02-comune.css",
       "css/03-avatar-info.css",
       "css/04-scritte.css",
-      "css/21-telefono.css"
+      "css/05-carte-ruolo.css",
+      "css/21-telefono.css",
+      "css/22-carta-telefono.css"
     ],
     "js": [
       "js/comune/icone.js",
@@ -168,10 +173,12 @@
       "js/comune/parole.js",
       "js/comune/diretto.js",
       "js/testi/lupus-ruoli.js",
+      "js/comune/carte-ruolo.js",
       "js/telefono/base.js",
       "js/telefono/tema.js",
       "js/telefono/avvisi.js",
       "js/telefono/pezzi.js",
+      "js/telefono/carta.js",
       "js/telefono/collegamento.js",
       "js/telefono/schermate.js",
       "js/telefono/tavoli.js",
