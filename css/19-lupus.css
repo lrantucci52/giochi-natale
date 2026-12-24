@@ -1,0 +1,466 @@
+/* Lupus sulla TV: le carte, il voto alla luce del fuoco, la moneta. */
+.notte.fuoco {
+  --bg: #130a06;
+  --card: #25160e;
+  --c2: #352015;
+  --c3: #5b3a27;
+  --fill: rgba(220, 150, 100, 0.2);
+  --sep: rgba(210, 150, 110, 0.26);
+  --mu: #d3b8a4;
+  --ac: #ffb27a;
+  --acf: #c2410c;
+  --glass: rgba(44, 26, 17, 0.85);
+  background: radial-gradient(
+      90% 70% at 50% 108%,
+      #5a2409 0,
+      #2a1208 42%,
+      #130a06 78%
+    )
+    fixed;
+}
+.fuoco #app {
+  --g: #ff8a3c;
+}
+.mazzo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  width: min(100%, 80rem);
+}
+.mazzo button {
+  position: relative;
+  width: 8.6rem;
+  border-radius: 0.6rem;
+  transition: transform 0.2s;
+}
+.mazzo.tanti button {
+  width: 6.7rem;
+}
+.mazzo button:hover {
+  transform: translateY(-0.4rem);
+}
+.quante {
+  position: absolute;
+  right: -0.4rem;
+  top: -0.4rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 99px;
+  background: var(--tx);
+  color: var(--bg);
+  font-size: max(13px, 1rem);
+}
+.lista .mini {
+  flex: none;
+  width: 2.7rem;
+}
+.r2 > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.regole-l {
+  width: min(100%, 68rem);
+}
+.ruolo-i {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+.distribuite {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem 1.4rem;
+  width: min(100%, 78rem);
+}
+.distribuite > div {
+  width: 7.4rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  opacity: 0.62;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.distribuite.tanti {
+  gap: 0.9rem 1rem;
+}
+.distribuite.tanti > div {
+  width: 5.6rem;
+}
+.distribuite.folla {
+  gap: 0.6rem 0.8rem;
+}
+.distribuite.folla > div {
+  width: 4.5rem;
+  gap: 0.4rem;
+  font-size: 0.85em;
+}
+.nuova .distribuite > div {
+  animation: distribuita 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--k) * 45ms);
+}
+@keyframes distribuita {
+  from {
+    opacity: 0;
+    transform: translateY(14rem) rotate(24deg);
+  }
+}
+.distribuite .vista {
+  opacity: 1;
+  transform: translateY(-0.6rem);
+}
+.distribuite span:not(.av) {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.distribuite .av {
+  font-size: 0.9rem;
+  margin-top: -1.9rem;
+  position: relative;
+  box-shadow: 0 0 0 0.2rem var(--bg);
+}
+/* il voto: una scheda per nome, chi l'ha votato si posa sotto e il livello sale */
+.tocca-a {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.urna {
+  display: grid;
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  gap: 0.8rem;
+  width: min(100%, 84rem);
+}
+.urna.pochi {
+  width: min(100%, calc(var(--c) * 19rem));
+}
+.scheda {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  min-height: 7.4rem;
+  border-radius: 1.1rem;
+  background: var(--card);
+  text-align: left;
+}
+.pochi .scheda {
+  min-height: 12rem;
+}
+.tanti .scheda {
+  padding: 0.6rem 0.7rem;
+  min-height: 5.6rem;
+}
+.scheda > :not(.livello) {
+  position: relative;
+}
+.livello {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--acf);
+  opacity: 0.3;
+}
+.cima {
+  box-shadow: inset 0 0 0 0.16rem var(--ac);
+}
+.cima .livello {
+  opacity: 0.55;
+}
+.scheda .chi {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.scheda .chi b {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.pochi .scheda .chi {
+  font-size: 1.35em;
+}
+.tanti .scheda .av {
+  font-size: 0.8rem;
+}
+.quantiV {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.pochi .quantiV {
+  font-size: 2.6rem;
+}
+.scheda .da {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.9rem;
+}
+.gett .av {
+  font-size: 0.85rem;
+}
+.tanti .gett .av {
+  font-size: 0.62rem;
+}
+button.scheda:hover {
+  background: var(--c2);
+}
+.ultimoV {
+  min-height: 1.4em;
+}
+/* la moneta: due facce, gira e si ferma su chi è stato estratto */
+.testacroce {
+  height: 17rem;
+  display: grid;
+  place-items: center;
+  perspective: 50rem;
+}
+.moneta {
+  position: relative;
+  width: 14rem;
+  height: 14rem;
+  transform-style: preserve-3d;
+  animation: testa 3.1s cubic-bezier(0.2, 0.6, 0.25, 1) var(--da) both;
+}
+.moneta.croce {
+  animation-name: croce;
+}
+.moneta > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  border-radius: 50%;
+  background: #e2b04a;
+  color: #33200a;
+  box-shadow:
+    inset 0 0 0 0.45rem #f3cf7c,
+    inset 0 0 0 0.65rem #b98426;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.moneta > span + span {
+  transform: rotateX(180deg);
+}
+.moneta .av {
+  font-size: 2.6rem;
+}
+.moneta b {
+  max-width: 9.5rem;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+@keyframes testa {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-5rem) rotateX(1500deg) scale(1.12);
+  }
+  100% {
+    transform: rotateX(2520deg);
+  }
+}
+@keyframes croce {
+  0% {
+    transform: none;
+  }
+  45% {
+    transform: translateY(-5rem) rotateX(1500deg) scale(1.12);
+  }
+  100% {
+    transform: rotateX(2700deg);
+  }
+}
+.dopoSorte {
+  animation: compareS 0.4s calc(var(--da) + 3.1s) both;
+}
+@keyframes compareS {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+.estrai {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2rem;
+  width: min(100%, 74rem);
+}
+.estrai > div {
+  width: 8.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0.6rem;
+  border-radius: 1.1rem;
+  background: var(--card);
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation:
+    passa 0.5s calc(var(--da) + var(--k) * 0.5s / var(--n)) 6 backwards,
+    scarta 0.4s calc(var(--da) + 3.1s) forwards;
+}
+.estrai .av {
+  font-size: 2.1rem;
+}
+.estrai.tanti {
+  gap: 0.7rem;
+}
+.estrai.tanti > div {
+  width: 7rem;
+  padding: 0.6rem 0.4rem;
+}
+.estrai.tanti .av {
+  font-size: 1.4rem;
+}
+.estrai > .preso {
+  animation:
+    passa 0.5s calc(var(--da) + var(--k) * 0.5s / var(--n)) 6 backwards,
+    preso 0.4s calc(var(--da) + 3.1s) forwards;
+}
+@keyframes passa {
+  0%,
+  30% {
+    background: var(--acf);
+  }
+}
+@keyframes scarta {
+  to {
+    opacity: 0.3;
+  }
+}
+@keyframes preso {
+  to {
+    background: var(--acf);
+    transform: scale(1.08);
+  }
+}
+/* chi esce: la carta resta coperta, oppure si gira se la regola lo dice */
+.alrogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+}
+.arde .av {
+  font-size: 5rem;
+  box-shadow: 0 0 4rem 0.6rem #ff7a1a88;
+  animation: arde 1.5s ease-in-out infinite alternate;
+}
+@keyframes arde {
+  to {
+    box-shadow: 0 0 6rem 1.6rem #ff9a3caa;
+  }
+}
+.esce {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+}
+.esce .gira {
+  width: 9rem;
+}
+.esce .gira.on > div {
+  animation-delay: 0.9s;
+}
+.chiama {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+.chiama .cartina {
+  width: 5.4rem;
+}
+/* a fine partita si scoprono tutte */
+.scoperte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  width: min(100%, 82rem);
+}
+.scoperte > div {
+  width: 7.6rem;
+  padding: 0.5rem;
+  border-radius: 0.9rem;
+  text-align: center;
+}
+.scoperte p {
+  margin-top: 0.4rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.scoperte small {
+  display: block;
+  color: var(--mu);
+  font-size: max(12px, 0.8rem);
+}
+.scoperte .vince {
+  background: var(--card);
+  box-shadow: inset 0 0 0 0.14rem var(--yw);
+}
+.scoperte.tanti {
+  gap: 0.4rem;
+}
+.scoperte.tanti > div {
+  width: 5.8rem;
+  padding: 0.35rem;
+}
+.scoperte.folla > div {
+  width: 4.6rem;
+  padding: 0.25rem;
+}
+.scoperte.folla .cartina {
+  width: 80%;
+  margin: 0 auto;
+}
+.scoperte.folla small {
+  line-height: 1.1;
+}
+.scoperte.tanti b {
+  font-size: 0.82em;
+}
+@media (max-width: 760px) {
+  .urna {
+    grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr));
+  }
+  .ruolo-i {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .ruolo-i .cartina {
+    width: 11rem;
+  }
+  .alrogo {
+    flex-wrap: wrap;
+    gap: 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moneta,
+  .estrai > div,
+  .estrai > .preso,
+  .dopoSorte,
+  .arde .av,
+  .gira.on > div {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}

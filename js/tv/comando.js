@@ -21,6 +21,7 @@ const Comando = {
     'pt',
     'undo',
     'zero',
+    'lupI',
   ],
   scegli() {
     if (S.soloPc) return;

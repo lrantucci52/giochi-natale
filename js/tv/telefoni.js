@@ -297,7 +297,15 @@ const Tel = {
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti
-    if (s && R && !R.b && tastiDi(s).length && ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca'))
+    if (s && R?.b?.turno && R.b.who.includes(id))
+      s = { ...s, tu: 1 }; // un voto a turno (Lupus)
+    else if (
+      s &&
+      R &&
+      !R.b &&
+      tastiDi(s).length &&
+      ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca')
+    )
       s = { ...s, tu: 1 };
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
@@ -323,7 +331,7 @@ const Tel = {
       mis = pid && misTel(pid);
     if (mis) s.mis = mis;
     if (pid && inPausa()) s.pa = puoRiprendere(pid) ? 2 : 1;
-    if (pid && Comando.puo(pid))
+    if (pid && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
         ...Comando.schermata(),
         ad: Comando.admin() === pid ? 1 : 0,

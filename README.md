@@ -47,8 +47,8 @@ js/tv/                 la TV
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
-js/telefono/           il telefono: base, collegamento, pezzi, schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
-lib/ font/ icone/      qrcode-generator, carattere Inter, icona (con le licenze)
+js/telefono/           il telefono: base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
+lib/ font/ icone/      qrcode-generator, carattere Inter, icona (con le licenze, anche delle figure di Lupus da game-icons.net)
 tests/                 le prove
 ```
 

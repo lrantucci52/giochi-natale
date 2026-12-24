@@ -1,0 +1,46 @@
+/* Le carte, sulla TV e sul telefono: la figura e il giro che scopre la faccia. */
+.cartina {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gira {
+  position: relative;
+  aspect-ratio: 25 / 42;
+  perspective: 60rem;
+}
+.gira > div {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.gira > div + div {
+  transform: rotateY(-180deg);
+}
+.gira.on > div {
+  animation: copre 0.62s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+.gira.on > div + div {
+  animation-name: scopre;
+}
+@keyframes copre {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes scopre {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: none;
+  }
+}
+.nulla {
+  background: var(--c3);
+}
+.nulla .i {
+  width: 58%;
+  height: 58%;
+}

@@ -1,181 +1,344 @@
-// Lupus, il voto del villaggio. Prima i sospettati: i due più votati, tre se c'è pari merito. Poi le difese e il ballottaggio.
-// R.sos sospettati (nel voto lampo: i nomi in parità), R.dentro chi è già al ballottaggio, R.d quante difese sono finite,
-// R.ri rivotazione, R.cv conteggio a voce: { o nomi, v voti segnati, max }.
-const elettori = R => [...R.L.vivi, ...(S.lup.fantasmi ? R.ps.filter(i => !vivo(R, i) && P(i) && !P(i).off) : [])];
-// si vota dal telefono se ce l'hanno tutti; altrimenti si indica con il dito e si contano i voti toccando i nomi
-const lupVota = (R, who, b) => {
+// Lupus, il voto del villaggio. Prima i sospettati, poi (se si è scelto) le difese e il ballottaggio a due.
+// LE REGOLE, in un posto solo (lupConta):
+// - con il ballottaggio ci vanno sempre in due: i più votati. Se per un posto ci sono più nomi alla pari decide la sorte,
+//   con la stessa probabilità per tutti: una moneta se sono due, un sorteggio se sono di più;
+// - senza ballottaggio esce subito il più votato; se in testa sono alla pari, o c'è il nome del gufo, si fa il ballottaggio;
+// - se ogni giorno deve uscire qualcuno, la parità al ballottaggio la decide la moneta; se no la parità salva tutti,
+//   e nel primo voto c'è anche «Nessuno», che vince se è il più votato o è alla pari con il primo.
+// R.fase 'v1' sospettati, 'v2' rogo. R.lv il voto in corso: { ord chi vota, i a chi tocca, v chi ha votato chi, o i nomi, modo, ult l'ultimo voto }.
+// R.ct i voti contati, R.sos chi è al ballottaggio, R.d quante difese sono finite, R.mon l'estrazione { fra, presi, poi }.
+// R.cv conteggio per alzata di mano: { o nomi, v voti segnati, max }.
+const NESSUNO = 'nessuno';
+const nomeV = i => (i === NESSUNO ? 'Nessuno' : name(i));
+const votaUno = (R, i) => P(i) && !P(i).off && (vivo(R, i) || S.lup.fuori === 'vota');
+const elettori = R => {
+  // si parte da chi viene dopo l'ultimo uscito, come nel gioco in scatola
+  const da = R.ps.indexOf(R.L.storia.at(-1)?.[0]) + 1;
+  return [...R.ps.slice(da), ...R.ps.slice(0, da)].filter(i => votaUno(R, i));
+};
+// a turno finché si è in pochi; in tanti ci vorrebbe troppo, e si vota tutti insieme
+const lupModo = (n = S.R.L ? elettori(S.R).length : lupGente().length) => S.lup.voto || (n > 12 ? 'insieme' : 'turno');
+const lupVota = (R, fase, who, o) => {
+  const modo = lupModo(who.length),
+    testo =
+      fase === 'v2'
+        ? { t: 'Chi va al rogo?' }
+        : { t: 'Chi sospetti?', s: modo === 'segreto' ? 'Il tuo voto resta segreto.' : 'Il tuo voto si vede sulla TV.' };
+  R.fase = R.s = fase;
   R.b = R.cv = null;
-  if (lupTel() || who.every(tel) || S.prova) apriVoto(R, { nomi: 1, noself: 1, ...b, who, o: b.o.map(i => [i, name(i)]) });
-  else R.cv = { o: b.o, v: [], max: who.length };
+  R.lv = { ord: who, i: 0, v: {}, o, modo, testo };
+  if (modo === 'turno') return lupTocca(R);
+  // tutti insieme: dal telefono se ce l'hanno tutti; se no si indica con il dito e si contano i voti toccando i nomi
+  if (lupTel() || who.every(tel) || S.prova) apriVoto(R, { ...testo, nomi: 1, noself: 1, who, o: o.map(i => [i, nomeV(i)]) });
+  else R.cv = { o, v: [], max: who.length };
 };
-const nomiCv = R => R.cv.o.filter(i => vivo(R, i));
-const quantiV = (R, i) => R.cv.v.filter(x => x === i).length;
-// c = voti di ognuno, L = nomi tra cui scegliere, ultimo = si è già rivotato: decide la sorte
-const lupScegli = (R, c, L, ultimo) => {
-  const v = i => c[i] || 0;
-  let ord = [...L].sort((a, b) => v(b) - v(a));
-  while (R.dentro.length < 2 && ord.length) {
-    const g = ord.filter(i => v(i) === v(ord[0])),
-      posti = 3 - R.dentro.length;
-    if (g.length > posti && !ultimo) {
-      R.sos = g;
-      R.s = 'lampo';
-      dico(R, racconta('pareggio_largo', { nomi: names(g) }));
-      lupVota(R, elettori(R), { t: 'Voto lampo: chi sospetti?', s: 'Dieci secondi, solo tra chi è in parità.', o: g });
-      return clock(12);
-    }
-    R.dentro.push(...(g.length > posti ? mix(g).slice(0, posti) : g));
-    ord = ord.filter(i => !g.includes(i));
+// a turno: tocca al prossimo. Chi è senza telefono dice il nome e lo si tocca sulla TV
+const lupTocca = R => {
+  const l = R.lv;
+  while (l.i < l.ord.length && !votaUno(R, l.ord[l.i])) l.i++;
+  if (l.i >= l.ord.length) return lupChiuso(R);
+  const i = l.ord[l.i];
+  apriVoto(R, { ...l.testo, turno: 1, nomi: 1, noself: 1, who: [i], o: l.o.map(x => [x, nomeV(x)]) });
+  if (tel(i)) {
+    R.b.corre = 1; // se non risponde si passa al prossimo
+    clock(30);
+  } else {
+    basta(R);
+    if (!P(i).f) R.man = i;
   }
-  lupSospetti(R, R.dentro);
 };
-const lupSospetti = (R, L) => {
-  R.sos = L;
-  R.ri = 0;
-  if (!L.length) return ACT.rogo('');
-  if (L.length === 1) {
-    R.s = 'unico';
-    dico(R, racconta('sospettato_unico', { nome: name(L[0]) }));
-    const w = R.L.vivi.filter(i => i !== L[0]);
-    if (lupTel() || w.every(tel) || S.prova)
-      apriVoto(R, {
-        t: `${name(L[0])}: rogo o grazia?`,
-        who: w,
-        o: [
-          ['rogo', 'Rogo'],
-          ['grazia', 'Grazia'],
-        ],
-      });
-    return;
-  }
-  lupDifesa(R, racconta(L.length > 2 ? 'ballottaggio_tre' : 'ballottaggio_due', { nomi: names(L) }));
+const lupVotato = (R, b) => {
+  const l = R.lv;
+  Object.assign(l.v, b.v);
+  if (!b.turno) return lupChiuso(R);
+  if (b.who[0] in b.v) l.ult = b.who[0];
+  l.i++;
+  lupTocca(R);
 };
-const lupDifesa = (R, frase) => {
-  basta(R);
-  R.s = 'dif';
-  R.d = 0;
-  dico(R, frase);
+const contati = v => Object.values(v).reduce((c, x) => ((c[x] = (c[x] || 0) + 1), c), {});
+// un momento per guardare com'è finita, poi si va avanti da soli
+const lupChiuso = R => {
+  R.b = R.man = null;
+  R.ct = contati(R.lv.v);
+  R.s = 'esito';
+  clock(5);
 };
 const lupConta = (R, c) => {
+  const L = R.L,
+    gufo = L.gufo && vivo(R, L.gufo) ? L.gufo : null,
+    forza = S.lup.obbligo,
+    v = i => c[i] || 0;
   basta(R);
   R.cv = null;
-  if (R.s === 'v1') {
-    R.ct = c;
-    R.dentro = R.L.gufo && vivo(R, R.L.gufo) ? [R.L.gufo] : [];
-    lupScegli(
-      R,
-      c,
-      R.L.vivi.filter(i => c[i] && !R.dentro.includes(i)),
-    );
-  } else if (R.s === 'lampo') lupScegli(R, c, R.sos, true);
-  else if (R.s === 'unico') ACT.lupUn((c.rogo || 0) > (c.grazia || 0) ? 'rogo' : 'grazia');
-  else {
-    const t = primi(c).filter(i => R.sos.includes(i)),
-      pari = t.length ? t : R.sos;
-    if (pari.length === 1) return ACT.rogo(pari[0]);
-    if (!R.ri) {
-      R.ri = 1;
-      R.sos = pari;
-      return lupDifesa(R, racconta('rivoto', { nomi: names(pari) }));
-    }
-    R.s = 'sorte';
-    R.sos = pari;
-    R.scelto = pari[rnd(pari.length)];
-    dico(R, racconta('sorte'));
-    rullo(2.6);
-    clock(2.8);
+  R.ct = c;
+  if (R.fase === 'v2') {
+    const [a, b] = R.sos;
+    if (b && v(a) === v(b)) return forza ? lupSorte(R, R.sos, 1, 'rogo') : ACT.rogo('', 'pari');
+    return ACT.rogo(!b || v(a) > v(b) ? a : b);
   }
+  let nomi = L.vivi.filter(v);
+  const cima = Math.max(0, ...nomi.map(v)),
+    primi1 = nomi.filter(i => v(i) === cima);
+  if (!forza && v(NESSUNO) >= cima) nomi = [];
+  else if (!nomi.length)
+    nomi = [...L.vivi]; // nessuno ha votato, ma qualcuno deve uscire: sono tutti alla pari
+  else if (!S.lup.ballo && primi1.length === 1 && (!gufo || gufo === primi1[0])) return ACT.rogo(primi1[0]);
+  else if (!S.lup.ballo) nomi = primi1;
+  // i due posti: il nome del gufo, poi i più votati, un gruppo alla pari dopo l'altro
+  R.sos = gufo ? [gufo] : [];
+  nomi = nomi.filter(i => i !== gufo);
+  while (R.sos.length < 2 && nomi.length) {
+    const m = Math.max(...nomi.map(v)),
+      g = nomi.filter(i => v(i) === m),
+      posti = 2 - R.sos.length;
+    if (g.length > posti) return lupSorte(R, g, posti, 'dif');
+    R.sos.push(...g);
+    nomi = nomi.filter(i => !g.includes(i));
+  }
+  lupSospetti(R);
 };
-// qualcuno è andato via mentre si votava: si toglie dai nomi e, se cambia il ballottaggio, si rivota
+// alla pari: posti estratti tra i nomi di fra, tutti con la stessa probabilità
+const SORTE = 5;
+const lupSorte = (R, fra, posti, poi) => {
+  R.mon = { fra: [...fra], presi: mix(fra).slice(0, posti), poi };
+  R.s = 'moneta';
+  dico(R, racconta(fra.length > 2 ? 'sorteggio' : 'moneta'));
+  clock(SORTE);
+};
+// grazia: è rimasto un nome solo perché l'altro ha lasciato la partita, e nessuno l'ha scelto da solo
+const lupSospetti = (R, grazia) => {
+  const L = R.sos;
+  if (!L.length) return ACT.rogo('');
+  if (L.length > 1) {
+    basta(R);
+    R.s = 'dif';
+    R.d = 0;
+    return dico(R, racconta('ballottaggio_due', { nomi: names(L) }));
+  }
+  if (S.lup.obbligo && !grazia) return ACT.rogo(L[0]);
+  R.s = 'unico';
+  dico(R, racconta('sospettato_unico', { nome: name(L[0]) }));
+  const w = R.L.vivi.filter(i => i !== L[0]);
+  if (lupTel() || w.every(tel) || S.prova)
+    apriVoto(R, {
+      t: `${name(L[0])}: rogo o grazia?`,
+      who: w,
+      o: [
+        ['rogo', 'Rogo'],
+        ['grazia', 'Grazia'],
+      ],
+    });
+};
+// qualcuno è andato via mentre si votava: si tolgono lui e i voti che ha preso
 const lupUscito = (R, f) => {
-  const resta = i => !f.includes(i);
-  if (R.dentro) R.dentro = R.dentro.filter(resta);
-  if (['v1', 'lampo'].includes(R.s)) {
-    if (R.b) {
-      R.b.o = R.b.o.filter(([i]) => resta(i));
-      for (const i in R.b.v) if (!resta(R.b.v[i])) delete R.b.v[i];
+  const resta = i => !f.includes(i),
+    l = R.lv;
+  if (R.s === 'v1' || (R.s === 'esito' && R.fase === 'v1')) {
+    l.o = l.o.filter(resta);
+    for (const i in l.v) if (!resta(i) || !resta(l.v[i])) delete l.v[i];
+    if (R.s === 'esito') R.ct = contati(l.v);
+    if (R.cv) {
+      R.cv.o = R.cv.o.filter(resta);
+      R.cv.v = R.cv.v.filter(resta);
     }
-    if (R.cv) R.cv.v = R.cv.v.filter(resta);
-    if (R.s === 'v1') return;
-    R.sos = R.sos.filter(resta);
-    if (!R.sos.length) {
-      R.b = R.cv = null;
-      basta(R);
-      lupSospetti(R, R.dentro);
-    }
+    if (!R.b) return;
+    R.b.o = R.b.o.filter(([i]) => resta(i));
+    for (const i in R.b.v) if (!resta(R.b.v[i])) delete R.b.v[i];
+    if (R.b.turno && !resta(R.b.who[0])) lupTocca(R);
     return;
   }
-  if (!['dif', 'v2', 'unico', 'sorte'].includes(R.s) || R.sos.every(resta)) return;
+  if (R.s === 'moneta' && R.mon.poi === 'dif' && !R.mon.fra.every(resta)) {
+    f.forEach(i => delete R.ct[i]);
+    return lupConta(R, R.ct);
+  }
+  if (!R.sos || !['dif', 'v2', 'esito', 'unico', 'moneta'].includes(R.s)) return;
+  if (R.sos.every(resta)) {
+    if (R.b?.turno && !resta(R.b.who[0])) lupTocca(R);
+    return;
+  }
   R.b = R.cv = null;
   basta(R);
   R.sos = R.sos.filter(resta);
-  if (R.sos.length > 1) lupDifesa(R, '');
-  else lupSospetti(R, R.sos);
+  lupSospetti(R, 1);
 };
 
+/* le schermate della TV */
+const facciaV = i => (i === NESSUNO ? `<span class="av nulla" aria-hidden="true">${ico('ban')}</span>` : av(i));
+const N2 = i => (i === NESSUNO ? 'Nessuno' : N(i));
+// i nomi con i voti che arrivano: sotto ognuno, chi l'ha votato. toccano: si vota toccando un nome sulla TV
+const urna = (R, { L, voti, toccano, conta: soli }) => {
+  const c = soli || contati(voti),
+    cima = Math.max(0, ...L.map(i => c[i] || 0)),
+    tot = Math.max(1, cima),
+    n = L.length,
+    col = n < 6 ? n : n < 9 ? 4 : n < 13 ? 6 : n < 22 ? 7 : 8,
+    posti = n < 6 ? 14 : n < 13 ? 8 : 6;
+  return `<div class="urna ${n < 6 ? 'pochi' : n > 12 ? 'tanti' : ''}" style="--c:${col}">${L.map(i => {
+    const q = c[i] || 0,
+      chi = soli ? [] : Object.keys(voti).filter(x => voti[x] === i),
+      tag = toccano && i !== toccano ? 'button' : 'div';
+    return `<${tag} class="scheda ${q && q === cima ? 'cima' : ''}" ${tag === 'button' ? `data-a="manV" data-v="${i}"` : ''}><i class="livello" data-chi="${i}" style="height:${Math.round((q / tot) * 100)}%"></i><span class="chi">${facciaV(i)}<b>${N2(i)}</b></span><b class="quantiV">${q || ''}</b><span class="da">${chi
+      .slice(0, posti)
+      .map(x => `<span class="gett" data-voto="${x}|${i}" title="${N(x)}">${av(x)}</span>`)
+      .join('')}${chi.length > posti ? `<small>+${chi.length - posti}</small>` : ''}</span></${tag}>`;
+  }).join('')}</div>`;
+};
+const votoLive = R => {
+  const l = R.lv,
+    b = R.b,
+    voti = { ...l.v, ...b.v },
+    chi = b.who[0];
+  if (l.modo === 'segreto') return votoView(R);
+  if (b.turno) {
+    const poi = l.ord.slice(l.i + 1).find(i => votaUno(R, i)),
+      ult = chi in b.v ? chi : l.ult,
+      tocca = R.man && !(!lupTel() && narrTel()) ? chi : null;
+    return `<div class="tocca-a">${av(chi)}<p class="big l">Vota ${N(chi)}</p>${poi ? `<span class="mu mid">poi ${N(poi)}</span>` : ''}</div>${
+      R.man
+        ? mid(tocca ? `${N(chi)} dice un nome ad alta voce: toccatelo qui.` : `${N(chi)} dice un nome ad alta voce.`, 'mu')
+        : R.end || R.rest != null
+          ? time('breve')
+          : ''
+    }${urna(R, { L: l.o, voti, toccano: tocca })}<p class="mid ultimoV" role="status">${ult ? `<b>${N(ult)}</b> ha votato <b>${N2(voti[ult])}</b>` : '&nbsp;'}</p>${btn('chiudiV', 'Salta il suo voto', 'sm')}`;
+  }
+  const w = chiVota(b),
+    manca = w.filter(i => !(i in b.v)),
+    aVoce = manca.filter(i => !tel(i));
+  return `${b.corre ? time('breve') : ''}${
+    R.man
+      ? mid(`<b>${N(R.man)}</b> dice un nome ad alta voce: toccatelo qui.`)
+      : manca.length && manca.length < 5
+        ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`, 'mu')
+        : mid(`Hanno votato <b>${w.length - manca.length} su ${w.length}</b>`, 'mu')
+  }${urna(R, { L: l.o, voti, toccano: R.man })}${
+    aVoce.length && !R.man
+      ? `<div class="row ${aVoce.length > 8 ? 'many' : ''}"><span class="mu">Senza telefono</span>${aVoce.map(i => chip(i, 'man', false)).join('')}</div>`
+      : ''
+  }${R.man ? '' : btn('chiudiV', 'Chiudi il voto', manca.length ? 'sm' : 'pri')}`;
+};
 const contaView = R =>
-  `${mid('Al tre indicate tutti insieme. Per ogni dito puntato, tocca il nome.')}<div class="row conta-v">${nomiCv(R)
+  `${mid('Al tre indicate tutti insieme. Per ogni dito puntato, toccate il nome.')}<div class="row conta-v">${nomiCv(R)
     .map(i => {
       const n = quantiV(R, i);
-      return `<button class="chip" data-a="contaV" data-v="${i}" aria-pressed="${!!n}">${av(i)}${N(i)}<b class="voti">${n}</b></button>`;
+      return `<button class="chip" data-a="contaV" data-v="${i}" aria-pressed="${!!n}">${facciaV(i)}${N2(i)}<b class="voti">${n}</b></button>`;
     })
     .join(
       '',
     )}</div>${row(btn('contaF', `Conferma: ${R.cv.v.length} ${R.cv.v.length === 1 ? 'voto' : 'voti'} su ${R.cv.max}`, R.cv.v.length ? 'pri' : ''), R.cv.v.length ? btn('contaX', 'Togli l’ultimo', 'sm') : '')}`;
+const nomiCv = R => R.cv.o.filter(i => i === NESSUNO || vivo(R, i));
+const quantiV = (R, i) => R.cv.v.filter(x => x === i).length;
+// la moneta gira e si ferma sul nome estratto. Se la pagina si ridisegna a metà, riprende dal punto giusto
+const monetaView = R => {
+  const { fra, presi, poi } = R.mon,
+    passati = Math.max(0, SORTE - ((R.rest ?? R.end - Date.now()) || 0) / 1000),
+    da = `--da:${(-passati).toFixed(1)}s`,
+    esito =
+      poi === 'rogo'
+        ? `Al rogo va ${N(presi[0])}`
+        : presi.length > 1
+          ? `Al ballottaggio vanno ${NN(presi)}`
+          : `Al ballottaggio${R.sos.length ? ` con ${N(R.sos[0])}` : ''} va ${N(presi[0])}`;
+  return `${big('Pari merito', 'l')}${storia(R)}${
+    fra.length === 2
+      ? `<div class="testacroce" style="${da}"><div class="moneta ${presi[0] === fra[0] ? 'testa' : 'croce'}"><span>${av(fra[0])}<b>${N(fra[0])}</b></span><span>${av(fra[1])}<b>${N(fra[1])}</b></span></div></div>`
+      : `<div class="estrai ${fra.length > 8 ? 'tanti' : ''}" style="${da};--n:${fra.length}">${fra.map((i, k) => `<div class="${presi.includes(i) ? 'preso' : ''}" style="--k:${k}">${av(i)}<b>${N(i)}</b></div>`).join('')}</div>`
+  }<p class="big l dopoSorte" style="${da}">${esito}</p>${mid(fra.length === 2 ? 'Metà probabilità a testa' : 'Stessa probabilità per tutti', 'mu')}`;
+};
 const lupVotoView = R => {
   const L = R.L,
-    voto = () => (R.cv ? contaView(R) : R.b ? votoView(R) : ''),
+    voto = () => (R.cv ? contaView(R) : R.b ? votoLive(R) : ''),
     gufo = L.gufo && vivo(R, L.gufo) ? L.gufo : null,
     facce = c =>
-      `<div class="cast ${R.sos.length > 2 ? 'many' : ''} ${c}">${R.sos.map((i, k) => `<div class="${c === 'difese' ? (k < R.d ? 'fatto' : k === R.d ? 'ora' : '') : ''}">${av(i)}<p class="big">${N(i)}</p>${R.ct ? `<p class="mu mid">${R.ct[i] ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : ''}${i === gufo ? `${R.ct[i] ? ', ' : ''}scelto dal gufo` : ''}</p>` : ''}</div>`).join('')}</div>`;
+      `<div class="cast ${c}">${R.sos.map((i, k) => `<div class="${c === 'difese' ? (k < R.d ? 'fatto' : k === R.d ? 'ora' : '') : ''}">${av(i)}<p class="big">${N(i)}</p><p class="mu mid">${[R.ct?.[i] && R.fase === 'v1' ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : '', i === gufo ? 'scelto dal gufo' : ''].filter(Boolean).join(', ')}</p></div>`).join('')}</div>`;
   if (R.s === 'v1')
-    return `${big('Chi sospettate?', 'l')}${mid(`I due più votati vanno al ballottaggio, tre se c’è pari merito.${gufo ? ` Il gufo ha già scelto <b>${N(gufo)}</b>.` : ''}`, 'mu')}${voto()}`;
-  if (R.s === 'lampo') return `${big('Voto lampo', 'l')}${storia(R)}${time()}${voto()}`;
+    return `${big('Chi sospettate?', 'l')}${gufo ? mid(`Il gufo ha già scelto <b>${N(gufo)}</b>: va al ballottaggio.`, 'mu') : ''}${voto()}`;
+  if (R.s === 'esito') {
+    const chi = Object.keys(R.ct).sort((a, b) => R.ct[b] - R.ct[a]);
+    return `${big(R.fase === 'v2' ? 'Il voto è chiuso' : 'I voti', 'l')}${chi.length ? urna(R, { L: chi.slice(0, 16), voti: R.lv.v, conta: R.lv.modo === 'segreto' && R.ct }) : mid('Nessuno ha votato')}${btn('lupEs', 'Avanti', 'pri')}`;
+  }
   if (R.s === 'dif') {
     const parla = R.end || R.rest != null,
       chi = R.sos[R.d],
-      poi = R.sos[R.d + 1],
-      sec = R.ri ? 10 : 20;
-    return `${big(R.ri ? 'Parità: ultima difesa' : 'Ballottaggio', 'l')}${storia(R)}${facce('difese')}${
+      poi = R.sos[R.d + 1];
+    return `${big('Ballottaggio', 'l')}${storia(R)}${facce('difese')}${
       parla
         ? time() + row(btn('difVia', poi ? `Ha finito, tocca a ${N(poi)}` : 'Ha finito, si vota', 'pri'))
         : chi
-          ? row(btn('difVia', `Si difende ${N(chi)}: ${sec} secondi`, 'pri'), btn('lupV2', 'Salta le difese', 'sm'))
+          ? row(btn('difVia', `Si difende ${N(chi)}: 20 secondi`, 'pri'), btn('lupV2', 'Salta le difese', 'sm'))
           : btn('lupV2', 'Si vota: chi va al rogo?', 'pri')
     }`;
   }
   if (R.s === 'v2')
-    return `${big(R.ri ? 'Si rivota: chi va al rogo?' : 'Chi va al rogo?', 'l')}${mid(R.L.vivi.filter(i => !R.sos.includes(i)).length > 1 ? `Votano gli altri, non ${NN(R.sos)}.` : 'Siete rimasti in pochi: votano tutti, mai per sé.', 'mu')}${voto()}`;
+    return `${big('Chi va al rogo?', 'l')}${R.b?.turno ? '' : mid(R.lv.ord.some(i => R.sos.includes(i)) ? 'Siete rimasti in pochi: votano tutti, mai per sé.' : `Votano gli altri, non ${NN(R.sos)}.`, 'mu')}${voto()}`;
   if (R.s === 'unico')
     return `${big(`${N(R.sos[0])}: rogo o grazia?`, 'l')}${storia(R)}${facce('')}${R.b ? votoView(R) : `${mid('Votano gli altri per alzata di mano. In parità, grazia.')}${row(btn('lupUn', 'Rogo', 'pri', 'rogo'), btn('lupUn', 'Grazia', '', 'grazia'))}`}`;
-  return `${big('Decide la sorte', 'l')}${storia(R)}${facce('sorte')}`;
+  return monetaView(R);
+};
+// dopo ogni disegno si muove solo quello che è appena cambiato: il voto che arriva e il livello che sale
+const lupMosse = { k: '', visti: new Set(), alti: {} };
+const lupDopo = R => {
+  const k = `${R.id}|${R.L?.notte}|${R.fase}`,
+    M = lupMosse;
+  if (M.k !== k) Object.assign(M, { k, visti: new Set(), alti: {} });
+  for (const e of app.querySelectorAll('[data-voto]')) {
+    if (M.visti.has(e.dataset.voto)) continue;
+    M.visti.add(e.dataset.voto);
+    if (!calm)
+      e.animate(
+        [
+          { transform: 'translateY(-3.5rem) scale(2)', opacity: 0 },
+          { transform: 'none', opacity: 1 },
+        ],
+        { duration: 460, easing: 'cubic-bezier(.2,1.3,.4,1)' },
+      );
+  }
+  for (const e of app.querySelectorAll('.livello')) {
+    const c = e.dataset.chi,
+      h = e.style.height,
+      era = M.alti[c] || '0%';
+    if (era !== h && !calm) e.animate([{ height: era }, { height: h }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    M.alti[c] = h;
+  }
 };
 
 Object.assign(ACT, {
   lupV1: () => {
     const R = S.R;
     basta(R);
-    R.s = 'v1';
+    if (R.L.chiedi) {
+      R.s = 'gufo'; // il narratore ha usato il PC: il nome del gufo si dice adesso, davanti a tutti
+      return;
+    }
+    R.sos = [];
     R.ct = null;
-    R.sos = R.dentro = [];
     dico(R, racconta('voto'));
-    lupVota(R, elettori(R), { t: 'Chi sospetti?', s: 'Il voto è segreto. I più votati vanno al ballottaggio.', o: R.L.vivi });
+    lupVota(R, 'v1', elettori(R), [...R.L.vivi, ...(S.lup.obbligo ? [] : [NESSUNO])]);
+  },
+  lupEs: () => {
+    if (S.R.s === 'esito') lupConta(S.R, S.R.ct);
+  },
+  lupMon: () => {
+    const R = S.R;
+    if (R.s !== 'moneta') return;
+    const { presi, poi } = R.mon;
+    if (poi === 'rogo') return ACT.rogo(presi[0]);
+    R.sos.push(...presi);
+    lupSospetti(R);
   },
   difVia: () => {
     const R = S.R,
       parla = R.end || R.rest != null;
     basta(R);
     if (parla) R.d++;
-    if (R.d < R.sos.length) clock(R.ri ? 10 : 20);
+    if (R.d < R.sos.length) clock(20);
     else ACT.lupV2();
   },
   lupV2: () => {
     const R = S.R;
     basta(R);
-    R.s = 'v2';
-    let w = R.L.vivi.filter(i => !R.sos.includes(i));
-    if (w.length < 2) w = R.L.vivi;
-    lupVota(R, w, { t: R.ri ? 'Si rivota: chi va al rogo?' : 'Chi va al rogo?', o: R.sos });
+    let w = elettori(R).filter(i => vivo(R, i) && !R.sos.includes(i));
+    if (w.length < 2) w = elettori(R).filter(i => vivo(R, i));
+    lupVota(R, 'v2', w, R.sos);
   },
   lupUn: v => {
     const R = S.R;
@@ -191,18 +354,17 @@ Object.assign(ACT, {
   },
   contaX: () => S.R.cv.v.pop(),
   contaF: () => {
-    const R = S.R,
-      c = {};
-    if (!R.cv) return;
-    R.cv.v.forEach(i => (c[i] = (c[i] || 0) + 1));
-    lupConta(R, c);
+    const R = S.R;
+    if (R.cv) lupConta(R, contati(R.cv.v));
   },
-  rogo: (v, graziato) => {
+  // v chi esce; se non esce nessuno, salvo è chi ha avuto la grazia oppure 'pari'
+  rogo: (v, salvo) => {
     const R = S.R,
       L = R.L;
     basta(R);
     L.ultimo = v || null;
-    L.graziato = graziato || null;
+    L.graziato = salvo && salvo !== 'pari' ? salvo : null;
+    L.pari = salvo === 'pari';
     if (v) {
       L.rogo = v;
       L.eraLupo = eLupo(R, v);
@@ -214,9 +376,10 @@ Object.assign(ACT, {
       R,
       v
         ? racconta('rogo', { nome: name(v) }) + (L.cac ? ' ' + racconta('cacciatore', { nome: name(v) }) : '')
-        : graziato
-          ? racconta('grazia', { nome: name(graziato) })
-          : '',
+        : L.graziato
+          ? racconta('grazia', { nome: name(salvo) })
+          : racconta('nessuno'),
     );
+    lupAvanti(R);
   },
 });

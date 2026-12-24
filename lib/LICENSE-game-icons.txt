@@ -1,0 +1,13 @@
+Le figure delle carte di Lupus in fabula (js/comune/carte-ruolo.js) partono da icone di
+https://game-icons.net, licenza Creative Commons Attribution 3.0 (CC BY 3.0):
+https://creativecommons.org/licenses/by/3.0/
+
+Autori:
+  Lorc           wolf-head, crystal-ball, surrounded-shield, candle-skull, imp-laugh, duality-mask
+  Delapouite     farmer, shaking-hands, rat
+  Caro Asercion  barn-owl
+  Carl Olsen     crossbow
+  Cathelineau    witch-face
+
+Modifiche: colori, misure e posizione; al topo (rat) è stata tolta la coda; intorno sono stati
+aggiunti sfondo, cornice e simboli nostri.
