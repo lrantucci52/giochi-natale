@@ -650,3 +650,132 @@
     grid-column: 1;
   }
 }
+/* i giochi, dove lo schermo è stretto */
+.daltel i {
+  white-space: nowrap;
+}
+@media (max-width: 1000px) and (orientation: portrait) {
+  .quattro > div {
+    gap: 0.8rem;
+    padding-inline: 1.1rem;
+  }
+  .trisboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .trisboard .tris {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: min(100%, 44vh);
+    justify-self: center;
+  }
+}
+@media (max-width: 640px) {
+  .partita .top h1 small {
+    display: none;
+  }
+  .daltel {
+    display: block;
+    padding: 0.2rem 0;
+    line-height: 1.35;
+  }
+  .daltel .i {
+    display: none;
+  }
+  .daltel i {
+    margin-left: 0.4em;
+  }
+  /* chi gioca: volto, nome e cambio su una riga */
+  .cast > div,
+  .cast:has(~ .card) > div {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 14px;
+    align-items: center;
+    justify-items: start;
+    width: 100%;
+    padding: 0.5rem 0;
+    text-align: left;
+  }
+  .cast .av {
+    grid-row: 1 / 3;
+  }
+  .cast p {
+    grid-column: 2;
+    text-align: left;
+    line-height: 1.15;
+  }
+  .cast .mu {
+    align-self: end;
+    font-size: 15px;
+  }
+  .cast .btn {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .cinque.quattro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cinque.quattro > div {
+    grid-column: auto;
+  }
+  .cinque.quattro > :last-child {
+    grid-column: 1 / -1;
+  }
+  .quattro > div {
+    min-width: 0;
+    min-height: 4.4rem;
+    gap: 0.7rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 17px;
+    hyphens: auto;
+  }
+  .trisboard .tris {
+    width: min(100%, 38vh);
+  }
+  .trisboard .lato {
+    padding: 0.6rem;
+  }
+  .trisboard .lato .segno {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .trisboard .n {
+    font-size: 40px;
+  }
+  .scheda .tizio b,
+  .pochi .scheda .tizio b {
+    font-size: 16px;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+  .pochi .scheda {
+    min-height: 8rem;
+  }
+}
+@media (max-height: 500px) {
+  .partita .top h1 small {
+    display: none;
+  }
+  .big.boom {
+    font-size: 34vh;
+  }
+  .quattro > div {
+    min-height: 3.4rem;
+    padding-block: 0.5rem;
+    font-size: 17px;
+  }
+  .partita main {
+    padding-top: 0;
+  }
+  .trisboard {
+    grid-template-columns: minmax(0, 1fr) 46vh minmax(0, 1fr);
+  }
+  /* la corsa si guarda, le quote si sono già viste */
+  .cavalli.corsa {
+    height: calc(100vh - 6.5rem);
+    min-height: 0;
+  }
+  .corsa .cavschede {
+    display: none;
+  }
+}
