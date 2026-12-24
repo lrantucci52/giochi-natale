@@ -59,7 +59,7 @@
   stroke-linejoin: round;
   paint-order: stroke;
 }
-.girella .chip[aria-pressed="true"] {
+.girella .chip[aria-pressed='true'] {
   background: var(--card);
   color: inherit;
 }
@@ -105,10 +105,10 @@
   .girella .lista input {
     flex: 1 1 calc(100% - 6rem);
   }
-  .girella .lista [data-a="girX"] {
+  .girella .lista [data-a='girX'] {
     order: 1;
   }
-  .girella .lista input ~ :not([data-a="girX"]) {
+  .girella .lista input ~ :not([data-a='girX']) {
     order: 2;
   }
 }

@@ -84,7 +84,7 @@
   color: var(--tx);
 }
 .vota .si .av::after {
-  content: "";
+  content: '';
   position: absolute;
   right: -0.12em;
   bottom: -0.12em;
@@ -108,11 +108,11 @@
   gap: 1rem;
   height: 2.4rem;
   padding-inline: 1.1rem;
-  border-radius: 0.9rem;
+  border-radius: var(--r-s);
   background: var(--card);
   overflow: hidden;
   font-size: max(15px, 1.2rem);
-  font-weight: 650;
+  font-weight: 600;
 }
 .barre i {
   position: absolute;
@@ -158,7 +158,7 @@
   width: 100%;
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 1rem 2.8rem;
   justify-content: center;
 }
 .cast > div {
@@ -166,10 +166,8 @@
   justify-items: center;
   align-content: start;
   gap: 0.6rem;
-  background: var(--card);
-  border-radius: 1.9rem;
-  padding: 2rem 2.6rem 1.5rem;
-  min-width: min(100%, 21rem);
+  padding: 0.6rem 2rem;
+  min-width: min(100%, 18rem);
 }
 .cast .av {
   font-size: 3.1rem;
@@ -189,8 +187,8 @@
   gap: 0 1.3rem;
   justify-items: start;
   align-items: center;
-  padding: 1rem 1.5rem;
-  border-radius: 1.5rem;
+  padding: 0;
+  min-width: 0;
 }
 .cast:has(~ .card) .av {
   grid-row: 1 / 3;
@@ -231,7 +229,7 @@
 }
 .opt {
   background: var(--card);
-  border-radius: 1.3rem;
+  border-radius: var(--r-m);
   padding: 1.3rem 1.4rem;
   text-align: left;
   font-size: 1.1rem;
@@ -256,7 +254,7 @@
   width: 100%;
 }
 .halves > div {
-  border-radius: 1.9rem;
+  border-radius: var(--r-l);
   padding: 2.8rem 1.6rem;
   color: #fff;
   display: grid;
@@ -276,7 +274,7 @@
 }
 .halves .n {
   font-size: 3.4rem;
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1;
 }
 .halves .chip {
@@ -317,7 +315,7 @@
 }
 .risp p {
   background: var(--card);
-  border-radius: 1.2rem;
+  border-radius: var(--r-m);
   padding: 1rem 1.2rem;
   font-size: 1.25rem;
   font-weight: 600;
@@ -326,14 +324,23 @@
 }
 .risp button {
   background: var(--card);
-  border-radius: 1.2rem;
+  border-radius: var(--r-m);
   padding: 1rem 1.2rem;
   font-size: 1.25rem;
   font-weight: 600;
   text-align: left;
   overflow-wrap: anywhere;
 }
-.risp button[aria-pressed="true"],
+/* tante risposte: tutte in una schermata */
+.risp:has(> :nth-child(10)) > * {
+  padding: 0.7rem 1rem;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+.risp:has(> :nth-child(10)) {
+  gap: 0.6rem;
+}
+.risp button[aria-pressed='true'],
 .risp .giusta {
   background: var(--gnf);
   color: #fff;
@@ -354,7 +361,7 @@
   font-size: 1.05rem;
   padding: 0.4rem 0.9rem;
   line-height: 1.2;
-  border-radius: 0.9rem;
+  border-radius: var(--r-s);
 }
 .boom {
   animation: sh 0.5s;
@@ -405,7 +412,7 @@
   transition: transform 0.09s;
 }
 .partita:has(.miccia, .mano.viva)::before {
-  content: "";
+  content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -424,8 +431,8 @@
   color: #fff;
 }
 .partita:has(.boom) .pri,
-.partita:has(.boom) .chip[aria-pressed="true"],
-.partita:has(.boom) .seg button[aria-pressed="true"] {
+.partita:has(.boom) .chip[aria-pressed='true'],
+.partita:has(.boom) .seg button[aria-pressed='true'] {
   background: #fff;
   color: #8f0b14;
 }
@@ -458,7 +465,7 @@
   color: #111;
   border: 0.9rem solid var(--g);
   font-size: 6.2rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -481,7 +488,7 @@
   display: grid;
   place-items: center;
   min-height: min(3.7rem, 5.7vh);
-  border-radius: 0.75rem;
+  border-radius: var(--r-s);
   background: var(--card);
   color: var(--mu);
   font-weight: 600;
@@ -504,7 +511,7 @@
 }
 .tappe div {
   background: var(--card);
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   padding: 0.6rem 1rem;
   text-align: left;
   box-shadow: inset 0 0 0 0.14rem transparent;
@@ -526,7 +533,7 @@
   white-space: nowrap;
 }
 .tappe .si b::after {
-  content: "";
+  content: '';
 }
 /* indovina chi */
 .scacchi {
@@ -543,7 +550,7 @@
   gap: 0.35rem;
   min-height: min(6.6rem, 11.5vh);
   padding: 0.5rem 0.6rem;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: var(--card);
   text-align: center;
   position: relative;
@@ -596,7 +603,7 @@
   justify-items: center;
   gap: 0.3rem;
   padding: 1.2rem 1.8rem;
-  border-radius: 1.4rem;
+  border-radius: var(--r-m);
   background: var(--card);
   box-shadow: inset 0 0.35rem 0 var(--h);
 }
@@ -612,7 +619,7 @@
 }
 .casella b {
   font-size: 1.12rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
@@ -680,7 +687,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-weight: 650;
+  font-weight: 600;
   font-size: 1.2rem;
   margin-bottom: 0.4rem;
 }
@@ -713,7 +720,7 @@
 }
 .quiz button,
 .quiz span {
-  border-radius: 1.1rem;
+  border-radius: var(--r-m);
 }
 .quiz button {
   background: var(--g);
@@ -805,7 +812,7 @@
 .btn.stop {
   font-size: 3rem;
   padding: 1.1rem 5rem;
-  border-radius: 1.6rem;
+  border-radius: var(--r-l);
 }
 .prova {
   display: inline-flex;
@@ -815,7 +822,7 @@
 /* prima pagina: giocare o guardare */
 .lista.soft {
   width: min(100%, 58rem);
-  border-radius: 1.5rem;
+  border-radius: var(--r-l);
 }
 .soft > div {
   gap: 1.2rem;
@@ -825,7 +832,7 @@
   flex: none;
   width: 3.2rem;
   height: 3.2rem;
-  border-radius: 0.9rem;
+  border-radius: var(--r-s);
 }
 .soft .icona .i {
   width: 1.8rem;
@@ -833,7 +840,7 @@
 }
 .soft .g {
   font-size: 1.4rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .soft .g small {
@@ -866,7 +873,7 @@
 }
 /* Lupus: frasi da leggere, guida del narratore, spiegazione dei ruoli, conteggio dei voti */
 .storia {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-size: clamp(18px, 1.75rem, 60px);
   line-height: 1.32;
@@ -880,7 +887,7 @@
   border-radius: 0.4rem 1.1rem 1.1rem 0.4rem;
   padding: 1rem 1.4rem;
   text-align: left;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: clamp(18px, 1.6rem, 56px);
   line-height: 1.3;
 }
@@ -951,7 +958,7 @@ dialog .carta {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-[aria-pressed="true"] > .voti {
+[aria-pressed='true'] > .voti {
   background: #ffffff38;
 }
 .carta {
@@ -994,12 +1001,12 @@ dialog .carta {
   gap: 1.2rem;
   min-height: 6.4rem;
   padding: 0.9rem 1.5rem;
-  border-radius: 1.3rem;
+  border-radius: var(--r-m);
   background: var(--h);
   color: #fff;
   text-align: left;
   font-size: clamp(18px, 1.75rem, 80px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
   transition: opacity 0.4s;
@@ -1040,7 +1047,7 @@ dialog .carta {
   align-items: center;
   gap: 0.9rem;
   padding: 0.45rem 1.2rem;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: var(--card);
   font-size: clamp(16px, 1.25rem, 56px);
   font-weight: 600;
@@ -1111,7 +1118,7 @@ dialog .carta {
 #foglio {
   width: min(calc(100vh - 11.5rem), 56vw);
   aspect-ratio: 1;
-  border-radius: 1.6rem;
+  border-radius: var(--r-l);
   background: #fff;
   box-shadow: 0 0 0 1px var(--sep);
 }
@@ -1146,7 +1153,7 @@ dialog .carta {
 .galleria img {
   width: 100%;
   display: block;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: #fff;
 }
 .galleria figcaption {
@@ -1202,7 +1209,7 @@ dialog .carta {
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 1.2rem;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: var(--card);
 }
 .dette p {
@@ -1242,7 +1249,7 @@ dialog .carta {
   align-items: center;
   gap: 1.5rem;
   padding: 0.8rem 1.6rem;
-  border-radius: 1.2rem;
+  border-radius: var(--r-m);
   background: var(--card);
 }
 .rilanci .big {
@@ -1275,7 +1282,7 @@ dialog .carta {
   max-width: 100%;
   margin: 0;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: #fff;
   color: #111;
   box-shadow: 0 1.2rem 3.5rem #0004;
@@ -1385,7 +1392,7 @@ dialog .carta {
 .provini button {
   padding: 0;
   overflow: hidden;
-  border-radius: 1.2rem;
+  border-radius: var(--r-m);
   background: var(--card);
 }
 .provini img {
@@ -1404,7 +1411,7 @@ dialog .carta {
   background: var(--g);
   color: #fff;
   font-size: clamp(80px, 10rem, 700px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 .nomdue {
@@ -1453,7 +1460,7 @@ dialog .carta {
   gap: 0.8rem;
   min-height: 44px;
   padding: 0.7rem 1.2rem;
-  border-radius: 1.1rem;
+  border-radius: var(--r-m);
   background: var(--card);
   text-align: left;
   transition: opacity 0.25s;
@@ -1465,7 +1472,7 @@ dialog .carta {
 .parole b {
   display: block;
   font-size: clamp(17px, 1.6rem, 80px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -1513,7 +1520,7 @@ dialog .carta {
 .parole.fitta > button {
   gap: 0.5rem;
   padding: 0.3rem 0.8rem;
-  border-radius: 0.8rem;
+  border-radius: var(--r-s);
 }
 .parole.fitta b {
   font-size: clamp(15px, 1.05rem, 60px);
@@ -1549,7 +1556,7 @@ dialog .carta {
   align-items: center;
   min-height: 44px;
   padding: 0.4rem 1rem;
-  border-radius: 0.9rem;
+  border-radius: var(--r-s);
   background: var(--fill);
   font-size: max(15px, 1.05rem);
   font-weight: 600;
@@ -1569,7 +1576,7 @@ dialog .carta {
   width: 100%;
   min-height: 44px;
   padding: 0.4rem 1rem;
-  border-radius: 0.9rem;
+  border-radius: var(--r-s);
   background: var(--fill);
   font-size: max(15px, 1.05rem);
   font-weight: 600;
@@ -1618,7 +1625,7 @@ dialog .carta {
 }
 .comanda .sottoz p {
   flex: 1 0 100%;
-  font-weight: 650;
+  font-weight: 600;
 }
 /* tris: il campo in mezzo, ai lati chi gioca con il punteggio */
 .trisboard {
@@ -1633,7 +1640,7 @@ dialog .carta {
   justify-items: center;
   gap: 0.3rem;
   padding: 1.4rem 1rem;
-  border-radius: 1.6rem;
+  border-radius: var(--r-l);
   opacity: 0.6;
   transition:
     opacity 0.25s,
@@ -1662,7 +1669,7 @@ dialog .carta {
 }
 .trisboard .n {
   font-size: clamp(44px, 6rem, 280px);
-  font-weight: 750;
+  font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -1683,7 +1690,7 @@ dialog .carta {
   height: 4.4rem;
   color: var(--g);
 }
-/* l'inizio di un gioco: il suo colore e la sua icona (js/tv/sipario.js) */
+/* l'inizio di un gioco: il suo colore e la sua figura (js/tv/sipario.js) */
 .sipario {
   position: fixed;
   inset: 0;
@@ -1692,18 +1699,22 @@ dialog .carta {
   place-content: center;
   justify-items: center;
   gap: 1.6rem;
-  background: var(--g);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--g) 86%, #fff),
+    var(--g) 45%,
+    color-mix(in srgb, var(--g) 72%, #000)
+  );
   color: #fff;
   pointer-events: none;
 }
-.sipario .i {
-  width: clamp(80px, 9rem, 420px);
-  height: clamp(80px, 9rem, 420px);
-  stroke-width: 1.75;
+.sipario img {
+  width: min(26rem, 80vw, 80vh);
+  height: auto;
 }
 .sipario b {
   font-size: clamp(34px, 4.6rem, 220px);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.03em;
   text-align: center;
 }

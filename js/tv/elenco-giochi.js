@@ -128,6 +128,9 @@ const semplice = t =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/’/g, "'");
 const infoG = k => TINFO[k] || G[k];
+// la figura di un gioco, composta con tests/figure.js. Si scarica solo quando sta per vedersi
+const figura = k =>
+  `<img class="figura" src="figure/${k}.webp" alt="" width="560" height="420" loading="lazy" decoding="async" draggable="false">`;
 // sette giochi per quanti siete: prima quelli non ancora fatti stasera. L’oca sta sempre in primo piano
 const perVoi = () => {
   const n = veri().filter(p => !p.off).length,
@@ -145,7 +148,7 @@ const scheda = (k, piccola, vetrina) => {
       G[k] && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}"><span class="icona">${ico(t.ic)}</span><b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}<b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));
@@ -171,7 +174,7 @@ const elencoView = () => {
           `<section><h2>${t}</h2>${L.filter(k => TILES.includes(k) && (!scelgo || siSceglie(k)))
             .map(
               k =>
-                `<button style="--g:${infoG(k).c}" ${scelgo ? `data-a="spuntaG" aria-pressed="${scelti().includes(k)}"` : `data-a="${G[k] ? 'play' : 'go'}"`} data-v="${k}"><span class="icona">${ico(infoG(k).ic)}</span><b>${infoG(k).n}</b>${scelti().includes(k) || scelgo ? `<i class="segno">${scelti().includes(k) ? ico('check') : ''}</i>` : ''}</button>`,
+                `<button style="--g:${infoG(k).c}" ${scelgo ? `data-a="spuntaG" aria-pressed="${scelti().includes(k)}"` : `data-a="${G[k] ? 'play' : 'go'}"`} data-v="${k}"><span class="icona">${ico(infoG(k).ic)}</span><b>${infoG(k).n.replace(/ che…$/, '…')}</b>${scelti().includes(k) || scelgo ? `<i class="segno">${scelti().includes(k) ? ico('check') : ''}</i>` : ''}</button>`,
             )
             .join('')}</section>`,
       )

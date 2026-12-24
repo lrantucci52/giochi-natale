@@ -62,7 +62,7 @@ main:focus {
   gap: 0.5em;
   min-height: 44px;
   padding: 0.55em 1.2em;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--fill);
   font-weight: 600;
   transition:
@@ -94,7 +94,7 @@ main:focus {
   border-radius: 50%;
   background: var(--h);
   color: #fff;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0;
   position: relative;
 }
@@ -108,7 +108,7 @@ main:focus {
   transition: background 0.2s;
 }
 .sw::after {
-  content: "";
+  content: '';
   position: absolute;
   width: 27px;
   height: 27px;
@@ -119,11 +119,11 @@ main:focus {
   box-shadow: 0 2px 6px #0004;
   transition: transform 0.2s;
 }
-.sw[aria-checked="true"],
+.sw[aria-checked='true'],
 .sw:checked {
   background: #2fa84f;
 }
-.sw[aria-checked="true"]::after,
+.sw[aria-checked='true']::after,
 .sw:checked::after {
   transform: translateX(20px);
 }
@@ -133,11 +133,11 @@ input.sw {
   margin: 0;
   cursor: pointer;
 }
-input[type="text"],
-input[type="number"] {
+input[type='text'],
+input[type='number'] {
   background: var(--fill);
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   padding: 0.6em 0.85em;
   min-height: 44px;
   font-size: max(16px, 1em);
@@ -146,7 +146,7 @@ input[type="number"] {
 input::placeholder {
   color: var(--mu);
 }
-input[type="range"] {
+input[type='range'] {
   width: 100%;
   height: 44px;
   accent-color: var(--acf);
@@ -177,7 +177,7 @@ input[type="range"] {
   isolation: isolate;
 }
 .mare::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   grid-area: 2 / 2 / -1 / -1;
@@ -210,7 +210,7 @@ input[type="range"] {
   background: #ffffff2e;
 }
 .mare :is(.a, .c, .f)::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 8%;
   z-index: 2;
@@ -236,13 +236,7 @@ input[type="range"] {
   border-radius: 6px;
 }
 .mare .ora {
-  background: radial-gradient(
-    circle,
-    #ff3b30 14%,
-    #fff0 17% 36%,
-    #ff3b30 38% 46%,
-    #fff0 49%
-  );
+  background: radial-gradient(circle, #ff3b30 14%, #fff0 17% 36%, #ff3b30 38% 46%, #fff0 49%);
 }
 /* le navi stanno sopra l’acqua, i colpi sopra le navi */
 .nave {

@@ -24,7 +24,12 @@ fs.mkdirSync(O, { recursive: true });
     [NOMI.slice(0, N), TEMA],
   );
   const f = async (n, fn) => {
-    await p.evaluate(fn);
+    // una scena che non si apre più si segna, e si va avanti con le altre
+    const no = await p.evaluate(fn).then(
+      () => '',
+      e => e.message.split('\n')[0],
+    );
+    if (no) return void L.note('SCENA', `${n}: ${no}`);
     if (process.argv[6] && !new RegExp(process.argv[6]).test(n)) return;
     await att(120);
     const o = await p.evaluate(() => {
@@ -213,7 +218,7 @@ fs.mkdirSync(O, { recursive: true });
   await f('48mare2', () => {
     makeTeams(2);
     start('navale');
-    S.R.fmt = 2;
+    S.R.fmt = 1;
     ACT.navM();
     ACT.navV();
     const R = S.R;
@@ -398,6 +403,7 @@ fs.mkdirSync(O, { recursive: true });
     render();
   });
   await f('82tabucarta', () => {
+    S.segreti = 'gira';
     S.R.s = 2;
     S.R.i = TESTI.tabu.reduce(
       (a, x, i) => (x.t.length + x.v.join('').length > TESTI.tabu[a].t.length + TESTI.tabu[a].v.join('').length ? i : a),
@@ -407,12 +413,14 @@ fs.mkdirSync(O, { recursive: true });
     render();
   });
   await f('83tabufine', () => {
+    S.R.usc ||= [];
     for (let k = 0; k < 18; k++) ACT.tabuE(['si', 'si', 'no', 'passo'][k % 4]);
     stop();
     S.R.s = 3;
     render();
   });
   await f('84conosci', () => {
+    S.segreti = 'tel';
     S.con = 'scrivi';
     start('conosci');
     S.R.i = TESTI.conosci.findIndex(x => !x.o);

@@ -2,7 +2,7 @@
 .tavolino {
   display: block;
   width: min(100%, 64rem);
-  height: min(46vh, 34rem);
+  height: min(38vh, 34rem);
   padding: 0;
   border-radius: 2rem;
   background: var(--card);
@@ -56,7 +56,7 @@
   column-gap: 0.7rem;
   text-align: left;
   padding: 0.7rem 1rem;
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   background: var(--card);
 }
 .tabufine .i {
@@ -166,7 +166,7 @@
   width: 100%;
   min-height: 4.4rem;
   font-size: clamp(20px, 1.7rem, 80px);
-  border-radius: 1.3rem;
+  border-radius: var(--r-m);
 }
 .ocaturno {
   display: flex;
@@ -227,7 +227,7 @@
   display: flex;
   gap: 0.8rem;
   background: var(--card);
-  border-radius: 1.2rem;
+  border-radius: var(--r-m);
   padding: 0.9rem 1.1rem;
   font-size: max(15px, 1.05rem);
 }
@@ -286,7 +286,7 @@
 }
 .ocapiatta > div {
   position: absolute;
-  border-radius: 0.8rem;
+  border-radius: var(--r-s);
   color: #fff;
   padding: 0.3rem 0.5rem;
   display: flex;
@@ -312,6 +312,6 @@
     height: auto;
   }
 }
-[data-theme="light"] .tavolino {
+[data-theme='light'] .tavolino {
   background: #e3e3e9;
 }

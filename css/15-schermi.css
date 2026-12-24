@@ -87,7 +87,7 @@
   nav button span {
     display: none;
   }
-  nav button[aria-current="page"] span {
+  nav button[aria-current='page'] span {
     display: inline;
   }
   .card {
@@ -98,7 +98,8 @@
     font-size: 1rem;
   }
 }
-@media (max-height: 800px) and (min-width: 1001px) {
+/* schermi larghi: le misure in rem crescono con lo schermo, quindi il posto è lo stesso su un portatile e su una TV */
+@media (min-width: 1001px) {
   .top {
     padding-top: 1rem;
     padding-bottom: 0.5rem;
@@ -124,9 +125,6 @@
   }
   .blocco {
     padding: 1.1rem 1.5rem;
-  }
-  .many .chip {
-    min-height: 39px;
   }
   .premi {
     gap: 0.6rem;
@@ -171,13 +169,18 @@
     width: min(100%, 17rem);
   }
 }
+@media (max-height: 800px) and (min-width: 1001px) {
+  .many .chip {
+    min-height: 39px;
+  }
+}
 
 /* tablet dritto e telefono dritto: una colonna sola */
 @media (max-width: 1000px) and (orientation: portrait) {
   .add {
     flex-wrap: wrap;
   }
-  .add input[type="text"] {
+  .add input[type='text'] {
     flex: 1 1 100%;
   }
   .add .pri {
@@ -258,9 +261,7 @@
   .top {
     flex-wrap: nowrap;
     gap: 0.5rem;
-    padding: max(10px, env(safe-area-inset-top))
-      max(16px, env(safe-area-inset-right)) 8px
-      max(16px, env(safe-area-inset-left));
+    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   }
   .top h1 {
     min-width: 0;
@@ -324,7 +325,7 @@
   .quiz span {
     flex: 1 1 0;
     height: 46px;
-    border-radius: 12px;
+    border-radius: var(--r-m);
     font-size: 19px;
   }
   .big.boom {
@@ -386,7 +387,7 @@
   }
   .quiz button {
     font-size: 20px;
-    border-radius: 11px;
+    border-radius: var(--r-s);
   }
   .gradu > div {
     gap: 0.5rem;
@@ -449,8 +450,8 @@
   .tile b {
     font-size: 14px;
   }
-  .tile .icona {
-    width: 2.2rem;
+  .tile .figura {
+    width: 2.9rem;
     height: 2.2rem;
   }
   .casella b,
@@ -495,19 +496,25 @@
   }
   .grandi .tile {
     grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: center;
     gap: 0.15rem 0.9rem;
     padding: 0.9rem 1rem;
-    border-radius: 1.2rem;
+    border-radius: var(--r-m);
   }
-  .grandi .tile .icona {
-    grid-row: 1 / span 3;
-    width: 2.8rem;
-    height: 2.8rem;
-    margin: 0;
+  .grandi .tile .figura {
+    grid-area: 1 / 1 / span 4;
+    width: 6rem;
+    height: 4.5rem;
     align-self: center;
+    contain: none;
   }
   .grandi .tile b {
     font-size: 17px;
+  }
+  .grandi .note {
+    position: static;
+    font-size: 13px;
   }
   .grandi .tile small,
   .grandi .note {
@@ -522,13 +529,22 @@
   }
   .grandi .tile {
     grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: center;
     gap: 0.1rem 0.9rem;
     min-height: 0;
     padding: 0.8rem 1rem;
   }
-  .grandi .tile .icona {
-    grid-row: 1 / span 3;
-    margin: 0;
+  .grandi .tile .figura {
+    grid-area: 1 / 1 / span 4;
+    width: 6rem;
+    height: 4.5rem;
+    align-self: center;
+    contain: none;
+  }
+  .grandi .note {
+    position: static;
+    font-size: 13px;
   }
   .grandi .tile small,
   .grandi .note {
@@ -560,10 +576,9 @@
 @media (max-width: 620px) {
   .grandi .vetrina {
     grid-column: auto;
-    padding-right: 42%;
   }
-  .grandi .vetrina::after {
-    width: 40%;
+  .grandi .vetrina b {
+    font-size: 21px;
   }
 }
 /* i giochi scelti: l’etichetta sta sotto il testo, a fianco dell’icona */
@@ -602,5 +617,36 @@
     flex: 0 1 auto;
     flex-wrap: wrap;
     max-width: 100%;
+  }
+}
+/* il pannello laterale copre quasi tutto: l’avviso va in basso */
+@media (max-width: 1100px) {
+  body:has(#side:not([hidden])) #msg {
+    left: 50%;
+    top: auto;
+    bottom: 1.4rem;
+    max-width: 92vw;
+  }
+}
+@media (max-width: 1000px) and (min-width: 641px) and (min-height: 501px) {
+  .grandi .vetrina {
+    min-height: 15rem;
+  }
+}
+/* sui telefoni il gioco in primo piano ha la figura grande sopra il nome */
+@media (max-width: 640px) {
+  .grandi .tile.vetrina {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 1.2rem;
+  }
+  .grandi .tile.vetrina .figura {
+    grid-area: auto;
+    justify-self: center;
+    width: 13rem;
+    height: 9.5rem;
+  }
+  .grandi .tile.vetrina small,
+  .grandi .tile.vetrina .note {
+    grid-column: 1;
   }
 }

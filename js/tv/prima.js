@@ -107,7 +107,7 @@ const primaView = R => {
     qrQui = S.net && !anyTel() && (senzaTel || o.telefoni),
     capitani = capiVa(R.g),
     sq = (o.sqPuo || capitani) && pronte();
-  return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how
+  return `<div class="prima" style="--g:${o.c}"><div>${figura(R.g)}<h2>Come si gioca</h2><ol>${o.how
     .slice(0, 3)
     .map(x => `<li>${conTempo(R.g, x)}</li>`)
     .join(

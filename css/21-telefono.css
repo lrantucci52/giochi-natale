@@ -3,8 +3,7 @@ body {
   display: flex;
   flex-direction: column;
   font-size: 17px;
-  padding: max(14px, env(safe-area-inset-top)) 16px
-    max(20px, env(safe-area-inset-bottom));
+  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
 }
 header {
   display: flex;
@@ -60,7 +59,7 @@ main.c {
 }
 h1 {
   font-size: 32px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.12;
   text-wrap: balance;
@@ -90,7 +89,7 @@ h1 {
   align-items: center;
   gap: 10px;
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   padding: 13px 14px;
   min-height: 56px;
   font-weight: 600;
@@ -105,7 +104,7 @@ h1 {
 .o .av {
   font-size: 14px;
 }
-.o button[aria-pressed="true"] {
+.o button[aria-pressed='true'] {
   background: var(--acf);
   color: #fff;
 }
@@ -122,16 +121,16 @@ h1 {
 .o.x button:last-child {
   background: #d3303a;
 }
-.o.x button[aria-pressed="true"] {
+.o.x button[aria-pressed='true'] {
   outline: 4px solid var(--tx);
   outline-offset: 3px;
 }
-.o.x.f button[aria-pressed="false"] {
+.o.x.f button[aria-pressed='false'] {
   opacity: 0.45;
 }
 .seg2 {
   background: var(--card);
-  border-radius: 22px;
+  border-radius: var(--r-l);
   padding: 26px 20px;
   min-height: 210px;
   display: grid;
@@ -148,14 +147,14 @@ h1 {
 }
 .parola {
   font-size: 44px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.08;
   overflow-wrap: anywhere;
 }
 .n {
   font-size: 96px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.05em;
   line-height: 1;
   text-align: center;
@@ -168,7 +167,7 @@ h1 {
 }
 .lista {
   background: var(--card);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   overflow: hidden;
 }
 .lista label,
@@ -202,7 +201,7 @@ h1 {
   place-items: center;
   width: 76px;
   height: 76px;
-  border-radius: 20px;
+  border-radius: var(--r-l);
   background: var(--g);
   color: #fff;
   animation: su 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -214,7 +213,7 @@ h1 {
 .posto {
   margin-top: 10px;
   padding: 10px 18px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--card);
   color: var(--mu);
   font-weight: 500;
@@ -232,7 +231,7 @@ h1 {
   background: var(--gnf);
   color: #fff;
   font-size: 26px;
-  font-weight: 750;
+  font-weight: 700;
   z-index: 3;
   animation: su 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -246,7 +245,7 @@ h1 {
 .o.fitte button:not(.btn) {
   min-height: 50px;
   padding: 6px 7px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   font-size: 13.5px;
   line-height: 1.15;
   justify-content: center;
@@ -277,10 +276,10 @@ h1 {
   font-weight: 500;
   font-size: 14px;
 }
-.sqd[aria-pressed="true"] {
+.sqd[aria-pressed='true'] {
   background: var(--h) !important;
 }
-.sqd[aria-pressed="true"] small {
+.sqd[aria-pressed='true'] small {
   color: #fff;
 }
 .spunto {
@@ -296,9 +295,9 @@ h1 {
 }
 .btn.grande {
   min-height: 190px;
-  border-radius: 28px;
+  border-radius: var(--r-l);
   font-size: 30px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 .riga2 {
@@ -306,7 +305,7 @@ h1 {
   align-items: center;
   gap: 14px;
   background: var(--card);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 12px 14px;
   cursor: pointer;
 }
@@ -372,7 +371,7 @@ h1 {
   color: var(--mu);
 }
 /* personaggi abbassati */
-.o.via button[aria-pressed="true"] {
+.o.via button[aria-pressed='true'] {
   background: var(--card);
   color: var(--mu);
   opacity: 0.45;
@@ -395,7 +394,7 @@ h1 {
   background: #fff;
   color: #111;
   font-size: 38px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -0.04em;
 }
 .estratto h1 {
@@ -406,7 +405,7 @@ h1 {
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 3px;
   background: var(--card);
-  border-radius: 14px;
+  border-radius: var(--r-m);
   padding: 8px;
 }
 .cartella span {
@@ -451,7 +450,7 @@ h1 {
 }
 /* il dito prende la nave anche se tocca appena fuori */
 .porto .nave::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -4px;
 }
@@ -466,7 +465,7 @@ h1 {
 .posa {
   position: absolute;
   inset: 0;
-  border-radius: 8px;
+  border-radius: var(--r-s);
   background: #ffffff40;
   box-shadow: inset 0 0 0 2px #fff;
 }
@@ -556,7 +555,7 @@ body:has(.boom) {
   border-left: 5px solid #6c78ff;
   border-radius: 6px 16px 16px 6px;
   padding: 13px 16px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 20px;
   line-height: 1.32;
 }
@@ -571,7 +570,7 @@ body:has(.boom) {
 }
 .esito {
   background: var(--fill);
-  border-radius: 16px;
+  border-radius: var(--r-m);
   padding: 14px 16px;
   font-size: 22px;
   font-weight: 700;
@@ -597,7 +596,7 @@ body:has(.boom) {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-[aria-pressed="true"] > .voti {
+[aria-pressed='true'] > .voti {
   background: #ffffff38;
 }
 .ruoli {
@@ -647,7 +646,7 @@ body:has(.boom) {
   color: var(--tx);
   font:
     italic 700 1em Georgia,
-    "Times New Roman",
+    'Times New Roman',
     serif;
 }
 /* Trivia: quattro risposte colorate */
@@ -722,7 +721,7 @@ main.dis {
   min-width: 200px;
   aspect-ratio: 1;
   margin: 0 auto;
-  border-radius: 18px;
+  border-radius: var(--r-l);
   background: #fff;
   box-shadow: 0 0 0 1px var(--sep);
   touch-action: none;
@@ -742,14 +741,14 @@ main.dis {
   place-items: center;
 }
 .colori button::after {
-  content: "";
+  content: '';
   width: min(100%, 32px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--h);
   box-shadow: inset 0 0 0 1px #8886;
 }
-.colori [aria-pressed="true"]::after {
+.colori [aria-pressed='true']::after {
   box-shadow:
     0 0 0 3px var(--bg),
     0 0 0 6px var(--tx);
@@ -763,10 +762,10 @@ main.dis {
   height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--fill);
 }
-.attrezzi button[aria-pressed="true"] {
+.attrezzi button[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -779,12 +778,12 @@ main.dis {
 /* Carte senza vergogna */
 .frase {
   padding: 18px;
-  border-radius: 18px;
+  border-radius: var(--r-l);
   background: #16181f;
   box-shadow: 0 0 0 1px var(--sep);
   color: #fff;
   font-size: 21px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.38;
 }
@@ -813,7 +812,7 @@ main.dis {
 .carta1 {
   min-height: 74px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--card);
   box-shadow: 0 0 0 1px var(--sep);
   font-size: 15.5px;
@@ -908,8 +907,7 @@ body:has(#mis.giu:not([hidden])) main {
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-  padding: calc(env(safe-area-inset-top) + 24px) 22px
-    calc(env(safe-area-inset-bottom) + 24px);
+  padding: calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 24px);
   background: #26154a;
   color: #fff;
   text-align: center;
@@ -948,7 +946,7 @@ body:has(#mis.giu:not([hidden])) main {
   align-content: start;
   gap: 6px;
   padding: 8px 4px;
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--card);
   font-size: 13.5px;
   line-height: 1.15;
@@ -1004,13 +1002,13 @@ h1.corto {
   flex: none;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--card);
   color: var(--ac);
   font-size: 15px;
   font-weight: 600;
 }
-.salta[aria-pressed="true"] {
+.salta[aria-pressed='true'] {
   background: var(--acf);
   color: #fff;
 }
@@ -1019,7 +1017,7 @@ h1.corto {
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: #fff;
 }
 .quadro .istantanea {
@@ -1072,14 +1070,14 @@ h1.corto {
   min-width: 44px;
   min-height: 44px;
   padding: 0 8px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--card);
   color: inherit;
   font-size: 16px;
   font-weight: 600;
   white-space: nowrap;
 }
-.schede button[aria-pressed="true"] {
+.schede button[aria-pressed='true'] {
   background: var(--acf);
   color: #fff;
 }
@@ -1106,7 +1104,7 @@ h1.corto {
 .provini button {
   padding: 0;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: var(--card);
 }
 .provini img {
@@ -1115,7 +1113,7 @@ h1.corto {
   aspect-ratio: 4/3;
   object-fit: cover;
 }
-.provini button[aria-pressed="true"] {
+.provini button[aria-pressed='true'] {
   box-shadow: 0 0 0 4px var(--acf);
 }
 /* telefoni piccoli: l'immagine scelta accanto al titolo non serve grande, si vede subito l'elenco */
@@ -1154,11 +1152,11 @@ h1.corto {
   place-items: center;
   width: 58px;
   height: 58px;
-  border-radius: 16px;
+  border-radius: var(--r-m);
   background: #2f8f5b;
   color: #fff;
   font-size: 38px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
 }
 .nmtop p {
@@ -1174,7 +1172,7 @@ h1.corto {
 #nmT {
   flex: none;
   font-size: 30px;
-  font-weight: 750;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 #nmT:not(.poco) {
@@ -1216,7 +1214,7 @@ h1.corto {
   min-height: 46px;
   max-width: 100%;
   padding: 10px 15px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--card);
   font-weight: 600;
   line-height: 1.25;
@@ -1240,15 +1238,15 @@ h1.corto {
 .nmno button span {
   flex: none;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-s);
   background: var(--fill);
   color: var(--mu);
   font-size: 14px;
 }
-.nmno [aria-pressed="true"] b {
+.nmno [aria-pressed='true'] b {
   opacity: 0.45;
 }
-.nmno [aria-pressed="true"] span {
+.nmno [aria-pressed='true'] span {
   background: var(--acf);
   color: #fff;
 }
@@ -1262,7 +1260,7 @@ h1.corto {
 header .apricm {
   margin-left: auto;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--card);
   color: var(--ac);
   font-size: 15px;
@@ -1270,7 +1268,7 @@ header .apricm {
 header .apricm + .p {
   margin-left: 0;
 }
-header .apricm[aria-pressed="true"] {
+header .apricm[aria-pressed='true'] {
   background: var(--acf);
   color: #fff;
 }
@@ -1284,7 +1282,7 @@ header .libro .i {
   width: 24px;
   height: 24px;
 }
-header .libro[aria-pressed="true"] {
+header .libro[aria-pressed='true'] {
   color: var(--ac);
 }
 header .apricm + .libro,
@@ -1339,7 +1337,7 @@ main.c .cm {
   min-height: 46px;
   max-width: 100%;
   padding: 9px 15px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: var(--card);
   font-size: 16px;
   font-weight: 600;
@@ -1355,7 +1353,7 @@ main.c .cm {
 .k.ora {
   opacity: 0.55;
 }
-.k[aria-pressed="true"] {
+.k[aria-pressed='true'] {
   background: var(--acf);
   color: #fff;
 }
@@ -1419,7 +1417,7 @@ main.c .cm {
   text-align: center;
 }
 /* scelte giuste, non solo toccate */
-.verdi button[aria-pressed="true"] {
+.verdi button[aria-pressed='true'] {
   background: var(--gnf);
   color: #fff;
 }
@@ -1435,7 +1433,7 @@ main.c .cm {
   width: 40px;
   height: 40px;
   margin: 0;
-  border-radius: 11px;
+  border-radius: var(--r-s);
 }
 .k .icona .i {
   width: 22px;
@@ -1459,7 +1457,7 @@ main.c .cm {
   background: var(--g);
   color: #fff;
   font-size: 46px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   pointer-events: none;
   animation: lampo 1s ease-out forwards;
@@ -1490,17 +1488,17 @@ main.c .cm {
   display: flex;
   flex: none;
   padding: 3px;
-  border-radius: 12px;
+  border-radius: var(--r-m);
   background: var(--fill);
 }
 .tema .seg button {
   min-height: 38px;
   padding: 4px 11px;
-  border-radius: 9px;
+  border-radius: var(--r-s);
   font-size: 15px;
   font-weight: 600;
 }
-.tema .seg [aria-pressed="true"] {
+.tema .seg [aria-pressed='true'] {
   background: var(--bg);
 }
 /* le righe delle preferenze: il titolo e sotto la spiegazione, piccola */
@@ -1548,19 +1546,13 @@ main.largo {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  grid-template-rows: auto repeat(
-      var(--r),
-      clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
-    );
+  grid-template-rows: auto repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
   align-content: center;
   gap: 6px;
   margin: 0 -6px;
 }
 .tabq.miste {
-  grid-template-rows: repeat(
-    var(--r),
-    clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
-  );
+  grid-template-rows: repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
 }
 .tabq b {
   display: grid;
@@ -1579,7 +1571,7 @@ main.largo {
 .tabq button,
 .tabq i,
 .tabq span {
-  border-radius: 14px;
+  border-radius: var(--r-m);
 }
 .tabq button,
 .tabq i {
@@ -1624,7 +1616,7 @@ main.largo {
   border-radius: 99px;
   padding: 7px 16px;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .parola.gia {
   font-size: 19px;

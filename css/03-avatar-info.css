@@ -7,7 +7,7 @@
   place-items: center;
   font:
     italic 700 19px/1 Georgia,
-    "Times New Roman",
+    'Times New Roman',
     serif;
   color: var(--tx);
   position: relative;
@@ -15,22 +15,22 @@
   isolation: isolate;
 }
 .inf::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 7px;
   border-radius: 50%;
   background: var(--fill);
   z-index: -1;
 }
-.inf[aria-expanded="true"] {
+.inf[aria-expanded='true'] {
   color: #fff;
 }
-.inf[aria-expanded="true"]::before {
+.inf[aria-expanded='true']::before {
   background: var(--acf);
 }
 .es {
   background: var(--fill);
-  border-radius: 1rem;
+  border-radius: var(--r-s);
   padding: 0.8rem 1.1rem;
   text-align: left;
   font-size: max(16px, 1.2rem);
@@ -55,9 +55,7 @@
   clip-path: circle(50%);
   /* il colore scelto, con una luce morbida dall’alto */
   background: var(--s);
-  background:
-    radial-gradient(circle at 50% 12%, #ffffff8c, #fff0 62%),
-    color-mix(in srgb, var(--s) 78%, #fff);
+  background: radial-gradient(circle at 50% 12%, #ffffff8c, #fff0 62%), color-mix(in srgb, var(--s) 78%, #fff);
 }
 .av > .vis {
   position: absolute;
@@ -95,11 +93,11 @@
 }
 /* il cerchio è piccolo, ma si tocca comodo */
 .edav .tinte button::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -8px -3px;
 }
-.edav .tinte button[aria-pressed="true"] {
+.edav .tinte button[aria-pressed='true'] {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 4px var(--tx);
@@ -115,12 +113,12 @@
   height: 46px;
   min-height: 0;
   padding: 7px;
-  border-radius: 14px;
+  border-radius: var(--r-m);
   background: #a9a9b4; /* si devono vedere sia il cilindro nero sia l’aureola */
   display: grid;
   place-items: center;
 }
-.edav .cappelli button[aria-pressed="true"] {
+.edav .cappelli button[aria-pressed='true'] {
   box-shadow:
     0 0 0 2px var(--bg),
     0 0 0 4px var(--tx);
@@ -152,7 +150,7 @@
   white-space: nowrap;
   flex: none;
 }
-.edav .voci button[aria-pressed="true"] {
+.edav .voci button[aria-pressed='true'] {
   background: var(--fill);
   color: var(--tx);
 }
@@ -177,7 +175,7 @@
   border-radius: 50%;
   box-shadow: inset 0 0 0 3px transparent;
 }
-.edav .pezzi button[aria-pressed="true"] {
+.edav .pezzi button[aria-pressed='true'] {
   box-shadow: inset 0 0 0 3px var(--tx);
 }
 @media (max-width: 460px) {
