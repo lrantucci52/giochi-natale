@@ -83,3 +83,4 @@ addEventListener('pointerdown', () => {
 });
 addEventListener('hashchange', () => location.reload());
 avvio();
+Visite.conta('telefono');

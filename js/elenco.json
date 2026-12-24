@@ -18,6 +18,7 @@
       "lib/qrcode.js",
       "js/comune/icone.js",
       "js/comune/versione.js",
+      "js/comune/visite.js",
       "js/comune/scritte.js",
       "js/comune/avatar.js",
       "js/comune/pezzi-viso.js",
@@ -151,6 +152,7 @@
     "js": [
       "js/comune/icone.js",
       "js/comune/versione.js",
+      "js/comune/visite.js",
       "js/comune/scritte.js",
       "js/comune/avatar.js",
       "js/comune/posta.js",

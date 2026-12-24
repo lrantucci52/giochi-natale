@@ -24,6 +24,7 @@ css/                   stile, caricato in ordine numerico
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 figure/                immagini grandi fatte da noi
 js/comune/             quello che serve sia alla TV sia al telefono
+  visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
   avatar pezzi-viso ritratto    immagini dei profili; disegnini dei personaggi di Indovina chi?
   tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto delle parole scritte
@@ -94,6 +95,7 @@ node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono
 node tests/safari.js                         motore di Safari (serve WebKitWebDriver)
 node tests/dal_vivo.js <indirizzo del sito>  sito vero e server veri
+node tests/visite.js                         il contatore delle visite: che cosa parte, e che senza funzioni uguale
 ```
 
 Rete cattiva (messaggi persi, ritardi, server che cadono): si accende un secondo server e si gioca da lì.

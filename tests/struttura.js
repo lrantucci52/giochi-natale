@@ -53,7 +53,12 @@ for (const p in pagine) {
 try {
   execFileSync(
     'node',
-    [bin('html-validate'), '-c', path.join(__dirname, '.htmlvalidate.json'), path.join(R, 'index.html'), path.join(R, 't.html')],
+    [
+      bin('html-validate'),
+      '-c',
+      path.join(__dirname, '.htmlvalidate.json'),
+      ...['index.html', 't.html', 'visite/tv.html', 'visite/telefono.html'].map(x => path.join(R, x)),
+    ],
     { stdio: 'pipe' },
   );
 } catch (e) {

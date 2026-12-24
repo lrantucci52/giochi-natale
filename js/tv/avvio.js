@@ -12,6 +12,7 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) Tel.prova = location
 render();
 Tel.avvia().then(() => render());
 Foto.carica();
+Visite.conta('tv');
 
 // una versione nuova si prende da sola appena si apre la pagina; dopo, lo dice la pagina dei giochi e si sceglie quando
 let toccato = false;

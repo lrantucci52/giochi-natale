@@ -28,6 +28,7 @@ jobs:
           node server.js &
           sleep 3
           node dal_vivo.js http://localhost:8123/
+          node visite.js
       - name: Sito pubblicato
         if: github.event_name != 'push'
         working-directory: tests
