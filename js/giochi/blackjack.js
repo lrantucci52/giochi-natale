@@ -444,7 +444,7 @@ const bjScena = (R, t) => {
       if (!(via && ['persa', 'sballa'].includes(h.es)))
         pezzi.push({
           id: `b${i}.${q}`,
-          x: persa ? cx : via ? p.x : hx - (vinta ? f * 0.55 : 0),
+          x: persa ? cx : via ? p.x : hx - (vinta ? f * (m > 1 ? 0.24 : 0.55) : 0),
           y: persa ? yb - ch : via ? p.y : yf - (file ? (q > 1 ? 0.1 : 0.42) * ch : 0),
           k: 'fic',
           h: Fiches.pila(h.b) + (casa || paga || m > 1 ? '' : quanto(h.b, p.x)),
@@ -457,7 +457,7 @@ const bjScena = (R, t) => {
       if ((vinta || via) && ['vinta', 'blackjack'].includes(h.es))
         pezzi.push({
           id: `v${i}.${q}`,
-          x: via ? p.x : hx + f * 0.55,
+          x: via ? p.x : hx + f * (m > 1 ? 0.24 : 0.55),
           y: via ? p.y : yf,
           k: 'fic',
           h: Fiches.pila(h.to - h.b),
