@@ -31,6 +31,7 @@ setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m');
  // la carta di Lupus: si gira con un tocco, si usa se c'è da scegliere, si ricopre
  const cg=document.querySelector('#cartona');if(cg){window.__segreto=cg.innerText;const a=[...cg.querySelectorAll('.atti > button:not(.btn)')];if(a.length&&r(2))a[r(a.length)].click();const k=cg.querySelector('.atti .btn')||cg.querySelector('.rigira');k.click();return}
  const cp=m.querySelector('.copre');if(cp){const ok=m.querySelector('.btn.pri');if(cp.classList.contains('grande')){if(ok&&!ok.disabled)ok.click();else if(!window.__girata||window.__girata!==m.innerText||ok){window.__girata=m.innerText;cp.click()}return} if(r(m.querySelector('.o button')?6:3)===0){cp.click();return}}
+ const fr=m.querySelector('#fra');if(fr){if(r(3))return;const w=r(4);if(!w){fr.value=window.__veleno+'cantato in macchina '+r(99);fr.dispatchEvent(new Event('input',{bubbles:true}));fr.form.requestSubmit()}else{const c=[...m.querySelectorAll('.btn')].filter(b=>!b.disabled);c[r(c.length)]?.click()}return}
  const h=[...m.querySelectorAll('.hold:not(.spiega)')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
  const pe=(b,t)=>b.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,cancelable:true}));
  if(document.querySelector('#nome')&&!window.__inviato){ if(Math.random()<.3){window.__inviato=1;const i=document.querySelector('#nome');i.value=window.__nome;i.form.requestSubmit();setTimeout(()=>window.__inviato=0,4000)} return;}

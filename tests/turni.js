@@ -118,10 +118,9 @@ const T = (n, c, x = '') => {
   await B.locator('.riga button').nth(6).click();
   await tocca(B, 'Mostra la risposta');
   await tocca(B, 'No');
-  T('se sbaglia, chi viene dopo può rubare dal suo telefono', await legge(C, 'Puoi rubare i punti'));
-  T('solo lui', !(await B.locator('#m .btn').count()) && !(await tv('sapS')));
-  await tocca(C, 'Sì');
-  T('rubata', await fino(i => S.R.s === 'ris' && S.R.d.vince === i, id[2]));
+  T('se sbaglia perde i punti e basta, nessuno ruba', await fino(i => S.R.s === 'ris' && S.R.pt[i] === -S.R.d.val, id[1]));
+  T('lo dice la TV', await fino(() => /perde [1-5]00/.test(app.textContent)), await J(() => app.textContent.slice(0, 300)));
+  T('gli altri non hanno pulsanti', !(await C.locator('#m .btn').count()) && !(await tv('sapS')));
   await J(() => {
     ACT.sapA();
     render();
@@ -134,6 +133,60 @@ const T = (n, c, x = '') => {
   T('«Solo chi comanda»: le caselle sono sulla TV e sul suo telefono', (await tv('sapQ')) && (await comandi()).includes('sapQ'));
   T('e gli altri guardano', (await legge(C, 'Sceglie Ciro')) && !(await C.locator('.riga button').count()));
   await J(() => (S.sapM = 'turni'));
+  // il tempo: allo scadere si guarda la risposta, e se era giusta vale
+  await J(() => {
+    ACT.sapQ('0.4');
+    render();
+  });
+  T('il tempo parte da solo, 30 secondi', await J(() => S.R.s === 'dom' && left() > 25 && !!document.querySelector('#clock')));
+  // si salta mezzo minuto: i telefoni non devono sembrare scollegati
+  await J(() => ((window.paz = Tel.pazienza), (Tel.pazienza = 1e12)));
+  await p.clock.runFor(31000);
+  await J(() => (Tel.pazienza = window.paz));
+  T(
+    'scaduto: si guarda la risposta, niente punti persi da soli',
+    await fino(i => S.R.s === 'risp' && S.R.pt[i] === 0, id[2]),
+    await J(() => JSON.stringify([S.R.s, S.R.pt, S.R.t, S.R.end])),
+  );
+  T('e lo segna ancora chi è di turno', await legge(C, 'Tempo! La risposta era'));
+  await tocca(C, 'Sì');
+  T('vale lo stesso', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[2]));
+  // stesso numero di domande a testa, e «Non perdi niente»
+  const giri = await J(id => {
+    const esiti = [];
+    for (const [n, cat, mal] of [
+      [2, 5, 'perde'],
+      [3, 5, 'niente'],
+      [3, 3, 'niente'],
+    ]) {
+      S.sapE = mal;
+      start('sapientoni');
+      Object.assign(S.R, { modo: 'pers', sel: id.slice(0, n), cat: [4, 7, 9, 12, 15].slice(0, cat) });
+      ACT.sapV();
+      const R = S.R,
+        volte = {};
+      let doppie = 0;
+      while (R.s === 'tab') {
+        volte[R.t] = (volte[R.t] || 0) + 1;
+        const j = R.tab.findIndex(c => c.f.length < 5);
+        ACT.sapQ(`${j}.${[0, 1, 2, 3, 4].find(i => !R.tab[j].f.includes(i))}`);
+        if (R.s === 'doppio') sapDoppio(R, 100);
+        if (R.d.solo && mal === 'niente') doppie += R.d.val;
+        ACT.sapM();
+        ACT.sapS('0');
+        ACT.sapA();
+      }
+      esiti.push([R.s, Object.values(volte).join(), doppie > 0, Math.min(...Object.values(R.pt))]);
+    }
+    S.sapE = 'perde';
+    return esiti;
+  }, id);
+  T(
+    'tutti hanno lo stesso numero di domande, poi la finale',
+    giri[0][1] === '12,12' && giri[1][1] === '8,8,8' && giri[2][1] === '5,5,5' && giri.every(x => x[0] === 'finP'),
+    JSON.stringify(giri),
+  );
+  T('«Non perdi niente»: chi sbaglia resta a zero, e il doppio vale il doppio', giri[1][3] === 0 && giri[2][2] && giri[0][3] < 0);
 
   /* L'intesa vincente */
   await J(id => {
@@ -248,7 +301,7 @@ const T = (n, c, x = '') => {
     S.R.ps = [i];
     render();
   }, id[2]);
-  await tocca(C, 'Detta, si risponde');
+  await tocca(C, 'Usa questa');
   T('Non ho mai: parte chi legge', await fino(() => S.R.s === 2 && !!S.R.b));
 
   /* Quanto mi conosci: la domanda la cambia il protagonista */

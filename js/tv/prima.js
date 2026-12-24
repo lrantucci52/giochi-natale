@@ -41,7 +41,7 @@ const primaOpz = g => {
       ),
     ]);
   if (capiPuo(g)) poi.push(capiOpz(g));
-  if (o.vostre)
+  if (o.vostre && !(o.frasi && anyTel()))
     r.push([
       o.vostre,
       S.vostre[g]
@@ -56,7 +56,7 @@ const primaOpz = g => {
         S.vostre[g] ? 1 : 0,
       ),
     ]);
-  if (livelli(g) && !S.vostre[g])
+  if (livelli(g) && !vostreDi(g))
     poi.push([
       'Tono delle frasi',
       { s: 'Sfidanti, ma le può leggere anche la nonna', h: 'Sconce e scomode', t: 'Un po’ e un po’' }[S.liv],
@@ -165,6 +165,7 @@ const partenza = g => {
   if (!S.prova && !S.fatti.includes(g)) S.fatti.push(g);
   if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
   start(g);
+  sipario(g);
 };
 
 /* azioni dei pulsanti */

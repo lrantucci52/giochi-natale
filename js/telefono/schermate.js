@@ -323,6 +323,20 @@ const V = {
                 on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
               }),
             ),
+            s.me.mis == null
+              ? null
+              : el(
+                  'div',
+                  {},
+                  el('span', {}, el('b', {}, 'Sfida segreta'), el('small', {}, 'Ogni tanto può arrivarti una sorpresa')),
+                  el('button', {
+                    class: 'sw',
+                    role: 'switch',
+                    'aria-checked': !!s.me.mis,
+                    'aria-label': 'Sfida segreta',
+                    on: { click: () => manda({ t: 'nomis', v: !!s.me.mis }) },
+                  }),
+                ),
             Tema.riga(),
             el(
               'div',
@@ -500,6 +514,16 @@ const V = {
       v => rispondi(v),
     ),
     s.my ? inviato('Inviata: «' + s.my + '»') : null,
+  ],
+  // la frase da votare: una pronta, una scritta, o detta a voce
+  frase: s => [
+    el('h1', {}, s.t),
+    el('p', { class: 's' }, s.s),
+    s.sp ? el('p', { class: 'spunto' }, s.sp) : null,
+    ...info(s),
+    el('div', { class: 'fianco' }, ...pulsanti(s).reverse()),
+    riga({ id: 'fra', placeholder: s.ini, 'aria-label': 'Scrivi la tua frase', maxlength: 90 }, v => rispondi(v)),
+    ...pulsanti({ ...s, b: s.b2 }, 'lieve'),
   ],
   numero: s => [
     el('h1', {}, s.t),

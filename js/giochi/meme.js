@@ -336,6 +336,7 @@ Object.assign(ACT, {
     apriVoto(R, {
       t: 'Qual è la più divertente?',
       li: 1,
+      barre: 3,
       who: here(),
       o: R.let.map((i, k) => [k, Scritte.riga(R.gio[i])]),
       mio: Object.fromEntries(R.let.map((i, k) => [i, k])),

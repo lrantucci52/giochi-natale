@@ -156,6 +156,7 @@ const ridisegna = (from, leggero) => {
   metti(o, shottino, leggero);
   if (S.view === 'game') G[S.R.g].dopo?.(S.R);
   if (S.view === 'dadi') Dadi.monta();
+  barreMuovi();
   if (conta) app.querySelectorAll('[data-conta]').forEach(sali);
   const L = [...app.querySelectorAll('.draw')];
   if (q?.spin) {

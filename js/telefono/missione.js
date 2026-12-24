@@ -1,4 +1,4 @@
-// Telefono: la missione segreta. Sta sopra a tutto, ma si apre da sola solo quando non c'è altro da fare.
+// Telefono: la sfida segreta. Sta sopra a tutto, ma si apre da sola solo quando non c'è altro da fare.
 let misAperta = false, // il foglio è aperto
   misParola = false, // la parola si vede
   misBecca = false, // sta dicendo chi l'ha beccato
@@ -35,7 +35,7 @@ const missione = () => {
   if (!su) {
     const c = el('button', {
       class: s.s === 'detta' ? 'fatta' : '',
-      'aria-label': 'La mia missione segreta',
+      'aria-label': 'La mia sfida segreta',
       on: {
         click: () => {
           if (s.s === 'detta') return;
@@ -60,7 +60,7 @@ const missione = () => {
     );
   if (!misParola)
     return b.replaceChildren(
-      el('h1', {}, 'Missione segreta'),
+      el('h1', {}, 'Sfida segreta'),
       el('p', {}, 'È solo per te. Metti il telefono in modo che nessuno veda, e non fare quella faccia.'),
       b1(
         'Fammela vedere',
@@ -70,6 +70,16 @@ const missione = () => {
         },
         'pri',
       ),
+      s.s === 'offerta' ? b1('Stavolta no', () => misManda('no')) : chiudi,
+    );
+  if (s.sh)
+    return b.replaceChildren(
+      el('p', {}, 'A sorpresa, solo per te'),
+      el('h1', { class: 'w' }, 'Uno shottino'),
+      el('p', {}, 'Lo sai soltanto tu. Bevilo quando ti va, oppure lascia stare: nessuno lo saprà mai.'),
+      b1('Bevuto', () => misManda('bevuto'), 'pri'),
+      b1('Stavolta no', () => misManda('no')),
+      chiudi,
     );
   if (misBecca)
     return b.replaceChildren(

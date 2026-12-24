@@ -82,9 +82,10 @@ const fresh = () => ({
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
   con: 'scegli', // Quanto mi conosci?: si 'scegli' tra quattro risposte o si 'scrivi'
   tabu: 3, // Taboo: turni per squadra
+  sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
-  oca: { p: '', n: 50, o: '' }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso'
+  oca: { p: '', n: 50, o: '', d: [] }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere
   dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio
   vostre: {}, // gioco: 1 = frasi e domande inventate da voi invece di quelle pronte
   passi: {}, // gioco: quante parole si possono saltare in un turno (99 = senza limite)
@@ -139,7 +140,7 @@ const fresh = () => ({
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [] }, // Trivia: quante domande, secondi, categorie (nessuna = tutte)
   imp: { cat: true, aiuto: false, n: 0, inf: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato
-  mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Missione segreta (js/tv/missione.js)
+  mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
   // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), secondi dopo il primo,

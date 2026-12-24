@@ -172,6 +172,11 @@ const Tel = {
       p.beve = !!m.v;
       return;
     }
+    if (m.t === 'nomis') {
+      p.nomis = m.v ? 1 : 0;
+      if (p.nomis && S.mis.cur?.id === id) misFine();
+      return;
+    }
     if (m.t === 'pausa') {
       if (p.off !== !!m.v) {
         ACT.off(id);
@@ -237,6 +242,7 @@ const Tel = {
         pos:
           S.log.length && !S.prova && !p.off ? [presenti().filter(x => x.pts > p.pts).length + 1, presenti().length] : undefined,
         beve: p.beve,
+        mis: S.mis.on ? (p.nomis ? 0 : 1) : undefined,
         off: p.off,
         av: p.av,
         sq: p.team,

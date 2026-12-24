@@ -1,4 +1,4 @@
-// Missione segreta: arriva a uno solo, la TV non dice niente, detta, scoperta, beccato, rifiutata, scaduta, ricariche.
+// Sfida segreta: arriva a uno solo, la TV non dice niente, detta, scoperta, beccato, rifiutata, scaduta, ricariche.
 const L = require('./lib'),
   OUT = __dirname + '/out/';
 const { note, att } = L;
@@ -59,7 +59,7 @@ const T = (n, c, x = '') => {
   );
   const parola = await J(() => misTesto().t);
   T('la parola non si vede subito', !(await F[k].locator('#mis').innerText()).includes(parola));
-  T('la TV non dice niente', !/mission/i.test(await p.locator('body').innerText()));
+  T('la TV non dice niente', !/sfida segreta/i.test(await p.locator('body').innerText()));
   await F[k].screenshot({ path: OUT + 'mis_tel1.png' });
   await tocca(F[k], 'Fammela vedere');
   T('ora si vede', (await F[k].locator('#mis').innerText()).includes(parola), parola);
@@ -157,6 +157,34 @@ const T = (n, c, x = '') => {
   await p.click(`#shot [data-a=misG][data-v="${id}"]`);
   await p.click('#shot [data-a=misX]');
   T('scoperto dal gruppo: niente punto', pt === (await J(() => S.people.map(p => p.pts).join())));
+  // lo shottino: solo a chi beve, si segna o si rifiuta, e la TV non lo dice mai
+  await J(() => {
+    S.mis.cur = null;
+    S.people.forEach(p => (p.beve = true));
+    window.caso = Math.random;
+    Math.random = () => 0.1;
+  });
+  k = await parti();
+  T('può essere lo shottino', await J(() => S.mis.cur.sh === 1));
+  T('prima di guardare non si sa quale sia', !/shottino/i.test(await F[k].locator('#mis').innerText()));
+  await tocca(F[k], 'Fammela vedere');
+  await F[k].screenshot({ path: OUT + 'mis_shot.png' });
+  await tocca(F[k], 'Bevuto');
+  T('bevuto: si conta, senza punti e senza dirlo', await fino(k => !S.mis.cur && S.people[k].shots === 1 && !shotOn, 6000, k));
+  k = await parti();
+  await tocca(F[k], 'Stavolta no');
+  T('si rifiuta anche senza guardare', await fino(() => !S.mis.cur));
+  await J(() => S.people.forEach(p => (p.beve = false)));
+  k = await parti();
+  T('a chi non beve mai lo shottino', await J(() => !S.mis.cur.sh));
+  await tocca(F[k], 'Stavolta no');
+  await J(() => (Math.random = window.caso));
+  await fino(() => !S.mis.cur);
+  // chi non le vuole lo dice dal suo telefono, e non ne riceve più
+  await F[0].click('#h button');
+  await F[0].locator('.sw[aria-label="Sfida segreta"]').click();
+  T('una persona sola può spegnerle', await fino(() => S.people[0].nomis === 1));
+  T('e resta fuori', await J(() => !misPronti().some(p => p.id === S.people[0].id) && misPronti().length === 3));
   // un telefono che non ha la missione non può fingere
   T(
     'gli altri non possono rispondere',

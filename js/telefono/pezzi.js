@@ -93,6 +93,35 @@ const modulo = (id, a, testo, invia, altro) => {
     el('button', { class: 'btn pri' }, testo),
   );
 };
+// una riga da scrivere con il pulsante di invio dentro, che si accende quando c'è qualcosa
+const riga = ({ id, ...a }, invia) => {
+  const i = el('input', { id, type: 'text', autocomplete: 'off', enterkeyhint: 'send', ...a }),
+    b = el('button', { class: 'manda', 'aria-label': 'Manda' });
+  b.innerHTML = ico('arrow-up');
+  i.value = bozza[id] ?? '';
+  b.disabled = !i.value.trim();
+  i.addEventListener('input', () => {
+    bozza[id] = i.value;
+    b.disabled = !i.value.trim();
+  });
+  return el(
+    'form',
+    {
+      class: 'riga3',
+      on: {
+        submit: e => {
+          e.preventDefault();
+          const v = i.value.trim();
+          if (!v) return;
+          i.blur();
+          invia(v);
+        },
+      },
+    },
+    i,
+    b,
+  );
+};
 // «Che cosa fanno i ruoli?»: l'elenco dei ruoli di Lupus in partita, ognuno con la sua «i». Uguale per tutti
 let ruoliOn = false,
   ruoloOn = '';
