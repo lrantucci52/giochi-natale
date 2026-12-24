@@ -314,7 +314,7 @@ REGOLE.uno = {
     },
     {
       t: 'Rispondere a +2 e +4',
-      s: 'Nel regolamento non si risponde: si pesca. Se lo permettete, le carte si sommano e le pesca tutte chi non può rispondere.',
+      s: 'Nel regolamento non si risponde: si pesca. Se lo permettete, le carte si sommano e le pesca tutte chi non può rispondere. Se il +4 si contesta si pescano tutte le carte sommate, 2 in più se era in regola.',
       o: [
         ['+2 su +2', 'A un +2 si risponde con un altro +2.'],
         ['+4 su +4', 'A un +4 si risponde con un altro +4.'],
@@ -326,7 +326,10 @@ REGOLE.uno = {
       t: 'Il +4',
       o: [
         ['Si contesta', 'Si può bluffare, e chi lo riceve può contestare. È la regola ufficiale.'],
-        ['Solo senza colore', 'Il gioco non lascia bluffare: si può giocare solo senza carte del colore.'],
+        [
+          'Solo senza colore',
+          'Il gioco non lascia bluffare: si può giocare solo senza carte del colore. In risposta a un +2 o a un +4, se lo permettete, si può sempre.',
+        ],
         ['Sempre', 'Si gioca quando si vuole e nessuno può contestare.'],
       ],
     },
@@ -341,7 +344,7 @@ REGOLE.uno = {
       t: 'Chi può giocare',
       o: [
         ['Può pescare', 'Se preferisce tiene le sue carte e ne pesca una, come nel regolamento.'],
-        ['Deve giocare', 'Se ha una carta buona non può pescare.'],
+        ['Deve giocare', 'Se ha una carta buona non può pescare. Se scade il tempo la carta la sceglie il computer.'],
       ],
     },
     {
@@ -362,7 +365,10 @@ REGOLE.uno = {
       t: 'Carta identica',
       o: [
         ['Solo al turno', 'Si gioca solo quando tocca a te.'],
-        ['Anche fuori', 'Chi ha la stessa carta, stesso colore e stesso numero o simbolo, la gioca subito, e si continua da lì.'],
+        [
+          'Anche fuori',
+          'Chi ha la stessa carta, stesso colore e stesso numero o simbolo, la gioca subito, e si continua da lì. I jolly no.',
+        ],
       ],
     },
     {
