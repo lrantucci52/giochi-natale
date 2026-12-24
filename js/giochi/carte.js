@@ -104,8 +104,9 @@ const carHtml = (parti, carte = [], anima = '') => {
 };
 // sotto la frase, solo quello che ognuno ci ha messo: [[chi, carte, voti], …]; senza nomi durante il voto
 const carMesse = c => c.map(x => x[0].toUpperCase() + x.slice(1)).join(' / ');
+const carFitta = L => L.reduce((n, [, c]) => n + c.join('').length, 0) > 450; // frasi a due o tre buchi, in tanti: più piccole, su tre colonne
 const carLista = (L, nomi = 1) =>
-  `<div class="dette ${L.length > 4 ? 'due2' : ''}">${L.map(([i, c, v], k) => `<div>${nomi ? av(i) : `<b>${k + 1}</b>`}<p><b>${esc(carMesse(c))}</b>${nomi ? `<small>${N(i)}</small>` : ''}</p>${v ? `<b>${v}</b>` : ''}</div>`).join('')}</div>`;
+  `<div class="dette ${L.length > 4 ? 'due2' : ''} ${L.length > 4 && carFitta(L) ? 'fitta' : ''}">${L.map(([i, c, v], k) => `<div>${nomi ? av(i) : `<b>${k + 1}</b>`}<p><b>${esc(carMesse(c))}</b>${nomi ? `<small>${N(i)}</small>` : ''}</p>${v ? `<b>${v}</b>` : ''}</div>`).join('')}</div>`;
 G.carte = {
   n: 'Carte senza vergogna',
   sub: 'Riempi il buco con il peggio',
@@ -200,12 +201,12 @@ G.carte = {
             )
       }${votoView(R)}`;
     const w = R.top[0];
-    return `${w ? `<div class="card nera"><p class="big l">${carHtml(R.parti, R.gio[w])}</p></div><div class="row">${R.top.map(i => tag(i, `<b>${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}</b>`)).join('')}</div>` : mid('Nessun voto')}${
+    return `${w ? `<div class="card nera"><p class="big l ${(R.parti.join('') + R.gio[w].join('')).length > 150 ? 'lunga' : ''}">${carHtml(R.parti, R.gio[w])}</p></div><div class="row">${R.top.map(i => tag(i, `<b>${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}</b>`)).join('')}</div>` : mid('Nessun voto')}${
       R.fila.length > 1
         ? carLista(
             R.fila
               .filter(i => i !== w)
-              .slice(0, 6) // il resto sta nel riepilogo finale
+              .slice(0, R.parti.length > 2 ? 6 : 8) // tutte si rileggono alla fine
               .map(i => [i, R.gio[i], R.ct?.[i] || 0]),
           )
         : ''
