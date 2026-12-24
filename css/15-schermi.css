@@ -450,7 +450,7 @@
   .tile b {
     font-size: 14px;
   }
-  .tile .figura {
+  .tile .disegno {
     width: 2.9rem;
     height: 2.2rem;
   }
@@ -502,7 +502,7 @@
     padding: 0.9rem 1rem;
     border-radius: var(--r-m);
   }
-  .grandi .tile .figura {
+  .grandi .tile .disegno {
     grid-area: 1 / 1 / span 4;
     width: 6rem;
     height: 4.5rem;
@@ -535,7 +535,7 @@
     min-height: 0;
     padding: 0.8rem 1rem;
   }
-  .grandi .tile .figura {
+  .grandi .tile .disegno {
     grid-area: 1 / 1 / span 4;
     width: 6rem;
     height: 4.5rem;
@@ -639,7 +639,7 @@
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 1.2rem;
   }
-  .grandi .tile.vetrina .figura {
+  .grandi .tile.vetrina .disegno {
     grid-area: auto;
     justify-self: center;
     width: 13rem;

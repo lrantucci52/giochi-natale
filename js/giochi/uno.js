@@ -502,7 +502,7 @@ const unoTel = (R, id) => {
     cima = R.sc.at(-1),
     comune = {
       m: 'u',
-      g: ['uno', G.uno.c],
+      g: ['uno', G.uno.c, 'uno'],
       br: cima,
       bl: 'Tavolo',
       co: R.col,

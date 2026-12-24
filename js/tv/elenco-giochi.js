@@ -130,7 +130,7 @@ const semplice = t =>
 const infoG = k => TINFO[k] || G[k];
 // la figura di un gioco, composta con tests/figure.js. Si scarica solo quando sta per vedersi
 const figura = k =>
-  `<img class="figura" src="figure/${k}.webp" alt="" width="560" height="420" loading="lazy" decoding="async" draggable="false">`;
+  `<img class="disegno" src="figure/${k}.webp" alt="" width="560" height="420" loading="lazy" decoding="async" draggable="false">`;
 // sette giochi per quanti siete: prima quelli non ancora fatti stasera. L’oca sta sempre in primo piano
 const perVoi = () => {
   const n = veri().filter(p => !p.off).length,

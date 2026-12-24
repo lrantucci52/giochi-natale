@@ -15,7 +15,9 @@ const comando = (s, [k, a, v]) => {
   setTimeout(() => (cmOra = ''), 1200);
   disegna();
 };
-const icona = ([n, c]) => {
+// di un gioco si vede la figura, delle altre pagine l'icona sul suo colore
+const icona = ([n, c, g]) => {
+  if (g) return el('img', { class: 'disegno', src: `figure/${g}.webp`, alt: '', width: 560, height: 420, decoding: 'async' });
   const e = el('span', { class: 'icona', style: `--g:${c}` });
   e.innerHTML = ico(n);
   return e;

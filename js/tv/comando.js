@@ -99,7 +99,7 @@ const Comando = {
   },
   icona(g) {
     const o = G[g] || TINFO[g];
-    return o ? [o.ic, o.c] : 0;
+    return o ? [o.ic, o.c, g] : 0;
   },
   tipo(e) {
     if (e.closest('#nav,#top')) return 'z';

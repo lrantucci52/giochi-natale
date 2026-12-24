@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
 const rnd = n => Math.floor(Math.random() * n);
 const mix = a => {
   a = [...a];
-  for (let i = a.length; i > 1;) {
+  for (let i = a.length; i > 1; ) {
     const j = rnd(i--);
     [a[i], a[j]] = [a[j], a[i]];
   }
