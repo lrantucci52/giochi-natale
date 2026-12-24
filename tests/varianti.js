@@ -55,6 +55,24 @@ const T = (n, c, x = '') => {
     ACT.tabuN();
     for (let k = 0; k < 2; k++) ((R.s = 3), (R.usc = []), ACT.tabuN());
     r.vince = [R.s, R.w.length === 1 && R.w[0] === w];
+    // in tre squadre, spareggio in due: i Taboo non danno punti a chi non lo gioca
+    ACT.go('home');
+    S.tabP = 'altri';
+    start('tabu');
+    const Q = S.R,
+      [a, b, c] = S.teams.map(t => t.id);
+    Q.loro = 1;
+    while (Q.q < Q.tot && !Q.spa) ((Q.s = 3), (Q.usc = []), Object.assign(Q.pt, { [a]: 5, [b]: 5, [c]: 4 }), ACT.tabuN());
+    for (let k = 0; k < 2; k++) {
+      Q.s = 3;
+      Q.usc = [
+        { i: 0, e: 'no' },
+        { i: 1, e: 'no' },
+        { i: 2, e: k ? 'no' : 'si' },
+      ];
+      ACT.tabuN();
+    }
+    r.fuori = [Q.pt[c], Q.w.includes(c), Q.s];
     return r;
   });
   T('Taboo: Taboo e passo danno un punto a ogni altra squadra', tabu.loro.slice(0, 3).join() === '2,2,2', tabu.loro);
@@ -65,6 +83,8 @@ const T = (n, c, x = '') => {
     tabu.spa.join() === 'true,3,0' && tabu.vince.join() === '9,true',
     tabu,
   );
+
+  T('Taboo: chi non gioca lo spareggio non prende punti e non vince', tabu.fuori.join() === '4,false,9', tabu.fuori);
 
   /* L'intesa vincente */
   await J(() => {

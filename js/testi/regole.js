@@ -104,6 +104,7 @@ REGOLE.intesa = {
       'Chi suggerisce dice **una parola a testa**, alternandosi, e insieme costruisce una frase. Per esempio, per «neve»: «Cade», «bianca», «dal», «cielo».',
       'Quando la sa, chi indovina tocca «Stop». Il tempo si ferma e ha 3 secondi per rispondere, contati sulla TV: vale la prima cosa che dice, e se non dice niente vale come sbagliata.',
       'Chi suggerisce segna se è giusta o sbagliata. Poi arriva una parola nuova e il tempo riparte da dove era.',
+      'Stop toccato per sbaglio? Si riprende con la stessa parola, e il tempo riparte.',
       'Con «Passo» si cambia parola. Lo possono usare tutti e tre, ma il conto è uno solo.',
     ]],
     ['Che cosa non si può fare', [
@@ -120,7 +121,7 @@ REGOLE.intesa = {
   scelte: [
     { t: 'Tempo di ogni turno', o: [['45 s', 'turno veloce'], ['60 s', 'come in TV'], ['90 s', 'turno lungo'], ['Senza tempo', 'il turno finisce quando lo fermate voi']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno, come in TV'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
-    { t: 'Raddoppio', o: [['No', 'ogni parola vale 1 punto'], ['Sì', 'due volte per turno chi indovina può raddoppiare la parola dopo, senza vederla: giusta 2 punti in più, sbagliata 2 in meno, come in TV']] },
+    { t: 'Raddoppio', o: [['No', 'ogni parola vale 1 punto'], ['Sì', 'due volte per turno chi indovina può raddoppiare la parola dopo, senza vederla: giusta 2 punti in più, sbagliata 2 in meno, come in TV. Se la passate, il raddoppio è perso']] },
   ],
   nostre: ['In TV il tempo dipende da come è andato il gioco prima. Qui lo scegliete voi.'],
   fonte: ['Reazione a catena, le regole raccontate da Un due tre', 'https://unduetre.altervista.org/reazione-a-catena-le-novita-delledizione-2024-condotta-da-pino-insegno/'],
@@ -130,7 +131,7 @@ REGOLE.canta = {
   chi: 'Da 2 persone, anche a squadre da almeno 2.',
   parti: [
     ['Il turno', [
-      'Il titolo appare solo sul telefono di chi canticchia, che ha {tempo}.',
+      'Il titolo appare solo sul telefono di chi canticchia, che ha {tempo}. Se non la sa ne chiede un’altra.',
       'Si canticchia a bocca chiusa: niente parole, neanche una.',
       'Gli altri dicono titoli ad alta voce finché qualcuno lo prende.',
     ]],
@@ -169,7 +170,7 @@ REGOLE.chi = {
   scelte: [
     { t: 'Personaggi', o: [['Tutti', 'persone reali e inventate'], ['Persone reali', 'solo gente vera'], ['Inventati', 'film, serie, fumetti e cartoni'], ['Solo italiani', 'solo personaggi italiani']] },
     { t: 'Sulla scacchiera', s: 'Quanti personaggi restano in gioco. Più sono, più dura.' },
-    { t: 'Se sbagli il nome', o: [['Hai perso', 'siete fuori, come nella scatola'], ['Salti un turno', 'e poi si continua']] },
+    { t: 'Se sbagli il nome', o: [['Hai perso', 'siete fuori, come nella scatola. Se gli altri continuano, rispondete ancora sul vostro personaggio'], ['Salti un turno', 'e poi si continua']] },
   ],
   nostre: [
     'Nella scatola il personaggio si pesca e si gioca in due. Qui lo scegliete voi e si gioca fino in quattro.',
@@ -203,7 +204,7 @@ REGOLE.navale = {
     { t: 'Tempo', s: 'Quanto c’è per scegliere dove sparare.' },
   ],
   nostre: [
-    'Nella scatola si gioca in due. Qui fino in quattro, e ognuno spara a quello dopo.',
+    'Nella scatola si gioca in due. Qui fino in quattro, e ognuno spara a quello dopo. Di solito il mare è 8 × 8, per fare prima; nella scatola è 10 × 10.',
   ],
   fonte: ['Battaglia navale', 'https://it.wikipedia.org/wiki/Battaglia_navale_(gioco)'],
 };
@@ -257,7 +258,7 @@ REGOLE.sapientoni = {
       'Poi ci sono 45 secondi per scrivere la risposta. Giusta: la puntata si aggiunge. Sbagliata: si toglie.',
     ]],
     ['Chi vince', [
-      'Chi ha più punti dopo la finale. In classifica: 3 punti al primo e 1 al secondo. Se in testa sono pari c’è lo spareggio: una domanda secca, e vale il primo che si prenota.',
+      'Chi ha più punti dopo la finale. In classifica: 3 punti al primo e 1 al secondo. Se in testa sono pari c’è lo spareggio: una domanda secca, e vale il primo che si prenota. Se sbaglia se ne fa un’altra.',
     ]],
   ],
   scelte: [
@@ -405,7 +406,7 @@ REGOLE.impostore = {
     ['Il voto', [
       'Si discute per {tempo}, poi si vota in segreto. Non si può votare se stessi.',
       'Se in testa sono pari si rivota una volta. Se sono ancora pari non viene scoperto nessuno.',
-      'Se gli impostori sono di più si continua: chi è fuori non parla e non vota, gli altri dicono un’altra parola e rivotano.',
+      'Se gli impostori sono di più si continua: chi viene votato è fuori, anche se non c’entrava niente, e non parla e non vota più. Gli altri dicono un’altra parola a testa e rivotano.',
       'L’impostore scoperto ha un’ultima possibilità: un tentativo per dire la parola degli altri.',
     ]],
     ['Punti', [
@@ -418,7 +419,7 @@ REGOLE.impostore = {
     { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
-    { t: 'Quante votazioni', o: [['Finché serve', 'si va avanti finché li trovate tutti, o restano tanti quanti gli altri: allora vincono loro'], ['Una per impostore', 'due impostori, due voti']] },
+    { t: 'Quante votazioni', o: [['Finché serve', 'si va avanti finché li trovate tutti, o restano tanti quanti gli altri: allora vincono loro'], ['Una per impostore', 'due impostori, due votazioni, anche se una finisce in parità']] },
     { t: 'Se scoperto indovina la parola', o: [['1 punto', 'a lui, e 1 a chi l’aveva votato'], ['Vince lui', '3 punti a lui e niente agli altri']] },
     { t: 'Tempo', s: 'Quanto si discute prima del voto.' },
   ],
@@ -474,7 +475,7 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», e la parità salva tutti']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti']] },
     { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
@@ -573,8 +574,8 @@ REGOLE.conosci = {
   parti: [
     ['Il turno', [
       'Esce una persona, il protagonista, e tre domande su di lei, una dopo l’altra.',
-      'La domanda appare prima sul telefono del protagonista: la tiene o la cambia. Lo decide solo lui.',
-      'Quante volte può cambiarla si sceglie prima di iniziare. Dal computer si può cambiare sempre.',
+      'La domanda appare prima sul telefono del protagonista: la tiene, la cambia o ne scrive una sua. Lo decide solo lui. Se la scrive lui, a quella si risponde scrivendo.',
+      'Quante ne può cambiare, in tutto e tre insieme, si sceglie prima di iniziare. Dal computer si può cambiare sempre.',
     ]],
     ['Se si sceglie', [
       'Ci sono quattro risposte. Il protagonista tocca la sua in segreto, gli altri provano a toccare la stessa.',
@@ -587,8 +588,8 @@ REGOLE.conosci = {
   ],
   scelte: [
     { t: 'Come si risponde', o: [['Si sceglie', 'quattro risposte pronte, si indovina quella giusta'], ['Si scrive', 'ognuno scrive una frase, vincono le più vicine']] },
-    { t: 'Le domande', o: [['Pronte', 'le propone il sito'], ['Inventate da voi', 'le scrivete voi, e si risponde sempre scrivendo']] },
-    { t: 'Cambi di domanda', s: 'Quante volte il protagonista può cambiare domanda nel suo turno.' },
+    { t: 'Le domande', o: [['Pronte', 'le propone il sito'], ['Inventate da voi', 'le scrive uno di voi dal telefono, o le dite a voce. Si risponde sempre scrivendo']] },
+    { t: 'Cambi di domanda', s: 'Quante domande può cambiare il protagonista, sulle sue tre.' },
     { t: 'Persone da indovinare', s: 'Quanti fanno il protagonista. Tre domande su ognuno.' },
   ],
 };
@@ -707,7 +708,7 @@ REGOLE.meme = {
     ]],
   ],
   scelte: [
-    { t: 'Chi sceglie la foto', o: [['A caso', 'la pesca il sito'], ['Uno di voi', 'ogni volta una persona diversa, tra 6 foto']] },
+    { t: 'Chi sceglie la foto', o: [['A caso', 'la pesca il sito'], ['Uno di voi', 'ogni volta una persona diversa, tra 6 foto. Se c’è il giudice la sceglie lui']] },
     { t: 'Chi sceglie la più divertente', o: [['Votano tutti', 'mai la propria'], ['Un giudice', 'uno diverso a ogni foto, come nella scatola: quella volta non scrive, legge e decide']] },
     { t: 'Quante foto', s: 'Quanto dura la partita.' },
     { t: 'Quante battute si leggono', s: 'Quante ne appaiono sulla TV per ogni foto.' },
@@ -745,9 +746,9 @@ REGOLE.nomi = {
   ],
   scelte: [
     { t: 'Il tempo', o: [
-      ['Dopo il primo', 'parte quando uno ha scritto tutto: gli altri hanno solo quello che resta'],
-      ['Dopo 2', 'parte quando hanno scritto tutto in due'],
-      ['Dopo 3', 'parte quando hanno scritto tutto in tre'],
+      ['Dopo il primo', 'parte quando uno ha scritto tutto: gli altri hanno solo quello che resta. Parte comunque quando ha consegnato almeno metà di voi'],
+      ['Dopo 2', 'parte quando hanno scritto tutto in due, o quando ha consegnato almeno metà di voi'],
+      ['Dopo 3', 'parte quando hanno scritto tutto in tre, o quando ha consegnato almeno metà di voi'],
       ['Tempo massimo', 'uguale per tutti dalla lettera, e si può usare tutto anche se qualcuno ha già finito'],
     ] },
     { t: 'Quanto tempo', s: 'Quanto resta da quando il tempo parte.' },
@@ -855,9 +856,9 @@ REGOLE.oca = {
       '**Taxi:** si salta avanti. **Dov’è la macchina?:** si torna un po’ indietro.',
       '**After:** si salta un turno.',
       '**Fila per il bagno:** si resta lì finché non arriva un altro, al massimo due turni.',
-      '**Posto di blocco:** si riparte con un numero pari, o comunque dopo due turni.',
+      '**Posto di blocco:** si riparte con un numero pari. Al secondo tiro si riparte comunque.',
       '**Messaggio all’ex:** si torna alla partenza.',
-      'Se una casella vi sposta, quella dove arrivate non conta.',
+      'Se una casella vi sposta, quella dove arrivate non conta. Dopo l’oca invece sì.',
       'Una regola nuova vale per tutti finché non ne esce un’altra.',
     ]],
     ['Bere', [
@@ -870,7 +871,7 @@ REGOLE.oca = {
     ]],
   ],
   scelte: [
-    { t: 'Che cosa avete da bere?', s: 'Birra, vino, cocktail o superalcolici: il tabellone parla anche di quello. Con i superalcolici si beve sempre un sorso piccolo solo.' },
+    { t: 'Che cosa avete da bere?', s: 'Birra, vino, cocktail o superalcolici: il tabellone parla anche di quello. Se avete solo superalcolici, i sorsi sono piccoli.' },
     { t: 'Le oche', o: [['Una a testa', 'ognuno ha la sua, fino a 10 persone'], ['A squadre', 'una per squadra, tira ogni volta una persona diversa']] },
     { t: 'Chi comincia', o: [['A caso', 'l’ordine lo decide il sito'], ['Il più alto', 'tirate tutti: comincia chi fa di più. Chi è pari ritira'], ['Il più basso', 'tirate tutti: comincia chi fa di meno. Chi è pari ritira']] },
     { t: 'Il tabellone', o: [['Corto, 30', 'partita veloce'], ['Normale, 50', 'la strada è più lunga']] },
@@ -912,14 +913,14 @@ REGOLE.santa = {
   parti: [
     ['Come si gioca', [
       'Il sito estrae una persona alla volta, che scarta il suo pacco davanti a tutti.',
-      'Poi il regalo prende un voto da 1 a 100, e si scopre chi l’aveva portato.',
+      'Poi il regalo prende un voto da 1 a 100, e si scopre chi l’aveva portato, se non lo sapevate già.',
       'Nessuno scarta mai il pacco che ha portato lui.',
     ]],
     ['Chi vince', [
       'Chi ha portato il regalo con il voto più alto. Alla fine esce la classifica dei regali.',
     ]],
     ['Variante con furto', [
-      'Invece di prendere un pacco nuovo si può rubare un regalo già aperto. Chi lo perde sceglie subito un altro pacco.',
+      'Si può fare a voce, con «Chi scarta adesso». Invece di prendere un pacco nuovo si può rubare un regalo già aperto. Chi lo perde sceglie subito un altro pacco.',
       'Ogni regalo si ruba al massimo due volte. In questo caso i voti si danno alla fine.',
     ]],
   ],

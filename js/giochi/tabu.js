@@ -18,7 +18,9 @@ const tabuPassi = R => {
 // due modi di contare: ogni Taboo e ogni passo danno un punto agli altri (R.loro, come nella scatola), o il Taboo ne toglie uno
 const tabuPunti = R => tabuConta(R, 'si') - (R.loro ? 0 : tabuConta(R, 'no'));
 const tabuAltri = R => (R.loro ? tabuConta(R, 'no') + tabuConta(R, 'passo') : 0);
-const tabuDel = (R, t) => (R.pt[t.id] || 0) + (R.s !== 3 ? 0 : t.id === R.team ? tabuPunti(R) : tabuAltri(R));
+// allo spareggio i punti sono solo delle squadre che lo giocano
+const tabuDel = (R, t) =>
+  (R.pt[t.id] || 0) + (R.s !== 3 || !tabuGiro(R).some(x => x.id === t.id) ? 0 : t.id === R.team ? tabuPunti(R) : tabuAltri(R));
 // chi gioca adesso: tutte le squadre, oppure solo quelle pari allo spareggio (R.spa: { L: squadre, q: turno da cui parte })
 const tabuGiro = R => {
   const L = tabuSquadre(),
@@ -203,7 +205,7 @@ Object.assign(ACT, {
     for (const t of tabuSquadre()) R.pt[t.id] = tabuDel(R, t);
     R.q++;
     if (R.q < tabuTurni(R)) return void tabuTurno(R);
-    const L = tabuSquadre(),
+    const L = tabuGiro(R),
       m = Math.max(...L.map(t => R.pt[t.id] || 0));
     R.w = L.filter(t => (R.pt[t.id] || 0) === m).map(t => t.id);
     if (R.w.length > 1 && !R.spa) {
