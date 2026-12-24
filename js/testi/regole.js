@@ -798,6 +798,7 @@ REGOLE.tombola = {
       'La TV estrae un numero alla volta, da 1 a 90. Sul telefono si segna da solo, sulla carta lo segnate voi.',
       'Si vince in ordine: **ambo** 2 numeri, **terno** 3, **quaterna** 4, **cinquina** 5, sempre sulla stessa riga. Poi la **tombola**: tutta la cartella.',
       'Uscito un premio, si gioca per quello dopo.',
+      'Dalla quaterna in poi il telefono dice a chi manca un numero solo. La TV dice quanti sono, non chi.',
       'Il telefono si accorge da solo di chi vince. Con la carta bisogna dirlo subito, prima del numero dopo.',
       'Se vincono in più persone con lo stesso numero, il premio si divide.',
     ]],

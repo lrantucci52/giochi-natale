@@ -65,7 +65,7 @@ G.intesa = {
                 ? `${mid(`<b>${N(R.ps[2])}</b>, rispondi!`)}<div class="clock tre" id="tre" role="timer">${intesaTre(R)}</div>${row(btn('hit', 'Giusta', 'ok', 1), btn('hit', 'Sbagliata', '', -1), R.skip ? btn('passo', passoTesto(R.skip)) : '')}${btn('riparti', ico('play') + 'Riprendi con questa parola', 'sm')}`
                 : `${btn('fermaI', 'Stop', 'pri stop')}${R.skip || intesaRad(R) ? row(R.skip ? btn('passo', passoTesto(R.skip), 'sm') : '', intesaRad(R) ? btn('raddoppia', intesaRad(R), 'sm') : '') : ''}<p class="rule">${tel(R.ps[2]) ? 'Per rispondere si preme Stop sul telefono' : 'Per rispondere si preme Stop, anche con la barra spaziatrice'}</p>`
             }${R.prima ? mid(`La parola di prima era <b>${esc(R.prima)}</b>`, 'mu') : ''}${R.x2 ? avviso('Questa parola vale doppio', 'star') : ''}${big(punti(R.n), 'l')}${R.len ? '' : btn('fineT', 'Fine del turno', 'due2')}`
-          : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${carteUscite(R.usc, TESTI.intesa, INT_ESITI, 'intC')}${tabella('intesa')}${again('Prossimo terzetto')}`;
+          : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${carteUscite(R.usc, TESTI.intesa, INT_ESITI, 'intC', 8)}${tabella('intesa')}${again('Prossimo terzetto')}`;
   },
   tel: (R, id) => {
     if (R.s > 2) return null;

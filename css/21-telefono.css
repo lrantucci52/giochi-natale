@@ -400,6 +400,10 @@ h1 {
 .estratto h1 {
   font-size: 24px;
 }
+.estratto .quasi {
+  font-weight: 600;
+  color: var(--tx);
+}
 .cartella {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));

@@ -267,6 +267,28 @@ const T = (n, c, x = '') => {
   });
   T('Tombola: stessa riga sì o no, e il tombolino per secondo', tom.join() === 'true,false,true,gioco,Tombolino,false', tom);
 
+  const manca = await J(() => {
+    S.tomR = 0;
+    start('tombola');
+    const R = S.R,
+      [x, y] = S.people.map(p => p.id);
+    R.q = 1;
+    R.s = 'gioco';
+    R.c = { [x]: [cartella()] };
+    const [a, b, c, d, e] = R.c[x][0].slice(0, 9).filter(Boolean);
+    R.u = [a, b, c];
+    R.liv = 1;
+    const r = [tomMancano(R, x).length];
+    R.liv = 2;
+    r.push(tomMancano(R, x).join() === [d, e].join() || tomMancano(R, x));
+    R.liv = 4;
+    r.push(tomMancano(R, x).length);
+    R.u = R.c[x][0].filter(Boolean).filter(n => n !== e);
+    r.push(tomTiManca(tomMancano(R, x)) === `Ti manca solo ${tomIl(e)}!`, tomIl(8), tomIl(47), tomIl(81));
+    return r.join();
+  });
+  T('Tombola: a chi manca un numero', manca === '0,true,0,true,l’8,il 47,l’81', manca);
+
   /* Cinque secondi */
   const cin = await J(() => {
     S.cinP = 1;

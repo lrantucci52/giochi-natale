@@ -111,8 +111,14 @@ Object.assign(V, {
           el('h1', {}, s.ora ? `${s.ora}!` : s.t),
           el(
             'p',
-            { class: 's' },
-            s.ora ? 'Dillo a tutti!' : s.w.length ? `Hai vinto: ${s.w.join(', ').toLowerCase()}` : 'I numeri si segnano da soli.',
+            { class: s.m && !s.ora ? 's quasi' : 's' },
+            s.ora
+              ? 'Dillo a tutti!'
+              : s.m
+                ? s.m
+                : s.w.length
+                  ? `Hai vinto: ${s.w.join(', ').toLowerCase()}`
+                  : 'I numeri si segnano da soli.',
           ),
         ),
       ),
