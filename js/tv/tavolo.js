@@ -80,7 +80,48 @@ const setView = R => {
 // quanto tempo ha chi tocca. Il computer ci pensa un attimo, così si vede che cosa fa
 const toccaT = (R, sec) => {
   R.vede = null;
-  clock(robot(R.po[R.t]) ? sec || 1.3 : tempoDi(R.g));
+  // chi deve farsi dare un telefono ha un po' di tempo in più
+  clock(robot(R.po[R.t]) ? sec || 1.3 : tempoDi(R.g) + (manoPresta(R) ? 15 : 0));
+};
+/* CHI NON HA IL TELEFONO guarda le sue carte su quello di un altro, che se lo fa passare: sulla TV mai, a meno che si sia scelto
+   prima «Sulla TV» (S.segreti, js/tv/segreti.js). R.pre chi presta, R.passa { t: posto, su: chi presta, ok: l'ha preso in mano } */
+const manoSegreta = R => R.s === 'gioco' && sullaTv(R.po[R.t]) && S.segreti !== 'gira' && !daSolo(R);
+const manoPresta = R => {
+  if (!manoSegreta(R)) return null;
+  const n = R.po.length,
+    L = vicini().map(p => p.id),
+    // meglio chi guarda; poi chi deve giocare più tardi
+    dopo = i => (seduto(R, i) < 0 ? -1 : n - ((seduto(R, i) - R.t + n) % n));
+  if (!L.includes(R.pre)) R.pre = L.sort((a, b) => dopo(a) - dopo(b))[0];
+  return R.pre || null;
+};
+// la schermata di chi presta il telefono: prima lo passa, poi ci sono le carte dell'altro, alla fine se lo riprende
+const prestito = (R, id, f) => {
+  const chi = manoPresta(R) === id && R.t;
+  if (chi !== false) {
+    if (R.passa?.t !== chi || R.passa.su !== id) R.passa = { t: chi, su: id, ok: false };
+    const n = name(R.po[chi]);
+    if (R.passa.ok) return { ...f(R.po[chi]), s: `Le carte di ${n}` };
+    return {
+      v: 'parola',
+      k: `ps${R.id}.${R.nr}.${R.mosse}.${chi}`,
+      t: 'Passa il telefono a',
+      w: n,
+      s: 'Le sue carte appaiono qui, le tue restano nascoste.',
+      b: [['tavQ', 1, `Sono ${n}`, 'pri']],
+      tu: 1,
+    };
+  }
+  if (R.passa?.su === id && R.passa.ok && R.s === 'gioco')
+    return {
+      v: 'parola',
+      k: `rd${R.id}.${R.nr}.${R.passa.t}`,
+      t: 'Ridai il telefono a',
+      w: name(id),
+      s: 'Così non vedi le sue carte.',
+      b: [['tavQ', 0, `Sono ${name(id)}`, 'pri']],
+    };
+  return f(id);
 };
 // chi è uscito lo sostituisce il computer; chi rientra riprende le sue carte
 const tavUscito = R => {
@@ -106,6 +147,14 @@ const manoTv = (R, a, carte, si = carte) => {
   const id = R.po[R.t],
     m = G[R.g].mazzo || 'n';
   if (!sullaTv(id)) return '';
+  if (manoSegreta(R)) {
+    const p = manoPresta(R);
+    return `<div class="tvmano">${
+      p
+        ? avviso(`<b>${N(p)}</b> passa il telefono a <b>${N(id)}</b>: le carte sono lì`, 'smartphone')
+        : `${avviso('Serve un telefono: le carte in mano non vanno sulla TV', 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}${btn('segreti', senzaTelT(G[R.g]), 'sm', 'gira')}`
+    }</div>`;
+  }
   if (R.vede !== R.mosse && !daSolo(R))
     return `<div class="tvmano">${avviso(`Guarda solo <b>${N(id)}</b>, gli altri si girano`)}${btn('tavG', 'Vedi le tue carte', 'pri')}</div>`;
   return `<div class="tvmano">${mid('Tocca la carta da giocare', 'mu')}<div class="tvcarte n${Math.min(12, carte.length)}">${carte
@@ -122,7 +171,9 @@ const tifa = (R, l) =>
     .map(i => i);
 const tifoView = (R, l) => {
   const L = tifa(R, l);
-  return L.length ? `<span class="tifo">${ico('heart')}${L.slice(0, 5).map(av).join('')}${L.length > 5 ? `+${L.length - 5}` : ''}</span>` : '';
+  return L.length
+    ? `<span class="tifo">${ico('heart')}${L.slice(0, 5).map(av).join('')}${L.length > 5 ? `+${L.length - 5}` : ''}</span>`
+    : '';
 };
 const pubblicoTel = (R, id, dati) => {
   const aperto = R.s === 'gioco' && R.tifaOk,
@@ -148,10 +199,7 @@ const tavPremia = (R, l, n = 3) => {
   basta(R);
   if (l == null) return;
   const L = Array.isArray(l) ? l : [l];
-  award([
-    ...L.flatMap(x => delLato(R, x).map(i => [i, n])),
-    ...L.flatMap(x => tifa(R, x)).map(i => [i, 1]),
-  ]);
+  award([...L.flatMap(x => delLato(R, x).map(i => [i, n])), ...L.flatMap(x => tifa(R, x)).map(i => [i, 1])]);
   vittoria();
 };
 const tavFine = R => {
@@ -189,6 +237,9 @@ Object.assign(ACT, {
   tavV: () => S.R.s === 'set' && tavVia(S.R),
   tavG: () => {
     S.R.vede = S.R.mosse;
+  },
+  tavQ: v => {
+    if (S.R.passa) S.R.passa = +v ? { ...S.R.passa, ok: true } : null;
   },
   tavT: v => {
     const [id, l] = v.split('|');

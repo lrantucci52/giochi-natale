@@ -45,8 +45,10 @@ const briPensa = (R, k = R.t) => {
   });
 };
 const briMano = R => {
-  const n = R.po.length,
-    mz = mix(briMazzo(n));
+  const n = R.po.length;
+  let mz = mix(briMazzo(n));
+  // c'è chi non vuole un asso o un tre come carta di briscola: si rimischia finché non esce altro
+  if (sceltaT('briscola', 'car')) while (briVal(mz[0]) > 9) mz = mix(mz);
   R.nr++;
   R.maz = (R.maz + 1) % n;
   Object.assign(R, {
@@ -284,6 +286,57 @@ const briLato = R => {
 };
 const briQuanti = () => [2, 3, 4, 6].filter(n => n <= Math.max(2, here().length));
 
+const briTel = (R, id) => {
+  if (R.s === 'set')
+    return R.po.includes(id)
+      ? attendi('Giochi anche tu', 'Tra poco arrivano le carte. Guarda la TV.')
+      : attendi('Per ora fai il tifo', 'Poi entri tu al posto di chi perde.');
+  const k = seduto(R, id),
+    conta = R.p === 'conta' || R.p === 'dopo',
+    tav = R.tav.map(([j, c]) => [c, name(R.po[j])]),
+    comune = {
+      m: 'n',
+      g: ['briscola', G.briscola.c],
+      tav,
+      br: R.mz.length ? R.br : null,
+      sm: Mazzo.seme(R.br),
+      aiuto: 'briscola',
+      re: R.mz.length,
+    };
+  if (R.s === 'fine') {
+    const l = k < 0 ? R.tifo[id] : latoT(R, k),
+      vinto = l != null && l === R.vince;
+    return attendi(
+      vinto ? 'Hai vinto!' : `${R.cop ? 'Vincono' : 'Vince'} ${briChi(R, R.vince)}`,
+      `${R.punti.map((p, x) => `${briChi(R, x)} ${p}`).join(', ')}.`,
+    );
+  }
+  if (conta) return attendi('Si contano i punti', 'Guarda la TV.');
+  if (k < 0) return pubblicoTel(R, id, { ...comune, t: `Tocca a ${name(R.po[R.t])}`, s: 'Guarda la TV.' });
+  const mio = R.p === 'tira' && R.t === k,
+    H = R.mani[k],
+    amici =
+      R.cop &&
+      !R.mz.length &&
+      sceltaT('briscola', 'amico') &&
+      R.po.flatMap((i, j) => (j !== k && j % 2 === k % 2 ? [[name(i), R.mani[j]]] : []));
+  return {
+    ...comune,
+    v: 'mano',
+    k: `br${R.id}.${R.nr}.${H.length}.${R.mz.length}.${mio ? 1 : 0}`,
+    t: mio
+      ? 'Tocca a te'
+      : R.p === 'presa'
+        ? R.ult[0] === k
+          ? 'Prendi tu!'
+          : `Prende ${name(R.po[R.ult[0]])}`
+        : `Tocca a ${name(R.po[R.t])}`,
+    h: H,
+    ...(amici?.length ? { ami: amici } : {}),
+    ...(mio ? { na: 'briG', o: H.map(c => [c, '']) } : { lib: 1 }),
+  };
+};
+
 G.briscola = {
   n: 'Briscola',
   min: 2,
@@ -294,6 +347,7 @@ G.briscola = {
   ic: 'briscola',
   c: '#1f7a4d',
   mazzo: 'n',
+  parola: 'carte',
   tv: 'Le carte in mano sul telefono, il tavolo sulla TV.',
   tempi: { s: 'Per giocare una carta', L: [15, 30, 60], base: 30 },
   base: {
@@ -304,6 +358,7 @@ G.briscola = {
     m: 1,
     pt: 0,
     amico: 1,
+    car: 0,
   },
   how: [
     'Tre carte a testa sul telefono. A turno se ne gioca una, senza obbligo di seme; poi si pesca. La carta scoperta sotto il mazzo dice qual è il seme di briscola.',
@@ -323,9 +378,7 @@ G.briscola = {
   opz: () => [
     [
       'Al tavolo',
-      { 2: 'Uno contro uno', 3: 'Ognuno per sé', 4: 'A coppie, due contro due', 6: 'A squadre, tre contro tre' }[
-        G.briscola.quanti()
-      ],
+      { 2: 'Uno contro uno', 3: 'Ognuno per sé', 4: 'A coppie, due contro due', 6: 'A squadre, tre contro tre' }[G.briscola.quanti()],
       seg(
         'tavS',
         briQuanti().map(n => [`briscola|n|${n}`, `In ${n}`]),
@@ -334,9 +387,7 @@ G.briscola = {
     ],
     [
       'Quanto si gioca',
-      { 1: 'Una mano e basta, circa 5 minuti', 2: 'Vince chi arriva a 2 mani', 3: 'Vince chi arriva a 3 mani' }[
-        sceltaT('briscola', 'm')
-      ],
+      { 1: 'Una mano e basta, circa 5 minuti', 2: 'Vince chi arriva a 2 mani', 3: 'Vince chi arriva a 3 mani' }[sceltaT('briscola', 'm')],
       segT('briscola', 'm', [
         [1, 'Una mano'],
         [2, '2 vinte'],
@@ -349,6 +400,14 @@ G.briscola = {
       segT('briscola', 'pt', [
         [0, 'Alla fine'],
         [1, 'Sempre in vista'],
+      ]),
+    ],
+    [
+      'Se la briscola è un asso o un tre',
+      sceltaT('briscola', 'car') ? 'Si rimette nel mazzo e se ne gira un’altra' : 'Resta quella, come nel regolamento',
+      segT('briscola', 'car', [
+        [0, 'Resta'],
+        [1, 'Si cambia'],
       ]),
     ],
     ...(G.briscola.quanti() > 3
@@ -390,38 +449,7 @@ G.briscola = {
       Panno.box?.querySelectorAll('[data-conta]').forEach(sali);
     }
   },
-  tel: (R, id) => {
-    if (R.s === 'set')
-      return R.po.includes(id)
-        ? attendi('Giochi anche tu', 'Tra poco arrivano le carte. Guarda la TV.')
-        : attendi('Per ora fai il tifo', 'Poi entri tu al posto di chi perde.');
-    const k = seduto(R, id),
-      conta = R.p === 'conta' || R.p === 'dopo',
-      tav = R.tav.map(([j, c]) => [c, name(R.po[j])]),
-      comune = { m: 'n', g: ['briscola', G.briscola.c], tav, br: R.mz.length ? R.br : null, sm: Mazzo.seme(R.br), aiuto: 'briscola', re: R.mz.length };
-    if (R.s === 'fine') {
-      const l = k < 0 ? R.tifo[id] : latoT(R, k),
-        vinto = l != null && l === R.vince;
-      return attendi(
-        vinto ? 'Hai vinto!' : `${R.cop ? 'Vincono' : 'Vince'} ${briChi(R, R.vince)}`,
-        `${R.punti.map((p, x) => `${briChi(R, x)} ${p}`).join(', ')}.`,
-      );
-    }
-    if (conta) return attendi('Si contano i punti', 'Guarda la TV.');
-    if (k < 0) return pubblicoTel(R, id, { ...comune, t: `Tocca a ${name(R.po[R.t])}`, s: 'Guarda la TV.' });
-    const mio = R.p === 'tira' && R.t === k,
-      H = R.mani[k],
-      amici = R.cop && !R.mz.length && sceltaT('briscola', 'amico') && R.po.flatMap((i, j) => (j !== k && j % 2 === k % 2 ? [[name(i), R.mani[j]]] : []));
-    return {
-      ...comune,
-      v: 'mano',
-      k: `br${R.id}.${R.nr}.${H.length}.${R.mz.length}.${mio ? 1 : 0}`,
-      t: mio ? 'Tocca a te' : R.p === 'presa' ? (R.ult[0] === k ? 'Prendi tu!' : `Prende ${name(R.po[R.ult[0]])}`) : `Tocca a ${name(R.po[R.t])}`,
-      h: H,
-      ...(amici?.length ? { ami: amici } : {}),
-      ...(mio ? { na: 'briG', o: H.map(c => [c, '']) } : { lib: 1 }),
-    };
-  },
+  tel: (R, id) => prestito(R, id, i => briTel(R, i)),
   uscito: tavUscito,
   senza: R => R.p === 'tira' && toccaT(R),
   end: R => {

@@ -37,7 +37,13 @@ Object.assign(V, {
       sparita = Punta.via === s.k && Date.now() - Punta.da < 5000;
     return [
       el('div', { class: 'testam' }, el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null, tastoAiuto(s)),
-      el('div', { class: 'panno1' }, pilaMia(Punta.L), el('b', { class: 'cifram' }, Punta.n || ''), el('small', {}, `Ti restano ${s.fi - Punta.n} fiches`)),
+      el(
+        'div',
+        { class: 'panno1' },
+        pilaMia(Punta.L),
+        el('b', { class: 'cifram' }, Punta.n || ''),
+        el('small', {}, `Ti restano ${s.fi - Punta.n} fiches`),
+      ),
       el(
         'div',
         { class: 'tagli' },
@@ -84,7 +90,10 @@ Object.assign(V, {
     m.className = 'mia';
     const alta = Math.max(84, Math.min(190, (innerHeight - 420) / (s.mn.length > 1 ? 1.15 : 1))),
       fila = (L, h) => {
-        const w = Math.min(h * Francese.forma, (Math.min(innerWidth, 560) - 64) / (s.mn.length > 1 && L !== s.bn ? 2 : 1) / (1 + 0.44 * (L.length - 1)));
+        const w = Math.min(
+          h * Francese.forma,
+          (Math.min(innerWidth, 560) - 64) / (s.mn.length > 1 && L !== s.bn ? 2 : 1) / (1 + 0.44 * (L.length - 1)),
+        );
         return el(
           'div',
           { class: 'filac', style: `--w:${w}px` },

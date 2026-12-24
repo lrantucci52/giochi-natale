@@ -44,9 +44,7 @@ const primaOpz = g => {
   if (o.vostre)
     r.push([
       o.vostre,
-      S.vostre[g]
-        ? 'Le inventate voi, al momento. Se non vi vengono, la TV suggerisce'
-        : 'Le propone la TV, e si possono cambiare',
+      S.vostre[g] ? 'Le inventate voi, al momento. Se non vi vengono, la TV suggerisce' : 'Le propone la TV, e si possono cambiare',
       seg(
         'vostreS',
         [
@@ -73,12 +71,16 @@ const primaOpz = g => {
   // chi ha il telefono i segreti li vede sempre e solo lì: si sceglie solo per chi non ce l'ha
   if (o.parola && !o.soloTel && here().some(p => !tel(p.id)))
     poi.push([
-      anyTel() ? 'Chi è senza telefono' : 'La parola segreta',
-      S.segreti === 'gira'
-        ? 'La legge sulla TV, e chi non la deve vedere si gira'
-        : anyTel()
-          ? 'La parola la legge sul telefono di un altro'
-          : 'Nessun telefono collegato: ne basta uno per squadra',
+      anyTel() ? 'Chi è senza telefono' : o.parola === 'carte' ? 'Le carte in mano' : 'La parola segreta',
+      o.parola === 'carte'
+        ? S.segreti === 'gira'
+          ? 'Le guarda sulla TV, e gli altri si girano'
+          : 'Le guarda sul telefono di un altro, che se lo fa passare'
+        : S.segreti === 'gira'
+          ? 'La legge sulla TV, e chi non la deve vedere si gira'
+          : anyTel()
+            ? 'La parola la legge sul telefono di un altro'
+            : 'Nessun telefono collegato: ne basta uno per squadra',
       seg(
         'segreti',
         [
@@ -149,13 +151,13 @@ const primaView = R => {
         }${btn('chiGioca', veri().some(p => p.solo) ? 'Cambia' : 'Qualcuno non gioca?', 'sm')}</div>`
   }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.length ? '' : '<b class="mid">Nessuna</b>'}${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;${capitani ? `<small class="capo2">${ico('crown')}${N(capo(t.id))}</small>` : `<b>${team(t.id).length}</b>`}</span>`).join('')}${btn('sqApri', sq.length ? 'Cambia' : 'Giocate a squadre', 'sm')}</div>` : ''}${
     qrQui
-      ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? (o.soloTel ? 'Serve almeno un telefono' : 'Collegate almeno un telefono') : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? 'La parola la vede solo chi fa indovinare. ' : ''}Inquadrate il codice. ${codice()}</span></p></div>`
+      ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? (o.soloTel ? 'Serve almeno un telefono' : 'Collegate almeno un telefono') : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? (o.parola === 'carte' ? 'Le carte in mano si vedono solo lì, e ve lo passate. ' : 'La parola la vede solo chi fa indovinare. ') : ''}Inquadrate il codice. ${codice()}</span></p></div>`
       : ''
   }${
     senzaTel
       ? o.soloTel
         ? ''
-        : btn('segreti', 'Non abbiamo telefoni: leggiamo sulla TV', 'sm', 'gira')
+        : btn('segreti', senzaTelT(o), 'sm', 'gira')
       : btn('avvia', o.teams ? 'Avanti: le squadre' : o.prep ? 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')
   }</div></div>`;
 };
@@ -187,8 +189,7 @@ Object.assign(ACT, {
     const p = P(v);
     if (!p) return;
     if (p.off) p.off = p.solo = false;
-    else if (veri().filter(x => !x.off).length <= minimo(S.R.g))
-      return say(`Per ${G[S.R.g].n} servono almeno ${minimo(S.R.g)} persone`);
+    else if (veri().filter(x => !x.off).length <= minimo(S.R.g)) return say(`Per ${G[S.R.g].n} servono almeno ${minimo(S.R.g)} persone`);
     else p.off = p.solo = true;
   },
   altreS: () => {

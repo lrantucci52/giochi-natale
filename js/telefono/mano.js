@@ -17,7 +17,12 @@ const Mano = {
           if (righe === 1 && vy < 1) continue;
           const w = Math.min(W / (1 + (col - 1) * vx), (H / (1 + (righe - 1) * vy)) * forma, 190),
             // quanto se ne vede e si tocca, più che quanto è grande
-            voto = Math.min(w * Math.min(vx, 1), 74) * 2 + w * 0.5 * Math.min(vx, 1) * Math.min(vy, 1) - (vx < 1 ? 6 : 0) - (vy < 1 ? 4 : 0) - righe * 2;
+            voto =
+              Math.min(w * Math.min(vx, 1), 74) * 2 +
+              w * 0.5 * Math.min(vx, 1) * Math.min(vy, 1) -
+              (vx < 1 ? 6 : 0) -
+              (vy < 1 ? 4 : 0) -
+              righe * 2;
           if (!m || voto > m.voto) m = { voto, righe, col, w, h: w / forma, vx, vy };
         }
     }
@@ -205,13 +210,15 @@ Object.assign(V, {
     return [
       el('div', { class: 'testam' }, el('h1', {}, s.t), s.s ? el('p', { class: 's' }, s.s) : null, tastoAiuto(s)),
       tavoloPiccolo(s),
-      ...(s.ami || []).map(([n, L]) => // tante carte: si coprono un po’, ma l’angolo si vede sempre
+      ...(s.ami || []).map(([n, L]) =>
+        // tante carte: si coprono un po’, ma l’angolo si vede sempre
         el(
           'div',
           { class: 'amico', style: `--copre:${Math.min(8, (W - 88 - 38) / Math.max(1, L.length - 1) - 38)}px` },
           el('small', {}, `Le carte di ${n}`),
           el('div', {}, ...L.map(c => cartina(c, s.m))),
-        )),
+        ),
+      ),
       Mano.ventaglio(s, W, Math.max(130, innerHeight - sopra - 76)),
       s.av?.[su] ? el('p', { class: 'f avvisom' }, s.av[su]) : null,
       el(

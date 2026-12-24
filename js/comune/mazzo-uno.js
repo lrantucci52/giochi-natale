@@ -10,13 +10,18 @@ const Uno = {
   ],
   colore: c => (c < 100 ? Math.floor(c / 25) : null),
   // 0…9, 'salta', 'giro', '+2', 'jolly', '+4'
-  tipo: c => (c >= 104 ? '+4' : c >= 100 ? 'jolly' : (k => (k < 19 ? Math.ceil(k / 2) : k < 21 ? 'salta' : k < 23 ? 'giro' : '+2'))(c % 25)),
+  tipo: c =>
+    c >= 104 ? '+4' : c >= 100 ? 'jolly' : (k => (k < 19 ? Math.ceil(k / 2) : k < 21 ? 'salta' : k < 23 ? 'giro' : '+2'))(c % 25),
   punti: c => (t => (typeof t === 'number' ? t : c < 100 ? 20 : 50))(Uno.tipo(c)),
   nome: c =>
     c < 100
       ? `${{ salta: 'Salta turno', giro: 'Cambia giro', '+2': 'Più due' }[Uno.tipo(c)] ?? Uno.tipo(c)} ${Uno.COLORI[Uno.colore(c)]}`
       : { jolly: 'Cambia colore', '+4': 'Più quattro' }[Uno.tipo(c)],
-  il: c => (t => (typeof t === 'number' ? `${t === 1 || t === 8 ? 'l’' : t ? 'il ' : 'lo '}${t} ${Uno.COLORI[Uno.colore(c)]}` : `«${Uno.nome(c)}»`))(Uno.tipo(c)),
+  il: c =>
+    (t =>
+      typeof t === 'number' ? `${t === 1 || t === 8 ? 'l’' : t ? 'il ' : 'lo '}${t} ${Uno.COLORI[Uno.colore(c)]}` : `«${Uno.nome(c)}»`)(
+      Uno.tipo(c),
+    ),
   forma: 0.65,
   // i quattro petali: il segno dei jolly e del dorso
   petali: (x, y, r) =>

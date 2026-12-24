@@ -39,7 +39,8 @@ const T = (n, c, x = '') => {
       const n = mani.length;
       S.sound = false;
       S.R = { g: 'uno', id: ++S.bn, s: 'gioco', po: mani.map((_, i) => 'x' + i), tifo: {} };
-      S.tav = { uno: { n, m: 0, cu: 0, fi: 0 } };
+      S.tav = { uno: { n, m: 0, ...extra.re } };
+      delete extra.re;
       G.uno.via(S.R);
       const usate = [...mani.flat(), cima];
       Object.assign(S.R, {
@@ -61,36 +62,281 @@ const T = (n, c, x = '') => {
   });
   // rosso 0–24, giallo 25–49, verde 50–74, blu 75–99. +0 lo zero, +13 il 7, +19 salta, +21 giro, +23 +2
   const R = (f, a) => J(f, a);
-  T('stesso colore, stesso numero, stesso simbolo, jolly', (await R(() => {
-    const r = via([[1, 38, 63, 51, 100, 104], [2], [3]], 13);
-    return unoLecite(r).join();
-  })) === '1,38,63,100,104');
-  T('salta turno', (await R(() => { const r = via([[19, 1], [2, 3], [4, 5]], 13); unoGioca(r, 19); return r.t; })) === 2);
-  T('cambia giro', (await R(() => { const r = via([[21, 1], [2, 3], [4, 5]], 13); unoGioca(r, 21); return [r.t, r.dir].join(); })) === '2,-1');
-  T('in due «cambia giro» fa giocare ancora', (await R(() => { const r = via([[21, 1, 2], [3, 4]], 13); unoGioca(r, 21); return r.t; })) === 0);
-  T('+2: pesca 2 e salta', (await R(() => { const r = via([[23, 1], [2, 3], [4, 5]], 13); unoGioca(r, 23); return r.t + '|' + quante(); })) === '2|1,4,2');
-  T('+2 sopra +2 se si accumulano', (await R(() => {
-    const r = via([[23, 1], [48, 3], [4, 5]], 13, 0, { cumulo: 1 });
-    unoGioca(r, 23);
-    const a = r.p + r.t;
-    unoGioca(r, 48);
-    return a + '|' + r.t + '|' + quante();
-  })) === 'deb1|0|1,1,6');
-  T('cambia colore', (await R(() => { const r = via([[100, 1], [2, 3], [4, 5]], 13); unoGioca(r, 100); const a = r.p; unoColore(r, 3); return [a, r.col, r.t].join(); })) === 'colore,3,1');
-  T('+4 accettato: pesca 4 e salta', (await R(() => { const r = via([[104, 30], [2, 3], [4, 5]], 13); unoGioca(r, 104, 2); const a = r.p; unoPrendi(r); return [a, r.t, r.col].join() + '|' + quante(); })) === 'deb,2,2|1,6,2');
-  T('sfida vinta: pesca 4 chi l’ha giocato, chi sfida gioca', (await R(() => { const r = via([[104, 1], [2, 3], [4, 5]], 13); unoGioca(r, 104, 2); unoSfida(r); G.uno.end(r); return [r.p, r.t].join() + '|' + quante(); })) === 'tira,1|5,2,2');
-  T('sfida persa: ne pesca 6 e salta', (await R(() => { const r = via([[104, 30], [2, 3], [4, 5]], 13); unoGioca(r, 104, 2); unoSfida(r); G.uno.end(r); return [r.p, r.t].join() + '|' + quante(); })) === 'tira,2|1,8,2');
-  T('avere un altro jolly o lo stesso numero non è un bluff', !(await R(() => { const r = via([[104, 100, 38], [2, 3], [4, 5]], 13); unoGioca(r, 104, 2); return r.bluff; })));
-  T('pescata una carta buona si può giocare solo quella', (await R(() => { const r = via([[1, 60], [2, 3]], 13); r.mz.push(5); unoPrendi(r); return r.p + unoLecite(r).join() + r.t; })) === 'pescata50');
-  T('o tenerla', (await R(() => { const r = via([[1, 60], [2, 3]], 13); r.mz.push(5); unoPrendi(r); unoPassa(r); return r.p + r.t; })) === 'tira1');
-  T('pescata una carta no il turno passa', (await R(() => { const r = via([[60], [2, 3]], 13); r.mz.push(61); unoPrendi(r); return r.p + r.t; })) === 'tira1');
-  T('«pesca finché va bene»', (await R(() => { const r = via([[60], [2, 3]], 13, 0, { finche: 1 }); r.mz.push(5, 61, 62); unoPrendi(r); return r.p + quante(); })) === 'pescata4,2');
+  T(
+    'stesso colore, stesso numero, stesso simbolo, jolly',
+    (await R(() => {
+      const r = via([[1, 38, 63, 51, 100, 104], [2], [3]], 13);
+      return unoLecite(r).join();
+    })) === '1,38,63,100,104',
+  );
+  T(
+    'salta turno',
+    (await R(() => {
+      const r = via(
+        [
+          [19, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 19);
+      return r.t;
+    })) === 2,
+  );
+  T(
+    'cambia giro',
+    (await R(() => {
+      const r = via(
+        [
+          [21, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 21);
+      return [r.t, r.dir].join();
+    })) === '2,-1',
+  );
+  T(
+    'in due «cambia giro» fa giocare ancora',
+    (await R(() => {
+      const r = via(
+        [
+          [21, 1, 2],
+          [3, 4],
+        ],
+        13,
+      );
+      unoGioca(r, 21);
+      return r.t;
+    })) === 0,
+  );
+  T(
+    '+2: pesca 2 e salta',
+    (await R(() => {
+      const r = via(
+        [
+          [23, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 23);
+      return r.t + '|' + quante();
+    })) === '2|1,4,2',
+  );
+  T(
+    '+2 sopra +2 se si accumulano',
+    (await R(() => {
+      const r = via(
+        [
+          [23, 1],
+          [48, 3],
+          [4, 5],
+        ],
+        13,
+        0,
+        { re: { r22: 1 } },
+      );
+      unoGioca(r, 23);
+      const a = r.p + r.t;
+      unoGioca(r, 48);
+      return a + '|' + r.t + '|' + quante();
+    })) === 'deb1|0|1,1,6',
+  );
+  T(
+    'cambia colore',
+    (await R(() => {
+      const r = via(
+        [
+          [100, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 100);
+      const a = r.p;
+      unoColore(r, 3);
+      return [a, r.col, r.t].join();
+    })) === 'colore,3,1',
+  );
+  T(
+    '+4 accettato: pesca 4 e salta',
+    (await R(() => {
+      const r = via(
+        [
+          [104, 30],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 104, 2);
+      const a = r.p;
+      unoPrendi(r);
+      return [a, r.t, r.col].join() + '|' + quante();
+    })) === 'deb,2,2|1,6,2',
+  );
+  T(
+    'sfida vinta: pesca 4 chi l’ha giocato, chi sfida gioca',
+    (await R(() => {
+      const r = via(
+        [
+          [104, 1],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 104, 2);
+      unoSfida(r);
+      G.uno.end(r);
+      return [r.p, r.t].join() + '|' + quante();
+    })) === 'tira,1|5,2,2',
+  );
+  T(
+    'sfida persa: ne pesca 6 e salta',
+    (await R(() => {
+      const r = via(
+        [
+          [104, 30],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 104, 2);
+      unoSfida(r);
+      G.uno.end(r);
+      return [r.p, r.t].join() + '|' + quante();
+    })) === 'tira,2|1,8,2',
+  );
+  T(
+    'avere un altro jolly o lo stesso numero non è un bluff',
+    !(await R(() => {
+      const r = via(
+        [
+          [104, 100, 38],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 104, 2);
+      return r.bluff;
+    })),
+  );
+  T(
+    'pescata una carta buona si può giocare solo quella',
+    (await R(() => {
+      const r = via(
+        [
+          [1, 60],
+          [2, 3],
+        ],
+        13,
+      );
+      r.mz.push(5);
+      unoPrendi(r);
+      return r.p + unoLecite(r).join() + r.t;
+    })) === 'pescata50',
+  );
+  T(
+    'o tenerla',
+    (await R(() => {
+      const r = via(
+        [
+          [1, 60],
+          [2, 3],
+        ],
+        13,
+      );
+      r.mz.push(5);
+      unoPrendi(r);
+      unoPassa(r);
+      return r.p + r.t;
+    })) === 'tira1',
+  );
+  T(
+    'pescata una carta no il turno passa',
+    (await R(() => {
+      const r = via([[60], [2, 3]], 13);
+      r.mz.push(61);
+      unoPrendi(r);
+      return r.p + r.t;
+    })) === 'tira1',
+  );
+  T(
+    '«pesca finché va bene»',
+    (await R(() => {
+      const r = via([[60], [2, 3]], 13, 0, { re: { fi: 1 } });
+      r.mz.push(5, 61, 62);
+      unoPrendi(r);
+      return r.p + quante();
+    })) === 'pescata4,2',
+  );
   // «Uno!»
-  T('non detto e beccato: pesca 2', (await R(() => { const r = via([[1, 60], [2, 3], [4, 5]], 13); unoGioca(r, 1); r.un = 0; r.detto = null; unoBeccato(r, 2); return quante() + r.t + r.un; })) === '3,2,21null');
-  T('dopo che ha giocato il prossimo è tardi', (await R(() => { const r = via([[1, 60], [2, 3], [4, 5]], 13); unoGioca(r, 1); r.un = 0; unoGioca(r, 2); unoBeccato(r, 2); return r.mani[0].length; })) === 1);
+  T(
+    'non detto e beccato: pesca 2',
+    (await R(() => {
+      const r = via(
+        [
+          [1, 60],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 1);
+      r.un = 0;
+      r.detto = null;
+      unoBeccato(r, 2);
+      return quante() + r.t + r.un;
+    })) === '3,2,21null',
+  );
+  T(
+    'dopo che ha giocato il prossimo è tardi',
+    (await R(() => {
+      const r = via(
+        [
+          [1, 60],
+          [2, 3],
+          [4, 5],
+        ],
+        13,
+      );
+      unoGioca(r, 1);
+      r.un = 0;
+      unoGioca(r, 2);
+      unoBeccato(r, 2);
+      return r.mani[0].length;
+    })) === 1,
+  );
   // la fine
-  T('ultima carta +2: si pesca e poi si conta', (await R(() => { const r = via([[23], [2, 3], [4, 5]], 13); r.serve = 500; unoGioca(r, 23); return r.p + quante() + (r.tot[0] === r.mani.flat().reduce((a, c) => a + Uno.punti(c), 0)); })) === 'conta0,4,2true');
-  T('finito il mazzo si rimischiano gli scarti', (await R(() => { const r = via([[60], [2, 3]], 13); r.sc = [...r.mz, 13]; r.mz = []; const n = r.sc.length; unoPrendi(r); return r.sc.join() + (r.mz.length === n - 2); })) === '13true');
+  T(
+    'ultima carta +2: si pesca e poi si conta',
+    (await R(() => {
+      const r = via([[23], [2, 3], [4, 5]], 13);
+      r.serve = 500;
+      unoGioca(r, 23);
+      return r.p + quante() + (r.tot[0] === r.mani.flat().reduce((a, c) => a + Uno.punti(c), 0));
+    })) === 'conta0,4,2true',
+  );
+  T(
+    'finito il mazzo si rimischiano gli scarti',
+    (await R(() => {
+      const r = via([[60], [2, 3]], 13);
+      r.sc = [...r.mz, 13];
+      r.mz = [];
+      const n = r.sc.length;
+      unoPrendi(r);
+      return r.sc.join() + (r.mz.length === n - 2);
+    })) === '13true',
+  );
   // la prima carta scoperta
   const prime = await R(() => {
     const no = [],
@@ -104,12 +350,17 @@ const T = (n, c, x = '') => {
         due = (r.maz + 2) % n;
       visti[t] = 1;
       const giusto =
-        t === '+4' ? false
-        : t === 'salta' ? r.t === due
-        : t === 'giro' ? r.t === r.maz && r.dir === -1
-        : t === '+2' ? r.t === due && r.mani[dopo].length === 9
-        : t === 'jolly' ? r.p === 'colore' && r.t === dopo
-        : r.t === dopo;
+        t === '+4'
+          ? false
+          : t === 'salta'
+            ? r.t === due
+            : t === 'giro'
+              ? r.t === r.maz && r.dir === -1
+              : t === '+2'
+                ? r.t === due && r.mani[dopo].length === 9
+                : t === 'jolly'
+                  ? r.p === 'colore' && r.t === dopo
+                  : r.t === dopo;
       if (!giusto) no.push(t + ' in ' + n);
       if (t === 'jolly') {
         unoColore(r, 1);
@@ -127,7 +378,9 @@ const T = (n, c, x = '') => {
     for (let n = 2; n <= 10; n++)
       for (let g = 0; g < 60; g++) {
         const r = via(Array(n).fill([]), 13);
-        S.tav.uno = { n, m: g % 3 ? 0 : 200, cu: g % 2, fi: g % 4 > 2 ? 1 : 0 };
+        // metà con le regole ufficiali, metà con quelle di casa a caso
+        S.tav.uno = { n, m: g % 3 ? 0 : 200 };
+        if (g % 2) for (const k of UNO_RE) S.tav.uno[k] = k === 'du' ? pick([2, 4]) : rnd(k === 'sf' ? 3 : 2);
         G.uno.via(r);
         let k = 0;
         while (r.s !== 'fine' && k++ < 20000) {
@@ -148,7 +401,11 @@ const T = (n, c, x = '') => {
   console.log('   ', giri[1]);
   // telefoni veri: Ada, Bea (telefono piccolo e chiaro), Ciro; Dora senza telefono
   for (const [i, n] of ['Ada', 'Bea', 'Ciro'].entries()) {
-    const f = await L.phone(b, cod, n, { bot: false, light: i === 1, vp: i === 1 ? { width: 320, height: 568 } : { width: 390, height: 844 } });
+    const f = await L.phone(b, cod, n, {
+      bot: false,
+      light: i === 1,
+      vp: i === 1 ? { width: 320, height: 568 } : { width: 390, height: 844 },
+    });
     await f.waitForSelector('#nome');
     await f.fill('#nome', n);
     await f.click('form .btn');
@@ -168,7 +425,12 @@ const T = (n, c, x = '') => {
     ACT.avvia();
     S.R.po = [...id];
     Object.assign(S.R, {
-      mani: [[1, 60, 104, 8, 11, 16, 27, 34, 51, 57, 62, 77, 82], [2, 30, 55, 80, 13, 90, 100], [4, 5, 31], [7, 32, 19]],
+      mani: [
+        [1, 60, 104, 8, 11, 16, 27, 34, 51, 57, 62, 77, 82],
+        [2, 30, 55, 80, 13, 90, 100],
+        [4, 5, 31],
+        [7, 32, 19],
+      ],
       sc: [14],
       col: 0,
       t: 0,
@@ -188,7 +450,9 @@ const T = (n, c, x = '') => {
   const segreto = () =>
     J(() => {
       const s = document.querySelector('#strato'),
-        viste = [...s.querySelectorAll('.davanti svg'), ...document.querySelectorAll('#app svg.unoc')].map(e => e.getAttribute('aria-label')),
+        viste = [...s.querySelectorAll('.davanti svg'), ...document.querySelectorAll('#app svg.unoc')].map(e =>
+          e.getAttribute('aria-label'),
+        ),
         R = S.R;
       return viste.length === R.sc.slice(-6).length ? '' : viste.join();
     });
@@ -215,7 +479,10 @@ const T = (n, c, x = '') => {
   await F[1].locator('.btn', { hasText: 'Non ci credo' }).tap();
   T('sfida vinta dal telefono', await fino(() => S.R.p === 'svela' && S.R.mani[0].length === 16));
   await F[1].waitForSelector('.amico');
-  T('le carte di chi ha bluffato le vede solo chi ha sfidato', (await F[1].locator('.amico .cartina').count()) === 12 && !(await F[2].locator('.amico').count()) && !(await segreto()));
+  T(
+    'le carte di chi ha bluffato le vede solo chi ha sfidato',
+    (await F[1].locator('.amico .cartina').count()) === 12 && !(await F[2].locator('.amico').count()) && !(await segreto()),
+  );
   await foto(F[1], 'uno_tel_svela');
   await p.screenshot({ path: OUT + 'uno_svela.png' });
   await p.clock.runFor(5000);
@@ -253,7 +520,12 @@ const T = (n, c, x = '') => {
   T('detto prima: nessuno può dire niente', await fino(() => S.R.mani[1].length === 1 && S.R.un === null && S.R.t === 2));
   // si pesca dal telefono
   await J(() => {
-    S.R.mz.push(S.R.mz.splice(S.R.mz.findIndex(c => Uno.colore(c) === 2), 1)[0]);
+    S.R.mz.push(
+      S.R.mz.splice(
+        S.R.mz.findIndex(c => Uno.colore(c) === 2),
+        1,
+      )[0],
+    );
     render();
   });
   await F[2].locator('.btn', { hasText: 'Pesca' }).tap();
@@ -292,7 +564,14 @@ const T = (n, c, x = '') => {
   });
   await att(900);
   await foto(F[1], 'uno_tel_tante');
-  T('23 carte nel telefono da 320', await F[1].evaluate(() => document.documentElement.scrollHeight <= innerHeight + 4 && [...document.querySelectorAll('.cartam')].every(e => e.getBoundingClientRect().right <= innerWidth + 1)));
+  T(
+    '23 carte nel telefono da 320',
+    await F[1].evaluate(
+      () =>
+        document.documentElement.scrollHeight <= innerHeight + 4 &&
+        [...document.querySelectorAll('.cartam')].every(e => e.getBoundingClientRect().right <= innerWidth + 1),
+    ),
+  );
   await F[1].locator('.sm2').tap();
   await foto(F[1], 'uno_aiuto');
   await F[1].locator('.aiutoc .btn').tap();
@@ -324,7 +603,14 @@ const T = (n, c, x = '') => {
       render();
     }, n);
     await att(300);
-    T(`${w}×${h}: niente fuori`, await J(w => document.scrollingElement.scrollWidth <= innerWidth + 1 && (w < 900 || document.scrollingElement.scrollHeight <= innerHeight + 2), w));
+    T(
+      `${w}×${h}: niente fuori`,
+      await J(
+        w =>
+          document.scrollingElement.scrollWidth <= innerWidth + 1 && (w < 900 || document.scrollingElement.scrollHeight <= innerHeight + 2),
+        w,
+      ),
+    );
     await p.screenshot({ path: `${OUT}uno_${w}.png` });
   }
   console.log(`uno: ${ok} giuste, errori ${L.err.length}`);

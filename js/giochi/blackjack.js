@@ -302,7 +302,15 @@ const bjScena = (R, t) => {
   // il mazzo a destra
   R.mz.slice(-8).forEach((x, i) => carte.push({ id: 'm' + x, ...dado, x: dado.x - i * 0.6, y: dado.y - i * 0.9, z: 2 }));
   const metti = (x, o, giro, posto) =>
-    carte.push({ id: x, c: x, da: dado, rit: R.p === 'dai' ? (giro * (vivi + 1) + posto) * passo : 0, giu: 0, ...o, ...(via ? { ...scarti, o: 0, v: 0.6 } : {}) });
+    carte.push({
+      id: x,
+      c: x,
+      da: dado,
+      rit: R.p === 'dai' ? (giro * (vivi + 1) + posto) * passo : 0,
+      giu: 0,
+      ...o,
+      ...(via ? { ...scarti, o: 0, v: 0.6 } : {}),
+    });
   R.bn.forEach((x, j) => {
     const larga = Math.min(c * 1.06, (t.w * 0.4) / R.bn.length),
       cop = j === 1 && !R.scop;
@@ -326,9 +334,26 @@ const bjScena = (R, t) => {
     // la sua pila: si vede quando si danno le fiches, mentre si punta e alla fine
     const pila = R.p === 'inizio' || (R.p === 'punta' && R.giro === 0) || fine;
     if (pila && R.fi[i] > 0)
-      pezzi.push({ id: 'f' + i, x: p.x, y, k: 'fic', h: Fiches.pila(R.fi[i], 12), z: 5, da: R.p === 'inizio' ? { x: cx, y: yb } : { x: p.x, y: p.y }, rit: R.p === 'inizio' ? 0.3 + i * 0.16 : 0 });
+      pezzi.push({
+        id: 'f' + i,
+        x: p.x,
+        y,
+        k: 'fic',
+        h: Fiches.pila(R.fi[i], 12),
+        z: 5,
+        da: R.p === 'inizio' ? { x: cx, y: yb } : { x: p.x, y: p.y },
+        rit: R.p === 'inizio' ? 0.3 + i * 0.16 : 0,
+      });
     if (R.p === 'punta' && R.bet[i])
-      pezzi.push({ id: `b${i}.0`, x: p.x, y: yf, k: 'fic', h: Fiches.pila(R.bet[i]) + `<b class="cifre">${R.bet[i]}</b>`, z: 6, da: { x: p.x, y: p.y } });
+      pezzi.push({
+        id: `b${i}.0`,
+        x: p.x,
+        y: yf,
+        k: 'fic',
+        h: Fiches.pila(R.bet[i]) + `<b class="cifre">${R.bet[i]}</b>`,
+        z: 6,
+        da: { x: p.x, y: p.y },
+      });
     M.forEach((h, q) => {
       const due = M.length > 1,
         hx = p.x + (due ? (q ? 1 : -1) * posto * 0.24 : 0),
@@ -338,7 +363,12 @@ const bjScena = (R, t) => {
         gioca = R.mn[R.k] === h && (R.p === 'tira' || R.p === 'vede'),
         tot = bjTot(h.c).n;
       h.c.forEach((x, j) =>
-        metti(x, { x: hx + (j - (k - 1) / 2) * passoC, y: y - (j - (k - 1) / 2) * ch * 0.05, s: sc, z: 10 + j, k: gioca ? 'suoi' : '' }, j, R.mn.indexOf(h)),
+        metti(
+          x,
+          { x: hx + (j - (k - 1) / 2) * passoC, y: y - (j - (k - 1) / 2) * ch * 0.05, s: sc, z: 10 + j, k: gioca ? 'suoi' : '' },
+          j,
+          R.mn.indexOf(h),
+        ),
       );
       const vinta = paga && ['vinta', 'blackjack'].includes(h.es),
         testo = paga
@@ -390,8 +420,26 @@ const bjScena = (R, t) => {
         });
     });
     if (R.as[i])
-      pezzi.push({ id: 'a' + i, x: p.x + f * 1.5, y: yf + f * 0.4, k: 'fic mini', h: Fiches.pila(R.as[i]), z: 6, da: { x: p.x, y: p.y }, ...(paga || via ? { o: 0, y: yb } : {}) });
-    if (paga && s && M.length > 1) pezzi.push({ id: 'z' + i, x: p.x, y: yf - f, k: 'bjtot', h: `<span class="cifre">${s > 0 ? '+' : '−'}${Math.abs(s)}</span>`, z: 40, rit: 1 });
+      pezzi.push({
+        id: 'a' + i,
+        x: p.x + f * 1.5,
+        y: yf + f * 0.4,
+        k: 'fic mini',
+        h: Fiches.pila(R.as[i]),
+        z: 6,
+        da: { x: p.x, y: p.y },
+        ...(paga || via ? { o: 0, y: yb } : {}),
+      });
+    if (paga && s && M.length > 1)
+      pezzi.push({
+        id: 'z' + i,
+        x: p.x,
+        y: yf - f,
+        k: 'bjtot',
+        h: `<span class="cifre">${s > 0 ? '+' : '−'}${Math.abs(s)}</span>`,
+        z: 40,
+        rit: 1,
+      });
   });
   return { c, carte, pezzi, apre: R.p === 'inizio' };
 };
@@ -429,8 +477,13 @@ const bjLato = R => {
     }${R.presta.length ? `<p class="mid evento">${esc(names(R.presta.map(x => R.po[x])))}: altre ${R.dote / 2} fiches, da restituire alla fine</p>` : ''}${
       tv
         ? `<div class="tvmano">${mid(`Quanto punta <b>${N(tv)}</b>?`)}<div class="tvfic">${bjTagli(R.fi[i])
-            .map(v => `<button data-a="bjF" data-v="${v}" ${R.tvp + v > R.fi[i] ? 'disabled' : ''} aria-label="Aggiungi ${v}">${Fiches.svg(v)}</button>`)
-            .join('')}</div>${row(btn('bjM', R.tvp ? `Punta ${R.tvp}` : 'Scegli le fiches', 'pri', i, !R.tvp), R.tvp ? btn('bjF', 'Togli', '', 0) : '')}</div>`
+            .map(
+              v =>
+                `<button data-a="bjF" data-v="${v}" ${R.tvp + v > R.fi[i] ? 'disabled' : ''} aria-label="Aggiungi ${v}">${Fiches.svg(v)}</button>`,
+            )
+            .join(
+              '',
+            )}</div>${row(btn('bjM', R.tvp ? `Punta ${R.tvp}` : 'Scegli le fiches', 'pri', i, !R.tvp), R.tvp ? btn('bjF', 'Togli', '', 0) : '')}</div>`
         : mancano.length
           ? `${mid('Aspettiamo', 'mu')}${chi(mancano)}`
           : ''
@@ -441,7 +494,11 @@ const bjLato = R => {
       tv = L.find(sullaTv),
       i = R.po.indexOf(tv);
     return `<div class="tavturno"><p><small>Il banco ha un asso</small><b>Assicurazione?</b></p>${orologio}</div>${mid('Metà puntata: se il banco ha blackjack rende il doppio.', 'mu')}${
-      tv ? `${mid(`<b>${N(tv)}</b>`)}${row(btn('bjA', `Sì, ${R.bet[i] / 2}`, '', `${i}|1`), btn('bjA', 'No', 'pri', `${i}|0`))}` : L.length ? chi(L) : ''
+      tv
+        ? `${mid(`<b>${N(tv)}</b>`)}${row(btn('bjA', `Sì, ${R.bet[i] / 2}`, '', `${i}|1`), btn('bjA', 'No', 'pri', `${i}|0`))}`
+        : L.length
+          ? chi(L)
+          : ''
     }`;
   }
   if (R.p === 'tira' || R.p === 'vede') {
@@ -449,7 +506,9 @@ const bjLato = R => {
       id = R.po[h.i],
       due = R.mn.filter(x => x.i === h.i);
     return `${R.p === 'tira' ? turnoT(R) : `<div class="tavturno">${av(id)}<p><small>${N(id)}</small><b>${h.st === 'sballa' ? 'Sballa!' : bjNat(h) ? 'Blackjack!' : bjTot(h.c).n}</b></p></div>`}${
-      R.p === 'tira' ? `<p class="mid evento">Ha ${bjScritto(h.c)}${due.length > 1 ? `, ${due.indexOf(h) ? 'seconda' : 'prima'} mano` : ''}</p>` : ''
+      R.p === 'tira'
+        ? `<p class="mid evento">Ha ${bjScritto(h.c)}${due.length > 1 ? `, ${due.indexOf(h) ? 'seconda' : 'prima'} mano` : ''}</p>`
+        : ''
     }${R.p === 'tira' && sullaTv(id) ? row(...bjBottoni(R).map(([a, v, t, c]) => btn(a, t, c, v))) : ''}`;
   }
   if (R.p === 'banco') return `${big(bjBanco21(R) ? 'Blackjack del banco!' : `Il banco ha ${bjScritto(R.bn)}`, 'l')}${mano}`;
@@ -591,10 +650,23 @@ G.blackjack = {
         // la carta coperta del banco non parte nemmeno: al telefono arriva solo che c'è
         bn: R.bn.map((c, j) => (j === 1 && !R.scop ? -1 : c)),
         bt: R.bn.length ? bjScritto(R.scop ? R.bn : R.bn.slice(0, 1)) : '',
-        mn: M.map(h => ({ c: h.c, b: h.b, t: h.st === 'sballa' ? 'Sballa' : bjNat(h) ? 'Blackjack' : bjScritto(h.c), ora: R.mn[R.k] === h && M.length > 1 ? 1 : 0 })),
+        mn: M.map(h => ({
+          c: h.c,
+          b: h.b,
+          t: h.st === 'sballa' ? 'Sballa' : bjNat(h) ? 'Blackjack' : bjScritto(h.c),
+          ora: R.mn[R.k] === h && M.length > 1 ? 1 : 0,
+        })),
       },
       k = `bj${R.id}.${R.nr}.${R.p}.${R.k}.${R.mosse}`;
-    if (i < 0) return pubblicoTel(R, id, { t: 'Guarda la TV', s: 'Tifi e guardi le carte sul tavolo.', m: 'f', tav: [], tx: 'Si gioca contro il banco', aiuto: 'blackjack' });
+    if (i < 0)
+      return pubblicoTel(R, id, {
+        t: 'Guarda la TV',
+        s: 'Tifi e guardi le carte sul tavolo.',
+        m: 'f',
+        tav: [],
+        tx: 'Si gioca contro il banco',
+        aiuto: 'blackjack',
+      });
     if (R.p === 'inizio') return attendi(`${R.dote} fiches per te`, 'Tra poco si punta.');
     if (R.p === 'punta') {
       if (R.bet[i] === 0) return attendi('Hai finito le fiches', 'Guarda la TV.');
@@ -604,7 +676,9 @@ G.blackjack = {
         k: `bp${R.id}.${R.nr}`,
         g: base.g,
         t: 'Quanto punti?',
-        s: R.presta.includes(i) ? `Le avevi finite: eccone altre ${R.dote / 2}. Alla fine le restituisci.` : `Mano ${R.giro + 1} di ${R.giri}`,
+        s: R.presta.includes(i)
+          ? `Le avevi finite: eccone altre ${R.dote / 2}. Alla fine le restituisci.`
+          : `Mano ${R.giro + 1} di ${R.giri}`,
         fi: R.fi[i],
         ta: bjTagli(R.fi[i]),
         ul: Math.min(R.ult[i], Math.floor(R.fi[i] / 10) * 10),
@@ -631,12 +705,26 @@ G.blackjack = {
     }
     if (R.p === 'paga' || R.p === 'via') {
       const x = R.saldo[i];
-      return { ...base, k: `bv${R.id}.${R.nr}`, t: x > 0 ? `Hai vinto ${x}!` : x < 0 ? `Hai perso ${-x}` : 'Pari', s: x ? '' : 'La puntata torna a te.' };
+      return {
+        ...base,
+        k: `bv${R.id}.${R.nr}`,
+        t: x > 0 ? `Hai vinto ${x}!` : x < 0 ? `Hai perso ${-x}` : 'Pari',
+        s: x ? '' : 'La puntata torna a te.',
+      };
     }
     return {
       ...base,
       k,
-      t: R.p === 'banco' ? 'Gioca il banco' : ['tira', 'vede'].includes(R.p) && R.mn[R.k].i !== i ? `Tocca a ${name(R.po[R.mn[R.k].i])}` : R.p === 'vede' ? (R.mn[R.k].st === 'sballa' ? 'Hai sballato' : 'Le tue carte') : 'Le tue carte',
+      t:
+        R.p === 'banco'
+          ? 'Gioca il banco'
+          : ['tira', 'vede'].includes(R.p) && R.mn[R.k].i !== i
+            ? `Tocca a ${name(R.po[R.mn[R.k].i])}`
+            : R.p === 'vede'
+              ? R.mn[R.k].st === 'sballa'
+                ? 'Hai sballato'
+                : 'Le tue carte'
+              : 'Le tue carte',
     };
   },
   uscito: (R, via) => {

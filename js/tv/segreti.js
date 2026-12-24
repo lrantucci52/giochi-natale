@@ -35,10 +35,13 @@ const porta = (devono, no = []) => {
 // scelto prima «Sulla TV». Taboo (soloTel) non ha scelta: la carta la vedrebbe anche chi indovina.
 const mancaTel = R => {
   const o = G[R.g];
+  // con le carte in mano, da soli davanti alla TV non c'è niente da nascondere
+  if (o.parola === 'carte' && veri().filter(p => !p.off).length < 2) return false;
   return !!o.parola && !anyTel() && (o.soloTel || S.segreti !== 'gira') && (R.s === 'prima' || R.s < 3);
 };
+const senzaTelT = o => (o.parola === 'carte' ? 'Non abbiamo telefoni: carte sulla TV, gli altri si girano' : 'Non abbiamo telefoni: leggiamo sulla TV');
 const serveTel = R =>
-  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].soloTel ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}${G[R.g].soloTel ? '' : btn('segreti', 'Non abbiamo telefoni: leggiamo sulla TV', 'sm', 'gira')}`;
+  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : G[R.g].soloTel ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}${G[R.g].soloTel ? '' : btn('segreti', senzaTelT(G[R.g]), 'sm', 'gira')}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
 // nessun telefono rimasto a metà turno: prima di mostrare la parola sulla TV si dà il tempo di girarsi
 const portaSenza = (R, p) => {
