@@ -424,6 +424,8 @@ const unoGiro =
 const unoTasti = R => {
   const id = R.po[R.t];
   if (!sullaTv(id)) return '';
+  // se le carte sono su un telefono anche i pulsanti stanno lì: da quelli si capirebbe che cosa ha in mano
+  if (manoSegreta(R)) return manoTv(R, 'unoG', []);
   if (R.p === 'colore')
     return `<div class="tvmano">${mid('Che colore?', 'mu')}${row(...Uno.COLORI.map((x, i) => btn('unoC', x[0].toUpperCase() + x.slice(1), 'u' + i, i)))}</div>`;
   if (R.p === 'scambia')
@@ -559,6 +561,78 @@ const unoTel = (R, id) => {
 };
 
 G.uno = {
+  regolamento: {
+    fonte: ['Foglio delle regole di UNO, Mattel', 'https://service.mattel.com/instruction_sheets/42885-0920_Uno_30th_Instr.pdf'],
+    parti: [
+      [
+        'Il mazzo',
+        [
+          '108 carte in quattro colori: rosso, giallo, verde e blu. Per ogni colore uno zero, due carte per ogni numero da 1 a 9, due «Salta turno», due «Cambia giro» e due +2. In più quattro «Cambia colore» e quattro +4.',
+          'Si gioca da 2 a 10. Sette carte a testa, si gira in senso orario e comincia chi sta dopo il mazziere.',
+        ],
+      ],
+      [
+        'Il turno',
+        [
+          'Si gioca una carta dello stesso colore, dello stesso numero o dello stesso simbolo di quella sul tavolo, oppure un jolly.',
+          'Chi non può giocare pesca una carta. Può pescare anche chi avrebbe una carta buona, ma poi non può giocare quelle che aveva già.',
+          'Se la carta pescata va bene si può giocare subito, altrimenti il turno passa.',
+          'Finito il mazzo si rimischiano gli scarti, tranne l’ultima carta.',
+        ],
+      ],
+      [
+        'Le carte speciali',
+        [
+          'Salta turno: chi viene dopo non gioca.',
+          'Cambia giro: si gira al contrario. In due vale come «Salta turno».',
+          '+2: chi viene dopo pesca 2 carte e salta il turno.',
+          'Cambia colore: si gioca su tutto e si sceglie il colore, anche quello che c’era già.',
+          '+4: si sceglie il colore, chi viene dopo pesca 4 carte e salta il turno. Si può giocare solo se non hai carte del colore sul tavolo; non conta se hai lo stesso numero, lo stesso simbolo o un altro jolly.',
+        ],
+      ],
+      [
+        'Contestare il +4',
+        [
+          'Chi riceve un +4 e pensa che sia un bluff può contestarlo, e guarda le carte di chi l’ha giocato.',
+          'Se era un bluff, le 4 carte le pesca chi l’ha giocato, e chi ha contestato gioca il suo turno. Se era in regola, chi ha contestato ne pesca 6 e salta il turno.',
+          'In tutti e due i casi vale il colore scelto.',
+        ],
+      ],
+      [
+        'Dire «Uno»',
+        [
+          'Va detto quando si gioca la penultima carta. Chi se lo dimentica pesca 2 carte, ma solo se qualcuno se ne accorge prima che il prossimo cominci il suo turno.',
+        ],
+      ],
+      [
+        'La prima carta scoperta',
+        [
+          'Salta turno: il primo salta. Cambia giro: comincia il mazziere e si gira al contrario. +2: il primo pesca 2 carte e salta.',
+          'Cambia colore: il primo sceglie il colore e comincia. +4: si rimette nel mazzo e se ne gira un’altra.',
+        ],
+      ],
+      [
+        'La fine e i punti',
+        [
+          'Vince la mano chi finisce le carte. Se l’ultima è un +2 o un +4, chi viene dopo pesca lo stesso.',
+          'Chi vince prende il valore delle carte rimaste agli altri: i numeri quanto c’è scritto, +2, Salta turno e Cambia giro 20, i due jolly 50. Vince la partita chi arriva per primo a 500.',
+        ],
+      ],
+      [
+        'Le regole che potete cambiare',
+        [
+          'Si scelgono prima di iniziare, in «Altre scelte». Se non toccate niente giocate con quelle ufficiali.',
+          'Rispondere a un +2 o a un +4 con un’altra carta, così le carte si sommano: Mattel dice che non si può, ma si sceglie caso per caso.',
+          'Il +4: si contesta, si può giocare solo senza carte del colore, oppure sempre.',
+          'Pescare finché non esce una carta buona; dover giocare se si può; 4 carte invece di 2 a chi dimentica «Uno».',
+          'Il 7 per scambiare le carte con qualcuno e lo 0 per passarle tutti al prossimo.',
+          'La carta identica, stesso colore e stesso numero o simbolo, giocata anche fuori turno. Chi la gioca si prende il turno.',
+          'Girare un’altra prima carta se è un simbolo.',
+          'Segnare ognuno i propri punti: quando uno arriva al totale vince chi ne ha meno. È un modo che si trova anche nel foglio ufficiale.',
+        ],
+      ],
+    ],
+  },
   n: 'Uno',
   min: 2,
   prep: 1,

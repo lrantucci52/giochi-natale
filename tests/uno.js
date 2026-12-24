@@ -279,6 +279,30 @@ const T = (n, c, x = '') => {
       return r.p + quante();
     })) === 'pescata4,2',
   );
+  // le regole di casa
+  const lec = (re, mano, cima, col) =>
+    R(
+      ([re, mano, cima, col]) => {
+        const r = via([[1, 2], mano, [4, 5]], cima, col, { re, t: 1, p: 'deb', deb: { n: 2, da: 0 } });
+        return unoLecite(r).join();
+      },
+      [re, mano, cima, col],
+    );
+  T('risposte: di base nessuna', (await lec({}, [48, 104, 23], 98, 3)) === '');
+  T('+2 su +2', (await lec({ r22: 1 }, [48, 104], 98, 3)) === '48');
+  T('+4 su +2', (await lec({ r42: 1 }, [48, 104], 98, 3)) === '104');
+  T('+4 su +4', (await lec({ r44: 1 }, [48, 105], 104, 1)) === '105');
+  T('+2 su +4, solo del colore chiesto', (await lec({ r24: 1 }, [48, 23, 105], 104, 1)) === '48');
+  T('i +2 e i +4 si sommano', (await R(() => { const r = via([[23, 1], [104, 3], [4, 5]], 13, 0, { re: { r42: 1 } }); unoGioca(r, 23); unoGioca(r, 104, 2); unoPrendi(r); return quante(); })) === '1,1,8');
+  T('+4 solo senza il colore, senza contestare', (await R(() => { const r = via([[104, 1], [2, 3], [4, 5]], 13, 0, { re: { sf: 1 } }); const a = unoLecite(r).join(); r.mani[0] = [104, 30]; unoGioca(r, 104, 2); return a + quante() + r.t; })) === '11,6,22');
+  T('+4 sempre', (await R(() => { const r = via([[104, 1], [2, 3], [4, 5]], 13, 0, { re: { sf: 2 } }); unoGioca(r, 104, 2); unoSfida(r); return quante() + r.t; })) === '1,6,22');
+  T('chi può deve giocare', (await R(() => { const r = via([[1, 60], [2, 3]], 13, 0, { re: { ob: 1 } }); unoPrendi(r); return quante() + unoBottoni(r).length; })) === '2,20');
+  T('chi dimentica «Uno» ne pesca 4', (await R(() => { const r = via([[1, 60], [2, 3]], 13, 0, { re: { du: 4 } }); unoGioca(r, 1); r.un = 0; unoBeccato(r, 1); return quante(); })) === '5,2');
+  T('il 7 scambia le mani', (await R(() => { const r = via([[13, 60, 61], [2, 3], [4]], 1, 0, { re: { sz: 1 } }); unoGioca(r, 13); const a = r.p; unoScambia(r, 2); return a + r.mani.map(h => h.join('.')).join() + r.t; })) === 'scambia4,2.3,60.611');
+  T('con lo 0 ognuno passa le carte', (await R(() => { const r = via([[0, 60, 61], [2, 3], [4]], 1, 0, { re: { sz: 1 } }); unoGioca(r, 0); return r.mani.map(h => h.join('.')).join() + r.t; })) === '4,60.61,2.31');
+  T('la carta identica fuori turno, poi si va avanti da lì', (await R(() => { const r = via([[2, 60], [3, 4], [14, 30], [31, 32]], 13, 0, { re: { id: 1 } }); unoSalta(r, 14); return quante() + r.t; })) === '2,2,1,23');
+  T('fuori turno solo se è identica e se si è scelto', (await R(() => { const r = via([[2, 60], [3, 4], [14, 30]], 13); unoSalta(r, 14); r.re.id = 1; unoSalta(r, 3); return quante(); })) === '2,2,2');
+  T('ognuno segna i suoi: vince chi ne ha meno', (await R(() => { const r = via([[1], [100, 24], [4]], 13, 0, { re: { pu: 1, m: 200 } }); r.tot = [90, 180, 40]; unoGioca(r, 1); unoContati(r); return r.s + r.vince + r.tot.join(); })) === 'fine290,250,42');
   // «Uno!»
   T(
     'non detto e beccato: pesca 2',
@@ -535,11 +559,29 @@ const T = (n, c, x = '') => {
   await F[2].locator('.btn', { hasText: 'Tieni la carta' }).tap();
   // Dora non ha il telefono
   T('tocca a chi non ha il telefono, le sue carte restano coperte', (await fino(() => S.R.t === 3)) && !(await segreto()));
-  await p.waitForSelector('[data-a=tavG]');
-  await p.click('[data-a=tavG]');
+  // le guarda sul telefono di chi ha appena giocato
+  await F[2].waitForFunction(() => /Sono Dora/.test(document.querySelector('#m').textContent));
+  T('sulla TV non c’è modo di vederle', !(await p.locator('[data-a=tavG], .tvcarte').count()));
   await p.screenshot({ path: OUT + 'uno_senza.png' });
-  await p.click('[data-a=unoP]');
-  T('pesca dalla TV', await fino(() => S.R.mani[3].length === 4 || S.R.p === 'pescata'));
+  await foto(F[2], 'uno_tel_passa');
+  await F[2].locator('.btn', { hasText: 'Sono Dora' }).tap();
+  await F[2].waitForSelector('.cartam');
+  const diDora = await J(() => S.R.mani[3].map(c => Uno.nome(c)).sort().join());
+  T(
+    'sul telefono prestato ci sono le carte di chi gioca',
+    (await F[2].evaluate(() => [...document.querySelectorAll('.cartam')].map(e => e.getAttribute('aria-label')).sort().join())) === diDora,
+  );
+  await foto(F[2], 'uno_tel_prestato');
+  await J(() => {
+    S.R.mz.push(S.R.mz.splice(S.R.mz.findIndex(c => c < 100 && !unoBuona(S.R, c)), 1)[0]);
+    render();
+  });
+  await F[2].locator('.btn', { hasText: 'Pesca' }).tap();
+  T('pesca dal telefono prestato', await fino(() => S.R.mani[3].length === 4));
+  await F[2].waitForFunction(() => /Sono Ciro/.test(document.querySelector('#m').textContent));
+  T('poi il telefono torna al suo padrone, con le carte ancora nascoste', !(await F[2].locator('.cartam').count()));
+  await F[2].locator('.btn', { hasText: 'Sono Ciro' }).tap();
+  await F[2].waitForSelector('.cartam');
   // tempo scaduto e pausa
   const prima = await J(() => S.R.mosse);
   await J(() => {

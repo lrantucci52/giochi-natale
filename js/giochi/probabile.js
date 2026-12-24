@@ -1,4 +1,4 @@
-// Gioco: Chi è più probabile che…. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/probabile.js.
+// Gioco: Chi è più probabile che…. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/probabile.js. Chi le sceglie: js/tv/scelta-frase.js.
 // R.ct i voti di ognuno, R.top i più votati. La classifica si svela dal basso (js/tv/rivela.js), poi chi è primo si difende.
 G.probabile = {
   n: 'Chi è più probabile che…',
@@ -11,18 +11,32 @@ G.probabile = {
   vostre: 'Le frasi',
   tempi: { s: 'Per difendersi, a chi è primo', L: [15, 30, 60], base: 15 },
   how: [
-    'Sulla TV appare una frase. Se preferite inventarle voi, lo scegliete prima di partire.',
+    'A turno uno sceglie la frase dal suo telefono: ne usa una pronta, la scrive, oppure la dice a voce.',
     'Ognuno vota in segreto la persona più adatta, anche se stesso, dal telefono. Senza telefoni si indica al tre.',
     'La TV svela la classifica dal basso, fino al primo posto.',
     'Chi è primo ha {tempo} per difendersi.',
     '1 punto a chi ha votato la persona più votata, 2 se quella persona si è votata da sola.',
   ],
-  init: R => (R.i = S.vostre.probabile ? null : deal('probabile')),
+  frasi: {
+    inizio: 'Chi è più probabile che',
+    togli: /^(chi è più probabile\s+)?(che\s+)?/i,
+    via: () => ACT.prob(),
+  },
+  init: R => {
+    R.ps = draw('probabile', 1);
+    R.i = vostreDi('probabile') ? null : deal('probabile');
+  },
+  tel: fraseTel,
+  voto: fraseScritta,
   view: R => {
-    const f = R.i == null ? big('La frase la dite voi', 'l') : card(tx(R).t + '?', R.s ? '' : info(R), R.s ? 'l' : ''),
+    if (sceglieLui(R)) return fraseVista(R);
+    const detta = fraseDi(R),
+      f = detta
+        ? card(esc(detta) + '?', R.i != null && (!R.s || R.b) ? info(R) : '', R.s ? 'l' : '')
+        : big(R.s && tel(R.ps[0]) ? `Ascoltate ${N(R.ps[0])}` : 'La frase la dite voi', 'l'),
       testa =
-        R.s === 4 && R.i != null
-          ? mid(`Chi è più probabile che <b>${esc(tx(R).t)}</b>?`)
+        R.s === 4 && detta
+          ? mid(`Chi è più probabile che <b>${esc(detta)}</b>?`)
           : `${mid('Chi è più probabile che…', 'mu')}${f}`;
     if (R.s === 0) return `${testa}${row(btn('prob', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), frasePronta(R))}`;
     if (R.s === 1) return testa + count();
@@ -68,7 +82,7 @@ G.probabile = {
 };
 const probSegna = R => {
   R.top.forEach(i => (S.dita[i] = (S.dita[i] || 0) + 1));
-  S.frasi = [...S.frasi, { t: R.i == null ? '' : tx(R).t, top: R.top, n: R.ct?.[R.top[0]] || 0 }].slice(-60);
+  S.frasi = [...S.frasi, { t: fraseDi(R) || '', top: R.top, n: R.ct?.[R.top[0]] || 0 }].slice(-60);
 };
 // un po' di tempo a chi è stato votato, che partono da soli
 const difesa = R =>
@@ -110,9 +124,11 @@ Object.assign(ACT, {
     if (anyTel() || S.prova) {
       R.s = 2;
       apriVoto(R, {
-        t: R.i == null ? 'Chi è più probabile che…' : `Chi è più probabile che ${tx(R).t}?`,
-        s: 'Il voto è segreto. Puoi scegliere anche te.',
+        t: fraseDi(R) ? `Chi è più probabile che ${fraseDi(R)}?` : 'Chi è più probabile che…',
+        s: `${fraseDi(R) ? '' : `La frase la dice a voce ${name(R.ps[0])}. `}Il voto è segreto. Puoi scegliere anche te.`,
+        es: R.i == null ? undefined : tx(R).es,
         who: here(),
+        barre: 2,
         nomi: 1,
         o: gente(here()),
       });

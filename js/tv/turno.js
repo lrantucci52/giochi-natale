@@ -5,6 +5,7 @@
 // le azioni che dal telefono si fanno in un altro modo, e quelle che restano solo sul computer (saltare il turno).
 const tastiDi = s => [
   ...(s.b || []),
+  ...(s.b2 || []),
   ...(s.na && s.o ? s.o.map(o => [s.na, o[0]]) : []),
   ...(s.passi || []).map(x => ['passoA', x[0]]),
 ];

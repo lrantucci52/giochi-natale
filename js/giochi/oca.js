@@ -16,6 +16,26 @@ const ocaMinuti = () => {
     : S.teams.filter(t => team(t.id).length).length || Math.min(6, Math.ceil(here().length / 4));
   return Math.max(10, Math.round((Math.max(2, n) * (S.oca.n === 50 ? 3.6 : 2.2)) / 5) * 5);
 };
+/* CHE COSA AVETE DA BERE: S.oca.d le bevande scelte. Nessuna: solo le caselle che valgono sempre.
+   Se no una casella su quattro parla di quelle scelte, divise in parti uguali. */
+const OCA_BEVE = [
+  ['birra', 'Birra'],
+  ['vino', 'Vino'],
+  ['cocktail', 'Cocktail'],
+  ['super', 'Superalcolici'],
+];
+const ocaBeve = () => OCA_BEVE.map(x => x[0]).filter(x => S.oca.d?.includes(x)),
+  ocaVa = i => !TESTI.oca[i].b || ocaBeve().includes(TESTI.oca[i].b),
+  // con i soli superalcolici i sorsi delle altre caselle devono essere piccoli
+  ocaPiano = x => ocaBeve().join() === 'super' && /sors/.test(x.t) && !x.b;
+// una bevanda alla volta, a giro; con i superalcolici la casella dell'acqua c'è sempre
+const ocaBevande = L => {
+  const acqua = L.find(i => TESTI.oca[i].n === 'Acqua santa'),
+    M = mix(ocaBeve()).map(b => L.filter(i => TESTI.oca[i].b === b && i !== acqua)),
+    r = acqua == null || !ocaBeve().includes('super') ? [] : [acqua];
+  while (M.some(x => x.length)) for (const x of M) if (x.length) r.push(x.shift());
+  return r;
+};
 // le caselle: le speciali al loro posto, le altre a caso, mai due uguali di fila
 const ocaTabellone = n => {
   const r = Array(n).fill(null),
@@ -26,11 +46,16 @@ const ocaTabellone = n => {
   // quelle non ancora uscite stasera vengono prima
   const gia = (S.used.oca ||= []);
   L = [...L.filter(i => !gia.includes(i)), ...L.filter(i => gia.includes(i))];
-  for (let k = 0; k < n; k++) {
-    if (r[k] != null) continue;
+  const libere = r.flatMap((x, k) => (x == null ? [k] : [])),
+    B = ocaBevande(L),
+    diB = new Set(mix(libere).slice(0, B.length ? Math.round(libere.length / 4) : 0));
+  L = L.filter(i => !TESTI.oca[i].b);
+  for (const k of libere) {
     const prima = TESTI.oca[r[k - 1]]?.k,
-      j = L.findIndex(i => TESTI.oca[i].k !== prima && (max[TESTI.oca[i].k] ?? 99) > 0),
-      i = L.splice(Math.max(0, j), 1)[0];
+      dopo = r[k + 1] == null ? '' : TESTI.oca[r[k + 1]].k,
+      va = i => ![prima, dopo].includes(TESTI.oca[i].k) && (max[TESTI.oca[i].k] ?? 99) > 0,
+      P = diB.has(k) && B.some(va) ? B : L,
+      i = P.splice(Math.max(0, P.findIndex(va)), 1)[0];
     r[k] = i;
     if (TESTI.oca[i].k in max) max[TESTI.oca[i].k]--;
   }
@@ -199,7 +224,7 @@ const ocaCarta = R => {
     t = OCA_TIPI[x.k];
   if (R.fermi)
     return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico('ban')}Posto di blocco</span><p class="big l">${R.ris} è dispari</p><p class="t">${N(R.chi)} non si muove. Serve un numero pari.</p></div>`;
-  return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico(ocaIcona(x))}${ocaDi(R, R.t).pos}, ${t[2]}</span><p class="big l">${esc(x.n)}</p><p class="t">${esc(x.t)}</p>${x.alt ? `<p class="alt"><b>Se non bevi</b>${esc(x.alt)}</p>` : ''}</div>`;
+  return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico(ocaIcona(x))}${ocaDi(R, R.t).pos}, ${t[2]}</span><p class="big l">${esc(x.n)}</p><p class="t">${esc(x.t)}</p>${ocaPiano(x) ? '<p class="alt"><b>Superalcolici</b>sorsi piccoli</p>' : ''}${x.alt ? `<p class="alt"><b>Se non bevi</b>${esc(x.alt)}</p>` : ''}</div>`;
 };
 G.oca = {
   n: 'L’oca ubriaca',
@@ -212,7 +237,7 @@ G.oca = {
   crediti: 'Ispirato al Gioco del Drago di Movimento 5 Litri.',
   how: [
     'A turno si tirano i dadi, dal telefono o qui, e la propria oca avanza sul tabellone.',
-    'Ogni casella dice che cosa succede: si beve, si fa bere, ci si sfida, si confessa. Le caselle cambiano a ogni partita.',
+    'Ogni casella dice che cosa succede: si beve, si fa bere, ci si sfida, si confessa. Le caselle cambiano a ogni partita, e se dite che cosa avete da bere parlano anche di quello.',
     'Si beve a sorsi, mai alla goccia. Chi non beve usa una bibita o fa quello che dice «Se non bevi». Chi guida non beve.',
     'Sull’oca si rifanno gli stessi passi. Se una casella vi sposta, quella dove arrivate non conta.',
     'Una regola nuova resta scritta e vale finché non ne arriva un’altra.',
@@ -220,6 +245,11 @@ G.oca = {
     'Chi vince prende 3 punti in classifica, anche per tutta la sua squadra.',
   ],
   opz: () => [
+    [
+      'Che cosa avete da bere?',
+      ocaBeve().length ? 'Il tabellone parla anche di questo' : 'Toccate tutto quello che c’è, oppure niente',
+      `<div class="seg">${OCA_BEVE.map(([v, t]) => `<button data-a="ocaD" data-v="${v}" aria-pressed="${ocaBeve().includes(v)}">${t}</button>`).join('')}</div>`,
+    ],
     [
       'Le oche',
       ocaTesta() ? 'Ognuno ha la sua' : 'Una per squadra, tira ogni volta una persona diversa',
@@ -412,7 +442,12 @@ G.oca = {
 const ocaDadi = R => (R.n - ocaDi(R, R.t).pos < 7 ? 1 : 2);
 const ocaAltra = (R, k) => {
   const x = TESTI.oca[R.tab[k]],
-    L = numeri(TESTI.oca).filter(i => TESTI.oca[i].k === x.k && !TESTI.oca[i].p && !R.tab.includes(i));
+    L = numeri(TESTI.oca).filter(
+      i => TESTI.oca[i].k === x.k && (TESTI.oca[i].b || '') === (x.b || '') && !TESTI.oca[i].p && ocaVa(i) && !R.tab.includes(i),
+    );
+  // della stessa bevanda non ce n'è più: va bene una qualsiasi
+  if (!L.length && x.b)
+    L.push(...numeri(TESTI.oca).filter(i => TESTI.oca[i].k === x.k && !TESTI.oca[i].p && !TESTI.oca[i].b && !R.tab.includes(i)));
   if (L.length) R.tab[k] = L[rnd(L.length)];
 };
 const ocaTirato = R => {
@@ -449,6 +484,10 @@ Object.assign(ACT, {
     S.oca.n = +v;
   },
   ocaO: v => (S.oca.o = v),
+  ocaD: v => {
+    S.oca.d = ocaBeve();
+    toggle(S.oca.d, v);
+  },
   // chi non ha voglia di tirare uno per uno: escono subito tutti i numeri che mancano, pari compresi
   ocaU: () => {
     const R = S.R;

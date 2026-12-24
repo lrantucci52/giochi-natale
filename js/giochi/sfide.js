@@ -68,6 +68,7 @@ G.sfide = {
         t: 'Chi ha vinto la sfida?',
         s: tx(R).t,
         who: w,
+        barre: 1,
         o: [...R.ps.map(i => [i, name(i)]), ['x', 'Parità']],
       });
   },

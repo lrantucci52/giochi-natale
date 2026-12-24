@@ -64,6 +64,8 @@ module.exports = () => {
   };
 
   const prestito = (devono, no) => porta(devono, no)?.su || [];
+  // giochi di carte: chi ha preso in mano il telefono di un altro ci guarda le sue carte
+  const inMano = (R, k) => (R.passa?.ok && R.passa.t === k && R.t === k ? [R.passa.su] : []);
   const SEGRETI = {
     vero: R =>
       R.ver != null && [0, 1, 2, 3, 'svela'].includes(R.s)
@@ -298,7 +300,7 @@ module.exports = () => {
     briscola: R =>
       R.s === 'gioco' && R.p !== 'conta' && R.p !== 'dopo' && !R.guarda
         ? R.mani.flatMap((L, k) => {
-            const sanno = [R.po[k], ...(R.cop && !R.mz.length ? R.po.filter((_, j) => j % 2 === k % 2) : [])],
+            const sanno = [R.po[k], ...inMano(R, k), ...(R.cop && !R.mz.length ? R.po.filter((_, j) => j % 2 === k % 2) : [])],
               con = R.mz.length > 1 ? r => [r.mz, 1] : r => [r.mani[(k + 1) % R.po.length], 0];
             return L.length && con(R)[0].length > con(R)[1]
               ? [
@@ -313,6 +315,26 @@ module.exports = () => {
                 ]
               : [];
           })
+        : [],
+    // la carta scambiata è una del mazzo: la TV non deve cambiare. Chi ha contestato un +4 vede le carte di chi l'ha giocato
+    uno: R =>
+      R.s === 'gioco' && !['conta', 'dopo'].includes(R.p) && !R.guarda && R.mz.length
+        ? R.mani.flatMap((L, k) =>
+            L.length
+              ? [
+                  {
+                    che: 'le carte in mano',
+                    vede: [R.po[k], ...inMano(R, k), ...(R.p === 'svela' && R.sfida.da === k ? [R.po[R.sfida.k]] : [])],
+                    fa: r => {
+                      const c = r.mani[k][0];
+                      [r.mani[k][0], r.mz[0]] = [r.mz[0], c];
+                      if (r.presa === c) r.presa = r.mani[k][0];
+                      if (r.nuove?.[0] === k) r.nuove = [k, r.nuove[1].map(x => (x === c ? r.mani[k][0] : x))];
+                    },
+                  },
+                ]
+              : [],
+          )
         : [],
     bomba: R => (R.s === 1 && R.end ? [{ che: 'quando scoppia', vede: [], fa: r => (r.end += 7000) }] : []),
     lupus: R => {

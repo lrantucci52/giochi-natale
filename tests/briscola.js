@@ -145,14 +145,20 @@ const T = (n, c, x = '') => {
   await F[2].mouse.move(x, y - 130, { steps: 3 });
   await F[2].mouse.up();
   T('tirandola in alto si gioca', await fino(() => S.R.tav.length === 3));
-  // Dora è senza telefono: le carte sulla TV solo quando le chiede
-  T('senza telefono: carte coperte finché non le chiede', (await fino(() => !!document.querySelector('[data-a=tavG]'))) && !(await segreto()).length);
-  T('e dal telefono di chi comanda non si possono vedere', await J(() => !JSON.stringify(Comando.schermata()).match(/tavG|briG/)));
-  await p.click('[data-a=tavG]');
+  // Dora è senza telefono: le guarda su quello di Eva, che non gioca. Sulla TV mai
+  await F[3].waitForFunction(() => /Sono Dora/.test(document.querySelector('#m').textContent));
+  T('senza telefono: le carte non vanno sulla TV', !(await p.locator('[data-a=tavG], .tvcarte').count()) && !(await segreto()).length);
   await p.screenshot({ path: OUT + 'briscola_senza.png' });
-  await p.locator('.tvcarte button').first().click();
-  T('poi si guarda chi prende', await J(() => S.R.p === 'presa' && S.R.tav.length === 4));
-  T('e le sue carte tornano nascoste', !(await J(() => document.querySelector('.tvcarte'))));
+  await F[3].locator('.btn', { hasText: 'Sono Dora' }).tap();
+  await F[3].waitForSelector('.cartam');
+  T('sul telefono prestato ci sono le sue', JSON.stringify(await viste(F[3])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[3])));
+  await F[3].screenshot({ path: OUT + 'briscola_prestato.png' });
+  await F[3].locator('.cartam').last().tap();
+  await F[3].locator('.giocam').tap();
+  T('poi si guarda chi prende', await fino(() => S.R.p === 'presa' && S.R.tav.length === 4));
+  await F[3].waitForFunction(() => /Sono Eva/.test(document.querySelector('#m').textContent));
+  T('e il telefono torna a Eva', !(await F[3].locator('.cartam').count()));
+  await F[3].locator('.btn', { hasText: 'Sono Eva' }).tap();
   await p.clock.runFor(2600);
   T('si pesca e tocca a chi ha preso', await fino(() => S.R.p === 'tira' && S.R.mani.every(m => m.length === 3) && S.R.t === S.R.ult[0]));
   await fino(() => true);

@@ -95,6 +95,61 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   box-shadow: 0 0 0 0.12em var(--bg);
 }
+/* i voti che crescono mentre arrivano (js/tv/barre.js) */
+.barre {
+  display: grid;
+  gap: 0.55rem;
+  width: min(100%, 52rem);
+}
+.barre > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: 2.4rem;
+  padding-inline: 1.1rem;
+  border-radius: 0.9rem;
+  background: var(--card);
+  overflow: hidden;
+  font-size: max(15px, 1.2rem);
+  font-weight: 650;
+}
+.barre i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--g);
+  opacity: 0.55;
+}
+.barre span,
+.barre b {
+  position: relative;
+  z-index: 1;
+}
+.barre span {
+  flex: 1;
+  text-align: left;
+}
+.barre b {
+  font-variant-numeric: tabular-nums;
+}
+.barre.anonime span {
+  color: var(--mu);
+}
+.barre.alte > div {
+  height: 3rem;
+}
+.barre.sottili {
+  gap: 0.35rem;
+}
+.barre.sottili > div {
+  height: 1.3rem;
+  padding-inline: 0.7rem;
+  font-size: max(12px, 0.9rem);
+}
+.barre.sottili span {
+  visibility: hidden;
+}
 .vota .voce .av {
   outline: 0.12em dashed var(--mu);
   outline-offset: 0.12em;
@@ -1655,4 +1710,28 @@ dialog .carta {
   width: 4.4rem;
   height: 4.4rem;
   color: var(--g);
+}
+/* l'inizio di un gioco: il suo colore e la sua icona (js/tv/sipario.js) */
+.sipario {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.6rem;
+  background: var(--g);
+  color: #fff;
+  pointer-events: none;
+}
+.sipario .i {
+  width: clamp(80px, 9rem, 420px);
+  height: clamp(80px, 9rem, 420px);
+  stroke-width: 1.75;
+}
+.sipario b {
+  font-size: clamp(34px, 4.6rem, 220px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  text-align: center;
 }

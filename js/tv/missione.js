@@ -1,5 +1,7 @@
-// Missione segreta: durante la serata il telefono di uno a caso riceve una parola strana da infilare nei discorsi.
-// S.mis.cur la missione in corso { n, id, i, s, fino, cambi, chi, ok }. s: offerta, corso, scaduta sul telefono;
+// Sfida segreta: durante la serata il telefono di uno a caso riceve una sorpresa, e solo lui sa quale:
+// una parola strana da infilare nei discorsi oppure, se ha scelto di bere, uno shottino. Si può sempre rifiutare, e chi non la vuole
+// (p.nomis, dal suo telefono) non la riceve più.
+// S.mis.cur la sfida in corso { n, id, sh: 1 se è lo shottino, i, s, fino, cambi, chi, ok }. s: offerta, corso, scaduta sul telefono;
 // detta, svela, beccato si vedono sulla TV, che fino a quel momento non fa capire niente.
 const MIS_MIN = 10; // minuti per dirla
 const MIS_FREQ = [
@@ -7,9 +9,9 @@ const MIS_FREQ = [
   [12, 'Normale'],
   [6, 'Spesso'],
 ];
-const MIS_INFO = 'Ogni tanto uno a caso riceve sul telefono una parola assurda da dire senza farsi scoprire';
+const MIS_INFO = 'Ogni tanto a uno a caso arriva una sorpresa sul telefono. Quale, lo scopre solo lui';
 const misTesto = () => TESTI.missione[S.mis.cur.i];
-const misPronti = () => presenti().filter(p => !p.f && tel(p.id) && !Tel.perso(p));
+const misPronti = () => presenti().filter(p => !p.f && !p.nomis && tel(p.id) && !Tel.perso(p));
 const misPesca = () => {
   const U = (S.used.missione ||= []),
     f = S.diff,
@@ -40,7 +42,9 @@ const misDai = () => {
     p = mix(L.filter(p => (M.conta[p.id] || 0) === min))[0];
   M.conta[p.id] = min + 1;
   M.ultimo = p.id;
-  M.cur = { n: ++S.bn, id: p.id, i: misPesca(), s: 'offerta', fino: Date.now() + 4 * 6e4, cambi: 0 };
+  // lo shottino è raro come sulla TV, e solo per chi beve e non è già al massimo che ha scelto
+  const sh = FREQ[S.freq][1] && p.beve && p.shots < S.cap && Math.random() < 0.3 ? 1 : 0;
+  M.cur = { n: ++S.bn, id: p.id, sh, i: sh ? -1 : misPesca(), s: 'offerta', fino: Date.now() + 4 * 6e4, cambi: 0 };
   return true;
 };
 // ogni pochi secondi: si dà una missione nuova, si chiude quella scaduta. Mai durante Lupus e L'impostore, dove si bluffa già
@@ -87,17 +91,19 @@ const misView = () => {
   if (!c) return '';
   const w = `<p class="mid">Doveva dire</p><p class="big parolona">«${esc(misTesto().t)}»</p>`;
   if (c.s === 'detta')
-    return `<div class="stage">${ico('venetian-mask')}<p class="mid">Missione segreta</p><p class="big l">Qualcuno ha appena detto una parola strana, e nessuno se n’è accorto. Chi è stato?</p>${mid('Un tentativo solo, decidete insieme')}${pick(presenti(), 'misG', [])}<div class="row">${btn('misG', 'Nessuna idea')}</div></div>`;
+    return `<div class="stage">${ico('venetian-mask')}<p class="mid">Sfida segreta</p><p class="big l">Qualcuno ha appena detto una parola strana, e nessuno se n’è accorto. Chi è stato?</p>${mid('Un tentativo solo, decidete insieme')}${pick(presenti(), 'misG', [])}<div class="row">${btn('misG', 'Nessuna idea')}</div></div>`;
   if (c.s === 'beccato')
-    return `<div class="stage">${ico('venetian-mask')}<p class="mid">Missione segreta fallita</p><div class="facce">${av(c.chi)}${av(c.id)}</div><p class="big l">${N(c.chi)} ha beccato ${N(c.id)}!</p>${w}<div class="row">${btn('misB', `Un punto a ${N(c.chi)}`)}${btn('misX', 'Avanti senza punti', 'due2')}</div></div>`;
+    return `<div class="stage">${ico('venetian-mask')}<p class="mid">Sfida segreta fallita</p><div class="facce">${av(c.chi)}${av(c.id)}</div><p class="big l">${N(c.chi)} ha beccato ${N(c.id)}!</p>${w}<div class="row">${btn('misB', `Un punto a ${N(c.chi)}`)}${btn('misX', 'Avanti senza punti', 'due2')}</div></div>`;
   return `<div class="stage">${ico('venetian-mask')}<p class="mid">${c.ok ? 'Beccato!' : 'Nessuno se n’è accorto. Era'}</p><div class="facce">${av(c.id)}</div><p class="big">${N(c.id)}</p>${w}<div class="row">${c.ok ? btn('misX', 'Niente punto, si continua') : `${btn('misS', `L’ha detta davvero: un punto a ${N(c.id)}`)}${btn('misX', 'Non l’ha detta', 'due2')}`}</div></div>`;
 };
 // che cosa vede il telefono di chi ha la missione, sopra alla schermata del gioco
 const misTel = id => {
   const c = S.mis.cur;
   if (!c || c.id !== id || !S.mis.on || !['offerta', 'corso', 'scaduta', 'detta'].includes(c.s)) return null;
+  const k = `${c.n}.${c.s}.${c.cambi}`;
+  if (c.sh) return { k, s: c.s, sh: 1 };
   return {
-    k: `${c.n}.${c.s}.${c.cambi}`,
+    k,
     s: c.s,
     w: misTesto().t,
     cam: !c.cambi,
@@ -113,7 +119,10 @@ const misTel = id => {
 const misVoto = (id, k, v) => {
   const c = S.mis.cur;
   if (!c || misTel(id)?.k !== k) return; // arrivato due volte, o in ritardo
-  if (c.s === 'offerta') {
+  if (c.sh) {
+    if (v === 'bevuto') P(id).shots++;
+    if (v === 'bevuto' || v === 'no') misFine();
+  } else if (c.s === 'offerta') {
     if (v === 'si') Object.assign(c, { s: 'corso', fino: Date.now() + MIS_MIN * 6e4 });
     else if (v === 'cambia' && !c.cambi) Object.assign(c, { i: misPesca(), cambi: 1 });
     else if (v === 'no') misFine();
@@ -135,8 +144,8 @@ Object.assign(ACT, {
     misFissa();
   },
   misN: () => {
-    if (S.mis.cur) return void say('C’è già una missione in giro');
-    say(misDai() ? 'Missione partita. Non vi diciamo a chi' : 'Servono almeno tre persone e due telefoni collegati');
+    if (S.mis.cur) return void say('C’è già una sfida in giro');
+    say(misDai() ? 'Sfida partita. Non vi diciamo a chi' : 'Servono almeno tre persone e due telefoni collegati');
   },
   misG: v => {
     const c = S.mis.cur;
@@ -144,11 +153,11 @@ Object.assign(ACT, {
     v === c.id ? good() : vittoria();
   },
   misS: () => {
-    award([[S.mis.cur.id, 1]], 'Missione segreta');
+    award([[S.mis.cur.id, 1]], 'Sfida segreta');
     misChiudi();
   },
   misB: () => {
-    award([[S.mis.cur.chi, 1]], 'Missione segreta');
+    award([[S.mis.cur.chi, 1]], 'Sfida segreta');
     misChiudi();
   },
   misX: () => misChiudi(),

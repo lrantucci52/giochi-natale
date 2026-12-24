@@ -92,6 +92,13 @@ Object.assign(ACT, {
   compF: () => {
     const R = S.R;
     R.s = 6;
-    apriVoto(R, { t: 'La più divertente?', s: 'La tua non c’è.', who: here(), noself: 1, o: R.a.map(i => [i, R.vt[i]]) });
+    apriVoto(R, {
+      t: 'La più divertente?',
+      s: 'La tua non c’è.',
+      who: here(),
+      barre: 3,
+      noself: 1,
+      o: R.a.map(i => [i, R.vt[i]]),
+    });
   },
 });
