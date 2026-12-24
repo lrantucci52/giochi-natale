@@ -18,9 +18,9 @@ t.html                 il telefono (si apre dal QR code: t.html#CODICE)
 pronti/                quello che si scarica davvero: fatto da tests/costruisci.js, non si tocca a mano
 js/elenco.json         i file della TV e del telefono, in ordine
 css/                   stile, caricato in ordine numerico
-  01 02 03 04          comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme
+  01 … 05              comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme, regolamento, carte dei ruoli
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
-  19                   il tavolo dei giochi di carte
+  19 23 24             solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 carte/                 le carte da gioco (napoletane: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
@@ -31,7 +31,9 @@ js/comune/             quello che serve sia alla TV sia al telefono
   avatar pezzi-viso ritratto    immagini dei profili; disegnini dei personaggi di Indovina chi?
   tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto delle parole scritte
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
-js/testi/              le frasi: un file per gioco, una frase per riga
+  regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
+  mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus
+js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti
 js/tv/                 la TV
   stato.js             stato della serata e salvataggio; elenchi G (giochi), ACT (azioni), VIEW (schermate)
   suoni tempo pezzi    suoni, conto alla rovescia, pezzi di pagina
@@ -40,7 +42,12 @@ js/tv/                 la TV
   panno tavolo         i giochi di carte: il tavolo dove le carte volano da sole al loro posto; chi si siede, il computer al posto di chi manca, il tifo
   sfidanti premi festa chi gioca squadra contro squadra, l'unico strumento dei premi, coriandoli
   capitani             «Solo i capitani»: una risposta per squadra, e chi risponde se il capitano si scollega
-  comando              chi comanda la TV dal suo telefono: vede gli stessi pulsanti (una persona sola)
+  comando              admin e co-admin: comandano la TV dal loro telefono e vedono gli stessi pulsanti
+  turno                i pulsanti di chi è di turno stanno sul suo telefono; dal computer si può sempre («Fai da qui»)
+  assenze pausa        chi si scollega va in pausa da solo; pausa di tutta la partita
+  correggi             correggere la partita dallo schermo principale: si apre tenendo premuto il nome del gioco
+  squadre-gioco        prima di un gioco a squadre le squadre si vedono, si cambiano o si creano
+  scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, il passaggio tra le schermate
   scena dadi           il 3D scritto da noi (WebGL2, senza librerie) e i dadi
   scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
@@ -58,7 +65,9 @@ tests/                 le prove
 **Aggiungere o cambiare frasi:** `js/testi/<gioco>.js`. `l` = tono (`s` soft, `h` hard),
 `f` = difficoltà (1 facile, 2 media, 3 difficile), `es` = 1 o 2 esempi del punto «i».
 
-**Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`.
+**Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`,
+il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/figure.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
+Se ha dei punti dentro la partita (`R.pt`) si correggono già da «Correggi la partita»; per il resto (pedine, caselle) servono `corr` e `corrFa`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 
 **Uguale in tutti i giochi:** un pulsante rosso per andare avanti e al massimo un'alternativa accanto; quello che serve di rado sta dietro i tre
@@ -83,7 +92,8 @@ node tests/costruisci.js                     dopo ogni modifica: rifà i file in
 node tests/struttura.js                      pochi secondi: file pronti aggiornati, errori di scrittura, testi
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
-TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D)
+TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;
+                                             VP=820x1180 un tablet o un telefono al posto della TV)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
@@ -95,6 +105,12 @@ node tests/briscola.js                       giochi di carte: regole, mani sui t
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
+node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
+node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole
+node tests/varianti.js                       ogni variante cambia davvero la partita
+node tests/regole.js                         arbitro scritto dai regolamenti, non dal codice: migliaia di partite a caso
+node tests/correggi.js                       correggere la partita dallo schermo principale
+node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti suoi; frase scelta dal telefono; pause
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
