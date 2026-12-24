@@ -622,8 +622,24 @@ body:has(.boom) {
   font-size: 14px;
   line-height: 1.35;
 }
-.ruoli .inf {
+.voceR {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 16px;
+  text-align: left;
+}
+.voceR > span:nth-child(2) {
+  flex: 1;
+}
+.freccia {
   flex: none;
+  color: var(--mu);
+  transition: transform 0.2s;
+}
+[aria-expanded="true"] > .freccia {
+  transform: rotate(90deg);
 }
 .ruoli .lista .carta {
   display: grid;

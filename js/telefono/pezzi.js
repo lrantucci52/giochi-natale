@@ -122,7 +122,12 @@ const riga = ({ id, ...a }, invia) => {
     b,
   );
 };
-// «Che cosa fanno i ruoli?»: l'elenco dei ruoli di Lupus in partita, ognuno con la sua «i». Uguale per tutti
+// «Che cosa fanno i ruoli?»: l'elenco dei ruoli di Lupus in partita, ognuno si tocca per la spiegazione. Uguale per tutti
+const freccia = () => {
+  const e = el('span', { class: 'freccia', 'aria-hidden': 'true' });
+  e.innerHTML = ico('chevron-right');
+  return e;
+};
 let ruoliOn = false,
   ruoloOn = '';
 const ruoliView = L => {
@@ -151,20 +156,11 @@ const ruoliView = L => {
             'section',
             {},
             el(
-              'div',
-              {},
+              'button',
+              { class: 'voceR', 'aria-expanded': on, on: tocca(() => (ruoloOn = on ? '' : k)) },
               Coperta.figura(k),
               el('span', {}, el('b', {}, x.n), el('small', {}, x.t)),
-              el(
-                'button',
-                {
-                  class: 'inf',
-                  'aria-expanded': on,
-                  'aria-label': `${x.n}: spiegazione ed esempio`,
-                  on: tocca(() => (ruoloOn = on ? '' : k)),
-                },
-                'i',
-              ),
+              freccia(),
             ),
             on &&
               el(

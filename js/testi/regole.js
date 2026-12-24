@@ -430,7 +430,7 @@ REGOLE.lupus = {
   chi: 'Da 5 giocatori. Se racconta uno di voi, lui è in più e non gioca.',
   parti: [
     ['Prima di iniziare', [
-      'Ognuno riceve una carta segreta sul telefono: lupo, contadino o un ruolo speciale. Toccando la «i» si legge che cosa fa.',
+      'Ognuno riceve una carta segreta sul telefono: lupo, contadino o un ruolo speciale. Si tocca per girarla: sotto c’è scritto che cosa fa, con un esempio.',
       'La carta non si mostra a nessuno, mai. A voce invece si può dire quello che si vuole, bugie comprese.',
       'I lupi sono 1 fino a 6 giocatori, 2 da 7 a 15, 3 da 16 a 23, 4 da 24. I ruoli consigliati ci sono già, e si possono cambiare: tra parentesi, più sotto, c’è da quanti giocatori conviene usarli.',
     ]],

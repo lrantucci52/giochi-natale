@@ -117,7 +117,7 @@ const lupAdesso = (R, id) => {
   return r;
 };
 const lupMitPc = (R, id) => !lupTel() && lupPc() && R.s === 'notte' && R.L.notte === 2 && R.L.r[id] === 'mitomane' && vivo(R, id);
-// la carta girata: fig la figura, p che cosa sapere adesso, i la spiegazione con l'esempio, atti le scelte che si fanno sulla carta
+// la carta girata: fig la figura, p che cosa sapere adesso, es la spiegazione con l'esempio (sta sotto), atti le scelte che si fanno sulla carta
 const lupCarta = (R, id) => {
   const L = R.L,
     k = L.mito?.id === id && L.mito.e === 'contadino' ? 'contadino' : L.r[id],
@@ -147,12 +147,10 @@ const lupCarta = (R, id) => {
       strega && atti.length
         ? lupAdesso(R, id).filter(y => y[0] === 'Tocca a te')
         : inizio
-          ? [
-              ['Che cosa fai', x.b],
-              ...lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel()),
-            ]
-          : [...lupAdesso(R, id), ...(vivo(R, id) && !lupAdesso(R, id).length ? [['Che cosa fai', x.t]] : [])],
-    es: [
+          ? lupAdesso(R, id).filter(y => ['I lupi sono', 'L’altro massone è'].includes(y[0]) && lupTel())
+          : lupAdesso(R, id),
+    // chi è fuori non deve fare più niente
+    es: vivo(R, id) && [
       ['Che cosa fai', x.b],
       ['Per esempio', x.e],
       ['Vinci', `${x.v[0].toUpperCase()}${x.v.slice(1)}.`],
