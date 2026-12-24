@@ -66,7 +66,6 @@ const preparaGente = g => {
   if (o.teams && S.teams.filter(t => team(t.id).length > 1).length < 2) {
     if (S.teams.length > 1 && presenti().some(p => !T(p.team))) riempi();
     if (S.teams.filter(t => team(t.id).length > 1).length < 2) makeTeams(n > 14 ? 3 : 2);
-    say('Squadre fatte a caso');
   }
 };
 const start = g => {

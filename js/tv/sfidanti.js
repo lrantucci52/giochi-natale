@@ -44,7 +44,7 @@ const sfidaView = R => {
           )
           .join('')}</div>`
       : pick(here(), 'sfida', R.sel)
-  }${R.sel.length < 2 ? `<p class="mu">Toccate da 2 a ${R.max} ${sq ? 'squadre' : 'persone'}</p>` : ''}</div>`;
+  }${sq ? btn('sqApri', 'Vedi o cambia le squadre', 'sm') : ''}${R.sel.length < 2 ? `<p class="mu">Toccate da 2 a ${R.max} ${sq ? 'squadre' : 'persone'}</p>` : ''}</div>`;
 };
 // se una squadra resta vuota o chi gioca da solo va via, si riparte
 const sfidaUscito = (R, via) => {

@@ -121,7 +121,7 @@ const T = (n, c, x = '') => {
     render();
   });
   const pti = () => J(() => ['Tizio', 'Caio'].map(n => S.people.find(x => x.name === n).pts).join());
-  await p.click('[data-a=timer]');
+  await L.premi(p, 'timer');
   await F.Caio.waitForSelector('.parola');
   T('l’idea arriva sul telefono di chi fa ridere', (await F.Caio.locator('.parola').innerText()) === (await J(() => tx(S.R).t)));
   await fino(() => 0, 400);
@@ -131,7 +131,7 @@ const T = (n, c, x = '') => {
   T('dal telefono si cambia idea', await fino(x => S.R.i !== x, 5000, i0));
   await F.Caio.screenshot({ path: OUT + 'ridere_tel.png' });
   await p.screenshot({ path: OUT + 'ridere_tv.png' });
-  await p.click('[data-a=riso]');
+  await L.premi(p, 'riso');
   T('ha riso: un punto a chi fa ridere, con un tocco solo', (await pti()) === '0,1', await pti());
   await p.screenshot({ path: OUT + 'ridere_fine.png' });
   await p.click('[data-a=rivincita]');
@@ -139,7 +139,7 @@ const T = (n, c, x = '') => {
     'al contrario: gli stessi due a parti scambiate',
     await J(() => S.R.s === 0 && name(S.R.ps[0]) === 'Caio' && name(S.R.ps[1]) === 'Tizio'),
   );
-  await p.click('[data-a=timer]');
+  await L.premi(p, 'timer');
   await J(() => (S.R.end = Date.now() + 700));
   T('tempo finito: un punto a chi ha resistito', (await fino(() => S.R.s === 2, 4000)) && (await pti()) === '0,2', await pti());
   await p.click('[data-a=next]');

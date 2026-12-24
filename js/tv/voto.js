@@ -79,7 +79,7 @@ const votoView = R => {
     m
       ? `<div class="card">${mid(`${N(m)} ${b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${
           b.type === 'scegli'
-            ? `<div class="row many">${opzioni(b, m)
+            ? `<div class="row many">${(b.nomi ? opzioni(b, m) : b.o)
                 .map(
                   ([v, t]) =>
                     `<button class="chip ${b.nomi ? '' : 'nudo'}" style="background:var(--fill)" data-a="manV" data-v="${esc(v)}">${b.nomi ? av(v) : ''}${esc(t)}</button>`,
@@ -112,7 +112,9 @@ Object.assign(ACT, {
   manV: v => {
     const R = S.R,
       o = opzioni(R.b, R.man).find(x => String(x[0]) === v);
-    if (o) votato(R.man, o[0]);
+    // si vedono tutte: se mancasse la sua, si capirebbe qual è
+    if (!o) return say('Questa non si può votare: scegline un’altra');
+    votato(R.man, o[0]);
     R.man = null;
   },
   chiudiV: () => chiudiVoto(),

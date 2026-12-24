@@ -138,7 +138,7 @@ const T = (n, c, x = '') => {
   await att(1600);
   T('in pausa il tempo sta fermo', (await J(() => left())) === r);
   await F[1].waitForFunction(() => document.querySelector('#nmT').textContent === 'In pausa');
-  await p.click('[data-a=pausa]');
+  await p.click('#inpausa [data-a=pausa]');
   await scrivi(F[1], [null, 'bidone', 'bari', 'bue', 'Beyoncé', 'balla']);
   await scrivi(F[2], ['Bea', 'Borsa', 'Bergamo', 'Bestia']);
   await scrivi(F[3], ['Marco']);

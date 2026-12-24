@@ -22,7 +22,7 @@ document.addEventListener('click', e => {
   const r = ACT[b.dataset.a](b.dataset.v);
   if (r === 2) return;
   if (r !== 1 && !r?.then) sure = '';
-  if (CONFINI.includes(b.dataset.a) && !misTv(true)) maybeShot();
+  passaggio(b.dataset.a);
   render(b.dataset);
 });
 document.addEventListener('pointerdown', e => e.target.id === 'hold' && hold(1));

@@ -285,3 +285,33 @@
     flex-wrap: wrap;
   }
 }
+/* le squadre prima di giocare */
+.squadre {
+  display: grid;
+  justify-items: center;
+  gap: 1.3rem;
+  width: 100%;
+}
+.squadre .teams {
+  width: min(100%, 86rem);
+  margin: 0.4rem 0;
+}
+.squadre .team {
+  gap: 0.7rem;
+}
+.squadre .team h3 {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 1.5rem;
+}
+.squadre .quante {
+  gap: 0.7rem;
+  margin-right: 1rem;
+}
+.squadre.folla {
+  gap: 0.9rem;
+}
+.squadre.folla .chip {
+  font-size: max(15px, 1.05rem);
+}

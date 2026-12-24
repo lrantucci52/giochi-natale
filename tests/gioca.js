@@ -144,9 +144,20 @@ const GIOCO_CARTE = ['briscola', 'uno'];
         const e = [...document.querySelectorAll('#shot:not([hidden]) [data-a],#app [data-a]')].find(
           x => x.dataset.a === a && (v == null || x.dataset.v === String(v)),
         );
-        if (!e) return false;
-        e.click();
-        return true;
+        if (e) {
+          e.click();
+          return true;
+        }
+        // il pulsante è sul telefono di chi ha il turno: si passa da lì, con gli stessi controlli
+        for (const t in S.phones) {
+          const s = Tel.schermo(t),
+            b = tastiDi(s).find(x => x[0] === a && (v == null || String(x[1]) === String(v)));
+          if (!b) continue;
+          Tel.fai(t, S.phones[t], { t: 'act', k: s.k, a, v: b[1] });
+          render({});
+          return true;
+        }
+        return false;
       },
       [a, v],
     );
@@ -166,13 +177,19 @@ const GIOCO_CARTE = ['briscola', 'uno'];
         b_t: R?.b ? chiVota(R.b).length : 0,
         hold: !!document.querySelector('#hold'),
         nums: document.querySelectorAll('#app [data-num]').length,
-        a: [...document.querySelectorAll('#app [data-a]')].map(e => [
-          e.dataset.a,
-          e.dataset.v,
-          e.classList.contains('pri'),
-          e.getAttribute('aria-pressed'),
-          e.disabled,
-        ]),
+        a: [
+          ...[...document.querySelectorAll('#app [data-a]')].map(e => [
+            e.dataset.a,
+            e.dataset.v,
+            e.classList.contains('pri'),
+            e.getAttribute('aria-pressed'),
+            e.disabled,
+          ]),
+          // i pulsanti che adesso stanno sui telefoni
+          ...Object.keys(S.phones).flatMap(t =>
+            tastiDi(Tel.schermo(t)).map(b => [b[0], String(b[1] ?? ''), /pri/.test(b[3] || ''), 'false', false]),
+          ),
+        ],
       };
     });
     if (st.shot) {
@@ -303,6 +320,7 @@ const GIOCO_CARTE = ['briscola', 'uno'];
     }
     if (g === 'disegna' && st.s === 'chi') {
       const x = R(has('disChi'));
+      if (!x) return (await att(300), 'attesa'); // sceglie chi disegna, dal telefono
       await click(x[0], x[1]);
       return;
     }
@@ -387,13 +405,22 @@ const GIOCO_CARTE = ['briscola', 'uno'];
           return;
         }
     }
-    if (['chi', 'navale', 'sapientoni'].includes(g) && st.s === 'set' && has('sfida').filter(x => x[3] === 'true').length < 2) {
+    if (
+      ['chi', 'navale', 'sapientoni', 'tris'].includes(g) &&
+      st.s === 'set' &&
+      has('sfida').filter(x => x[3] === 'true').length < 2
+    ) {
       const x = R(has('sfida').filter(x => x[3] !== 'true'));
       await click(x[0], x[1]);
       return;
     }
     if (['segreti', 'navi'].includes(st.s) && NT && Math.random() < 0.8) {
       await att(300);
+      return;
+    }
+    if (g === 'tris' && st.s === 'fine' && Math.random() < 0.7) return 'fine';
+    if (g === 'tris' && st.s === 'gioco' && has('trisT').length) {
+      await click('trisT', R(has('trisT'))[1]);
       return;
     }
     if (g === 'bomba' && st.s === 1 && has('bombaP').length && Math.random() < 0.7) {
@@ -504,6 +531,9 @@ const GIOCO_CARTE = ['briscola', 'uno'];
           'disN',
           'disC',
           'triX',
+          'trisB',
+          'trisM',
+          'trisR',
         ].includes(x[0]),
     );
     if (o.length) {
@@ -515,8 +545,10 @@ const GIOCO_CARTE = ['briscola', 'uno'];
     return 'bloccato';
   };
   // OPZ='S.ril=true;S.imp.inf=1' accende le scelte che di partenza sono spente
+  // senza nessun telefono le parole si leggono sulla TV, scelto prima; Taboo invece non parte
+  if (!NT) await p.evaluate(() => (S.segreti = 'gira'));
   if (process.env.OPZ) await p.evaluate(x => (0, eval)(x), process.env.OPZ);
-  const giochi = GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]));
+  const giochi = (GIOCHI.length ? GIOCHI : await p.evaluate(() => TILES.filter(k => G[k]))).filter(g => NT || g !== 'tabu');
   for (const g of giochi) {
     const t0 = Date.now();
     await p.evaluate(() => {

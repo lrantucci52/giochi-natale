@@ -1,5 +1,6 @@
 // Gioco: Taboo. Come è fatto un gioco: vedi js/tv/partita.js. Le carte: js/testi/tabu.js, { t: parola, v: cinque vietate }.
-// Uno parla, la sua squadra indovina, le altre controllano. La carta sta sul telefono di chi parla e su quelli delle altre squadre, mai sulla TV.
+// Uno parla, la sua squadra indovina, le altre controllano. La carta sta sul telefono di chi parla e su quelli delle altre squadre,
+// mai sulla TV, nemmeno senza telefoni: in quel caso se ne collega uno (soloTel, js/tv/segreti.js).
 // R.s: 0 chi parla, 1 conto alla rovescia, 2 si gioca, 3 le carte del turno, 9 fine. R.usc: { i: carta, e: 'si' | 'no' | 'passo' }.
 const tabuSquadre = () => S.teams.filter(t => team(t.id).length > 1);
 const tabuPorta = R =>
@@ -23,10 +24,6 @@ const tabuTurno = R => {
 };
 const tabuTurni = R => S.tabu * R.sq0;
 const tabuK = R => `tb${R.id}.${R.q}.${R.usc.length}`;
-const tabuCarta = R =>
-  `<div class="card tabu">${big(esc(tx(R).t), 'l')}<ul>${tx(R)
-    .v.map(x => `<li>${esc(x)}</li>`)
-    .join('')}</ul></div>`;
 const tabuTavola = R =>
   row(
     ...tabuSquadre().map(
@@ -44,6 +41,7 @@ G.tabu = {
   tv: 'Fai indovinare la parola senza dire le cinque vietate.',
   teams: 1,
   parola: 1,
+  soloTel: 1,
   tempi: { s: 'Quanto dura un turno', L: [45, 60, 90], base: 60 },
   how: [
     'Una persona parla e la sua squadra indovina più parole possibili in {tempo}.',
@@ -76,12 +74,12 @@ G.tabu = {
       a = N(R.ps[0]),
       turno = mid(`Turno ${R.q + 1} di ${tabuTurni(R)}`, 'mu');
     if (R.s === 0)
-      return `${cast(['Parla'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>, le altre controllano`)}${portaView(f, `Squadra ${N(R.team)} di spalle alla TV, tranne ${a}`)}${btn('tabuVia', `Via, ${aParole(tempoDi('tabu'))}`, 'pri')}${tabuTavola(R)}${turno}`;
-    if (R.s === 1) return `${portaView(f, `Squadra ${N(R.team)}, di spalle!`)}${count()}`;
+      return `${cast(['Parla'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>, le altre controllano`)}${portaView(f, '')}${here().some(p => p.team !== R.team && tel(p.id)) ? '' : mid(`Chi controlla si mette dietro a ${a} e guarda la carta da lì`, 'mu')}${btn('tabuVia', `Via, ${aParole(tempoDi('tabu'))}`, 'pri')}${tabuTavola(R)}${turno}`;
+    if (R.s === 1) return `${portaView(f, '')}${count()}`;
     if (R.s === 2) {
       const p = R.usc.at(-1),
         passi = tabuPassi(R);
-      return `${time()}${f ? `${mid(`<b>${a}</b> parla, indovina la squadra <b>${N(R.team)}</b>`)}${big(punti(tabuPunti(R)))}` : tabuCarta(R)}${row(btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Taboo!', '', 'no'), passi ? btn('tabuE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.tabu[p.i].t)}</b>`, 'mu') : ''}`;
+      return `${time()}${mid(`<b>${a}</b> parla, indovina la squadra <b>${N(R.team)}</b>`)}${big(punti(tabuPunti(R)))}${row(btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Taboo!', '', 'no'), passi ? btn('tabuE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.tabu[p.i].t)}</b>`, 'mu') : ''}`;
     }
     if (R.s === 3)
       return `${mid(`Tempo! Squadra ${N(R.team)}`, 'mu')}${big(punti(tabuPunti(R)))}${
@@ -156,6 +154,7 @@ Object.assign(ACT, {
     S.tabu = +v;
   },
   tabuVia: () => {
+    if (S.R.s !== 0 || mancaTel(S.R)) return;
     S.R.s = 1;
     clock(3);
   },
