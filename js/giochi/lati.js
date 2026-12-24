@@ -30,6 +30,7 @@ G.lati = {
     apriVoto(R, {
       t: 'Preferiresti…',
       who: here(),
+      barre: 2,
       o: [
         ['a', tx(R).a],
         ['b', tx(R).b],

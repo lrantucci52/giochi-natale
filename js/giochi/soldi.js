@@ -45,6 +45,7 @@ G.soldi = {
       t: `Per ${euro(tx(R).c)}`,
       s: tx(R).t,
       who: here(),
+      barre: 2,
       o: [
         ['a', 'Sì, lo farei'],
         ['b', 'No, mai'],

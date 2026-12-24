@@ -70,6 +70,7 @@ Object.assign(ACT, {
         s: fraseDi(R) ? 'E tu? La verità.' : `La frase la dice a voce ${name(R.ps[0])}.`,
         es: R.i == null ? undefined : tx(R).es,
         who: w,
+        barre: 1,
         o: [
           ['s', 'Io sì'],
           ['n', 'Mai'],

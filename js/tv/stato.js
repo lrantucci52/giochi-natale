@@ -85,7 +85,7 @@ const fresh = () => ({
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
-  oca: { p: '', n: 50, o: '' }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso'
+  oca: { p: '', n: 50, o: '', d: [] }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere
   dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio
   vostre: {}, // gioco: 1 = frasi e domande inventate da voi invece di quelle pronte
   passi: {}, // gioco: quante parole si possono saltare in un turno (99 = senza limite)

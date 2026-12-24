@@ -165,6 +165,7 @@ const partenza = g => {
   if (!S.prova && !S.fatti.includes(g)) S.fatti.push(g);
   if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
   start(g);
+  sipario(g);
 };
 
 /* azioni dei pulsanti */

@@ -91,6 +91,7 @@ G.cinque = {
       apriVoto(R, {
         t: `Le risposte di ${name(R.ps[0])} valgono?`,
         who: conTel(w),
+        barre: 1,
         o: [
           ['si', 'Valido'],
           ['no', 'Non valido'],

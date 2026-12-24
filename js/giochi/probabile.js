@@ -128,6 +128,7 @@ Object.assign(ACT, {
         s: `${fraseDi(R) ? '' : `La frase la dice a voce ${name(R.ps[0])}. `}Il voto è segreto. Puoi scegliere anche te.`,
         es: R.i == null ? undefined : tx(R).es,
         who: here(),
+        barre: 2,
         nomi: 1,
         o: gente(here()),
       });
