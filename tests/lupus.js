@@ -640,8 +640,9 @@ const narratore = async b => {
     ACT.rogo('');
     S.R.L.vivi = [...S.R.ps];
     ACT.lupNotte();
-    S.phones[S.people[0].tel] = undefined;
-    delete S.phones[S.people[0].tel];
+    const perso = Tel.perso; // resta scollegato anche se il telefono prova a rientrare
+    Tel.perso = x => x.id === S.lup.narr0 || perso(x);
+    S.lup.narr0 = S.people[0].id;
     render();
   });
   T(
