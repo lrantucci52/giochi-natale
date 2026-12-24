@@ -1637,6 +1637,11 @@ dialog .carta {
   width: 1.5rem;
   height: 1.5rem;
 }
+.daltel i {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ac);
+}
 .ferma {
   cursor: default;
 }

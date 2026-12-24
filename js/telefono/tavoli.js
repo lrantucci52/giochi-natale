@@ -1,4 +1,4 @@
-// Telefono: schermate con caselle e giochi che si muovono: cartelle della tombola, navi, tabellone del quiz, bomba.
+// Telefono: schermate con caselle e giochi che si muovono: cartelle della tombola, navi, bomba.
 const vibra = x => navigator.vibrate?.(x); // iPhone non lo permette: lì parla lo schermo
 let ultimo = 0; // ultimo numero della tombola già annunciato
 const disegnoNave = (k, x, tag = 'b', a = {}) => {
@@ -241,26 +241,6 @@ Object.assign(V, {
       );
     return [el('h1', {}, s.t), el('p', { class: 's' }, s.s), campo];
   },
-  tabellone: s => [
-    el('h1', {}, s.t),
-    s.s ? el('p', { class: 's' }, s.s) : null,
-    ...s.c.map(([n, f], j) =>
-      el(
-        'div',
-        { class: 'riga' },
-        n ? el('b', {}, n) : null,
-        el(
-          'div',
-          { style: `--n:${s.val.length}` },
-          ...s.val.map((v, i) =>
-            f.includes(i)
-              ? el('span', {})
-              : el('button', { disabled: s.my != null ? '' : false, on: { click: () => rispondi(`${j}.${i}`) } }, String(v)),
-          ),
-        ),
-      ),
-    ),
-  ],
   bomba: s => {
     m.className = 'c calda';
     if (bozza.b !== s.k) {

@@ -12,7 +12,11 @@ const nmManda = (ultima = 0) => {
   NM.invio = NM.da = 0;
   const s = schermo;
   if (s?.v !== 'nomi') return;
-  const v = { w: nmParole(s).map(Parole.pulisci), f: bozza.finito && !nmPieno(s) ? 1 : 0, u: ultima };
+  const v = {
+    w: nmParole(s).map(Parole.pulisci),
+    f: bozza.finito && nmParole(s).some(x => Parole.pulisci(x)) ? 1 : 0,
+    u: ultima,
+  };
   if (JSON.stringify(v) === JSON.stringify(s.my)) return;
   attesa = { t: 'voto', k: s.k, v, da: Date.now() };
   schermo = { ...s, my: v };
@@ -38,7 +42,7 @@ const nmVivo = () => {
     : s.stop && s.stop !== s.me?.n
       ? `${s.stop} ha finito, sbrigati!`
       : s.primo && !s.stop
-        ? `Chi finisce per primo lascia ${s.primo} secondi agli altri`
+        ? `${s.n > 1 ? `I primi ${s.n} che scrivono tutto lasciano` : 'Chi scrive tutto per primo lascia'} ${s.primo} secondi agli altri`
         : 'Una parola per categoria';
   if ($('#nmS').textContent !== a) {
     $('#nmS').textContent = a;
@@ -63,20 +67,22 @@ Object.assign(V, {
     bozza.finito ??= !!s.my?.f;
     const fine = el('button', { class: 'btn pri' });
     const accendi = () => {
-      const n = nmPieno(s);
-      if (n) bozza.finito = false;
-      fine.disabled = !!n || chiuso || bozza.finito;
+      const n = nmPieno(s),
+        vuoto = n === s.c.length;
+      if (vuoto) bozza.finito = false;
+      fine.disabled = vuoto || chiuso || bozza.finito;
+      fine.classList.toggle('pri', !n);
       fine.textContent = chiuso
         ? 'Tempo finito'
-        : n
-          ? n === 1
-            ? 'Manca una parola'
-            : `Mancano ${n} parole`
+        : vuoto
+          ? 'Scrivi almeno una parola'
           : bozza.finito
-            ? 'Finito! Puoi ancora correggere'
-            : schermo.primo && !schermo.stop
-              ? 'Stop! Ho finito'
-              : 'Ho finito';
+            ? 'Consegnato! Puoi ancora correggere'
+            : n
+              ? `Consegna così, ${n === 1 ? 'ne manca una' : `ne mancano ${n}`}`
+              : schermo.primo && !schermo.stop
+                ? 'Stop! Ho finito'
+                : 'Ho finito';
     };
     const campi = s.c.map(([t, n], i) => {
       const nota = el('small', { class: 'errore' }),
@@ -142,7 +148,7 @@ Object.assign(V, {
     const my = s.my || { no: [], f: 0 };
     return [
       el('div', { class: 'nmtop' }, el('b', { 'aria-label': `Lettera ${s.l}` }, s.l), el('h1', { class: 'corto' }, s.t)),
-      el('p', { class: 's' }, 'Tocca solo quelle che non vanno bene.'),
+      el('p', { class: 's' }, `Categoria ${s.q}. Segna solo quelle che non vanno bene.`),
       el(
         'div',
         { class: 'nmno' },
@@ -163,7 +169,8 @@ Object.assign(V, {
                 },
               },
             },
-            w,
+            el('b', {}, w),
+            el('span', {}, 'Non valida'),
           ),
         ),
       ),
@@ -172,7 +179,9 @@ Object.assign(V, {
         : el(
             'button',
             { class: 'btn pri', on: { click: () => rispondi({ no: my.no, f: 1 }) } },
-            my.no.length ? `Boccia ${my.no.length === 1 ? 'questa' : `queste ${my.no.length}`}` : 'Vanno bene tutte',
+            my.no.length
+              ? `Conferma: ${my.no.length === 1 ? 'una non valida' : `${my.no.length} non valide`}`
+              : 'Vanno bene tutte',
           ),
     ];
   },

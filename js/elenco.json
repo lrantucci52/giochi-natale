@@ -179,6 +179,7 @@
       "js/telefono/collegamento.js",
       "js/telefono/schermate.js",
       "js/telefono/tavoli.js",
+      "js/telefono/sapientoni.js",
       "js/telefono/foglio.js",
       "js/telefono/carte.js",
       "js/telefono/meme.js",
