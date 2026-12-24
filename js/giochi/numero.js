@@ -51,7 +51,9 @@ G.numero = {
               .filter(x => x[1] !== '')
               .sort((x, y) => Math.abs(x[1] - a) - Math.abs(y[1] - a))
               .map(([k, v]) => `<span class="chip" aria-pressed="${R.sel.includes(k)}">${av(k)}${N(k)}&ensp;${f(+v)}</span>`)
-              .join('')}</div>${S.numS && !R.sel.length && Object.values(R.v).some(v => v !== '') ? mid('L’avete superata tutti: nessun punto.') : ''}${again()}`
+              .join(
+                '',
+              )}</div>${S.numS && !R.sel.length && Object.values(R.v).some(v => v !== '') ? mid('L’avete superata tutti: nessun punto.') : ''}${again()}`
     }`;
   },
   svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,

@@ -969,7 +969,7 @@ const nomi = () => {
       p.off = i >= n;
       p.tel = 'finto' + i;
     });
-    Object.assign(S.nom, { m: giro % 4 ? 'primo' : 'subito', n: 1 + (giro % 3), l: modo, g: 5, v: 30, uscite: [] });
+    Object.assign(S.nom, { m: giro % 4 ? 'primo' : 'subito', n: 1 + (giro % 3), l: modo, g: 5, v: 30, x: giro % 2, uscite: [] });
     start('nomi');
     const R = S.R,
       ps = here().map(p => p.id),
@@ -986,11 +986,14 @@ const nomi = () => {
       if (modo === 'facili' && 'QUZ'.includes(l)) male('lettera difficile', l);
       if (modo === 'tutte' && 'HJKWXY'.includes(l)) visto('straniere');
       // poche parole, così capitano spesso uguali; alcune con l'articolo o il maiuscolo, alcune sbagliate, alcune vuote
-      const scritte = {};
+      // a volte una categoria la trova uno solo: con la regola dei 20 punti vale doppio
+      const scritte = {},
+        solo = R.cat.map(() => (Math.random() < 0.3 ? a(ps) : null));
       let pieni = 0,
         dati = 0;
       mix(ps).forEach((id, k) => {
         const w = R.cat.map((_, c) => {
+          if (solo[c] && solo[c] !== id) return '';
           const x = Math.random();
           return x < (k % 2 ? 0 : 0.15)
             ? ''
@@ -1028,13 +1031,19 @@ const nomi = () => {
           G.nomi.voto(R, id, nomKV(R), { no: boccia, f: 1 });
           boccia.forEach(g => L[g].ids.includes(id) || no[g]++); // la propria non si boccia
         });
+        const vale = id => {
+            const w = scritte[id][cat],
+              g = L.findIndex(x => x.ids.includes(id)),
+              uguali = ps.filter(i => scritte[i][cat] && base(scritte[i][cat]) === base(w)).length;
+            return !w || /zz/i.test(w) || no[g] > n / 2 ? 0 : uguali > 1 ? 5 : 10;
+          },
+          prese = ps.filter(vale);
         for (const id of ps) {
           const w = scritte[id][cat];
           if (!w) continue;
           const g = L.findIndex(x => x.ids.includes(id)),
-            uguali = ps.filter(i => scritte[i][cat] && base(scritte[i][cat]) === base(w)).length,
-            val = /zz/i.test(w) || no[g] > n / 2 ? 0 : uguali > 1 ? 5 : 10;
-          if (nomPt(R, cat, g) !== val) male('i punti di una parola', { w, uguali, no: no[g], n, val, dice: nomPt(R, cat, g) });
+            val = S.nom.x && prese.length === 1 && prese[0] === id ? 20 : vale(id);
+          if (nomPt(R, cat, g) !== val) male('i punti di una parola', { w, no: no[g], n, val, dice: nomPt(R, cat, g) });
           visto(`parole da ${val}`);
           da[id] += val;
         }
