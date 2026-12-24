@@ -105,7 +105,10 @@ fs.mkdirSync(OUT, { recursive: true });
             e.push('parola in TV: ' + w);
           for (const t in S.phones) {
             const pid = S.phones[t].pid;
-            if (R.imp.includes(pid) && JSON.stringify(Tel.schermo(t)).includes('"' + w + '"')) e.push('impostore vede la parola');
+            const x = Tel.schermo(t);
+            // il suo telefono può essere quello prestato a chi non ce l'ha: lì la parola è di chi lo sta tenendo
+            if (R.imp.includes(pid) && !/^Passa il telefono/.test(x.t) && JSON.stringify(x).includes('"' + w + '"'))
+              e.push('impostore vede la parola: ' + JSON.stringify(x).slice(0, 300));
           }
         }
         if (R.g === 'lupus' && R.L && !['fine'].includes(R.s)) {
