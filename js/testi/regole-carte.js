@@ -256,3 +256,127 @@ REGOLE.uno = {
   nostre: ['«Uno!» si dice toccando il pulsante sul telefono, e nello stesso modo si scopre chi se l’è dimenticato.'],
   fonte: ['Foglio delle regole di UNO, Mattel', 'https://service.mattel.com/instruction_sheets/42885-0920_Uno_30th_Instr.pdf'],
 };
+REGOLE.blackjack = {
+  scopo: 'Avvicinarsi a 21 più del banco, senza superarlo, e finire con più fiches degli altri.',
+  chi: 'Da 1 a 10 persone. Ognuno gioca contro il banco, che lo fa la TV.',
+  parti: [
+    [
+      'Il mazzo e i valori',
+      [
+        'Sei mazzi di carte francesi mischiati insieme, senza jolly. Si rimischia quando ne resta un quarto.',
+        'Dal 2 al 10 le carte valgono quanto c’è scritto. Fante, donna e re valgono 10.',
+        'L’asso vale 1 oppure 11, come conviene.',
+      ],
+    ],
+    [
+      'Prima di iniziare',
+      [
+        'Tutti ricevono le stesse fiches, finte. La puntata più piccola è 10.',
+        'A ogni mano si punta prima di vedere le carte. Poi ne arrivano due a testa, scoperte.',
+        'Anche il banco ne prende due: una scoperta e una coperta.',
+      ],
+    ],
+    [
+      'Il turno',
+      [
+        'Si gioca uno alla volta, e per decidere ci sono {tempo}.',
+        'Carta: ne prendi un’altra. Stai: ti fermi così. Con 11 o meno una carta va presa per forza, perché non si può sballare.',
+        'Chi supera 21 sballa e perde subito la puntata, anche se poi sballa pure il banco.',
+        'Raddoppia: con le prime due carte metti un’altra puntata uguale, prendi una carta sola e ti fermi.',
+        'Dividi: con due carte dello stesso valore fai due mani, ognuna con la sua puntata. Se ne esce un’altra uguale puoi dividere ancora, fino a quattro mani.',
+        'Due assi divisi ricevono una carta sola per uno. Un 21 fatto dopo una divisione non è un blackjack.',
+      ],
+    ],
+    [
+      'Il banco',
+      [
+        'Gioca per ultimo e non sceglie: con 16 o meno pesca, con 17 o più si ferma.',
+        'Se la sua carta scoperta è un asso o un 10 guarda subito quella coperta. Se ha blackjack la mano finisce lì, e nessuno perde raddoppi o divisioni.',
+      ],
+    ],
+    [
+      'L’assicurazione',
+      [
+        'Se il banco mostra un asso si può puntare in più, fino a metà della puntata, che abbia blackjack.',
+        'Se ce l’ha l’assicurazione paga 2 a 1, se no è persa. Poi la mano continua.',
+        'Chi ha già un blackjack può prendere subito una vincita pari alla puntata, invece di rischiare un pareggio.',
+      ],
+    ],
+    [
+      'Quanto si vince',
+      [
+        'Chi batte il banco vince quanto ha puntato. A pari punti la puntata torna indietro.',
+        'Asso e una carta da 10 nelle prime due carte sono un blackjack: paga 3 a 2, cioè 150 su 100, e batte ogni altro 21.',
+        'Se anche il banco ha blackjack è pari.',
+      ],
+    ],
+    ['Chi vince', ['Dopo l’ultima mano vince chi ha più fiches. Quelle ricevute in prestito si tolgono.']],
+  ],
+  scelte: [
+    { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },
+    { t: 'Quante mani', s: 'Finite le mani si contano le fiches.' },
+    { t: 'Fiches a testa', s: 'Con quante si comincia. La puntata più piccola è sempre 10.' },
+    {
+      t: 'Chi le finisce',
+      o: [
+        ['Riparte', 'Riceve altre fiches una volta sola: metà di quelle iniziali, da restituire alla fine.'],
+        ['È fuori', 'Guarda le mani che restano.'],
+      ],
+    },
+    {
+      t: 'Il banco con asso e 6',
+      o: [
+        ['Si ferma', 'Asso e 6 fanno 17, e a 17 il banco si ferma. È la regola dei casinò italiani.'],
+        ['Pesca', 'Il banco prende un’altra carta: per chi gioca è un po’ più difficile.'],
+      ],
+    },
+    {
+      t: 'La seconda carta del banco',
+      o: [
+        ['Coperta', 'Sta sul tavolo dall’inizio, e con un asso o un 10 il banco la guarda subito.'],
+        [
+          'Alla fine',
+          'Il banco la prende dopo di voi, come in molti casinò europei. Se fa blackjack si perdono anche raddoppi e divisioni.',
+        ],
+      ],
+    },
+    {
+      t: 'Raddoppiare',
+      o: [
+        ['Sempre', 'Con qualunque coppia di carte, anche dopo una divisione.'],
+        ['Con 9, 10 e 11', 'Solo se le prime due carte fanno 9, 10 o 11.'],
+      ],
+    },
+    {
+      t: 'Dividere',
+      o: [
+        ['Fino a 4 mani', 'Si può dividere fino a tre volte.'],
+        ['Una volta', 'Si divide una volta sola per mano.'],
+      ],
+    },
+    {
+      t: 'Arrendersi',
+      o: [
+        ['No', 'La mano si gioca fino in fondo.'],
+        ['Sì', 'Con le prime due carte si può lasciare la mano: metà puntata torna indietro.'],
+      ],
+    },
+    {
+      t: 'Il blackjack paga',
+      o: [
+        ['3 a 2', 'Con 100 puntati se ne vincono 150: è la regola classica.'],
+        ['6 a 5', 'Con 100 puntati se ne vincono 120. Si trova in alcuni casinò e conviene solo al banco.'],
+      ],
+    },
+    { t: 'Tempo', s: 'Quanto c’è per puntare e per ogni mossa. Se scade decide il computer.' },
+  ],
+  nostre: [
+    'Le puntate sono multiple di 10 e non c’è un massimo: si può puntare tutto.',
+    'Se il tempo finisce si punta come la mano prima; durante il turno, con 11 o meno si prende una carta e con di più ci si ferma.',
+    'Se hanno sballato tutti il banco scopre la sua carta e non pesca.',
+  ],
+  fonte: [
+    'Manuale tecnico del blackjack, Casinò di Venezia',
+    'https://comune.venezia.it/sites/comune.venezia.it/files/documenti/Personale/BLACK%20JACK%20MANUALE%20TECNICO.pdf',
+  ],
+};

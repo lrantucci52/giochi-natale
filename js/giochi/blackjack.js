@@ -1,9 +1,12 @@
 // Gioco: Blackjack. Tutti contro il banco, che lo fa la TV. Fiches finte, sei mazzi, regole da casinò:
 // il blackjack paga 3 a 2, il banco pesca fino a 16 e si ferma a 17, con un asso o un dieci guarda subito se ha blackjack.
+// R.re le regole scelte prima: mo il banco pesca con asso e 6, cop la seconda carta del banco (1 coperta subito, 0 alla fine, come in
+// Europa), ra il raddoppio (0 sempre, 1 con 9, 10 e 11), dv in quante mani si può dividere, resa, pg quanto paga il blackjack (0 3 a 2, 1 6 a 5).
 // R.fi le fiches di ognuno, R.pr quelle avute in prestito, R.bet le puntate, R.mn le mani { i: posto, c: carte, b: puntata, st, dv },
 // R.bn le carte del banco, R.k la mano che gioca, R.as l'assicurazione (0 no, cifra sì, null non ha ancora scelto).
 // R.p il momento: 'inizio' si danno le fiches, 'punta', 'dai', 'assic', 'tira' tocca a R.t, 'vede' si guarda la carta, 'banco', 'paga', 'via'.
 const BJ_MIN = 10;
+const BJ_RE = ['mo', 'cop', 'ra', 'dv', 'resa', 'pg'];
 const bjVal = c => Math.min(10, Francese.num(c));
 // il totale migliore: un asso vale 11 finché non si sballa
 const bjTot = L => {
@@ -13,10 +16,16 @@ const bjTot = L => {
 };
 const bjNat = h => !h.dv && h.c.length === 2 && bjTot(h.c).n === 21;
 const bjBanco21 = R => R.bn.length === 2 && bjTot(R.bn).n === 21;
-const bjScritto = L => {
+// quanto si vince con un blackjack
+const bjPremio = (R, b) => (R.re.pg ? (b * 6) / 5 : (b * 3) / 2);
+// il totale da scrivere: con un asso ce ne sono due, finché si può ancora pescare
+const bjScritto = (L, fermo) => {
   const { n, asso } = bjTot(L);
-  return asso && n < 21 ? `${n - 10} o ${n}` : `${n}`;
+  return asso && n < 21 && !fermo ? `${n - 10} o ${n}` : `${n}`;
 };
+// quello del banco: all'inizio si vede una carta sola
+const bjScrittoBanco = R =>
+  R.scop ? bjScritto(R.bn, bjTot(R.bn).n > 16 && !(R.p === 'banco' && R.re.mo)) : `${bjTot(R.bn.slice(0, 1)).n}`;
 const tintin = (n = 2, at = 0) => {
   for (let i = 0; i < n; i++) {
     beep(3100 + (i % 3) * 340, 0.05, 'triangle', 0.11, at + i * 0.07);
@@ -36,6 +45,7 @@ const bjPunta = R => {
   R.bn = [];
   R.k = -1;
   R.as = R.po.map(() => 0);
+  R.asv = null;
   R.bet = R.po.map(() => null);
   R.presta = [];
   R.tvp = 0;
@@ -56,7 +66,7 @@ const bjPunta = R => {
       tintin(5);
     }
     if (!bjDentro(R, i)) R.bet[i] = 0;
-    else if (robot(id)) bjMetti(R, i, Math.min(R.fi[i], pick([20, 50, 50, 100, 100, 150])));
+    else if (robot(id)) bjMetti(R, i, Math.min(R.fi[i], [20, 50, 50, 100, 100, 150][rnd(6)]));
   });
   if (!R.bet.some(b => b === null)) return clock(1.6);
   clock(Math.max(20, tempoDi('blackjack')));
@@ -78,7 +88,7 @@ const bjDai = R => {
   R.mn = L.map(i => ({ i, c: [], b: R.bet[i], st: '' }));
   for (let g = 0; g < 2; g++) {
     for (const h of R.mn) h.c.push(bjPesca(R));
-    R.bn.push(bjPesca(R));
+    if (!g || R.re.cop) R.bn.push(bjPesca(R));
   }
   R.tifaOk = R.giro < 1 ? 1 : 0;
   const n = (L.length + 1) * 2;
@@ -106,11 +116,12 @@ const bjAssicura = (R, i, si) => {
 const bjGuarda = R => {
   R.as = R.as.map(x => x || 0);
   R.mosse++;
-  if (bjVal(R.bn[0]) === 10 || Francese.num(R.bn[0]) === 1) {
+  if (R.re.cop && (bjVal(R.bn[0]) === 10 || Francese.num(R.bn[0]) === 1)) {
     if (bjBanco21(R)) return bjScopri(R);
-    R.guardata = 1;
+    // l'assicurazione è persa: le fiches vanno subito al banco
+    R.asv = R.as;
+    R.as = R.as.map(() => 0);
   }
-  R.as = R.as.map(() => 0);
   bjProssima(R);
 };
 const bjProssima = R => {
@@ -132,10 +143,14 @@ const bjProssima = R => {
 const bjPuo = R => {
   const h = R.mn[R.k],
     due = h?.c.length === 2,
-    soldi = h && R.fi[h.i] >= h.b;
+    soldi = h && R.fi[h.i] >= h.b,
+    { n, asso } = bjTot(h?.c || []);
   return {
-    doppio: due && soldi,
-    divide: due && soldi && !h.dv && bjVal(h.c[0]) === bjVal(h.c[1]),
+    // con 11 o meno non si può sballare: fermarsi non ha senso, e al casinò non si può
+    sta: n > 11,
+    doppio: due && soldi && (!R.re.ra || (!asso && n > 8 && n < 12)),
+    divide: due && soldi && bjVal(h.c[0]) === bjVal(h.c[1]) && R.mn.filter(x => x.i === h.i).length < R.re.dv,
+    resa: due && !!R.re.resa && !h.dv,
   };
 };
 const bjCarta = R => {
@@ -157,11 +172,20 @@ const bjDopo = (R, h) => {
   clock(1.3);
 };
 const bjSta = R => {
-  if (R.p !== 'tira') return;
+  if (R.p !== 'tira' || !bjPuo(R).sta) return;
   R.mn[R.k].st = 'sta';
   R.mosse++;
   beep(420, 0.08);
   bjProssima(R);
+};
+// ci si arrende: metà puntata torna indietro e la mano è finita
+const bjResa = R => {
+  if (R.p !== 'tira' || !bjPuo(R).resa) return;
+  R.mn[R.k].st = 'resa';
+  R.mosse++;
+  beep(260, 0.16);
+  R.p = 'vede';
+  clock(1);
 };
 const bjDoppio = R => {
   if (R.p !== 'tira' || !bjPuo(R).doppio) return;
@@ -185,15 +209,16 @@ const bjDividi = R => {
 const bjScopri = R => {
   R.p = 'banco';
   R.scop = 1;
+  if (R.bn.length < 2) R.bn.push(bjPesca(R));
   R.mosse++;
   fruscio(0, 0.6);
   clock(1.5);
 };
 const bjBanco = R => {
   const { n, asso } = bjTot(R.bn),
-    // se tutti hanno sballato o hanno blackjack il banco non pesca
-    serve = !bjBanco21(R) && R.mn.some(h => h.st !== 'sballa' && !bjNat(h));
-  if (serve && (n < 17 || (n === 17 && asso && R.molle))) {
+    // se tutti hanno sballato, si sono arresi o hanno blackjack il banco non pesca
+    serve = !bjBanco21(R) && R.mn.some(h => !['sballa', 'resa'].includes(h.st) && !bjNat(h));
+  if (serve && (n < 17 || (n === 17 && asso && R.re.mo))) {
     R.bn.push(bjPesca(R));
     R.mosse++;
     fruscio(0, 0.6);
@@ -201,20 +226,21 @@ const bjBanco = R => {
   }
   bjPaga(R);
 };
-// quanto torna indietro da una mano: 0 persa, la puntata se è pari, il doppio se è vinta, due volte e mezzo con il blackjack
+// quanto torna indietro da una mano: 0 persa, metà se ci si è arresi, la puntata se è pari, il doppio se è vinta, di più con il blackjack
 const bjEsito = (R, h) => {
   const b = bjTot(R.bn).n,
     n = bjTot(h.c).n;
   if (n > 21) return ['sballa', 0];
+  if (h.st === 'resa') return ['resa', h.b / 2];
   if (bjBanco21(R)) return bjNat(h) ? ['pari', h.b] : ['persa', 0];
-  if (bjNat(h)) return ['blackjack', h.b * 2.5];
+  if (bjNat(h)) return ['blackjack', h.b + bjPremio(R, h.b)];
   if (b > 21 || n > b) return ['vinta', h.b * 2];
   return n === b ? ['pari', h.b] : ['persa', 0];
 };
 const bjPaga = R => {
   R.p = 'paga';
   R.mosse++;
-  R.saldo = R.po.map((_, i) => -R.as[i]);
+  R.saldo = R.po.map((_, i) => -R.as[i] - (R.asv?.[i] || 0));
   for (const h of R.mn) {
     const [e, x] = bjEsito(R, h);
     h.es = e;
@@ -253,6 +279,8 @@ const bjPensa = R => {
     b = Francese.num(R.bn[0]) === 1 ? 11 : bjVal(R.bn[0]),
     P = bjPuo(R),
     v = bjVal(h.c[0]);
+  // ci si arrende con 16 contro 9, 10 o asso e con 15 contro 10
+  if (P.resa && !asso && v !== 8 && ((n === 16 && b > 8) || (n === 15 && b === 10))) return bjResa(R);
   if (P.divide && (v === 1 || v === 8 || ([2, 3, 6, 7, 9].includes(v) && b < 7))) return bjDividi(R);
   if (P.doppio && !asso && (n === 11 || (n === 10 && b < 10) || (n === 9 && b > 2 && b < 7))) return bjDoppio(R);
   if (asso ? n < 18 || (n === 18 && b > 8) : n < 12 || (n < 17 && b > 6) || (n === 12 && b < 4)) return bjCarta(R);
@@ -263,10 +291,17 @@ const bjScena = (R, t) => {
   const n = R.po.length,
     { rem } = t,
     posto = Math.min(t.w / n, t.w * 0.3),
-    ch = Math.min(t.h * 0.2, posto * 0.86),
+    ch = Math.min(t.h * 0.23, posto * 1.02),
     c = ch * Francese.forma,
     cx = t.w / 2,
     f = Math.max(26, Math.min(c * 0.72, 4.4 * rem)),
+    // in tanti, o su uno schermo piccolo, il nome sta sopra le fiches
+    stretti = n > 7 || posto < 8 * rem,
+    // la cifra accanto alla puntata: a sinistra per l'ultimo a destra, sopra quando i posti sono stretti
+    quanto = (v, x) =>
+      stretti
+        ? `<b class="cifre sopraf" style="--i:${Math.min(9, Fiches.conta(v).length)}">${v}</b>`
+        : `<b class="cifre ${x > t.w - posto ? 'sin' : ''}">${v}</b>`,
     carte = [],
     pezzi = [],
     dado = { x: t.w - 0.75 * c - 1.6 * rem, y: 0.6 * ch + 1.6 * rem, r: 0, giu: 1, s: 0.86 },
@@ -287,10 +322,10 @@ const bjScena = (R, t) => {
     x: cx,
     y: yb + ch / 2,
     k: 'bjscritta',
-    h: `<svg viewBox="0 0 800 130" aria-hidden="true"><path id="bjarco" d="M60 10Q400 130 740 10" fill="none"/><text font-size="30" letter-spacing=".06em"><textPath href="#bjarco" startOffset="50%" text-anchor="middle">IL BLACKJACK PAGA 3 A 2</textPath></text><path id="bjarco2" d="M110 52Q400 158 690 52" fill="none"/><text font-size="20" letter-spacing=".06em"><textPath href="#bjarco2" startOffset="50%" text-anchor="middle">${R.molle ? 'IL BANCO PESCA CON ASSO E 6' : 'IL BANCO SI FERMA A 17'}</textPath></text></svg>`,
+    h: `<svg viewBox="0 0 800 130" aria-hidden="true"><path id="bjarco" d="M60 10Q400 130 740 10" fill="none"/><text font-size="30" letter-spacing=".06em"><textPath href="#bjarco" startOffset="50%" text-anchor="middle">IL BLACKJACK PAGA ${R.re.pg ? '6 A 5' : '3 A 2'}</textPath></text><path id="bjarco2" d="M110 52Q400 158 690 52" fill="none"/><text font-size="20" letter-spacing=".06em"><textPath href="#bjarco2" startOffset="50%" text-anchor="middle">${R.re.mo ? 'IL BANCO PESCA CON ASSO E 6' : 'IL BANCO SI FERMA A 17'}</textPath></text></svg>`,
     z: 0,
   });
-  const bt = R.bn.length ? (R.scop ? bjScritto(R.bn) : bjScritto(R.bn.slice(0, 1)).replace('1 o 11', '11')) : '';
+  const bt = R.bn.length ? bjScrittoBanco(R) : '';
   pezzi.push({
     id: 'banco',
     x: cx,
@@ -320,15 +355,17 @@ const bjScena = (R, t) => {
     const p = luogo[i],
       M = R.mn.filter(h => h.i === i),
       ora = R.p === 'tira' || R.p === 'vede' ? R.mn[R.k]?.i === i : R.p === 'punta' ? R.bet[i] === null : false,
-      y = p.y - 2 * rem - ch / 2,
+      y = p.y - (stretti ? 3 : 2) * rem - ch / 2,
       yf = y - ch / 2 - f * 0.75,
-      s = R.saldo?.[i];
+      s = R.saldo?.[i],
+      // dopo due divisioni le mani stanno su due file, se in una non ci stanno
+      file = M.length > 2 && posto * 0.24 < c * 0.66;
     pezzi.push({
       id: 's' + i,
       x: p.x,
       y: p.y,
       k: `sedia ${ora || (fine && [R.vince].flat().includes(i)) ? 'tocca' : ''} ${bjDentro(R, i) || M.length ? '' : 'spento'}`,
-      h: `<span class="chi ${n > 7 ? 'stretta' : ''}">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? bjNetto(R, i) : R.fi[i]}</i></span>`,
+      h: `<span class="chi ${stretti ? 'stretta' : ''}" style="--posto:${posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? bjNetto(R, i) : R.fi[i]}</i></span>`,
       z: 60,
     });
     // la sua pila: si vede quando si danno le fiches, mentre si punta e alla fine
@@ -339,7 +376,7 @@ const bjScena = (R, t) => {
         x: p.x,
         y,
         k: 'fic',
-        h: Fiches.pila(R.fi[i], 12),
+        h: Fiches.mucchio(R.fi[i]),
         z: 5,
         da: R.p === 'inizio' ? { x: cx, y: yb } : { x: p.x, y: p.y },
         rit: R.p === 'inizio' ? 0.3 + i * 0.16 : 0,
@@ -350,44 +387,56 @@ const bjScena = (R, t) => {
         x: p.x,
         y: yf,
         k: 'fic',
-        h: Fiches.pila(R.bet[i]) + `<b class="cifre">${R.bet[i]}</b>`,
+        h: Fiches.pila(R.bet[i]) + quanto(R.bet[i], p.x),
         z: 6,
         da: { x: p.x, y: p.y },
       });
     M.forEach((h, q) => {
-      const due = M.length > 1,
-        hx = p.x + (due ? (q ? 1 : -1) * posto * 0.24 : 0),
-        sc = due ? 0.78 : 1,
+      const m = M.length,
+        hx = p.x + (file ? ((q % 2) - 0.5) * posto * 0.48 : (q - (m - 1) / 2) * posto * [0, 0, 0.48, 0.32, 0.24][m]),
+        sc = [1, 1, 0.78, 0.62, 0.62][m],
+        // la seconda fila sta davanti alla prima
+        hy = y + (file ? (q > 1 ? 0.19 : -0.42) * ch : 0),
         k = h.c.length,
-        passoC = Math.min(c * 0.42, (posto * (due ? 0.46 : 0.92) - c * sc) / Math.max(1, k - 1)),
+        passoC = Math.min(c * 0.42, ((posto * 0.92) / (file ? 2 : m) - c * sc) / Math.max(1, k - 1)),
         gioca = R.mn[R.k] === h && (R.p === 'tira' || R.p === 'vede'),
         tot = bjTot(h.c).n;
       h.c.forEach((x, j) =>
         metti(
           x,
-          { x: hx + (j - (k - 1) / 2) * passoC, y: y - (j - (k - 1) / 2) * ch * 0.05, s: sc, z: 10 + j, k: gioca ? 'suoi' : '' },
+          {
+            x: hx + (j - (k - 1) / 2) * passoC,
+            y: hy - (j - (k - 1) / 2) * ch * 0.05,
+            s: sc,
+            z: 10 + j + (file && q > 1 ? 12 : 0),
+            k: gioca ? 'suoi' : '',
+          },
           j,
           R.mn.indexOf(h),
         ),
       );
       const vinta = paga && ['vinta', 'blackjack'].includes(h.es),
         testo = paga
-          ? { sballa: 'Sballa', persa: `−${h.b}`, pari: 'Pari', vinta: `+${h.b}`, blackjack: `+${h.b * 1.5}` }[h.es]
+          ? { sballa: 'Sballa', resa: `−${h.b / 2}`, persa: `−${h.b}`, pari: 'Pari', vinta: `+${h.b}`, blackjack: `+${bjPremio(R, h.b)}` }[
+              h.es
+            ]
           : h.st === 'sballa'
             ? 'Sballa'
-            : bjNat(h)
-              ? 'Blackjack'
-              : bjScritto(h.c);
+            : h.st === 'resa'
+              ? 'Si arrende'
+              : bjNat(h)
+                ? 'Blackjack'
+                : bjScritto(h.c, h.st || paga);
       if (!via && h.c.length)
         pezzi.push({
           id: `t${i}.${q}`,
           x: hx,
-          y: y + (ch * sc) / 2 - 0.2 * rem,
-          k: `bjtot ${vinta || (bjNat(h) && !paga) ? 'bene' : h.st === 'sballa' || h.es === 'persa' ? 'male' : tot === 21 ? 'bene' : ''}`,
+          y: hy + (ch * sc) / 2 - 0.2 * rem,
+          k: `bjtot ${vinta || (bjNat(h) && !paga) ? 'bene' : ['sballa', 'resa'].includes(h.st) || h.es === 'persa' ? 'male' : tot === 21 ? 'bene' : ''}`,
           h: `<span class="cifre">${testo}</span>`,
           z: 40,
           rit: R.p === 'dai' ? 2 * (vivi + 1) * passo : 0,
-          da: { x: hx, y: y + (ch * sc) / 2 - 0.2 * rem, o: 0 },
+          da: { x: hx, y: hy + (ch * sc) / 2 - 0.2 * rem, o: 0 },
         });
       // la puntata: se è persa va al banco, se è vinta ne arriva altrettanta
       const persa = paga && ['persa', 'sballa'].includes(h.es),
@@ -396,9 +445,9 @@ const bjScena = (R, t) => {
         pezzi.push({
           id: `b${i}.${q}`,
           x: persa ? cx : via ? p.x : hx - (vinta ? f * 0.55 : 0),
-          y: persa ? yb - ch : via ? p.y : yf,
+          y: persa ? yb - ch : via ? p.y : yf - (file ? (q > 1 ? 0.1 : 0.42) * ch : 0),
           k: 'fic',
-          h: Fiches.pila(h.b) + (casa || paga ? '' : `<b class="cifre">${h.b}</b>`),
+          h: Fiches.pila(h.b) + (casa || paga || m > 1 ? '' : quanto(h.b, p.x)),
           z: 6,
           o: casa ? 0 : 1,
           v: casa ? 0.8 : undefined,
@@ -448,9 +497,10 @@ const bjBottoni = R => {
   const P = bjPuo(R);
   return [
     ['bjC', '', 'Carta', 'pri'],
-    ['bjS', '', 'Stai', ''],
+    ...(P.sta ? [['bjS', '', 'Stai', '']] : []),
     ...(P.doppio ? [['bjR', '', 'Raddoppia', '']] : []),
     ...(P.divide ? [['bjV', '', 'Dividi', '']] : []),
+    ...(P.resa ? [['bjE', '', 'Mi arrendo', '']] : []),
   ];
 };
 const bjClassifica = R => {
@@ -483,7 +533,7 @@ const bjLato = R => {
             )
             .join(
               '',
-            )}</div>${row(btn('bjM', R.tvp ? `Punta ${R.tvp}` : 'Scegli le fiches', 'pri', i, !R.tvp), R.tvp ? btn('bjF', 'Togli', '', 0) : '')}</div>`
+            )}</div>${R.tvp ? row(btn('bjM', `Punta ${R.tvp}`, 'pri', i), btn('bjF', 'Togli', '', 0)) : mid('Toccate le fiches da puntare', 'mu')}</div>`
         : mancano.length
           ? `${mid('Aspettiamo', 'mu')}${chi(mancano)}`
           : ''
@@ -505,13 +555,13 @@ const bjLato = R => {
     const h = R.mn[R.k],
       id = R.po[h.i],
       due = R.mn.filter(x => x.i === h.i);
-    return `${R.p === 'tira' ? turnoT(R) : `<div class="tavturno">${av(id)}<p><small>${N(id)}</small><b>${h.st === 'sballa' ? 'Sballa!' : bjNat(h) ? 'Blackjack!' : bjTot(h.c).n}</b></p></div>`}${
+    return `${R.p === 'tira' ? turnoT(R) : `<div class="tavturno">${av(id)}<p><small>${N(id)}</small><b>${h.st === 'sballa' ? 'Sballa!' : h.st === 'resa' ? 'Si arrende' : bjNat(h) ? 'Blackjack!' : bjTot(h.c).n}</b></p></div>`}${
       R.p === 'tira'
-        ? `<p class="mid evento">Ha ${bjScritto(h.c)}${due.length > 1 ? `, ${due.indexOf(h) ? 'seconda' : 'prima'} mano` : ''}</p>`
+        ? `<p class="mid evento">Ha ${bjScritto(h.c)}${due.length > 1 ? `, ${['prima', 'seconda', 'terza', 'quarta'][due.indexOf(h)]} mano` : ''}</p>`
         : ''
     }${R.p === 'tira' && sullaTv(id) ? row(...bjBottoni(R).map(([a, v, t, c]) => btn(a, t, c, v))) : ''}`;
   }
-  if (R.p === 'banco') return `${big(bjBanco21(R) ? 'Blackjack del banco!' : `Il banco ha ${bjScritto(R.bn)}`, 'l')}${mano}`;
+  if (R.p === 'banco') return `${big(bjBanco21(R) ? 'Blackjack del banco!' : `Il banco ha ${bjScrittoBanco(R)}`, 'l')}${mano}`;
   if (R.p === 'paga' || R.p === 'via') {
     const b = bjTot(R.bn).n;
     return `${big(b > 21 ? 'Il banco sballa!' : bjBanco21(R) ? 'Blackjack del banco' : `Il banco fa ${b}`, 'l')}${bjClassifica(R)}${mano}`;
@@ -534,7 +584,7 @@ G.blackjack = {
   mazzo: 'f',
   tv: 'Vicino a 21 senza superarlo. Si gioca contro il banco, non tra di voi.',
   tempi: { s: 'Per puntare e per ogni mossa', L: [15, 30, 60], base: 30 },
-  base: { n: () => Math.min(bjMax(), 7), m: 5, fi: 1000, pr: 1, mo: 0 },
+  base: { n: () => Math.min(bjMax(), 7), m: 5, fi: 1000, pr: 1, mo: 0, cop: 1, ra: 0, dv: 4, resa: 0, pg: 0 },
   how: [
     'Tutti ricevono le stesse fiches, finte. A ogni mano ognuno punta dal telefono, poi arrivano due carte a testa.',
     'Bisogna avvicinarsi a 21 senza superarlo. Le figure valgono 10, l’asso vale 1 oppure 11, come ti conviene.',
@@ -542,7 +592,7 @@ G.blackjack = {
     'Alla fine gioca il banco, cioè la TV: pesca fino a 16 e si ferma a 17. Chi ha di più vince quanto ha puntato, a pari punti la puntata torna indietro.',
     'Asso e una carta da 10 nelle prime due carte sono un blackjack: batte ogni altro 21 e paga 3 a 2, cioè 150 se hai puntato 100.',
     '«Raddoppia»: metti un’altra puntata uguale, prendi una carta sola e ti fermi.',
-    '«Dividi»: con due carte dello stesso valore ne fai due mani, ognuna con la sua puntata. Si fa una volta sola. Due assi divisi ricevono una carta per uno, e un 21 fatto così non è un blackjack.',
+    '«Dividi»: con due carte dello stesso valore ne fai due mani, ognuna con la sua puntata. Se ne esce un’altra uguale si può dividere ancora, fino a quattro mani. Due assi divisi ricevono una carta per uno, e un 21 fatto così non è un blackjack.',
     'Se il banco mostra un asso puoi assicurarti con metà puntata: se ha blackjack l’assicurazione rende il doppio, se no la perdi.',
     'Con un asso o un 10 il banco guarda subito la carta coperta: se ha blackjack la mano finisce lì.',
     'Si usano sei mazzi, rimischiati quando ne resta un quarto. Si gioca in 10 al massimo: chi resta fuori fa il tifo.',
@@ -591,6 +641,52 @@ G.blackjack = {
           [1, 'Pesca'],
         ]),
       ],
+      [
+        'La seconda carta del banco',
+        sceltaT('blackjack', 'cop')
+          ? 'Sta coperta sul tavolo: con un asso o un 10 il banco guarda subito se ha blackjack'
+          : 'Arriva solo alla fine, come nei casinò europei: se fa blackjack perdete anche raddoppi e divisioni',
+        segT('blackjack', 'cop', [
+          [1, 'Coperta'],
+          [0, 'Alla fine'],
+        ]),
+      ],
+      [
+        'Raddoppiare',
+        sceltaT('blackjack', 'ra') ? 'Solo se le prime due carte fanno 9, 10 o 11' : 'Con qualunque coppia di carte',
+        segT('blackjack', 'ra', [
+          [0, 'Sempre'],
+          [1, 'Con 9, 10 e 11'],
+        ]),
+      ],
+      [
+        'Dividere',
+        sceltaT('blackjack', 'dv') > 2 ? 'Se esce un’altra carta uguale si divide ancora' : 'Una volta sola per mano',
+        segT('blackjack', 'dv', [
+          [4, 'Fino a 4 mani'],
+          [2, 'Una volta'],
+        ]),
+      ],
+      [
+        'Arrendersi',
+        sceltaT('blackjack', 'resa')
+          ? 'Con le prime due carte potete lasciare la mano e riavere metà puntata'
+          : 'Non si può, come in molti casinò',
+        segT('blackjack', 'resa', [
+          [0, 'No'],
+          [1, 'Sì'],
+        ]),
+      ],
+      [
+        'Il blackjack paga',
+        sceltaT('blackjack', 'pg')
+          ? 'Con 100 puntati ne vincete 120: conviene al banco'
+          : 'Con 100 puntati ne vincete 150, la regola classica',
+        segT('blackjack', 'pg', [
+          [0, '3 a 2'],
+          [1, '6 a 5'],
+        ]),
+      ],
     ];
   },
   init: R => siSiede(R, G.blackjack.quanti(), false),
@@ -604,7 +700,8 @@ G.blackjack = {
       dote,
       giri: sceltaT('blackjack', 'm'),
       aiuta: sceltaT('blackjack', 'pr'),
-      molle: sceltaT('blackjack', 'mo'),
+      re: Object.fromEntries(BJ_RE.map(k => [k, sceltaT('blackjack', k)])),
+      asv: null,
       fi: Array(n).fill(dote),
       pr: Array(n).fill(0),
       ult: Array(n).fill(0),
@@ -649,11 +746,11 @@ G.blackjack = {
         fi: i < 0 ? null : R.fi[i],
         // la carta coperta del banco non parte nemmeno: al telefono arriva solo che c'è
         bn: R.bn.map((c, j) => (j === 1 && !R.scop ? -1 : c)),
-        bt: R.bn.length ? bjScritto(R.scop ? R.bn : R.bn.slice(0, 1)) : '',
+        bt: R.bn.length ? bjScrittoBanco(R) : '',
         mn: M.map(h => ({
           c: h.c,
           b: h.b,
-          t: h.st === 'sballa' ? 'Sballa' : bjNat(h) ? 'Blackjack' : bjScritto(h.c),
+          t: h.st === 'sballa' ? 'Sballa' : h.st === 'resa' ? 'Resa' : bjNat(h) ? 'Blackjack' : bjScritto(h.c, h.st),
           ora: R.mn[R.k] === h && M.length > 1 ? 1 : 0,
         })),
       },
@@ -687,18 +784,23 @@ G.blackjack = {
       };
     }
     if (!M.length) return attendi('Hai finito le fiches', 'Guarda la TV.');
-    if (R.p === 'assic' && R.as[i] === null)
+    if (R.p === 'assic' && R.as[i] === null) {
+      // chi ha blackjack e si assicura vince la puntata comunque vada: al casinò si chiama pagamento alla pari
+      const ho = bjNat(M[0]) && !R.re.pg;
       return {
         ...base,
         k: `ba${R.id}.${R.nr}`,
-        t: 'Ti assicuri?',
-        s: 'Metà puntata: se il banco ha blackjack rende il doppio.',
+        t: ho ? 'Hai blackjack!' : 'Ti assicuri?',
+        s: ho
+          ? `Il banco ha un asso. ${R.bet[i]} sicuri, o rischi per ${bjPremio(R, R.bet[i])}?`
+          : 'Metà puntata: se il banco ha blackjack rende il doppio.',
         b: [
-          ['bjA', `${i}|1`, `Sì, metto ${R.bet[i] / 2}`, ''],
-          ['bjA', `${i}|0`, 'No', 'pri'],
+          ['bjA', `${i}|1`, ho ? `${R.bet[i]} sicuri` : `Sì, metto ${R.bet[i] / 2}`, ''],
+          ['bjA', `${i}|0`, ho ? 'Rischio' : 'No', 'pri'],
         ],
         lib: 0,
       };
+    }
     if (R.p === 'tira' && R.mn[R.k].i === i) {
       const h = R.mn[R.k];
       return { ...base, k, t: 'Tocca a te', s: `Hai ${bjScritto(h.c)}`, b: bjBottoni(R), lib: 0 };
@@ -764,6 +866,7 @@ Object.assign(ACT, {
   bjS: () => bjSta(S.R),
   bjR: () => bjDoppio(S.R),
   bjV: () => bjDividi(S.R),
+  bjE: () => bjResa(S.R),
   // dal telefono: «chi|quanto»
   bjP: v => {
     const [id, n] = v.split('|');

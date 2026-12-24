@@ -334,6 +334,23 @@ module.exports = () => {
               : [],
           )
         : [],
+    // la carta coperta del banco: non la vede nessuno, neanche dopo che il banco l'ha guardata
+    blackjack: R =>
+      R.s === 'gioco' && R.bn.length > 1 && !R.scop
+        ? [
+            {
+              che: 'la carta coperta del banco',
+              vede: [],
+              fa: r => {
+                const ventuno = bjBanco21(r),
+                  k = r.mz.findIndex(
+                    c => c !== r.bn[1] && Francese.num(c) !== Francese.num(r.bn[1]) && (bjTot([r.bn[0], c]).n === 21) === ventuno,
+                  );
+                if (k >= 0 && k < r.mz.length - 8) [r.bn[1], r.mz[k]] = [r.mz[k], r.bn[1]];
+              },
+            },
+          ]
+        : [],
     bomba: R => (R.s === 1 && R.end ? [{ che: 'quando scoppia', vede: [], fa: r => (r.end += 7000) }] : []),
     lupus: R => {
       const L = R.L;
