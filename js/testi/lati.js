@@ -224,7 +224,7 @@ TESTI.lati = [
   {"a": "Mani al posto dei piedi", "b": "Piedi al posto delle mani", "l": "s"},
   {"a": "Ridere con il verso della gallina", "b": "Piangere con la sirena dell’ambulanza", "l": "s"},
   {"a": "La tua vita commentata da Alberto Angela", "b": "La tua vita commentata da tua nonna", "l": "s"},
-  {"a": "Combattere contro uno struzzo", "b": "Combattere contro dieci oche incazzate", "l": "s"},
+  {"a": "Combattere contro uno struzzo", "b": "Combattere contro dieci oche incazzate", "l": "h"},
   {"a": "Dire sempre a tutti l’età che dimostrano", "b": "Dire sempre a tutti quanto secondo te guadagnano", "l": "s"},
   {"a": "Vomitare davanti al capo", "b": "Piangere davanti al capo", "l": "s"},
   {"a": "Un gemello buono che tutti preferiscono", "b": "Un gemello cattivo che usa il tuo nome", "l": "s"},

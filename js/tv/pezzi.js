@@ -26,7 +26,23 @@ const info = R => {
 const time = (c = '') =>
     `<div class="tempo ${c}"><div class="clock" id="clock" role="timer">${left()}</div><div class="pista"><i id="barra" style="transform:scaleX(${Math.min(1, left() / (S.R.len || 1))})"></i></div></div>`,
   count = () => `<div class="clock conta" id="clock">${left()}</div>`;
-const pausa = () => btn('pausa', S.R.rest != null ? ico('play') + 'Riprendi' : ico('pause') + 'Ferma il tempo', 'sm');
+// GLI STESSI PULSANTI IN TUTTI I GIOCHI: uno rosso per andare avanti, accanto al massimo un'alternativa (di solito «Un'altra»),
+// il tempo si ferma con il tasto tondo e le cose che servono di rado stanno dietro i tre puntini.
+const pausa = () =>
+  S.R.rest != null
+    ? btn('pausa', ico('play') + 'Riprendi', 'sm')
+    : `<button class="tondo" data-a="pausa" data-v="" aria-label="Ferma il tempo" title="Ferma il tempo">${ico('pause')}</button>`;
+const unaltra = (t = 'Un’altra') => btn('hint', ico('shuffle') + t);
+// nei giochi dove la frase si può inventare: se non viene, la suggerisce la TV
+const frasePronta = R => (R.i == null || R.own ? btn('hint', 'Suggerisci') : unaltra());
+const momento = R => [R.id, R.s, R.i, R.q, R.n, R.turno].join();
+const altro = (...b) => {
+  const L = b.filter(Boolean),
+    on = S.R.piu === momento(S.R);
+  return L.length
+    ? `${on ? L.join('') : ''}<button class="tondo" data-a="altroA" data-v="" aria-expanded="${on}" aria-label="${on ? 'Chiudi' : 'Altro'}" title="Altro">${ico(on ? 'x' : 'ellipsis')}</button>`
+    : '';
+};
 const avviso = (t, i = 'eye') => `<p class="avviso">${ico(i)}<span>${t}</span></p>`;
 // chi gioca adesso, con il suo compito. «Cambia» apre l'elenco: si sceglie una persona oppure si estrae di nuovo
 const cast = roles => {
@@ -41,7 +57,7 @@ const again = (t = 'Avanti') =>
   row(
     S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : '',
     btn('next', t, S.casuale ? '' : 'pri'),
-    btn('go', 'Tutti i giochi', '', 'home'),
+    S.casuale ? '' : btn('go', 'Tutti i giochi', '', 'home'),
   );
 // giochi dove tocca a uno alla volta: in tanti non si fanno passare tutti, si sceglie quanti all'inizio.
 // Chi esce si estrae, con la precedenza a chi non è ancora uscito.
@@ -54,6 +70,26 @@ const quantiOpz = (g, titolo, testo) => [
   `${testo}, su ${here().length} presenti`,
   `<button class="tondo" data-a="quanti" data-v="${g}|-1" ${quanti(g) < 2 ? 'disabled' : ''} aria-label="Uno in meno">${ico('minus')}</button><b class="quanti">${quanti(g)}</b><button class="tondo" data-a="quanti" data-v="${g}|1" ${quanti(g) >= here().length ? 'disabled' : ''} aria-label="Uno in più">${ico('plus')}</button>`,
 ];
+// quante parole si possono saltare in un turno (Taboo, L’intesa vincente)
+const PASSI_LIBERI = 99,
+  passiDi = g => S.passi[g] ?? 3,
+  passoTesto = (n, corto) =>
+    n === PASSI_LIBERI ? 'Passo' : corto ? `Passo (${n})` : `Passo, ne ${n > 1 ? 'restano' : 'resta'} ${n}`,
+  passiOpz = g => [
+    'Passo',
+    { 0: 'Le parole non si saltano', [PASSI_LIBERI]: 'Si saltano tutte le parole che volete' }[passiDi(g)] ||
+      'Quante parole si possono saltare in un turno',
+    seg(
+      'passiS',
+      [
+        [0, 'Nessuno'],
+        [3, '3'],
+        [5, '5'],
+        [PASSI_LIBERI, 'Senza limite'],
+      ],
+      passiDi(g),
+    ),
+  ];
 const giroView = g => (quanti(g) > 1 ? mid(`${S.giro} di ${quanti(g)}`, 'mu') : '');
 const giroFine = (g, t) =>
   S.giro < quanti(g)

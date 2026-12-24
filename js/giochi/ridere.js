@@ -5,10 +5,11 @@ G.ridere = {
   sub: 'Chi ride perde',
   ic: 'laugh',
   c: '#f2662b',
-  tv: 'Quarantacinque secondi senza ridere.',
+  tv: 'Resisti senza ridere, con l’acqua in bocca.',
   need: 'Servono un bicchiere d’acqua e un asciugamano, ma si può fare anche senz’acqua',
+  tempi: { s: 'Quanto bisogna resistere', L: [30, 45, 60], base: 45 },
   how: [
-    'Uno si mette in bocca un sorso d’acqua: per 45 secondi non deve ridere.',
+    'Uno si mette in bocca un sorso d’acqua: per {tempo} non deve ridere.',
     'L’altro prova a farlo ridere con l’idea che appare sulla TV. Se non gli piace, ne chiede un’altra.',
     'Se ride, toccate «Ha riso!» e il punto va a chi ce l’ha fatta. Se il tempo finisce, va a chi ha resistito.',
   ],
@@ -18,18 +19,16 @@ G.ridere = {
   },
   view: R =>
     R.s === 0
-      ? `${cast(['Non deve ridere', 'Lo fa ridere'])}${btn('timer', 'Via, 45 secondi', 'pri', 45)}`
+      ? `${cast(['Non deve ridere', 'Lo fa ridere'])}${btn('timer', `Via, ${aParole(tempoDi('ridere'))}`, 'pri', tempoDi('ridere'))}`
       : R.s === 1
-        ? `${mid(`<b>${N(R.ps[1])}</b>, fai ridere <b>${N(R.ps[0])}</b>`)}${card(tx(R).t)}${time()}${btn('riso', 'Ha riso!', 'pri grande')}${row(btn('hint', 'Un’altra idea', 'sm'), pausa())}`
+        ? `${mid(`<b>${N(R.ps[1])}</b>, fai ridere <b>${N(R.ps[0])}</b>`)}${card(tx(R).t)}${time()}${btn('riso', 'Ha riso!', 'pri grande')}${row(unaltra(), pausa())}`
         : `${mid(R.riso ? `${N(R.ps[0])} ha riso` : `${N(R.ps[0])} ha resistito`)}${big(`Vince ${N(R.ps[R.riso ? 1 : 0])}`)}${R.riv ? '' : btn('rivincita', 'Ora al contrario', 'sm')}${again()}`,
   tel: (R, id) =>
     R.s !== 1 || !R.ps.includes(id)
       ? null
       : id === R.ps[1]
-        ? segreta(R, id, `Fai ridere ${name(R.ps[0])}`, tx(R).t, 'Hai 45 secondi. Vale tutto, tranne toccare.', [
-            ['hint', '', 'Un’altra idea', ''],
-          ])
-        : { v: 'attesa', t: 'Non ridere!', s: 'Guarda chi hai davanti e resisti 45 secondi.' },
+        ? segreta(R, id, `Fai ridere ${name(R.ps[0])}`, tx(R).t, 'Vale tutto, tranne toccare.', [['hint', '', 'Un’altra', '']])
+        : { v: 'attesa', t: 'Non ridere!', s: 'Guarda chi hai davanti e resisti.' },
   end: R => risoFine(R, false),
 };
 

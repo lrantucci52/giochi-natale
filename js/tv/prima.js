@@ -2,6 +2,7 @@
 // Le scelte stanno solo qui: a partita iniziata non si toccano più. Un gioco aggiunge le sue con opz: () => [[titolo, spiegazione, comandi]];
 // (un quarto pezzo va sotto, a tutta larghezza); parola: 1 se ha una parola segreta (js/tv/segreti.js), prep: 1 se dopo ha una sua pagina di preparazione.
 const apri = g => {
+  rientrano();
   preparaGente(g);
   S.R = { g, id: ++S.bn, s: 'prima', sel: [], ps: [] };
   S.view = 'game';
@@ -10,20 +11,8 @@ const sw = (a, on, t, v = '') =>
   `<button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}" data-v="${v}" aria-label="${t}"></button>`;
 const primaOpz = g => {
   const o = G[g],
-    r = [];
-  if (!S.prova)
-    r.push([
-      'Punti',
-      inGara(g) ? 'Valgono per la classifica della serata' : 'Solo per divertirsi, la classifica non cambia',
-      seg(
-        'gara',
-        [
-          [1, 'In gara'],
-          [0, 'Per svago'],
-        ],
-        inGara(g) ? 1 : 0,
-      ),
-    ]);
+    r = [], // le prime due restano in vista: difficoltà e quello che cambia davvero il gioco
+    poi = [];
   if (haDiff(g))
     r.push([
       'Difficoltà',
@@ -38,8 +27,37 @@ const primaOpz = g => {
         S.diff,
       ),
     ]);
-  if (livelli(g))
+  if (!S.prova)
+    poi.push([
+      'Punti',
+      inGara(g) ? 'Valgono per la classifica della serata' : 'Solo per divertirsi, la classifica non cambia',
+      seg(
+        'gara',
+        [
+          [1, 'In gara'],
+          [0, 'Per svago'],
+        ],
+        inGara(g) ? 1 : 0,
+      ),
+    ]);
+  if (capiPuo(g)) poi.push(capiOpz(g));
+  if (o.vostre)
     r.push([
+      o.vostre,
+      S.vostre[g]
+        ? 'Le inventate voi, al momento. Se non vi vengono, la TV suggerisce'
+        : 'Le propone la TV, e si possono cambiare',
+      seg(
+        'vostreS',
+        [
+          [0, 'Pronte'],
+          [1, 'Inventate da voi'],
+        ],
+        S.vostre[g] ? 1 : 0,
+      ),
+    ]);
+  if (livelli(g) && !S.vostre[g])
+    poi.push([
       'Tono delle frasi',
       { s: 'Sfidanti, ma le può leggere anche la nonna', h: 'Sconce e scomode', t: 'Un po’ e un po’' }[S.liv],
       seg(
@@ -53,7 +71,7 @@ const primaOpz = g => {
       ),
     ]);
   if (o.parola)
-    r.push([
+    (anyTel() || S.segreti === 'gira' ? poi : r).push([
       'La parola segreta',
       S.segreti === 'gira'
         ? 'Appare sulla TV: chi non la deve vedere si gira'
@@ -69,20 +87,45 @@ const primaOpz = g => {
         S.segreti,
       ),
     ]);
-  return [...r, ...(o.opz?.() || [])];
+  const altre = o.opz?.() || [];
+  if (o.tempi)
+    poi.unshift([
+      'Tempo',
+      o.tempi.s,
+      seg(
+        'tempoG',
+        o.tempi.L.map(x => [x, x < 120 ? `${x} s` : `${x / 60} min`]),
+        tempoDi(g),
+      ),
+    ]);
+  // quelle che si aprono in una seconda riga (categorie, foto vostre) stanno in fondo
+  return [...r, ...altre.filter(x => !x[3]), ...poi, ...altre.filter(x => x[3])];
 };
-// una pagina leggera: i primi tre punti delle regole e, se le scelte sono tante, le prime tre. Il resto è a un tocco
+// una pagina leggera: i primi tre punti delle regole e, se le scelte sono più di tre, le prime due. Il resto è a un tocco
+// chi gioca questa volta: un tocco lascia fuori una persona solo per questo gioco
+const chiGioca = R => {
+  const L = veri().filter(p => !p.off || p.solo),
+    dentro = L.filter(p => !p.off).length;
+  return `<div class="blocco">${big('Chi gioca?', 'l')}${mid(`Toccate chi salta <b>${G[R.g].n}</b>. Tiene i punti e la squadra, e rientra da solo al prossimo gioco.`, 'mu')}<div class="row ${L.length > 14 ? 'many' : ''}" style="max-width:76rem">${L.map(
+    p =>
+      `<button class="chip ${p.off ? 'fuori' : ''}" data-a="saltaG" data-v="${p.id}" aria-pressed="${!p.off}">${av(p.id)}${N(p.id)}</button>`,
+  ).join('')}</div>${btn('chiGioca', `Fatto, siete in ${dentro}`, 'pri')}</div>`;
+};
+// nelle pagine da preparare (Jeopardy, Lupus…): quello che va già bene così sta dietro un tasto solo
+const apriScelte = t => btn('altreS', t, 'sm');
 const primaView = R => {
+  if (R.chi) return chiGioca(R);
   const o = G[R.g],
     tutte = primaOpz(R.g),
-    poche = !R.altre && (tutte.length > 5 || tutte.some(x => x[3])),
-    L = poche ? tutte.slice(0, 3) : tutte,
-    nascoste = poche ? tutte.slice(3).map((x, i) => (i ? x[0][0].toLowerCase() + x[0].slice(1) : x[0])) : [],
+    poche = !R.altre && (tutte.length > 3 || tutte.some(x => x[3])),
+    L = poche ? tutte.slice(0, 2) : tutte,
+    nascoste = poche ? tutte.slice(2).map((x, i) => (i ? x[0][0].toLowerCase() + x[0].slice(1) : x[0])) : [],
     qrQui = S.net && !anyTel() && ((o.parola && S.segreti !== 'gira') || o.telefoni),
-    sq = o.teams && S.teams.filter(t => team(t.id).length);
+    capitani = capiVa(R.g),
+    sq = (o.teams || capitani) && pronte();
   return `<div class="prima"><div><h2>Come si gioca</h2><ol>${o.how
     .slice(0, 3)
-    .map(x => `<li>${x}</li>`)
+    .map(x => `<li>${conTempo(R.g, x)}</li>`)
     .join(
       '',
     )}</ol>${o.how.length > 3 ? `<div>${btn('regole', ico('book-open') + 'Tutte le regole', 'sm')}</div>` : ''}${o.need ? `<p class="mu">${o.need}.</p>` : ''}${o.crediti ? `<p class="crediti">${o.crediti}</p>` : ''}</div>
@@ -90,7 +133,19 @@ const primaView = R => {
     L.length
       ? `<div class="lista">${L.map(([t, s, c, sotto]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}${sotto ? `<div class="sottoz">${sotto}</div>` : ''}</div>`).join('')}${nascoste.length ? `<button class="altre" data-a="altreS" data-v=""><span class="g"><b>Altre scelte</b><small>${lista(nascoste)}</small></span>${ico('chevron-right')}</button>` : ''}</div>`
       : ''
-  }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;<b>${team(t.id).length}</b></span>`).join('')}${btn('go', 'Cambia', 'sm', 'teams')}</div>` : ''}${
+  }${
+    S.prova
+      ? ''
+      : `<div class="row l"><span class="mu">Giocate in</span><b class="mid">${presenti().length}</b>${
+          veri().some(p => p.solo)
+            ? `<span class="mu">Fuori: ${NN(
+                veri()
+                  .filter(p => p.solo)
+                  .map(p => p.id),
+              )}</span>`
+            : ''
+        }${btn('chiGioca', veri().some(p => p.solo) ? 'Cambia' : 'Qualcuno non gioca?', 'sm')}</div>`
+  }${sq ? `<div class="row l"><span class="mu">Squadre</span>${sq.map(t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;${capitani ? `<small class="capo2">${ico('crown')}${N(capo(t.id))}</small>` : `<b>${team(t.id).length}</b>`}</span>`).join('')}${btn('go', 'Cambia', 'sm', 'teams')}</div>` : ''}${
     qrQui
       ? `<div class="qrpoco">${qr()}<p><b>Collegate i telefoni</b><br><span class="mu">Inquadrate il codice. ${codice()}</span></p></div>`
       : ''
@@ -111,12 +166,30 @@ Object.assign(ACT, {
     if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
     start(g);
   },
+  chiGioca: () => {
+    S.R.chi = !S.R.chi;
+  },
+  saltaG: v => {
+    const p = P(v);
+    if (!p) return;
+    if (p.off) p.off = p.solo = false;
+    else if (veri().filter(x => !x.off).length <= minimo(S.R.g))
+      return say(`Per ${G[S.R.g].n} servono almeno ${minimo(S.R.g)} persone`);
+    else p.off = p.solo = true;
+    if (S.guida === v) S.guida = '';
+  },
   altreS: () => {
     S.R.altre = 1;
   },
   segreti: v => (S.segreti = v),
   diff: v => {
     S.diff = +v;
+  },
+  vostreS: v => {
+    S.vostre[S.R.g] = +v;
+  },
+  passiS: v => {
+    S.passi[S.R.g] = +v;
   },
   liv: v => (S.liv = v),
   gara: v => (S.svago[S.R.g] = !+v),

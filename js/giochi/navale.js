@@ -39,7 +39,7 @@ const navAvanti = R => {
   }
   R.f = 'tira';
   R.m = ++R.mosse;
-  clock(30);
+  clock(tempoDi('navale'));
 };
 const navSpara = (R, i) => {
   const a = navTurno(R),
@@ -71,6 +71,7 @@ G.navale = {
   capi: 1,
   c: '#1a78e6',
   tv: 'Dite una casella e affondate la flotta avversaria.',
+  tempi: { s: 'Per scegliere dove sparare', L: [15, 30, 60], base: 30 },
   how: [
     'Il capitano di ogni squadra mette le navi dal telefono, a mano o a caso. Senza telefono le mette la TV e non le vede nessuno.',
     'A turno si dice una casella, per esempio C4. Il capitano la tocca sul telefono, oppure la toccate sulla TV.',

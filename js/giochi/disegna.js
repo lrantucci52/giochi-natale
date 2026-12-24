@@ -104,8 +104,8 @@ G.disegna = {
         'mu',
       );
       if (p)
-        return `${giro}${cast(['Disegna'])}${p.presta ? portaView(p) : mid('Sceglie una parola sul telefono')}${row(btn('disS', 'Salta il turno', 'sm'), btn('disX', 'Finiamo qui', 'sm'))}`;
-      return `${giro}${cast(['Disegna su un foglio'])}${avviso(`Tutti girati! Guarda la TV solo ${N(a)}`)}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn hold" id="hold" data-chi="${a}">Tieni premuto per vedere la parola</button>${row(btn('disV', 'Via al tempo', 'pri'), btn('disC', 'Altra parola', 'sm'), btn('disS', 'Salta il turno', 'sm'))}`;
+        return `${giro}${cast(['Disegna'])}${p.presta ? portaView(p) : mid('Sceglie una parola sul telefono')}${row(btn('disS', 'Salta il turno', 'sm'), altro(btn('disX', 'Finiamo qui', 'sm')))}`;
+      return `${giro}${cast(['Disegna su un foglio'])}${avviso(`Tutti girati! Guarda la TV solo ${N(a)}`)}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn hold" id="hold" data-chi="${a}">Tieni premuto per vedere la parola</button>${row(btn('disV', 'Via al tempo', 'pri'), btn('disC', ico('shuffle') + 'Un’altra', 'sm'), btn('disS', 'Salta il turno', 'sm'))}`;
     }
     const carta = R.carta,
       lato =

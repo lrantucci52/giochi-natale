@@ -10,8 +10,9 @@ G.mai = {
   c: '#0f9f95',
   tv: 'Io non ho mai… e tu? Rispondete la verità.',
   telefoni: 1,
+  vostre: 'Le frasi',
   how: [
-    'Una persona estratta dice una frase che comincia con «Non ho mai…». Se non le viene, la suggerisce la TV.',
+    'Una persona estratta legge la frase sulla TV. Se preferite inventarle voi, lo scegliete prima di partire.',
     'Ognuno risponde dal telefono se l’ha fatto o no. Senza telefoni, alza la mano chi l’ha fatto.',
     'La TV mostra chi ha detto sì e chi ha detto no. Uno dei sì, a sorpresa, racconta com’è andata, se gli va.',
     'Si vince vivendo: 1 punto a chi l’ha fatto.',
@@ -19,11 +20,12 @@ G.mai = {
   opz: () => [quantiOpz('mai', 'Quante frasi', 'Una a testa')],
   init: R => {
     R.ps = draw('mai', 1);
+    R.i = S.vostre.mai ? null : deal('mai');
   },
   view: R => {
     const f = R.i == null ? '' : card(tx(R).t, R.s ? '' : info(R), 'l');
     if (R.s === 0)
-      return `${cast(['Tocca a'])}${f || mid('Inventa una frase: «Non ho mai…»')}${row(btn('maiV', R.i == null ? 'Frase detta, si risponde' : 'Si risponde', 'pri'), btn('hint', R.i == null ? 'Suggerisci' : 'Un’altra'), R.i == null ? '' : btn('maiI', 'La invento io'))}${giroView('mai')}`;
+      return `${cast(['Tocca a'])}${f || mid('Inventa una frase: «Non ho mai…»')}${row(btn('maiV', R.i == null ? 'Frase detta, si risponde' : 'Si risponde', 'pri'), frasePronta(R))}${giroView('mai')}`;
     const t = f || mid(`La frase di <b>${N(R.ps[0])}</b>`);
     if (R.s === 2)
       return R.b
@@ -45,7 +47,7 @@ G.mai = {
       ? {
           v: 'attesa',
           t: 'Tocca a te!',
-          s: 'Di’ a voce una cosa che non hai mai fatto. Se non ti viene, tocca «Suggerisci» sulla TV.',
+          s: R.i == null ? 'Di’ a voce una cosa che non hai mai fatto.' : 'Leggi la frase sulla TV, ad alta voce.',
         }
       : null,
   chiuso: (R, b) => {
@@ -57,7 +59,6 @@ G.mai = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  maiI: () => (S.R.i = null),
   maiV: () => {
     const R = S.R,
       w = maiRisponde(R);

@@ -138,14 +138,14 @@ G.tombola = {
             ? 'Chi non ha il telefono può giocare con le cartelle di carta.'
             : 'Nessuno ha ancora collegato il telefono: usate la carta, oppure inquadrate il codice in «Persone».'
           : 'La TV fa solo da tabellone.'
-      }</p><h3>Estrazione</h3>${tomTempi()}<label class="row">Voce che legge i numeri <button class="sw" role="switch" aria-checked="${!!S.voce}" data-a="tomV" data-v="" aria-label="Voce che legge i numeri"></button></label><h3>Premi</h3>${seg(
+      }</p><h3>Premi</h3>${seg(
         'tomP',
         [
           [0, 'Senza soldi'],
           [1, 'Con i soldi'],
         ],
         premi('tombola').on ? 1 : 0,
-      )}</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
+      )}${R.altre ? `<h3>Estrazione</h3>${tomTempi()}<label class="row">Voce che legge i numeri <button class="sw" role="switch" aria-checked="${!!S.voce}" data-a="tomV" data-v="" aria-label="Voce che legge i numeri"></button></label>` : `<div class="row">${apriScelte('Numeri automatici e voce')}</div>`}</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
     if (R.s === 'fine')
       return `${big('Tombola!')}${mid(R.w[4]?.length ? `Vince <b>${NN(R.w[4])}</b>` : 'Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${TOMBOLA.map(
         (t, i) =>

@@ -38,7 +38,7 @@ G.emoji = {
                     .join(' &emsp; '),
                 )
               : ''
-          }${row(btn('step', 'Mostra il titolo', 'pri', 2), R.h ? '' : btn('help', 'Un aiutino'))}`
+          }${row(btn('step', 'Mostra il titolo', 'pri', 2), R.h ? '' : btn('help', 'Un aiuto'))}`
         : `${big(esc(x.t))}${R.s === 2 ? mid('Chi l’ha detto per primo?') + pick(here(), 'uno') + btn('step', 'Nessuno', '', 3) : again()}`
     }`;
   },

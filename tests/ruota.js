@@ -127,7 +127,7 @@ const T = (n, c, x = '') => {
   await fino(() => 0, 400);
   T('chi resiste legge solo di resistere', /Non ridere/.test(await F.Tizio.locator('body').innerText()));
   const i0 = await J(() => S.R.i);
-  await F.Caio.click('[data-a=hint], button:has-text("Un’altra idea")');
+  await F.Caio.click('[data-a=hint], button:has-text("Un’altra")');
   T('dal telefono si cambia idea', await fino(x => S.R.i !== x, 5000, i0));
   await F.Caio.screenshot({ path: OUT + 'ridere_tel.png' });
   await p.screenshot({ path: OUT + 'ridere_tv.png' });

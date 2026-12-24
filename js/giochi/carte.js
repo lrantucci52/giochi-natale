@@ -25,7 +25,7 @@ const carFrase = R => {
   if (R.q >= S.car.f) return premia(R);
   R.i = deal('carte');
   R.parti = tx(R)
-    .t.replaceAll('{nome}', name(fair('carteN', here())))
+    .t.replaceAll('{nome}', name(fair('carteN', presenti())))
     .split('___');
   Object.assign(R, { s: 'gioca', gio: {}, usate: {}, n: 0, ct: null });
   carGioca().forEach(p => carPesca(R, p.id));
@@ -115,6 +115,7 @@ G.carte = {
   c: '#30343f',
   tv: 'Riempite il buco con la carta peggiore che avete.',
   telefoni: 1,
+  squadre: 3,
   how: [
     'Ognuno riceve le sue carte sul telefono. Sulla TV appare una frase con uno, due o tre buchi.',
     'Toccate una carta, o trascinatela, e finisce nel buco. Con una carta libera scrivete quello che volete.',
@@ -180,12 +181,12 @@ G.carte = {
     const testa = mid(`Frase ${R.q + 1} di ${S.car.f}`, 'mu'),
       f = c => `<div class="card nera"><p class="big ${R.parti.join('').length > 70 ? 'l' : ''}">${c}</p></div>`;
     if (R.s === 'voce')
-      return `${f(carHtml(R.parti))}${mid('Senza telefoni: ognuno riempie il buco a voce, con una di queste o con quello che vuole. Poi scegliete il peggiore.')}<div class="row many">${R.sei.map(i => `<span class="chip nudo">${esc(RISPOSTE[i].t)}</span>`).join('')}</div>${mid('Chi vince?')}${pick(here(), 'uno', [])}${btn('carS', 'Altra frase', 'sm')}`;
-    if (R.s === 3) return `${f(carHtml(R.parti))}${again('Altra frase')}`;
+      return `${f(carHtml(R.parti))}${mid('Senza telefoni: ognuno riempie il buco a voce, con una di queste o con quello che vuole. Poi scegliete il peggiore.')}<div class="row many">${R.sei.map(i => `<span class="chip nudo">${esc(RISPOSTE[i].t)}</span>`).join('')}</div>${mid('Chi vince?')}${pick(here(), 'uno', [])}${btn('carS', ico('shuffle') + 'Un’altra frase', 'sm')}`;
+    if (R.s === 3) return `${f(carHtml(R.parti))}${again()}`;
     if (R.s === 'gioca') {
       const L = carGioca(),
         n = L.filter(p => p.id in R.gio).length;
-      return `${testa}${f(carHtml(R.parti))}<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${p.id in R.gio ? 'si' : ''}">${av(p.id)}${N(p.id)}</div>`).join('')}</div>${time('breve')}${row(n > 1 ? btn('carG', `Leggiamo: ${n} di ${L.length}`, n === L.length ? 'pri' : 'sm') : '', btn('carS', 'Cambia frase', 'sm'), pausa())}`;
+      return `${testa}${f(carHtml(R.parti))}<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${p.id in R.gio ? 'si' : ''}">${av(p.id)}${N(p.id)}</div>`).join('')}</div>${time('breve')}${row(n > 1 ? btn('carG', `Leggiamo: ${n} di ${L.length}`, n === L.length ? 'pri' : 'sm') : '', btn('carS', ico('shuffle') + 'Un’altra frase', 'sm'), pausa())}`;
     }
     if (R.s === 'leggi') {
       const i = R.let[R.n];
@@ -210,7 +211,7 @@ G.carte = {
               .map(i => [i, R.gio[i], R.ct?.[i] || 0]),
           )
         : ''
-    }${btn('carA', R.q + 1 < S.car.f ? 'Altra frase' : 'Chi ha vinto?', 'pri')}`;
+    }${btn('carA', R.q + 1 < S.car.f ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
   svela: () => suspense('La più votata è di'),
   tel: (R, id) => {
@@ -280,7 +281,7 @@ G.carte = {
 const carVoce = R => {
   R.i = deal('carte');
   R.parti = tx(R)
-    .t.replaceAll('{nome}', name(fair('carteN', here())))
+    .t.replaceAll('{nome}', name(fair('carteN', presenti())))
     .split('___');
   R.sei = mix(carBuone()).slice(0, 6);
   R.s = 'voce';

@@ -413,16 +413,16 @@ TESTI.trivia = [
   {"k": 16, "t": "A Roma, che cosa vuol dire «sti cazzi»?", "c": "Chi se ne frega", "e": ["Accidenti, che roba", "Non ci credo", "Andiamo via"], "l": "h", "f": 1},
   {"k": 16, "t": "Che cosa vuol dire «fare il portoghese»?", "c": "Entrare senza pagare", "e": ["Bere troppo", "Arrivare in ritardo", "Fingersi malato"], "x": "Si racconta che a Roma, nel Settecento, i portoghesi entrassero gratis a uno spettacolo. Molti si finsero portoghesi.", "l": "s", "f": 1},
   {"k": 16, "t": "Che cosa vuol dire «andare in bianco» con qualcuno?", "c": "Non concludere niente", "e": ["Sposarsi", "Addormentarsi subito", "Farlo senza protezione"], "l": "h", "f": 1},
-  {"k": 16, "t": "A Milano, che cos’è la «schiscetta»?", "c": "Il pranzo portato da casa", "e": ["La sveltina in ufficio", "La multa sul tram", "La sigaretta fatta a mano"], "l": "s", "f": 1},
+  {"k": 16, "t": "A Milano, che cos’è la «schiscetta»?", "c": "Il pranzo portato da casa", "e": ["La pausa lunga al bar", "La multa sul tram", "La sigaretta fatta a mano"], "l": "s", "f": 1},
   {"k": 16, "t": "A Roma, che cosa vuol dire «rosicare»?", "c": "Morire d’invidia", "e": ["Mangiare in fretta", "Parlare male", "Rubare"], "l": "s", "f": 1},
   {"k": 16, "t": "Che cosa vuol dire avere «il braccino corto»?", "c": "Essere tirchio", "e": ["Essere debole", "Essere goffo", "Picchiare poco"], "l": "s", "f": 1},
   {"k": 16, "t": "A Napoli, che cosa vuol dire «pariare»?", "c": "Divertirsi", "e": ["Litigare", "Pagare", "Dormire"], "l": "s", "f": 2},
   {"k": 16, "t": "A Bologna, che cos’è il «rusco»?", "c": "La spazzatura", "e": ["Il pane secco", "Il traffico", "Il vino cattivo"], "l": "s", "f": 2},
-  {"k": 16, "t": "In Sicilia, che cos’è la «fuitina»?", "c": "La fuga d’amore per farsi sposare", "e": ["La sveltina prima di cena", "La fuga dal ristorante senza pagare", "Il pisolino dopo pranzo"], "l": "s", "f": 2},
+  {"k": 16, "t": "In Sicilia, che cos’è la «fuitina»?", "c": "La fuga d’amore per farsi sposare", "e": ["La passeggiata prima di cena", "La fuga dal ristorante senza pagare", "Il pisolino dopo pranzo"], "l": "s", "f": 2},
   {"k": 16, "t": "Che cosa vuol dire «mangiare la foglia»?", "c": "Capire l’inganno", "e": ["Mettersi a dieta", "Restare senza soldi", "Fidarsi troppo"], "l": "s", "f": 2},
   {"k": 16, "t": "A Roma, che cosa vuol dire «me cojoni»?", "c": "Però, accidenti!", "e": ["Chi se ne frega", "Mi sono fatto male", "Hai torto"], "l": "h", "f": 2},
   {"k": 16, "t": "Che cosa vuol dire «fare la cresta» sulla spesa?", "c": "Tenersi un po’ dei soldi", "e": ["Comprare solo roba cara", "Dimenticare qualcosa", "Litigare alla cassa"], "l": "s", "f": 2},
-  {"k": 16, "t": "In Toscana, che cos’è una «bischerata»?", "c": "Una stupidaggine", "e": ["Una grigliata", "Una scopata", "Una botta in testa"], "l": "s", "f": 2},
+  {"k": 16, "t": "In Toscana, che cos’è una «bischerata»?", "c": "Una stupidaggine", "e": ["Una grigliata", "Una scampagnata", "Una botta in testa"], "l": "s", "f": 2},
   {"k": 16, "t": "A Palermo, che cosa vuol dire «camurrìa»?", "c": "Una gran rottura", "e": ["Una festa", "Una bugia", "Una bella donna"], "l": "s", "f": 2},
   {"k": 16, "t": "I piemontesi sono detti «bogianen»: che cosa vuol dire, alla lettera?", "c": "Non muoverti", "e": ["Paga tu", "Stai zitto", "Bevi ancora"], "x": "Secondo la tradizione nasce da una battaglia del 1747: i piemontesi non si spostarono di un passo.", "l": "s", "f": 3},
   {"k": 16, "t": "A Bari, che cosa vuol dire «trimone»?", "c": "Coglione", "e": ["Bellissimo", "Ricco sfondato", "Tirchio"], "l": "h", "f": 3},
@@ -449,5 +449,5 @@ TESTI.trivia = [
   {"k": 16, "t": "A Roma, che cosa vuol dire «scialla»?", "c": "Stai tranquillo", "e": ["Vattene", "Sbrigati", "Paga tu"], "l": "s", "f": 1},
   {"k": 16, "t": "A Bologna, chi è l’«umarell»?", "c": "Il pensionato che guarda i cantieri", "e": ["Il ragazzo che non paga mai", "Il vigile urbano", "Il marito tradito"], "l": "s", "f": 1},
   {"k": 16, "t": "In Sardegna, che cosa vuol dire «ajò»?", "c": "Andiamo", "e": ["Basta", "Ho fame", "Che schifo"], "l": "s", "f": 1},
-  {"k": 16, "t": "A Napoli, che cos’è la «cazzimma»?", "c": "Furbizia cattiva", "e": ["Voglia di dormire", "Una pizza fritta", "Una sbornia triste"], "l": "s", "f": 2}
+  {"k": 16, "t": "A Napoli, che cos’è la «cazzimma»?", "c": "Furbizia cattiva", "e": ["Voglia di dormire", "Una pizza fritta", "Una sbornia triste"], "l": "h", "f": 2}
 ];

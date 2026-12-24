@@ -1,14 +1,17 @@
-// La pagina «Giochi»: poche schede per volta, divise per tipo. «Per voi» propone otto giochi adatti a quanti siete.
+// La pagina «Giochi»: poche schede per volta, divise per tipo. «Consigliati» propone sette giochi adatti a quanti siete, il primo in grande.
+// Se si è fatta una scaletta (js/tv/scaletta.js) al posto dei consigliati ci sono i giochi scelti.
+// «Tutti» è l’indice: tutti i nomi in una schermata, in colonne per tipo.
 // Ogni gioco sta in un tipo solo; la frase dice che cosa si fa, senza bisogno di aprire le regole.
 const TIPI = {
-  ridere: ['Da ridere', ['meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
-  quiz: ['Quiz', ['trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
+  ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
+  quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'soldi']],
-  squadre: ['A squadre', ['intesa', 'manche', 'canta', 'chi', 'navale']],
+  squadre: ['A squadre', ['tabu', 'intesa', 'manche', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'sfide', 'ridere']],
-  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'libero', 'premi']],
+  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'libero', 'premi']],
 };
 const FRASI_G = {
+  oca: 'Tirate i dadi, muovete la vostra oca e fate quello che dice la casella',
   meme: 'Scrivete la battuta su un meme famoso, poi votate la migliore',
   carte: 'Riempite la frase con la carta peggiore che avete in mano',
   disegna: 'Uno disegna sul telefono, gli altri indovinano dalla TV',
@@ -16,7 +19,8 @@ const FRASI_G = {
   probabile: 'Votate chi di voi lo farebbe davvero',
   completa: 'Finite la frase, poi indovinate chi ha scritto cosa',
   lati: 'Due scelte assurde: da che parte state?',
-  trivia: 'Domande a raffica, ognuno risponde per sé',
+  nomi: 'Esce una lettera: una parola per categoria, prima degli altri',
+  trivia: 'Domande a raffica: quattro risposte, pochi secondi',
   sapientoni: 'Quiz a squadre: scegliete la categoria e quanto rischiare',
   lingua: 'Che lingua è? Cinque risposte, poi la traduzione',
   emoji: 'Trovate il titolo dalle faccine, vince chi lo urla prima',
@@ -24,8 +28,9 @@ const FRASI_G = {
   impostore: 'Tutti sanno la parola tranne uno: scoprite chi è',
   lupus: 'Di notte i lupi sbranano, di giorno si vota chi eliminare',
   vero: 'Uno racconta un fatto suo: è vero o l’ha inventato?',
-  conosci: 'Uno risponde in segreto, gli altri indovinano che cosa ha detto',
+  conosci: 'Una domanda su uno di voi: chi lo conosce meglio?',
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
+  tabu: 'Falla indovinare senza dire le cinque parole vietate',
   intesa: 'In due danno una parola a testa, il terzo indovina',
   manche: 'Le stesse parole tre volte: spieghi, ne dici una, mimi',
   canta: 'Canticchia a bocca chiusa, gli altri trovano la canzone',
@@ -40,7 +45,42 @@ const FRASI_G = {
   santa: 'Chi scarta, in che ordine, e che voto prende il regalo',
   libero: 'Briscola, Uno, quello che volete: qui segnate chi vince',
   ruota: 'Estrae una persona, un sì o no, o quello che scrivete voi',
+  dadi: 'Da uno a sei dadi, quando non li avete a portata di mano',
   premi: 'Quanti soldi ci sono e come si dividono',
+};
+// quanto dura circa, in minuti: una partita, oppure un giro per tutti
+const DURATE = {
+  oca: 25,
+  meme: 15,
+  carte: 20,
+  disegna: 20,
+  mai: 10,
+  probabile: 10,
+  completa: 15,
+  lati: 10,
+  nomi: 20,
+  trivia: 10,
+  sapientoni: 25,
+  lingua: 10,
+  emoji: 10,
+  numero: 10,
+  impostore: 10,
+  lupus: 30,
+  vero: 15,
+  conosci: 15,
+  soldi: 10,
+  tabu: 15,
+  intesa: 15,
+  manche: 25,
+  canta: 10,
+  chi: 15,
+  navale: 20,
+  bomba: 5,
+  cinque: 10,
+  stress: 10,
+  sfide: 10,
+  ridere: 10,
+  tombola: 30,
 };
 // quelli che non sono giochi della TV: aprono la loro pagina
 const TINFO = {
@@ -59,6 +99,7 @@ const TINFO = {
     ic: 'chart-pie',
     c: '#0f8f8c',
   },
+  dadi: { n: 'I dadi', sub: 'Lanciali qui', cerca: 'dado lancio lanciare numero caso', ic: 'dice-5', c: '#0a7fd6' },
   premi: { n: 'Premi in soldi', sub: 'Quanto a testa', cerca: 'montepremi euro quota vincita', ic: 'trophy', c: '#b8860b' },
 };
 const TILES = Object.values(TIPI)
@@ -66,7 +107,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'meme mai impostore disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati manche numero sapientoni canta chi stress sfide'.split(
+  'oca meme mai tabu impostore nomi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati manche numero sapientoni canta chi stress sfide'.split(
     ' ',
   );
 const semplice = t =>
@@ -76,25 +117,31 @@ const semplice = t =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/’/g, "'");
 const infoG = k => TINFO[k] || G[k];
-// otto giochi per quanti siete: prima quelli non ancora fatti stasera
+// sette giochi per quanti siete: prima quelli non ancora fatti stasera. L’oca sta sempre in primo piano
 const perVoi = () => {
   const n = veri().filter(p => !p.off).length,
     L = FAVORITI.filter(k => TILES.includes(k) && (n < 2 || n >= minimo(k)));
-  return [...L.filter(k => !S.fatti.includes(k)), ...L.filter(k => S.fatti.includes(k))].slice(0, 8);
+  const [primo] = FAVORITI,
+    altri = L.filter(k => k !== primo);
+  return [primo, ...altri.filter(k => !S.fatti.includes(k)), ...altri.filter(k => S.fatti.includes(k))].slice(0, 7);
 };
-const scheda = (k, piccola) => {
+const scheda = (k, piccola, vetrina) => {
   const t = infoG(k),
     n = veri().filter(p => !p.off).length,
     note = [
+      DURATE[k] && `${DURATE[k]} min`,
       G[k] && n > 1 && n < minimo(k) && `Da ${minimo(k)} persone`,
       G[k] && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}"><span class="icona">${ico(t.ic)}</span><b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}"><span class="icona">${ico(t.ic)}</span><b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
 };
+// i giochi di un tipo che non sono già tra gli scelti
+const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));
 const elencoView = () => {
   const q = semplice(S.cerca).trim().split(/\s+/).filter(Boolean),
-    grandi = L => `<div class="tiles grandi n${L.length}">${L.map(k => scheda(k)).join('')}</div>`;
+    grandi = (L, vetrina) =>
+      `<div class="tiles grandi n${L.length} ${vetrina ? 'conv' : ''}">${L.map((k, i) => scheda(k, 0, vetrina && !i)).join('')}</div>`;
   if (q.length) {
     const L = TILES.filter(k => {
       const t = infoG(k);
@@ -106,29 +153,45 @@ const elencoView = () => {
         : grandi(L)
       : `<div class="stage"><p class="mid mu">Nessun gioco trovato</p>${btn('cat', 'Torna ai giochi')}</div>`;
   }
-  if (S.cat === 'tutti') {
-    const gara = TILES.filter(k => G[k] && inGara(k)),
-      gruppo = (t, s, L) =>
-        L.length
-          ? `<section><h2>${t}<small>${s}</small></h2><div class="tiles">${L.map(k => scheda(k, 1)).join('')}</div></section>`
-          : '';
-    return (
-      gruppo('In gara', 'Danno punti per la classifica della serata', gara) +
-      gruppo(
-        'Per svago',
-        'Solo per divertirsi, senza classifica',
-        TILES.filter(k => !gara.includes(k)),
+  if (S.cat === 'tutti')
+    return `<div class="indice ${scelgo ? 'spunte' : ''}">${Object.values(TIPI)
+      .map(
+        ([t, L]) =>
+          `<section><h2>${t}</h2>${L.filter(k => TILES.includes(k) && (!scelgo || siSceglie(k)))
+            .map(
+              k =>
+                `<button style="--g:${infoG(k).c}" ${scelgo ? `data-a="spuntaG" aria-pressed="${scelti().includes(k)}"` : `data-a="${G[k] ? 'play' : 'go'}"`} data-v="${k}"><span class="icona">${ico(infoG(k).ic)}</span><b>${infoG(k).n}</b>${scelti().includes(k) || scelgo ? `<i class="segno">${scelti().includes(k) ? ico('check') : ''}</i>` : ''}</button>`,
+            )
+            .join('')}</section>`,
       )
-    );
-  }
-  return grandi((TIPI[S.cat]?.[1] || perVoi()).filter(k => TILES.includes(k)));
+      .join('')}</div>`;
+  if (altriDi(S.cat).length) return grandi(altriDi(S.cat));
+  return scelti().length
+    ? sceltiView()
+    : grandi(
+        perVoi().filter(k => TILES.includes(k)),
+        1,
+      );
 };
 const giochiView = () =>
-  `<div class="filtri"><div class="scorri">${seg('cat', [['', 'Per voi'], ...Object.entries(TIPI).map(([k, x]) => [k, x[0]]), ['tutti', 'Tutti']], TIPI[S.cat] || S.cat === 'tutti' ? S.cat : '')}</div><label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`;
+  scelgo
+    ? `<div class="fascia"><span>Spuntate i giochi di stasera: li trovate tutti insieme, gli altri restano divisi per tipo.</span>${btn('sceltoG', 'Fatto', 'pri sm')}</div><div id="elenco">${elencoView()}</div>`
+    : `<div class="filtri"><div class="scorri">${seg(
+        'cat',
+        [
+          ['', scelti().length ? 'Scelti' : 'Consigliati'],
+          ...Object.entries(TIPI)
+            .filter(([k]) => altriDi(k).length)
+            .map(([k, x]) => [k, x[0]]),
+          ['tutti', 'Tutti'],
+        ],
+        altriDi(S.cat).length || S.cat === 'tutti' ? S.cat : '',
+      )}</div><label class="cerca">${ico('search')}<input type="text" id="cerca" value="${esc(S.cerca)}" placeholder="Cerca" maxlength="30" autocomplete="off" aria-label="Cerca un gioco"></label></div><div id="elenco">${elencoView()}</div>`;
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   cat: v => {
+    scelgo = false;
     S.cat = v;
     S.cerca = '';
   },

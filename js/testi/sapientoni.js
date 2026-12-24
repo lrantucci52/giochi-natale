@@ -251,7 +251,7 @@ TESTI.sapientoni = [
   {"k": 21, "v": 400, "t": "A Bologna, chi è «l’umarell»?", "c": "L’anziano che guarda i cantieri", "l": "s"},
   {"k": 21, "v": 400, "t": "In quale regione ci si saluta con «mandi»?", "c": "Friuli-Venezia Giulia", "l": "s"},
   {"k": 21, "v": 500, "t": "A Palermo, che cos’è una «camurrìa»?", "c": "Una seccatura", "l": "s"},
-  {"k": 21, "v": 500, "t": "A Napoli, che cos’è la «cazzimma»?", "c": "Furbizia cattiva, per interesse", "l": "s"},
+  {"k": 21, "v": 500, "t": "A Napoli, che cos’è la «cazzimma»?", "c": "Furbizia cattiva, per interesse", "l": "h"},
   {"k": 22, "v": 100, "t": "Di quale città è il pandoro?", "c": "Verona", "l": "s"},
   {"k": 22, "v": 100, "t": "Quale film racconta di Kevin, dimenticato a casa a Natale?", "c": "Mamma, ho perso l’aereo", "l": "s"},
   {"k": 22, "v": 200, "t": "Nella smorfia napoletana, che cosa fa 90?", "c": "La paura", "l": "s"},

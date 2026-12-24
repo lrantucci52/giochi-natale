@@ -1,14 +1,13 @@
 // Shottino a sorpresa: chi può berlo, quando esce e a chi tocca.
-const drinkers = () => here().filter(p => p.beve && p.shots < S.cap);
+const drinkers = () => presenti().filter(p => p.beve && p.shots < S.cap);
 const fissa = () => {
   const [, a, b] = FREQ[S.freq];
   S.prossimo = Date.now() + (a + Math.random() * (b - a)) * 6e4;
 };
 // Vale in ogni gioco e nel Secret Santa, ma solo nel passaggio tra un turno e l'altro (dopo uno di questi pulsanti):
 // mai mentre corre il tempo, si vota o si guarda un segreto. Se il turno nuovo ha già il tempo avviato, aspetta.
-const CONFINI = 'avvia next libera mancheN conosciN compN compF sapA chiN navA tomOk tomNo lupNotte santaNext santaOpen'.split(
-  ' ',
-);
+const CONFINI =
+  'avvia next libera mancheN conosciN tabuN compN compF sapA nomA chiN navA tomOk tomNo lupNotte santaNext santaOpen'.split(' ');
 const maybeShot = () => {
   const [, a, b] = FREQ[S.freq],
     ora = Date.now();
@@ -18,7 +17,7 @@ const maybeShot = () => {
 };
 const shot = () => {
   let d = drinkers();
-  if (!d.length) return say(here().some(p => p.beve) ? 'Chi beve è già al massimo scelto' : 'Nessuno ha scelto di bere');
+  if (!d.length) return say(presenti().some(p => p.beve) ? 'Chi beve è già al massimo scelto' : 'Nessuno ha scelto di bere');
   if (d.length > 1) d = d.filter(p => p.id !== S.lastShot);
   const n = d.length,
     by = [...d].sort((a, b) => b.pts - a.pts),

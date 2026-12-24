@@ -141,7 +141,8 @@ const Tel = {
     }
     if (!p) return;
     const id = p.id,
-      R = S.view === 'game' && S.R?.s !== 'prima' && S.R;
+      R = S.view === 'game' && S.R?.s !== 'prima' && S.R,
+      gioca = R ? latoId(p) : id; // con «Solo i capitani» è la squadra, e false per chi non deve rispondere
     if (m.t === 'av') {
       if (Avatar.ok(m.v)) p.av = m.v;
       return;
@@ -178,7 +179,12 @@ const Tel = {
       return;
     }
     if (m.t === 'visto' && R) {
-      G[R.g].letto?.(R, id, m.k);
+      if (gioca) G[R.g].letto?.(R, gioca, m.k);
+      return;
+    }
+    if (m.t === 'cmd') return Comando.fa(id, m);
+    if (m.t === 'guida') {
+      if (S.guida === id && P(m.v)?.tel) ACT.guida(m.v);
       return;
     }
     if (m.t === 'mis') {
@@ -186,8 +192,9 @@ const Tel = {
       return;
     }
     if (m.t === 'voto') {
-      if (R?.b?.k === m.k) votato(id, m.v);
-      else if (R && G[R.g].voto) G[R.g].voto(R, id, m.k, m.v);
+      if (R && !gioca) return;
+      if (R?.b?.k === m.k) votato(gioca, m.v);
+      else if (R && G[R.g].voto) G[R.g].voto(R, gioca, m.k, m.v);
       if (S.view === 'santa' || S.santa?.ph === 'read') santaVoto(id, m.k, m.v);
       return;
     }
@@ -218,21 +225,33 @@ const Tel = {
         n: p.name,
         id: p.id,
         pts: p.pts,
-        pos: S.log.length && !S.prova && !p.off ? [here().filter(x => x.pts > p.pts).length + 1, here().length] : undefined,
+        pos:
+          S.log.length && !S.prova && !p.off ? [presenti().filter(x => x.pts > p.pts).length + 1, presenti().length] : undefined,
         beve: p.beve,
         off: p.off,
         av: p.av,
         sq: p.team,
-        squadre: S.teams.length ? S.teams.map(t => [t.id, t.name, t.col, t.cap, team(t.id).map(x => [x.id, x.name])]) : undefined,
+        squadre: S.teams.length
+          ? S.teams.map(t => [t.id, t.name, t.col, risponde(t)?.id, team(t.id).map(x => [x.id, x.name])])
+          : undefined,
       },
       R = S.view === 'game' && S.R,
-      id = p.id;
+      id = (R && latoId(p)) || p.id;
     let s = null;
     if (ph.err) return { me, v: 'nome', err: ph.err };
-    if (p.off) return { me, v: 'attesa', t: 'Sei in pausa', s: 'Tocca il tuo nome in alto per rientrare. I tuoi punti restano.' };
+    if (p.off)
+      return {
+        me,
+        v: 'attesa',
+        t: p.solo ? 'Questo gioco lo salti' : 'Sei in pausa',
+        s: p.solo
+          ? 'Rientri da solo al prossimo gioco. I tuoi punti restano.'
+          : 'Tocca il tuo nome in alto per rientrare. I tuoi punti restano.',
+      };
     if (R?.s === 'prima')
       return { me, g: [G[R.g].ic, G[R.g].c], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
-    if (shotOn) s = shotOn.ids.includes(id) && !shotOn.pen ? { v: 'attesa', t: 'Shottino!', s: 'Tocca a te. Salute!' } : null;
+    if (shotOn) s = shotOn.ids.includes(p.id) && !shotOn.pen ? { v: 'attesa', t: 'Shottino!', s: 'Tocca a te. Salute!' } : null;
+    else if (R?.capi && id === p.id) s = compagnoTel(R, p);
     else if (R) {
       const b = R.b;
       s =
@@ -255,8 +274,9 @@ const Tel = {
           : G[R.g].tel?.(R, id);
       const r = G[R.g].ruolo?.(R, id);
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
-    } else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(id);
+    } else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);
     if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l]) => [v, l, P(v)?.av]) };
+    if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
@@ -267,7 +287,7 @@ const Tel = {
         t: tocca && R.ps.includes(id) ? 'Tocca a te!' : R ? G[R.g].n : `Ciao ${p.name}!`,
         s: tocca
           ? R.ps.includes(id)
-            ? `${G[R.g].n}. Guarda la TV.`
+            ? `${G[R.g].n}${/[?!]$/.test(G[R.g].n) ? '' : '.'} Guarda la TV.`
             : `Tocca a ${names(R.ps)}. Guarda la TV.`
           : R
             ? 'Guarda la TV.'
@@ -281,6 +301,11 @@ const Tel = {
       pid = S.phones[tid].pid,
       mis = pid && misTel(pid);
     if (mis) s.mis = mis;
+    if (pid && pid === S.guida && !P(pid).off)
+      s.cm = {
+        ...Comando.schermata(),
+        a: S.people.filter(p => p.tel && p.id !== pid && !p.off && !Tel.perso(p)).map(p => [p.id, p.name]),
+      };
     return [s, JSON.stringify(s)];
   },
   invia(tid, min = 0) {
@@ -321,8 +346,10 @@ const attesi = () => {
     return !['attesa', 'cartelle', 'nome', 'squadra'].includes(s.v) && !s.lib && (s.m || s.my == null);
   });
 };
+// chi c'è dietro: con «Solo i capitani» al posto delle persone ci sono le squadre
+const vero = p => S.people.find(x => x.tel === p.tel) || p;
 const assentiView = () => {
-  const L = attesi();
+  const L = attesi().map(vero);
   if (!L.length) return '';
   const uno = L.length === 1,
     chi = L.length > 4 ? `${L.length} persone` : NN(L.map(p => p.id));
@@ -367,20 +394,11 @@ setInterval(() => {
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   daTv: () => {
-    for (const p of attesi()) {
-      p.senza = true;
-      // nei giochi dove decide il capitano, la fascia passa a chi in squadra ha il telefono acceso
-      const t = T(p.team),
-        m = t?.cap === p.id && S.R && G[S.R.g].capi && team(t.id).find(x => tel(x.id) && !Tel.perso(x));
-      if (m) {
-        t.cap = m.id;
-        say(`Ora il capitano di ${t.name} è ${m.name}`);
-      }
-    }
+    for (const p of attesi()) vero(p).senza = true;
     if (S.R) G[S.R.g].senza?.(S.R);
   },
   pausaA: () => {
-    for (const p of attesi()) ACT.off(p.id);
+    for (const p of attesi()) ACT.off(vero(p).id);
     fixup();
     finito();
   },

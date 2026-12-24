@@ -32,7 +32,7 @@ const santaSegna = (id, v) => {
   const s = S.santa,
     k = s.k;
   s.vt[id] = Math.min(100, Math.max(1, Math.round(+v) || 1));
-  if (here().every(p => p.id in s.vt))
+  if (presenti().every(p => p.id in s.vt))
     setTimeout(() => {
       if (S.santa === s && s.k === k && s.st === 1 && S.santaT && S.view === 'santa' && !side) {
         ACT.santaVoto();
@@ -98,7 +98,7 @@ const santaChi = () =>
     ),
   );
 const santaTutti = (s, id) => {
-  const L = here(),
+  const L = presenti(),
     n = L.filter(p => p.id in s.vt).length,
     m = P(s.man) && !P(s.man).off ? s.man : null;
   return `${big(`Che voto date al regalo scartato da ${N(id)}?`, 'l')}<div class="vota">${L.map(p => {
@@ -193,8 +193,8 @@ Object.assign(ACT, {
       S.santa = null;
       return;
     }
-    if (here().length < 3) provaInizia(6);
-    const c = mix(here()).map(p => p.id),
+    if (presenti().length < 3) provaInizia(6);
+    const c = mix(presenti()).map(p => p.id),
       from = v === 'ordine' ? null : {};
     if (from) c.forEach((x, i) => (from[x] = c[(i + 1) % c.length]));
     S.santa = {

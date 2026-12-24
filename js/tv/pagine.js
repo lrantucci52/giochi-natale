@@ -9,9 +9,13 @@ const sottoView = () => {
 let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
   `<form class="add" id="add"><input type="text" id="nome" placeholder="Aggiungi un nome" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
+// i cappelli, provati sull'immagine scelta
+const cappelliView = av =>
+  `<div class="cappelli" role="group" aria-label="Cappello"><button data-a="avH" data-v="" aria-pressed="${av[2] == null}" aria-label="Senza cappello">${ico('ban')}</button>${Avatar.CAPPELLI.map((x, h) => `<button data-a="avH" data-v="${h}" aria-pressed="${av[2] === h}" aria-label="Cappello: ${x[0]}"><img src="avatar/${x[1]}.webp" alt=""></button>`).join('')}</div>`;
 const edView = p =>
   `<div class="head"><h2>${esc(p.name)}</h2><button class="tondo" data-a="avE" data-v="${p.id}" aria-label="Torna alle persone">${ico('x')}</button></div><div class="edav" style="margin-top:1rem"><span class="av foto max">${Avatar.svg(p.av)}</span>
   <div class="tinte" role="group" aria-label="Colore">${Avatar.SFONDI.map((c, i) => `<button style="--h:${c}" data-a="avC" data-v="${i}" aria-pressed="${p.av[1] === i}" aria-label="${Avatar.COLORI[i]}"></button>`).join('')}</div>
+  ${cappelliView(p.av)}
   <div class="voci">${Avatar.GRUPPI.map((x, i) => `<button data-a="avT" data-v="${i}" aria-pressed="${avTab === i}">${x[0]}</button>`).join('')}</div>
   <div class="pezzi">${Avatar.GRUPPI[avTab][1]
     .map((nome, k) => {
@@ -28,13 +32,25 @@ const TIT = {
   libero: 'Un gioco vostro',
   premi: 'Premi',
   ruota: 'La ruota',
+  dadi: 'I dadi',
   fine: 'Fine della serata',
 };
 const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
-    n = here().length,
-    t = conTel(here()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? btn('caso', ico('dices') + 'Gioco a caso') : ''}${S.view === 'entra' ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
+    n = presenti().length,
+    t = conTel(presenti()).length;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Solo per guardare e provare, senza punti'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${S.view === 'entra' ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
+};
+// una persona nel pannello: a vista nome e stato, i pulsanti si aprono con «⋯» uno alla volta. Chi è in pausa rientra con un tocco
+let persA = '';
+const persView = p => {
+  const su = persA === p.id,
+    stato = [p.beve && 'Beve', p.tel && (Tel.perso(p) ? 'telefono scollegato' : 'con il telefono')].filter(Boolean).join(', ');
+  return `<div class="pers ${p.off ? 'off' : ''}"><button class="avb" data-a="avE" data-v="${p.id}" aria-label="Cambia l’avatar di ${esc(p.name)}">${av(p.id)}</button><span class="g"><input type="text" id="nm${p.id}" data-nome="${p.id}" value="${esc(p.name)}" maxlength="16" aria-label="Cambia il nome di ${esc(p.name)}">${stato ? `<small>${stato[0].toUpperCase() + stato.slice(1)}</small>` : ''}</span>${p.off ? btn('off', 'Rientra', 'sm', p.id) : ''}<button class="tondo" data-a="persA" data-v="${p.id}" aria-expanded="${su}" aria-label="${su ? 'Chiudi' : `Altro su ${esc(p.name)}`}">${ico(su ? 'x' : 'ellipsis')}</button>${
+    su
+      ? `<div class="sottoz row l">${btn('beve', p.beve ? 'Non beve più' : 'Beve', 'sm', p.id)}${p.off ? '' : btn('off', 'Metti in pausa', 'sm', p.id)}${p.tel ? btn('stacca', sure === 's' + p.id ? 'Tocca ancora' : 'Scollega il telefono', 'sm', p.id) : ''}${btn('del', sure === p.id ? 'Tocca ancora' : 'Elimina', 'sm rosso', p.id)}</div>`
+      : ''
+  }</div>`;
 };
 const sideView = () =>
   P(avEd)?.av
@@ -42,14 +58,11 @@ const sideView = () =>
     : side === 'impo'
       ? impoView()
       : `<div class="head"><h2>Persone</h2><button class="tondo" data-a="side" data-v="" aria-label="${S.view === 'game' ? 'Torna al gioco' : 'Chiudi'}">${ico('x')}</button></div>
-  ${S.net ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome, anche a metà gioco. Chi si è scollegato tocca il suo nome e ritrova tutto.</p><p>${codice()}</p></div></div>` : ''}<p class="mu">${telStato()}</p>${addForm()}
+  ${S.net ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome, anche a metà gioco. Chi si è scollegato tocca il suo nome e ritrova tutto.</p><p>${codice()}</p></div></div>` : ''}<p class="mu">${telStato()}</p>${addForm()}${Comando.riga()}
   ${
     veri().length
       ? `<div class="lista">${veri()
-          .map(
-            p =>
-              `<div class="pers ${p.off ? 'off' : ''}"><button class="avb" data-a="avE" data-v="${p.id}" aria-label="Cambia l’avatar di ${esc(p.name)}">${av(p.id)}</button><input type="text" id="nm${p.id}" data-nome="${p.id}" value="${esc(p.name)}" maxlength="16" aria-label="Cambia il nome di ${esc(p.name)}">${p.tel ? `<button class="btn sm" data-a="stacca" data-v="${p.id}" aria-label="Scollega il telefono di ${esc(p.name)}">${ico('smartphone')}${sure === 's' + p.id ? 'Scollego?' : Tel.perso(p) ? 'Scollegato' : ''}</button>` : ''}${btn('beve', p.beve ? 'Beve' : 'Non beve', (p.beve ? 'ok' : '') + ' sm', p.id)}${btn('off', p.off ? 'Rientra' : 'Pausa', 'sm', p.id)}<button class="btn sm" data-a="del" data-v="${p.id}" aria-label="Elimina ${esc(p.name)}">${sure === p.id ? 'Elimino?' : ico('x')}</button></div>`,
-          )
+          .map(persView)
           .join(
             '',
           )}</div><p class="mu" style="margin-top:.6rem">Chi va via mettilo in pausa: non viene più estratto e i suoi punti restano.</p>`
@@ -65,11 +78,11 @@ let nuovaV = false; // c'è una versione nuova del sito: js/tv/avvio.js
 Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
   entra: () => {
-    const n = here().length;
+    const n = presenti().length;
     if (!S.people.length && !S.aggiungi)
-      return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
-    return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}<div class="row l">${audioView()}${interoBtn()}</div></div></div>
-    <div class="row many" style="max-width:80rem">${here()
+      return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="lista soft">${seraRiga(`<span class="icona" style="--g:#0a7d4f">${ico('house')}</span>`)}</div><div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
+    return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}<div class="row l">${interoBtn()}</div></div></div>
+    <div class="row many" style="max-width:80rem">${presenti()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join(
         '',
@@ -83,7 +96,7 @@ Object.assign(VIEW, {
     `${consiglio()}${nuovaV ? `<div class="fascia"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}${giochiView()}`,
   libero: () => {
     const L = S.libero;
-    return !here().length
+    return !presenti().length
       ? vuoto('Prima servono le persone')
       : `<div class="stage"><h2>A cosa avete giocato?</h2><input type="text" id="lib" style="max-width:26rem;text-align:center" maxlength="30" value="${esc(L.t)}" placeholder="Nome del gioco" autocomplete="off" aria-label="Nome del gioco">${row(
           ...[
@@ -101,7 +114,7 @@ Object.assign(VIEW, {
           ]
             .slice(0, 7)
             .map(x => btn('libN', esc(x), 'sm', x)),
-        )}${mid('Chi ha vinto?')}${pick(here(), 'libS', L.sel)}${row('<span class="mu">Vale</span>', `<button class="tondo" data-a="libP" data-v="-1" aria-label="Un punto in meno">${ico('minus')}</button>`, `<b class="mid">${L.n ? punti(L.n) : 'Niente, è per svago'}</b>`, `<button class="tondo" data-a="libP" data-v="1" aria-label="Un punto in più">${ico('plus')}</button>`)}${L.sel.length ? btn('libera', 'Segna la vittoria', 'pri') : ''}${btn('go', ico('trophy') + 'Ci sono premi in soldi? Dividili qui', 'sm', 'premi')}</div>`;
+        )}${mid('Chi ha vinto?')}${pick(presenti(), 'libS', L.sel)}${row('<span class="mu">Vale</span>', `<button class="tondo" data-a="libP" data-v="-1" aria-label="Un punto in meno">${ico('minus')}</button>`, `<b class="mid">${L.n ? punti(L.n) : 'Niente, è per svago'}</b>`, `<button class="tondo" data-a="libP" data-v="1" aria-label="Un punto in più">${ico('plus')}</button>`)}${L.sel.length ? btn('libera', 'Segna la vittoria', 'pri') : ''}${btn('go', ico('trophy') + 'Ci sono premi in soldi? Dividili qui', 'sm', 'premi')}</div>`;
   },
   fine: () => {
     const F = S.fin,
@@ -135,12 +148,16 @@ Object.assign(ACT, {
   },
   aggiungi: () => (S.aggiungi = true),
   go: v => {
-    ritocco = false;
+    ritocco = scelgo = false;
     S.view = v;
     S.R = null;
     S.visto = true;
   },
+  persA: v => {
+    persA = persA === v ? '' : v;
+  },
   side: v => {
+    persA = '';
     side = side ? false : v || true;
     avEd = '';
     if (side) stop();
@@ -183,14 +200,18 @@ Object.assign(ACT, {
   avT: v => (avTab = +v),
   avS: v => {
     const p = P(avEd);
-    if (p) p.av = [+v, p.av[1]];
+    if (p) p.av = [+v, ...p.av.slice(1)];
   },
   avC: v => {
     const p = P(avEd);
-    if (p) p.av = [p.av[0], +v];
+    if (p) p.av = [p.av[0], +v, ...p.av.slice(2)];
+  },
+  avH: v => {
+    const p = P(avEd);
+    if (p) p.av = [...p.av.slice(0, 2), ...(v === '' ? [] : [+v])];
   },
   fine: () => {
-    const L = here(),
+    const L = presenti(),
       m = Math.min(...L.map(p => p.pts)),
       z = L.filter(p => p.pts === m),
       all = z.length === L.length;

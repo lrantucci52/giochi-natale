@@ -73,7 +73,7 @@ TESTI.sfide = [
   {"t": "Bicchiere capovolto", "p": "Mettete il bicchiere sul bordo del tavolo e fatelo atterrare a testa in giù con un colpo di dito", "c": "2 bicchieri di plastica", "l": "s", "es": ["Vince chi ci riesce per primo."]},
   {"t": "Cravatta al buio", "p": "Fate il nodo alla cravatta o alla sciarpa del vicino a occhi chiusi: vota il gruppo", "c": "2 cravatte o sciarpe", "l": "s", "es": ["60 secondi. Il nodo deve reggere, il vicino deve respirare."]},
   {"t": "Pubblicità", "p": "Uno sceglie l’oggetto, l’altro ne fa lo spot in 15 secondi, poi si cambia: vota il gruppo", "c": "niente", "l": "s", "es": ["«Stanco delle solite ciabatte? Prova queste, già calde.»"]},
-  {"t": "Il più tardi possibile", "p": "Mandate insieme un messaggio a un amico assente: perde chi riceve la risposta per primo", "c": "i vostri telefoni", "l": "s", "es": ["Il testo è uguale per tutti e due: «Oh, ho fatto una cazzata»."]},
+  {"t": "Il più tardi possibile", "p": "Mandate insieme un messaggio a un amico assente: perde chi riceve la risposta per primo", "c": "i vostri telefoni", "l": "h", "es": ["Il testo è uguale per tutti e due: «Oh, ho fatto una cazzata»."]},
   {"t": "Rubabandiera", "p": "Un calzino in mezzo, voi due ai lati: il gruppo conta e al «tre» parte la guerra", "c": "1 calzino", "l": "s", "es": ["Vince chi lo porta dalla sua parte senza farsi toccare."]},
   {"t": "Faccia di pietra", "p": "L’altro ti racconta la cosa più assurda che gli viene in mente: se ridi hai perso, poi si cambia", "c": "niente", "l": "s", "es": ["30 secondi a testa."]},
   {"t": "Doppiatori", "p": "Due persone litigano senza voce e voi le doppiate: vota il gruppo", "c": "niente", "l": "s", "es": ["I due che litigano li sceglie il gruppo."]},

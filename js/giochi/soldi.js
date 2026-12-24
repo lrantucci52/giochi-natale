@@ -35,10 +35,10 @@ G.soldi = {
         .map(([t, L]) => `<div>${big(t, 'l')}<div class="row">${arrivano(L)}</div></div>`)
         .join('')}</div>${again()}`;
     return R.s === 0
-      ? `${t}${row(btn('voti', 'Si vota', 'pri'), btn('hint', 'Altra proposta'))}`
+      ? `${t}${row(btn('voti', 'Si vota', 'pri'), unaltra())}`
       : R.s === 2
         ? `${t}${R.b ? votoView(R) : `${mid('Al tre alzate la mano. Tocca chi dice <b>sì</b>, gli altri contano come no.')}${pick(here())}${btn('dueM', 'Conferma', 'pri')}`}`
-        : `${mid(x.t, 'mu')}${meta2(R, 'Sì', 'No')}${S.ril && R.B.some(tel) ? row(btn('solC', 'A che cifra cambiate idea?', 'pri'), btn('next', 'Avanti'), btn('go', 'Tutti i giochi', '', 'home')) : again()}`;
+        : `${mid(x.t, 'mu')}${meta2(R, 'Sì', 'No')}${S.ril && R.B.some(tel) ? row(btn('solC', 'A che cifra cambiate idea?', 'pri'), btn('next', 'Avanti')) : again()}`;
   },
   apri: R =>
     apriVoto(R, {

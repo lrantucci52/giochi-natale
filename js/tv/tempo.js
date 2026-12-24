@@ -23,6 +23,10 @@ const basta = R => {
   R.end = 0;
   R.rest = null;
 };
+// il tempo di un gioco: si sceglie nella pagina prima, tra quelli di G[g].tempi = { s: a che cosa serve, L: secondi, base }
+const tempoDi = g => S.tempi[g] || (typeof G[g].tempi.base === 'function' ? G[g].tempi.base() : G[g].tempi.base),
+  aParole = s => (s >= 120 ? `${s / 60} minuti` : `${s} secondi`),
+  conTempo = (g, t) => t.replaceAll('{tempo}', G[g].tempi ? aParole(tempoDi(g)) : '');
 const left = () => Math.max(0, Math.ceil((S.R.rest ?? S.R.end - Date.now()) / 1000));
 let lastS = -1;
 const onTick = () => {
@@ -74,6 +78,9 @@ Object.assign(ACT, {
       S.R.man2 = 1;
       stop();
     }
+  },
+  tempoG: v => {
+    S.tempi[S.R.g] = +v;
   },
   sec: v => {
     S.sec = +v;

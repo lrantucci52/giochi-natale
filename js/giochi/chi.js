@@ -169,14 +169,18 @@ G.chi = {
           ['i', 'Solo italiani'],
         ],
         R.filtro,
-      )}<div class="row l"><span>Sulla scacchiera</span>${seg(
-        'chiQ',
-        [16, 24, 30].map(n => [n, n]),
-        S.chiQ,
-      )}</div><form class="add" id="chiA"><input type="text" id="chiN" placeholder="Aggiungi un personaggio tuo" maxlength="24" autocomplete="off" aria-label="Aggiungi un personaggio"><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>${row(btn('chiNoi', 'Metti anche i vostri nomi', 'sm'))}${
-        miei.length
-          ? `<div class="row many">${miei.map((x, i) => `<button class="chip nudo" data-a="chiX" data-v="${i}" aria-label="Togli ${esc(x)}">${esc(x)}${ico('x')}</button>`).join('')}</div>`
-          : `<p class="mu">Se non aggiungete niente va bene lo stesso: ne escono ${ROSA} a caso tra ${TESTI.chi.length}.</p>`
+      )}${
+        R.altre
+          ? `<div class="row l"><span>Sulla scacchiera</span>${seg(
+              'chiQ',
+              [16, 24, 30].map(n => [n, n]),
+              S.chiQ,
+            )}</div><form class="add" id="chiA"><input type="text" id="chiN" placeholder="Aggiungi un personaggio tuo" maxlength="24" autocomplete="off" aria-label="Aggiungi un personaggio"><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>${row(btn('chiNoi', 'Metti anche i vostri nomi', 'sm'))}${
+              miei.length
+                ? `<div class="row many">${miei.map((x, i) => `<button class="chip nudo" data-a="chiX" data-v="${i}" aria-label="Togli ${esc(x)}">${esc(x)}${ico('x')}</button>`).join('')}</div>`
+                : ''
+            }`
+          : `<div class="row">${apriScelte('Aggiungi i vostri')}</div>`
       }</div></div>${R.sel.length > 1 ? btn('chiG', 'Avanti, i capitani scelgono', 'pri') : ''}`;
     if (R.s === 'segreti') {
       const senza = R.sq.find(i => !capoTel(i) && R.sc[i] == null),
@@ -216,9 +220,8 @@ G.chi = {
         ? row(
             btn('chiR', 'Ha risposto sì', 'ok', 1),
             btn('chiR', 'Ha risposto no', '', 0),
-            btn('chiR', 'Non si può dire', '', -1),
-            btn('chiH', 'Suggerisci'),
             btn('chiP', 'Tentano il nome'),
+            altro(btn('chiH', 'Suggerisci una domanda', 'sm'), btn('chiR', 'Non si può dire', 'sm', -1)),
           )
         : R.f === 'abbassa'
           ? btn('chiN', 'Fatto', 'pri')

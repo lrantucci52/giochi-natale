@@ -7,7 +7,7 @@ const minimo = g => Math.max(G[g].min || 3, G[g].teams ? 4 : 0);
 const provaInizia = n => {
   S.prova ||= { prima: JSON.stringify([S.tab, S.gara, S.dita]), sq: !S.teams.length };
   const liberi = ESEMPIO.filter(x => !S.people.some(p => p.name.toLowerCase() === x.toLowerCase()));
-  while (here().length < n && liberi.length)
+  while (presenti().length < n && liberi.length)
     S.people.push({
       id: 'p' + S.n++,
       name: liberi.shift(),
@@ -34,7 +34,7 @@ const provaFine = () => {
   S.prova = null;
 };
 // le persone d'esempio che contano ancora nella partita aperta
-const provaServe = p => JSON.stringify([S.R, S.santa]).includes(`"${p.id}"`);
+const provaServe = p => soloCapi() || JSON.stringify([S.R, S.santa]).includes(`"${p.id}"`);
 // è arrivato qualcuno: se ora si è abbastanza la partita diventa vera, appena si può senza rovinarla
 const provaVera = () => {
   if (S.view !== 'game' || !S.R || veri().filter(p => !p.off).length < minimo(S.R.g)) return;

@@ -36,6 +36,8 @@ const T = (n, v, x = '') => {
       render();
       if (S.R.s !== 'prima' || !app.querySelector('[data-a=avvia].grande')) r.push(g + ' senza avvio');
       if (haDiff(g) && !app.querySelector('[data-a=diff]')) r.push(g + ' senza difficoltà');
+      if (app.querySelectorAll('.prima .lista > *').length > 3) r.push(g + ' troppe scelte in vista');
+      app.querySelector('[data-a=altreS]')?.click();
       if (!app.querySelector('[data-a=gara]')) r.push(g + ' senza punti');
       app.querySelector('[data-a=avvia]').click();
       if (S.R.g !== g || S.R.s === 'prima') r.push(g + ' non parte');

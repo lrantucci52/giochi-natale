@@ -109,7 +109,7 @@ RISPOSTE.push(
   {"t": "bere da soli", "l": "s"},
   {"t": "insegnare l’amore a un robot", "l": "s"},
   {"t": "prendere fuoco", "l": "s"},
-  {"t": "essere uno stregone, cazzo", "l": "s"},
+  {"t": "essere uno stregone, cazzo", "l": "h"},
   {"t": "essere favoloso", "l": "s"},
   {"t": "scoreggiare e andarsene", "l": "s"},
   {"t": "entrare a canzone iniziata e ballare come un ossesso", "l": "s"},

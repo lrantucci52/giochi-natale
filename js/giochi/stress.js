@@ -5,9 +5,10 @@ G.stress = {
   sub: 'Rispondi sotto pressione',
   ic: 'zap',
   c: '#e08600',
-  tv: 'Cinque domande in trenta secondi, mentre qualcuno ti disturba.',
+  tv: 'Cinque domande facili, mentre qualcuno ti disturba.',
+  tempi: { s: 'Per rispondere a cinque domande', L: [20, 30, 45], base: 30 },
   how: [
-    '5 domande facili in 30 secondi. Se c’è un giudice con il telefono, le legge e segna lui le risposte.',
+    '5 domande facili in {tempo}. Se c’è un giudice con il telefono, le legge e segna lui le risposte.',
     'Chi disturba può parlare, cantare, fare domande. Non può toccare né urlare nelle orecchie.',
     '4 o 5 giuste: 2 punti. 3 giuste: 1 punto. 2 o meno: 2 punti a chi disturba.',
   ],
@@ -22,10 +23,10 @@ G.stress = {
   view: R => {
     const q = i => TESTI.stress[R.qs[i]];
     return R.s === 0
-      ? `${cast(['Risponde', 'Disturba', ...(R.ps[2] ? ['Fa le domande'] : [])])}${btn('timer', 'Via, 30 secondi', 'pri', 30)}`
+      ? `${cast(['Risponde', 'Disturba', ...(R.ps[2] ? ['Fa le domande'] : [])])}${btn('timer', `Via, ${aParole(tempoDi('stress'))}`, 'pri', tempoDi('stress'))}`
       : R.s === 1
         ? `${time()}${card(esc(q(R.k).t))}${row(btn('stress', 'Giusta', 'ok', 1), btn('stress', 'Sbagliata', '', 0))}<p class="rule">Domanda ${R.k + 1} di 5${R.k ? `. La risposta di prima era: ${esc(q(R.k - 1).c)}` : ''}</p>`
-        : `${mid(R.s === 2 ? 'Controllate: toccate per correggere' : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', seGara('Assegna i punti', 'Conferma'), 'pri') : again()}`;
+        : `${mid(R.s === 2 ? 'Controllate: toccate per correggere' : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
   },
   tel: (R, id) =>
     id === R.ps[2] && R.s === 1

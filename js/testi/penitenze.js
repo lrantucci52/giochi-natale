@@ -12,7 +12,7 @@ TESTI.penitenze = [
   {"t": "Confessa una cosa di cui ti vergogni", "l": "s"},
   {"t": "Fatti insultare per 10 secondi dalla persona alla tua destra", "l": "s"},
   {"t": "Imita qualcuno nella stanza mentre fa sesso", "l": "h"},
-  {"t": "Prova a rimorchiare la persona alla tua sinistra con una frase pessima", "l": "s"},
+  {"t": "Prova a rimorchiare la persona alla tua sinistra con una frase pessima", "l": "h"},
   {"t": "Mostra la tua ultima ricerca su internet", "l": "s"},
   {"t": "Togliti un capo di abbigliamento a scelta, anche un calzino", "l": "h"},
   {"t": "Balla in modo sexy per 10 secondi", "l": "h"},

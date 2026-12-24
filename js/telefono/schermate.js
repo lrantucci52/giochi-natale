@@ -93,9 +93,22 @@ const V = {
               style: `--h:${c}`,
               'aria-label': Avatar.COLORI[i],
               'aria-pressed': mioAv[1] === i,
-              on: { click: () => cambia([mioAv[0], i]) },
+              on: { click: () => cambia([mioAv[0], i, ...mioAv.slice(2)]) },
             }),
           ),
+        ),
+        el(
+          'div',
+          { class: 'cappelli', role: 'group', 'aria-label': 'Cappello' },
+          ...[null, ...Avatar.CAPPELLI].map((x, k) => {
+            const e = el('button', {
+              'aria-pressed': (mioAv[2] ?? -1) === k - 1,
+              'aria-label': x ? `Cappello: ${x[0]}` : 'Senza cappello',
+              on: { click: () => cambia([...mioAv.slice(0, 2), ...(x ? [k - 1] : [])]) },
+            });
+            e.innerHTML = x ? `<img src="avatar/${x[1]}.webp" alt="">` : ico('ban');
+            return e;
+          }),
         ),
         el(
           'div',
@@ -124,7 +137,7 @@ const V = {
               e = el('button', {
                 'aria-pressed': mioAv[0] === i,
                 'aria-label': nome,
-                on: { click: () => cambia([i, mioAv[1]]) },
+                on: { click: () => cambia([i, ...mioAv.slice(1)]) },
               });
             e.innerHTML = Avatar.svg([i, mioAv[1]]);
             return e;
@@ -342,11 +355,14 @@ const V = {
     return [
       g,
       el('h1', {}, s.t),
-      s.s ? el('p', { class: 's' }, s.s) : null,
+      s.s
+        ? el('p', { class: 's' }, s.cm && !s.g ? 'Comandi tu: scegli i giochi e vai avanti da qui, o dal computer.' : s.s)
+        : null,
       s.me?.pos && !s.ruolo
         ? el('p', { class: 'posto' }, el('b', {}, `${s.me.pos[0]}°`), ` su ${s.me.pos[1]} in classifica`)
         : null,
       s.ruoli ? ruoliView(s.ruoli) : null,
+      s.cm ? comandi(s) : null,
     ];
   },
   scegli: s => {
@@ -562,6 +578,7 @@ const V = {
     [
       el('p', { class: 's' }, s.t),
       el('p', { class: `parola ${s.w.length > 34 ? 'lunga' : ''}` }, s.w),
+      s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
       s.s ? el('p', { class: 's' }, s.s) : null,
       ...info(s),
       ...pulsanti(s),

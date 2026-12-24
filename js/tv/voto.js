@@ -66,7 +66,7 @@ const votoView = R => {
     manca = w.filter(i => !(i in b.v)),
     n = w.length - manca.length,
     m = R.man;
-  return `<div class="vota ${w.length > 14 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
+  return `<div class="vota ${w.length > 11 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>
   ${
     m
       ? `<div class="card">${mid(`${N(m)} ${b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${

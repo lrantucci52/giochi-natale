@@ -8,22 +8,23 @@ G.probabile = {
   c: '#e08600',
   tv: 'Chi di voi è il più adatto? Votate.',
   telefoni: 1,
+  vostre: 'Le frasi',
+  tempi: { s: 'Per difendersi, a chi è primo', L: [15, 30, 60], base: 15 },
   how: [
-    'Sulla TV appare una frase. Se vi va, potete inventarla voi.',
+    'Sulla TV appare una frase. Se preferite inventarle voi, lo scegliete prima di partire.',
     'Ognuno vota in segreto la persona più adatta, anche se stesso, dal telefono. Senza telefoni si indica al tre.',
     'La TV svela la classifica dal basso, fino al primo posto.',
-    'Chi è primo ha 15 secondi per difendersi.',
+    'Chi è primo ha {tempo} per difendersi.',
     '1 punto a chi ha votato la persona più votata, 2 se quella persona si è votata da sola.',
   ],
-  init: R => (R.i = deal('probabile')),
+  init: R => (R.i = S.vostre.probabile ? null : deal('probabile')),
   view: R => {
     const f = R.i == null ? big('La frase la dite voi', 'l') : card(tx(R).t + '?', R.s ? '' : info(R), R.s ? 'l' : ''),
       testa =
         R.s === 4 && R.i != null
           ? mid(`Chi è più probabile che <b>${esc(tx(R).t)}</b>?`)
           : `${mid('Chi è più probabile che…', 'mu')}${f}`;
-    if (R.s === 0)
-      return `${testa}${row(btn('prob', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), btn('hint', R.i == null ? 'Una frase pronta' : 'Altra frase'), R.i == null ? '' : btn('probN', 'La inventiamo noi'))}`;
+    if (R.s === 0) return `${testa}${row(btn('prob', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), frasePronta(R))}`;
     if (R.s === 1) return testa + count();
     if (R.s === 2)
       return R.b
@@ -31,9 +32,9 @@ G.probabile = {
         : `${testa}${mid('Chi ha più dita puntate addosso?')}${pick(here())}${R.sel.length ? btn('dita', 'Conferma', 'pri') : btn('next', 'Salta')}`;
     if (R.s === 'podio') return `${testa}${podioView(R)}`;
     if (R.s === 3)
-      return `${testa}${mid(`<b>${NN(R.top)}</b> ha più dita addosso. Chi l’ha indicato?`)}${difesa(R)}${pick(here())}${btn('dita2', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}`;
+      return `${testa}${mid(`<b>${NN(R.top)}</b> ha più dita addosso. Chi l’ha indicato?`)}${difesa(R)}${pick(here())}${btn('dita2', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}`;
     if (R.s === 'riepilogo') return probRiepilogo();
-    const fine = `${again('Altra frase')}${S.frasi.length > 2 ? btn('probR', ico('trophy') + 'Il riepilogo', 'sm') : ''}`;
+    const fine = `${again()}${S.frasi.length > 2 ? btn('probR', ico('trophy') + 'Il riepilogo', 'sm') : ''}`;
     if (!R.top.length) return `${testa}${big('Nessun voto')}${fine}`;
     return R.ct
       ? `${testa}<div class="verdetto"><div class="eletto"><div class="facce f${Math.min(R.top.length, 3)}">${R.top.slice(0, 3).map(av).join('')}</div><p class="big ${R.top.length > 1 ? 'l' : ''}">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
@@ -58,7 +59,7 @@ G.probabile = {
           .filter(([, v]) => R.top.includes(v))
           .map(([i, v]) => [i, v === i ? 2 : 1]),
       );
-      return clock(15);
+      return clock(tempoDi('probabile'));
     }
     if (R.s > 2) return buzz(); // finita la difesa: si resta qui
     R.s = 2;
@@ -69,7 +70,7 @@ const probSegna = R => {
   R.top.forEach(i => (S.dita[i] = (S.dita[i] || 0) + 1));
   S.frasi = [...S.frasi, { t: R.i == null ? '' : tx(R).t, top: R.top, n: R.ct?.[R.top[0]] || 0 }].slice(-60);
 };
-// 15 secondi a chi è stato votato, che partono da soli
+// un po' di tempo a chi è stato votato, che partono da soli
 const difesa = R =>
   !R.top.length
     ? ''
@@ -95,12 +96,11 @@ const probRiepilogo = () => {
             .join('<br>') || 'Per una frase vostra'
         }</p></div></div>`,
     )
-    .join('')}</div>${again('Altra frase')}`;
+    .join('')}</div>${again()}`;
 };
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  probN: () => (S.R.i = null),
   probR: () => {
     basta(S.R);
     S.R.s = 'riepilogo';
@@ -127,7 +127,7 @@ Object.assign(ACT, {
     R.sel = [];
     probSegna(R);
     R.s = 3;
-    clock(15);
+    clock(tempoDi('probabile'));
   },
   dita2: () => {
     const R = S.R;

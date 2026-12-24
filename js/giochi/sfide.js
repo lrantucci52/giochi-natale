@@ -7,8 +7,9 @@ G.sfide = {
   c: '#a94be0',
   tv: 'Uno contro uno, un minuto.',
   need: 'Servono oggetti di casa: cambia prova se manca qualcosa',
+  tempi: { s: 'Quanto dura la sfida', L: [30, 60, 90], base: 60 },
   how: [
-    'Due sfidanti, la stessa prova, 60 secondi.',
+    'Due sfidanti, la stessa prova, {tempo}.',
     'Prima controllate di avere gli oggetti: se mancano, cambiate prova.',
     '2 punti a chi vince, 1 a testa se è parità.',
   ],
@@ -25,7 +26,7 @@ G.sfide = {
         'l',
       );
     return R.s === 0
-      ? `${cast(['Sfidante', 'Sfidante'])}${c}${row(btn('timer', 'Via, 60 secondi', 'pri', 60), btn('hint', 'Cambia prova'))}`
+      ? `${cast(['Sfidante', 'Sfidante'])}${c}${row(btn('timer', `Via, ${aParole(tempoDi('sfide'))}`, 'pri', tempoDi('sfide')), unaltra())}`
       : R.s === 1
         ? `${c}${time()}${row(btn('step', 'Finita prima', '', 2), pausa())}`
         : R.s === 2

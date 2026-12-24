@@ -25,20 +25,9 @@ const impoView = () => {
   ${riga('Copia su file', 'Per continuare su un altro computer', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
   ${S.net ? riga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm')) : ''}</div>`;
 };
-// Soft o Normale: si chiede quando si aggiungono i giocatori e si cambia da qui, anche a metà di un gioco
-const seraRiga = () =>
-  `<div><span class="g">Che serata è?<small>${
-    S.sera === 's'
-      ? 'Soft: niente che parli di sesso, in nessun gioco. Si può leggere davanti a tutti'
-      : 'Normale: c’è di tutto, anche domande sconce'
-  }</small></span>${seg(
-    'sera',
-    [
-      ['s', 'Soft'],
-      ['n', 'Normale'],
-    ],
-    S.sera,
-  )}</div>`;
+// Serata soft: un interruttore nella prima pagina, dove si aggiungono i giocatori e nelle impostazioni. Si cambia anche a metà di un gioco
+const seraRiga = (icona = '') =>
+  `<div>${icona}<span class="g">Serata soft<small>Con genitori e parenti: niente sesso né parolacce pesanti</small></span>${sw('sera', S.sera === 's', 'Serata soft', S.sera === 's' ? 'n' : 's')}</div>`;
 const ASPETTI = [
   ['dark', 'Scuro'],
   ['light', 'Chiaro'],

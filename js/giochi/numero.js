@@ -11,6 +11,7 @@ G.numero = {
     '1 punto a chi si avvicina di più.',
   ],
   telefoni: 1,
+  squadre: 2,
   init: R => {
     R.i = deal('numero');
     R.v = {};
@@ -20,7 +21,7 @@ G.numero = {
       f = n => (q.includes('anno ') ? n : n.toLocaleString('it-IT'));
     return `${big(esc(q), 'l')}${
       R.s === 0
-        ? row(btn('numeroV', anyTel() ? 'Tutti rispondono' : 'Segna i numeri', 'pri'), btn('hint', 'Altra domanda'))
+        ? row(btn('numeroV', anyTel() ? 'Tutti rispondono' : 'Segna i numeri', 'pri'), unaltra())
         : R.s === 2
           ? R.b
             ? votoView(R)

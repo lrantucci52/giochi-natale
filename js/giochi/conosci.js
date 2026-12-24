@@ -1,64 +1,138 @@
-// Gioco: Quanto mi conosci?. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/conosci.js.
+// Gioco: Quanto mi conosci?. Come è fatto un gioco: vedi js/tv/partita.js. Le domande: js/testi/conosci.js.
+// Due modi, scelti prima: S.con 'scegli' (quattro risposte pronte) o 'scrivi' (ognuno scrive la sua, chi è estratto premia le più vicine).
+// Se le domande le inventate voi si scrive sempre. R.f è il modo di questo turno: 4 oppure 's'.
+const CON_MAX = 3; // quante risposte può premiare chi è estratto
+const conScrive = () => S.con === 'scrivi' || !!S.vostre.conosci;
+const conDomanda = R => (R.i == null ? R.dom || '' : tx(R).t.replaceAll('{nome}', name(R.ps[0])));
+const conNuova = R => {
+  const a = R.ps[0],
+    L = conTel(others(a)).filter(p => !Tel.perso(p));
+  Object.assign(R, { s: 0, f: conScrive() ? 's' : 4, vt: null, giu: null, gr: null, dom: '', sel: [], q: R.giro });
+  R.i = S.vostre.conosci ? null : deal('conosci');
+  R.autore = S.vostre.conosci && L.length ? fair('conosciA', L) : null;
+};
+// le risposte uguali diventano una sola, con più autori
+const conRaggruppa = (R, v) => {
+  const g = {};
+  for (const [i, t] of Object.entries(v)) if (P(i)) (g[Parole.chiave(t) || t] ||= { t, ids: [] }).ids.push(i);
+  R.gr = mix(Object.values(g));
+};
+const conRisposte = (R, nomi) =>
+  `<div class="risp ${R.gr.length > 12 ? 'fitta' : ''}">${R.gr
+    .map((x, k) =>
+      nomi
+        ? `<p class="${R.sel.includes(k) ? 'giusta' : ''}">${esc(x.t)}<small>${NN(x.ids)}</small></p>`
+        : `<button data-a="conosciT" data-v="${k}" aria-pressed="${R.sel.includes(k)}">${esc(x.t)}</button>`,
+    )
+    .join('')}</div>`;
 G.conosci = {
   n: 'Quanto mi conosci?',
   min: 2,
   sub: 'Che cosa risponde?',
   ic: 'heart-handshake',
   c: '#f0468a',
-  tv: 'Uno risponde in segreto, gli altri provano a dire la stessa cosa.',
+  tv: 'Una domanda su uno di voi: chi lo conosce meglio?',
+  vostre: 'Le domande',
   how: [
-    'Una persona viene estratta e risponde in segreto a una domanda su di sé.',
-    'Gli altri scelgono la risposta che secondo loro ha dato.',
-    'Potete anche inventare voi la domanda: si risponde a parole e decide la persona estratta.',
+    'Viene estratta una persona e arriva una domanda su di lei.',
+    'Si sceglie tra 4 risposte: lei risponde in segreto, gli altri provano a dire la stessa cosa. 1 punto a chi indovina, 1 a lei se la indovina almeno metà del gruppo.',
+    'Oppure si scrive: ognuno manda una frase dal telefono. Appaiono sulla TV senza nomi e lei premia da 1 a 3 frasi, quelle che ci vanno più vicino. 1 punto a chi le ha scritte.',
+    'Le domande possono essere pronte o inventate da voi: in quel caso si risponde sempre scrivendo.',
     'La persona estratta può sempre cambiare domanda. Dopo 3 domande tocca a un’altra.',
-    '1 punto a chi indovina, 1 alla persona estratta se indovina almeno metà del gruppo.',
   ],
   telefoni: 1,
-  opz: () => [quantiOpz('conosci', 'Persone da indovinare', 'Tre domande su ognuna')],
+  filtro: x => !x.o === conScrive(),
+  opz: () => [
+    ...(S.vostre.conosci
+      ? []
+      : [
+          [
+            'Come si risponde',
+            S.con === 'scrivi'
+              ? 'Ognuno scrive una frase, vincono le più vicine'
+              : 'Quattro risposte pronte, si indovina quella giusta',
+            seg(
+              'conM',
+              [
+                ['scegli', 'Si sceglie'],
+                ['scrivi', 'Si scrive'],
+              ],
+              S.con,
+            ),
+          ],
+        ]),
+    quantiOpz('conosci', 'Persone da indovinare', 'Tre domande su ognuna'),
+  ],
   svela: R => suspense(`${N(R.ps[0])} ha risposto`),
   init: R => {
     R.ps = draw('conosci', 1);
-    R.i = deal('conosci');
     R.giro = 1;
+    conNuova(R);
   },
   view: R => {
-    const x = tx(R),
-      a = R.ps[0],
-      q = R.own ? 'La vostra domanda' : esc(x.t.replaceAll('{nome}', name(a))),
-      op = `<div class="opts">${x.o
-        .map(o => o.replaceAll('{nome}', name(a)))
-        .map(
-          (t, i) =>
-            `<div class="opt ${R.s === 4 && !R.own && R.giu === i ? 'giusta' : ''}"><b>${esc(t)}</b>${R.s === 4 && R.vt ? NN(Object.keys(R.vt).filter(j => j !== a && R.vt[j] === i)) || '&nbsp;' : ''}</div>`,
-        )
-        .join('')}</div>`;
-    return R.s === 0
-      ? `${cast(['Parliamo di'])}${R.own ? mid('Fate una domanda a voce, poi si risponde.') : card(q, info(R), 'l')}${row(btn('voti', 'Si risponde', 'pri'), btn('hint', R.own ? 'Suggerisci' : 'Altra domanda'), R.own ? '' : btn('own', 'La inventiamo noi'))}${R.giro > 1 ? mid(`Domanda ${R.giro} di 3`, 'mu') : giroView('conosci')}`
-      : R.s === 2
-        ? `${big(q, 'l')}${R.own || R.b ? '' : op}${R.b ? votoView(R) : `${mid(`${N(a)} pensa la risposta, gli altri dicono la loro. Poi ${N(a)} svela: chi ha indovinato?`)}${pick(others(a))}${btn('conosciM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}`}`
-        : R.s === 3
-          ? `${mid(`${N(a)} ha risposto`)}${card(esc(R.vt[a] ?? 'Niente'))}${mid('Tocca chi ha detto la stessa cosa', 'mu')}<div class="risp">${Object.entries(
-              R.vt,
+    const a = R.ps[0],
+      x = R.i == null ? null : tx(R),
+      q = esc(conDomanda(R)),
+      giro = mid(`Domanda ${R.giro} di 3${quanti('conosci') > 1 ? `, persona ${S.giro} di ${quanti('conosci')}` : ''}`, 'mu'),
+      op = () =>
+        `<div class="opts">${x.o
+          .map(
+            (t, i) =>
+              `<div class="opt ${R.s === 4 && R.giu === i ? 'giusta' : ''}"><b>${esc(t.replaceAll('{nome}', name(a)))}</b>${R.s === 4 && R.vt ? NN(Object.keys(R.vt).filter(j => j !== a && R.vt[j] === i)) || '&nbsp;' : ''}</div>`,
+          )
+          .join('')}</div>`;
+    if (R.s === 0)
+      return `${cast(['Parliamo di'])}${
+        q
+          ? card(q, x ? info(R) : '', 'l')
+          : mid(
+              R.autore
+                ? `<b>${N(R.autore)}</b> scrive la domanda dal telefono, oppure ditela ad alta voce`
+                : 'Fate una domanda ad alta voce, poi si risponde',
             )
-              .filter(e => e[0] !== a)
-              .map(([i, t]) => `<p>${chip(i, 'sel', R.sel.includes(i))}<br>${esc(t)}</p>`)
-              .join('')}</div>${btn('conosciM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}`
-          : `${R.own ? '' : mid(q, 'mu')}${!R.own && R.vt ? (R.giu == null ? mid(`${N(a)} non ha risposto`) : '') + op : big(R.sel.length ? NN(R.sel) : 'Nessuno', 'l')}${R.giro < 3 ? row(btn('conosciN', `Altra domanda su ${N(a)}`, 'pri'), btn('next', 'Cambia persona')) : giroFine('conosci', 'Prossima persona')}`;
+      }${row(btn('voti', 'Si risponde', 'pri'), frasePronta(R))}${giro}`;
+    if (R.s === 2) {
+      const testa = q ? big(q, 'l') : big(`La vostra domanda su ${N(a)}`, 'l');
+      if (R.b) return `${testa}${votoView(R)}`;
+      return `${testa}${R.f === 4 ? op() : ''}${mid(
+        R.f === 4
+          ? `${N(a)} pensa la risposta, gli altri dicono la loro. Poi ${N(a)} svela: chi ha indovinato?`
+          : `Rispondete uno alla volta, ad alta voce. Poi <b>${N(a)}</b> dice chi ci è andato più vicino.`,
+      )}${pick(others(a))}${btn('conosciM', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}`;
+    }
+    if (R.s === 3)
+      return `${q ? mid(q, 'mu') : ''}${
+        R.gr.length
+          ? `${mid(`<b>${N(a)}</b>, quali ci vanno più vicino? Sceglile qui${tel(a) ? ' o sul telefono' : ''}, al massimo ${CON_MAX}`)}${conRisposte(R)}`
+          : mid('Nessuno ha risposto')
+      }${btn('conosciM', R.sel.length ? 'Conferma' : 'Nessuna', 'pri')}`;
+    const dopo =
+      R.giro < 3
+        ? row(btn('conosciN', 'Avanti', 'pri'), altro(btn('next', 'Cambia persona', 'sm')))
+        : giroFine('conosci', 'Prossima persona');
+    return `${q ? mid(q, 'mu') : ''}${
+      R.f === 4 && R.vt
+        ? (R.giu == null ? mid(`${N(a)} non ha risposto`) : '') + op()
+        : R.gr
+          ? `${mid(R.sel.length ? `${N(a)} ha premiato` : `${N(a)} non ha premiato nessuno`)}${conRisposte(R, 1)}`
+          : big(R.sel.length ? NN(R.sel) : 'Nessuno', 'l')
+    }${dopo}`;
   },
   apri: R => {
     const a = R.ps[0],
-      x = tx(R);
+      x = R.i == null ? null : tx(R);
     apriVoto(
       R,
-      R.own
+      R.f === 's'
         ? {
             type: 'testo',
-            t: `La domanda su ${name(a)}`,
-            s: 'Scrivi la risposta. Se la domanda è su di te, scrivi la verità.',
-            who: here(),
+            t: conDomanda(R) || `La domanda su ${name(a)}`,
+            s: `Rispondi al posto di ${name(a)}, in una frase breve. Il tuo nome si vede solo dopo.`,
+            who: others(a),
+            es: x?.es,
           }
         : {
-            t: x.t.replaceAll('{nome}', name(a)),
+            t: conDomanda(R),
             s: `${name(a)} dice la verità, gli altri indovinano.`,
             who: here(),
             o: x.o.map((t, i) => [i, t.replaceAll('{nome}', name(a))]),
@@ -67,28 +141,78 @@ G.conosci = {
   },
   chiuso: (R, b) => {
     const a = R.ps[0];
-    R.vt = b.v;
-    if (R.own) {
+    if (R.f === 's') {
+      conRaggruppa(R, b.v);
+      R.sel = [];
       R.s = 3;
       return;
     }
+    R.vt = b.v;
     R.giu = b.v[a];
     R.sel = R.giu == null ? [] : Object.keys(b.v).filter(i => i !== a && b.v[i] === R.giu);
     svela(R, 'conosciM');
+  },
+  tel: (R, id) => {
+    const a = R.ps[0];
+    if (R.s === 0 && R.autore === id && R.i == null)
+      return {
+        v: 'testo',
+        k: `cd${R.id}.${R.giro}`,
+        t: `Scrivi una domanda su ${name(a)}`,
+        s: 'Appare sulla TV e rispondono tutti.',
+        ph: `Che cosa fa ${name(a)} quando…`,
+        my: R.dom || null,
+        lib: 1,
+      };
+    if (id !== a) return null;
+    if (R.s === 2 && R.f === 's')
+      return { v: 'attesa', t: 'Parlano di te', s: 'Gli altri scrivono come risponderesti. Poi scegli le frasi più vicine.' };
+    if (R.s !== 3 || !R.gr.length) return null;
+    return {
+      v: 'guida',
+      k: `cp${R.id}.${R.giro}`,
+      t: 'Quali ci vanno più vicino?',
+      fai: `${conDomanda(R)}\nDa 1 a ${CON_MAX} frasi.`,
+      na: 'conosciT',
+      o: R.gr.map((x, k) => [k, x.t]),
+      sel: R.sel,
+      b: [['conosciM', '', R.sel.length ? 'Conferma' : 'Nessuna', 'pri']],
+      lib: 1,
+    };
+  },
+  voto: (R, id, k, v) => {
+    if (R.s === 0 && R.autore === id && k === `cd${R.id}.${R.giro}` && String(v).trim()) {
+      R.dom = String(v).slice(0, 90);
+      R.i = null;
+    }
   },
 };
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  conM: v => {
+    S.con = v;
+  },
+  conosciT: v => {
+    const R = S.R;
+    if (R.s !== 3) return;
+    if (!R.sel.includes(+v) && R.sel.length >= CON_MAX) R.sel.shift();
+    toggle(R.sel, +v);
+  },
   conosciM: () => {
     const R = S.R,
-      a = R.ps[0],
-      n = R.vt ? Object.keys(R.vt).filter(i => i !== a).length : others(a).length;
-    award([...R.sel.map(i => [i, 1]), ...(R.sel.length && R.sel.length >= n / 2 ? [[a, 1]] : [])]);
+      a = R.ps[0];
+    if (R.s === 4) return;
+    if (R.gr) give([...new Set(R.sel.flatMap(k => R.gr[k].ids))], 1);
+    else if (R.f === 's') give(R.sel, 1);
+    else {
+      const n = R.vt ? Object.keys(R.vt).filter(i => i !== a).length : others(a).length;
+      award([...R.sel.map(i => [i, 1]), ...(R.sel.length && R.sel.length >= n / 2 ? [[a, 1]] : [])]);
+    }
     R.s = 4;
   },
   conosciN: () => {
-    const R = S.R;
-    Object.assign(R, { s: 0, giro: R.giro + 1, vt: null, giu: null, own: 0, sel: [], i: deal('conosci') });
+    S.R.giro++;
+    conNuova(S.R);
   },
 });

@@ -6,10 +6,11 @@ G.impostore = {
   c: '#6b6b75',
   tv: 'Dite una parola a testa. Qualcuno sta bluffando: scopritelo.',
   min: 4,
+  tempi: { s: 'Per discutere prima del voto', L: [60, 120, 180], base: 120 },
   how: [
     'Ognuno vede in segreto la stessa parola sul telefono. Tranne l’impostore, che scopre solo di esserlo.',
     'A turno ognuno dice una sola parola collegata: due giri, uno solo se siete più di 8.',
-    'Discutete per 2 minuti, poi si vota.',
+    'Discutete per {tempo}, poi si vota.',
     'Con «Infiltrato» nessuno sa di bluffare: quasi tutti hanno la stessa parola, qualcuno ne ha una simile, come panettone e pandoro.',
     '1 punto a chi ha votato un impostore, 2 a ogni impostore non scoperto, 1 all’impostore scoperto che indovina la parola.',
   ],
@@ -99,7 +100,7 @@ G.impostore = {
     return R.s === 0
       ? guarda(R, 'impS')
       : R.s === 1
-        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${R.boh ? ` ${R.reg.inf ? 'Quanti infiltrati ci sono' : 'Quanti impostori ci sono'}, lo scoprite alla fine.` : two ? ` ${R.reg.inf ? 'Gli infiltrati' : 'Gli impostori'} sono ${R.imp.length}.` : ''}`)}${btn('timer', 'Giri finiti: 2 minuti per discutere', 'pri', 120)}`
+        ? `${mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${R.boh ? ` ${R.reg.inf ? 'Quanti infiltrati ci sono' : 'Quanti impostori ci sono'}, lo scoprite alla fine.` : two ? ` ${R.reg.inf ? 'Gli infiltrati' : 'Gli impostori'} sono ${R.imp.length}.` : ''}`)}${btn('timer', `Giri finiti: ${aParole(tempoDi('impostore'))} per discutere`, 'pri', tempoDi('impostore'))}`
         : R.s === 1.5
           ? `${mid(`Chi è ${uno}?`)}${time()}${row(btn('impA', 'Si vota', 'pri'), pausa())}`
           : R.s === 2
@@ -108,7 +109,7 @@ G.impostore = {
               : `${big('Al tre, indicate!')}${mid('Tocca il più votato. In caso di parità rivotate.')}${pick(L, 'impV')}`
             : R.s === 3
               ? `${big(N(R.top))}${mid(R.reg.inf ? 'era un infiltrato! Un tentativo per indovinare la parola degli altri.' : 'era un impostore! Un tentativo per indovinare la parola.')}${row(btn('impW', 'L’ha indovinata', 'pri', 1), btn('impW', 'Sbagliata', '', 0))}`
-              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? (R.reg.inf ? 'Gli infiltrati erano' : 'Gli impostori erano') : R.reg.inf ? 'L’infiltrato era' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.reg.inf ? mid(`${two ? 'Gli infiltrati avevano' : 'L’infiltrato aveva'} <b>${esc(tx(R).s)}</b>`) : ''}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Nessuno', 'pri')}` : again()}`;
+              : `${mid(`${R.top == null ? 'Ancora parità, nessuno scoperto.' : R.imp.includes(R.top) ? 'Scoperto!' : N(R.top) + ' non c’entrava.'} ${two ? (R.reg.inf ? 'Gli infiltrati erano' : 'Gli impostori erano') : R.reg.inf ? 'L’infiltrato era' : 'L’impostore era'} <b>${NN(R.imp)}</b>. La parola era`)}${card(tx(R).t)}${R.reg.inf ? mid(`${two ? 'Gli infiltrati avevano' : 'L’infiltrato aveva'} <b>${esc(tx(R).s)}</b>`) : ''}${R.s === 4 ? `${mid(`Chi aveva votato ${two ? 'uno di loro' : N(R.imp[0])}?`)}${pick(L.filter(p => two || p.id !== R.imp[0]))}${btn('impP', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}` : again()}`;
   },
   tel: (R, id) =>
     R.s !== 0 && !R.ps.includes(id)

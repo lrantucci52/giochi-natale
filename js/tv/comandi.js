@@ -75,6 +75,14 @@ document.addEventListener('submit', e => {
     render();
     return $('#chiN')?.focus();
   }
+  if (e.target.id === 'nomF') {
+    e.preventDefault();
+    const i = $('#nomI');
+    say(nomAggiungi(i.value));
+    i.value = '';
+    render();
+    return $('#nomI')?.focus();
+  }
   if (e.target.id === 'sapF') {
     e.preventDefault();
     sapDoppio(S.R, $('#sapI').value);

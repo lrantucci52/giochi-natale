@@ -77,7 +77,7 @@
   font-size: max(15px, 1.12rem);
 }
 .qrpoco .qr {
-  width: 9.5rem;
+  width: min(9.5rem, 15vh);
   flex: none;
   padding: 0.6rem;
   border-radius: 0.9rem;

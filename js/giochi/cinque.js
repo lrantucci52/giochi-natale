@@ -46,7 +46,7 @@ G.cinque = {
             : ''
         }`
       : R.s === 1
-        ? `${mid(`${N(R.ps[1])} legge, ${a} risponde`, 'mu')}${card(tx(R).t, info(R))}<div class="clock">5</div>${row(btn('timer', 'OK, via!', 'pri', 5), btn('hint', 'Altra frase'))}`
+        ? `${mid(`${N(R.ps[1])} legge, ${a} risponde`, 'mu')}${card(tx(R).t, info(R))}<div class="clock">5</div>${row(btn('timer', 'OK, via!', 'pri', 5), unaltra())}`
         : R.s === 2
           ? `${mid(a, 'mu')}${card(tx(R).t)}${time()}`
           : R.s === 3

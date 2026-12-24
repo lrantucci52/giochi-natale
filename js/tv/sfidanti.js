@@ -1,15 +1,14 @@
 // Chi gioca nei giochi di squadra contro squadra: due o più squadre, oppure singole persone.
 // Un lato è l'id di una squadra o di una persona: name, col e award funzionano con tutti e due. R.sq sono i lati in gioco.
-const capo = id => (T(id) ? T(id).cap : id),
+const capo = id => (T(id) ? risponde(T(id))?.id : id),
   latoDi = (R, pid) => R.sq?.find(i => i === pid || (T(i) && P(pid)?.team === i)),
   dopo = (R, i, k = 1) => R.sq[(R.sq.indexOf(i) + k) % R.sq.length],
   capoTel = id => tel(capo(id));
-const pronte = () => S.teams.filter(t => team(t.id).length);
 const sfidaInit = (R, max) => {
   if (pronte().length < 2 && here().length > 3) {
     if (S.teams.length > 1) riempi();
     if (pronte().length < 2) makeTeams(here().length > 14 ? 3 : 2);
-    say('Squadre fatte a caso. Le cambi da «Squadre»');
+    say('Squadre fatte a caso');
   }
   R.s = 'set';
   R.max = max;
@@ -41,7 +40,7 @@ const sfidaView = R => {
       ? `<div class="row">${pronte()
           .map(
             t =>
-              `<button class="chip nudo t" style="--h:${t.col}" data-a="sfida" data-v="${t.id}" aria-pressed="${R.sel.includes(t.id)}">${esc(t.name)}<small class="capo2">${ico('crown')}${N(t.cap)}</small></button>`,
+              `<button class="chip nudo t" style="--h:${t.col}" data-a="sfida" data-v="${t.id}" aria-pressed="${R.sel.includes(t.id)}">${esc(t.name)}<small class="capo2">${ico('crown')}${N(capo(t.id))}</small></button>`,
           )
           .join('')}</div>`
       : pick(here(), 'sfida', R.sel)

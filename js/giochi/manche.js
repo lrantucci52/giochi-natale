@@ -6,8 +6,9 @@ G.manche = {
   c: '#12a08c',
   tv: 'Prima spieghi, poi una parola sola, poi mimi.',
   teams: 1,
+  tempi: { s: 'Quanto dura un turno', L: [30, 45, 60], base: 45 },
   how: [
-    '25 parole, le stesse per tutte e tre le manche. Turni da 45 secondi.',
+    '25 parole, le stesse per tutte e tre le manche. Turni da {tempo}.',
     'La parola appare solo sul telefono di chi fa indovinare. Basta un telefono per squadra: ve lo passate.',
     'Manche 1: spieghi senza dire la parola. Manche 2: una sola parola. Manche 3: solo mimo.',
     '1 punto in partita per parola. Alla fine 3 punti in classifica alla squadra vincente e a ognuno dei suoi.',
@@ -29,7 +30,7 @@ G.manche = {
         ),
       );
     return R.s === 0
-      ? `${avviso(`Manche ${R.r}: ${M}`, 'layers')}${cast(['Fa indovinare'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>. Parole rimaste: ${R.lf.length}`)}${portaView(f, 'Chi indovina dà le spalle alla TV')}${btn('mancheVia', 'Via, 45 secondi', 'pri')}${sc}`
+      ? `${avviso(`Manche ${R.r}: ${M}`, 'layers')}${cast(['Fa indovinare'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>. Parole rimaste: ${R.lf.length}`)}${portaView(f, 'Chi indovina dà le spalle alla TV')}${btn('mancheVia', `Via, ${aParole(tempoDi('manche'))}`, 'pri')}${sc}`
       : R.s === 1
         ? `${portaView(f, `Squadra ${N(R.team)}, di spalle!`)}${count()}`
         : R.s === 2
@@ -56,7 +57,7 @@ G.manche = {
   end: R => {
     if (R.s === 1) {
       R.s = 2;
-      portaTempo(R, 45);
+      portaTempo(R, tempoDi('manche'));
       beep(880);
     } else {
       R.s = 3;

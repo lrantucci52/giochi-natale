@@ -30,6 +30,8 @@ const T = (n, c, x = '') => {
     render();
   });
   T('all’inizio cinque categorie scelte', await J(() => S.R.cat.length === 5 && !!document.querySelector('[data-a=sapV]')));
+  T('l’elenco lungo si apre solo a richiesta', await J(() => !document.querySelector('[data-a=sapC]')));
+  await p.click('[data-a=altreS]');
   await p.click('[data-a=sapTutte][data-v="1"]');
   T(
     'tutte insieme: spariscono i nomi, si può partire',
@@ -91,6 +93,7 @@ const T = (n, c, x = '') => {
     start('sapientoni');
     render();
   });
+  await p.click('[data-a=altreS]');
   T(
     'la scelta resta per la partita dopo',
     await J(() => document.querySelector('[data-a=sapTutte][data-v="1"]').ariaPressed === 'true'),

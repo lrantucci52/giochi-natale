@@ -61,7 +61,7 @@ TESTI.ridere = [
   {"t": "Imita la faccia da orgasmo di un personaggio famoso", "l": "h"},
   {"t": "Sei un avvocato che difende un uomo beccato nell’armadio", "l": "h"},
   {"t": "Sei un farmacista che chiede ad alta voce che misura di preservativi", "l": "h"},
-  {"t": "Fai la voce guida di una meditazione, ma sei incazzato nero", "l": "s"},
+  {"t": "Fai la voce guida di una meditazione, ma sei incazzato nero", "l": "h"},
   {"t": "Spiega ai tuoi genitori che hai aperto un profilo a luci rosse", "l": "h"},
   {"t": "Sei un testimone di nozze che rivela troppo", "l": "s"},
   {"t": "Sei un ex che si presenta al matrimonio e chiede un voto", "l": "s"},

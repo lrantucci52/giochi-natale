@@ -24,6 +24,8 @@ const spia = (p, w) => {
 const BOT = `window.__veleno=${JSON.stringify(CATTIVI ? VELENO : '')};
 setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
  if(m.querySelector('.mano')){const i=m.querySelector('#lib');if(i){i.value=window.__veleno+'la mia carta '+r(99);i.form.requestSubmit();return} const g=m.querySelector('.btn.pri');if(g&&!g.disabled&&!/Cambia/.test(g.textContent)){g.click();return} if(/Giocata|Cambia/.test(g?.textContent||''))return; const c=[...m.querySelectorAll('.carta1:not(.usata)')],x=c[r(c.length)]; if(x?.classList.contains('libera'))x.click();else if(x)for(const t of ['pointerdown','pointerup'])x.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1})); return}
+ if(m.querySelector('.nmcampi')){const g=m.querySelector('.btn.pri');if(g&&!g.disabled){if(r(6)===0)g.click();return} const l=m.querySelector('.nmtop b').textContent,c=[...m.querySelectorAll('input')].filter(i=>!i.disabled&&!i.value);if(c.length&&r(3)===0){const i=c[r(c.length)];i.value=(window.__veleno?window.__veleno:r(20)?l:'x')+['ara','esto','ino','ombra','uffo','astro nascente'][r(6)]+(r(3)?'':' '+r(50));i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))} return}
+ if(m.querySelector('.nmno')){if(r(5))return;const i=m.querySelector('#idea');if(i){if(!window.__idea){window.__idea=1;i.value=window.__veleno+'Cosa di casa mia '+r(99);i.form.requestSubmit()}return} const c=[...m.querySelectorAll('.nmno button')],g=m.querySelector('.btn.pri');if(c.length&&r(3)===0)c[r(c.length)].click();else g?.click();return}
  if(m.querySelector('.provini')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled)g.click();else{const c=[...m.querySelectorAll('.provini button')];c[r(c.length)]?.click()}return}
  if(m.querySelector('.facce')){const g=m.querySelector('.btn.sotto');if(g&&!g.disabled&&r(4)===0){g.click();return} const c=[...m.querySelectorAll('.faccia:not([disabled])')];if(c.length&&(!m.querySelector('.scelta')))c[r(c.length)].click();else g?.click();return} if(m.querySelector('.faccione'))return;
  const h=[...m.querySelectorAll('.hold:not(.spiega)')], hv=[...m.querySelectorAll('button')].find(b=>b.textContent==='Ho visto');
@@ -88,6 +90,14 @@ const tv = async (b, o = {}) => {
     reducedMotion: o.calm ? 'reduce' : 'no-preference',
   });
   await finte(c);
+  // PIATTO=1: un computer senza grafica 3D, si gioca sul tabellone piatto (ed è molto più svelto nelle prove)
+  if (process.env.PIATTO)
+    await c.addInitScript(() => {
+      const f = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (t, ...a) {
+        return /webgl/.test(t) ? null : f.call(this, t, ...a);
+      };
+    });
   const p = await c.newPage();
   spia(p, 'TV');
   if (o.clock !== false) await p.clock.install();

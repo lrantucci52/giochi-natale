@@ -1,0 +1,310 @@
+/* TV: i dadi (js/tv/dadi.js) */
+.tavolino {
+  display: block;
+  width: min(100%, 64rem);
+  height: min(46vh, 34rem);
+  padding: 0;
+  border-radius: 2rem;
+  background: var(--card);
+  overflow: hidden;
+}
+.tavolino canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dadipag {
+  gap: 1rem;
+}
+.dadipiatti {
+  display: flex;
+  gap: 1rem;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.dadipiatti .i {
+  width: 6rem;
+  height: 6rem;
+}
+/* TV: la carta di Taboo e quelle uscite nel turno */
+.card.tabu {
+  min-width: min(100%, 34rem);
+}
+.tabu ul {
+  list-style: none;
+  padding: 1.1rem 0 0;
+  margin: 1.1rem 0 0;
+  border-top: 1px solid var(--c3);
+  display: grid;
+  gap: 0.45rem;
+  font-size: clamp(18px, 1.6rem, 70px);
+  font-weight: 600;
+  color: var(--mu);
+}
+.tabufine {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 17rem));
+  justify-content: center;
+  gap: 0.6rem;
+  width: min(100%, 76rem);
+}
+.tabufine button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.7rem;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border-radius: 1rem;
+  background: var(--card);
+}
+.tabufine .i {
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--mu);
+}
+.tabufine b {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.tabufine small {
+  color: var(--mu);
+}
+.tabufine.fitta {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.4rem;
+}
+.tabufine.fitta button {
+  padding: 0.3rem 0.7rem;
+}
+.tabufine.fitta b {
+  font-size: 1rem;
+}
+.tabufine.fitta small {
+  display: none;
+}
+.tabufine.fitta .i {
+  grid-row: auto;
+}
+.tabufine .si .i {
+  color: var(--gn);
+}
+.tabufine .no .i {
+  color: var(--ac);
+}
+/* TV: l’oca ubriaca (js/giochi/oca.js, js/giochi/oca-tavolo.js) */
+.oca {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(19rem, 27%);
+  gap: 1.6rem;
+  width: 100%;
+  height: calc(100vh - 9rem);
+  min-height: 26rem;
+}
+.ocacampo,
+.ocacampo > div {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.ocacampo canvas {
+  /* ai bordi sfuma: quando la ripresa si avvicina il tabellone non è tagliato di netto */
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ocanomi {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ocanomi > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.18rem;
+  border-radius: 2rem;
+  background: var(--h);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ocanomi > span:not(:has(.av)) {
+  padding: 0.15rem 0.7rem;
+}
+.ocanomi .av {
+  width: 2rem;
+  height: 2rem;
+}
+.ocanomi .tocca {
+  z-index: 1;
+  box-shadow: 0 0 0 0.2rem var(--tx);
+}
+.ocalato {
+  display: grid;
+  align-content: center;
+  justify-items: stretch;
+  gap: 1.2rem;
+  text-align: left;
+  overflow: auto;
+  padding: 0.4rem;
+}
+.ocalato > .mid {
+  text-align: center;
+}
+.ocalato .grande {
+  width: 100%;
+  min-height: 4.4rem;
+  font-size: clamp(20px, 1.7rem, 80px);
+  border-radius: 1.3rem;
+}
+.ocaturno {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ocaturno .av {
+  width: 4rem;
+  height: 4rem;
+}
+.ocaturno b {
+  display: block;
+  font-size: clamp(26px, 2.5rem, 110px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.ocaturno small {
+  color: var(--mu);
+  font-size: 1.05rem;
+}
+.ocaris {
+  text-align: center;
+  min-height: 4.4rem;
+}
+.ocacarta {
+  display: grid;
+  gap: 0.9rem;
+  animation: esito 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.ocacarta .tipo {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--h);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 2rem;
+  padding: 0.4rem 1rem;
+}
+.ocacarta .big {
+  text-align: left;
+}
+.ocacarta .t {
+  font-size: clamp(19px, 1.65rem, 75px);
+  line-height: 1.3;
+}
+.ocacarta .alt {
+  color: var(--mu);
+  font-size: clamp(16px, 1.15rem, 52px);
+}
+.alt b {
+  display: block;
+  color: var(--tx);
+}
+.ocaregola {
+  display: flex;
+  gap: 0.8rem;
+  background: var(--card);
+  border-radius: 1.2rem;
+  padding: 0.9rem 1.1rem;
+  font-size: max(15px, 1.05rem);
+}
+.ocaregola .i {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+  color: var(--mu);
+}
+.ocaregola b {
+  display: block;
+}
+.ocacorsa {
+  display: grid;
+  gap: 0.1rem 1.4rem;
+}
+.ocacorsa.due2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ocacorsa > div {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.38rem 0;
+  font-size: max(15px, 1.12rem);
+}
+.ocacorsa i {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--h);
+  flex: none;
+}
+.ocacorsa .g {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ocacorsa .tocca {
+  font-weight: 700;
+}
+.ocacorsa small {
+  color: var(--mu);
+}
+.ocapiatta {
+  position: relative;
+  width: 100%;
+}
+.ocapiatta > div {
+  position: absolute;
+  border-radius: 0.8rem;
+  color: #fff;
+  padding: 0.3rem 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  align-items: center;
+}
+.ocapiatta .av {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.ocapiatta span i {
+  display: inline-block;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  border: 2px solid #fff;
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
+  .oca {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 46vh auto;
+    height: auto;
+  }
+}
+[data-theme="light"] .tavolino {
+  background: #e3e3e9;
+}

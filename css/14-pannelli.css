@@ -59,17 +59,29 @@
   gap: 0.45rem;
   padding: 0.55rem 0.8rem;
 }
+#side .pers {
+  flex-wrap: wrap;
+}
+#side .pers .g {
+  flex: 1 1 4rem;
+  min-width: 0;
+}
+#side .pers small {
+  padding: 0 0.3rem;
+}
+#side .pers .sottoz {
+  padding: 0.2rem 0 0.4rem 3.2rem;
+}
 #side .pers .btn {
-  padding: 0.35em 0.8em;
   white-space: nowrap;
   flex: none;
 }
 #side .pers input {
-  flex: 1 1 4rem;
+  width: 100%;
   background: none;
   padding: 0.2rem 0.3rem;
   font-weight: 600;
-  min-height: 40px;
+  min-height: 36px;
 }
 #side .off .av,
 #side .off input {
@@ -247,4 +259,13 @@ h3 small {
     border-top: 0;
     border-left: 1px solid var(--sep);
   }
+}
+.comanda > div {
+  flex-wrap: wrap;
+}
+.lista.comanda {
+  margin-bottom: 1rem;
+}
+.comanda .chip:not([aria-pressed="true"]) {
+  background: var(--fill);
 }

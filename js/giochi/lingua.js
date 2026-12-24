@@ -71,6 +71,7 @@ G.lingua = {
   c: '#0b7f8c',
   tv: 'Che lingua è? Sceglietene una.',
   telefoni: 1,
+  squadre: 2,
   stessa: { ris: 'dom', trad: 'dom' },
   how: [
     'Sulla TV appare una frase in un’altra lingua, con cinque risposte. Ognuno tocca la sua sul telefono: non si può cambiare.',
@@ -104,7 +105,7 @@ G.lingua = {
     const L = linPesca(S.lin.n);
     Object.assign(R, {
       L,
-      nomi: L.map(i => (/{nome}/.test(TESTI.lingua[i].t) ? name(fair('linN', here())) : '')),
+      nomi: L.map(i => (/{nome}/.test(TESTI.lingua[i].t) ? name(fair('linN', presenti())) : '')),
       q: -1,
       pt: {},
       v: {},
@@ -126,7 +127,7 @@ G.lingua = {
       ris
         ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i)).join('')}</div>` : tot ? mid('Non l’ha presa nessuno') : ''}${
             senzaTel().length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(senzaTel())}` : ''
-          }${mid('E che cosa vorrà dire?')}${row(btn('linD', 'Traduci', 'pri'), linAscolta(d), btn('linX', 'Finiamo qui', 'sm'))}`
+          }${mid('E che cosa vorrà dire?')}${row(btn('linD', 'Traduci', 'pri'), linAscolta(d), altro(btn('linX', 'Finiamo qui', 'sm')))}`
         : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', linAscolta(d), btn('linS', 'Mostra la risposta', 'sm'))}`
     }`;
   },

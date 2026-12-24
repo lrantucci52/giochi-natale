@@ -19,13 +19,14 @@ pronti/                quello che si scarica davvero: fatto da tests/costruisci.
 js/elenco.json         i file della TV e del telefono, in ordine
 css/                   stile, caricato in ordine numerico
   01 02 03 04          comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme
-  11 … 17              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota
+  11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
   21                   solo telefono
-avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/)
+avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
+figure/                immagini grandi fatte da noi
 js/comune/             quello che serve sia alla TV sia al telefono
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
   avatar pezzi-viso ritratto    immagini dei profili; disegnini dei personaggi di Indovina chi?
-  tela scritte frasi   foglio da disegno, scritte dentro i meme, frasi con i buchi
+  tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto delle parole scritte
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
 js/testi/              le frasi: un file per gioco, una frase per riga
 js/tv/                 la TV
@@ -34,13 +35,17 @@ js/tv/                 la TV
   persone punti squadre estrazioni voto shottino santa
   prova                partite di prova con persone d'esempio, quando si è in meno del minimo
   sfidanti premi festa chi gioca squadra contro squadra, l'unico strumento dei premi, coriandoli
+  capitani             «Solo i capitani»: una risposta per squadra, e chi risponde se il capitano si scollega
+  comando              chi comanda la TV dal suo telefono: vede gli stessi pulsanti (una persona sola)
+  scena dadi           il 3D scritto da noi (WebGL2, senza librerie) e i dadi
+  scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
   missione ruota foto  missione segreta, ruota, foto dei meme
   impostazioni         tutto quello che si cambia durante la serata, copia dei dati, «Ricomincia da zero»
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
-js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni
+js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
 js/telefono/           il telefono: base, collegamento, pezzi, schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
 lib/ font/ icone/      qrcode-generator, carattere Inter, icona (con le licenze)
 tests/                 le prove
@@ -51,6 +56,10 @@ tests/                 le prove
 
 **Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
+
+**Uguale in tutti i giochi:** un pulsante rosso per andare avanti e al massimo un'alternativa accanto; quello che serve di rado sta dietro i tre
+puntini (`altro()`), la pausa è un tasto tondo. Il tempo si sceglie nella pagina prima (`tempi`), le frasi si possono inventare (`vostre`),
+i passo si scelgono (`passiOpz`), i giochi a risposte singole possono far rispondere solo i capitani (`squadre: n`, il minimo di squadre).
 
 ## Come si parlano TV e telefoni
 
@@ -70,9 +79,12 @@ node tests/costruisci.js                     dopo ogni modifica: rifà i file in
 node tests/struttura.js                      pochi secondi: file pronti aggiornati, errori di scrittura, testi
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
-TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco)
+TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
+node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
+node tests/squadre.js                        «Solo i capitani»: chi risponde, chi lo sostituisce, i punti
+node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, cose e città
 node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del gioco, Soft e Normale, dati salvati, versione nuova
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico

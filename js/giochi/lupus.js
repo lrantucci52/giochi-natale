@@ -199,12 +199,28 @@ const lupSet = R => {
     lock = `<span class="mu fisso">${ico('lock')}</span>`,
     sw = (a, on, t) =>
       `<label class="row sw-r">${t} <button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}" data-v="" aria-label="${t}"></button></label>`;
+  // i ruoli consigliati vanno già bene: si vedono, si toccano per sapere che cosa fanno e si cambiano solo se si vuole
+  const via = err
+      ? `<p class="mid" role="alert" style="color:var(--ac)">${err}</p>`
+      : btn('lupVia', ico('play') + 'Avvia partita', 'pri grande'),
+    ruoli = [
+      ['lupo', c.lupi],
+      ['veggente', 1],
+      ['guardia', 1],
+      ...FACOLT.filter(k => c.on[k]).map(k => [k, RUOLI[k].q]),
+      ['contadino', Math.max(0, cont)],
+    ];
+  if (!R.altre && (n < 5 || !err))
+    return `<div class="row"><span class="mu">Racconta</span>${lupTel() ? `<span class="chip">${ico('smartphone')} il sito</span>` : tag(c.narr)}${btn('lupChi', 'Cambia', 'sm')}</div>
+  ${lupTel() && senza.length ? `<p class="rule">Senza telefono restano fuori: ${NN(senza.map(p => p.id))}.</p>` : ''}
+  <div class="blocco lupr"><h3>I ruoli per ${n}</h3><div class="row">${ruoli.map(([k, q]) => `<button class="chip nudo" data-a="lupI" data-v="${k}">${RUOLI[k].n}${q > 1 ? ` <b>× ${q}</b>` : ''}</button>`).join('')}</div><p class="mu">Toccate un ruolo per sapere che cosa fa.</p><div class="row">${apriScelte('Cambia i ruoli')}</div></div>
+  ${via}`;
   return `<div class="row"><span class="mu">Racconta</span>${lupTel() ? `<span class="chip">${ico('smartphone')} il sito</span>` : tag(c.narr)}${btn('lupChi', 'Cambia', 'sm')}</div>
   ${lupTel() && senza.length ? `<p class="rule">Senza telefono restano fuori: ${NN(senza.map(p => p.id))}.</p>` : ''}
   <div class="due inv"><div class="lista">${riga('lupo', `<button class="tondo" data-a="lupi" data-v="-1" aria-label="Un lupo in meno">${ico('minus')}</button><b class="quanti">${c.lupi}</b><button class="tondo" data-a="lupi" data-v="1" aria-label="Un lupo in più">${ico('plus')}</button>`)}${riga('veggente', lock)}${riga('guardia', lock)}${riga('contadino', `<b class="quanti">${Math.max(0, cont)}</b>`)}</div>
   <div class="lista r2">${FACOLT.map(k => riga(k, `<button class="sw" role="switch" aria-checked="${!!c.on[k]}" data-a="lupR" data-v="${k}" aria-label="${RUOLI[k].n}"></button>`)).join('')}</div></div>
   <div class="row">${sw('lupC', c.calma, 'Prima notte senza vittima')}${sw('lupF', c.fantasmi, 'Chi è fuori vota i sospettati')}${lupTel() && voce() ? sw('lupVo', c.voce, 'Voce che racconta') : ''}${c.cust ? btn('lupA', 'Torna ai ruoli consigliati', 'sm') : `<span class="mu">Ruoli consigliati per ${n}</span>`}</div>
-  ${err ? `<p class="mid" role="alert" style="color:var(--ac)">${err}</p>` : btn('lupVia', ico('play') + 'Avvia partita', 'pri grande')}`;
+  ${via}`;
 };
 const lupFine = R => {
   const L = R.L,
@@ -241,10 +257,11 @@ G.lupus = {
   tv: 'Di notte i lupi colpiscono. Di giorno scoprite chi sono.',
   cerca: 'lupi mannari villaggio narratore ruoli',
   min: 5,
+  tempi: { s: 'Per discutere, di giorno', L: [60, 120, 180, 300], base: () => (here().length > 16 ? 120 : 180) },
   how: [
     'Scegliete chi racconta: uno di voi, che non gioca, oppure il sito. Poi i ruoli, e «Avvia partita». Ognuno riceve il suo ruolo in segreto, con la spiegazione.',
     'Di notte tutti chiudono gli occhi e il narratore chiama i ruoli uno alla volta: lo schermo gli dice chi chiamare e che cosa leggere. Se racconta il sito, ognuno sceglie dal telefono.',
-    'Di giorno si scopre chi non si è svegliato e si discute per 3 minuti.',
+    'Di giorno si scopre chi non si è svegliato e si discute per {tempo}.',
     'Ogni persona viva indica un sospettato. I due più votati vanno al ballottaggio, tre se c’è pari merito, e si difendono per 20 secondi.',
     'Votano gli altri: chi prende più voti va al rogo. In parità si rivota una volta, poi decide la sorte.',
     'Chi è eliminato non parla più e non svela il ruolo (tranne il cacciatore).',
@@ -269,7 +286,7 @@ G.lupus = {
     if (R.s === 'notte' || R.s === 'strega')
       return `<div class="luna"></div>${big(`Notte ${L.notte}`)}${storia(R)}${mid(R.s === 'strega' ? 'La notte sta per finire. Restate in silenzio.' : `In silenzio: scegliete sul telefono. Fatto da <b>${Object.keys(L.sc).filter(i => vivo(R, i)).length} su ${L.vivi.length}</b>`, 'mu')}${time()}${R.s === 'notte' ? btn('nFine', 'Chiudi la notte', 'sm') : ''}`;
     if (R.s === 'alba')
-      return `${mid(`Mattina del giorno ${L.notte}`, 'mu')}${big(L.morti.length ? `${NN(L.morti)} non si ${L.morti.length > 1 ? 'svegliano' : 'sveglia'}` : 'Ci siete ancora tutti')}${storia(R)}${cacciatore(R)}${vivi(R)}${L.cac ? '' : btn('lupG', lupVince(R) ? 'Scopri chi ha vinto' : `Si discute: ${R.ps.length > 16 ? 2 : 3} minuti`, 'pri')}`;
+      return `${mid(`Mattina del giorno ${L.notte}`, 'mu')}${big(L.morti.length ? `${NN(L.morti)} non si ${L.morti.length > 1 ? 'svegliano' : 'sveglia'}` : 'Ci siete ancora tutti')}${storia(R)}${cacciatore(R)}${vivi(R)}${L.cac ? '' : btn('lupG', lupVince(R) ? 'Scopri chi ha vinto' : `Si discute: ${aParole(tempoDi('lupus'))}`, 'pri')}`;
     if (R.s === 'giorno')
       return `${big('Chi sono i lupi?', 'l')}${storia(R)}${time()}${vivi(R)}${row(btn('lupV1', 'Si vota', 'pri'), btn('lupSp', 'Dateci una spinta', 'sm'), pausa())}`;
     if (R.s === 'rogo')
@@ -421,7 +438,7 @@ Object.assign(ACT, {
     if (lupCheck(R)) return;
     R.s = 'giorno';
     dico(R, racconta('discussione'));
-    clock(R.ps.length > 16 ? 120 : 180);
+    clock(tempoDi('lupus'));
   },
   lupSp: () => dico(S.R, racconta('spinte')),
 });

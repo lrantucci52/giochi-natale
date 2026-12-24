@@ -20,10 +20,11 @@ const livelliP = R => [...new Set(ordinati(R).map(i => R.pt[i]))].filter(x => x 
 const miaPosizione = (R, id) => (R.pt[id] ? `${posto(R, id)}° con ${punti(R.pt[id])}` : 'Ancora a zero');
 const posto = (R, i) => 1 + Object.keys(R.pt).filter(j => P(j) && R.pt[j] > R.pt[i]).length;
 // la classifica della partita, in due colonne se si è in tanti
-const graduatoria = (R, quanti = 30) => {
+// piu: i punti dell'ultimo giro, accanto al nome
+const graduatoria = (R, quanti = 30, piu = {}) => {
   const L = ordinati(R).slice(0, quanti);
   return L.length
-    ? `<div class="gradu ${L.length > 8 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map((i, k) => `<div class="${posto(R, i) === 1 && R.pt[i] ? 'primo' : ''}" style="--k:${k}"><b class="posto">${posto(R, i)}</b>${av(i)}<span class="g">${N(i)}</span><b>${R.pt[i]}</b></div>`).join('')}</div>`
+    ? `<div class="gradu ${L.length > 8 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map((i, k) => `<div class="${posto(R, i) === 1 && R.pt[i] ? 'primo' : ''}" style="--k:${k}"><b class="posto">${posto(R, i)}</b>${av(i)}<span class="g">${N(i)}</span>${piu[i] ? `<small>+${piu[i]}</small>` : ''}<b>${R.pt[i]}</b></div>`).join('')}</div>`
     : '';
 };
 const podioTre = R => {
@@ -31,7 +32,7 @@ const podioTre = R => {
     c = k => {
       const g = lv.length > k ? ordinati(R).filter(i => R.pt[i] === lv[k]) : [];
       return g.length
-        ? `<div class="p${k + 1}"><span class="facce">${g.slice(0, 3).map(av).join('')}</span><b>${g.length > 3 ? g.length + ' persone' : NN(g)}</b>${punti(lv[k])}</div>`
+        ? `<div class="p${k + 1}"><span class="facce">${g.slice(0, 3).map(av).join('')}</span><b>${g.length > 3 ? g.length + (soloCapi() ? ' squadre' : ' persone') : NN(g)}</b>${punti(lv[k])}</div>`
         : '';
     };
   return lv.length ? `<div class="podio">${c(1)}${c(0)}${c(2)}</div>` : mid('Nessuno ha fatto punti');

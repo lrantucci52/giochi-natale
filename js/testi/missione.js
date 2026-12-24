@@ -228,7 +228,7 @@ TESTI.missione = [
   {"t": "codice fiscale", "l": "s", "f": 2},
   {"t": "ravvedimento operoso", "l": "s", "f": 2},
   {"t": "esodo biblico", "l": "s", "f": 2},
-  {"t": "il culo di Garibaldi", "l": "s", "f": 3},
+  {"t": "il culo di Garibaldi", "l": "h", "f": 3},
   {"t": "la pace nel Kashmir", "l": "s", "f": 3},
   {"t": "il mio commercialista piange", "l": "s", "f": 3},
   {"t": "quella volta in Moldavia", "l": "s", "f": 3},

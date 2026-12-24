@@ -387,6 +387,112 @@ fs.mkdirSync(O, { recursive: true });
     start('meme');
     render();
   });
+  /* i giochi e le scelte del 24 dicembre */
+  await f('80tabuprima', () => {
+    S.capi = 0;
+    apri('tabu');
+    render();
+  });
+  await f('81tabu', () => {
+    ACT.avvia();
+    render();
+  });
+  await f('82tabucarta', () => {
+    S.segreti = 'gira';
+    S.R.s = 2;
+    S.R.i = TESTI.tabu.reduce(
+      (a, x, i) => (x.t.length + x.v.join('').length > TESTI.tabu[a].t.length + TESTI.tabu[a].v.join('').length ? i : a),
+      0,
+    );
+    clock(60);
+    render();
+  });
+  await f('83tabufine', () => {
+    for (let k = 0; k < 18; k++) ACT.tabuE(['si', 'si', 'no', 'passo'][k % 4]);
+    stop();
+    S.R.s = 3;
+    render();
+  });
+  await f('84conosci', () => {
+    S.segreti = 'tel';
+    S.con = 'scrivi';
+    start('conosci');
+    S.R.i = TESTI.conosci.findIndex(x => !x.o);
+    S.R.gr = others(S.R.ps[0]).map((p, i) => ({
+      t:
+        ['Una pizza intera da sola, davanti al frigo aperto', 'Niente, dorme', 'Chiama l’ex e poi se ne pente per una settimana'][
+          i % 3
+        ] +
+        ' ' +
+        i,
+      ids: [p.id],
+    }));
+    S.R.s = 3;
+    S.R.sel = [1, 2];
+    render();
+  });
+  await f('85conoscifine', () => {
+    ACT.conosciM();
+    render();
+  });
+  await f('86chigioca', () => {
+    S.con = 'scegli';
+    apri('intesa');
+    S.R.chi = 1;
+    ACT.saltaG(S.people[2].id);
+    render();
+  });
+  await f('87intesaprima', () => {
+    S.R.chi = 0;
+    render();
+  });
+  await f('88capitani', () => {
+    apri('trivia');
+    ACT.capiS(1);
+    render();
+  });
+  await f('89ocaprima', () => {
+    S.capi = 0;
+    apri('oca');
+    render();
+  });
+  await f('90oca', () => {
+    ACT.avvia();
+    render();
+  });
+  await f('91ocacarta', () => {
+    S.R.reg = TESTI.oca.findIndex(x => x.k === 'regola');
+    ocaDi(S.R, S.R.t).pos = 7;
+    S.R.tab[6] = TESTI.oca.reduce(
+      (a, x, i) => ((x.t + (x.alt || '')).length > (TESTI.oca[a].t + (TESTI.oca[a].alt || '')).length ? i : a),
+      0,
+    );
+    S.R.s = 'casella';
+    render();
+  });
+  await f('92ocaregola', () => {
+    S.R.s = 'tira';
+    render();
+  });
+  await f('93ocafine', () => {
+    ocaDi(S.R, S.R.t).pos = S.R.n;
+    S.R.s = 'fine';
+    render();
+  });
+  await f('94dadi', () => {
+    ACT.go('dadi');
+    render();
+  });
+  await f('95indice', () => {
+    S.cat = 'tutti';
+    ACT.go('home');
+    render();
+  });
+  await p.evaluate(() => (S.cat = ''));
+  await f('96squadre', () => {
+    ACT.go('teams');
+    render();
+  });
   await f('37entra', () => {
     S.R = null;
     S.view = 'entra';

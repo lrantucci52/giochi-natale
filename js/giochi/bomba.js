@@ -43,6 +43,19 @@ G.bomba = {
           )
         : '<b>Un mandarino</b>',
     ],
+    [
+      'La miccia',
+      'Il momento esatto resta segreto',
+      seg(
+        'bombaL',
+        [
+          ['c', 'Corta'],
+          ['m', 'Media'],
+          ['l', 'Lunga'],
+        ],
+        S.miccia,
+      ),
+    ],
     ['Volume', 'Si deve sentire il ticchettio', audioView()],
   ],
   init: R => {
@@ -51,7 +64,7 @@ G.bomba = {
   },
   view: R =>
     R.s === 0
-      ? `${mid('La categoria è', 'mu')}${card(tx(R).t)}${mid(R.modo === 'tel' ? 'La bomba salta da un telefono all’altro: teneteli in mano' : 'Prendete un mandarino: passa di mano in mano', 'mu')}${row(btn('bombaV', 'Accendi la miccia', 'pri'), btn('hint', 'Altra categoria'))}`
+      ? `${mid('La categoria è', 'mu')}${card(tx(R).t)}${mid(R.modo === 'tel' ? 'La bomba salta da un telefono all’altro: teneteli in mano' : 'Prendete un mandarino: passa di mano in mano', 'mu')}${row(btn('bombaV', 'Accendi la miccia', 'pri'), unaltra())}`
       : R.s === 1
         ? `${card(tx(R).t, '', 'l')}${R.modo === 'tel' ? `<div class="mano">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid('ha la bomba: dilla e passala', 'mu')}${btn('bombaP', 'Passa', '', R.mosse)}` : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}`}`
         : R.s === 2
@@ -102,6 +115,9 @@ G.bomba = {
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   bombaM: v => (S.bombaM = v),
+  bombaL: v => {
+    S.miccia = v;
+  },
   bombaV: () => {
     const R = S.R;
     R.s = 1;
@@ -109,7 +125,10 @@ Object.assign(ACT, {
       R.sq = conTel(here()).map(p => p.id);
       bombaOra(R);
     }
-    clock(25 + rnd(36));
+    {
+      const [a, b] = { c: [12, 25], m: [25, 60], l: [50, 100] }[S.miccia];
+      clock(a + rnd(b - a + 1));
+    }
   },
   bombaP: v => {
     if (S.R.s !== 1 || +v !== S.R.mosse) return; // tocco arrivato tardi

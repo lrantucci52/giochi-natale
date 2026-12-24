@@ -56,23 +56,23 @@ const cambiato = R => {
   R.cam = R.ver = R.pre = null;
 };
 /* avvio */
-const LUNGHI = ['disegna', 'carte', 'meme', 'lupus', 'chi', 'navale', 'sapientoni', 'tombola'];
+const LUNGHI = ['oca', 'disegna', 'carte', 'meme', 'nomi', 'lupus', 'chi', 'navale', 'sapientoni', 'tombola'];
 // il tavolo per un gioco: persone d'esempio se si è in pochi, squadre se servono
 const preparaGente = g => {
   const o = G[g];
   if (veri().filter(p => !p.off).length >= minimo(g)) provaFine();
   else provaInizia(Math.max(6, minimo(g) + 3));
-  const n = here().length;
+  const n = presenti().length;
   if (o.teams && S.teams.filter(t => team(t.id).length > 1).length < 2) {
-    if (S.teams.length > 1 && here().some(p => !T(p.team))) riempi();
+    if (S.teams.length > 1 && presenti().some(p => !T(p.team))) riempi();
     if (S.teams.filter(t => team(t.id).length > 1).length < 2) makeTeams(n > 14 ? 3 : 2);
-    say('Squadre fatte a caso. Le cambi da «Squadre»');
+    say('Squadre fatte a caso');
   }
 };
 const start = g => {
   const o = G[g];
   preparaGente(g);
-  const R = (S.R = { g, id: ++S.bn, s: 0, sel: [], ps: [], spin: 1 });
+  const R = (S.R = { g, id: ++S.bn, s: 0, sel: [], ps: [], spin: 1, capi: capiVa(g) });
   S.view = 'game';
   o.init(R);
   beep(520);
@@ -84,6 +84,10 @@ const fixup = () => {
   const via = i => !P(i) || P(i).off;
   R.sel = R.sel.filter(i => !via(i));
   if (R.s === 'prima') return;
+  if (R.capi && R.s !== 'fine' && pronte().length < G[R.g].squadre) {
+    say('Le squadre non bastano più: si ricomincia, ognuno per sé');
+    return start(R.g);
+  }
   if (G[R.g].uscito) return G[R.g].uscito(R, via);
   if (R.g === 'manche') {
     if (S.teams.filter(t => team(t.id).length > 1).length < 2) return start('manche');
@@ -131,7 +135,7 @@ Object.assign(ACT, {
   regole: () => {
     const o = G[S.R.g],
       d = $('#regole');
-    d.innerHTML = `<h2>${o.n}</h2><ol>${o.how.map(x => `<li>${x}</li>`).join('')}</ol>${ESEMPI[S.R.g] ? `<div class="es" style="margin-bottom:1.2rem"><b>Un turno, per esempio</b><p>${esc(ESEMPI[S.R.g])}</p></div>` : ''}<p class="mu" style="margin-bottom:1rem">${o.need ? o.need + '. ' : ''}Domande, prove e penitenze si possono sempre rifiutare: se ne pesca un’altra.</p>${o.crediti ? `<p class="crediti" style="margin-bottom:1rem">${o.crediti}</p>` : ''}<form method="dialog"><button class="btn pri">Ho capito</button></form>`;
+    d.innerHTML = `<h2>${o.n}</h2><ol>${o.how.map(x => `<li>${conTempo(S.R.g, x)}</li>`).join('')}${S.R.capi ? '<li><b>Solo i capitani:</b> la squadra decide insieme e risponde una volta sola, dal telefono del capitano. I punti della classifica vanno a tutta la squadra.</li>' : ''}</ol>${ESEMPI[S.R.g] ? `<div class="es" style="margin-bottom:1.2rem"><b>Un turno, per esempio</b><p>${esc(ESEMPI[S.R.g])}</p></div>` : ''}<p class="mu" style="margin-bottom:1rem">${o.need ? o.need + '. ' : ''}Domande, prove e penitenze si possono sempre rifiutare: se ne pesca un’altra.</p>${o.crediti ? `<p class="crediti" style="margin-bottom:1rem">${o.crediti}</p>` : ''}<form method="dialog"><button class="btn pri">Ho capito</button></form>`;
     stop();
     d.showModal();
     return 2;
@@ -145,8 +149,14 @@ Object.assign(ACT, {
     const n = veri().filter(p => !p.off).length,
       brevi = TILES.filter(g => G[g] && !LUNGHI.includes(g)),
       si = brevi.filter(g => n >= minimo(g)),
-      L = si.length ? si : brevi, // in pochi si provano tutti
+      scaletta = scelti().some(g => G[g]),
+      L = scaletta ? pescaScelti(n) : si.length ? si : brevi, // in pochi si provano tutti
       ora = S.R?.g;
+    if (!L.length) {
+      say('I giochi scelti sono finiti: aggiungetene altri da «Tutti»');
+      if (S.view === 'game') ACT.go('home');
+      return;
+    }
     let k = L.filter(g => !S.casuali.includes(g) && g !== ora);
     if (!k.length) {
       S.casuali = [];
@@ -167,6 +177,9 @@ Object.assign(ACT, {
   hint: () => {
     S.R.own = 0;
     S.R.i = deal(S.R.g);
+  },
+  altroA: () => {
+    S.R.piu = S.R.piu === momento(S.R) ? '' : momento(S.R);
   },
   help: () => (S.R.h = 1),
   sel: v => toggle(S.R.sel, v),

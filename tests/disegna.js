@@ -118,7 +118,11 @@ const T = (n, c, x = '') => {
         [b.textContent, b.className] = prima;
         return no;
       }, tutte);
-    T('sta in una schermata', tutte.length > 50 && !alte.length, `${alte.length} di ${tutte.length} ${alte.slice(0, 4).join(', ')}`);
+    T(
+      'sta in una schermata',
+      tutte.length > 50 && !alte.length,
+      `${alte.length} di ${tutte.length} ${alte.slice(0, 4).join(', ')}`,
+    );
     await p.reload();
     await p.waitForFunction(() => S.net && Tel.su);
     T('TV ricaricata: il disegno torna', await uguali(f));

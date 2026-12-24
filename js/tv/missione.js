@@ -7,10 +7,9 @@ const MIS_FREQ = [
   [12, 'Normale'],
   [6, 'Spesso'],
 ];
-const MIS_INFO =
-  'Ogni tanto il telefono di uno a caso riceve una parola assurda da infilare nei discorsi. Se la dice e nessuno se ne accorge prende un punto, se lo beccate lo prende chi l’ha scoperto.';
+const MIS_INFO = 'Ogni tanto uno a caso riceve sul telefono una parola assurda da dire senza farsi scoprire';
 const misTesto = () => TESTI.missione[S.mis.cur.i];
-const misPronti = () => here().filter(p => !p.f && tel(p.id) && !Tel.perso(p));
+const misPronti = () => presenti().filter(p => !p.f && tel(p.id) && !Tel.perso(p));
 const misPesca = () => {
   const U = (S.used.missione ||= []),
     f = S.diff,
@@ -34,7 +33,7 @@ const misDai = () => {
   const M = S.mis,
     R = S.view === 'game' && S.R;
   let L = misPronti();
-  if (L.length < 2 || here().length < 3) return false; // con un telefono solo si saprebbe subito chi è
+  if (L.length < 2 || presenti().length < 3) return false; // con un telefono solo si saprebbe subito chi è
   L = L.filter(p => p.id !== M.ultimo && !R?.ps?.includes?.(p.id));
   if (!L.length) return false;
   const min = Math.min(...L.map(p => M.conta[p.id] || 0)),
@@ -88,7 +87,7 @@ const misView = () => {
   if (!c) return '';
   const w = `<p class="mid">Doveva dire</p><p class="big parolona">«${esc(misTesto().t)}»</p>`;
   if (c.s === 'detta')
-    return `<div class="stage">${ico('venetian-mask')}<p class="mid">Missione segreta</p><p class="big l">Qualcuno ha appena detto una parola strana, e nessuno se n’è accorto. Chi è stato?</p>${mid('Un tentativo solo, decidete insieme')}${pick(here(), 'misG', [])}<div class="row">${btn('misG', 'Nessuna idea')}</div></div>`;
+    return `<div class="stage">${ico('venetian-mask')}<p class="mid">Missione segreta</p><p class="big l">Qualcuno ha appena detto una parola strana, e nessuno se n’è accorto. Chi è stato?</p>${mid('Un tentativo solo, decidete insieme')}${pick(presenti(), 'misG', [])}<div class="row">${btn('misG', 'Nessuna idea')}</div></div>`;
   if (c.s === 'beccato')
     return `<div class="stage">${ico('venetian-mask')}<p class="mid">Missione segreta fallita</p><div class="facce">${av(c.chi)}${av(c.id)}</div><p class="big l">${N(c.chi)} ha beccato ${N(c.id)}!</p>${w}<div class="row">${btn('misB', `Un punto a ${N(c.chi)}`)}${btn('misX', 'Avanti senza punti', 'due2')}</div></div>`;
   return `<div class="stage">${ico('venetian-mask')}<p class="mid">${c.ok ? 'Beccato!' : 'Nessuno se n’è accorto. Era'}</p><div class="facce">${av(c.id)}</div><p class="big">${N(c.id)}</p>${w}<div class="row">${c.ok ? btn('misX', 'Niente punto, si continua') : `${btn('misS', `L’ha detta davvero: un punto a ${N(c.id)}`)}${btn('misX', 'Non l’ha detta', 'due2')}`}</div></div>`;
@@ -105,7 +104,7 @@ const misTel = id => {
     min: MIS_MIN,
     g:
       c.s === 'corso'
-        ? here()
+        ? presenti()
             .filter(p => p.id !== id)
             .map(p => [p.id, p.name])
         : undefined,

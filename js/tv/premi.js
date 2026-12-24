@@ -15,7 +15,7 @@ const premi = k =>
 const euro = n => `${n.toLocaleString('it-IT', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 const cent = n => Math.round(n * 100) / 100,
   numero = (v, max = 100000) => cent(Math.min(max, Math.max(0, parseFloat(String(v).replace(',', '.')) || 0)));
-const premiTot = p => (p.modo === 'p' ? cent(p.quota * (p.pers ?? here().length)) : p.tot);
+const premiTot = p => (p.modo === 'p' ? cent(p.quota * (p.pers ?? presenti().length)) : p.tot);
 // divide il totale: i premi scritti a mano restano fermi, il resto va agli altri in proporzione e l'avanzo al più grande
 const premiDividi = k => {
   const p = premi(k),
@@ -56,7 +56,7 @@ const premiView = k => {
     `${k}|${p.modo}`,
   )}</div><div class="row">${
     p.modo === 'p'
-      ? `${campo('quota', p.quota, 'Euro a persona')}<span>€ per</span>${piuMeno('premiP', k, p.pers ?? here().length, 'Una persona in meno', 'Una persona in più')}<span>persone</span>`
+      ? `${campo('quota', p.quota, 'Euro a persona')}<span>€ per</span>${piuMeno('premiP', k, p.pers ?? presenti().length, 'Una persona in meno', 'Una persona in più')}<span>persone</span>`
       : `${campo('tot', p.tot, 'Euro in tutto')}<span>€ raccolti</span>`
   }</div><p class="big l">${euro(tot)}</p>${
     k === 'tombola'
@@ -85,7 +85,7 @@ Object.assign(ACT, {
   premiP: v => {
     const [k, n] = v.split('|'),
       p = premi(k);
-    p.pers = Math.min(99, Math.max(1, (p.pers ?? here().length) + +n));
+    p.pers = Math.min(99, Math.max(1, (p.pers ?? presenti().length) + +n));
   },
   premiN: v => {
     const [k, n] = v.split('|'),

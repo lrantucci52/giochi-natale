@@ -19,18 +19,18 @@ G.completa = {
     const q = esc(tx(R).t),
       c = R.q?.[R.k];
     return R.s === 0
-      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), btn('hint', 'Altra frase'))}`
+      ? `${card(q, info(R))}${row(btn('voti', anyTel() ? 'Tutti scrivono' : 'Scrivete sui bigliettini', 'pri'), unaltra())}`
       : R.s === 2
-        ? `${card(q, '', 'l')}${R.b ? votoView(R) : `${mid('Mescolate i bigliettini e leggetene uno. Chi ha indovinato l’autore?')}${pick(here())}${row(btn('compM', R.sel.length ? seGara('Assegna i punti e leggi un altro', 'Conferma e leggi un altro') : 'Nessuno, leggi un altro', 'pri'), btn('next', 'Frase nuova'))}`}`
+        ? `${card(q, '', 'l')}${R.b ? votoView(R) : `${mid('Mescolate i bigliettini e leggetene uno. Chi ha indovinato l’autore?')}${pick(here())}${row(btn('compM', R.sel.length ? 'Conferma e leggi un altro' : 'Nessuno, leggi un altro', 'pri'), btn('next', 'Avanti'))}`}`
         : R.s === 3
           ? `${mid(q, 'mu')}${R.tot > R.a.length ? mid(`${R.a.length} frasi estratte su ${R.tot}`, 'mu') : ''}<div class="risp ${R.a.length > 12 ? 'fitta' : ''}">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('') || mid('Nessuno ha risposto')}</div>${R.q.length ? btn('compN', 'Chi l’ha scritto? Si indovina', 'pri') : again()}`
           : R.s === 4
             ? `${mid(`Chi ha scritto questa? ${R.k + 1} di ${R.q.length}`, 'mu')}${card(esc(R.vt[c]), '', 'l')}${votoView(R)}`
             : R.s === 5
-              ? `${card(esc(R.vt[c]), '', 'l')}${mid('L’ha scritta', 'mu')}${big(N(c))}${mid(R.win.length ? `Indovinato da ${NN(R.win)}` : 'Non l’ha scoperto nessuno')}${R.k < R.q.length - 1 ? btn('compN', 'Prossima risposta', 'pri') : R.a.length > 2 ? btn('compF', 'Qual è la più divertente?', 'pri') : again('Frase nuova')}`
+              ? `${card(esc(R.vt[c]), '', 'l')}${mid('L’ha scritta', 'mu')}${big(N(c))}${mid(R.win.length ? `Indovinato da ${NN(R.win)}` : 'Non l’ha scoperto nessuno')}${R.k < R.q.length - 1 ? btn('compN', 'Prossima risposta', 'pri') : R.a.length > 2 ? btn('compF', 'Qual è la più divertente?', 'pri') : again()}`
               : R.s === 6
                 ? `${big('La più divertente?', 'l')}${R.a.length > 9 ? mid('Leggetele sul telefono e votate', 'mu') : `<div class="risp">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('')}</div>`}${votoView(R)}`
-                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${R.w.map(i => card(esc(R.vt[i]), mid(`di <b>${N(i)}</b>`), 'l')).join('') || big('Nessun voto')}${again('Frase nuova')}`;
+                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${R.w.map(i => card(esc(R.vt[i]), mid(`di <b>${N(i)}</b>`), 'l')).join('') || big('Nessun voto')}${again()}`;
   },
   apri: R =>
     apriVoto(R, {

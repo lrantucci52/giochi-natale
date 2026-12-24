@@ -20,7 +20,7 @@ const ritrova = f => {
   if (!e || e === document.activeElement) return;
   if (
     f.val != null &&
-    (['nome', 'chiN', 'sapI'].includes(f.id) || f.id?.startsWith('manI') || e.dataset.premio || e.dataset.voto)
+    (['nome', 'chiN', 'sapI', 'nomI'].includes(f.id) || f.id?.startsWith('manI') || e.dataset.premio || e.dataset.voto)
   )
     e.value = f.val;
   e.focus({ preventScroll: true });
@@ -99,10 +99,12 @@ const render = (from, leggero) => {
 const ridisegna = (from, leggero) => {
   if (fermo) return;
   capi();
+  Comando.scegli();
   clearInterval(tick);
   const f = segna(),
     chiuso = $('#side').hidden;
   if ((S.view === 'game' && !S.R) || !VIEW[S.view]) S.view = 'home';
+  if (S.view !== 'game') rientrano();
   if (S.prova && S.view !== 'game' && !(S.view === 'santa' && S.santa?.prova)) provaFine();
   if (!S.people.length && !S.visto && S.view === 'home') S.view = 'entra';
   let R = S.R;
@@ -149,6 +151,7 @@ const ridisegna = (from, leggero) => {
       : '';
   metti(o, shottino, leggero);
   if (S.view === 'game') G[S.R.g].dopo?.(S.R);
+  if (S.view === 'dadi') Dadi.monta();
   if (conta) app.querySelectorAll('[data-conta]').forEach(sali);
   const L = [...app.querySelectorAll('.draw')];
   if (q?.spin) {

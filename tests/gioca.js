@@ -59,7 +59,7 @@ fs.mkdirSync(OUT, { recursive: true });
       if (d.scrollWidth > innerWidth + 1) r.push('largo ' + d.scrollWidth);
       if (d.scrollHeight > innerHeight + 1) r.push('alto ' + d.scrollHeight);
       document.querySelectorAll('#app *').forEach(e => {
-        if (e.children.length || !e.textContent.trim()) return;
+        if (e.children.length || !e.textContent.trim() || e.closest('.ocanomi')) return;
         const q = e.getBoundingClientRect();
         if (q.width && (q.left < -1 || q.right > innerWidth + 1)) r.push('fuori: ' + e.textContent.slice(0, 40));
         if (
@@ -233,6 +233,51 @@ fs.mkdirSync(OUT, { recursive: true });
       await att(250);
       return 'attesa';
     }
+    // Nomi, cose e città: chi ha il telefono scrive e vota da solo; per gli altri si segnano i punti sulla TV
+    if (
+      g === 'nomi' &&
+      ((st.s === 'set' && Math.random() < 0.5) || (st.s === 'scrive' && NT)) &&
+      Math.random() < (st.end ? 0.8 : 0.97)
+    ) {
+      if (st.s === 'set') await click('nomZ');
+      else await att(250);
+      return st.s === 'set' ? undefined : 'attesa';
+    }
+    if (g === 'nomi' && st.s === 'vota' && Math.random() < 0.7) {
+      if (NT && !NV) await att(250);
+      else await click('nomT', R(has('nomT'))?.[1]);
+      return NV ? undefined : 'attesa';
+    }
+    // L’oca: mentre i dadi volano e le oche camminano si aspetta; con i telefoni tira e sceglie chi è di turno
+    if (g === 'oca') {
+      if (['tiro', 'anda'].includes(st.s)) {
+        await p.clock.fastForward(2500);
+        await att(30);
+        return 'attesa';
+      }
+      if (NT && ['tira', 'casella'].includes(st.s) && Math.random() < 0.6) {
+        await att(150);
+        return 'attesa';
+      }
+      const x = R(has('ocaS'));
+      if (x) return void (await click(x[0], x[1]));
+    }
+    // Taboo: chi ha la carta sul telefono la gioca da lì; se nessuno preme lo si fa sulla TV
+    if (g === 'tabu' && st.s === 2 && Math.random() < 0.9) {
+      const x = R(has('tabuE'));
+      if (Math.random() < 0.5) await click(x[0], x[1]);
+      else await att(200);
+      return;
+    }
+    if (g === 'tabu' && st.s === 3 && has('tabuC').length && Math.random() < 0.5) {
+      await click('tabuC', R(has('tabuC'))[1]);
+      return;
+    }
+    if (g === 'conosci' && st.s === 3 && Math.random() < 0.6) {
+      const x = R(has('conosciT'));
+      if (x) await click(x[0], x[1]);
+      return;
+    }
     if (g === 'disegna' && st.s === 'scegli' && NT) {
       await att(300);
       return 'attesa';
@@ -298,7 +343,8 @@ fs.mkdirSync(OUT, { recursive: true });
     if (g === 'sapientoni') {
       if (st.s === 'doppio' || st.s === 'finP') {
         for (const i of await p.$$eval('#app input[type=number]', L => L.map(x => x.id)))
-          await p.fill('#' + i, String(10 + Math.floor(Math.random() * 90)));
+          // intanto può aver risposto il capitano dal telefono: il campo sparisce
+          await p.fill('#' + i, String(10 + Math.floor(Math.random() * 90)), { timeout: 1500 }).catch(() => {});
         if (st.s === 'doppio') return void (await p.click('#sapF button').catch(() => {}));
       }
       const q = has('sapQ');
@@ -384,6 +430,9 @@ fs.mkdirSync(OUT, { recursive: true });
         ![
           'swap',
           'cambia',
+          'altroA',
+          'ocaC',
+          'tabuC',
           'probN',
           'probR',
           'hint',

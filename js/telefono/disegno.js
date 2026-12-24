@@ -30,8 +30,25 @@ const disegna = () => {
               },
             },
             av(s.me.n, s.me.id, s.me.av),
-            s.me.n,
+            s.me.per ? el('span', { class: 'per' }, s.me.n, el('small', {}, 'per ' + s.me.per)) : s.me.n,
           ),
+          // chi comanda: i pulsanti della TV si aprono anche mentre si vota o si scrive
+          s.cm && (modifica === 'comandi' || (!['attesa', 'idea'].includes(s.v) && !modifica))
+            ? el(
+                'button',
+                {
+                  class: 'apricm',
+                  'aria-pressed': String(modifica === 'comandi'),
+                  on: {
+                    click: () => {
+                      modifica = modifica === 'comandi' ? false : 'comandi';
+                      disegna();
+                    },
+                  },
+                },
+                'Comandi',
+              )
+            : '',
           el('span', { class: 'p' }, s.me.pts + (Math.abs(s.me.pts) === 1 ? ' punto' : ' punti')),
         ]
       : []),

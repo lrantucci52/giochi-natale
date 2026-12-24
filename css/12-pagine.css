@@ -103,6 +103,70 @@
 .tile:active {
   transform: scale(0.97);
 }
+/* la scaletta: ogni gioco scelto con la sua etichetta, da fare o fatto */
+.cella {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.scelti .cella .tile {
+  padding-bottom: 3.7rem;
+}
+.statoG {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 2.2rem;
+  padding: 0.2rem 0.9rem;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--mu);
+  font-size: max(13px, 0.86rem);
+  font-weight: 600;
+}
+.grandi .statoG {
+  left: 1.5rem;
+  bottom: 1.3rem;
+  font-size: max(13px, 0.95rem);
+}
+.scelti.grandi .cella .tile {
+  padding-bottom: 4.3rem;
+}
+.cella[data-st="r"] .statoG,
+.cella[data-st="x"] .statoG {
+  color: var(--tx);
+}
+.cella[data-st="x"] .tile {
+  opacity: 0.45;
+}
+.scelti .note {
+  display: none;
+}
+.indice .segno {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: auto;
+  border-radius: 50%;
+  color: var(--mu);
+}
+.indice .segno .i {
+  width: 1rem;
+  height: 1rem;
+}
+.spunte .segno {
+  box-shadow: inset 0 0 0 0.12rem var(--mu);
+}
+.spunte [aria-pressed="true"] .segno {
+  background: #2fa84f;
+  color: #fff;
+  box-shadow: none;
+}
 /* poche schede e grandi: nome, che cosa si fa, eventuale nota in fondo */
 .tiles.grandi {
   --c: 4;
@@ -145,6 +209,73 @@
 .grandi .tile small {
   font-size: max(14px, 1.22rem);
   text-wrap: pretty;
+}
+/* il gioco in primo piano: largo il doppio, con la sua figura */
+.tiles.grandi.conv {
+  --c: 4;
+}
+.grandi .vetrina {
+  grid-column: span 2;
+  position: relative;
+  overflow: hidden;
+  padding-right: 52%;
+  background: linear-gradient(
+    100deg,
+    var(--card) 38%,
+    color-mix(in srgb, var(--g) 34%, var(--card))
+  );
+}
+.grandi .vetrina::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 56%;
+  background: url(../figure/oca.webp) right center / contain no-repeat;
+}
+.grandi .vetrina b {
+  font-size: 2.1rem;
+}
+.indice {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.indice section {
+  background: var(--card);
+  border-radius: 1.4rem;
+  padding: 1.1rem 0.6rem 0.7rem;
+}
+.indice h2 {
+  font-size: 1.15rem;
+  padding: 0 0.6rem 0.6rem;
+}
+.indice button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.9rem;
+  text-align: left;
+}
+.indice button:hover {
+  background: var(--fill);
+}
+.indice .icona {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
+  flex: none;
+}
+.indice .icona .i {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.indice b {
+  font-size: max(14px, 1.02rem);
+  font-weight: 600;
+  line-height: 1.15;
 }
 .grandi .note {
   align-self: end;

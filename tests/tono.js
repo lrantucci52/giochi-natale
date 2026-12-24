@@ -13,8 +13,16 @@ const T = (n, c, x = '') => {
   const b = await L.chromium.launch(),
     p = await L.tv(b, { calm: 1 }),
     J = (f, a) => p.evaluate(f, a);
-  await p.click('[data-a=aggiungi]').catch(() => {});
-  T('la domanda c’è quando si aggiungono i giocatori', (await p.locator('[data-a=sera]').count()) === 2);
+  T(
+    'nella prima pagina c’è il tasto della serata soft, spento',
+    (await p.getAttribute('.soft .sw[data-a=sera]', 'aria-checked')) === 'false',
+  );
+  await p.click('.soft [data-a=sera]');
+  T('acceso vale da subito', await J(() => S.sera === 's'));
+  await p.click('.soft [data-a=sera]');
+  T('e si spegne', await J(() => S.sera === 'n'));
+  await p.click('[data-a=aggiungi]');
+  T('il tasto c’è anche quando si aggiungono i giocatori', (await p.locator('[data-a=sera]').count()) === 1);
   await p.screenshot({ path: OUT + 'tono_entra.png' });
   await p.click('[data-a=sera][data-v=s]');
   T('Soft scelto', await J(() => S.sera === 's'));

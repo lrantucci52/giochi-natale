@@ -191,6 +191,123 @@ fs.mkdirSync(O, { recursive: true });
     },
     ['#txt', '#txt'],
   );
+  await f(
+    '16taboo',
+    () => {
+      makeTeams(2);
+      P('p1').team = 't0';
+      P('p2').team = 't1';
+      start('tabu');
+      Object.assign(S.R, { team: 't0', ps: ['p1'] });
+      render();
+    },
+    ['h1', 'h1'],
+  );
+  await f(
+    '17taboocarta',
+    () => {
+      S.R.s = 2;
+      clock(60);
+      render();
+    },
+    ['.vietate', '.vietate'],
+  );
+  await f(
+    '18conoscidom',
+    () => {
+      stop();
+      S.vostre.conosci = 1;
+      start('conosci');
+      S.R.ps = ['p1'];
+      S.R.autore = 'p2';
+      render();
+    },
+    ['h1', '#txt'],
+  );
+  await f(
+    '19conoscipremia',
+    () => {
+      S.R.gr = ['Una pizza intera, da sola, davanti al frigo', 'Niente, dorme', 'Chiama l’ex e se ne pente'].map((t, i) => ({
+        t,
+        ids: [here()[i + 1].id],
+      }));
+      S.R.s = 3;
+      S.R.sel = [1];
+      render();
+    },
+    ['.o button', 'h1'],
+  );
+  await f(
+    '20oca',
+    () => {
+      S.vostre = {};
+      S.teams = [];
+      S.oca.p = 'uno';
+      S.people.slice(6).forEach(p => (p.off = true));
+      start('oca');
+      ocaTocca(S.R, 'p1');
+      render();
+    },
+    ['.btn.pri', 'h1'],
+  );
+  await f(
+    '21ocacasella',
+    () => {
+      ocaDi(S.R, 'p1').pos = 7;
+      S.R.tab[6] = TESTI.oca.findIndex(x => x.alt && x.t.length > 90);
+      S.R.s = 'casella';
+      render();
+    },
+    ['.btn.pri', 'h1'],
+  );
+  await f(
+    '22ocascegli',
+    () => {
+      ocaDi(S.R, 'p1').pos = 0;
+      ocaTocca(S.R, 'p2');
+      ocaDi(S.R, 'p2').pos = 7;
+      S.R.tab[6] = TESTI.oca.findIndex(x => x.chi === 'altro');
+      S.R.s = 'casella';
+      render();
+    },
+    ['h1', '.o button'],
+  );
+  await f(
+    '23capitani',
+    () => {
+      S.people.forEach(p => (p.off = false));
+      makeTeams(2);
+      P('p1').team = P('p2').team = 't0';
+      T('t0').cap = 'p2';
+      S.capi = 1;
+      start('nomi');
+      S.R.cat = S.nom.c.slice(0, 6);
+      nomVia(S.R);
+      nomScrive(S.R);
+      render();
+    },
+    ['h1', '#nm0'],
+  );
+  await f(
+    '24salta',
+    () => {
+      S.capi = 0;
+      apri('vero');
+      S.R.chi = 1;
+      ACT.saltaG('p2');
+      render();
+    },
+    ['h1', 'h1'],
+  );
+  await p.evaluate(() => ACT.go('home'));
+  for (const [i, t] of F.entries()) {
+    await t.click('#h button');
+    await t.click('text=Cambia immagine');
+    await t.waitForSelector('.edav');
+    await t.screenshot({ path: `${O}/25avatar${i}.png` });
+    await t.locator('.edav .voci button').last().click();
+    await t.screenshot({ path: `${O}/26avatar${i}.png` });
+  }
   console.log('telefono: errori', L.err.length);
   await b.close();
 })();

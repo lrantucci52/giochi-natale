@@ -15,7 +15,9 @@ Struttura, prove e pubblicazione: `README.md`.
 - Tolto di proposito il gioco del labiale con le cuffie: non riproporlo.
 - Mai far cambiare la pagina sotto le dita di chi tocca o scrive (`rimandato` sul telefono, `premendo` e `metti` sulla TV).
 - **Semplice prima di tutto**: mai elenchi lunghi da scorrere (giochi, personaggi, avatar: pochi per volta, divisi per tipo). Un gioco sta in un tipo solo.
-- Soft o Normale vale per tutta la serata: in Soft non deve uscire niente di sesso (`l: "h"`), in nessun gioco.
+- «Serata soft» è un interruttore nella prima pagina, per quando ci sono genitori e parenti: niente sesso né parolacce pesanti (`l: "h"`), in nessun gioco.
+- **Pochi tasti per schermata**, ovunque: due scelte in vista, il resto dietro «Altre scelte» (`altreS`) o «⋯». Un tasto in più si aggiunge solo se serve a tutti.
+- Chi non usa una funzione (scaletta, capitani, conduttore) non deve accorgersene.
 - Difficoltà, punti e scelte di un gioco si decidono nella pagina prima (`js/tv/prima.js`), non durante.
 - Contenuti: qualità prima del numero, da 25enni; quiz con una sola risposta, verificata. Meme solo veri e famosi, collegati da imgflip.com e mai copiati nel repository.
 - **Prima di pubblicare**: `struttura`, `imprevisti`, `novita`, `gioca` (30 telefoni, senza telefoni, misto) senza errori; poi ramo `prova`, e su `main` solo con l’Action verde.

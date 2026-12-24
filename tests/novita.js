@@ -223,9 +223,9 @@ const T = (n, c, x = '') => {
   await p.fill('#cerca', 'jeop');
   T('la ricerca trova anche con altre parole', (await p.locator('.tile').count()) === 1);
   await p.fill('#cerca', '');
-  T('svuotata, tornano gli otto «Per voi»', (await p.locator('.tile').count()) === 8);
+  T('svuotata, tornano i sette consigliati', (await p.locator('.tile').count()) === 7);
   await p.click('[data-a=cat][data-v=tutti]');
-  T('«Tutti» li ha tutti', (await p.locator('.tile').count()) === (await J(() => TILES.length)));
+  T('«Tutti» li ha tutti', (await p.locator('.indice button').count()) === (await J(() => TILES.length)));
   T(
     'ogni gioco sta in un tipo solo e ha la sua frase',
     await J(() => new Set(TILES).size === TILES.length && Object.keys(G).every(k => TILES.includes(k) && FRASI_G[k])),
@@ -332,7 +332,7 @@ const T = (n, c, x = '') => {
   await q.click('text=Dai un’occhiata');
   T(
     'si entra anche con zero persone',
-    await K(() => S.view === 'home' && !S.people.length && document.querySelectorAll('.tile').length === 8),
+    await K(() => S.view === 'home' && !S.people.length && document.querySelectorAll('.tile').length === 7),
   );
   const aperti = await K(
     () =>

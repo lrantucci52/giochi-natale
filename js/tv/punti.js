@@ -38,7 +38,7 @@ const award = (pairs, label) => {
   const [[primo, n]] = w;
   say(
     w.length > 3
-      ? `Punti a ${w.length} persone`
+      ? `Punti a ${w.length} ${soloCapi() ? 'squadre' : 'persone'}`
       : w.length > 2
         ? `${name(primo)} ${n > 0 ? '+' : '−'}${Math.abs(n)}, e altri due`
         : S.log.at(-1).x,

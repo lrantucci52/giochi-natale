@@ -6,9 +6,11 @@ G.vero = {
   ic: 'message-circle-question-mark',
   c: '#ff453a',
   tv: 'Racconta una cosa su di te: vera o inventata?',
+  vostre: 'Che cosa raccontare',
+  tempi: { s: 'Per fare domande a chi racconta', L: [30, 60, 90], base: 30 },
   how: [
     'Una persona estratta dice una frase su di sé, vera o inventata. Con il telefono segna in segreto se è vera.',
-    'Gli altri le fanno domande per 30 secondi.',
+    'Gli altri le fanno domande per {tempo}.',
     'Poi tutti votano: dal telefono, oppure pollice su o giù.',
     '1 punto a chi indovina. Se sbaglia più della metà, 2 punti a chi ha raccontato.',
   ],
@@ -20,13 +22,13 @@ G.vero = {
     const a = R.ps[0],
       A = N(a);
     return R.s === 0
-      ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Segna sul telefono se la tua frase è vera o falsa' : 'Verità registrata, in segreto', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', 30), btn('hint', R.i == null ? 'Suggerisci' : 'Altro spunto'))}${giroView('vero')}`
+      ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Segna sul telefono se la tua frase è vera o falsa' : 'Verità registrata, in segreto', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', tempoDi('vero')), frasePronta(R))}${giroView('vero')}`
       : R.s === 1
         ? `${mid(`Fate domande a <b>${A}</b>`)}${time()}${row(btn('veroV', 'Si vota', 'pri'), pausa())}`
         : R.s === 2
           ? R.b
             ? big('Vero o falso?', 'l') + votoView(R)
-            : `${big('Pollice su o giù?')}${mid(`${A}, svela la verità. Poi toccate chi ha indovinato.`)}${pick(others(a))}${btn('veroM', R.sel.length ? seGara('Assegna i punti', 'Conferma') : 'Non ha indovinato nessuno', 'pri')}`
+            : `${big('Pollice su o giù?')}${mid(`${A}, svela la verità. Poi toccate chi ha indovinato.`)}${pick(others(a))}${btn('veroM', R.sel.length ? 'Conferma' : 'Non ha indovinato nessuno', 'pri')}`
           : R.s === 3
             ? `${mid(`${A}, è il momento della verità`)}${R.ver == null ? row(btn('veroS', 'Era vero', 'pri', 1), btn('veroS', 'Era falso', 'pri', 0)) : btn('veroS', 'Svela', 'pri', R.ver ? 1 : 0)}`
             : `${R.ver != null ? big(R.ver ? 'Era vero' : 'Era falso') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${arrivano(R.sel)}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;

@@ -213,6 +213,9 @@
 .halves > div:last-child {
   background: #d3303a;
 }
+.halves:has(.many) > div {
+  padding-block: 1.4rem;
+}
 .halves .big {
   font-size: clamp(24px, 2.9rem, 130px);
 }
@@ -266,12 +269,33 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
+.risp button {
+  background: var(--card);
+  border-radius: 1.2rem;
+  padding: 1rem 1.2rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.risp button[aria-pressed="true"],
+.risp .giusta {
+  background: var(--gnf);
+  color: #fff;
+}
+.risp p small {
+  display: block;
+  margin-top: 0.3rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
 .risp.fitta {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
   gap: 0.55rem;
   max-width: none;
 }
-.fitta p {
+.fitta p,
+.fitta button {
   font-size: 1.05rem;
   padding: 0.6rem 0.9rem;
   line-height: 1.25;
@@ -732,6 +756,35 @@
   gap: 0.55rem;
 }
 /* prima pagina: giocare o guardare */
+.lista.soft {
+  width: min(100%, 58rem);
+  border-radius: 1.5rem;
+}
+.soft > div {
+  gap: 1.2rem;
+  padding: 1.2rem 1.8rem;
+}
+.soft .icona {
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 0.9rem;
+}
+.soft .icona .i {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.soft .g {
+  font-size: 1.4rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.soft .g small {
+  margin-top: 0.15rem;
+  font-size: max(14px, 1.1rem);
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .scelte {
   width: min(100%, 58rem);
   gap: 1.2rem;
@@ -1311,4 +1364,202 @@ dialog .carta {
   width: 100%;
   height: 25vh;
   object-fit: cover;
+}
+/* Nomi, cose e città */
+.lettera {
+  display: grid;
+  place-items: center;
+  width: clamp(120px, 15rem, 60vw);
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: var(--g);
+  color: #fff;
+  font-size: clamp(80px, 10rem, 700px);
+  font-weight: 800;
+  line-height: 1;
+}
+.nomdue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 3rem;
+  max-width: 100%;
+}
+.nomcat {
+  display: grid;
+  gap: 0.35rem 3rem;
+  list-style: none;
+  text-align: left;
+  font-size: clamp(18px, 1.7rem, 90px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.nomcat.due2 {
+  grid-template-columns: auto auto;
+  font-size: clamp(17px, 1.45rem, 80px);
+}
+.vota small {
+  color: var(--mu);
+  font-variant-numeric: tabular-nums;
+}
+.nomdue.piccola {
+  gap: 1.6rem;
+  text-align: left;
+}
+.piccola .lettera {
+  width: 5rem;
+  font-size: 3.4rem;
+  flex: none;
+}
+.parole {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 23rem));
+  justify-content: center;
+  gap: 0.7rem;
+  width: min(100%, 100rem);
+}
+.parole > button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0.7rem 1.2rem;
+  border-radius: 1.1rem;
+  background: var(--card);
+  text-align: left;
+  transition: opacity 0.25s;
+}
+.parole .g {
+  flex: 1;
+  min-width: 0;
+}
+.parole b {
+  display: block;
+  font-size: clamp(17px, 1.6rem, 80px);
+  font-weight: 650;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.parole small {
+  display: block;
+  color: var(--mu);
+  font-size: max(13px, 0.95rem);
+  overflow-wrap: anywhere;
+}
+.parole em {
+  color: var(--ac);
+  font-style: normal;
+  font-weight: 600;
+}
+.parole i {
+  flex: none;
+  color: var(--gn);
+  font-size: clamp(17px, 1.4rem, 70px);
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.parole i.mu {
+  color: var(--mu);
+}
+.parole .via b {
+  color: var(--mu);
+  text-decoration: line-through;
+  text-decoration-thickness: 0.09em;
+}
+.parole.media {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.55rem;
+}
+.parole.media > button {
+  padding: 0.5rem 1rem;
+}
+.parole.media b {
+  font-size: clamp(16px, 1.3rem, 70px);
+}
+.parole.fitta {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.4rem;
+}
+.parole.fitta > button {
+  gap: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 0.8rem;
+}
+.parole.fitta b {
+  font-size: clamp(15px, 1.05rem, 60px);
+}
+.parole.fitta small {
+  font-size: max(12px, 0.8rem);
+}
+.parole.fitta i {
+  font-size: clamp(15px, 1.1rem, 60px);
+}
+.due.nomset {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  width: min(100%, 88rem);
+}
+.nomset .scorri {
+  max-width: 100%;
+}
+.nomset .seg button {
+  padding-inline: 0.8rem;
+  font-size: max(14px, 0.95rem);
+}
+.scelte1 {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  list-style: none;
+}
+.ferme li {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--fill);
+  font-size: max(15px, 1.05rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+.nomset.solo,
+.lupr,
+.due.pari:has(> :only-child) {
+  width: min(100%, 44rem);
+}
+.scelte1 button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--fill);
+  font-size: max(15px, 1.05rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+}
+.scelte1 .i {
+  flex: none;
+  color: var(--mu);
+}
+.coppiac {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.gradu small {
+  color: var(--gn);
+  font-weight: 700;
+}
+.gradu .primo small {
+  color: inherit;
 }

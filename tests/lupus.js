@@ -30,6 +30,11 @@ const T = (n, c, x = '') => {
     await p.click('[data-a=lupM][data-v=narr]');
     await p.click('[data-a=lupN]');
     T('pulsante Avvia partita', (await p.innerText('[data-a=lupVia]')).includes('Avvia partita'));
+    T(
+      'i ruoli consigliati si leggono, gli interruttori stanno dietro un tasto',
+      (await p.locator('[data-a=lupR]').count()) === 0,
+    );
+    await p.click('[data-a=altreS]');
     await p.click('[data-a=lupI][data-v=mitomane]');
     T('la «i» spiega il ruolo con un esempio', /Per esempio/.test(await p.innerText('#regole')));
     await p.screenshot({ path: OUT + 'lup-i.png' });

@@ -77,10 +77,19 @@ const fresh = () => ({
   tema: 'dark',
   consiglio: 0, // 1 = letto il consiglio per chi usa un telefono o un tablet come schermo principale
   sera: 'n', // serata Soft ('s': niente che parli di sesso, in nessun gioco) o Normale ('n')
+  capi: 0, // nei giochi dove si può: 1 = rispondono solo i capitani (js/tv/capitani.js)
   liv: 't', // tono delle frasi: s soft, h hard, t tutti e due
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
+  con: 'scegli', // Quanto mi conosci?: si 'scegli' tra quattro risposte o si 'scrivi'
+  tabu: 3, // Taboo: turni per squadra
+  oca: { p: '', n: 50 }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle
+  dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio
+  vostre: {}, // gioco: 1 = frasi e domande inventate da voi invece di quelle pronte
+  passi: {}, // gioco: quante parole si possono saltare in un turno (99 = senza limite)
+  tempi: {}, // gioco: secondi scelti, se non va bene il tempo consigliato (tempi in ogni gioco)
   svago: {}, // gioco: true = per svago, false = in gara (se manca vale SVAGO, in js/tv/punti.js)
-  cat: '', // tipo di giochi aperto nella pagina «Giochi»: vuoto = Per voi (js/tv/elenco-giochi.js)
+  cat: '', // tipo di giochi aperto nella pagina «Giochi»: vuoto = Scelti o, senza scaletta, Consigliati (js/tv/elenco-giochi.js)
+  scal: { L: [], st: {} }, // la scaletta: i giochi scelti e a che punto sono, 'r' fatto ma può ricapitare, 'x' non esce più (js/tv/scaletta.js)
   fatti: [], // giochi già avviati stasera
   cerca: '',
   casuali: [], // già usciti con «Gioco a caso»
@@ -107,6 +116,7 @@ const fresh = () => ({
   quizT: 0, // Jeopardy: 1 = tutte le categorie insieme, una a sorpresa in ogni casella
   chiMiei: [], // Indovina chi: personaggi aggiunti da voi
   chiQ: 24, // e quanti sulla scacchiera
+  guida: '', // chi comanda dal telefono: una persona, 'nessuno', o vuoto finché non entra qualcuno (js/tv/comando.js)
   R: null,
   prova: null, // partita di prova con persone d'esempio (js/tv/prova.js)
   aggiungi: false, // nella prima pagina si è scelto «Aggiungi giocatori»
@@ -120,6 +130,7 @@ const fresh = () => ({
   sec: 60,
   segreti: 'tel', // parole segrete: 'tel' sui telefoni, 'gira' sulla TV con gli altri di spalle
   bombaM: 'tel',
+  miccia: 'm', // La bomba: corta, media o lunga
   car: { f: 5, n: 7, l: 1, t: 90 }, // Carte: frasi, carte in mano, carte libere, secondi
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
@@ -128,6 +139,19 @@ const fresh = () => ({
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Missione segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi
+  // Nomi, cose e città: categorie scelte, quelle vostre, lettere da giocare, quando parte il tempo (primo | subito), secondi dopo il primo,
+  // secondi dall'inizio, secondi per votare (0 = senza tempo), lettere difficili, lettere già uscite stasera
+  nom: {
+    c: ['Nome di persona', 'Cosa', 'Città', 'Animale', 'Personaggio famoso', 'Motivo per lasciare qualcuno'],
+    mie: [],
+    g: 5,
+    m: 'primo',
+    p: 20,
+    t: 90,
+    v: 30,
+    d: 0,
+    uscite: [],
+  },
   ril: false, // Lo faresti per soldi: dopo il voto si chiede la cifra a chi ha detto no
 });
 let S = fresh(),

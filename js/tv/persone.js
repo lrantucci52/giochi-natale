@@ -1,11 +1,17 @@
 // Persone: nomi, chi è presente, chi beve, chi entra e chi esce a metà serata.
-const P = id => S.people.find(p => p.id === id),
-  T = id => S.teams.find(t => t.id === id);
-const here = () => S.people.filter(p => !p.off),
+const T = id => S.teams.find(t => t.id === id),
+  // con «Solo i capitani» (js/tv/capitani.js) in partita al posto delle persone ci sono le squadre
+  P = id => S.people.find(p => p.id === id) || (S.R?.capi && T(id) ? latoDaT(T(id)) : undefined);
+const here = () => (S.R?.capi ? pronte().map(latoDaT) : presenti()),
   others = id => here().filter(p => p.id !== id);
+// chi salta un gioco solo (si sceglie nella pagina prima): è in pausa come gli altri, ma rientra da solo appena si cambia gioco
+const rientrano = () =>
+  S.people.forEach(p => {
+    if (p.solo) p.off = p.solo = false;
+  });
 const name = id => (P(id) || T(id) || { name: S.gone[id] || '?' }).name,
   N = id => esc(name(id));
-const team = t => here().filter(p => p.team === t);
+const team = t => presenti().filter(p => p.team === t);
 const col = id => T(id)?.col || (P(id)?.av && Avatar.SFONDI[P(id).av[1]]) || COLORI[(+String(id).slice(1) || 0) % 10];
 const lista = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a.at(-1));
 const names = ids => lista(ids.map(name)),
@@ -47,7 +53,7 @@ const entra = (n, beve) => {
     pts: 0,
     shots: 0,
     off: false,
-    team: S.teams.length && here().some(p => T(p.team)) ? smallest() : null,
+    team: S.teams.length && presenti().some(p => T(p.team)) ? smallest() : null,
     tel: null,
     av: avLibero(),
   });
@@ -71,6 +77,7 @@ Object.assign(ACT, {
   beve: v => (P(v).beve = !P(v).beve),
   off: v => {
     const p = P(v);
+    p.solo = 0;
     p.off = !p.off;
     if (!p.off && S.teams.length && !T(p.team)) p.team = smallest();
     S.libero.sel = S.libero.sel.filter(i => i !== v);

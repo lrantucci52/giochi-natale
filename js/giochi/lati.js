@@ -16,7 +16,7 @@ G.lati = {
     const x = tx(R),
       h = `<div class="halves"><div>${big(x.a)}</div><div>${big(x.b)}</div></div>`;
     return R.s === 0
-      ? `${h}${info(R)}${row(btn('voti', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), btn('hint', 'Altra scelta'))}`
+      ? `${h}${info(R)}${row(btn('voti', anyTel() ? 'Si vota' : 'Conta fino a tre', 'pri'), unaltra())}`
       : R.s === 1
         ? h + count()
         : R.s === 2

@@ -1,0 +1,412 @@
+// Gioco: L’oca ubriaca, un gioco dell’oca da bere a sorsi. Come è fatto un gioco: vedi js/tv/partita.js. Le caselle: js/testi/oca.js; il tabellone: js/giochi/oca-tavolo.js.
+// R.ped le oche: { id di una persona o di una squadra, pos casella, salta turni da saltare, fila e posto turni fermi }. R.t di chi è il turno, R.chi chi tira.
+// R.s: tira, tiro (i dadi volano), anda (l’oca cammina), casella (si legge), scegli (si sceglie un’altra oca), fine.
+const OCA_FISSO = {
+  50: { oca: [5, 14, 23, 32, 41], taxi: [6], after: [19], fila: [26], auto: [37], posto: [44], ex: [48], arrivo: [50] },
+  30: { oca: [5, 14, 22], taxi: [6], after: [12], fila: [17], auto: [21], posto: [26], ex: [28], arrivo: [30] },
+};
+const OCA_VA = { 50: { taxi: 12, auto: 30, ex: 0 }, 30: { taxi: 10, auto: 16, ex: 0 } };
+const OCA_COLORI = ['#e8483f', '#0a84ff', '#30b158', '#f4f4f6', '#bf5af2', '#ff8a1f', '#22b8c4', '#ff5fa2', '#ffe14d', '#8a5a34'];
+const OCA_PERSONE = 10; // oltre, un’oca a testa sarebbe troppo lunga
+const ocaTesta = () => here().length <= OCA_PERSONE && (S.oca.p || (here().length < 7 ? 'uno' : 'sq')) === 'uno';
+const ocaMinuti = () => {
+  const n = ocaTesta()
+    ? here().length
+    : S.teams.filter(t => team(t.id).length).length || Math.min(6, Math.ceil(here().length / 4));
+  return Math.max(10, Math.round((Math.max(2, n) * (S.oca.n === 50 ? 3.6 : 2.2)) / 5) * 5);
+};
+// le caselle: le speciali al loro posto, le altre a caso, mai due uguali di fila
+const ocaTabellone = n => {
+  const r = Array(n).fill(null),
+    fissa = p => TESTI.oca.findIndex(x => x.p === p),
+    max = { regola: n > 30 ? 4 : 3, muovi: n > 30 ? 6 : 4 };
+  for (const [p, L] of Object.entries(OCA_FISSO[n])) for (const k of L) r[k - 1] = fissa(p);
+  let L = mix(numeri(TESTI.oca).filter(i => !TESTI.oca[i].p));
+  // quelle non ancora uscite stasera vengono prima
+  const gia = (S.used.oca ||= []);
+  L = [...L.filter(i => !gia.includes(i)), ...L.filter(i => gia.includes(i))];
+  for (let k = 0; k < n; k++) {
+    if (r[k] != null) continue;
+    const prima = TESTI.oca[r[k - 1]]?.k,
+      j = L.findIndex(i => TESTI.oca[i].k !== prima && (max[TESTI.oca[i].k] ?? 99) > 0),
+      i = L.splice(Math.max(0, j), 1)[0];
+    r[k] = i;
+    if (TESTI.oca[i].k in max) max[TESTI.oca[i].k]--;
+  }
+  return r;
+};
+const ocaDi = (R, id) => R.ped.find(p => p.id === id),
+  ocaQui = R => TESTI.oca[R.tab[ocaDi(R, R.t).pos - 1]];
+// chi c’è adesso: chi è andato via toglie l’oca, chi arriva parte alla pari con l’ultima
+const ocaAllinea = R => {
+  const L = (R.testa ? here() : S.teams.filter(t => team(t.id).length)).map(x => x.id),
+    ultima = R.ped.length ? Math.min(...R.ped.map(p => p.pos)) : 0;
+  R.ped = R.ped.filter(p => L.includes(p.id));
+  for (const id of L)
+    if (!ocaDi(R, id) && R.ped.length < (R.testa ? OCA_PERSONE : 15)) {
+      // ogni oca ha un colore suo: le squadre il loro, le persone il primo libero
+      const c = T(id)?.col || OCA_COLORI.find(c => !R.ped.some(p => p.c === c));
+      R.ped.push({ id, c, pos: ultima });
+    }
+};
+const ocaTocca = (R, id) => {
+  R.t = id;
+  R.chi = T(id) ? fair('oca', team(id)) : id;
+  R.s = 'tira';
+  R.catena = 0;
+  R.ris = null;
+};
+const ocaProssimo = R => {
+  const dopoDi = Math.max(
+    0,
+    R.ped.findIndex(p => p.id === R.t),
+  );
+  const c = R.t;
+  ocaAllinea(R);
+  if (R.ped.length < 2) return start('oca');
+  const da = ocaDi(R, c) ? R.ped.findIndex(p => p.id === c) + 1 : dopoDi,
+    fermi = [];
+  for (let k = 0; k < R.ped.length * 3; k++) {
+    const p = R.ped[(da + k) % R.ped.length];
+    if (p.salta || p.fila) {
+      if (p.salta) p.salta--;
+      else p.fila--;
+      if (!fermi.includes(p.id)) fermi.push(p.id);
+      continue;
+    }
+    if (fermi.length) say(`${names(fermi)} ${fermi.length > 1 ? 'saltano' : 'salta'} il turno`);
+    return ocaTocca(R, p.id);
+  }
+  ocaTocca(R, R.ped[da % R.ped.length].id);
+};
+// una casella alla volta; all’arrivo si rimbalza indietro
+const ocaVia = (R, da, n) => {
+  const v = [];
+  let d = Math.sign(n),
+    p = da;
+  for (let k = 0; k < Math.abs(n); k++) {
+    if (p === R.n) d = -1;
+    if (p === 0 && d < 0) break;
+    p += d;
+    v.push(p);
+  }
+  return v;
+};
+// sposta una o più oche e poi fa succedere R.poi: 'casella' (si legge dove si è arrivati) o 'turno' (tocca a un altro)
+const ocaVai = (R, L, poi) => {
+  const m = L.filter(x => x.via.length && x.via.at(-1) !== ocaDi(R, x.id).pos).map(x => {
+    const p = ocaDi(R, x.id);
+    return { ...x, da: p.pos, dov: Oca.s && Oca.posti ? Oca.ferma(R, p) : null };
+  });
+  for (const x of m) ocaDi(R, x.id).pos = x.via.at(-1);
+  R.poi = poi;
+  R.s = 'anda';
+  if (m.length) Oca.sposta(R, m, () => ocaPoi(R));
+  else ocaPoi(R);
+};
+const ocaPoi = R => {
+  // qualcuno può essere andato via mentre le oche camminavano
+  ocaAllinea(R);
+  if (R.ped.length < 2) return start('oca');
+  if (!ocaDi(R, R.t)) return ocaProssimo(R);
+  if (T(R.t) && !team(R.t).some(p => p.id === R.chi)) R.chi = fair('oca', team(R.t));
+  return R.poi === 'casella' ? ocaArrivo(R) : R.poi === 'ancora' ? ocaTocca(R, R.t) : ocaProssimo(R);
+};
+const ocaArrivo = R => {
+  const p = ocaDi(R, R.t);
+  // chi era in fila per il bagno è libero appena arriva un altro
+  R.ped.forEach(x => {
+    if (x !== p && x.pos === p.pos && x.fila) x.fila = 0;
+  });
+  if (p.pos === R.n) {
+    R.s = 'fine';
+    give([p.id], 3);
+    vittoria();
+    return;
+  }
+  if (p.pos === 0) return ocaProssimo(R);
+  R.s = 'casella';
+  R.fermi = 0;
+  beep(620, 0.1);
+};
+const ocaChi = R => (T(R.t) ? `<b>${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>` : `<b>${N(R.t)}</b>`);
+const ocaCorsa = R =>
+  `<div class="ocacorsa ${R.ped.length > 6 ? 'due2' : ''}">${[...R.ped]
+    .sort((a, b) => b.pos - a.pos)
+    .map(
+      p =>
+        `<div class="${p.id === R.t ? 'tocca' : ''}" style="--h:${p.c}"><i></i><span class="g">${N(p.id)}</span>${p.salta || p.fila || p.posto ? `<small>${p.posto ? 'al posto di blocco' : 'salta il turno'}</small>` : ''}<b>${p.pos}</b></div>`,
+    )
+    .join('')}</div>`;
+const ocaCarta = R => {
+  const x = ocaQui(R),
+    t = OCA_TIPI[x.k];
+  if (R.fermi)
+    return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico('ban')}Posto di blocco</span><p class="big l">${R.ris} è dispari</p><p class="t">${N(R.chi)} non si muove. Serve un numero pari.</p></div>`;
+  return `<div class="ocacarta" style="--h:${ocaColore(x)}"><span class="tipo">${ico(ocaIcona(x))}${ocaDi(R, R.t).pos}, ${t[2]}</span><p class="big l">${esc(x.n)}</p><p class="t">${esc(x.t)}</p>${x.alt ? `<p class="alt"><b>Se non bevi</b>${esc(x.alt)}</p>` : ''}</div>`;
+};
+G.oca = {
+  n: 'L’oca ubriaca',
+  sub: 'Dadi, caselle e sorsi',
+  min: 2,
+  ic: 'bird',
+  c: '#c07a14',
+  cerca: 'gioco dell’oca drago alcolico bere dadi tabellone caselle',
+  tv: 'Il gioco dell’oca, con le caselle fatte per chi beve.',
+  crediti: 'Ispirato al Gioco del Drago di Movimento 5 Litri.',
+  how: [
+    'A turno si tirano i dadi, dal telefono o qui, e la propria oca avanza sul tabellone.',
+    'Ogni casella dice che cosa succede: si beve, si fa bere, ci si sfida, si confessa. Le caselle cambiano a ogni partita.',
+    'Si beve a sorsi, mai alla goccia. Chi non beve usa una bibita o fa quello che dice «Se non bevi». Chi guida non beve.',
+    'Sull’oca si rifanno gli stessi passi. Se una casella vi sposta, quella dove arrivate non conta.',
+    'Una regola nuova resta scritta e vale finché non ne arriva un’altra.',
+    'Vince chi arriva all’ultima casella con il numero esatto: chi lo supera torna indietro. Negli ultimi 6 passi si tira un dado solo.',
+    'Chi vince prende 3 punti in classifica, anche per tutta la sua squadra.',
+  ],
+  opz: () => [
+    [
+      'Le oche',
+      ocaTesta() ? 'Ognuno ha la sua' : 'Una per squadra, tira ogni volta una persona diversa',
+      seg(
+        'ocaP',
+        [
+          ['uno', 'Una a testa'],
+          ['sq', 'A squadre'],
+        ],
+        ocaTesta() ? 'uno' : 'sq',
+      ),
+    ],
+    [
+      'Il tabellone',
+      `Circa ${ocaMinuti()} minuti`,
+      seg(
+        'ocaN',
+        [
+          [30, 'Corto, 30'],
+          [50, 'Normale, 50'],
+        ],
+        S.oca.n,
+      ),
+    ],
+  ],
+  init: R => {
+    R.testa = ocaTesta();
+    if (!R.testa && pronte().length < 2) {
+      makeTeams(Math.max(2, Math.min(6, Math.ceil(here().length / 4))));
+      say('Squadre fatte a caso');
+    }
+    R.n = S.oca.n;
+    R.tab = ocaTabellone(R.n);
+    R.ped = [];
+    ocaAllinea(R);
+    R.ped = mix(R.ped);
+    R.spin = 0;
+    ocaTocca(R, R.ped[0].id);
+  },
+  view: R => {
+    const p = ocaDi(R, R.t),
+      due = ocaDadi(R),
+      reg =
+        R.reg == null
+          ? ''
+          : `<div class="ocaregola">${ico('gavel')}<p><b>${esc(TESTI.oca[R.reg].n)}</b>${esc(TESTI.oca[R.reg].t.replace('Nuova regola: ', '')).replace(/^./, c => c.toUpperCase())}</p></div>`;
+    let lato = '';
+    if (R.s === 'fine')
+      lato = `${mid('Ha vinto', 'mu')}${big(N(R.t))}${mid('Dà dieci sorsi, massimo tre a persona')}${ocaCorsa(R)}${again('Altra partita')}`;
+    else if (R.s === 'casella') {
+      const x = ocaQui(R);
+      lato = `${ocaCarta(R)}${
+        x.chi === 'altro' || x.m === 'scambio'
+          ? `${mid('Chi scegli?')}${pick(
+              R.ped.filter(q => q.id !== R.t),
+              'ocaS',
+              [],
+            )}`
+          : row(
+              btn('ocaF', x.m === 'ancora' && !R.fermi ? 'Tira ancora' : 'Avanti', 'pri grande'),
+              x.p || R.fermi ? '' : btn('ocaC', ico('shuffle') + 'Un’altra'),
+            )
+      }`;
+    } else
+      lato = `<div class="ocaturno">${T(R.t) ? av(R.chi) : av(R.t)}<p>${ocaChi(R)}</p></div>${
+        R.s === 'tira'
+          ? `${btn('ocaL', ico('dices') + (due > 1 ? 'Tira i dadi' : 'Tira il dado'), 'pri grande')}${p.posto ? mid('Serve un numero pari', 'mu') : R.n - p.pos < 7 ? mid(`Serve ${R.n - p.pos} giusto`, 'mu') : ''}`
+          : `<p class="big ocaris">${R.s === 'anda' && R.ris ? R.ris : '&nbsp;'}</p>`
+      }${reg}${ocaCorsa(R)}`;
+    return `<div class="oca"><div class="ocacampo" id="ocaCampo"></div><div class="ocalato">${lato}</div></div>`;
+  },
+  dopo: R => {
+    Oca.monta(R);
+    // pagina ricaricata mentre qualcosa si muoveva: si va dritti alla fine
+    if (R.s === 'tiro' && !Oca.occupato() && !Oca.salto)
+      Oca.salto = setTimeout(
+        () => ((Oca.salto = 0), S.R === R && R.s === 'tiro' && !Oca.occupato() && (ocaTirato(R), render({}))),
+        1200,
+      );
+    if (R.s === 'anda' && !Oca.occupato() && !Oca.salto)
+      Oca.salto = setTimeout(
+        () => ((Oca.salto = 0), S.R === R && R.s === 'anda' && !Oca.occupato() && (ocaPoi(R), render({}))),
+        1200,
+      );
+  },
+  stessa: { tiro: 'corsa', tira: 'corsa', anda: 'corsa', casella: 'corsa' },
+  tel: (R, id) => {
+    const p = ocaDi(R, R.testa ? id : P(id)?.team);
+    if (R.s === 'fine' || !p) return null;
+    if (id !== R.chi)
+      return {
+        v: 'attesa',
+        t: `Tocca a ${name(R.chi)}`,
+        s: p.pos ? `${R.testa ? 'La tua oca è' : 'La vostra oca è'} alla casella ${p.pos} di ${R.n}.` : 'Guarda la TV.',
+      };
+    if (R.s === 'tira')
+      return {
+        v: 'parola',
+        k: `oc${R.id}.${R.t}.${p.pos}.${R.giri || 0}`,
+        t: 'Tocca a te',
+        w: ocaDadi(R) > 1 ? 'Tira i dadi' : 'Tira il dado',
+        s: p.posto
+          ? 'Serve un numero pari.'
+          : p.pos
+            ? `Sei alla casella ${p.pos} di ${R.n}.`
+            : `Sei alla partenza. Si arriva alla ${R.n}.`,
+        b: [['ocaL', '', 'Tira', 'pri grande']],
+      };
+    if (R.s !== 'casella') return { v: 'attesa', t: 'Guarda la TV', s: 'La tua oca si muove.' };
+    const x = ocaQui(R),
+      scelta = !R.fermi && (x.chi === 'altro' || x.m === 'scambio');
+    return {
+      v: scelta ? 'guida' : 'parola',
+      k: `oc${R.id}.${R.t}.${p.pos}.${R.giri || 0}c`,
+      t: R.fermi ? 'Posto di blocco' : x.n,
+      ...(scelta
+        ? {
+            fai: x.t,
+            na: 'ocaS',
+            nomi: R.testa ? 1 : 0,
+            o: R.ped.filter(q => q.id !== R.t).map(q => [q.id, name(q.id)]),
+            sel: [],
+          }
+        : {
+            w: R.fermi ? `${R.ris} è dispari: non ti muovi` : x.t,
+            s: x.alt && !R.fermi ? `Se non bevi: ${x.alt}` : '',
+            b: [['ocaF', '', 'Avanti', 'pri']],
+          }),
+      lib: 1,
+    };
+  },
+  // la serata diventa Soft: si cambiano le caselle che non vanno più bene
+  pulisci: R => {
+    R.tab.forEach((i, k) => {
+      if (!adatta(TESTI.oca[i])) ocaAltra(R, k);
+    });
+    if (R.reg != null && !adatta(TESTI.oca[R.reg])) R.reg = null;
+  },
+  uscito: R => {
+    if (R.s === 'fine') return;
+    const c = R.t;
+    if (Oca.occupato()) return;
+    ocaAllinea(R);
+    if (R.ped.length < 2) return start('oca');
+    if (!ocaDi(R, c)) ocaProssimo(R);
+    else if (T(c) && !team(c).some(p => p.id === R.chi)) R.chi = fair('oca', team(c));
+  },
+};
+const ocaDadi = R => (R.n - ocaDi(R, R.t).pos < 7 ? 1 : 2);
+const ocaAltra = (R, k) => {
+  const x = TESTI.oca[R.tab[k]],
+    L = numeri(TESTI.oca).filter(i => TESTI.oca[i].k === x.k && !TESTI.oca[i].p && !R.tab.includes(i));
+  if (L.length) R.tab[k] = L[rnd(L.length)];
+};
+const ocaTirato = R => {
+  const p = ocaDi(R, R.t);
+  if (!p) return ocaProssimo(R);
+  R.ris = R.d.reduce((a, x) => a + x, 0);
+  if (p.posto) {
+    p.posto--;
+    if (R.ris % 2 && p.posto) {
+      R.s = 'casella';
+      R.fermi = 1;
+      return;
+    }
+    p.posto = 0;
+  }
+  ocaVai(R, [{ id: p.id, via: ocaVia(R, p.pos, R.ris) }], 'casella');
+};
+
+/* azioni dei pulsanti */
+Object.assign(ACT, {
+  ocaP: v => {
+    if (v === 'uno' && here().length > OCA_PERSONE)
+      return say(`Una a testa fino a ${OCA_PERSONE} persone: in ${here().length} si gioca a squadre`);
+    S.oca.p = v;
+  },
+  ocaN: v => {
+    S.oca.n = +v;
+  },
+  ocaL: () => {
+    const R = S.R;
+    if (R.g !== 'oca' || R.s !== 'tira') return;
+    R.d = dadiTira(ocaDadi(R));
+    R.ris = null;
+    R.giri = (R.giri || 0) + 1;
+    R.s = 'tiro';
+    Oca.lancia(R, R.d, () => ocaTirato(R));
+  },
+  ocaC: () => {
+    const R = S.R;
+    ocaAltra(R, ocaDi(R, R.t).pos - 1);
+  },
+  // la casella è letta: succede quello che dice
+  ocaF: () => {
+    const R = S.R;
+    if (R.g !== 'oca' || R.s !== 'casella') return;
+    const p = ocaDi(R, R.t),
+      i = R.tab[p.pos - 1],
+      x = TESTI.oca[i],
+      va = OCA_VA[R.n][x.p];
+    (S.used.oca ||= []).includes(i) || S.used.oca.push(i);
+    if (R.fermi) return (ocaProssimo(R), 0);
+    if (x.k === 'regola') R.reg = i;
+    if (x.p === 'after') p.salta = 1;
+    if (x.p === 'fila') p.fila = 2;
+    if (x.p === 'posto') p.posto = 2;
+    if (va != null) return (ocaVai(R, [{ id: p.id, via: ocaVia(R, p.pos, va - p.pos) }], 'turno'), 0);
+    if (x.p === 'oca' && R.catena < 3) {
+      R.catena++;
+      return (ocaVai(R, [{ id: p.id, via: ocaVia(R, p.pos, R.ris) }], 'casella'), 0);
+    }
+    if (x.m === 'ancora') return (ocaTocca(R, p.id), 0);
+    if (x.chi === 'altri')
+      return (
+        ocaVai(
+          R,
+          R.ped.filter(q => q !== p).map(q => ({ id: q.id, via: ocaPassi(R, q, x.m) })),
+          'turno',
+        ),
+        0
+      );
+    if (x.k === 'muovi' && +x.m) return (ocaVai(R, [{ id: p.id, via: ocaPassi(R, p, x.m) }], 'turno'), 0);
+    ocaProssimo(R);
+  },
+  ocaS: id => {
+    const R = S.R;
+    if (R.g !== 'oca' || R.s !== 'casella') return;
+    const p = ocaDi(R, R.t),
+      q = ocaDi(R, id),
+      x = ocaQui(R);
+    if (!q || q === p) return;
+    if (x.m === 'scambio')
+      ocaVai(
+        R,
+        [
+          { id: p.id, via: [q.pos], volo: 1 },
+          { id: q.id, via: [p.pos], volo: 1 },
+        ],
+        'turno',
+      );
+    else ocaVai(R, [{ id: q.id, via: ocaPassi(R, q, x.m) }], 'turno');
+  },
+});
+// spostati da una casella non si arriva mai alla fine: quella si conquista con i dadi
+const ocaPassi = (R, p, m) => ocaVia(R, p.pos, Math.max(-p.pos, Math.min(R.n - 1 - p.pos, m)));
