@@ -1373,19 +1373,16 @@ main.c .cm {
 }
 .vietate {
   list-style: none;
-  padding: 0;
+  justify-self: center;
+  width: min(100%, 17rem);
+  padding: 0.9rem 0 0;
   margin: 0;
+  border-top: 1px solid var(--sep);
   display: grid;
   gap: 0.35rem;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 600;
-  color: var(--mu);
   text-align: center;
-}
-.vietate li {
-  text-decoration: line-through;
-  text-decoration-color: var(--ac);
-  text-decoration-thickness: 2px;
 }
 /* scelte giuste, non solo toccate */
 .verdi button[aria-pressed="true"] {

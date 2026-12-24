@@ -375,6 +375,7 @@ Object.assign(ACT, {
   },
   chiG: () => {
     const R = S.R;
+    if (sfidaPochi(R)) return;
     R.sq = mix(R.sel);
     R.sq.forEach(i => (R.via[i] = []));
     chiRosa(R);

@@ -46,6 +46,8 @@ const sfidaView = R => {
       : pick(here(), 'sfida', R.sel)
   }${sq ? btn('sqApri', 'Vedi o cambia le squadre', 'sm') : ''}${R.sel.length < 2 ? `<p class="mu">Toccate da 2 a ${R.max} ${sq ? 'squadre' : 'persone'}</p>` : ''}</div>`;
 };
+// il pulsante per partire c'è solo quando sono almeno due: qui si ferma il tocco arrivato un attimo dopo
+const sfidaPochi = R => R.sel.length < 2 && (say('Scegliete chi gioca'), true);
 // se una squadra resta vuota o chi gioca da solo va via, si riparte
 const sfidaUscito = (R, via) => {
   R.sel = R.sel.filter(i => (T(i) ? team(i).length : !via(i)));

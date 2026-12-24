@@ -71,7 +71,7 @@ fs.mkdirSync(OUT, { recursive: true });
           r.push('tagliato: ' + e.textContent.slice(0, 40));
       });
       const t = document.querySelector('#app').innerText;
-      for (const x of ['undefined', 'NaN', '[object', 'null']) if (t.includes(x)) r.push('testo ' + x);
+      for (const x of [/undefined/, /NaN/, /\[object/, /\bnull\b/]) if (x.test(t)) r.push('testo ' + x);
       return r.slice(0, 4);
     });
     if (L.CATTIVI) (await L.pulita(p)).forEach(x => note('TV ' + k, x));

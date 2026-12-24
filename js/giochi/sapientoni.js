@@ -434,6 +434,7 @@ Object.assign(ACT, {
   },
   sapV: () => {
     const R = S.R;
+    if (sfidaPochi(R)) return;
     if (R.modo === 'pers' && R.sel.includes(R.pres)) R.pres = sapPresenta(R);
     R.val = R.corto ? [100, 300, 500] : VALORI;
     R.tab = (S.quizT ? Array(5).fill(null) : R.cat).map(k => ({ k, f: [] }));
