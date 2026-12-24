@@ -64,8 +64,6 @@ const T = (n, c, x = '') => {
   await F[0].screenshot({ path: OUT + 'chi_tel1.png' });
   await F[1].screenshot({ path: OUT + 'chi_tel1p.png' });
   await F[0].locator('.faccia').nth(7).click(); // lo stesso: va bene
-  await F[0].waitForSelector('.faccione');
-  await F[0].screenshot({ path: OUT + 'chi_tel3.png' });
   await F[1].locator('.faccia').nth(20).click();
   // chi non ha il telefono sceglie su quello di un altro, che prima ha scelto per sé. Sulla TV mai
   T('sulla TV non si sceglie', (await p.locator('[data-a=chiAp],[data-a=chiK]').count()) === 0);
@@ -86,6 +84,8 @@ const T = (n, c, x = '') => {
   await g.locator('.faccia').nth(7).click();
   await g.locator('.btn', { hasText: 'Fatto' }).click();
   T('poi il telefono torna suo', await fino(() => !S.R.pren));
+  await F[0].waitForSelector('.faccione'); // chi ha prestato il telefono rivede il suo
+  await F[0].screenshot({ path: OUT + 'chi_tel3.png' });
   T('tutti pronti', await fino(() => S.R.sq.every(i => S.R.sc[i] != null)));
   T(
     'la TV non segna chi è stato scelto',

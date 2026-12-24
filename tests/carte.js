@@ -155,7 +155,9 @@ const T = (n, c, x = '') => {
   for (const n of [2, 3]) {
     await L.premi(p, 'carA');
     await fino(() => S.R.s === 'gioca');
-    if (n === 2) T('si torna a otto carte', await J(() => Object.values(S.R.mani).every(m => m.length === 8)));
+    // nove se la frase ha tre buchi
+    if (n === 2)
+      T('si torna a otto carte', await J(() => Object.values(S.R.mani).every(m => m.length === 8 + (S.R.parti.length > 3))));
     await frase(n);
     for (const [i, f] of F.entries()) {
       await f.waitForFunction(n => document.querySelectorAll('.frase .buco').length === n, n);
