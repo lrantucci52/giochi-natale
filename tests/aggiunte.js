@@ -60,7 +60,7 @@ const T = (n, c, x = '') => {
   T('indovinata: un punto e carta nuova', await fino(c => tabuPunti(S.R) === 1 && tx(S.R).t !== c, c0));
   await vede(F[4], await carta());
   await F[4].click('.btn.pri');
-  T('gli avversari segnano il taboo', await fino(() => tabuPunti(S.R) === 0 && S.R.usc.at(-1).e === 'no'));
+  T('gli avversari segnano il taboo', await fino(() => tabuPunti(S.R) === 1 && tabuAltri(S.R) === 1));
   await J(() => {
     for (let k = 0; k < 9; k++) ACT.tabuE('passo');
     render();
