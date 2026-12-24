@@ -292,19 +292,12 @@ const GIOCO_CARTE = ['briscola', 'uno'];
     const R = x => x[Math.floor(Math.random() * x.length)],
       A = st.a.filter(x => x[0] !== 'go'),
       has = k => A.filter(x => x[0] === k);
-    if (
-      ((g === 'carte' && st.s === 'gioca') || (g === 'meme' && ['scrive', 'sceglie'].includes(st.s) && NT)) &&
-      Math.random() < 0.95
-    ) {
+    if (((g === 'carte' && st.s === 'gioca') || (g === 'meme' && ['scrive', 'sceglie'].includes(st.s) && NT)) && Math.random() < 0.95) {
       await att(250);
       return 'attesa';
     }
     // Nomi, cose e città: chi ha il telefono scrive e vota da solo; per gli altri si segnano i punti sulla TV
-    if (
-      g === 'nomi' &&
-      ((st.s === 'set' && Math.random() < 0.5) || (st.s === 'scrive' && NT)) &&
-      Math.random() < (st.end ? 0.8 : 0.97)
-    ) {
+    if (g === 'nomi' && ((st.s === 'set' && Math.random() < 0.5) || (st.s === 'scrive' && NT)) && Math.random() < (st.end ? 0.8 : 0.97)) {
       if (st.s === 'set') await click('nomZ');
       else await att(250);
       return st.s === 'set' ? undefined : 'attesa';
@@ -454,11 +447,7 @@ const GIOCO_CARTE = ['briscola', 'uno'];
           return;
         }
     }
-    if (
-      ['chi', 'navale', 'sapientoni', 'tris'].includes(g) &&
-      st.s === 'set' &&
-      has('sfida').filter(x => x[3] === 'true').length < 2
-    ) {
+    if (['chi', 'navale', 'sapientoni', 'tris'].includes(g) && st.s === 'set' && has('sfida').filter(x => x[3] === 'true').length < 2) {
       const x = R(has('sfida').filter(x => x[3] !== 'true'));
       await click(x[0], x[1]);
       return;
@@ -670,7 +659,10 @@ const GIOCO_CARTE = ['briscola', 'uno'];
           await inv(g);
           break;
         }
-        if (++n > (g === 'completa' && !NT ? 40 : g === 'lupus' || GIOCO_CARTE.includes(g) ? 1500 : g === 'manche' ? 900 : 400)) {
+        if (
+          ++n >
+          (g === 'completa' && !NT ? 40 : g === 'uno' ? 6000 : g === 'lupus' || GIOCO_CARTE.includes(g) ? 1500 : g === 'manche' ? 900 : 400)
+        ) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;
         }

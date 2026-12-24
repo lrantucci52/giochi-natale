@@ -122,9 +122,7 @@ module.exports = () => {
     },
     intesa: R => (R.s < 3 ? parola(R, prestito(R.ps.slice(0, 2), [R.ps[2]]), 'intesa', ['t', 'es']) : []),
     tabu: R =>
-      R.s < 3
-        ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t'])
-        : [],
+      R.s < 3 ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t']) : [],
     manche: R =>
       R.s < 3 && R.lf.length
         ? [
@@ -306,7 +304,7 @@ module.exports = () => {
               ? [
                   {
                     che: 'le carte in mano',
-                    vede: R.mz.length > 1 ? sanno : R.po,
+                    vede: R.mz.length > 1 ? sanno : [...R.po, ...R.po.flatMap((_, j) => inMano(R, j))],
                     fa: r => {
                       const [M, j] = con(r);
                       [r.mani[k][0], M[j]] = [M[j], r.mani[k][0]];
@@ -542,9 +540,7 @@ module.exports = () => {
           tel.forEach((t, k) => {
             const p = P(S.phones[t].pid);
             if (x.vede.includes(p.id) || x.vede.includes(latoId(p)) || prima[k + 1] === dopo[k + 1]) return;
-            err.push(
-              `${chiave} si capisce dal telefono di ${p.name} (momento ${vero.s}) ${differenza(prima[k + 1], dopo[k + 1])}`,
-            );
+            err.push(`${chiave} si capisce dal telefono di ${p.name} (momento ${vero.s}) ${differenza(prima[k + 1], dopo[k + 1])}`);
           });
         } catch (e) {
           err.push(`${vero.g}: ${x.che}: la prova si è rotta in ${vero.s}: ${e.message}`);

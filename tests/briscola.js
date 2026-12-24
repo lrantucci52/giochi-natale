@@ -26,7 +26,15 @@ const T = (n, c, x = '') => {
   const d = 0,
     c = 10,
     s = 20,
-    prende = (tav, br) => J(([t, b]) => briPrende(t.map((x, i) => [i, x]), b)[0], [tav, br]);
+    prende = (tav, br) =>
+      J(
+        ([t, b]) =>
+          briPrende(
+            t.map((x, i) => [i, x]),
+            b,
+          )[0],
+        [tav, br],
+      );
   T('il tre batte il re', (await prende([d + 9, d + 2], c)) === 1);
   T('l’asso batte il tre', (await prende([d + 2, d + 0], c)) === 1);
   T('il sette non batte il fante', (await prende([d + 7, d + 6], c)) === 0);
@@ -61,7 +69,11 @@ const T = (n, c, x = '') => {
   T('600 mani: 120 punti, nessuna carta persa', !giri.length, giri.slice(0, 3).join());
   // quattro persone, tre con il telefono, più una che guarda
   for (const [i, n] of ['Ada', 'Bea', 'Ciro', 'Eva'].entries()) {
-    const f = await L.phone(b, cod, n, { bot: false, light: i === 1, vp: i === 1 ? { width: 320, height: 568 } : { width: 390, height: 844 } });
+    const f = await L.phone(b, cod, n, {
+      bot: false,
+      light: i === 1,
+      vp: i === 1 ? { width: 320, height: 568 } : { width: 390, height: 844 },
+    });
     await f.waitForSelector('#nome');
     await f.fill('#nome', n);
     await f.click('form .btn');
@@ -81,7 +93,10 @@ const T = (n, c, x = '') => {
     ACT.avvia();
     render();
   });
-  T('prima di iniziare si vedono le coppie e chi resta fuori', await J(() => S.R.s === 'set' && S.R.po.length === 4 && panchina(S.R).length === 1));
+  T(
+    'prima di iniziare si vedono le coppie e chi resta fuori',
+    await J(() => S.R.s === 'set' && S.R.po.length === 4 && panchina(S.R).length === 1),
+  );
   await J(() => {
     const a = S.R.po[0],
       z = panchina(S.R)[0].id;
@@ -108,10 +123,7 @@ const T = (n, c, x = '') => {
   T('le carte in mano e il mazzo non sono nella pagina della TV', !(await segreto()).length);
   const mani = await J(() => S.R.mani),
     viste = f => f.evaluate(() => [...document.querySelectorAll('.cartam')].map(e => e.getAttribute('aria-label')).sort());
-  T(
-    'ognuno vede le sue',
-    JSON.stringify(await viste(F[1])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[1])),
-  );
+  T('ognuno vede le sue', JSON.stringify(await viste(F[1])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[1])));
   T('chi non è di turno non ha il pulsante', !(await F[1].locator('.giocam.pri').count()));
   // un comando fuori turno non passa
   await F[1].evaluate(c => manda({ t: 'act', k: schermo.k, a: 'briG', v: c }), mani[1][0]);
@@ -151,14 +163,20 @@ const T = (n, c, x = '') => {
   await p.screenshot({ path: OUT + 'briscola_senza.png' });
   await F[3].locator('.btn', { hasText: 'Sono Dora' }).tap();
   await F[3].waitForSelector('.cartam');
-  T('sul telefono prestato ci sono le sue', JSON.stringify(await viste(F[3])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[3])));
+  T(
+    'sul telefono prestato ci sono le sue',
+    JSON.stringify(await viste(F[3])) === JSON.stringify(await J(L => L.map(c => Mazzo.nome(c)).sort(), mani[3])),
+  );
   await F[3].screenshot({ path: OUT + 'briscola_prestato.png' });
   await F[3].locator('.cartam').last().tap();
   await F[3].locator('.giocam').tap();
   T('poi si guarda chi prende', await fino(() => S.R.p === 'presa' && S.R.tav.length === 4));
-  await F[3].waitForFunction(() => /Sono Eva/.test(document.querySelector('#m').textContent));
-  T('e il telefono torna a Eva', !(await F[3].locator('.cartam').count()));
-  await F[3].locator('.btn', { hasText: 'Sono Eva' }).tap();
+  // se la presa è di Dora tocca ancora a lei, e il telefono le resta in mano
+  if (await J(() => S.R.ult[0] !== 3)) {
+    await F[3].waitForFunction(() => /Sono Eva/.test(document.querySelector('#m').textContent));
+    T('e il telefono torna a Eva', !(await F[3].locator('.cartam').count()));
+    await F[3].locator('.btn', { hasText: 'Sono Eva' }).tap();
+  } else console.log('    ha preso Dora: gioca ancora lei');
   await p.clock.runFor(2600);
   T('si pesca e tocca a chi ha preso', await fino(() => S.R.p === 'tira' && S.R.mani.every(m => m.length === 3) && S.R.t === S.R.ult[0]));
   await fino(() => true);
@@ -175,8 +193,8 @@ const T = (n, c, x = '') => {
     ACT.pausa();
     render();
   });
-  // tempo scaduto
-  await p.clock.runFor(31000);
+  // tempo scaduto (su un telefono prestato ci sono 15 secondi in più)
+  await p.clock.runFor(46000);
   T('tempo scaduto: gioca il computer', await fino(n => S.R.mosse > n, prima));
   // chi va in pausa
   await J(i => {
@@ -194,10 +212,14 @@ const T = (n, c, x = '') => {
   // fino alle ultime tre carte
   await J(() => {
     while (S.R.mz.length || S.R.p !== 'tira') G.briscola.end(S.R);
+    S.R.end = null;
     render();
   });
   await F[1].waitForSelector('.amico');
-  T('a mazzo finito si vedono le carte del compagno', (await F[1].locator('.amico .cartina').count()) === (await J(() => S.R.mani[3].length)));
+  T(
+    'a mazzo finito si vedono le carte del compagno',
+    (await F[1].locator('.amico .cartina').count()) === (await J(() => S.R.mani[3].length)),
+  );
   await F[1].screenshot({ path: OUT + 'briscola_amico.png' });
   T(
     'nel telefono piccolo ci sta tutto',
@@ -229,10 +251,14 @@ const T = (n, c, x = '') => {
   await p.click('[data-a=tavP]');
   T(
     'chi vince resta, chi guardava entra',
-    await J(f => S.R.s === 'gioco' && S.R.po.includes(f[1]) && f[0].every(i => S.R.po.includes(i)) && S.R.po.indexOf(f[0][0]) % 2 === S.R.po.indexOf(f[0][1]) % 2, [
-      fine.po.filter((_, k) => k % 2 === fine.v),
-      id[4],
-    ]),
+    await J(
+      f =>
+        S.R.s === 'gioco' &&
+        S.R.po.includes(f[1]) &&
+        f[0].every(i => S.R.po.includes(i)) &&
+        S.R.po.indexOf(f[0][0]) % 2 === S.R.po.indexOf(f[0][1]) % 2,
+      [fine.po.filter((_, k) => k % 2 === fine.v), id[4]],
+    ),
   );
   // una partita vera tutta dai telefoni, uno contro uno
   await J(id => {

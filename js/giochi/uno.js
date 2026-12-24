@@ -256,10 +256,12 @@ const unoPrendi = R => {
   }
   if (R.p !== 'tira' || unoDeve(R).length) return;
   let c;
+  // con «Solo senza colore» un +4 può non essere giocabile
+  const va = x => unoLecite(R).includes(x);
   do c = unoPesca(R, k, 1)[0];
-  while (R.re.fi && c != null && !unoBuona(R, c) && R.mani[k].length < 60);
+  while (R.re.fi && c != null && !va(c) && R.mani[k].length < 60);
   R.ev = `${chi} pesca`;
-  if (c == null || !unoBuona(R, c)) return unoTurno(R, unoDopo(R));
+  if (c == null || !va(c)) return unoTurno(R, unoDopo(R));
   R.p = 'pescata';
   R.presa = c;
   unoAttende(R, 1.2);

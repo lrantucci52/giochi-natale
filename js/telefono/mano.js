@@ -30,7 +30,11 @@ const Mano = {
   },
   // quante righe e quanto grandi: di ogni carta si deve sempre vedere l'angolo, e il dito deve poterla prendere
   misura(L, W, H, mazzo) {
+    // la stessa mano si ridisegna spesso: il conto si fa una volta sola
+    const chiave = [L, W, H, mazzo].join();
+    if (Mano.fatta?.chiave === chiave) return Mano.fatta.m;
     const n = L.length,
+      viste = {},
       forma = Mazzo.FORMA[mazzo],
       [vx, vy] = Mazzo.VEDE[mazzo],
       gruppo = c => Mazzo.gruppo(c, mazzo);
@@ -40,7 +44,9 @@ const Mano = {
         const h = w / forma,
           // il minimo da tenere scoperto: l'angolo con il numero
           R =
-            h <= H && (r === 1 || (H - h) / (r - 1) >= h * vy) && (n ? Mano.righe(L, r, gruppo, 1 + Math.floor((W - w) / (w * vx))) : [[]]);
+            h <= H &&
+            (r === 1 || (H - h) / (r - 1) >= h * vy) &&
+            (n ? (max => (viste[`${r},${max}`] ??= Mano.righe(L, r, gruppo, max) || 0))(1 + Math.floor((W - w) / (w * vx))) : [[]]);
         if (!R) continue;
         const col = Math.max(...R.map(x => x.length)),
           x = col > 1 ? Math.min((W - w) / (col - 1), w * 1.05) : w,
@@ -49,7 +55,9 @@ const Mano = {
           voto = Math.min(x, 46) * Math.min(y, 88) + Math.min(w, 120) * 16 - r * 500 - Math.max(0, 34 - x) * 60;
         if (!m || voto > m.voto) m = { voto, R, r, w, h, x, y };
       }
-    return m || { R: [L], r: 1, w: 40, h: 40 / forma, x: (W - 40) / Math.max(1, n - 1), y: 0 };
+    m ||= { R: [L], r: 1, w: 40, h: 40 / forma, x: (W - 40) / Math.max(1, n - 1), y: 0 };
+    Mano.fatta = { chiave, m };
+    return m;
   },
   // le carte tue, disposte in un riquadro largo W e alto H
   ventaglio(s, W, H) {
