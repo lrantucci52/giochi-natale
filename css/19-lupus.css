@@ -394,13 +394,124 @@ button.scheda:hover {
 .esce .rovescia.on > div {
   animation-delay: 0.9s;
 }
-.chiama {
+/* le frasi che legge il narratore, dal PC */
+.leggi {
+  width: 100%;
+  background: var(--card);
+  border-left: 0.35rem solid var(--g);
+  border-radius: 0.4rem 1.1rem 1.1rem 0.4rem;
+  padding: 1rem 1.4rem;
+  text-align: left;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 1.6rem, 56px);
+  line-height: 1.3;
+}
+.leggi small {
+  display: block;
+  font-family: var(--font, inherit);
+  font-size: max(13px, 0.9rem);
+  font-weight: 600;
+  color: var(--mu);
+  margin-bottom: 0.2rem;
+}
+/* la notte: chi si sveglia legge da lontano che cosa deve fare */
+.sveglia {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4rem;
+  width: min(100%, 78rem);
+  text-align: left;
+}
+.sveglia .tarocco {
+  width: min(19rem, 32vh);
+  border-radius: 1.2rem;
+}
+.sveglia::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(min(9.5rem, 16vh) - 36vh);
+  top: 50%;
+  width: 72vh;
+  height: 72vh;
+  transform: translateY(-50%);
+  background: radial-gradient(closest-side, var(--luce), transparent);
+  opacity: 0.55;
+}
+.sveglia > div {
+  display: grid;
+  gap: 1.1rem;
+}
+.sveglia .big {
+  font-size: clamp(34px, 5rem, 220px);
+}
+.compito {
+  max-width: 24em;
+  font-size: clamp(24px, 2.7rem, 120px);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+/* con le frasi del narratore sotto, la carta si stringe e tutto sta in una schermata */
+.stage:has(> .leggi) .sveglia .tarocco {
+  width: min(13rem, 22vh);
+}
+.stage:has(> .leggi) .sveglia .big {
+  font-size: clamp(30px, 3.8rem, 180px);
+}
+.stage:has(> .leggi) .compito {
+  font-size: clamp(22px, 2.2rem, 100px);
+}
+.stage > .leggi {
+  max-width: 78rem;
+}
+.leggi .dopo {
+  margin-top: 0.7rem;
+}
+.nota {
+  max-width: 78rem;
+  font-size: clamp(16px, 1.25rem, 56px);
+  line-height: 1.35;
+}
+/* il mattino: il cielo si schiarisce dal basso */
+.notte.aurora {
+  --bg: #171631;
+  --card: #2a2647;
+  --c2: #38325a;
+  --c3: #58507f;
+  --mu: #d6cde4;
+  --ac: #ffc58f;
+  --acf: #b4491f;
+  background: linear-gradient(#11122b, #2a2350 45%, #5f3557 78%, #8f4b43) fixed;
+}
+.mattina {
+  flex-wrap: wrap;
+}
+.dorme {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
+  gap: 1.6rem;
 }
-.chiama .tarocco {
-  width: 5.4rem;
+.mattina .rovescia {
+  width: 6.2rem;
+}
+.dorme > .av {
+  font-size: 4rem;
+  filter: grayscale(1) brightness(0.8);
+}
+.mattina:has(> :nth-child(2)) .dorme > .av {
+  font-size: 3rem;
+}
+.chi-tv {
+  max-width: 80rem;
+}
+.chi-tv:not(.many) .chip {
+  min-height: 4rem;
+  font-size: 1.5rem;
 }
 /* a fine partita si scoprono tutte */
 .scoperte {

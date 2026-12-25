@@ -189,6 +189,11 @@
   flex: none;
   width: 74px;
 }
+@media (max-height: 640px) {
+  .chiama .figura {
+    width: 46px;
+  }
+}
 .ruoli .lista .figura {
   flex: none;
   width: 42px;

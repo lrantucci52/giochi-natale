@@ -322,7 +322,7 @@ const Tel = {
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
     } else if (S.view === 'parole') s = paroleTel(p.id);
     else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);
-    if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l]) => [v, l, P(v)?.av]) };
+    if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l, a]) => [v, l, P(v)?.av ?? a]) };
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti

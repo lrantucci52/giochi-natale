@@ -166,10 +166,22 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             tutto = G.lupus
               .view(R)
               .replace(R.L.frase, '')
-              .replace('scelto dal gufo', '')
-              .replace('Il gufo ha già', '')
+              .replaceAll('scelto dal gufo', '')
+              .replace('Chi ha scelto il gufo?', '')
               .toLowerCase();
-          if (!svela && !(R.s === 'notte' && lupPc()))
+          // con il narratore, di notte, la TV dice quale ruolo è sveglio e che cosa deve fare: con altri ruoli e altri vivi deve restare identica
+          if (R.s === 'notte' && !lupTel()) {
+            const L = R.L,
+              era = [L.r, L.vivi, L.man, L.st],
+              prima = G.lupus.view(R),
+              gira = R.ps.map(i => L.r[i]);
+            L.r = Object.fromEntries(R.ps.map((i, k) => [i, gira[(k + 1) % gira.length]]));
+            L.vivi = R.ps.slice(1);
+            L.man = {};
+            L.st = { v: [], ok: false };
+            if (G.lupus.view(R) !== prima) e.push('la notte in TV cambia con i ruoli, i vivi o le scelte');
+            [L.r, L.vivi, L.man, L.st] = era;
+          } else if (!svela)
             for (const k in RUOLI)
               if (tutto.includes(RUOLI[k].n.toLowerCase()) && !(k === 'cacciatore' && R.L.cac))
                 e.push('ruolo in TV ' + k + ' in ' + R.s);

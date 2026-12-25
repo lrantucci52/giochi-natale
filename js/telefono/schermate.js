@@ -579,41 +579,52 @@ const V = {
         manda({ t: 'act', k: s.k, a, v });
       },
     });
+    const freccia = () => {
+        const e = el('i', { class: 'freccia' });
+        e.innerHTML = ico('chevron-right');
+        return e;
+      },
+      scelta = ([v, l, a], i, faccia) =>
+        el(
+          'button',
+          { 'aria-pressed': s.sel.includes(v) || !!s.ct?.[i], on: premi(s.na, v) },
+          faccia ? (v === 'nessuno' ? nessunoAv() : av(l, v, a)) : null,
+          l,
+          s.ct ? el('b', { class: 'voti' }, s.ct[i]) : null,
+        ),
+      nomi = (s.o || []).slice(s.sopra || 0),
+      titolo = el('div', {}, s.mo ? el('p', { class: 'mo' }, s.mo) : null, el('h1', {}, s.t));
     return [
-      s.fig ? el('div', { class: 'chiama' }, Coperta.figura(s.fig), el('h1', {}, s.t)) : el('h1', {}, s.t),
+      s.fig ? el('div', { class: 'chiama' }, Coperta.figura(s.fig), titolo) : titolo,
       s.leggi ? el('div', { class: 'leggi' }, el('small', {}, 'Leggi ad alta voce'), s.leggi) : null,
+      s.passi && s.esito ? el('p', { class: 'esito', role: 'status' }, s.esito) : null,
       s.fai ? el('p', { class: 's' }, s.fai) : null,
-      s.o?.length
-        ? el(
-            'div',
-            { class: `o ${s.nomi ? 'g' : ''} ${s.verdi ? 'verdi' : ''}` },
-            ...s.o.map(([v, l, a], i) =>
-              el(
-                'button',
-                { 'aria-pressed': s.sel.includes(v) || !!s.ct?.[i], on: premi(s.na, v) },
-                s.nomi ? (v === 'nessuno' ? nessunoAv() : av(l, v, a)) : null,
-                l,
-                s.ct ? el('b', { class: 'voti' }, s.ct[i]) : null,
-              ),
-            ),
-          )
+      s.sopra ? el('div', { class: 'o' }, scelta(s.o[0], 0)) : null,
+      s.tit ? el('p', { class: 's' }, s.tit) : null,
+      nomi.length
+        ? el('div', { class: `o ${s.nomi ? 'g' : ''}` }, ...nomi.map((x, i) => scelta(x, i + (s.sopra || 0), s.nomi)))
         : null,
-      s.esito ? el('p', { class: 'esito', role: 'status' }, s.esito) : null,
-      s.poi ? el('div', { class: 'leggi' }, el('small', {}, 'Alla fine leggi'), s.poi) : null,
-      ...pulsanti(s),
+      // la notte riletta: una riga per ruolo, si tocca per correggerla
       s.passi
         ? el(
             'div',
-            { class: 'passi' },
-            ...s.passi
-              .filter(x => x[2] !== 'qui')
-              .map(([k, t, c]) => {
-                const b = el('button', { class: `btn ${c === 'ora' && !s.poi ? 'pri' : ''} ${c}`, on: premi('passoA', k) }, t);
-                if (c === 'fatto') b.insertAdjacentHTML('afterbegin', ico('check'));
-                return b;
-              }),
+            { class: 'lista notteL' },
+            ...s.passi.map(([k, t, , c]) =>
+              el('button', { on: premi('passoA', k) }, el('b', {}, t), el('span', {}, c), freccia()),
+            ),
           )
         : null,
+      // quello che chiude il momento resta in vista anche con tanti nomi
+      s.poi || s.passi
+        ? el(
+            'div',
+            { class: 'fondo' },
+            !s.passi && s.esito ? el('p', { class: 'esito', role: 'status' }, s.esito) : null,
+            s.poi ? el('div', { class: 'leggi' }, el('small', {}, 'Quando hanno finito leggi'), s.poi) : null,
+            ...pulsanti(s).slice(0, 1),
+          )
+        : null,
+      ...pulsanti(s).slice(s.poi || s.passi ? 1 : 0),
     ];
   },
   parola: s => (
