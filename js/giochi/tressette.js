@@ -757,7 +757,8 @@ G.tressette = {
     if (R.s === 'set') return tavUscito(R);
     if (R.s === 'gioco' && ['tira', 'scarta'].includes(R.p) && !R.po.every(robot) && robot(R.po[R.t]) && left() > 2) treTurno(R);
   },
-  senza: R => ['tira', 'scarta'].includes(R.p) && toccaT(R),
+  decide: ['tira', 'scarta'],
+  senza: R => G.tressette.decide.includes(R.p) && toccaT(R),
   end: R => {
     if (R.p === 'presa') return treRaccogli(R);
     if (R.p === 'conta') return treContati(R);

@@ -99,6 +99,26 @@ const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Fr
             );
         }
       }
+  // un nome con i segni del codice resta scritto com'è, anche nel titolo di chi vince o pareggia
+  for (const g of ['briscola', 'uno', 'blackjack', 'tressette', 'poker', 'scopa', 'scopone', 'burraco'])
+    for (const pari of ['uno', 'blackjack', 'tressette', 'poker', 'burraco'].includes(g) ? [0, 1] : [0]) {
+      const h = await p.evaluate(
+        ([g, pari]) => {
+          S.people.forEach((x, i) => (x.name = `<b>Q${i}</b>`));
+          S.tav = { burraco: { n: 3 }, scopa: { n: 3 }, tressette: { n: 3 }, briscola: { n: 3 } };
+          start(g);
+          if (S.R.s === 'prima') ACT.avvia();
+          if (S.R.s === 'set') ACT.tavV();
+          tavPremia(S.R, pari ? [0, 1] : 0);
+          render();
+          return (
+            document.querySelector('.tavlato h2, .tavlato .big')?.textContent || document.querySelector('.tavlato').textContent
+          );
+        },
+        [g, pari],
+      );
+      if (!h.includes('<b>Q')) L.note('FALLITO', `${g}, ${pari ? 'pari' : 'vince uno'}: il nome non resta scritto com’è: ${h}`);
+    }
   console.log(`posti: 24 tavoli, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);

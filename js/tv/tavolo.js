@@ -115,6 +115,9 @@ const manoPresta = R => {
   if (!L.includes(R.pre)) R.pre = L.sort((a, b) => dopo(a) - dopo(b))[0];
   return R.pre || null;
 };
+// tocca a chi non ha un telefono e nessuno può prestarlo: la partita aspetta, non gioca nessuno al suo posto (js/tv/assenze.js).
+// G[g].decide dice in quali momenti chi tocca deve guardare la sua mano
+const manoFerma = R => !!G[R.g].decide?.includes(R.p) && manoSegreta(R) && !manoPresta(R);
 // la schermata di chi presta il telefono: prima lo passa, poi ci sono le carte dell'altro, alla fine se lo riprende
 const prestito = (R, id, f) => {
   const chi = manoPresta(R) === id && R.t;
@@ -161,7 +164,7 @@ const tavoloView = (R, lato) =>
   `<div class="tavolo"><div class="panno" id="panno"></div><div class="tavlato">${lato}</div></div>`;
 const turnoT = (R, t = 'Tocca a') => {
   const id = R.po[R.t];
-  return `<div class="tavturno">${av(id)}<p><small>${t}</small><b class="${name(id).length > 7 ? 'lungo' : ''}">${N(id)}</b></p>${robot(id) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
+  return `<div class="tavturno">${av(id)}<p><small>${t}</small><b class="${name(id).length > 7 ? 'lungo' : ''}">${N(id)}</b></p>${robot(id) || manoFerma(R) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
 };
 // le carte di chi gioca senza telefono: coperte finché non le chiede
 const manoTv = (R, a, carte, si = carte) => {
@@ -173,7 +176,7 @@ const manoTv = (R, a, carte, si = carte) => {
     return `<div class="tvmano">${
       p
         ? avviso(`<b>${N(p)}</b> passa il telefono a <b>${N(id)}</b>: le carte sono lì`, 'smartphone')
-        : `${avviso('Serve un telefono: le carte in mano non vanno sulla TV', 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}`
+        : `${avviso('Serve un telefono: le carte in mano non vanno sulla TV', 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}${manoFerma(R) ? row(btn('tavF', `Per ${N(id)} gioca il computer`)) : ''}`
     }</div>`;
   }
   return `<div class="tvmano">${mid('Tocca la carta da giocare', 'mu')}<div class="tvcarte n${Math.min(12, carte.length)}">${carte
@@ -256,6 +259,16 @@ Object.assign(ACT, {
     mischia(8);
   },
   tavV: () => S.R.s === 'set' && tavVia(S.R),
+  // niente telefono e nessuna voglia di aspettare: questa volta sceglie il computer
+  tavF: () => {
+    const R = S.R,
+      chi = name(R.po[R.t]);
+    if (R.s !== 'gioco' || !manoFerma(R)) return;
+    basta(R);
+    R.att = 0;
+    G[R.g].end(R);
+    say(`Per ${chi} ha giocato il computer`);
+  },
   tavQ: v => {
     if (S.R.passa) S.R.passa = +v ? { ...S.R.passa, ok: true } : null;
   },

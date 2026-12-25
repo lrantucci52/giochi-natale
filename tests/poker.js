@@ -734,12 +734,13 @@ const T = (n, c, x = '') => {
   );
   T('chi ha lasciato resta coperto', !(await nelDom()).length);
   await foto(p, 'pok_tv_scoperte');
-  for (let i = 0; i < 60 && !(await J(() => S.R.p === 'vince')); i++) await p.clock.runFor(50);
-  T(
-    'vince la scala reale di Ada',
-    await J(() => S.R.vinti[0] === 2060 && pokNome(S.R.val[0]) === 'Scala reale'),
-    await J(() => JSON.stringify([S.R.vinti, S.R.p])),
-  );
+  // il risultato si vede per mezzo secondo solo: fase e fiches si leggono insieme
+  let vinto = null;
+  for (let i = 0; i < 60 && !vinto; i++) {
+    await p.clock.runFor(50);
+    vinto = await J(() => (S.R.p === 'vince' ? [S.R.vinti[0], pokNome(S.R.val[0])].join() : null));
+  }
+  T('vince la scala reale di Ada', vinto === '2060,Scala reale', vinto);
   await att(300);
   await foto(p, 'pok_tv_vince');
   await foto(F[0], 'pok_tel_vince');
