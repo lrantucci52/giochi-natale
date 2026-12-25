@@ -365,6 +365,8 @@ Object.assign(V, {
       basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
       sopra =
         300 +
+        // le piacentine sono un po’ più alte
+        (s.m === 'p' ? 8 : 0) +
         (cop ? 34 : 0) +
         (s.s && innerHeight < 640 ? 10 : 0) +
         (s.ami ? 74 * s.ami.length : 0) +

@@ -23,7 +23,7 @@ css/                   stile, caricato in ordine numerico
   19 23 24             solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
-carte/                 le carte da gioco (napoletane: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
+carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi

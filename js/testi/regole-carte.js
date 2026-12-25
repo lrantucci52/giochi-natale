@@ -1,5 +1,6 @@
 // I regolamenti dei giochi di carte: li legge chi gioca, prima e durante la partita. REGOLE è dichiarato in js/testi/regole.js.
 // I nomi delle scelte sono le stesse parole dei pulsanti in opz(): così il regolamento segna da solo quelle di questa volta.
+const MAZZO_REGOLE = { t: 'Il mazzo', s: 'Carte napoletane o piacentine. Cambia solo il disegno.' };
 REGOLE.briscola = {
   scopo: 'Prendere le carte che valgono di più: con 61 punti su 120 si vince la mano.',
   chi: 'In 2, in 3, in 4 a coppie o in 6 in due squadre da tre.',
@@ -73,6 +74,7 @@ REGOLE.briscola = {
         ['No', 'Ognuno vede solo le sue.'],
       ],
     },
+    MAZZO_REGOLE,
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
   ],
   nostre: [
@@ -139,7 +141,7 @@ REGOLE.briscola = {
         ],
       },
     ],
-    mazzi = { t: 'Il mazzo', s: 'Carte napoletane o piacentine. Cambia solo il disegno.' },
+    mazzi = MAZZO_REGOLE,
     quanto = {
       t: 'Quanto si gioca',
       o: [
@@ -376,6 +378,7 @@ REGOLE.tressette = {
         ['Resta coperta', 'La vede solo chi la pesca.'],
       ],
     },
+    MAZZO_REGOLE,
     { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
   ],
   nostre: [

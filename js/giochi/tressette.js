@@ -293,7 +293,7 @@ const treContati = R => {
 const treScena = (R, t) => {
   const n = R.po.length,
     ch = Math.min(t.h * 0.23, t.w * 0.19),
-    c = ch * Mazzo.FORMA.n,
+    c = ch * Mazzo.FORMA[mazzoIt()],
     sm = n > 4 ? 0.58 : 0.64,
     cx = t.w / 2,
     cy = t.h / 2,
@@ -456,7 +456,7 @@ const treTel = (R, id) => {
       R.re.sco &&
       R.nuova.flatMap((c, j) => (j !== k && c != null ? [`${name(R.po[j])} ha pescato ${Mazzo.il(c)}`] : [])).join('. '),
     comune = {
-      m: 'n',
+      m: mazzoIt(),
       g: ['tressette', G.tressette.c],
       tav: R.tav.map(([j, c]) => [c, name(R.po[j])]),
       tx:
@@ -540,10 +540,12 @@ G.tressette = {
   prep: 1,
   telefoni: 1,
   sub: 'Si risponde al seme',
-  cerca: 'carte napoletane coppie buongioco napoletana busso striscio volo a perdere traversone',
+  cerca: 'carte napoletane piacentine coppie buongioco napoletana busso striscio volo a perdere traversone',
   ic: 'tressette',
   c: '#8a5a14',
-  mazzo: 'n',
+  get mazzo() {
+    return mazzoIt();
+  },
   parola: 'carte',
   tv: 'Le carte in mano sul telefono, il tavolo sulla TV.',
   tempi: { s: 'Per giocare una carta', L: [15, 30, 60], base: 30 },
@@ -718,10 +720,11 @@ G.tressette = {
             ],
           ]
         : []),
+      ...rigaMazzo(),
     ];
   },
   init: R => {
-    Mazzo.prendi('n');
+    Mazzo.prendi(mazzoIt());
     const n = G.tressette.quanti();
     R.pe = trePerde(n);
     siSiede(R, n, n === 4 && !R.pe);
