@@ -1,6 +1,6 @@
 // Parole a caso: tira fuori una o più parole, per i giochi che si fanno a voce. Non è una partita e non dà punti.
 // S.par: c il tipo ('' = di tutto), f la difficoltà (0 = tutte), n quante, chi la persona che le vede sul telefono ('' = tutti, sulla TV),
-// L quelle uscite adesso, via quelle già uscite, per non ripetersi. Le parole sono quelle dei giochi: qui si dice solo da dove prenderle.
+// L quelle uscite adesso, via quelle già uscite, per non ripetersi. Le parole sono quelle dei giochi, più poche altre in js/testi/parole.js.
 const PAR_TIPI = [
   ['Oggetti', [['impostore', 'Oggetto'], ['mimi', 'Oggetti']]],
   ['Animali', [['impostore', 'Animale'], ['mimi', 'Animali']]],
@@ -15,11 +15,14 @@ let parElenco = null; // [{ t, k tipo, l, f }], senza doppioni: si prepara la pr
 const parTutte = () => {
   if (parElenco) return parElenco;
   const viste = new Set();
-  parElenco = PAR_TIPI.flatMap(([, fonti], k) =>
-    fonti.flatMap(([g, c]) =>
-      TESTI[g].filter(x => (g === 'mimi' ? MIMI_K[x.k] : x.c) === c).map(x => ({ t: x.t, k, l: x.l, f: x.f })),
+  parElenco = [
+    ...TESTI.parole,
+    ...PAR_TIPI.flatMap(([, fonti], k) =>
+      fonti.flatMap(([g, c]) =>
+        TESTI[g].filter(x => (g === 'mimi' ? MIMI_K[x.k] : x.c) === c).map(x => ({ t: x.t, k, l: x.l, f: x.f })),
+      ),
     ),
-  ).filter(x => {
+  ].filter(x => {
     const t = semplice(x.t);
     return !viste.has(t) && viste.add(t);
   });
@@ -65,9 +68,9 @@ Object.assign(VIEW, {
           : c
             ? `${av(c.id)}${mid(`${n > 1 ? 'Le parole sono' : 'La parola è'} sul telefono di <b>${N(c.id)}</b>`)}`
             : mid('Il telefono scelto non è collegato: scegliete chi vede la parola', 'mu');
-    return `<div class="pescate"><div class="cartello n${n > 1 && !parNascosta() ? n : 1}" role="status">${sullo}</div>
-    ${row(btn('parN', !n ? (p.n > 1 ? 'Tira fuori le parole' : 'Tira fuori una parola') : p.n > 1 ? 'Altre parole' : 'Un’altra parola', 'pri grande'), n && parNascosta() ? btn('parM', 'Mostra a tutti') : '')}
-    <div class="row many partipi">${[['', 'Un po’ di tutto'], ...PAR_TIPI.map((x, i) => [i, x[0]])]
+    return `<div class="pescate"><div><div class="cartello n${n > 1 && !parNascosta() ? n : 1}" role="status">${sullo}</div>
+    ${row(btn('parN', !n ? (p.n > 1 ? 'Tira fuori le parole' : 'Tira fuori una parola') : p.n > 1 ? 'Altre parole' : 'Un’altra parola', 'pri grande'), n && parNascosta() ? btn('parM', 'Mostra a tutti') : '')}</div>
+    <div><div class="row many l">${[['', 'Un po’ di tutto'], ...PAR_TIPI.map((x, i) => [i, x[0]])]
       .map(
         ([i, t]) =>
           `<button class="chip nudo" data-a="parC" data-v="${i}" aria-pressed="${String(p.c) === String(i)}">${t}</button>`,
@@ -97,7 +100,7 @@ Object.assign(VIEW, {
             parNascosta() ? 'uno' : '',
           )}${parNascosta() ? `<div class="sottoz row many l">${con.map(x => chip(x.id, 'parP', x.id === p.chi)).join('')}</div>` : ''}</div>`
         : ''
-    }</div></div>`;
+    }</div></div></div>`;
   },
 });
 const parVia = () => {

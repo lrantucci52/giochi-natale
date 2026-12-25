@@ -34,7 +34,7 @@ const mimTempo = d => `${mimOra(d * 100)},${d % 10}`; // da decimi di secondo
 const mimValeT = R => (R.ms == null || R.nulla ? R.max * 10 : R.ms); // quanto si segna per questo turno, in decimi
 const mimTurno = R => (mimCrono(R) ? mimValeT(R) : mimConta(R, 'si'));
 // quanto ha una squadra, compreso il turno appena finito
-const mimDel = (R, t) => (R.pt[t.id] || 0) + (R.s === 3 && t.id === R.team ? mimTurno(R) : 0);
+const mimDel = (R, t) => (R.pt[t.id] || 0) + (t.id === R.team && (R.s === 3 || (R.s === 2 && !mimCrono(R))) ? mimTurno(R) : 0);
 const mimScritto = (R, n) => (mimCrono(R) ? mimTempo(n) : punti(n));
 // tocca alla squadra che ha giocato meno turni, nell'ordine estratto all'inizio
 const mimDopo = R => {
@@ -61,6 +61,8 @@ const MIM_ESITI = { si: ['Indovinata', 'check'], no: ['Non vale', 'x'], passo: [
 const mimLato = (R, t, vicini) => {
   const su = R.s < 9 ? t.id === R.team : R.w.includes(t.id),
     L = team(t.id),
+    quanti = Math.max(...mimSquadre().map(x => team(x.id).length)), // le due schede restano alte uguali
+    tanti = quanti > 5,
     n = mimFatti(R, t) + (R.s === 3 && t.id === R.team ? 1 : 0),
     prima = mimCrono(R) && !n; // senza tempi, zero sembrerebbe il migliore
   return `<div class="mimsq ${su ? 'su' : ''}" style="--h:${t.col}"><h3>${esc(t.name)}</h3><p class="mimn ${mimCrono(R) ? 'ore' : ''}">${prima ? '–' : mimCrono(R) ? mimTempo(mimDel(R, t)) : mimDel(R, t)}</p><small>${
@@ -70,9 +72,11 @@ const mimLato = (R, t, vicini) => {
       ? `<span class="mimgiri" role="img" aria-label="${n} turni fatti su ${R.per}">${Array.from({ length: R.per }, (_, i) => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span>`
       : ''
   }${
-    vicini && L.length <= 8
-      ? `<ul>${L.map(p => `<li class="${R.s < 3 && p.id === R.ps[0] ? 'ora' : ''}">${av(p.id)}<span>${N(p.id)}</span></li>`).join('')}</ul>`
-      : ''
+    !vicini
+      ? ''
+      : tanti
+        ? `<div class="mimfacce">${L.map(p => av(p.id)).join('')}</div>`
+        : `<ul>${L.map(p => `<li class="${R.s < 3 && p.id === R.ps[0] ? 'ora' : ''}">${av(p.id)}<span>${N(p.id)}</span></li>`).join('')}${'<li aria-hidden="true"></li>'.repeat(quanti - L.length)}</ul>`
   }</div>`;
 };
 // le squadre di qua e di là, il gioco in mezzo. Oltre sei squadre stanno in fila sotto
@@ -187,7 +191,7 @@ G.mimi = {
     if (R.s === 0)
       return mimCampo(
         R,
-        `${R.spa ? avviso('Spareggio: un turno a testa', 'swords') : ''}${cast(['Mima'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>`)}${portaView(f, '')}${btn('mimVia', R.resto ? 'Si riprende' : cr ? 'Via al cronometro' : `Via, ${aParole(R.max)}`, 'pri')}`,
+        `${R.spa ? avviso('Spareggio: un turno a testa', 'swords') : ''}${cast(['Mima'])}${mid(`Indovina la squadra <b>${N(R.team)}</b>`)}${portaView(f && !f.presta && here().some(p => p.team !== R.team && tel(p.id)) ? { t: `La parola è sul telefono di <b>${a}</b> e di chi controlla` } : f, '')}${btn('mimVia', R.resto ? 'Si riprende' : cr ? 'Via al cronometro' : `Via, ${aParole(R.max)}`, 'pri')}`,
       );
     if (R.s === 1) return mimCampo(R, `${count()}${mid(`Mima <b>${a}</b>`)}`);
     if (R.s === 2) {
@@ -195,7 +199,7 @@ G.mimi = {
         passi = mimPassi(R);
       return mimCampo(
         R,
-        `${cr ? `<div class="tempo"><div class="clock" id="mimT" role="timer">${mimOra(mimPassato(R))}</div>${mid(`Al massimo ${aParole(R.max)}`, 'mu')}</div>` : time()}${mid(`Mima <b>${a}</b>`)}${cr ? '' : big(punti(mimConta(R, 'si')))}${row(btn('mimE', 'Indovinata', 'ok', 'si'), btn('mimE', 'Non vale', '', 'no'), passi ? btn('mimE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.mimi[p.i].t)}</b>`, 'mu') : ''}`,
+        `${cr ? `<div class="tempo"><div class="clock" id="mimT" role="timer">${mimOra(mimPassato(R))}</div>${mid(`Al massimo ${aParole(R.max)}`, 'mu')}</div>` : time()}${mid(`Mima <b>${a}</b>`)}${cr ? '' : big(mimConta(R, 'si') === 1 ? '1 indovinata' : `${mimConta(R, 'si')} indovinate`)}${row(btn('mimE', 'Indovinata', 'ok', 'si'), btn('mimE', 'Non vale', '', 'no'), passi ? btn('mimE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.mimi[p.i].t)}</b>`, 'mu') : ''}`,
       );
     }
     if (R.s === 3) {

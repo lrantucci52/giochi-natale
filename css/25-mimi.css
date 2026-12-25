@@ -102,6 +102,16 @@
   color: #fff;
   font-weight: 700;
 }
+.mimsq li {
+  min-height: 2.6rem;
+}
+.mimfacce {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.1rem;
+}
 .mimi.piu .mimsq {
   padding: 1.1rem 0.9rem;
 }
@@ -146,17 +156,25 @@
 .mimfila .mimgiri {
   display: none;
 }
+.mimi.tante,
+.mimi.tante .mimc {
+  gap: 1rem;
+}
 /* parole a caso (js/tv/parole-caso.js) */
 .pescate {
   flex: 1;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 1.3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+  gap: 1.6rem 2.4rem;
+  align-items: center;
+}
+.pescate > div {
+  display: grid;
+  gap: 1.6rem;
+  min-width: 0;
 }
 .cartello {
-  width: min(100%, 64rem);
-  min-height: 15rem;
+  min-height: min(56vh, 40rem);
   padding: 1.6rem 2rem;
   border-radius: var(--r-l);
   background: var(--card);
@@ -164,31 +182,30 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 1rem;
   text-align: center;
 }
 .cartello .av {
-  font-size: 2.6rem;
+  font-size: 3.1rem;
 }
 .cartello.n1 .big {
   font-size: clamp(36px, 5.6rem, 260px);
 }
 .cartello.n3 .big {
-  font-size: clamp(24px, 3rem, 140px);
-}
-.cartello.n5 {
-  gap: 0.5rem;
+  font-size: clamp(24px, 3.4rem, 160px);
 }
 .cartello.n5 .big {
-  font-size: clamp(20px, 2.1rem, 100px);
+  font-size: clamp(20px, 2.5rem, 120px);
 }
-.pescate .lista {
-  width: min(100%, 48rem);
+div.pescate .pri {
+  font-size: 1.3rem;
+  padding: 0.75em 2em;
+  border-radius: var(--r-m);
 }
-.pescate .partipi {
-  max-width: 64rem;
+.pescate .lista > :has(.sottoz) {
+  flex-wrap: wrap;
 }
-.pescate .partipi .chip[aria-pressed="true"] {
+.pescate .chip[data-a="parC"][aria-pressed="true"] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -213,5 +230,17 @@
   .mimn.ore,
   .mimi.piu .mimn.ore {
     font-size: 2rem;
+  }
+  .pescate {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .cartello {
+    min-height: 13rem;
+  }
+}
+@media (max-width: 640px) {
+  .pescate .lista > div {
+    flex-wrap: wrap;
   }
 }
