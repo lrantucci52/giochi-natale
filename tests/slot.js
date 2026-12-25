@@ -90,11 +90,12 @@ const SOLO = process.env.SOLO;
     await J(() => {
       entra('Ciro', false);
       entra('Dora', false);
-      S.slot = { n: 5, b: 'secco' };
+      S.slot = { m: 'tutti', t: 3, n: 5, b: 'secco' };
       apri('slot');
       render({});
     });
     T('prima: due scelte in vista', (await p.locator('.prima .lista .seg').count()) === 2);
+    T('si sceglie come gira la macchina', await J(() => /Uno per tutti/.test(app.querySelector('[data-a=slotM][aria-pressed=true]').innerText) && fresh().slot.m === 'uno')); // prettier-ignore
     await p.click('[data-a=avvia]');
     await F[0].waitForSelector('.simboli');
     await L.att(1700);
@@ -287,19 +288,23 @@ const SOLO = process.env.SOLO;
       Macchina.monta = () => {};
       S.mute = true;
       for (let i = 0; i < 100; i++) {
-        S.slot = { n: 10, b: 'secco' };
+        S.slot = { m: i % 2 ? 'uno' : 'tutti', t: 3, n: 10, b: 'secco' };
         start('slot');
         const R = S.R;
         while (R.s !== 'fine') {
           for (const w of chiVota(R.b)) votato(w, [rnd(5), slotPuntate(slotHa(R, w))[rnd(slotPuntate(slotHa(R, w)).length)]]);
           if (R.s === 'punta') chiudiVoto();
-          slotTira(R);
-          slotDue(R);
-          if (R.s === 'terzo') {
-            for (const w of chiVota(R.b)) if (R.s === 'terzo') votato(w, rnd(2));
-            if (R.s === 'terzo') chiudiVoto();
-          }
-          slotConti(R);
+          do {
+            if (R.s === 'esito') slotAvanti(R);
+            if (R.s === 'conta') break;
+            slotTira(R);
+            slotDue(R);
+            if (R.s === 'terzo') {
+              for (const w of chiVota(R.b)) if (R.s === 'terzo') votato(w, rnd(2));
+              if (R.s === 'terzo') chiudiVoto();
+            }
+            slotConti(R);
+          } while (R.uno);
           for (const w in R.pt) if (!Number.isInteger(R.pt[w]) || R.pt[w] < 20) no.push(R.pt[w]);
           slotAvanti(R);
         }
@@ -310,13 +315,126 @@ const SOLO = process.env.SOLO;
     }).catch(e => ['errore ' + e.message.slice(0, 200)]);
     T('cento partite: punti sempre interi, mai sotto 20', !lunghe.length, lunghe.slice(0, 5).join());
   }
+  /* OGNUNO IL SUO GIRO: due telefoni, uno a voce */
+  if (SOLO !== 'misure') {
+    const F = [];
+    // si riparte da una pagina pulita: le cento partite finte lasciano in giro centinaia di coriandoli
+    await J(() => {
+      S.people = [];
+      S.view = 'home';
+      S.R = null;
+      render({});
+    });
+    await L.att(600);
+    await p.reload();
+    await p.waitForFunction(() => S.net?.codice);
+    for (const n of ['Eva', 'Fabio']) {
+      const f = await L.phone(b, cod, n, { bot: false });
+      F.push(f);
+      await f.fill('#nome', n);
+      await f.click('.btn.pri');
+      await f.locator('.edav .btn.pri').click();
+    }
+    await J(() => {
+      entra('Gino', false);
+      S.slot = { m: 'uno', t: 2, n: 5, b: 'secco' };
+      start('slot');
+      render({});
+    });
+    const id = await J(() => S.people.map(x => x.id)),
+      stato = f => f.evaluate(() => JSON.stringify(schermo)),
+      // il giro di chi è di turno, con il risultato scelto qui: L i tre simboli, rischia 0 o incassa 1
+      gira = async (L2, k) => {
+        await J(L2 => {
+          slotTira(S.R);
+          S.R.f = L2.map((s, r) => Slot.RULLI[r].indexOf(s));
+          render({});
+        }, L2);
+        await fino(() => ['terzo', 'esito'].includes(S.R.s));
+        await J(k => S.R.s === 'terzo' && (votato(S.R.coda[0], k), render({})), k);
+        return fino(() => S.R.s === 'esito');
+      },
+      pt = () => J(() => S.people.map(x => S.R.pt[x.id]).join());
+    const giro = L2 =>
+      J(L2 => {
+        S.people.forEach((x, k) => L2[k] && (S.R.b.v[x.id] = L2[k]));
+        chiudiVoto();
+        // l'ordine a pari punti è a caso: qui lo si decide
+        S.R.coda.sort(
+          (a, b) => S.R.pt[a] - S.R.pt[b] || S.people.findIndex(x => x.id === a) - S.people.findIndex(x => x.id === b),
+        );
+        slotLeva(S.R);
+        render({});
+      }, L2);
+    T('i giri sono quelli a testa', await J(() => S.R.uno === 1 && S.R.di === 2));
+    await giro([
+      [0, 50],
+      [1, 100],
+      [2, 20],
+    ]);
+    T('tocca a uno solo', await J(i => S.R.s === 'leva' && S.R.ps.join() === i, id[0]));
+    await F[0].waitForSelector('.pomot');
+    T('chi viene dopo lo sa', await legge(F[1], 'Dopo tocca a te.'));
+    T('la leva non ce l’ha', !(await F[1].locator('.pomot').count()));
+    await gira([0, 0, 1], 1);
+    // due ciliegie: 0,3×6,7 + 0,7×2 = 3,41 volte 50 = 170
+    T('Eva incassa: valgono solo per lei', (await pt()) === '220,100,100', await pt());
+    T('lo legge sul telefono', await legge(F[0], 'Hai vinto 120!'));
+    T('chi aspetta non vede risultati suoi', !/"fine"/.test(await stato(F[1])));
+    await p.screenshot({ path: OUT + 'slot_uno_esito.png' });
+    T('poi va avanti da sola: tocca a Fabio', await fino(i => S.R.s === 'leva' && S.R.ps[0] === i, id[1]));
+    T('a Eva resta il suo risultato', /"fine"/.test(await stato(F[0])));
+    await gira([0, 0, 0], 0);
+    T('tre ciliegie non sono il suo tris', await J(() => !slotFesta(S.R) && !Macchina.box.className.includes('festasl')));
+    T('Fabio resta a secco e riparte da 20', (await pt()) === '220,20,100', await pt());
+    T('beve solo lui', /Fabio a secco/.test((await p.innerText('.slotsotto')).replace(/\s+/g, ' ')) && (await legge(F[1], 'Un sorso'))); // prettier-ignore
+    await fino(i => S.R.s === 'leva' && S.R.ps[0] === i, id[2]);
+    T('per chi è a voce il tasto è sulla TV', (await p.locator('[data-a=slotT]').count()) === 1);
+    // se va via mentre gira la sua, la puntata non conta e il giro finisce
+    await J(i => {
+      slotTira(S.R);
+      ACT.off(i);
+      fixup();
+      render({});
+    }, id[2]);
+    T(
+      'va via mentre gira: la puntata non conta',
+      (await J(() => S.R.s)) === 'conta' && (await pt()) === '220,20,100',
+      await pt(),
+    );
+    await L.att(3500);
+    T('e il giro interrotto non torna', (await J(() => S.R.s)) === 'conta');
+    T('la classifica del giro', await J(() => app.querySelectorAll('.gradu > div').length === 3));
+    await J(i => (ACT.off(i), slotAvanti(S.R), render({})), id[2]);
+    /* secondo giro, con il sorso al tris: comincia chi ha meno punti */
+    await J(() => (S.slot.b = 'tris'));
+    const ordine = await J(() => {
+      for (const x of S.people) S.R.b.v[x.id] = [2, 20];
+      chiudiVoto();
+      render({});
+      return S.R.coda.map(i => S.R.pt[i]).join();
+    });
+    T('comincia chi ha meno punti', ordine === '20,100,220', ordine);
+    await gira([2, 2, 2], 0);
+    T('il tris d’uva di Fabio paga 29 volte', (await pt()) === '220,580,100', await pt());
+    T('la TV lo festeggia', await J(() => Macchina.box.className.includes('festasl') && /Tris per Fabio/.test(app.querySelector('.slotg .big').innerText))); // prettier-ignore
+    T('bevono gli altri', (await legge(F[0], 'Un sorso')) && !/"beve":(1|true)/.test(await stato(F[1])));
+    await p.reload();
+    T('pagina ricaricata: tocca al prossimo', await fino(i => S.R?.s === 'leva' && S.R.ps[0] === i, id[2], 15000));
+    T('nessuno la tira: parte da sola', await fino(() => S.R.s !== 'leva', 0, 9000));
+    await fino(() => S.R.s === 'esito', 0, 20000);
+    await fino(i => S.R.s === 'leva' && S.R.ps[0] === i, id[0]);
+    await gira([0, 1, 3], 0);
+    T('hanno girato tutti: la classifica del giro', await fino(() => S.R.s === 'conta'));
+    T('e poi quella finale, da sola', await fino(() => S.R.s === 'fine', 0, 15000));
+  }
   /* LE MISURE: tutto in una schermata */
   if (SOLO !== 'gioco')
     for (const [w, h] of [
       [1920, 1080],
       [1366, 768],
     ])
-      for (const [persone, voce, guarda] of [
+      for (const [persone, voce, guarda, uno] of [
         [2, 2],
         [6, 6, 1],
         [6, 3],
@@ -324,15 +442,20 @@ const SOLO = process.env.SOLO;
         [10, 0],
         [30, 30],
         [30, 0],
+        [2, 2, 0, 1],
+        [6, 6, 1, 1],
+        [10, 5, 0, 1],
+        [30, 30, 0, 1],
+        [30, 0, 0, 1],
       ]) {
         await p.setViewportSize({ width: w, height: h });
         const m = await J(
-          ([persone, voce, guarda]) => {
+          ([persone, voce, guarda, uno]) => {
             S.people = [];
             for (let k = 0; k < persone; k++) entra(['Massimiliano', 'Pier Alessandro', 'Persona'][k % 3] + ' ' + k, false);
             S.people.slice(voce).forEach(x => (x.tel = 'finto'));
             if (guarda) S.people.forEach(x => (x.f = 1)); // la fascia «State solo guardando» toglie posto
-            S.slot = { n: 5, b: 'secco' };
+            S.slot = { m: uno ? 'uno' : 'tutti', t: 3, n: 5, b: 'secco' };
             start('slot');
             render({});
             const r = [],
@@ -364,7 +487,7 @@ const SOLO = process.env.SOLO;
             render({});
             alta('leva');
             slotTira(R);
-            R.f = [0, 0, 1].map((s, r) => Slot.RULLI[r].indexOf(s));
+            R.f = [0, 0, 1].map((s, r) => Slot.RULLI[r].indexOf(uno && !s ? R.gio[R.coda[0]][0] : s));
             render({});
             alta('gira');
             slotDue(R);
@@ -375,14 +498,25 @@ const SOLO = process.env.SOLO;
             render({});
             alta('ferma');
             slotConti(R);
-            R.secchi = w.slice(0, 3);
+            R.secchi = uno ? [R.coda[0]] : w.slice(0, 3);
             render({});
             alta('esito');
+            if (uno) {
+              R.f = R.f.map((f, r) => Slot.RULLI[r].indexOf(R.gio[R.coda[0]][0]));
+              R.vin[R.coda[0]] = 8234567;
+              render({});
+              alta('tris');
+              for (const i of slotGioca(R)) R.vin[i] = 1234;
+              R.coda = [];
+              slotLeva(R);
+              render({});
+              alta('conta');
+            }
             return [...new Set(r)];
           },
-          [persone, voce],
+          [persone, voce, guarda, uno],
         ).catch(e => ['errore ' + e.message.slice(0, 200)]);
-        T(`${w}×${h}, ${persone} persone, ${voce} a voce${guarda ? ', solo per guardare' : ''}: tutto in vista, la macchina non si muove`, !m.length, m.slice(0, 6).join(' | ')); // prettier-ignore
+        T(`${w}×${h}, ${persone} persone, ${voce} a voce${guarda ? ', solo per guardare' : ''}${uno ? ', un giro a testa' : ''}: tutto in vista, la macchina non si muove`, !m.length, m.slice(0, 6).join(' | ')); // prettier-ignore
       }
   console.log(`slot: ${ok} giuste, errori ${L.err.length}`);
   L.err.forEach(e => console.log('!!', e));

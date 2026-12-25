@@ -1017,7 +1017,7 @@ REGOLE.schedina = {
 };
 REGOLE.slot = {
   scopo: 'Avere più punti degli altri all’ultimo giro.',
-  chi: 'Da 2 persone. La macchina è una sola, e gira per tutti.',
+  chi: 'Da 2 persone. La macchina è una sola, sulla TV.',
   parti: [
     ['Si punta', [
       'Si parte tutti con 100 punti.',
@@ -1025,7 +1025,9 @@ REGOLE.slot = {
       'Si può cambiare finché non si gira. Le puntate degli altri si vedono solo dopo.',
     ]],
     ['Si gira', [
-      'La leva la tira uno di voi, a turno. Non cambia il risultato: ogni rullo ha 20 caselle e si può fermare su ognuna.',
+      'Con «Ognuno il suo giro» si gira a turno e ognuno ha il suo risultato. Comincia chi ha meno punti, chi è in testa gira per ultimo.',
+      'Con «Uno per tutti» la macchina gira una volta sola, e il risultato vale per tutti. La leva la tira uno di voi, a turno.',
+      'Chi tira la leva non cambia il risultato: ogni rullo ha 20 caselle e si può fermare su ognuna.',
       'Conta solo la riga in mezzo. Se il tuo simbolo esce una volta riprendi la puntata; due o tre volte la moltiplichi per il numero scritto accanto.',
     ]],
     ['Incassare o rischiare', [
@@ -1042,8 +1044,9 @@ REGOLE.slot = {
     ]],
   ],
   scelte: [
-    { t: 'Quanti giri', s: 'Un giro dura circa mezzo minuto.' },
-    { t: 'Chi beve un sorso', o: [['Chi resta a secco', 'chi scende sotto 20 punti'], ['Al tris', 'quando escono tre simboli uguali, chi aveva puntato su un altro'], ['Nessuno', 'si gioca solo per i punti']] },
+    { t: 'La macchina gira', o: [['Ognuno il suo giro', 'a turno, ognuno con il suo risultato'], ['Uno per tutti', 'una volta sola, lo stesso risultato per tutti']] },
+    { t: 'Quanti giri', s: 'Un giro dura circa mezzo minuto se è uno per tutti, 11 secondi a persona se ognuno ha il suo.' },
+    { t: 'Chi beve un sorso', o: [['Chi resta a secco', 'chi scende sotto 20 punti'], ['Al tris', 'quando escono tre simboli uguali, chi aveva puntato su un altro. Se ognuno ha il suo giro: quando uno fa tris con il suo simbolo, tutti gli altri'], ['Nessuno', 'si gioca solo per i punti']] },
   ],
   nostre: [
     'Nelle slot vere la macchina restituisce meno di quello che si punta, e alla lunga ci perde chi gioca. Qui ogni simbolo rende in media quello che si è puntato.',
