@@ -157,7 +157,7 @@ const V = {
               click: () => {
                 manda({ t: 'av', v: mioAv });
                 try {
-                  localStorage.setItem('giochi-natale-io', JSON.stringify({ n: s.me.n, av: mioAv }));
+                  if (!prof) localStorage.setItem('giochi-natale-io', JSON.stringify({ n: s.me.n, av: mioAv }));
                 } catch {}
                 mioAv = null;
                 const g = s.me.squadre && nuovo;
@@ -192,7 +192,7 @@ const V = {
       : null,
   ],
   nome: s => [
-    el('h1', {}, s.me ? 'Il tuo nome' : 'Ciao! Come ti chiami?'),
+    el('h1', {}, s.me ? 'Il tuo nome' : dentro && prof ? 'Chi gioca da qui?' : 'Ciao! Come ti chiami?'),
     s.err ? el('p', { class: 's', role: 'alert', style: 'color:var(--ac)' }, s.err) : null,
     modulo(
       'nome',
@@ -350,6 +350,7 @@ const V = {
                 on: { click: () => manda({ t: 'pausa', v: !s.me.off }) },
               }),
             ),
+            ...Profili.righe(s),
           ),
           el(
             'button',
@@ -366,7 +367,9 @@ const V = {
             'Torna al gioco',
           ),
         ]
-      : []),
+      : dentro && parent.profili.L.length > 1
+        ? [el('button', { class: 'btn', on: { click: () => parent.profili.togli(prof) } }, 'Annulla')]
+        : []),
   ],
   // si aspetta: di che gioco si parla, a chi tocca, come sto andando
   attesa: s => {

@@ -82,5 +82,5 @@ addEventListener('pointerdown', () => {
   if (!blocco || blocco.released) luce();
 });
 addEventListener('hashchange', () => location.reload());
-avvio();
-Visite.conta('telefono');
+if (!Profili.avvia()) avvio();
+if (!dentro) Visite.conta('telefono');
