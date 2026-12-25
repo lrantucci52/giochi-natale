@@ -72,9 +72,15 @@
 .sinchi {
   display: flex;
   align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   gap: 0.6rem;
 }
 .sinchi:empty {
+  display: none;
+}
+/* finché qualcuno la muove il suo nome basta: prende il posto di «la spostano dal telefono» */
+.sinchi:not(:empty) ~ [data-a='qui'] {
   display: none;
 }
 .sinchi svg {

@@ -305,9 +305,9 @@ G.sintonia = {
     });
     sinNuovo(R, ins ? null : R.ord[0]);
   },
-  fa: R => ({ 0: 'comincia', 2: 'pensa a un indizio', 3: 'sposta la lancetta e la ferma', 4: 'può ripensarci', 5: 'va avanti' })[R.s],
+  fa: R => ({ 0: 'comincia', 2: 'pensa a un indizio', 3: 'sposta la lancetta', 4: 'può ripensarci', 5: sinAltri(R).some(t => !R.lr[t.id]) ? 'sceglie il lato' : 'scopre il bersaglio' })[R.s],
   inTanti: R =>
-    ({ 3: 'Spostate la lancetta e fermatela', 4: 'Potete ancora ripensarci', 5: 'Le altre squadre scelgono da che parte è il centro' })[R.s],
+    ({ 3: 'Spostate la lancetta', 4: 'Potete ancora ripensarci', 5: 'Le altre squadre scelgono' })[R.s],
   view: R => {
     const a = N(R.ps[0]),
       sq = R.ins ? '' : `la squadra <b>${N(R.team)}</b>`,
@@ -359,7 +359,7 @@ G.sintonia = {
         manca = L.filter(t => !R.lr[t.id]);
       return sinCampo(
         R,
-        `${testa}${sinQuadro(R)}<div class="sinpie">${L.length ? `<p class="mid">Il centro è più a sinistra o più a destra della lancetta?</p><div class="sinscelte ${L.length > 3 ? 'fitte' : ''}">${L.map(t => sinLatoTv(R, t)).join('')}</div>` : mid('La lancetta è ferma')}${
+        `${testa}${sinQuadro(R)}<div class="sinpie">${L.length ? `<p class="mid">Il centro è più a sinistra o più a destra della lancetta?</p><div class="row sinscelte ${L.length > 3 ? 'fitte' : ''}">${L.map(t => sinLatoTv(R, t)).join('')}</div>` : mid('La lancetta è ferma')}${
           manca.length ? btn('sinScopri', 'Scopri lo stesso', 'sm', 'ora') : btn('sinScopri', 'Scopri il bersaglio', 'pri')
         }${nulla}</div>`,
       );

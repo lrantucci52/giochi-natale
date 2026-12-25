@@ -138,6 +138,7 @@ node tests/tressette.js                      Tressette: ogni regola e variante, 
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
+node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,telefoni,misure)
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole
 node tests/varianti.js                       ogni variante cambia davvero la partita

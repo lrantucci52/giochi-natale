@@ -325,6 +325,26 @@ const telefoni = async b => {
   tempi.sort((a, b) => a - b);
   console.log(`  dal dito alla TV: metà delle volte entro ${tempi[tempi.length >> 1]} ms, sempre entro ${tempi.at(-1)} ms; filo diretto: ${await mio.evaluate(() => !!Manopola.filo?.pronto)}`);
   T('in diretta', tempi[tempi.length >> 1] < 150, tempi);
+  // la rete non lascia aprire il filo diretto: passa dai messaggi di sempre, un po' più lenta ma in diretta
+  await mio.evaluate(() => {
+    Manopola.chiudi();
+    Manopola.provo = true;
+    segni.length = 0;
+  });
+  await p.evaluate(() => (segni.length = 0));
+  await dito('touchStart', x, y);
+  for (let i = 1; i <= 25; i++) {
+    await dito('touchMove', x - 10 - i * 4, y);
+    await att(40);
+  }
+  await att(400);
+  const lenti = new Map(await mio.evaluate(() => segni)),
+    giri = (await p.evaluate(() => segni)).filter(([n]) => lenti.has(n)).map(([n, t]) => t - lenti.get(n));
+  await dito('touchEnd');
+  console.log(`  senza filo diretto: ${giri.length} movimenti in un secondo, il più lento dopo ${Math.max(...giri)} ms`);
+  T('anche senza filo diretto si muove in diretta', giri.length >= 7 && Math.max(...giri) < 400, giri);
+  T('e arriva dove l’ho lasciata', await p.evaluate(n => S.R.lan === n, await mio.evaluate(() => Manopola.meta)));
+  await att(1300);
   // un tocco secco la porta lì
   await dito('touchStart', q.x + q.width * 0.2, q.y + q.height * 0.5);
   await dito('touchEnd');

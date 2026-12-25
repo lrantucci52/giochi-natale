@@ -8,7 +8,7 @@ const Lancetta = {
   n: {}, // l'ultimo movimento di ogni telefono: quelli arrivati in ritardo non contano
   fili: {},
   // l'ha in mano qualcun altro?
-  presa: id => Lancetta.chi && Lancetta.chi !== id && Date.now() - Lancetta.da < 1200,
+  presa: id => !!Lancetta.chi && Lancetta.chi !== id && Date.now() - Lancetta.da < 1200,
   ora: () => (S.view === 'game' && S.R?.g === 'sintonia' && (S.R.s === 3 || S.R.s === 4) && !inPausa() ? S.R : null),
   arriva(tid, m) {
     const R = Lancetta.ora(),
@@ -41,7 +41,10 @@ const Lancetta = {
   // sotto il quadrante: chi la sta muovendo
   nome() {
     const e = $('#sinchi');
-    if (e) e.innerHTML = sinChi();
+    if (!e) return;
+    const vuota = !e.innerHTML;
+    e.innerHTML = sinChi();
+    if (vuota) Lancetta.adatta(S.R); // la riga è appena comparsa
   },
   // ai telefoni dei compagni e di chi ha dato l'indizio, poche volte al secondo: lì si muove da sola fino al punto dopo
   dillo(R) {
