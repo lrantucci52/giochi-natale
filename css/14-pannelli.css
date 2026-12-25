@@ -285,6 +285,10 @@ body:has(#side:not([hidden])) #msg {
   margin: 0 auto 0.4rem;
   max-width: 78rem;
 }
+.assenti ~ .stage,
+#app:has(> .assenti) {
+  --fascia: 5rem;
+}
 .assenti > .i {
   color: var(--yw);
 }

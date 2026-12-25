@@ -652,6 +652,10 @@
   background: #5654d6;
   color: #fff;
 }
+/* quanto posto toglie una fascia alle pagine alte come lo schermo (cavalli, oca, schedina) */
+body:has(#occhio:not(:empty)) {
+  --fascia: 4.2rem;
+}
 #occhio:empty {
   display: none;
 }
