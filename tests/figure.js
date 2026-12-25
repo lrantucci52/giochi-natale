@@ -7,7 +7,7 @@ const fs = require('fs'),
   OGGETTI = path.join(__dirname, 'out/oggetti'),
   FONTE = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/';
 // [oggetto, x, y del centro, grandezza, gradi]; dal fondo a davanti, foglio 560 × 420.
-// Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore
+// Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore, i dadi dado:numero e bicchiere:0
 const F = {
   // la prima pagina: aggiungere giocatori, dare un’occhiata
   gruppo: [
@@ -39,6 +39,10 @@ const F = {
   rovescio: [
     ['upside-down_face', 205, 215, 285, -8],
     ['cross_mark', 400, 235, 190, 8],
+  ],
+  sintonia: [
+    ['radio', 200, 235, 270, -8],
+    ['bullseye', 390, 215, 260, 8],
   ],
   mimi: [
     ['performing_arts', 215, 210, 290, -8],
@@ -140,6 +144,10 @@ const F = {
     ['party_popper', 185, 215, 220, -10],
     ['boxing_glove', 360, 230, 295, 6],
   ],
+  ruotone: [
+    ['ferris_wheel', 235, 215, 300, -4],
+    ['wrapped_gift', 425, 285, 170, 10],
+  ],
   slot: [
     ['slot_machine', 270, 225, 330, -4],
     ['cherries', 455, 300, 150, 10],
@@ -210,6 +218,11 @@ const F = {
     ['b:13', 285, 212, 178, -3],
     ['b:8', 410, 240, 178, 15],
   ],
+  bugiad: [
+    ['dado:5', 175, 285, 150, -14],
+    ['dado:3', 395, 295, 140, 12],
+    ['bicchiere:0', 285, 195, 270, 6],
+  ],
   blackjack: [
     ['f:0', 205, 200, 215, -12],
     ['f:25', 345, 215, 215, 8],
@@ -259,7 +272,7 @@ const prendi = async f => {
     for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
-        const { Mazzo, Fiches } = new Function(mazzi + '\nreturn { Mazzo, Fiches };')();
+        const { Mazzo, Fiches, Bugia } = new Function(mazzi + '\nreturn { Mazzo, Fiches, Bugia };')();
         document.documentElement.innerHTML = `<head><base href="${base}"><style>
           @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
           body { margin: 0; background: transparent }
@@ -275,7 +288,11 @@ const prendi = async f => {
                 ? `<img src="${f}">`
                 : m === 'fiche'
                   ? Fiches.svg(+v)
-                  : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                  : m === 'dado'
+                    ? Bugia.dado(+v)
+                    : m === 'bicchiere'
+                      ? Bugia.bicchiere('')
+                      : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;

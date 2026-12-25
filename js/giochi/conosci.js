@@ -290,6 +290,7 @@ Object.assign(ACT, {
     const R = S.R,
       a = R.ps[0];
     if (R.s === 4) return;
+    ripensabile(R);
     if (R.gr) give([...new Set(R.sel.flatMap(k => R.gr[k].ids))], 1);
     else if (R.f === 's') give(R.sel, 1);
     else {

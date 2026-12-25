@@ -5,9 +5,9 @@
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'raffica', 'rovescio', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
-  bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'vero', 'conosci', 'bevi', 'soldi']],
-  squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide veloci', ['schedina', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
+  bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
+  squadre: ['A squadre', ['tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
+  sfide: ['Sfide veloci', ['schedina', 'ruotone', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
@@ -31,11 +31,13 @@ const FRASI_G = {
   impostore: 'Tutti sanno la parola tranne uno: scoprite chi è',
   lupus: 'Di notte i lupi sbranano, di giorno si vota chi eliminare',
   bugia: 'Carte coperte: di’ la verità o menti, e chi ha torto rischia',
+  bugiad: 'Quanti dadi ci sono sotto tutti i bicchieri? Di’ di più, o non crederci',
   vero: 'Uno racconta un fatto suo: è vero o l’ha inventato?',
   conosci: 'Una domanda su uno di voi: chi lo conosce meglio?',
   bevi: 'Una domanda scomoda: dici la verità davanti a tutti o bevi',
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
+  sintonia: 'Un indizio solo: la squadra sposta la lancetta fino al bersaglio nascosto',
   mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
   intesa: 'In due danno una parola a testa, il terzo indovina',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
@@ -51,6 +53,7 @@ const FRASI_G = {
   navale: 'Trovate e affondate le navi dell’altra squadra',
   cavalli: 'Puntate su un cavallo e fate il tifo: chi perde beve un sorso',
   schedina: 'Pronosticate le partite dal telefono, poi guardatele sulla TV',
+  ruotone: 'Una ruota gigante con numeri e bonus: puntate dove volete',
   slot: 'Puntate su un simbolo e tirate la leva: a turno, o un giro per tutti',
   bomba: 'Di’ una cosa giusta e passala prima che scoppi',
   cinque: 'Tre risposte in cinque secondi',
@@ -85,11 +88,13 @@ const DURATE = {
   impostore: 10,
   lupus: 30,
   bugia: 10,
+  bugiad: 10,
   vero: 15,
   conosci: 15,
   bevi: 10,
   soldi: 10,
   tabu: 15,
+  sintonia: 25,
   mimi: 15,
   intesa: 15,
   chi: 15,
@@ -106,6 +111,7 @@ const DURATE = {
   cavalli: 5,
   schedina: 10,
   slot: 8,
+  ruotone: 9,
   bomba: 10,
   cinque: 10,
   stress: 10,
@@ -144,7 +150,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot ruotone mai bevi tabu impostore sintonia nomi mimi disegna carte trivia probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

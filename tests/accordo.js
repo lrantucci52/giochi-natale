@@ -9,6 +9,8 @@ const pulito = t =>
   t
     .replace(/^[\s\S]*?(?=Se finisse adesso|Nessuno ha giocato)/, '') // Schedina: il campo e la telecronaca riprendono dall'ultimo gol
     .replace(/\d+:\d\d|\b\d+\s*(secondi|secondo|s)\b/g, '#')
+    // Sintonia: chi sta muovendo la lancetta in questo istante
+    .replace(/La sposta (?!no)\S+(?= )(?= \S+ (o|sposta|ferma)| Fermiamola| Aspettate)|Trascinala: sulla TV si muove con te/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 const accordo = async ({ p, tel, cod, k, note }) => {
@@ -17,9 +19,14 @@ const accordo = async ({ p, tel, cod, k, note }) => {
         // i secondi che scorrono non contano
         const testo = s => {
           const e = document.querySelector(s),
-            o = [...e.querySelectorAll('#clock, .clock')].map(x => x.innerText);
-          return o.reduce((t, x) => (x ? t.replace(x, '#') : t), e.innerText);
+            o = [...e.querySelectorAll('#clock, .clock')].map(x => [x, x.innerHTML]);
+          // si toglie dal suo posto: cercato nel testo, un 1 poteva essere quello di «10 punti»
+          for (const [x] of o) if (x.innerText) x.textContent = '#';
+          const t = e.innerText;
+          for (const [x, h] of o) x.innerHTML = h;
+          return t;
         };
+        if (S.R?.g === 'sintonia') Lancetta.lascia(Lancetta.chi); // chi la muove in questo istante non si salva
         const per = {};
         for (const t in S.phones) if (P(S.phones[t].pid)) per[P(S.phones[t].pid).name] = JSON.stringify(Tel.schermo(t));
         const R = { ...S.R };

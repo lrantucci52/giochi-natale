@@ -32,6 +32,21 @@ const QUANTE = +process.argv[2] || 150;
         ACT[R.poi]();
       }
     };
+    // alla pari: ci si mette d'accordo o si tira a sorte. Restituisce chi è uscito, o niente se il gioco non l'ha chiesto
+    const decide = (R, fra) => {
+      if (R.s !== 'pari' || [...R.pari.fra].sort().join() !== [...fra].sort().join())
+        return void errori.push(R.g + ': parità non chiesta');
+      if (caso(2)) {
+        const x = fra[caso(2)];
+        ACT.pariS(x);
+        ACT.pariOk();
+        return x;
+      }
+      ACT.pariM();
+      const [x] = R.pari.presi;
+      pariFine(R);
+      return x;
+    };
     // votano quasi tutti; torna i voti presi per buoni
     const vota = (R, che) => {
       const v = {};
@@ -271,7 +286,10 @@ const QUANTE = +process.argv[2] || 150;
             y = Object.values(v).filter(i => i === z).length;
           if (a in v || z in v) errori.push('sfide: vota chi gioca');
           const pari = Object.values(v).filter(i => i === 'x').length;
-          if (x === y || pari >= Math.max(x, y)) (dai(a, 1), dai(z, 1));
+          if (!Object.keys(v).length)
+            (ACT.sfide(a), dai(a, 2)); // nessun voto: si tocca sulla TV
+          else if (pari >= Math.max(x, y)) (dai(a, 1), dai(z, 1));
+          else if (x === y) dai(decide(R, [a, z]), 2);
           else dai(x > y ? a : z, 2);
           return [R.ps, v];
         },
@@ -288,7 +306,8 @@ const QUANTE = +process.argv[2] || 150;
             si = Object.values(v).filter(x => x === 'si').length,
             no = Object.values(v).length - si;
           if (a in v) errori.push('cinque: si giudica da solo');
-          if (si >= no) dai(a, 1);
+          if (!Object.keys(v).length) (ACT.cinque(1), dai(a, 1));
+          else if (si === no ? decide(R, ['si', 'no']) === 'si' : si > no) dai(a, 1);
           return v;
         },
       ],
@@ -305,7 +324,8 @@ const QUANTE = +process.argv[2] || 150;
             si = Object.values(v).filter(x => x === 'si').length,
             no = Object.values(v).length - si;
           if (z in v) errori.push('bevi: si giudica da solo');
-          if (si >= no) dai(z, 1);
+          if (!Object.keys(v).length) (ACT.beviG(1), dai(z, 1));
+          else if (si === no ? decide(R, ['si', 'no']) === 'si' : si > no) dai(z, 1);
           return v;
         },
       ],
@@ -320,52 +340,6 @@ const QUANTE = +process.argv[2] || 150;
         },
       ],
       // uno o più impostori, con chi non vota, parità e parola indovinata: si gioca fino alla fine
-      impostore: [
-        4,
-        (R, dai) => {
-          R.reg.voti = caso(2) ? 'fine' : 'uno';
-          R.reg.vince = caso(2);
-          const log = [R.imp, R.reg, []],
-            giusti = {},
-            fuori = [];
-          let salvo = null;
-          for (let k = 0; k < 60 && R.s !== 5; k++) {
-            if (R.s === 3) {
-              if (caso(2)) salvo = R.top;
-              ACT.impW(salvo ? 1 : 0);
-              continue;
-            }
-            if (R.s !== 2) {
-              R.s = 1;
-              ACT.impA();
-            }
-            const v = {},
-              rivota = R.ri;
-            for (const i of [...R.b.who]) {
-              const O = opzioni(R.b, i);
-              if (caso(8)) votato(i, (v[i] = O[caso(O.length)][0]));
-              if (v[i] === i || fuori.includes(i) || fuori.includes(v[i]))
-                errori.push('impostore: voto a se stessi o a chi è fuori');
-            }
-            chiudiVoto();
-            log[2].push(v);
-            const { L } = primi1(v);
-            if (L.length > 1 && !rivota) continue; // si rivota: questo non conta
-            for (const i in v) if (R.imp.includes(v[i])) giusti[i] = (giusti[i] || 0) + 1;
-            if (L.length === 1) fuori.push(L[0]);
-            via(R);
-          }
-          if (R.s !== 5) errori.push('impostore: non finisce');
-          if (salvo && R.reg.vince) dai(salvo, 3);
-          else {
-            for (const i in giusti) dai(i, giusti[i]);
-            for (const i of R.imp) if (!fuori.includes(i)) dai(i, 2);
-            if (salvo) dai(salvo, 1);
-          }
-          log.push({ salvo, fuori });
-          return log;
-        },
-      ],
       trivia: [
         2,
         (R, dai, id) => {

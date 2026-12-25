@@ -30,7 +30,7 @@ module.exports = () => {
   const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
-    if (!b || PALESI.includes(R.g)) return [];
+    if (!b || PALESI.includes(R.g) || b.type === 'rnP') return []; // e nel Ruotone ognuno vede quale pacco hanno preso gli altri
     const L = Object.keys(b.v),
       r = [];
     if (b.barre) {
@@ -113,6 +113,17 @@ module.exports = () => {
             },
           ]
         : [],
+    // dove si ferma la ruota, dove cade la pallina e se la slitta regge sono già estratti mentre si guarda l'animazione
+    ruotone: R =>
+      R.s === 'gira'
+        ? [{ che: 'dove si ferma la ruota', vede: [], fa: r => (r.f = (r.f + 7) % 48) }]
+        : R.s === 'cade'
+          ? [{ che: 'dove cade la pallina', vede: [], fa: r => (r.per = r.per.map(x => 24 - x)) }]
+          : R.s === 'vola'
+            ? [{ che: 'se la slitta cade', vede: [], fa: r => (r.su = r.su ? 0 : 1) }]
+            : R.s === 'apre'
+              ? [{ che: 'che cosa c’è nei pacchi', vede: [], fa: r => ((r.pac = [...r.pac].reverse()), (r.mul = {})) }]
+              : [],
     // dove si ferma il terzo rullo è già estratto mentre si sceglie se incassare
     slot: R =>
       R.s === 'terzo'
@@ -154,7 +165,7 @@ module.exports = () => {
         : []),
     ],
     impostore: R => {
-      if (![0, 1, 1.5, 2, 'svela'].includes(R.s)) return R.s === 3 ? parolaImp(R) : [];
+      if (R.s === 5) return [];
       // chi è già fuori si è scoperto: lo scambio si fa tra chi è ancora in gioco
       const vivi = R.ps.filter(i => !R.fuori.includes(i)),
         a = R.imp.find(i => vivi.includes(i)),
@@ -167,6 +178,17 @@ module.exports = () => {
             fa: r => (r.imp = r.imp.map(i => (i === a ? b : i))),
           },
         ];
+      if (!a) return parolaImp(R); // si è appena scoperto l'ultimo: resta segreta solo la parola
+      // scritte tutti insieme: finché non ci sono tutte, ognuno sa solo la sua
+      const k = impK(R);
+      if (impCoperta(R, k))
+        for (const i of vivi)
+          if (R.par[i]?.[k])
+            r.push({
+              che: 'la parola scritta da uno',
+              vede: [i, ...ospiti(R)],
+              fa: r => (r.par[i][k] = lunga(r.par[i][k])),
+            });
       if (R.boh)
         r.push({
           che: 'quanti sono gli impostori',
@@ -211,6 +233,31 @@ module.exports = () => {
             ['t'],
           )
         : [],
+    // dov'è il bersaglio lo sa solo chi dà l'indizio; da che parte hanno detto le altre squadre, in tre o più, si vede quando si scopre
+    sintonia: R => {
+      if (R.s < 1 || R.s > 5) return [];
+      const r = [
+        {
+          che: 'dov’è il bersaglio',
+          vede: R.s < 3 ? sinPorta(R)?.su || [] : [R.ps[0]],
+          fa: r => (r.t = (r.t + 700) % 1801),
+        },
+      ];
+      if (R.s === 1)
+        r.push({
+          che: 'le coppie tra cui sceglie',
+          vede: sinPorta(R)?.su || [],
+          fa: r => (r.due = r.due.map(i => (i + 9) % TESTI.sintonia.length)),
+        });
+      const [x] = Object.keys(R.lr);
+      if (R.s === 5 && x && sinSquadre().length > 2)
+        r.push({
+          che: 'il lato scelto da una squadra',
+          vede: team(x).map(p => p.id),
+          fa: r => (r.lr[x] = r.lr[x] === 's' ? 'd' : 's'),
+        });
+      return r;
+    },
     stress: R =>
       R.s < 2
         ? R.qs.slice(R.s ? R.k : 0).map(i => ({
@@ -471,6 +518,15 @@ module.exports = () => {
             { che: 'dov’è il colpo buono', vede: [], fa: r => r.tam.forEach(t => (t.b = 5 - t.b)) },
           ]
         : [],
+    // un dado sotto il bicchiere cambia numero: lo sa solo chi lo ha
+    bugiad: R =>
+      R.s === 'gioco' && R.p === 'tira' && !R.guarda
+        ? bugVivi(R).map(k => ({
+            che: 'i dadi',
+            vede: [R.po[k], ...inMano(R, k)],
+            fa: r => (r.dadi[k][0] = 7 - r.dadi[k][0]),
+          }))
+        : [],
     // la carta scambiata è una del mazzo: la TV non deve cambiare. Chi ha contestato un +4 vede le carte di chi l'ha giocato
     uno: R =>
       R.s === 'gioco' && !['conta', 'dopo'].includes(R.p) && !R.guarda && R.mz.length
@@ -566,7 +622,7 @@ module.exports = () => {
       return [
         {
           che: 'la parola, mentre prova a dirla',
-          vede: R.ps.filter(i => i !== R.top),
+          vede: [...sanno.filter(i => i !== R.top), ...(R.detta ? [R.top] : []), ...ospiti(R)], // se resta un altro impostore, lui no
           fa: () => testo(x, 't'),
         },
       ];

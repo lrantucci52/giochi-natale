@@ -4,7 +4,7 @@ const tel = id => !!P(id)?.tel && !P(id).senza,
   conTel = L => L.filter(p => tel(p.id)),
   anyTel = () => conTel(here()).length > 0;
 // barre: i voti che crescono sulla TV, js/tv/barre.js
-// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, mio { chi: l'opzione che non può votare }, type scegli|testo|numero|meme (testo sopra o dentro la foto: js/comune/scritte.js)
+// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, tanti: quanti nomi dà ognuno (il voto è un elenco; finché non è pieno sta in b.par), mio { chi: l'opzione che non può votare }, type scegli|testo|numero|meme (testo sopra o dentro la foto: js/comune/scritte.js)
 const apriVoto = (R, b) => {
   R.b = { type: 'scegli', v: {}, k: 'b' + ++S.bn, ...b, who: b.who.map(p => p.id || p) };
   R.man = null;
@@ -28,7 +28,16 @@ const votato = (id, v) => {
   // vale per i telefoni e per chi vota a voce
   const b = S.R?.b;
   if (!b || !b.who.includes(id)) return false;
-  if (b.type === 'scegli' && !opzioni(b, id).some(o => o[0] === v)) return false;
+  if (b.tanti) {
+    if (!Array.isArray(v)) return false;
+    // un nome in più prende il posto del primo toccato; finché ne manca uno non è un voto
+    v = [...new Set(v)].filter(x => opzioni(b, id).some(o => o[0] === x)).slice(-b.tanti);
+    (b.par ||= {})[id] = v;
+    if (v.length < b.tanti) {
+      delete b.v[id];
+      return true;
+    }
+  } else if (b.type === 'scegli' && !opzioni(b, id).some(o => o[0] === v)) return false;
   if (b.type === 'testo') {
     v = String(v).trim().slice(0, 90);
     if (!v) return false;
@@ -51,7 +60,7 @@ const votato = (id, v) => {
   if (n === w.length) {
     if (b.corre) basta(R);
     rullo(0.8);
-    traPoco(R, 800, () => R.b === b, chiudiVoto);
+    traPoco(R, 800, () => R.b === b && chiVota(b).every(i => i in b.v), chiudiVoto);
   }
   return true;
 };
@@ -81,12 +90,12 @@ const votoView = R => {
   return `${b.corre ? time('breve') : ''}<div class="vota ${file ? 'folla file' : folla ? 'folla' : st ? 'stretta' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${file ? '' : N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, folla || st > 1)}
   ${
     m
-      ? `<div class="card">${mid(`${N(m)} ${b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${
+      ? `<div class="card">${mid(`${N(m)} ${b.tanti ? `vota: ${b.tanti} nomi` : b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${
           b.type === 'scegli'
             ? `<div class="row many">${(b.nomi ? opzioni(b, m) : b.o)
                 .map(
                   ([v, t]) =>
-                    `<button class="chip ${b.nomi ? '' : 'nudo'}" style="background:var(--fill)" data-a="manV" data-v="${esc(v)}">${b.nomi ? av(v) : ''}${esc(t)}</button>`,
+                    `<button class="chip ${b.nomi ? '' : 'nudo'}" ${b.par?.[m]?.includes(v) ? '' : 'style="background:var(--fill)"'} data-a="manV" data-v="${esc(v)}" ${b.tanti ? `aria-pressed="${!!b.par?.[m]?.includes(v)}"` : ''}>${b.nomi ? av(v) : ''}${esc(t)}</button>`,
                 )
                 .join('')}</div>`
             : b.type === 'meme' && fotoDi(R.foto).b
@@ -103,7 +112,9 @@ const votoView = R => {
 };
 const conta = b => {
   const c = {};
-  Object.values(b.v).forEach(v => (c[v] = (c[v] || 0) + 1));
+  Object.values(b.v)
+    .flat()
+    .forEach(v => (c[v] = (c[v] || 0) + 1));
   return c;
 };
 const primi = c => {
@@ -119,6 +130,13 @@ Object.assign(ACT, {
       o = opzioni(R.b, R.man).find(x => String(x[0]) === v);
     // si vedono tutte: se mancasse la sua, si capirebbe qual è
     if (!o) return say('Questa non si può votare: scegline un’altra');
+    if (R.b.tanti) {
+      const L = [...(R.b.par?.[R.man] || [])];
+      toggle(L, o[0]);
+      votato(R.man, L);
+      if (R.man in R.b.v) R.man = null;
+      return;
+    }
     votato(R.man, o[0]);
     R.man = null;
   },
@@ -136,9 +154,11 @@ Object.assign(ACT, {
   },
   dueM: () => {
     const R = S.R;
+    ripensabile(R);
     meta1(R, Object.fromEntries(here().map(p => [p.id, R.sel.includes(p.id) ? 'a' : 'b'])), R.g === 'lati' ? 3 : 0);
   },
   uno: v => {
+    ripensabile(S.R);
     give([v], 1);
     S.R.s = 3;
   },

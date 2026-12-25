@@ -11,8 +11,8 @@ const tastiDi = s => [
   ...(s.na && s.o ? s.o.map(o => [s.na, o[0]]) : []),
   ...(s.passi || []).map(x => ['passoA', x[0]]),
 ];
-// passare alla domanda dopo: lo può fare chi ha appena risposto, ma anche la TV, così non si resta mai fermi
-const DI_TUTTI = ['sapA'];
+// passare alla domanda dopo, o a chi parla dopo: lo può fare chi ha appena risposto, ma anche la TV, così non si resta mai fermi
+const DI_TUTTI = ['sapA', 'impD'];
 // ha il telefono in mano e funziona
 const attivo = p => !!p?.tel && !p.off && !p.senza && !!S.phones[p.tel] && !Tel.perso(p);
 // { mio: 'azione|valore' → di chi è, pc: azioni che restano sul computer }

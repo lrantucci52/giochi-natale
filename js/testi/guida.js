@@ -63,7 +63,8 @@ const GUIDA = {
   numero: ['Scrivi il tuo numero sul telefono. Gli altri non lo vedono.', 'TV: Vince chi si è avvicinato di più.'],
   impostore: [
     'Tieni premuto per leggere la parola. Chi non ce l’ha è l’impostore.',
-    'Ognuno dice una parola collegata, poi si discute e si vota chi stava fingendo.',
+    'La TV mostra l’ordine. Quando tocca a te di’ una sola parola collegata.',
+    'Poi si discute e si vota chi stava fingendo. Chi è più votato è fuori.',
   ],
   lupus: [
     'Tocca la carta per scoprire chi sei. Non farla vedere a nessuno.',
@@ -100,6 +101,11 @@ const GUIDA = {
     'Fai indovinare la parola alla tua squadra senza dire le cinque vietate.',
     'Gli avversari vedono la stessa carta: se te ne scappa una toccano «Taboo!».',
   ],
+  sintonia: [
+    'Solo tu vedi il bersaglio tra i due estremi. Dai un indizio che stia proprio lì.',
+    'La tua squadra sposta la lancetta con il dito: sulla TV si muove in diretta.',
+    'TV: Si scopre il bersaglio: 4 punti al centro, poi 3 e 2. Gli altri 1 punto se il lato era giusto.',
+  ],
   mimi: [
     'Uno mima, senza parlare. La parola sta sul suo telefono e su quello di chi controlla.',
     'TV: Finito il tempo si contano le parole indovinate. Poi tocca all’altra squadra.',
@@ -117,6 +123,7 @@ const GUIDA = {
     'Si tocca una casella e si spara: chi colpisce continua. Vince chi affonda tutta la flotta.',
   ],
   schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
+  ruotone: ['Tocca dove vuoi puntare, anche su più posti: ogni tocco mette una fiche.', 'Se esce un bonus a cui avevi puntato, si gioca anche dal telefono.'],
   slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
   cavalli: ['Punta su un cavallo. Quello che vince meno spesso vale più punti.', 'TV: Poi si corre, e si fa il tifo.'],
   bomba: [
@@ -144,6 +151,10 @@ const GUIDA = {
   bugia: [
     'La TV dice a che carta si gioca. Metti da una a tre carte coperte: possono essere quelle, o una bugia.',
     'Non credi a chi ha giocato prima di te? Tocca «Bugiardo!». Chi ha torto preme il grilletto.',
+  ],
+  bugiad: [
+    'Vedi solo i tuoi dadi. Di’ quanti ce ne sono con lo stesso numero sotto tutti i bicchieri, sempre più di chi ha parlato prima.',
+    'TV: Qualcuno non ci crede: si alzano i bicchieri e si contano. Chi ha torto perde una vita.',
   ],
   blackjack: [
     'Punta con le fiches. Sono finte, e tutti partono con le stesse.',

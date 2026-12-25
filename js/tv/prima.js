@@ -54,7 +54,7 @@ const primaOpz = g => {
         S.diff,
       ),
     ]);
-  if (!S.prova)
+  if (!S.prova && !o.senzaPunti)
     poi.push([
       'Punti',
       inGara(g) ? 'Valgono per la classifica della serata' : 'Solo per divertirsi, la classifica non cambia',

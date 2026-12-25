@@ -86,11 +86,13 @@ const fresh = () => ({
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   raf: { m: '', g: 0, c: 0, e: 0, via: [] }, // Otto al volo: 'soli' o 'sq' (vuoto = lo decide quanti siete), turni a testa (0 = consigliati), 1 se la categoria la sceglie chi legge, 1 se l'errore toglie un punto, categorie già giocate
   rov: { n: 21 }, // Tutto sbagliato: quante domande di fila (21, 15 o 10)
+  sin: { m: 'squadre', p: 10, carte: 7, lato: 1, rec: 1, w: 'normale' }, // Sintonia: a 'squadre' o tutti 'insieme', punti per vincere, coppie se si gioca insieme, 1 se le altre squadre dicono sinistra o destra, 1 se chi fa centro e resta dietro gioca ancora, bersaglio 'largo' | 'normale' | 'stretto'
   mim: { m: 'timer', g: 0, r: 0 }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
   sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere, chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
+  rn: { n: 10, b: 'zero' }, // Ruotone: quanti giri, chi beve: chi resta a 'zero', al 'bonus' chi non ci aveva puntato, 'no' nessuno
   // Slot: ognuno il suo giro ('uno') o uno per tutti ('tutti'), quanti giri in ognuno dei due modi (t, n), chi beve:
   slot: { m: 'uno', t: 3, n: 10, b: 'secco' }, // chi resta a 'secco', al 'tris' chi non ce l'ha, 'no' nessuno
   tav: {}, // giochi di carte: { gioco: scelte fatte prima di iniziare } (js/tv/tavolo.js)
@@ -170,7 +172,9 @@ const fresh = () => ({
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [], d: 2 }, // Trivia: quante domande, secondi, categorie (nessuna = tutte), quanto vale l’ultima (2 il doppio, 1 come le altre)
-  imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, voti: 'fine', vince: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), giri di parole (0 = deciso da noi), infiltrato, votazioni, 1 se vince chi, scoperto, indovina la parola
+  // L'impostore: sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), parole nel primo giro (0 = deciso da noi), infiltrato,
+  // e le altre scelte, spiegate in js/giochi/impostore.js; L l'ordine scelto l'ultima volta
+  imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, par: 'voce', ord: 'caso', voto: 'uno', fine: 'avanti', ind: true, L: [] },
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi

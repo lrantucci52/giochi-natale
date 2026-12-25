@@ -64,6 +64,7 @@ const chiGriglia = R => {
 const chiTurno = R => R.sq[R.t],
   chiRestano = (R, a) => R.c.length - (R.via[a] || []).length;
 const chiAvanti = R => {
+  if (!R.vinti.length) ripBasta();
   R.q = null;
   // chi ha sbagliato il nome ha perso: se resta uno solo, vince lui
   const vivi = R.sq.filter(i => !R.out[i]);
@@ -90,6 +91,7 @@ const chiAvanti = R => {
 };
 const chiProva = (R, i) => {
   const a = chiTurno(R);
+  ripensabile(R);
   R.prova = i;
   R.f = 'esito';
   if (R.seg[dopo(R, a)] === i) {
@@ -271,14 +273,16 @@ G.chi = {
     if (R.f === 'esito') {
       const si = R.vinti.includes(a) && R.seg[b] === R.prova,
         x = R.c[R.prova];
-      return `${stato}${mid(`${N(a)} dice`)}${chiFaccia(x, 'grande')}${big(esc(x.t))}${mid(si ? 'Giusto! Era il personaggio segreto.' : `No, non è il personaggio. ${R.out[a] ? `${N(a)}: partita finita.` : 'Al prossimo giro saltano il turno.'}`)}${btn('chiN', 'Avanti', 'pri')}`;
+      return `${stato}${mid(`${N(a)} dice`)}${chiFaccia(x, 'grande')}${big(esc(x.t))}${mid(si ? 'Giusto! Era il personaggio segreto.' : `No, non è il personaggio. ${R.out[a] ? `${N(a)}: partita finita.` : 'Al prossimo giro saltano il turno.'}`)}${row(btn('chiN', 'Avanti', 'pri'), ripTasto())}`;
     }
     const testa =
       R.f === 'chiede'
         ? mid(`<b>${N(a)}</b> fa una domanda a <b>${N(b)}</b>${R.q == null ? '' : `: «${CHI_DOMANDE[R.q].t}»`}`)
         : R.f === 'abbassa'
-          ? mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, abbassate i personaggi esclusi`)
-          : mid(`${N(a)}, quale nome dite?${S.chiN === 'perso' ? ' Se sbagliate avete perso' : ''}`);
+          ? mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, ${T(a) ? 'abbassate' : 'abbassa'} i personaggi esclusi`)
+          : mid(
+              `${N(a)}, quale nome ${T(a) ? 'dite' : 'dici'}?${S.chiN === 'perso' ? (T(a) ? ' Se sbagliate avete perso' : ' Se sbagli hai perso') : ''}`,
+            );
     return `${stato}${testa}${chiScacchiera(R, a, R.f === 'tenta' ? 'chiPr' : 'chiT')}${
       R.f === 'chiede'
         ? row(
@@ -288,7 +292,7 @@ G.chi = {
             altro(btn('chiH', 'Suggerisci una domanda', 'sm'), btn('chiR', 'Non si può dire', 'sm', -1)),
           )
         : R.f === 'abbassa'
-          ? btn('chiN', 'Fatto', 'pri')
+          ? row(btn('chiN', 'Fatto', 'pri'), ripTasto())
           : btn('chiP', 'Ci ripensano')
     }`;
   },
@@ -352,7 +356,13 @@ G.chi = {
           v: 'facce',
           k: `cp${R.id}.${R.n}`,
           t: 'Chi è?',
-          s: S.chiN === 'perso' ? 'Attenti: se sbagliate avete perso.' : 'Se sbagliate saltate il prossimo turno.',
+          s: T(a)
+            ? S.chiN === 'perso'
+              ? 'Attenti: se sbagliate avete perso.'
+              : 'Se sbagliate saltate il prossimo turno.'
+            : S.chiN === 'perso'
+              ? 'Attenzione: se sbagli hai perso.'
+              : 'Se sbagli salti il prossimo turno.',
           my: null,
           o: caselle().filter(([i]) => !R.via[a].includes(i)),
         };
@@ -381,6 +391,12 @@ G.chi = {
         'Guarda la TV.',
       );
     }
+    // chi ha sbagliato il nome non gioca più, ma il suo personaggio è ancora da scoprire
+    if (R.out[a])
+      return attendi(
+        T(a) ? 'Siete fuori' : 'Sei fuori',
+        `Tocca a ${name(t)}. ${T(a) ? 'Rispondete' : 'Rispondi'} ancora alle domande sul personaggio.`,
+      );
     return attendi(
       a === t
         ? 'Tocca alla tua squadra'
@@ -499,6 +515,7 @@ Object.assign(ACT, {
       R.n++;
       return say('Non si può dire: fate un’altra domanda');
     }
+    ripensabile(R);
     R.risp = +v;
     R.f = 'abbassa';
   },

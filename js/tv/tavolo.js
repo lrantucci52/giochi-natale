@@ -127,7 +127,7 @@ const ridai = (R, id) =>
         k: `rd${R.id}.${R.nr}.${R.passa.t}`,
         t: 'Ridai il telefono a',
         w: name(id),
-        s: 'Così non vedi le sue carte.',
+        s: `Così non vedi ${G[R.g].dadi ? 'i suoi dadi' : 'le sue carte'}.`,
         b: [['tavQ', 0, `Sono ${name(id)}`, 'pri']],
       }
     : null;
@@ -137,13 +137,15 @@ const prestito = (R, id, f) => {
   if (chi !== false) {
     if (R.passa?.t !== chi || R.passa.su !== id) R.passa = { t: chi, su: id, ok: false };
     const n = name(R.po[chi]);
-    if (R.passa.ok) return { ...f(R.po[chi]), s: `Le carte di ${n}` };
+    if (R.passa.ok) return { ...f(R.po[chi]), s: `${G[R.g].dadi ? 'I dadi' : 'Le carte'} di ${n}` };
     return {
       v: 'parola',
       k: `ps${R.id}.${R.nr}.${R.mosse}.${chi}`,
       t: 'Passa il telefono a',
       w: n,
-      s: 'Le sue carte appaiono qui, le tue restano nascoste.',
+      s: G[R.g].dadi
+        ? 'I suoi dadi appaiono qui, i tuoi restano nascosti.'
+        : 'Le sue carte appaiono qui, le tue restano nascoste.',
       b: [['tavQ', 1, `Sono ${n}`, 'pri']],
       tu: 1,
     };
@@ -179,8 +181,11 @@ const manoTv = (R, a, carte, si = carte) => {
     const p = manoPresta(R);
     return `<div class="tvmano">${
       p
-        ? avviso(`<b>${N(p)}</b> passa il telefono a <b>${N(id)}</b>: le carte sono lì`, 'smartphone')
-        : `${avviso('Serve un telefono: le carte in mano non vanno sulla TV', 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}${manoFerma(R) ? row(btn('tavF', `Per ${N(id)} gioca il computer`)) : ''}`
+        ? avviso(
+            `<b>${N(p)}</b> passa il telefono a <b>${N(id)}</b>: ${G[R.g].dadi ? 'i dadi' : 'le carte'} sono lì`,
+            'smartphone',
+          )
+        : `${avviso(`Serve un telefono: ${G[R.g].dadi ? 'i dadi' : 'le carte in mano'} non vanno sulla TV`, 'smartphone')}${S.net ? `<div class="qrpoco">${qr()}<p>${codice()}</p></div>` : ''}${manoFerma(R) ? row(btn('tavF', `Per ${N(id)} gioca il computer`)) : ''}`
     }</div>`;
   }
   return `<div class="tvmano">${mid('Tocca la carta da giocare', 'mu')}<div class="tvcarte n${Math.min(12, carte.length)}">${carte

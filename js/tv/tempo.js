@@ -105,6 +105,7 @@ const onTick = () => {
   basta(R);
   if (R.b?.corre) chiudiVoto();
   else if (R.s === 'svela') ACT[R.poi]();
+  else if (R.s === 'pari' && R.pari?.presi) pariFine(R);
   else G[R.g].end(R);
   render({});
 };
@@ -113,7 +114,7 @@ const onTick = () => {
 Object.assign(ACT, {
   timer: v => {
     const R = S.R;
-    R.s = { impostore: 1.5, cinque: 2 }[R.g] || 1;
+    R.s = { cinque: 2 }[R.g] || 1;
     clock(+v);
     if (R.g === 'cinque') beep(880);
   },

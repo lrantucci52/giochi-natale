@@ -49,7 +49,13 @@ const perche = R =>
     tabu: 'La carta la vede solo chi parla',
     raffica: 'Domande e risposte le vede solo chi legge',
     rovescio: 'Domande e risposte le vede solo chi legge',
-  })[R.g] || (G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : 'La parola la vede solo chi fa indovinare');
+    sintonia: 'Il bersaglio lo vede solo chi dà l’indizio',
+  })[R.g] ||
+  (G[R.g].dadi
+    ? 'I dadi sotto il bicchiere non vanno sulla TV'
+    : G[R.g].parola === 'carte'
+      ? 'Le carte in mano non vanno sulla TV'
+      : 'La parola la vede solo chi fa indovinare');
 const serveTel = R =>
   `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
@@ -140,6 +146,7 @@ const segretoVoto = (R, id, k, base) => {
 const custodito = id => {
   const R = S.view === 'game' && S.R;
   if (!R || ['prima', 'set', 'fine'].includes(R.s) || R.g === 'disegna') return false;
+  if (R.g === 'sintonia') return R.s > 0 && R.s < 6 && R.ps[0] === id; // sa dov’è il bersaglio
   if (!(G[R.g].segreto || G[R.g].parola === 'carte' || ['chi', 'navale'].includes(R.g))) return false;
   const sq = P(id)?.team;
   return dentro(R, id) || (R.g === 'lupus' && S.lup.narr === id) || (!!T(sq) && capo(sq) === id && dentro(R, sq));

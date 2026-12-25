@@ -100,6 +100,7 @@ Object.assign(ACT, {
       e = S.numS ? sotto : tutti,
       m = Math.min(...e.map(x => Math.abs(x[1] - a)));
     if (!tutti.length) return say('Scrivete almeno un numero');
+    ripensabile(R);
     R.sel = e.filter(x => Math.abs(x[1] - a) === m).map(x => x[0]);
     give(R.sel, 1);
     R.s = 3;

@@ -29,6 +29,8 @@ const disLettere = R =>
     )
     .join(' ');
 const disFine = (R, chi) => {
+  // chi l'ha detta si può sempre rivedere: anche se il tempo è finito prima del tocco
+  ripensabile({ ...R, s: 'chi' });
   R.win = chi || null;
   if (chi) {
     segnaP(R, chi, 2);
@@ -117,13 +119,15 @@ G.disegna = {
         R.s === 'disegna'
           ? `${mid(`Disegna <b>${N(a)}</b>`)}${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(btn('disN', 'Mostra la parola', 'sm'))}`
           : R.s === 'chi'
-            ? `${mid('Chi l’ha detta per primo?')}${pick(others(a), 'disChi', [])}${btn('disNo', 'Nessuno, si continua', 'sm')}`
-            : `${mid('Era', 'mu')}${big(esc(R.w), R.w.length > 14 ? 'l' : '')}${R.win ? `<div class="row">${tag(R.win, '<b>+2</b>')}${tag(a, '<b>+1</b>')}</div>` : mid('Non l’ha presa nessuno')}${btn('disA', R.turno + 1 < R.tot ? 'Avanti' : 'Chi ha vinto?', 'pri')}${graduatoria(R, 5)}`;
+            ? `${mid('Chi l’ha detta per primo?')}${pick(others(a), 'disChi', [])}${btn('disNo', R.rest == null ? 'Nessuno' : 'Nessuno, si continua', 'sm')}`
+            : `${mid('Era', 'mu')}${big(esc(R.w), R.w.length > 14 ? 'l' : '')}${R.win ? `<div class="row">${tag(R.win, '<b>+2</b>')}${tag(a, '<b>+1</b>')}</div>` : mid('Non l’ha presa nessuno')}${row(btn('disA', R.turno + 1 < R.tot ? 'Avanti' : 'Chi ha vinto?', 'pri'), ripTasto(R.win ? 'È un’altra persona' : 'L’avevano indovinata'))}${graduatoria(R, 5)}`;
     return carta
       ? lato
       : `<div class="quadro"><canvas id="foglio" aria-label="Il disegno di ${N(a)}"></canvas><div class="pila">${lato}</div></div>`;
   },
   dopo: R => Quadro.monta(R),
+  // il disegno torna in galleria quando si sceglie di nuovo
+  ripreso: R => Quadro.galleria.at(-1)?.w === R.w && Quadro.galleria.pop(),
   segreto: R => ({ l: 'Disegna', w: R.w || TESTI.disegna[R.tre[0]].t }),
   tel: (R, id) => {
     const a = R.ps[0],
@@ -153,7 +157,7 @@ G.disegna = {
         k: disK(R) + 'c',
         t: 'Chi l’ha detta per primo?',
         nomi: 1,
-        o: [...gente(others(a)), ['no', 'Nessuno, continuo']],
+        o: [...gente(others(a)), ['no', R.rest == null ? 'Nessuno' : 'Nessuno, continuo']],
         my: null,
       };
     return {
@@ -217,6 +221,8 @@ Object.assign(ACT, {
     beep(880, 0.3);
   },
   disNo: () => {
+    // il tempo era già finito, si stava solo rivedendo chi l'ha detta
+    if (S.R.rest == null) return disFine(S.R);
     S.R.s = 'disegna';
     play();
   },
@@ -226,6 +232,7 @@ Object.assign(ACT, {
   disX: () => premia(S.R),
   disA: () => {
     const R = S.R;
+    ripBasta();
     R.turno++;
     R.carta = 0;
     if (R.turno >= R.tot) return premia(R);
