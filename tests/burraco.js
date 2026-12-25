@@ -135,6 +135,10 @@ const T = (n, c, x = '') => {
     ['p3 p4 p5 p6 p7 p8 *', 'sporco', 'sporco'],
     ['p3 p4 p5 p6 p7 p8 p9 *', 'sporco', 'semipulito'],
     ['p3 p4 p5 p6 p7 p8 p9 * pJ', 'sporco', 'semipulito'],
+    // con l'asso sopra il re le carte in fila dopo la matta diventano 7
+    ['pA p2 p3 p4 p5 p6 * p8 p9 p10 pJ pQ pK', 'sporco', 'semipulito'],
+    ['pA p2 p3 p4 p5 p6 p7 * p9 p10 pJ pQ', 'sporco', 'semipulito'],
+    ['pA p2 p3 p4 p5 * p7 p8 p9 p10 pJ pQ', 'sporco', 'sporco'],
     ['p3 p4 p5 p6 * p8 p9 p10', 'sporco', 'sporco'],
     ['pK pK cK cK fK fK qK', 'pulito', 'pulito'],
     ['pK pK cK cK fK fK qK *', 'sporco', 'semipulito'],

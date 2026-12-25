@@ -107,7 +107,8 @@ const carHtml = (parti, carte = [], anima = '') => {
     .map(([t, c]) =>
       c ? `<span class="buco ${t == null ? '' : 'pieno ' + anima}" style="--k:${k++}">${t == null ? '' : esc(t)}</span>` : esc(t),
     )
-    .join('');
+    .join('')
+    .replace(/(<span class="buco [^>]*><\/span>)([.,;:!?»…)]+)/g, '<span class="attacca">$1$2</span>'); // il punto non va a capo da solo
 };
 // sotto la frase, solo quello che ognuno ci ha messo: [[chi, carte, voti], …]; senza nomi durante il voto
 const carMesse = c => c.map(x => x[0].toUpperCase() + x.slice(1)).join(' / ');
@@ -205,7 +206,7 @@ G.carte = {
     if (R.s === 'gioca') {
       const L = carGioca(R),
         n = L.filter(p => p.id in R.gio).length;
-      return `${testa}${f(carHtml(R.parti))}<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${p.id in R.gio ? 'si' : ''}">${av(p.id)}${N(p.id)}</div>`).join('')}</div>${n ? '' : mid('Riempite il buco con le carte che avete sul telefono', 'mu')}${time('breve')}${row(n > 1 ? btn('carG', `Leggiamo: ${n} di ${L.length}`, n === L.length ? 'pri' : 'sm') : '', btn('carS', ico('shuffle') + 'Un’altra frase', 'sm'))}`;
+      return `${testa}${f(carHtml(R.parti))}<div class="vota ${L.length > 10 ? 'folla' : ''}">${L.map(p => `<div class="${p.id in R.gio ? 'si' : ''}">${av(p.id)}${N(p.id)}</div>`).join('')}</div>${n ? '' : mid('Riempite il buco con le carte che avete sul telefono', 'mu')}${time('breve')}${row(n > 1 ? btn('carG', `Leggiamo: ${n} di ${L.length}`, n === L.length ? 'pri' : 'sm') : '', btn('carS', ico('shuffle') + 'Un’altra frase', 'sm'))}`;
     }
     if (R.s === 'leggi') {
       const i = R.let[R.n];

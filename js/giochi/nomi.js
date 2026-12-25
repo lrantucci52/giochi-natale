@@ -275,7 +275,7 @@ const nomScriveView = R => {
           : `${nomPrimi(R) === 1 ? 'Il primo che scrive tutto fa' : `I primi ${nomPrimi(R)} che scrivono tutto fanno`} partire ${S.nom.p} secondi per gli altri`,
     R.stop ? '' : 'mu',
   )}
-  ${L.length ? `<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${R.w[p.id]?.f ? 'si' : n(p) ? 'vivo' : ''}">${av(p.id)}${N(p.id)}<small>${n(p)} di ${R.cat.length}</small></div>`).join('')}</div>` : ''}
+  ${L.length ? `<div class="vota ${L.length > 10 ? 'folla' : ''}">${L.map(p => `<div class="${R.w[p.id]?.f ? 'si' : n(p) ? 'vivo' : ''}">${av(p.id)}${N(p.id)}<small>${n(p)} di ${R.cat.length}</small></div>`).join('')}</div>` : ''}
   ${carta ? mid(L.length ? 'Chi è senza telefono scrive su un foglio' : 'Scrivete su un foglio, una parola per categoria', 'mu') : ''}
   ${row(S.nom.m === 'primo' && !R.stop ? btn('nomH', 'Qualcuno ha finito', carta ? 'pri' : '') : btn('nomS', 'Basta così', carta ? 'pri' : ''))}`;
 };

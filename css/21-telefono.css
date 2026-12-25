@@ -26,6 +26,7 @@ header button:first-child {
 }
 header button .av,
 header .apricm,
+header .p,
 header .libro {
   flex: none;
 }
@@ -51,7 +52,7 @@ header .p {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-@media (max-width: 400px) {
+@media (max-width: 360px) {
   header .apricm ~ .p span {
     display: none;
   }
