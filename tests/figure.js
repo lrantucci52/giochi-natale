@@ -75,6 +75,10 @@ const F = {
     ['money_bag', 170, 280, 185, -10],
     ['trophy', 345, 215, 310, 6],
   ],
+  fake: [
+    ['newspaper', 225, 225, 290, -8],
+    ['lying_face', 390, 250, 230, 8],
+  ],
   lingua: [
     ['speech_balloon', 195, 160, 210, -8],
     ['globe_showing_europe-africa', 360, 235, 285, 6],

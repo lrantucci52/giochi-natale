@@ -4,7 +4,7 @@
 // Ogni gioco sta in un tipo solo; la frase dice che cosa si fa, senza bisogno di aprire le regole.
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
-  quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
+  quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['schedina', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
@@ -23,6 +23,7 @@ const FRASI_G = {
   nomi: 'Esce una lettera: una parola per categoria, prima degli altri',
   trivia: 'Domande a raffica: quattro risposte, pochi secondi',
   sapientoni: 'Quiz a squadre: scegliete la categoria e quanto rischiare',
+  fake: 'Un titolo di giornale: è successo davvero o no?',
   lingua: 'Che lingua è? Cinque risposte, poi la traduzione',
   emoji: 'Trovate il titolo dalle faccine, vince chi lo dice prima',
   numero: 'La risposta è un numero: vince chi ci va più vicino',
@@ -75,6 +76,7 @@ const DURATE = {
   nomi: 20,
   trivia: 10,
   sapientoni: 25,
+  fake: 10,
   lingua: 10,
   emoji: 10,
   numero: 10,
@@ -140,7 +142,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot mai bevi tabu impostore nomi mimi disegna carte trivia fake probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

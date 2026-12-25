@@ -392,6 +392,32 @@ const QUANTE = +process.argv[2] || 150;
           return finale(pt, dai, R);
         },
       ],
+      fake: [
+        2,
+        (R, dai, id) => {
+          const pt = {},
+            fila = {};
+          fakAvanti(R);
+          for (let q = 0; R.s !== 'fine' && q < 30; q++) {
+            const scritte = R.L[R.q].map(i => TESTI.fake[i]),
+              // la giusta, rifatta dalle notizie e non da R.o
+              giusta = scritte.length > 1 ? R.o.findIndex(x => !scritte[x].v) : scritte[0].v ? 0 : 1;
+            for (const i of id) {
+              const k = caso(scritte.length > 1 ? 3 : 2);
+              if (caso(8)) fakRisponde(R, i, k);
+              else {
+                fila[i] = 0;
+                continue;
+              }
+              fila[i] = k === giusta ? (fila[i] || 0) + 1 : 0;
+              if (fila[i]) pt[i] = (pt[i] || 0) + (fila[i] >= 3 ? 2 : 1);
+            }
+            fakSvela(R);
+            ACT.fakA();
+          }
+          return finale(pt, dai, R);
+        },
+      ],
       lingua: [
         2,
         (R, dai, id) => {

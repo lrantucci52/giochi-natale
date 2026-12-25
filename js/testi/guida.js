@@ -52,6 +52,10 @@ const GUIDA = {
     'Chi è di turno sceglie una casella: più vale, più è difficile.',
     'Risponde a voce. Poi appare la risposta, e un altro dice se era giusta.',
   ],
+  fake: [
+    'È successo davvero? Tocca «Vera» o «Fake» sul telefono.',
+    'Poi si scopre che cos’è successo. Se vuoi, apri l’articolo.',
+  ],
   lingua: [
     'Che lingua è? Tocca la risposta sul telefono.',
     'TV: Poi provate a indovinare che cosa vuol dire. Chi ci riesce prende 1 punto in più.',

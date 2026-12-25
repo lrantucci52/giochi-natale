@@ -228,6 +228,22 @@ module.exports = () => {
           ]
         : [],
     trivia: R => (R.s === 'dom' ? quiz(R) : []),
+    // vera o falsa, e da dove viene, si sa solo dopo che hanno risposto tutti
+    fake: R =>
+      R.s === 'dom'
+        ? [
+            ...quiz(R),
+            {
+              che: 'se la notizia è vera',
+              vede: [],
+              fa: () =>
+                fakNotizie(R).forEach(d => {
+                  testo(d, 'v', 1 - d.v);
+                  for (const k of ['x', 'u', 'da', 'f']) testo(d, k);
+                }),
+            },
+          ]
+        : [],
     lingua: R => [
       ...(R.s === 'dom' ? quiz(R) : []),
       ...(['dom', 'ris'].includes(R.s)

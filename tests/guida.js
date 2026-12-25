@@ -69,6 +69,10 @@ const MOMENTI = {
     [`R.s==='tab'&&R.sq.some(i=>R.pt[i])`, `!!m.querySelector('.tabq button:not(:disabled)')`],
     [`R.s==='risp'`, `/detta giusta\\?/.test(m.innerText)&&!!m.querySelector('.btn')`],
   ],
+  fake: [
+    [`R.s==='dom'&&Object.keys(R.v||{}).length>1`, `!/Risposta data/.test(m.innerText)`],
+    [`R.s==='ris'&&R.bravi.length&&fakNotizie(R)[0].v`, `/Giusta/.test(m.innerText)`],
+  ],
   lingua: [
     [`R.s==='dom'&&Object.keys(R.v||{}).length>1`, `!/Risposta data/.test(m.innerText)`],
     [`R.s==='trad'`, null],
@@ -217,6 +221,7 @@ const fatti = {};
 // quando rispondono tutti in un lampo: Giulia aspetta, così si fotografa il suo telefono prima che risponda
 const ASPETTA = {
   trivia: `R.s==='via'||R.s==='dom'`,
+  fake: `R.s==='via'||R.s==='dom'`,
   lingua: `R.s==='via'||R.s==='dom'`,
   impostore: `R.s===2`,
   sfide: `R.s===2`,

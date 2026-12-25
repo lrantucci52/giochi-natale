@@ -43,10 +43,11 @@ const T = (n, c, x = '') => {
     for (const L of tutti) L.forEach((x, i) => typeof x === 'object' && (x.l = i % 2 ? 'h' : 's'));
     for (const d of [1, 2, 3]) {
       S.diff = d;
-      for (const g of Object.keys(G).filter(g => TESTI[g] && !['sapientoni', 'trivia', 'lingua', 'chi'].includes(g)))
+      for (const g of Object.keys(G).filter(g => TESTI[g] && !['sapientoni', 'trivia', 'lingua', 'fake', 'chi'].includes(g)))
         for (let i = 0; i < 400; i++) no(g, TESTI[g][deal(g)]);
       for (let i = 0; i < 25; i++) {
         triPesca(15).forEach(i => no('trivia', TESTI.trivia[i]));
+        [0, 1].forEach(v => fakPesca(v, 15).forEach(i => no('fake', TESTI.fake[i])));
         linPesca(10).forEach(i => no('lingua', TESTI.lingua[i]));
         no('missione', TESTI.missione[misPesca()]);
         const R = { filtro: 't', val: [100, 200, 300, 400, 500] };
