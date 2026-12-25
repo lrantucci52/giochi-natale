@@ -93,6 +93,7 @@
       "js/tv/prova.js",
       "js/tv/estrazioni.js",
       "js/tv/punti.js",
+      "js/tv/verdetto.js",
       "js/tv/squadre.js",
       "js/tv/capitani.js",
       "js/tv/squadre-gioco.js",

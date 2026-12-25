@@ -1,7 +1,7 @@
 // Gioca da sola i giochi fino in fondo, con telefoni e senza: TEL telefoni, VOCE persone senza telefono (in tutto al massimo 30), G giochi, GIRI.
 // SEGRETI=1: a ogni passo controlla che dalla TV e dai telefoni degli altri non si capisca niente di segreto (segreti-regole.js).
 // STACCA=1: ogni tanto un telefono si scollega davvero a metà partita e poi rientra; a volte si va avanti sulla TV, a volte lo si aspetta.
-// CATTIVI=1: nomi e risposte con dentro del codice.
+// CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
   fs = require('fs');
 const { err, note, NOMI, att } = L;
@@ -78,6 +78,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'poker'];
       return r.slice(0, 4);
     });
     if (L.CATTIVI) (await L.pulita(p)).forEach(x => note('TV ' + k, x));
+    if (process.env.ACCORDO && !k.endsWith('hold') && (await p.evaluate(() => S.view === 'game' && !shotOn)))
+      await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     const i = Math.floor(Math.random() * Math.max(1, tel.length));
     if (tel[i] && !visti.has('t' + k)) {

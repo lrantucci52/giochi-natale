@@ -72,6 +72,12 @@ G.vero = {
         : id === R.ps[0] && R.s === 2 && R.b
           ? attendi('Votano gli altri', 'Faccia impassibile: poi sveli tu.')
           : null,
+  mio: (R, id) => {
+    if (R.s !== 4 || !R.vt) return null;
+    const era = `Era ${R.ver ? 'vera' : 'falsa'}.`;
+    if (id === R.ps[0]) return R.nv ? [R.top ? 'Ci sono cascati!' : 'Non ci sono cascati', ''] : null;
+    return R.vt[id] ? [R.sel.includes(id) ? 'Indovinato!' : `${name(R.ps[0])} ti ha fregato!`, era] : null;
+  },
   suo: R => (R.s === 0 ? [[R.ps[0], 'timer']] : []),
   voto: (R, id, k, v) => {
     if (k === 'ver' + R.id && id === R.ps[0] && R.s < 2) R.ver = !!v;

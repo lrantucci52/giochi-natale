@@ -54,6 +54,8 @@ G.probabile = {
       ? `${testa}<div class="verdetto"><div class="eletto"><div class="facce f${Math.min(R.top.length, 3)}">${R.top.slice(0, 3).map(av).join('')}</div><p class="big ${R.top.length > 1 ? 'l' : ''}">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
       : `${testa}${big(NN(R.top))}${difesa(R)}${fine}`;
   },
+  mio: (R, id) =>
+    R.s === 4 && R.top.includes(id) ? ['Hanno scelto te!', R.end || R.rest != null ? 'Difenditi ad alta voce.' : ''] : null,
   chiuso: (R, b) => {
     R.ct = conta(b);
     R.vt = b.v;

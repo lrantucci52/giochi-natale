@@ -404,6 +404,7 @@ G.oca = {
       );
   },
   stessa: { ordine: 'corsa', tiro: 'corsa', tira: 'corsa', anda: 'corsa', casella: 'corsa' },
+  mio: (R, id) => (R.s === 'fine' ? finita([ocaDi(R, R.t).id], R.testa ? id : P(id)?.team) : null),
   tel: (R, id) => {
     const p = ocaDi(R, R.testa ? id : P(id)?.team);
     if (R.s === 'fine' || !p) return null;

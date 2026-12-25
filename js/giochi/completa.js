@@ -59,6 +59,13 @@ G.completa = {
       svela(R, 'compS');
     }
   },
+  mio: (R, id) => {
+    if (R.s === 7) return R.w.includes(id) ? ['La tua è piaciuta!', ''] : null;
+    if (R.s !== 5) return null;
+    const c = R.q[R.k];
+    if (id === c) return [R.win.length ? 'Ti hanno scoperto!' : 'Nessuno ti ha scoperto!', ''];
+    return id in R.bv ? [R.win.includes(id) ? 'Indovinato!' : 'Stavolta no', `L’ha scritta ${name(c)}.`] : null;
+  },
   svela: R => `${card(esc(R.vt[R.q[R.k]]), '', 'l')}${suspense('L’ha scritta')}`,
 };
 

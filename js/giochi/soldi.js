@@ -52,6 +52,7 @@ G.soldi = {
       ],
     }),
   svela: R => suspense(`${tx(R).t}: e quindi?`),
+  mio: metaMio,
   chiuso: (R, b) => {
     if (b.ril) {
       R.cif = b.v;

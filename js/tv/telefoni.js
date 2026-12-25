@@ -281,7 +281,7 @@ const Tel = {
               v: b.type,
               k: b.k,
               t: b.t,
-              s: b.s,
+              s: b.sLoro?.[id] ?? b.s,
               nomi: b.nomi,
               li: b.li,
               o: opzioni(b, id),
@@ -294,6 +294,7 @@ const Tel = {
               ...b.tel, // una schermata sua invece di quella del tipo di voto
             }
           : G[R.g].tel?.(R, id);
+      s ||= verdetto(R, p);
       const r = G[R.g].ruolo?.(R, id);
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
     } else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);

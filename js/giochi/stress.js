@@ -26,7 +26,7 @@ G.stress = {
       ? `${cast(['Risponde', 'Disturba', ...(R.ps[2] ? ['Fa le domande'] : [])])}${btn('timer', `Via, ${aParole(tempoDi('stress'))}`, 'pri', tempoDi('stress'))}`
       : R.s === 1
         ? `${time()}${card(esc(q(R.k).t))}${row(btn('stress', 'Giusta', 'ok', 1), btn('stress', 'Sbagliata', '', 0))}<p class="rule">Domanda ${R.k + 1} di 5${R.k ? `. La risposta di prima era: ${esc(q(R.k - 1).c)}` : ''}</p>`
-        : `${mid(R.s === 2 ? (tel(R.ps[2]) ? `Controllate: se una è sbagliata la corregge ${N(R.ps[2])}` : 'Controllate: toccate per correggere') : `${R.ok.length} giuste su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
+        : `${mid(R.s === 2 ? (tel(R.ps[2]) ? `Controllate: se una è sbagliata la corregge ${N(R.ps[2])}` : 'Controllate: toccate per correggere') : `${R.ok.length} ${R.ok.length === 1 ? 'giusta' : 'giuste'} su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
   },
   tel: (R, id) => {
     const [a, b, g] = R.ps,
@@ -50,7 +50,7 @@ G.stress = {
       return {
         v: 'guida',
         k: 'sf' + R.id,
-        t: `${R.ok.length} giuste su 5`,
+        t: `${R.ok.length} ${R.ok.length === 1 ? 'giusta' : 'giuste'} su 5`,
         fai: 'Verdi quelle giuste. Toccane una per correggerla.',
         na: 'stressF',
         o: R.qs.map((_, i) => [i, `${q(i).t} ${q(i).c}`]),

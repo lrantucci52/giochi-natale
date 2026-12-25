@@ -46,6 +46,8 @@ const compagnoTel = (R, p) => {
   const s = G[R.g].tel?.(R, t.id);
   // risultati e posizioni sono di tutta la squadra
   if (s && !R.b && (s.v === 'attesa' || s.giu != null)) return s;
+  const esito = !s && !R.b && verdetto(R, p);
+  if (esito) return esito;
   return { v: 'attesa', t: `Risponde ${risponde(t).name}`, s: `Decidete insieme: per ${t.name} vale solo il suo telefono.` };
 };
 

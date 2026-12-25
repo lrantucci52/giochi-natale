@@ -11,3 +11,6 @@ const montaFrase = (parti, carte) =>
       [p, 0],
     ];
   });
+// «tocca a Alessandro», «Luca e Elena»: davanti a un nome che comincia con la stessa vocale ci vuole la d
+const conD = t =>
+  t.replace(/ ([ae]) ((?:<[^>]*>)*)([AE])(?=[a-zà-ù])/g, (x, p, tag, v) => (v.toLowerCase() === p ? ` ${p}d ${tag}${v}` : x));

@@ -148,6 +148,7 @@ G.tabu = {
       ...(parla ? {} : { lib: 1 }),
     };
   },
+  mio: (R, id) => (R.s === 9 ? finita(R.w, T(id) ? id : P(id).team) : null),
   senza: R => portaSenza(R),
   end: R => {
     if (R.s === 1) {

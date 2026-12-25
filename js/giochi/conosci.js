@@ -159,6 +159,7 @@ G.conosci = {
         : {
             t: conDomanda(R),
             s: `${name(a)} dice la verità, gli altri indovinano.`,
+            sLoro: { [a]: 'Rispondi la verità: gli altri provano a indovinarla.' },
             who: here(),
             o: x.o.map((t, i) => [i, t.replaceAll('{nome}', name(a))]),
           },
@@ -232,6 +233,24 @@ G.conosci = {
       b: [['conosciM', '', R.sel.length ? 'Conferma' : 'Nessuna', 'pri']],
       lib: 1,
     };
+  },
+  mio: (R, id) => {
+    const a = R.ps[0];
+    if (R.s !== 4) return null;
+    if (R.gr) {
+      const mia = R.gr.findIndex(x => x.ids.includes(id));
+      if (id === a || mia < 0) return null;
+      return [R.sel.includes(mia) ? `${name(a)} ha scelto la tua!` : 'Stavolta no', ''];
+    }
+    if (!R.vt || R.giu == null) return null;
+    if (id === a)
+      return [R.sel.length ? `Ti ${R.sel.length > 1 ? 'conoscono' : 'conosce'} ${names(R.sel)}` : 'Non ti conosce nessuno!', ''];
+    return id in R.vt
+      ? [
+          R.sel.includes(id) ? 'Indovinato!' : 'Stavolta no',
+          `${name(a)} ha risposto: ${tx(R).o[R.giu].replaceAll('{nome}', name(a))}.`,
+        ]
+      : null;
   },
   voto: (R, id, k, v) => {
     if (R.s === 0 && R.autore === id && k === `cd${R.id}.${R.giro}` && String(v).trim()) {

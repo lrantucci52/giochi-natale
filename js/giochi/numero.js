@@ -34,7 +34,7 @@ G.numero = {
   },
   view: R => {
     const { t: q, c: a } = tx(R),
-      f = n => (q.includes('anno ') ? n : n.toLocaleString('it-IT'));
+      f = numScritto(q);
     return `${big(esc(q), 'l')}${
       R.s === 0
         ? row(btn('numeroV', anyTel() ? 'Tutti rispondono' : 'Segna i numeri', 'pri'), unaltra())
@@ -57,12 +57,20 @@ G.numero = {
     }`;
   },
   svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,
+  mio: (R, id) => {
+    if (R.s !== 3 || (R.v[id] ?? '') === '') return null;
+    const f = numScritto(tx(R).t);
+    return [R.sel.includes(id) ? 'Nessuno più vicino!' : 'Stavolta no', `Hai detto ${f(+R.v[id])}, la risposta è ${f(tx(R).c)}.`];
+  },
   chiuso: (R, b) => {
     R.v = b.v;
     if (Object.keys(b.v).length) svela(R, 'numero');
     else R.s = 3;
   },
 };
+
+// gli anni si scrivono senza il punto
+const numScritto = q => n => (q.includes('anno ') ? n : n.toLocaleString('it-IT'));
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {

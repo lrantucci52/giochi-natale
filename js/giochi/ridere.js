@@ -47,6 +47,10 @@ G.ridere = {
           ? attendi('Non ridere!', 'Guarda chi hai davanti e resisti.')
           : attendi('Tu non devi ridere', 'Prendi un sorso d’acqua e tienilo in bocca.');
   },
+  mio: (R, id) =>
+    R.s === 2 && R.ps.includes(id)
+      ? [R.ps[R.riso ? 1 : 0] === id ? 'Hai vinto!' : R.riso ? 'Hai riso!' : `${name(R.ps[0])} ha resistito`, '']
+      : null,
   end: R => risoFine(R, false),
 };
 
