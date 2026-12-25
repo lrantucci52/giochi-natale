@@ -86,6 +86,7 @@ const att = ms => new Promise(r => setTimeout(r, ms));
   for (const [g, avanti, risponde] of [
     ['trivia', 'triAvanti', 'triRisponde'],
     ['lingua', 'linAvanti', 'linRisponde'],
+    ['fake', 'fakAvanti', 'fakRisponde'],
   ]) {
     await via(g);
     await J(
@@ -110,6 +111,7 @@ const att = ms => new Promise(r => setTimeout(r, ms));
   for (const [g, avanti, svela, chiude] of [
     ['trivia', 'triAvanti', 'triSvela', 'triX'],
     ['lingua', 'linAvanti', 'linSvela', 'linX'],
+    ['fake', 'fakAvanti', 'fakSvela', 'fakX'],
   ]) {
     await via(g);
     const r = await J(

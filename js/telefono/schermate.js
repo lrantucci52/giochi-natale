@@ -437,18 +437,18 @@ const V = {
       ...pulsanti(s),
     ];
   },
-  // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta
+  // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta. vf: due sole, vera o fake; sp che cosa è successo, link gli articoli
   quiz: s => [
     s.giu == null ? null : el('p', { class: `verd ${s.my === s.giu ? 'si' : 'no'}`, role: 'status' }, s.es),
     el('h1', { class: 'dom', dir: 'auto' }, s.t),
     el(
       'div',
-      { class: 'o q4' },
+      { class: `o q4 ${s.vf ? 'vf' : s.o.length < 4 ? 'lunghe' : ''}` },
       ...s.o.map((t, k) =>
         el(
           'button',
           {
-            style: `--h:${['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1'][k]}`,
+            style: `--h:${(s.vf ? ['#1f7a35', '#c42b30'] : ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1'])[k]}`,
             class:
               s.giu === k
                 ? 'giusta'
@@ -467,7 +467,7 @@ const V = {
               },
             },
           },
-          el('b', {}, 'ABCDE'[k]),
+          s.vf ? null : el('b', {}, 'ABCDE'[k]),
           el('span', {}, t),
         ),
       ),
@@ -475,6 +475,12 @@ const V = {
     s.my != null && s.giu == null
       ? el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : 'Risposta data. Guarda la TV.')
       : null,
+    s.sp ? el('p', { class: 's' }, s.sp) : null,
+    ...(s.link || [])
+      .filter(([, u]) => /^https:\/\//.test(u))
+      .map(([t, u, da]) =>
+        el('a', { class: 'btn', href: u, target: '_blank', rel: 'noopener noreferrer' }, t, el('small', {}, da)),
+      ),
   ],
   segreto: s => {
     if (s.carta) return Coperta.pagina(s);

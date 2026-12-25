@@ -374,6 +374,34 @@ REGOLE.trivia = {
     { t: 'L’ultima domanda', o: [['Vale doppio', 'facile 2 punti, media 4, difficile 6'], ['Come le altre', 'vale quanto dice la sua difficoltà']] },
   ],
 };
+REGOLE.fake = {
+  scopo: 'Capire se un titolo di giornale racconta un fatto vero o inventato.',
+  chi: 'Da 2 persone. Giocano tutti insieme.',
+  parti: [
+    ['Come si gioca', [
+      'Appare un titolo. Ognuno sceglie «Vera» o «Fake» sul telefono: una volta sola, non si cambia.',
+      'Chi non ha il telefono risponde con il pollice: su se è vera, giù se è fake.',
+      'Quando hanno risposto tutti, o finisce il tempo, si scopre che cos’è successo davvero.',
+    ]],
+    ['Le notizie', [
+      'Le vere sono uscite sui giornali: c’è il link all’articolo, sul telefono e nel QR code sulla TV.',
+      'Le false sono inventate da noi. Alcune sono bufale famose, a cui hanno creduto in tanti: lì il link porta alla smentita.',
+      'Quante sono vere e quante false cambia a ogni partita.',
+      'Una notizia già uscita torna solo quando sono finite tutte le altre, anche in un’altra serata.',
+    ]],
+    ['Punti', [
+      'Ogni risposta giusta vale 1 punto. Dalla terza giusta di fila ne vale 2, finché non si sbaglia.',
+    ]],
+    ['Chi vince', [
+      'Chi ha più punti dopo l’ultima notizia. In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quante notizie', s: 'Quanto dura la partita.' },
+    { t: 'Tempo per rispondere', s: 'Quanti secondi per ogni titolo. Con tre titoli raddoppia.' },
+    { t: 'Titoli per volta', o: [['Uno', 'dite se è vera o fake'], ['Tre', 'due sono veri e uno è falso: trovate quello falso']] },
+  ],
+};
 REGOLE.lingua = {
   scopo: 'Riconoscere in che lingua è una frase, e poi che cosa vuol dire.',
   chi: 'Da 2 persone. Giocano tutti insieme.',

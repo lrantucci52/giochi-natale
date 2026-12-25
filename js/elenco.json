@@ -30,6 +30,7 @@
       "css/25-mimi.css",
       "css/26-guida.css",
       "css/26-bugia.css",
+      "css/26-fake.css",
       "css/15-schermi.css",
       "css/27-tv-vecchie.css"
     ],
@@ -93,6 +94,7 @@
       "js/testi/carte-cah.js",
       "js/testi/meme.js",
       "js/testi/lingua.js",
+      "js/testi/fake.js",
       "js/testi/missione.js",
       "js/testi/mai.js",
       "js/testi/bevi.js",
@@ -202,6 +204,7 @@
       "js/giochi/ruotone.js",
       "js/giochi/ruotone-palco.js",
       "js/giochi/lingua.js",
+      "js/giochi/fake.js",
       "js/giochi/mai.js",
       "js/giochi/bevi.js",
       "js/giochi/tombola.js",

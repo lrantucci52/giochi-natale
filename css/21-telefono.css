@@ -829,6 +829,27 @@ h1.dom {
 .verd.no {
   color: var(--ac);
 }
+/* Riconosci la fake news: due risposte grandi, oppure tre titoli da leggere; poi il link all’articolo */
+.vf {
+  grid-template-columns: 1fr 1fr;
+}
+.vf button {
+  justify-content: center;
+  text-align: center;
+}
+.o.q4.lunghe button:not(.btn) {
+  font-size: 17px;
+  line-height: 1.25;
+}
+a.btn {
+  gap: 8px;
+  color: var(--tx);
+  text-decoration: none;
+}
+a.btn small {
+  font-weight: 500;
+  opacity: 0.7;
+}
 /* Disegna e indovina: tutto in una schermata, senza scorrere */
 main.dis {
   gap: 10px;

@@ -42,5 +42,6 @@ const ESEMPI = {
  "cavalli": "Marco punta sul favorito, Giulia su Zio Pino, che vince 4 volte su 100. Arriva primo Zio Pino: 5 punti a Giulia. Gli altri bevono un sorso.",
  "oca": "Marta fa 4 e arriva su Batteria scarica: beve un sorso chi ha il telefono sotto il 50%. Chi non beve presta il caricatore. Poi tocca al prossimo.",
  "nomi": "Lettera B. Animale: Marco scrive “Balena”, Sara e Luca “Bue”: 10 punti a Marco, 5 a testa agli altri. Giulia scrive “Bestia”: sei no su dieci, zero.",
+ "fake": "Il titolo dice: «Finlandia, gara di corsa con la moglie sulle spalle». Marta tocca Vera e prende 1 punto, Luca tocca Fake e resta a zero. La gara esiste: sul telefono c’è l’articolo.",
  "lingua": "“Marco küsst wie ein Staubsauger.” È tedesco: chi l’ha scelto prende i punti. Vuol dire “Marco bacia come un aspirapolvere”: 1 punto in più a chi l’ha capito."
 };
