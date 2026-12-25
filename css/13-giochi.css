@@ -1380,6 +1380,10 @@ dialog .carta {
 #app.fitto .memedue:not(.mentre) .meme .istantanea {
   --alta: 27vh;
 }
+#app.fitto .finale .gradu > div {
+  padding-block: 0.2rem;
+  font-size: max(15px, 1.05rem);
+}
 #app.fitto .tempo.breve .clock {
   font-size: 1.8rem;
 }

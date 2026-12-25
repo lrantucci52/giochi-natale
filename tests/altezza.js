@@ -10,8 +10,8 @@ const prova = async (b, vp) => {
   let n = 0;
   for (const quanti of [3, 5, 6, 8, 9, 12, 16, 22, 30])
     for (const g of ['carte', 'meme'])
-      for (const [s, quale] of ['leggi', 'voto', 'corre', 'ris'].flatMap(s =>
-        (g === 'meme' ? [0, 1, 2] : [0]).map(q => [s, q]),
+      for (const [s, quale] of ['leggi', 'voto', 'corre', 'ris', 'fine'].flatMap(s =>
+        (g === 'meme' && s !== 'fine' ? [0, 1, 2] : [0]).map(q => [s, q]),
       )) {
         const r = await p.evaluate(
           ([g, s, quanti, quale, NOMI]) => {
@@ -46,14 +46,19 @@ const prova = async (b, vp) => {
             R.n = R.let.length - 1;
             R.s = 'leggi';
             if (s !== 'leggi') ACT[g === 'carte' ? 'carP' : 'memP']();
-            if (s === 'corre' || s === 'ris')
+            if (s === 'corre' || s === 'ris' || s === 'fine')
               ids
-                .slice(0, s === 'ris' ? quanti - 1 : Math.floor(quanti / 2) + 1)
+                .slice(0, s === 'ris' || s === 'fine' ? quanti - 1 : Math.floor(quanti / 2) + 1)
                 .forEach((x, i) => votato(x, x === ids[0] ? 1 : 0));
-            if (s === 'ris') {
+            if (s === 'ris' || s === 'fine') {
               if (R.b) chiudiVoto();
               basta(R);
               ACT[g === 'carte' ? 'carV' : 'memV']();
+            }
+            if (s === 'fine') {
+              ids.forEach((x, i) => (R.pt[x] = [6, 9, 9, 4][i] ?? 3)); // due secondi con il nome lungo
+              R.pt[ids[0]] = 12;
+              premia(R);
             }
             render({});
             return {
