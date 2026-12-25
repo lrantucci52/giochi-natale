@@ -63,7 +63,8 @@ const GUIDA = {
   numero: ['Scrivi il tuo numero sul telefono. Gli altri non lo vedono.', 'TV: Vince chi si è avvicinato di più.'],
   impostore: [
     'Tieni premuto per leggere la parola. Chi non ce l’ha è l’impostore.',
-    'Quando tocca a te di’ una parola collegata. Poi si discute e si vota chi stava fingendo.',
+    'La TV mostra l’ordine. Quando tocca a te di’ una sola parola collegata.',
+    'Poi si discute e si vota chi stava fingendo. Chi è più votato è fuori.',
   ],
   lupus: [
     'Tocca la carta per scoprire chi sei. Non farla vedere a nessuno.',
