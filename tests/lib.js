@@ -115,6 +115,8 @@ const tv = async (b, o = {}) => {
     reducedMotion: o.calm ? 'reduce' : 'no-preference',
   });
   await finte(c);
+  // a schermo intero il browser delle prove non cambia più misura: lo accende solo intero.js
+  if (!o.intero) await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('nelle prove no'))));
   // PIATTO=1: un computer senza grafica 3D, si gioca sul tabellone piatto (ed è molto più svelto nelle prove)
   if (process.env.PIATTO)
     await c.addInitScript(() => {
