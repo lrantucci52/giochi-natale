@@ -129,7 +129,7 @@ G.bevi = {
         : big(R.s === 1 ? `Ascoltate ${N(a)}` : 'La domanda a voce', 'l'),
       chi = `<div class="mano">${av(b)}<p class="big">${N(b)}</p></div>`;
     if (R.s === 1)
-      return `${f}${chi}${mid(`La verità, oppure <b>${beviPosta(R)}</b>`)}${row(btn('beviR', 'Rispondo', 'pri grande'), btn('beviB', beviBeve(b) ? ico('beer') + 'Bevo' : 'Penitenza', 'grande'), altro(btn('step', 'Un’altra domanda', 'sm', 0)))}`;
+      return `${f}${chi}${mid(`La verità, oppure <b>${beviPosta(R)}</b>`)}${row(btn('beviR', 'Rispondo', 'pri grande'), btn('beviB', beviBeve(b) ? ico('beer') + 'Bevo' : 'Penitenza', 'grande'), altro(btn('beviU', 'Un’altra domanda', 'sm')))}`;
     if (R.s === 2)
       return `${f}${chi}${mid(`<b>${N(b)}</b> risponde: ascoltate`)}${R.b ? votoView(R) : `${okDi('bevi') === 'chiede' ? mid(`${N(a)}, la risposta vale?`, 'mu') : mid('La risposta vale?', 'mu')}${row(btn('beviG', 'Vale', 'pri', 1), btn('beviG', 'Non vale', '', 0))}`}`;
     const fine = giroFine('bevi', 'La prossima');
@@ -200,7 +200,7 @@ G.bevi = {
       if (id === b)
         return attendi(
           'Rispondi ad alta voce',
-          okDi('bevi') === 'chiede' ? `${name(a)} dice se vale.` : 'Gli altri dicono se vale.',
+          R.b || okDi('bevi') === 'tutti' ? 'Gli altri votano se vale.' : `${name(a)} dice se vale.`,
         );
       if (id !== a || R.b) return null;
       return {
@@ -306,6 +306,13 @@ Object.assign(ACT, {
     if (R.s !== 0) return;
     R.i = R.frase = null;
     R.s = 1;
+  },
+  // si torna alla scelta: quella di prima, scritta o pronta, non c'è più
+  beviU: () => {
+    const R = S.R;
+    if (R.s !== 1) return;
+    R.i = R.frase = null;
+    R.s = 0;
   },
   beviR: () => {
     const R = S.R;

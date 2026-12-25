@@ -251,6 +251,7 @@ const T = (n, c, x = '') => {
     'votano gli altri, non chi ha chiesto né chi ha risposto',
     await fino(([a, c]) => S.R.b?.who.length === 3 && !S.R.b.who.includes(a) && !S.R.b.who.includes(c), id),
   );
+  T('mentre si vota, chi ha risposto legge che votano gli altri', await legge(bea, 'Gli altri votano'));
   await legge(ciro, 'Vale');
   await scatto(ciro, 'tel_vota');
   await foto('tv_vota');
@@ -262,6 +263,20 @@ const T = (n, c, x = '') => {
   );
   T('il voto si chiede una volta sola', await J(() => !beviRifa(S.R)));
   await foto('tv_risposto');
+  // «Un'altra domanda» dopo una scritta: si riparte da capo, senza quella vecchia
+  await parte();
+  await legge(ada, 'Una domanda a Bea');
+  await ada.fill('#fra', 'Domanda sbagliata');
+  await ada.locator('#m form button').click();
+  await fino(() => S.R.s === 1);
+  await p.click('#app [data-a=altroA]');
+  await p.click('#app [data-a=beviU]');
+  T(
+    '«Un’altra domanda»: chi chiede ricomincia e la vecchia sparisce',
+    (await legge(ada, 'Suggeriscimi')) && (await J(() => S.view === 'game' && S.R.s === 0 && !/sbagliata/i.test(app.innerText))),
+  );
+  await tocca(ada, 'Suggeriscimi');
+  T('e la suggerita è una pronta', await fino(() => S.R.i != null && beviDi(S.R) === tx(S.R).t));
   // a voce, e beve
   await parte(2, 3);
   await legge(ciro, 'Una domanda a Dino');

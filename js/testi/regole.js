@@ -545,9 +545,9 @@ REGOLE.bevi = {
   parti: [
     ['Il turno', [
       'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
-      'La domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
+      'Se è scritta o suggerita, la domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
       'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
-      'Se non vale per chi ha chiesto, chi ha risposto può far votare gli altri, una volta. Conta quel voto.',
+      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, in parità vale, e conta quel voto. In due non si può.',
     ]],
     ['Bere', [
       'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
@@ -555,7 +555,8 @@ REGOLE.bevi = {
     ]],
     ['Punti', ['1 punto a chi risponde e la risposta vale.']],
     ['Le vostre domande', [
-      'Chi ne scrive una dal telefono, a fine turno la può tenere: uscirà di nuovo tra quelle suggerite.',
+      'Chi ne scrive una dal telefono, a fine turno la può tenere: uscirà di nuovo tra quelle suggerite con «Un po’ di tutto».',
+      'La categoria «Le vostre» appare quando ne avete almeno cinque. Quelle tenute in una serata normale non escono in una serata soft.',
       'Restano sul computer. Si guardano e si tolgono nella pagina prima del gioco.',
     ]],
     ['Che cosa resta qui', ['Quello che si racconta non esce dalla stanza.']],
@@ -563,12 +564,12 @@ REGOLE.bevi = {
   scelte: [
     { t: 'Categorie', s: 'Da dove si pescano le domande suggerite. Con «Un po’ di tutto» si mescolano tutte.' },
     { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
-    { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Mai due volte di fila alla stessa persona']] },
+    { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
     { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
     { t: 'Quante domande', s: 'Quanto dura il giro.' },
   ],
   nostre: [
-    'Nel gioco in scatola una terza persona pesca la carta, fa rispondere due persone e dà il punto alla risposta migliore. Qui la domanda la fa uno di voi, e il punto va a chi risponde.',
+    'Nel gioco in scatola una persona pesca la carta e ne sceglie due, che si fanno le domande a vicenda: il punto va alla risposta migliore. Qui risponde uno solo, e il punto è suo se la risposta vale.',
     'Chi non beve ha una mini penitenza al posto del sorso.',
   ],
   fonte: ['Truth or Drink, regole del gioco in scatola', 'https://gamerules.com/rules/truth-or-drink/'],
