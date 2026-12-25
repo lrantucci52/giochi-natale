@@ -123,6 +123,10 @@ const Comando = {
   testo(e) {
     // senza la pagina intorno non si capirebbe di chi si parla: si legge il nome intero
     if (e.dataset.a === 'persA') return persA ? 'Torna alle persone' : name(e.dataset.v);
+    if (['telSi', 'telNo'].includes(e.dataset.a)) {
+      const n = name(S.phones[e.dataset.v]?.vuole);
+      return e.dataset.a === 'telSi' ? `Sì, il telefono nuovo è di ${n}` : `No, non è ${n}`;
+    }
     if (e.dataset.a === 'tema') return `TV ${S.tema === 'light' ? 'chiara' : 'scura'}: cambia`;
     if (e.dataset.a === 'off' && !persA && side === true) return `Rientra ${name(e.dataset.v)}`;
     if (e.dataset.a === 'cambia') return e.getAttribute('aria-label') || e.textContent;
