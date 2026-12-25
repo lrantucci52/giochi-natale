@@ -132,6 +132,10 @@ const F = {
     ['party_popper', 185, 215, 220, -10],
     ['boxing_glove', 360, 230, 295, 6],
   ],
+  slot: [
+    ['slot_machine', 270, 225, 330, -4],
+    ['cherries', 455, 300, 150, 10],
+  ],
   schedina: [
     ['receipt', 195, 205, 270, -8],
     ['soccer_ball', 385, 260, 230, 6],

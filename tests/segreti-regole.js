@@ -113,6 +113,13 @@ module.exports = () => {
             },
           ]
         : [],
+    // dove si ferma il terzo rullo è già estratto mentre si sceglie se incassare
+    slot: R =>
+      R.s === 'terzo'
+        ? [{ che: 'dove si ferma il terzo rullo', vede: [], fa: r => (r.f[2] = (r.f[2] + 7) % 20) }]
+        : R.s === 'gira'
+          ? [{ che: 'dove si fermano i rulli', vede: [], fa: r => (r.f = r.f.map(x => (x + 7) % 20)) }]
+          : [],
     vero: R =>
       R.ver != null && [0, 1, 2, 3, 'svela'].includes(R.s)
         ? [

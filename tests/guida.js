@@ -140,6 +140,14 @@ const MOMENTI = {
     [`R.s==='punta'`, `m.querySelectorAll('.segnisch [aria-pressed=true]').length>1&&!!m.querySelector('.fondosch b')`],
     [`R.s==='gioca'&&R.e>1&&app.querySelector('canvas')&&Campo.u>0.9&&Campo.u<2&&schVincenti(R).length`, null],
   ],
+  slot: [
+    [
+      `R.s==='punta'&&R.q===2&&${votano(3)}`,
+      `!!m.querySelector('.simboli')&&!m.querySelector('.f')`,
+      `m.querySelectorAll('.simboli button')[2].click()`,
+    ],
+    [`R.s==='terzo'&&R.q>0&&R.b`, `!!m.querySelector('.sceltat')&&!m.querySelector('[aria-pressed=true]')`],
+  ],
   cavalli: [
     [`R.s==='punta'&&app.querySelector('canvas')`, `m.querySelectorAll('.puntate button').length>3`],
     [`R.s==='corsa'&&app.querySelector('canvas')&&/comando|testa|davanti/.test(app.innerText)`, null],
@@ -210,6 +218,7 @@ const ASPETTA = {
   sfide: `R.s===2`,
   cavalli: `R.s==='punta'`,
   schedina: `R.s==='punta'`,
+  slot: `R.s==='punta'&&R.q===2`,
 };
 const fermi = (tel, on) =>
   Promise.all(

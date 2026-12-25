@@ -1013,6 +1013,42 @@ REGOLE.schedina = {
   ],
   fonte: ['Quote e probabilità nelle scommesse', 'https://en.wikipedia.org/wiki/Mathematics_of_bookmaking'],
 };
+REGOLE.slot = {
+  scopo: 'Avere più punti degli altri all’ultimo giro.',
+  chi: 'Da 2 persone. La macchina è una sola, e gira per tutti.',
+  parti: [
+    ['Si punta', [
+      'Si parte tutti con 100 punti.',
+      'A ogni giro ognuno sceglie un simbolo e quanto puntarci: 10, 20, 50 oppure tutto. Chi non punta salta il giro.',
+      'Si può cambiare finché non si gira. Le puntate degli altri si vedono solo dopo.',
+    ]],
+    ['Si gira', [
+      'La leva la tira uno di voi, a turno. Non cambia il risultato: ogni rullo ha 20 caselle e si può fermare su ognuna.',
+      'Conta solo la riga in mezzo. Se il tuo simbolo esce una volta riprendi la puntata; due o tre volte la moltiplichi per il numero scritto accanto.',
+    ]],
+    ['Incassare o rischiare', [
+      'Quando si sono fermati due rulli, chi ha già il suo simbolo sceglie. Incassare vuol dire prendere subito i punti offerti, comunque vada il terzo rullo.',
+      'L’offerta è quello che la puntata vale in media in quel momento. Chi non sceglie rischia.',
+    ]],
+    ['Punti', [
+      'Chi scende sotto 20 punti riparte da 20.',
+      'Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['Bere', [
+      'Chi beve lo decidete prima. Chi non beve fa una penitenza da poco.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti giri', s: 'Un giro dura circa mezzo minuto.' },
+    { t: 'Chi beve un sorso', o: [['Chi resta a secco', 'chi scende sotto 20 punti'], ['Al tris', 'quando escono tre simboli uguali, chi aveva puntato su un altro'], ['Nessuno', 'si gioca solo per i punti']] },
+  ],
+  nostre: [
+    'Nelle slot vere la macchina restituisce meno di quello che si punta, e alla lunga ci perde chi gioca. Qui ogni simbolo rende in media quello che si è puntato.',
+    'Le ciliegie escono 6 volte su 20, il limone 5, l’uva 4, il quadrifoglio 3, il diamante 2.',
+  ],
+  fonte: ['Come funzionano i rulli e le vincite di una slot', 'https://en.wikipedia.org/wiki/Slot_machine'],
+};
 
 /* fuori dai giochi: stesse voci, chiavi che non sono in G */
 REGOLE.santa = {

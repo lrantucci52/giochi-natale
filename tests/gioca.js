@@ -19,7 +19,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scopone', 'poker', 'burraco'];
 (async () => {
   const b = await L.chromium.launch();
-  const p = await L.tv(b, { calm: !!process.env.GUIDA && !['cavalli', 'schedina'].includes(process.env.G) });
+  const p = await L.tv(b, { calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot'].includes(process.env.G) });
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.LUCE)
@@ -382,6 +382,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click('cavP', x[Math.floor(Math.random() * x.length)][1]);
       return;
     }
+    // La Slot: chi è senza telefono sceglie il simbolo, poi incassa o rischia
+    for (const a of ['slotP', 'slotK'])
+      if (g === 'slot' && st.a.some(x => x[0] === a)) {
+        const x = st.a.filter(x => x[0] === a);
+        await click(a, x[Math.floor(Math.random() * x.length)][1]);
+        return;
+      }
     if (g === 'schedina' && st.s === 'punta' && st.a.some(x => x[0] === 'schP')) {
       const ok = st.a.find(x => x[0] === 'schOk'),
         L = st.a.filter(x => x[0] === 'schP'),
@@ -497,6 +504,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         Pista.muovi();
       });
       await p.clock.runFor(40);
+      return 'attesa';
+    }
+    // La Slot: i rulli si fermano da soli
+    if (g === 'slot' && ['gira', 'ferma'].includes(st.s)) {
+      await p.clock.runFor(400);
       return 'attesa';
     }
     // La Schedina: come la corsa, si guarda a salti; chi è senza telefono la fa sulla TV
