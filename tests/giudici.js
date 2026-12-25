@@ -257,12 +257,12 @@ const T = (n, c, x = '') => {
       txt = () => (render(), app.textContent);
     ACT.go('home');
     S.people.forEach((p, i) => (p.beve = i === 0));
-    ACT.maiC('1');
+    ACT.maiS('1');
     start('mai');
     Object.assign(S.R, { i: 0, s: 2, sel: S.people.slice(0, 2).map(p => p.id) });
     ACT.maiM();
     r.mai = [txt().includes('Beve un sorso ' + S.people[0].name), S.R.si.length];
-    ACT.maiC('0');
+    ACT.maiS('0');
     r.mai.push(!txt().includes('un sorso'));
     const voto = v => {
       ACT.proV(v);
@@ -281,6 +281,7 @@ const T = (n, c, x = '') => {
       start('bomba');
       S.R.s = 2;
       ACT.bomba(S.people[0].id);
+      render();
       return txt().includes('Mini penitenza');
     };
     r.bomba = [botto('1'), botto('0')];

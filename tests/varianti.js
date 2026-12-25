@@ -43,7 +43,7 @@ const T = (n, c, x = '') => {
         R.tot,
       ];
     };
-    const r = { loro: gioca('loro', 0), meno: gioca('meno', 2) };
+    const r = { base: gioca('loro', 0), loro: gioca('scatola', 0), meno: gioca('meno', 2) };
     // tutti pari: spareggio, uno a testa, poi vince chi ha di più
     const R = S.R;
     while (R.q < R.tot && !R.spa) ((R.s = 3), (R.usc = []), S.teams.forEach(t => (R.pt[t.id] = 5)), ACT.tabuN());
@@ -75,7 +75,16 @@ const T = (n, c, x = '') => {
     r.fuori = [Q.pt[c], Q.w.includes(c), Q.s];
     return r;
   });
-  T('Taboo: Taboo e passo danno un punto a ogni altra squadra', tabu.loro.slice(0, 3).join() === '2,2,2', tabu.loro);
+  T(
+    'Taboo: di partenza il Taboo dà un punto agli altri e il passo è gratis',
+    tabu.base.slice(0, 3).join() === '2,1,1',
+    tabu.base,
+  );
+  T(
+    'Taboo, come nella scatola: Taboo e passo danno un punto a ogni altra squadra',
+    tabu.loro.slice(0, 3).join() === '2,2,2',
+    tabu.loro,
+  );
   T('Taboo: tutti parlano una volta', tabu.loro[3] === 9, tabu.loro);
   T('Taboo: oppure il Taboo ne toglie uno e basta', tabu.meno.slice(0, 3).join() === '1,0,0' && tabu.meno[3] === 6, tabu.meno);
   T(

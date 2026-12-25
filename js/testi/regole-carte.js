@@ -424,9 +424,11 @@ REGOLE.uno = {
       [
         'Salta turno: chi viene dopo non gioca.',
         'Cambia giro: si gira al contrario. In due vale come «Salta turno».',
-        '+2: chi viene dopo pesca 2 carte e salta il turno.',
+        '+2: chi viene dopo pesca 2 carte e salta il turno, oppure risponde con un altro +2.',
         'Cambia colore: si gioca su tutto e si sceglie il colore, anche quello che c’era già.',
-        '+4: si sceglie il colore, chi viene dopo pesca 4 carte e salta il turno. Si può giocare solo senza carte del colore sul tavolo. Non conta se hai lo stesso numero, lo stesso simbolo o un altro jolly.',
+        '+4: si sceglie il colore, chi viene dopo pesca 4 carte e salta il turno, oppure risponde con un altro +4.',
+        'Il +4 si può giocare solo senza carte del colore sul tavolo. Non conta se hai lo stesso numero, lo stesso simbolo o un altro jolly.',
+        'Quando si risponde le carte si sommano: le pesca tutte il primo che non risponde.',
       ],
     ],
     [
@@ -472,7 +474,7 @@ REGOLE.uno = {
     },
     {
       t: 'Rispondere a +2 e +4',
-      s: 'Nel regolamento non si risponde: si pesca. Se lo permettete, le carte si sommano e le pesca tutte chi non può rispondere. Se il +4 si contesta si pescano tutte le carte sommate, 2 in più se era in regola.',
+      s: 'Le carte si sommano e le pesca tutte chi non risponde. Nel regolamento non si risponde: per giocare così spegnetele tutte. Se il +4 si contesta si pescano tutte le carte sommate, 2 in più se era in regola.',
       o: [
         ['+2 su +2', 'A un +2 si risponde con un altro +2.'],
         ['+4 su +4', 'A un +4 si risponde con un altro +4.'],

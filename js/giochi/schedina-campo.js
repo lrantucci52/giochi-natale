@@ -2,9 +2,12 @@
 // js/giochi/schedina-stadio.js. Il copione (R.via) dice già che cosa succede: qui si mette in scena un'azione per volta, sulla partita dove sta succedendo.
 // Ogni azione è una funzione del tempo: da u secondi si ricava dove sono palla e giocatori, quindi si può riprendere da qualunque punto.
 // Campo.box resta sempre lo stesso anche se la pagina si ridisegna. Senza 3D, o con le animazioni ridotte, lo stesso campo visto dall'alto.
-const MINUTI = 7.5, // quanti minuti di partita passano in un secondo, tra un'azione e l'altra
+const MINUTI = 9, // quanti minuti di partita passano in un secondo, tra un'azione e l'altra
   TIRO = 2.8, // quando la palla arriva: si sa com'è finita
-  DURA = { gol: 5.4, palo: 4.1, para: 4.1, fuori: 3.9, var: 7.2 };
+  SALE = 2.8, // quanto dura la salita da centrocampo, prima dell'azione vera (u = 0)
+  STACCO = -1, // sul rigore: quando si passa dal fallo al dischetto
+  FALLO = 4.4, // un rigore comincia con un'azione come le altre, spostata indietro di tanto
+  DURA = { gol: 5.3, palo: 3.9, para: 3.9, fuori: 3.8, var: 7 };
 /* chi sta dove a centrocampo, visto da chi attacca verso destra, e di quanto si sposta quando parte l'azione */
 const CAM_NOI = [[-20, 0, 2], [-7, -10, 7], [-9, -3.5, 4], [-9, 3.5, 4], [-7, 10, 7], [0, -6, 9], [-2, 0, 9], [0, 6, 9], [8, -9.5, 9], [10, 0.6, 8], [8, 9.5, 9]], // prettier-ignore
   CAM_LORO = [[24, 0, 0.3], [13, -8, 6.4], [15, -2.6, 5.6], [15, 2.8, 5.6], [13, 8, 6.4], [7, -5, 9], [5.5, 0.5, 9.5], [7, 5.5, 9], [-1, -4, 6], [0, 1, 7], [-1, 6, 6]]; // prettier-ignore
@@ -15,7 +18,8 @@ const morbida = (u, a, b) => {
 };
 const tra = (a, b, k) => a + (b - a) * k;
 const CAM_R = 0.115; // la palla per terra
-/* IL COPIONE DI UN'AZIONE: chi tocca la palla, dove, e quando. x è l'evento */
+/* IL COPIONE DI UN'AZIONE: chi tocca la palla, dove, e quando. x è l'evento.
+   Si sale un pezzo alla volta: centrocampo, trequarti, area. u va da A.da (prima di zero) al tiro */
 const camAzione = x => {
   const d = dadoSuo(x.z + 7),
     s = d() < 0.5 ? -1 : 1, // da che parte si attacca
@@ -28,6 +32,7 @@ const camAzione = x => {
     mossi = {}, // numero di maglia: { da: quando parte, v: [[quando, x, z]…] }
     calci = [], // [chi, quando, 1 se è di testa]
     k = []; // la palla: [quando arriva, x, z, altezza della parabola, altezza all'arrivo]
+  const o = x.r ? -FALLO : 0; // di quanto è spostata l'azione
   // chi porta palla le sta un passo dietro
   const porta = (chi, t, [ax, az], [bx, bz], da) => {
       const l = Math.hypot(bx - ax, bz - az) || 1,
@@ -40,46 +45,58 @@ const camAzione = x => {
   let tira = 9,
     via = 2.36,
     testa = 0;
-  if (x.r) {
-    // rigore: rincorsa e tiro
-    via = 2.4;
-    palla(0, [CAMPO_L - 5.5, 0]);
-    mossi[9] = { da: -9, v: [[0, CAMPO_L - 7.6, -0.7], [1.45, CAMPO_L - 7.6, -0.7], [via, CAMPO_L - 5.8, -0.08]] }; // prettier-ignore
+  // la salita: la mezzala riceve e avanza, poi la dà al centrale che la porta sulla trequarti
+  const p0 = [7.5 + d() * 2, s * d() * 2.5],
+    mezzala = s < 0 ? 5 : 7,
+    m1 = [0.4, s * 6.2],
+    m2 = [3.6, s * (6.8 + d())],
+    m3 = [4.6, s * (1.4 + d())],
+    T = o - SALE;
+  palla(T, m1);
+  palla(T + 0.55, m1);
+  porta(mezzala, [T + 0.55, T + 1.45], m1, m2, T);
+  calci.push([mezzala, T + 1.47]);
+  palla(T + 2, m3);
+  porta(6, [T + 2, o], m3, p0, T + 0.7);
+  mossi[6].v.push([o + 0.12, p0[0] - 0.3, p0[1]], [o + 1.2, p0[0] + 2.4, p0[1]]);
+  calci.push([6, o + 0.12]);
+  palla(o + 0.12, p0);
+  const tipo = x.r ? 0.5 : d();
+  if (tipo < 0.4) {
+    // palla larga, corsa sulla fascia, cross e colpo di testa
+    const a = [16.2 + d(), s * 11.4],
+      b = [21 + d(), s * (11 + d())],
+      c = [20.6 + d() * 1.4, -s * (0.4 + d() * 1.4)];
+    palla(0.85, a, 0.9);
+    porta(ala, [0.85, 1.62], a, b, -0.9);
+    calci.push([ala, 1.64]);
+    palla(2.38, c, 1.5, 0.99);
+    mossi[9] = { da: 0.1, v: [[2.3, c[0] - 0.12, c[1]], [2.7, c[0] + 0.5, c[1] * 0.9]] }; // prettier-ignore
+    via = 2.38;
+    testa = 1;
+  } else if (tipo < 0.75) {
+    // palla dentro per la punta, che si gira e tira
+    const a = [16 + d(), s * (2.5 + d() * 2)],
+      b = [18.8 + d() * 1.4, s * (0.8 + d() * 2.6)];
+    palla(o + 0.95, a);
+    porta(9, [o + 0.95, o + 2.3], a, b, o - 0.6);
+    via = 2.34;
   } else {
-    const tipo = d(),
-      p0 = [7.5 + d() * 2, s * d() * 2.5];
-    palla(0, p0);
-    mossi[6] = { da: -1.2, v: [[0.12, p0[0] - 0.3, p0[1]], [1.2, p0[0] + 2.4, p0[1]]] }; // prettier-ignore
-    calci.push([6, 0.12]);
-    palla(0.12, p0);
-    if (tipo < 0.4) {
-      // palla larga, corsa sulla fascia, cross e colpo di testa
-      const a = [16.2 + d(), s * 11.4],
-        b = [21 + d(), s * (11 + d())],
-        c = [20.6 + d() * 1.4, -s * (0.4 + d() * 1.4)];
-      palla(0.85, a, 0.9);
-      porta(ala, [0.85, 1.62], a, b, -0.4);
-      calci.push([ala, 1.64]);
-      palla(2.38, c, 1.5, 0.99);
-      mossi[9] = { da: 0.1, v: [[2.3, c[0] - 0.12, c[1]], [2.7, c[0] + 0.5, c[1] * 0.9]] }; // prettier-ignore
-      via = 2.38;
-      testa = 1;
-    } else if (tipo < 0.75) {
-      // palla dentro per la punta, che si gira e tira
-      const a = [16 + d(), s * (2.5 + d() * 2)],
-        b = [18.8 + d() * 1.4, s * (0.8 + d() * 2.6)];
-      palla(0.95, a);
-      porta(9, [0.95, 2.3], a, b, -0.3);
-      via = 2.34;
-    } else {
-      // tiro da fuori
-      const a = [12.6 + d(), s * (4.5 + d() * 2)],
-        b = [15.4 + d(), s * (1.5 + d() * 2)];
-      palla(0.95, a);
-      porta(ala, [0.95, 2.1], a, b, -0.4);
-      tira = ala;
-      via = 2.16;
-    }
+    // tiro da fuori
+    const a = [12.6 + d(), s * (4.5 + d() * 2)],
+      b = [15.4 + d(), s * (1.5 + d() * 2)];
+    palla(0.95, a);
+    porta(ala, [0.95, 2.1], a, b, -0.6);
+    tira = ala;
+    via = 2.16;
+  }
+  if (x.r) {
+    // la punta viene stesa in area: fischio, stacco, poi rincorsa e tiro dal dischetto
+    const [, X, Z] = k.at(-1),
+      V = mossi[9].v;
+    via = 2.4;
+    k.push([STACCO, X + 0.5, Z, 0, CAM_R], [STACCO + 0.01, CAMPO_L - 5.5, 0, 0, CAM_R]);
+    V.push([o + 2.7, X + 0.3, Z], [STACCO, X + 0.35, Z], [STACCO + 0.01, CAMPO_L - 7.6, -0.7], [1.45, CAMPO_L - 7.6, -0.7], [via, CAMPO_L - 5.8, -0.08]); // prettier-ignore
   }
   calci.push([tira, via, testa]);
   const p = k.at(-1);
@@ -96,7 +113,23 @@ const camAzione = x => {
   if (x.e === 'fuori') k.push([TIRO + 0.45, CAMPO_L + 3.1, zt * 1.6, 0.1, 0.4], [TIRO + 1, CAMPO_L + 2.6, zt * 1.8, 0.2, CAM_R]);
   // il portiere: para, sfiora o si butta dall'altra parte
   const tuffo = x.e === 'para' ? zt - lato * 0.55 : d() < 0.35 ? -lato * 1.3 : lato * Math.min(1.25, Math.abs(zt) * 0.6);
-  return { k, mossi, calci, tira, via, rete, zt, ht, tuffo, s, testa, rig: x.r, corsa: [21.6 + d(), s * (8.5 + d() * 1.5)] };
+  return {
+    k,
+    mossi,
+    calci,
+    tira,
+    via,
+    rete,
+    zt,
+    ht,
+    tuffo,
+    s,
+    testa,
+    rig: x.r,
+    o,
+    da: T,
+    corsa: [21.6 + d(), s * (8.5 + d() * 1.5)],
+  };
 };
 const camPalla = (A, u) => {
   const K = A.k;
@@ -111,14 +144,17 @@ const camPalla = (A, u) => {
   const z = K.at(-1);
   return [z[1], z[4], z[2]];
 };
-/* dove sono tutti e che cosa fanno. u meno di -1: si gioca a centrocampo. t 0 chi attacca, 1 chi difende; i il numero, 0 il portiere */
+/* dove sono tutti e che cosa fanno. u molto sotto zero: si gioca a centrocampo. t 0 chi attacca, 1 chi difende; i il numero, 0 il portiere */
 const camGente = (A, x, u, ora) => {
   const L = [],
     dopo = u - TIRO,
     esulta = A.rete && dopo > 0.3 && !(x.e === 'var' && dopo > 2.4),
-    avanti = morbida(u, -0.8, 2.1),
+    dritto = A.rig && u > STACCO, // tutti fermi ad aspettare il rigore
+    // la squadra sale insieme alla palla: metà strada durante la salita, il resto nell'azione
+    avanti = 0.5 * morbida(u, A.da, A.o + 0.3) + 0.5 * morbida(u, A.o - 0.3, A.o + 2.1),
     qui = camPalla(A, u),
-    prima = camPalla(A, u - 0.28),
+    // chi difende corre dove la palla è stata nell'ultimo secondo: su un lancio non vola insieme a lei
+    prima = [0.2, 0.5, 0.8, 1.1].map(q => camPalla(A, u - q)).reduce((a, q) => a.map((v, n) => v + q[n] / 4), [0, 0, 0]),
     marca = A.s < 0 ? 2 : 3; // il difensore che insegue chi porta palla
   for (const [t, F] of [
     [0, CAM_NOI],
@@ -129,12 +165,12 @@ const camGente = (A, x, u, ora) => {
         o = { t, i, calcio: null, w: 0, ali: 0, g: 0, tuffo: 0, salto: 0, testa: 0, giu: 0, guarda: null };
       let px = bx + corre * avanti + (i ? Math.sin(ora * 0.55 + n) * 0.8 : 0),
         pz = bz * (1 - 0.18 * avanti) + Math.sin(ora * 0.43 + n * 1.7) * (i ? 0.9 : 0.3);
-      if (A.rig && i && !(t === 0 && i === 9) && u > -1) {
+      if (dritto && i && !(t === 0 && i === 9)) {
         // sul rigore stanno tutti fuori area
         px = Math.min(px, CAMPO_L - 8.7 - (i % 3) * 0.7);
         if (dopo > 0) px += Math.min(3, dopo * 3) * (i % 2);
       }
-      const M = !t && A.mossi[i];
+      const M = !t && !(dritto && i !== 9) && A.mossi[i];
       if (M && u > M.da) {
         let [a, da] = [[px, pz], M.da];
         let q = null;
@@ -164,7 +200,7 @@ const camGente = (A, x, u, ora) => {
       if (!t && i && esulta) {
         // chi ha segnato corre verso la bandierina a braccia larghe, gli altri gli vanno dietro
         const io = i === A.tira,
-          k = morbida(dopo, io ? 0.3 : 0.45, io ? 1.9 : 2.3),
+          k = morbida(dopo, io ? 0.3 : 0.45, io ? 2.2 : 2.5),
           [cx, cz] = A.corsa,
           q = io ? [cx, cz] : i > 4 ? [cx - 0.7 - (i % 3) * 0.55, cz - A.s * (0.5 + ((i * 5) % 4) * 0.5)] : null;
         if (q) {
@@ -184,29 +220,38 @@ const camGente = (A, x, u, ora) => {
         o.verso = Math.sign(A.tuffo);
         o.salto = o.tuffo * (Math.min(0.55, A.ht * 0.6) * (1 - morbida(dopo, 0.05, 0.4)));
         o.guarda = Math.PI;
-      } else if (t && i && !A.rig) {
+      } else if (!t && A.rig && i === 9 && u < STACCO) {
+        // steso dal difensore
+        o.tuffo = morbida(u, A.o + 2.28, A.o + 2.6) * 0.9;
+        o.verso = A.s;
+      } else if (t && i && !dritto) {
         // la difesa scivola verso la palla, e uno le corre addosso
         const m = i === marca,
-          k = (m ? 0.92 : i < 5 ? 0.22 : 0.3) * morbida(u, -0.2, m ? 1 : 1.5) * (1 - morbida(dopo, -0.1, 0.5));
+          k =
+            (m ? 0.92 : i < 5 ? 0.22 : 0.3) *
+            morbida(u, A.o - (m ? 0.6 : 1.6), A.o + (m ? 1 : 1.5)) *
+            (1 - morbida(dopo, -0.1, 0.5));
         px = tra(px, Math.min(prima[0] + (m ? 1.15 : i < 5 ? 2.2 : -1), CAMPO_L - 1.6), k);
         pz = tra(pz, prima[2] * (m ? 0.94 : 0.8), k);
         if (esulta && i < 5) o.giu = morbida(dopo, 0.5, 1.2);
       }
       L.push(Object.assign(o, { x: px, z: pz }));
     });
-  // nessuno sale sopra un altro
+  // nessuno sale sopra un altro: chi si incrocia si scansa di lato, sempre dalla stessa parte, così non scatta da un lato all'altro
   for (let g = 0; g < 2; g++)
     for (let a = 0; a < L.length; a++)
       for (let b = a + 1; b < L.length; b++) {
         const dx = L[b].x - L[a].x,
           dz = L[b].z - L[a].z,
-          h = Math.hypot(dx, dz) || 0.01;
-        if (h > 0.55) continue;
-        const v = (0.55 - h) / 2 / h;
+          h = Math.hypot(dx, dz);
+        if (h > 0.6) continue;
+        const forza = ((0.6 - h) / 0.6) * 0.32,
+          lato = dz + (0.62 - h) * ((a + b) % 2 ? 1 : -1),
+          v = forza / (Math.hypot(dx, lato) || 1);
         L[a].x -= dx * v;
-        L[a].z -= dz * v;
+        L[a].z -= lato * v;
         L[b].x += dx * v;
-        L[b].z += dz * v;
+        L[b].z += lato * v;
       }
   return L;
 };
@@ -271,7 +316,7 @@ const Campo = {
     if (!Campo.box || Campo.s?.fine()) {
       Campo.box = document.createElement('div');
       Campo.box.innerHTML =
-        '<canvas></canvas><p class="schtab"></p><b class="schmin cifre"></b><strong class="schgol" aria-hidden="true"></strong>';
+        '<canvas></canvas><p class="schtab"></p><b class="schmin cifre"></b><strong class="schgol" aria-hidden="true"></strong><b class="schstacco" aria-hidden="true"></b>';
       [Campo.tela, Campo.tab, Campo.orol, Campo.urlo] = Campo.box.children;
       Campo.s = calm ? null : Scena(Campo.tela);
       Campo.f = Campo.s && stForme(Campo.s);
@@ -326,6 +371,15 @@ const Campo = {
         300,
       );
   },
+  // cambio d'inquadratura come in TV: una fascia passa sullo schermo e dietro è già un altro momento
+  stacca(colore, t) {
+    if (calm) return;
+    const e = Campo.box.querySelector('.schstacco');
+    e.textContent = t;
+    e.style.color = schRgb(colore).reduce((a, b) => a + b) > 1.5 ? '#111' : '#fff';
+    e.style.background = `linear-gradient(90deg, #fff 0 4%, ${colore} 4% 96%, #fff 96%)`;
+    e.animate([{ transform: 'translateX(-115%) skewX(-14deg)' }, { transform: 'translateX(-4%) skewX(-14deg)', offset: 0.45 }, { transform: 'translateX(4%) skewX(-14deg)', offset: 0.55 }, { transform: 'translateX(115%) skewX(-14deg)' }], 860); // prettier-ignore
+  },
   passo(ora) {
     Campo.chiesto = 0;
     const R = S.R;
@@ -358,8 +412,9 @@ const Campo = {
     // dopo il gol R.e è già avanti, ma l'azione in corso resta la sua finché non finisce l'esultanza
     const x = Campo.u == null ? R.via.slice(R.e).find(x => !x.f) : Campo.x,
       nome = (e, l) => [R.m[e.k].c, R.m[e.k].o][l ?? e.l];
-    if (Campo.u == null) {
-      Campo.min += dt * MINUTI;
+    if (Campo.u == null || Campo.u < 0) {
+      // il tempo corre anche mentre si sale: arriva al minuto giusto quando comincia l'azione
+      Campo.min = Math.min(Campo.min + dt * MINUTI, x && (Campo.u != null || Campo.min < x.t) ? x.t : 99);
       const y = R.via[R.e];
       if (y?.f && Campo.min >= y.t) {
         // gol da un altro campo: lo dice la telecronaca e si accende la scheda
@@ -368,13 +423,13 @@ const Campo = {
         boato(0.9, 0.12);
         return Campo.segnato(y);
       }
-      if (x && Campo.min >= x.t && Campo.att > 0.9) {
-        Campo.min = x.t;
-        Campo.u = -0.4;
-        Object.assign(Campo, { x, A: camAzione(x), esito: 0, calcio: 0 });
-        Campo.dici(x.r ? `Rigore per ${nome(x)}!` : `${nome(x)} attacca${x.t > 84 ? ', ultimi minuti' : ''}`);
-        if (x.r) fischio();
-      } else if (x) Campo.min = Math.min(Campo.min, x.t);
+    }
+    if (Campo.u == null) {
+      if (x && Campo.min >= x.t - SALE * MINUTI && Campo.att > 0.5) {
+        const A = camAzione(x);
+        Object.assign(Campo, { x, A, u: A.da, esito: 0, calcio: 0, fallo: 0, cambio: 0 });
+        Campo.dici(`${nome(x)} attacca${x.t > 84 ? ', ultimi minuti' : ''}`);
+      } else if (x) return;
       else if (Campo.min >= 94) {
         Campo.min = 94;
         if (!Campo.fine) {
@@ -388,9 +443,25 @@ const Campo = {
       }
       return;
     }
-    const u = (Campo.u += dt),
-      A = Campo.A;
+    const A = Campo.A;
     if (!x || !A) return void (Campo.u = null);
+    // un po' più piano mentre si costruisce, a velocità piena sul tiro
+    const u = (Campo.u += dt * (Campo.u > A.o && Campo.u < Math.min(A.via, A.o + 2.3) - 0.25 ? 0.82 : 1));
+    if (x.r && Campo.fallo < 1 && u > A.o + 2.35) {
+      Campo.fallo = 1;
+      fischio();
+      Campo.dici(`Rigore per ${nome(x)}!`);
+      Campo.grida('RIGORE!');
+      boato(1.2, 0.2);
+    }
+    if (x.r && Campo.fallo < 2 && u > STACCO - 0.42) {
+      Campo.fallo = 2;
+      Campo.stacca(R.m[x.k].cc[x.l], 'Rigore');
+    }
+    if (x.r && Campo.fallo < 3 && u > STACCO + 0.5) {
+      Campo.fallo = 3;
+      Campo.grida('');
+    }
     if (!Campo.calcio && u > A.via) {
       Campo.calcio = 1;
       beep(150, 0.09, 'triangle', 0.35);
@@ -439,6 +510,11 @@ const Campo = {
       Campo.grida('ANNULLATO!');
       buzz();
     }
+    if (!Campo.cambio && u > (DURA[x.e] || 3.5) - 0.42) {
+      Campo.cambio = 1;
+      const y = R.via.slice(R.via.indexOf(x) + 1).find(y => !y.f) || x;
+      Campo.stacca(R.m[y.k].cc[y.l], `${R.m[y.k].c} - ${R.m[y.k].o}`);
+    }
     if (u > (DURA[x.e] || 3.5)) {
       R.e = Math.max(R.e, R.via.indexOf(x) + 1);
       Campo.grida('');
@@ -472,14 +548,14 @@ const Campo = {
     if (Campo.orol.textContent !== min) Campo.orol.textContent = min;
     // la palla: a centrocampo gira tra i tre di mezzo, poi comincia l'azione
     let palla = camPalla(A, u);
-    if (corre || u < 0.1) {
+    if (corre || u < A.da + 0.5) {
       const g = t * 0.8,
         i = 5 + (Math.floor(g) % 3),
         j = 5 + ((Math.floor(g) + 1) % 3),
         k = morbida(g % 1, 0.3, 0.95),
         q = [tra(gente[i].x, gente[j].x, k) + 0.3, CAM_R, tra(gente[i].z, gente[j].z, k)],
-        w = corre ? 0 : morbida(u, -0.4, 0.1);
-      palla = A.rig && !corre ? palla : q.map((v, n) => tra(v, palla[n], w));
+        w = corre ? 0 : morbida(u, A.da, A.da + 0.5);
+      palla = q.map((v, n) => tra(v, palla[n], w));
       if (corre && g % 1 < 0.5) gente[i].calcio = (g % 1) / 0.8 - 0.36;
     }
     if (!Campo.s) return Campo.piatta(m, x, gente, palla, verso);
@@ -488,6 +564,7 @@ const Campo = {
     const F = Campo.f,
       prop = Campo.tela.width / Campo.tela.height,
       dopo = u - TIRO,
+      vicino = u > 1.7 || (A.rig && u > A.o + 1.7),
       festa1 = A.rete && dopo > 0.6 && !corre,
       chiSegna = gente.find(o => !o.t && o.i === A.tira),
       // la telecamera sta in tribuna e segue la palla; sul tiro stringe, dopo il gol va su chi ha segnato
@@ -495,9 +572,14 @@ const Campo = {
         ? { x: chiSegna.x * verso, z: chiSegna.z * verso, d: 10.5 }
         : corre
           ? { x: palla[0] * verso, z: palla[2] * verso * 0.3, d: 27 }
-          : { x: Math.min(palla[0] + (u > 1.7 ? 3.4 : 1.8), 22) * verso, z: palla[2] * verso * 0.72, d: u > 1.7 ? 14.5 : 19.5 },
-      c = (Campo.cam ||= { ...meta }),
+          : {
+              x: Math.min(palla[0] + (vicino ? 3.4 : 1.8), 22) * verso,
+              z: palla[2] * verso * 0.72,
+              d: vicino ? 14.5 : u < A.o ? 23 : 19.5,
+            },
+      c = (Campo.cam = !Campo.cam || (A.rig && !corre && u > STACCO && Campo.taglio !== x) ? { ...meta } : Campo.cam),
       largo = Math.max(1, 1.6 / prop); // schermo stretto: ci si allontana
+    if (A.rig && !corre && u > STACCO) Campo.taglio = x; // sul dischetto si arriva con uno stacco
     for (const k of ['x', 'z', 'd']) c[k] += (meta[k] - c[k]) * (1 - Math.exp(-dt * (k === 'd' ? 1.8 : 3.2)));
     if (Campo.lato !== verso) {
       Campo.lato = verso;
@@ -531,9 +613,9 @@ const Campo = {
     // a ognuno il suo passo: la velocità viene da quanto si è mosso, i piedi vanno con lei e il corpo guarda dove corre
     const tutti = (Campo.corpi ||= []);
     gente.forEach((o, n) => {
-      const X = o.x * verso,
-        Z = o.z * verso;
-      let k = tutti[n];
+      let X = o.x * verso,
+        Z = o.z * verso,
+        k = tutti[n];
       if (!k || k.ev !== x || Math.hypot(k.x - X, k.z - Z) > 2.5)
         k = tutti[n] = {
           ev: x,
@@ -546,7 +628,11 @@ const Campo = {
           ossa: new Float32Array(OSSA * 16),
         };
       const h = Math.max(dt, 0.004),
+        // chi non ha la palla vicino si muove un po' più morbido: niente scatti quando due si scansano
+        dolce = Math.hypot(o.x - palla[0], o.z - palla[2]) < 0.9 ? 1 : 1 - Math.exp(-h * 14),
         liscio = 1 - Math.exp(-h * 9);
+      X = k.x + (X - k.x) * dolce;
+      Z = k.z + (Z - k.z) * dolce;
       k.vx += ((X - k.x) / h - k.vx) * liscio;
       k.vz += ((Z - k.z) / h - k.vz) * liscio;
       Object.assign(k, { x: X, z: Z });

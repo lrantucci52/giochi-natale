@@ -239,15 +239,23 @@ const QUANTE = +process.argv[2] || 150;
       bomba: [
         3,
         (R, dai) => {
-          ACT.bombaV();
-          for (let k = caso(9); k--;) {
-            const da = R.ha;
-            ACT.bombaP(R.mosse);
-            if (R.ha === da) errori.push('bomba: resta alla stessa persona');
+          // a botti: alla fine un punto in meno a ogni botto. Tutto il resto lo prova tests/bomba.js
+          R.gara = 'botti';
+          R.tot = 5;
+          const chi = [];
+          for (let n = 5; n--;) {
+            ACT.bombaV();
+            for (let k = R.modo === 'tel' ? caso(9) : 0; k--;) {
+              const da = R.ha;
+              ACT.bombaP(R.mosse);
+              if (R.ha === da) errori.push('bomba: resta alla stessa persona');
+            }
+            G.bomba.end(R);
+            if (R.s === 2) ACT.bomba(R.sq[caso(R.sq.length)]);
+            chi.push(R.top);
           }
-          const chi = R.ha;
-          G.bomba.end(R);
-          dai(chi, -1);
+          [...new Set(chi)].forEach(i => dai(i, -chi.filter(x => x === i).length));
+          ACT.bombaZ();
           return chi;
         },
       ],

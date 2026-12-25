@@ -37,7 +37,7 @@ REGOLE.tabu = {
       'Fare gesti, indicare oggetti o fare rumori con la bocca. Cantare invece si può.',
     ]],
     ['Punti', [
-      'Parola indovinata: 1 punto a voi. Taboo e passo: 1 punto a ognuna delle altre squadre, se non avete scelto diverso.',
+      'Parola indovinata: 1 punto a voi. Taboo: 1 punto a ognuna delle altre squadre. Il passo non costa niente, se non avete scelto diverso.',
       'La carta rimasta a metà quando finisce il tempo non conta.',
       'A fine turno le carte appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
     ]],
@@ -48,12 +48,12 @@ REGOLE.tabu = {
   ],
   scelte: [
     { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno parla almeno una volta, come nella scatola, ma mai più di 6 turni a squadra.' },
-    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
+    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo dà 1 punto a ogni altra squadra, il passo è gratis'], ['Anche il passo', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Tempo', s: 'Quanto dura un turno.' },
   ],
   nostre: [
-    'Nella scatola i passo sono senza limite, perché ognuno regala un punto agli altri. Qui di solito sono 3: si può cambiare.',
+    'Nella scatola i passo sono senza limite, ma ognuno regala un punto agli altri. Qui di solito sono gratis, e al massimo 3 per turno: si può cambiare.',
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
@@ -170,7 +170,7 @@ REGOLE.chi = {
       'Invece della domanda si può tentare il nome. Attenti: chi sbaglia ha perso, se non avete scelto diverso. Se resta in gioco una squadra sola, vince lei.',
     ]],
     ['Chi vince', [
-      'Chi indovina il nome per primo. Il giro però si completa: se nello stesso giro ci riesce anche un altro, si vince insieme.',
+      'Chi indovina il nome per primo. La partita finisce lì: gli altri non hanno un altro turno.',
       'In classifica: 3 punti a chi vince.',
     ]],
   ],
@@ -348,7 +348,8 @@ REGOLE.numero = {
   chi: 'Da 2 persone. Giocano tutti insieme.',
   parti: [
     ['Come si gioca', [
-      'La risposta alla domanda è sempre un numero. Ognuno scrive il suo sul telefono, in segreto.',
+      'La risposta alla domanda è sempre un numero. L’unità è scritta sotto la domanda e accanto al campo: metri, anni, milioni di euro.',
+      'Ognuno scrive il suo sul telefono, in segreto.',
       'Poi appaiono tutti insieme, dal più vicino al più lontano.',
     ]],
     ['Punti', [
@@ -582,13 +583,13 @@ REGOLE.mai = {
       'La TV mostra chi ha risposto sì. Uno di loro, a sorpresa, racconta com’è andata, se gli va.',
       'Chi ha scritto o detto la frase, per quella volta non risponde.',
     ]],
-    ['Punti', ['1 punto a chi l’ha fatto.']],
+    ['Punti', ['1 punto a chi l’ha fatto. Se ha scelto di bere, anche un sorso.']],
   ],
   scelte: [
     { t: 'Quante frasi', s: 'Quanto dura il giro.' },
-    { t: 'Chi l’ha fatto', o: [['Un punto', 'prende un punto e basta'], ['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso']] },
+    { t: 'Chi l’ha fatto', o: [['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso'], ['Un punto', 'prende un punto e basta']] },
   ],
-  nostre: ['Di solito si abbassa un dito, o si beve, ogni volta che uno l’ha fatto. Qui invece si prende un punto.'],
+  nostre: ['Nel gioco classico chi l’ha fatto abbassa un dito o beve. Qui prende anche un punto, e beve solo chi ha scelto di bere.'],
   fonte: ['Non ho mai (Never have I ever)', 'https://en.wikipedia.org/wiki/Never_have_I_ever'],
 };
 REGOLE.bevi = {
@@ -844,25 +845,55 @@ REGOLE.nomi = {
   fonte: ['Nomi, cose, città: le regole', 'https://www.nostrofiglio.it/giochi/nomi-cose-citta'],
 };
 REGOLE.bomba = {
-  scopo: 'Dire una parola della categoria e liberarsi della bomba prima che scoppi.',
+  scopo: 'Dire una cosa giusta e liberarsi della bomba prima che scoppi.',
   chi: 'Da 2 persone, meglio da 4.',
   parti: [
     ['Come si gioca', [
-      'La TV dà una categoria. Chi ha la bomba dice ad alta voce una cosa che c’entra, poi la passa.',
-      'Con i telefoni la bomba salta da uno schermo all’altro: si tocca «Detta! Passa» solo dopo averla detta.',
-      'Non si ripete una parola già detta. Se gli altri non la accettano, ne dite un’altra.',
+      'Chi comincia accende la miccia. In quel momento appare il tema: una categoria, oppure delle lettere.',
+      'Chi ha la bomba dice ad alta voce una cosa giusta e la passa. Chi la riceve ne dice subito un’altra, sullo stesso tema.',
+      'Sui telefoni si tocca «Detta! Passa» solo dopo averla detta. La TV mostra sempre a chi tocca, chi è in gioco e chi è fuori.',
+      'Chi è senza telefono gioca lo stesso: passa la bomba con il tasto sulla TV.',
       'Il ticchettio accelera, ma quando scoppia non lo sa nessuno.',
     ]],
-    ['Punti', ['Chi ha la bomba in mano al botto perde 1 punto.']],
+    ['Quali parole valgono', [
+      'Quelle che si usano davvero, anche nomi propri, marche e parole straniere entrate nell’italiano.',
+      'Con le lettere devono essere tutte vicine e nello stesso ordine: con «STR» vale strada, non storia.',
+      'Una parola si dice una volta sola per bomba. Dalla bomba dopo si può ripetere.',
+    ]],
+    ['Se una parola non va bene', [
+      'Si contesta subito, prima che chi ha la bomba dica la sua. La miccia intanto brucia.',
+      'La bomba torna a chi ha detto quella parola, che ne dice un’altra e la rimanda alla stessa persona.',
+      'Vale anche appena dopo il botto: se l’ultima parola non andava bene, è scoppiata in mano a chi l’ha detta. Dalla TV si può tornare indietro.',
+      'Senza telefoni la bomba si ridà a mano. Se non siete d’accordo si vota per alzata di mano.',
+    ]],
+    ['Al botto', [
+      'Chi ha la bomba in mano perde una vita. Con una vita sola è fuori.',
+      'Comincia la bomba dopo chi l’ha fatta scoppiare. Se è fuori, comincia un altro.',
+    ]],
+    ['Chi vince', [
+      'Fino all’ultimo: vince chi resta in gioco. 3 punti al primo, 2 al secondo, 1 al terzo; chi esce per primo non ne prende mai.',
+      'A botti: vince chi l’ha fatta scoppiare meno volte, anche in più di uno. In classifica ogni botto toglie 1 punto.',
+    ]],
   ],
   scelte: [
-    { t: 'La bomba', o: [['Sui telefoni', 'salta a caso da uno schermo all’altro. Servono almeno 3 telefoni'], ['Un mandarino', 'vi passate un oggetto di mano in mano']] },
-    { t: 'La miccia', o: [['Corta', 'giro velocissimo'], ['Media', 'il giusto'], ['Lunga', 'tensione fino in fondo']] },
-    { t: 'Al botto', o: [['Un punto in meno', 'lo perde chi ha la bomba in mano'], ['Anche penitenza', 'oltre al punto, una mini penitenza']] },
+    { t: 'La bomba', o: [['Sui telefoni', 'salta da uno all’altro e la TV mostra a chi tocca. Servono almeno 3 telefoni'], ['Solo sulla TV', 'la TV dà il tema e il tempo, voi vi passate un mandarino']] },
+    { t: 'Si gioca', s: 'In più di 14 è già scelto A botti, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A botti', 'non esce nessuno, come nella scatola']] },
+    { t: 'Vite', s: 'Quante volte può scoppiarti in mano prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo botto sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
+    { t: 'Quanti botti', s: 'Quanto dura la partita. Nella scatola sono 13.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['13', 'come nella scatola']] },
+    { t: 'Che cosa si dice', o: [['Categorie', 'cose che c’entrano con il tema'], ['Lettere', 'parole che cominciano, finiscono o hanno dentro certe lettere'], ['Tutte e due', 'ogni volta una delle due, a caso']] },
+    { t: 'La miccia', o: [['Corta', 'da 10 a 30 secondi'], ['Media', 'da 10 a 60 secondi'], ['Lunga', 'da 20 a 90 secondi'], ['Si accorcia', 'lunga all’inizio, sempre più corta verso la fine']] },
+    { t: 'Chi contesta', s: 'Solo sui telefoni. Dal computer si può sempre.', o: [['Tutti', 'serve circa un telefono su tre, da 2 a 4: anche chi è fuori'], ['Chi riceve', 'chi ha appena avuto la bomba la rimanda indietro, una volta sola'], ['Chi comanda', 'admin e co-admin, dal telefono o dal computer']] },
+    { t: 'A chi passa', s: 'Solo sui telefoni.', o: [['A caso', 'più spesso a chi l’ha avuta meno'], ['In giro', 'sempre nell’ordine che si vede sulla TV']] },
+    { t: 'Il tema', s: 'Solo sui telefoni.', o: [['Uno per bomba', 'lo stesso fino al botto'], ['Cambia sempre', 'ce ne sono quattro, a ogni passaggio ne esce uno']] },
+    { t: 'Al botto', o: [['Niente', 'si perde solo la vita, o il punto'], ['Mini penitenza', 'chi la fa scoppiare fa anche una mini penitenza']] },
+    { t: 'Chi beve', o: [['Nessuno', 'non beve nessuno'], ['Chi la fa scoppiare', 'un sorso, solo se ha scelto di bere']] },
     { t: 'Volume', s: 'Il ticchettio si deve sentire bene.' },
   ],
-  nostre: ['Nella scatola le parole devono contenere le lettere di una carta. Qui devono stare in una categoria.'],
-  fonte: ['Passa la bomba (Pass the Bomb), regolamento del gioco in scatola', 'https://ultraboardgames.com/pass-the-bomb/game-rules.php'],
+  nostre: [
+    'Nella scatola la bomba gira sempre verso sinistra e non esce nessuno. Qui di partenza va a caso, e chi la fa scoppiare esce.',
+    'Nella scatola una parola dubbia si vota. Qui bastano abbastanza contestazioni dai telefoni.',
+  ],
+  fonte: ['Regolamento del gioco in scatola a cui ci ispiriamo', 'https://ultraboardgames.com/pass-the-bomb/game-rules.php'],
 };
 
 /* uno contro uno */

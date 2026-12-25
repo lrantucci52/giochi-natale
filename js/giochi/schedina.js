@@ -66,7 +66,7 @@ const schGiornata = R => {
 };
 /* IL COPIONE DELLA GIORNATA: i risultati ci sono già, qui si decide quando si segna e che cosa va storto.
    t il minuto, k la partita, l chi attacca (0 in casa), e che cosa succede, p chi tira, f se non si fa in tempo a mostrarlo */
-const SCH_AZIONI = 10;
+const SCH_AZIONI = 8;
 const schCopione = R => {
   const chi = here().map(p => p.id),
     L = [];
@@ -84,7 +84,8 @@ const schCopione = R => {
   const troppi = L.length - (SCH_AZIONI - 2);
   if (troppi > 0)
     for (const x of mix([...L].sort((a, b) => a.t - b.t).slice(0, Math.max(troppi, L.length >> 1))).slice(0, troppi)) x.f = 1;
-  const vuoti = Math.max(2, 9 - L.length);
+  const gol = L.length,
+    vuoti = Math.max(2, 7 - L.length);
   for (let i = 0; i < vuoti; i++)
     L.push({
       t: i < 2 ? 76 + rnd(17) : 5 + rnd(70),
@@ -93,8 +94,11 @@ const schCopione = R => {
       e: ['palo', 'para', 'fuori'][rnd(3)],
       r: Math.random() < 0.12 ? 1 : 0,
     });
-  if (Math.random() < 0.4) L.push({ t: 30 + rnd(60), k: rnd(R.m.length), l: rnd(2), e: 'var', r: 0 });
+  if (gol < 5 && Math.random() < 0.5) L.push({ t: 30 + rnd(60), k: rnd(R.m.length), l: rnd(2), e: 'var', r: 0 });
   for (const x of L) Object.assign(x, { p: chi[rnd(chi.length)], z: 1 + rnd(99999) });
+  // un rigore dura il doppio di un'azione: uno a giornata
+  const rigori = L.filter(x => x.r && !x.f);
+  rigori.slice(1).forEach(x => (x.r = 0));
   return L.sort((a, b) => a.t - b.t);
 };
 // il punteggio di una partita fin qui
