@@ -254,11 +254,13 @@ const guida = R => {
     return {
       t: 'Si discute',
       leggi: L.leggi ?? L.frase,
-      fai: 'Il tempo è sulla TV. Se si bloccano, dai una spinta.',
+      fai: lupTempo(R)
+        ? 'Il tempo è sulla TV. Il voto parte solo quando tocchi «Si vota»: da lì non si discute più.'
+        : 'Il tempo è finito. Tocca «Si vota» e la discussione si chiude.',
       b: [
         ['lupV1', '', 'Si vota', 'pri'],
         ['lupSp', '', 'Dai una spinta', ''],
-        ['pausa', '', 'Pausa', ''],
+        ...(lupTempo(R) ? [['pausa', '', 'Pausa', '']] : []),
       ],
     };
   if (R.s === 'esito') return { t: 'I voti', fai: 'Sono sulla TV.', b: [['lupEs', '', 'Avanti', 'pri']] };
@@ -305,7 +307,7 @@ const guida = R => {
       ],
     };
   if (R.s === 'dif') {
-    const parla = R.end || R.rest != null,
+    const parla = lupTempo(R),
       chi = R.sos[R.d],
       poi = R.sos[R.d + 1];
     return {

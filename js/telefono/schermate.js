@@ -390,6 +390,7 @@ const V = {
         ? el('p', { class: 'posto' }, el('b', {}, `${s.me.pos[0]}°`), ` su ${s.me.pos[1]} in classifica`)
         : null,
       s.rientra ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'pausa', v: false }) } }, s.rientra) : null,
+      ...pulsanti(s),
       s.ruoli ? ruoliView(s.ruoli) : null,
       s.cm ? comandi(s) : null,
     ];
