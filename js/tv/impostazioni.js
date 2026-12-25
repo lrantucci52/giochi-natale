@@ -61,9 +61,9 @@ const impoView = () => {
   ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
 };
 addEventListener('fullscreenchange', () => side === 'impo' && aggiorna());
-// Serata soft: un interruttore nella prima pagina, dove si aggiungono i giocatori e nelle impostazioni. Si cambia anche a metà di un gioco
-const seraRiga = (icona = '') =>
-  `<div>${icona}<span class="g">Serata soft<small>Con genitori e parenti: niente sesso né parolacce pesanti</small></span>${sw('sera', S.sera === 's', 'Serata soft', S.sera === 's' ? 'n' : 's')}</div>`;
+// Serata soft: un interruttore nella prima pagina e nelle impostazioni. Si cambia anche a metà di un gioco
+const seraRiga = () =>
+  `<div><span class="g">Serata soft<small>Con genitori e parenti: niente sesso né parolacce pesanti</small></span>${sw('sera', S.sera === 's', 'Serata soft', S.sera === 's' ? 'n' : 's')}</div>`;
 const descrivi = d => {
   const n = d.people.filter(p => !p.f).length;
   return `${n} ${n === 1 ? 'persona' : 'persone'}, ${punti(d.people.reduce((a, p) => a + p.pts, 0))} in tutto`;
@@ -121,10 +121,10 @@ Object.assign(ACT, {
     return 2;
   },
   resetV: () => {
-    const { net, sound, vol, tema, used, phones, bn } = S;
+    const { net, sound, vol, tema, used, phones, bn, bevMie } = S;
     for (const t in phones) Object.assign(phones[t], { pid: null, err: '' });
-    // le frasi già uscite non si ripetono nemmeno nella serata nuova
-    cambiaSerata(Object.assign(fresh(), { net, sound, vol, tema, used, phones, bn, view: 'entra' }));
+    // le frasi già uscite non si ripetono nemmeno nella serata nuova, e le domande scritte da voi restano
+    cambiaSerata(Object.assign(fresh(), { net, sound, vol, tema, used, phones, bn, bevMie, view: 'entra' }));
     say('Si riparte da zero');
   },
   prima: () => {

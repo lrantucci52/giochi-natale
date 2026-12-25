@@ -57,6 +57,69 @@ REGOLE.tabu = {
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
+REGOLE.mimi = {
+  scopo: 'Far indovinare le parole alla propria squadra usando solo il corpo.',
+  chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si fanno le squadre. Quale comincia lo decide il caso.',
+      'Si sceglie se giocare con il timer o con il cronometro, e quanto tempo dare a ogni turno: adesso {tempo}.',
+      'Serve almeno un telefono: la parola non appare mai sulla TV.',
+    ]],
+    ['Il turno', [
+      'Le squadre giocano una alla volta, e ogni volta mima una persona diversa.',
+      'Chi mima vede la parola sul telefono. La vedono anche le altre squadre, che controllano.',
+      'I compagni dicono tutto quello che viene in mente: sbagliare non costa niente. Le altre squadre non suggeriscono.',
+      'Bisogna dire la parola giusta. Se la frase è lunga basta il senso con le parole principali, ma i titoli di film e serie vanno detti interi.',
+      '«Indovinata» la può toccare chi mima, una squadra che controlla, o chi è al computer.',
+      'Una parola troppo difficile si può saltare con «Passo». Il tempo non si ferma.',
+    ]],
+    ['Con il timer', [
+      'Appena una parola è indovinata ne arriva un’altra, finché non finisce il tempo.',
+      'Ogni parola indovinata è 1 punto. Quella rimasta a metà non conta.',
+      'A fine turno le parole appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
+    ]],
+    ['Con il cronometro', [
+      'In ogni turno si indovina una parola sola. Il cronometro parte dopo il 3, 2, 1 e si ferma quando la dite.',
+      'Si segna il tempo che ci avete messo. Se arrivate al tempo massimo senza indovinare, si segna quello.',
+      'Se la parola non era valida, a fine turno si tocca «Non era valida» e si segna il tempo massimo.',
+      'I tempi di tutti i turni si sommano.',
+    ]],
+    ['Che cosa non si può fare', [
+      'Parlare, o muovere le labbra per far leggere la parola.',
+      'Fare versi e rumori, se non li avete permessi nelle scelte.',
+      'Indicare o usare oggetti e persone della stanza.',
+      'Disegnare lettere nell’aria o fare lo spelling con le dita.',
+      'Se succede, chi controlla tocca «Non vale»: la parola è annullata, non dà punti e ne arriva un’altra. Il tempo non si ferma.',
+    ]],
+    ['I gesti che si possono usare', [
+      'Quante parole sono: si alzano le dita. Poi si alzano di nuovo per dire quale si sta mimando.',
+      'Quante sillabe: le dita appoggiate sull’avambraccio.',
+      'Film: si gira la manovella di una cinepresa. Serie: si disegna un rettangolo con gli indici.',
+      'Assomiglia a, o fa rima con: si tocca l’orecchio.',
+      'Parola corta: indice e pollice vicini. Ci siete quasi: la mano fa segno di venire avanti.',
+      'Giusto: un dito sul naso e l’altro verso chi l’ha detto.',
+    ]],
+    ['Chi vince', [
+      'Con il timer la squadra con più punti. Con il cronometro quella che in tutto ci ha messo meno.',
+      'Se in testa sono pari, un turno di spareggio a testa: chi mima lo potete cambiare. Ancora pari: vincono insieme.',
+      'In classifica: 3 punti a ognuno della squadra che vince.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Timer o cronometro', o: [['Timer', 'più parole possibili prima che finisca il tempo'], ['Cronometro', 'una parola a turno, e vince chi ci mette meno']] },
+    { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno mima una volta, fino a 6 turni a squadra. Se le squadre non sono pari, in quella più piccola qualcuno mima di nuovo.' },
+    { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
+    { t: 'Rumori', o: [['Vietati', 'bocca chiusa, si usa solo il corpo'], ['Permessi', 'si possono fare versi e rumori, ma mai parole']] },
+    { t: 'Categorie', s: 'Che cosa si mima. Con «Un po’ di tutto» si mescolano tutte.' },
+    { t: 'Tempo', s: 'Con il timer, quanto dura un turno. Con il cronometro, quanto avete al massimo per una parola.' },
+  ],
+  nostre: [
+    'Nel gioco classico le parole le scrivono gli avversari sui bigliettini. Qui le sceglie il sito.',
+    'Di solito si può passare una volta sola per turno. Qui 3: si può cambiare.',
+  ],
+  fonte: ['Mimi (Charades), regole del gioco classico', 'https://cs.umd.edu/~nau/misc/charades.html'],
+};
 REGOLE.intesa = {
   scopo: 'In due si costruisce una frase, una parola a testa, per far indovinare la parola al terzo.',
   chi: 'Terzetti: servono almeno 3 persone. Con le squadre, almeno 3 per squadra.',
@@ -109,6 +172,7 @@ REGOLE.canta = {
     ]],
   ],
   scelte: [
+    { t: 'Categorie', s: 'Da dove si pescano le canzoni. Con «Un po’ di tutto» si mescolano tutte.' },
     { t: 'Tempo', s: 'Quanto c’è per indovinare la canzone.' },
   ],
 };
@@ -205,7 +269,7 @@ REGOLE.sapientoni = {
     ]],
     ['A turno', [
       'Chi è di turno sceglie una casella dal telefono e risponde a voce entro {tempo}. Risponde solo lui, o la sua squadra: gli altri zitti.',
-      'Poi guarda la risposta e dice se l’aveva detta giusta.',
+      'Poi appare la risposta, e chi gioca dopo dice dal telefono se era giusta.',
       'Tocca al prossimo, che sceglie tra le caselle rimaste.',
       'Quando non ne restano abbastanza per un giro intero si va alla finale. Quelle che avanzano non si giocano.',
     ]],
@@ -228,6 +292,7 @@ REGOLE.sapientoni = {
   ],
   scelte: [
     { t: 'Come si risponde', o: [['A turno', 'chi sceglie la casella risponde, poi tocca a un altro'], ['Chi si prenota', 'vale il primo che tocca, come in TV. Serve un presentatore'], ['Solo chi comanda', 'si gioca a turno, ma sceglie e segna tutto chi comanda']] },
+    { t: 'Chi dà l’ok', o: [['Gli avversari', 'a turno: quando appare la risposta decide chi gioca dopo'], ['Chi risponde', 'a turno: lo dice chi ha risposto, e ci si fida']] },
     { t: 'Se sbagli', o: [['Perdi i punti', 'una domanda da 300 sbagliata toglie 300, come in TV'], ['Non perdi niente', 'si tenta senza paura. Il Doppio rischio vale il doppio e basta, e si rischia solo nella finale']] },
     { t: 'Quali categorie?', o: [['Da 3 a 6, scelte da voi', 'una per colonna'], ['Tutte insieme', 'ogni casella è di una categoria diversa, a sorpresa']] },
     { t: 'Come si gioca', o: [['5 domande per categoria', 'da 100 a 500'], ['Veloce, 3 domande', 'da 100, 300 e 500'], ['25 domande', 'da 100 a 500'], ['Veloce, 15 domande', 'da 100, 300 e 500']] },
@@ -337,20 +402,32 @@ REGOLE.stress = {
 };
 REGOLE.cinque = {
   scopo: 'Dire tre cose giuste in cinque secondi.',
-  chi: 'Da 2 persone, una alla volta.',
+  chi: 'Da 2 persone, una alla volta. Con le squadre si gareggia insieme.',
   parti: [
     ['Il turno', [
       'Uno legge la frase ad alta voce, per esempio «Tre cose che si trovano in frigo». Il tempo è fermo.',
-      'Finito di leggere preme «OK, via!»: solo allora partono i 5 secondi.',
+      'Finito di leggere preme «OK, via!»: solo allora partono i {tempo}.',
       'Chi risponde deve dire tre cose diverse e finire l’ultima prima del suono.',
-      'Gli altri votano se le risposte valgono. In parità valgono.',
+    ]],
+    ['Chi dà l’ok', [
+      'Di solito gli altri votano se le tre risposte valgono, e in parità valgono. Oppure decide uno solo: si sceglie prima di iniziare.',
+      'Chi risponde non giudica mai se stesso. A squadre giudicano gli avversari.',
+      'Se ha deciso uno solo e ha detto di no, chi ha risposto può chiedere il voto di tutti, una volta. Vale quello.',
+      'Se siete in dubbio su una risposta, si può controllare su internet.',
+    ]],
+    ['A squadre', [
+      'Risponde una squadra alla volta, sempre con una persona diversa. I compagni non suggeriscono.',
+      'Legge la frase un avversario. I punti della gara sono della squadra.',
     ]],
     ['Punti', [
       'Se valgono: 1 punto. Se no: mini penitenza, e la stessa frase passa a un altro, che non può ripetere le risposte già dette. Se sbagliano in tre si cambia frase.',
     ]],
-    ['Chi vince', ['Chi arriva per primo al traguardo.']],
+    ['Chi vince', ['Chi arriva per primo al traguardo, da solo o con la squadra.']],
   ],
   scelte: [
+    { t: 'Categorie', s: 'Da dove si pescano le frasi. Con «Un po’ di tutto» si mescolano tutte.' },
+    { t: 'Chi dà l’ok', o: [['Tutti', 'gli altri votano e vale la maggioranza, come nella scatola. A squadre votano gli avversari'], ['Chi legge', 'decide chi ha letto la frase, uno diverso ogni volta'], ['Chi comanda', 'decidono admin e co-admin dal telefono: vale il primo che tocca']] },
+    { t: 'Tempo', s: 'Quanto c’è per dire tre cose. Cinque secondi è quello della scatola.' },
     { t: 'Traguardo', s: 'Quanti punti servono per vincere la gara.' },
     { t: 'Se sbagli', o: [['Ci prova un altro', 'la stessa frase passa a un altro, al massimo due volte'], ['Solo penitenza', 'la frase finisce lì']] },
   ],
@@ -370,7 +447,7 @@ REGOLE.impostore = {
     ['Il giro di parole', [
       'La TV dice chi comincia, poi si va in senso orario. Ognuno dice **una sola parola** collegata a quella segreta.',
       'Non si ripete una parola già detta. Troppo precisa aiuta l’impostore, troppo vaga vi rende sospetti.',
-      'Si fanno due giri, uno solo se siete più di 8.',
+      'Si fanno due giri, uno solo se siete più di 8. Si può scegliere diverso.',
     ]],
     ['Il voto', [
       'Si discute per {tempo}, poi si vota in segreto. Non si può votare se stessi.',
@@ -383,12 +460,14 @@ REGOLE.impostore = {
     ]],
   ],
   scelte: [
+    { t: 'Categorie', s: 'Da dove si pescano le parole. Con «Un po’ di tutto» si mescolano tutte. Le categorie scelte le vede anche l’impostore.' },
     { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come pandoro invece di panettone, e non sa di essere lui']] },
     { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
     { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quante votazioni', o: [['Finché serve', 'si va avanti finché li trovate tutti, o restano tanti quanti gli altri: allora vincono loro'], ['Una per impostore', 'due impostori, due votazioni, anche se una finisce in parità']] },
+    { t: 'Giri di parole', s: 'Quante parole dice ognuno prima di discutere: 1, 2 o 3. In pochi conviene farne di più.' },
     { t: 'Se scoperto indovina la parola', o: [['1 punto', 'a lui, e 1 a chi l’aveva votato'], ['Vince lui', '3 punti a lui e niente agli altri']] },
     { t: 'Tempo', s: 'Quanto si discute prima del voto.' },
   ],
@@ -518,9 +597,45 @@ REGOLE.mai = {
   ],
   scelte: [
     { t: 'Quante frasi', s: 'Quanto dura il giro.' },
+    { t: 'Chi l’ha fatto', o: [['Un punto', 'prende un punto e basta'], ['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso']] },
   ],
   nostre: ['Di solito si abbassa un dito, o si beve, ogni volta che uno l’ha fatto. Qui invece si prende un punto.'],
   fonte: ['Non ho mai (Never have I ever)', 'https://en.wikipedia.org/wiki/Never_have_I_ever'],
+};
+REGOLE.bevi = {
+  scopo: 'Rispondere la verità alle domande scomode. Chi non se la sente beve.',
+  chi: 'Da 2 persone, meglio da 4. Uno chiede e uno risponde, gli altri ascoltano.',
+  parti: [
+    ['Il turno', [
+      'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
+      'Se è scritta o suggerita, la domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
+      'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
+      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, in parità vale, e conta quel voto. In due non si può.',
+    ]],
+    ['Bere', [
+      'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
+      'Sono sorsi, mai il bicchiere intero. Con i superalcolici sorsi piccoli.',
+    ]],
+    ['Punti', ['1 punto a chi risponde e la risposta vale.']],
+    ['Le vostre domande', [
+      'Chi ne scrive una dal telefono, a fine turno la può tenere: uscirà di nuovo tra quelle suggerite con «Un po’ di tutto».',
+      'La categoria «Le vostre» appare quando ne avete almeno cinque. Quelle tenute in una serata normale non escono in una serata soft.',
+      'Restano sul computer. Si guardano e si tolgono nella pagina prima del gioco.',
+    ]],
+    ['Che cosa resta qui', ['Quello che si racconta non esce dalla stanza.']],
+  ],
+  scelte: [
+    { t: 'Categorie', s: 'Da dove si pescano le domande suggerite. Con «Un po’ di tutto» si mescolano tutte.' },
+    { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
+    { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
+    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
+    { t: 'Quante domande', s: 'Quanto dura il giro.' },
+  ],
+  nostre: [
+    'Nel gioco in scatola una persona pesca la carta e ne sceglie due, che si fanno le domande a vicenda: il punto va alla risposta migliore. Qui risponde uno solo, e il punto è suo se la risposta vale.',
+    'Chi non beve ha una mini penitenza al posto del sorso.',
+  ],
+  fonte: ['Truth or Drink, regole del gioco in scatola', 'https://gamerules.com/rules/truth-or-drink/'],
 };
 REGOLE.probabile = {
   scopo: 'Decidere tutti insieme chi di voi è il più adatto alla frase.',
@@ -537,6 +652,7 @@ REGOLE.probabile = {
     ]],
   ],
   scelte: [
+    { t: 'Il voto', o: [['Segreto', 'nessuno saprà chi ha votato chi'], ['Alla fine si vede', 'dopo la classifica appare chi ha votato la persona al primo posto. In parità resta segreto']] },
     { t: 'Tempo', s: 'Quanto ha per difendersi chi è primo.' },
   ],
 };
@@ -747,6 +863,7 @@ REGOLE.bomba = {
   scelte: [
     { t: 'La bomba', o: [['Sui telefoni', 'salta a caso da uno schermo all’altro. Servono almeno 3 telefoni'], ['Un mandarino', 'vi passate un oggetto di mano in mano']] },
     { t: 'La miccia', o: [['Corta', 'giro velocissimo'], ['Media', 'il giusto'], ['Lunga', 'tensione fino in fondo']] },
+    { t: 'Al botto', o: [['Un punto in meno', 'lo perde chi ha la bomba in mano'], ['Anche penitenza', 'oltre al punto, una mini penitenza']] },
     { t: 'Volume', s: 'Il ticchettio si deve sentire bene.' },
   ],
   nostre: ['Nella scatola le parole devono contenere le lettere di una carta. Qui devono stare in una categoria.'],
@@ -762,11 +879,12 @@ REGOLE.ridere = {
       'Uno si mette in bocca un sorso d’acqua e per {tempo} non deve ridere. Si può fare anche senz’acqua.',
       'L’altro prova a farlo ridere con l’idea che appare solo sul suo telefono. Se non gli piace ne chiede un’altra.',
       'Vale tutto, tranne toccare.',
-      'Ha perso chi ride o fa uscire l’acqua: gli altri fanno da giudici.',
+      'Ha perso chi ride o fa uscire l’acqua. Lo dice un giudice, che guarda e basta, premendo «Ha riso!» sul suo telefono.',
     ]],
     ['Punti', ['1 punto a chi l’ha fatto ridere, o a chi ha resistito fino alla fine. Poi si può fare la rivincita a parti scambiate.']],
   ],
   scelte: [
+    { t: 'Chi dà l’ok', o: [['Un giudice', 'uno di quelli che guardano, diverso ogni volta. Se nessun altro ha il telefono decide chi fa ridere'], ['Chi fa ridere', 'preme lui quando l’altro ride']] },
     { t: 'Tempo', s: 'Quanto bisogna resistere.' },
   ],
 };

@@ -49,6 +49,45 @@ const T = (n, c, x = '') => {
   );
   await p.locator('[data-a=girV]').first().click();
   T('chi è fuori non sta sulla ruota', await J(() => giraLista().length === 4 && !giraLista().some(x => x.id === S.gir.via[0])));
+  /* ordine e probabilità delle persone */
+  const ordine = () =>
+    J(() =>
+      giraLista()
+        .map(x => x.id)
+        .join(),
+    );
+  const era = await ordine();
+  await p.click('[data-a=girO]');
+  T(
+    '«Mescola» cambia l’ordine e tiene tutti',
+    (await ordine()) !== era && (await ordine()).split(',').sort().join() === era.split(',').sort().join(),
+  );
+  await p.click('[data-a=girP]');
+  const due = await J(() => giraLista()[1].id);
+  await p.click(`[data-a=girC][data-v="${due}"]`);
+  await p.click(`[data-a=girQ][data-v="p|${due}|1"]`);
+  T('una persona passa dal 25 al 30%', await J(i => Math.round(giraLista().find(x => x.id === i).q * 100) === 30, due));
+  T(
+    'le percentuali delle persone fanno 100',
+    (await p.locator('.chip b').allInnerTexts()).reduce((a, x) => a + parseFloat(x), 0) === 100,
+  );
+  await p.click('[data-a=girP]');
+  await p.click('[data-a=girO]');
+  T('mescolando la probabilità resta sua', await J(i => Math.round(giraLista().find(x => x.id === i).q * 100) === 30, due));
+  T(
+    'le probabilità sono vere',
+    await J(i => {
+      const L = giraLista();
+      let n = 0;
+      for (let k = 0; k < 4000; k++) {
+        let x = Math.random();
+        n += L[L.findIndex(v => (x -= v.q) < 0)]?.id === i;
+      }
+      return n > 1040 && n < 1360;
+    }, due),
+  );
+  await p.click('[data-a=girU]');
+  T('«Tutte uguali» le rimette pari', await J(() => giraLista().every(x => x.q === 0.25)));
   await p.click('.disco');
   await att(1200);
   // mentre gira arriva una persona dal telefono: la ruota non cambia sotto gli occhi

@@ -77,7 +77,7 @@
   display: grid;
   align-content: center;
   justify-items: start;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 10px;
   background: #fff;
   color: #1c1c1e;
@@ -96,13 +96,15 @@
 }
 .tesbur small {
   font-size: 12px;
+  letter-spacing: -0.03em;
   color: #55555c;
 }
 .tesbur u {
   position: absolute;
-  right: 8px;
+  right: 7px;
   bottom: 6px;
   font-size: 12px;
+  letter-spacing: -0.03em;
   text-decoration: none;
   color: #55555c;
 }

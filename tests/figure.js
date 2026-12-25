@@ -9,6 +9,13 @@ const fs = require('fs'),
 // [oggetto, x, y del centro, grandezza, gradi]; dal fondo a davanti, foglio 560 × 420.
 // Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore
 const F = {
+  // la prima pagina: aggiungere giocatori, dare un’occhiata
+  gruppo: [
+    ['smiling_face_with_sunglasses', 165, 240, 205, -10],
+    ['cowboy_hat_face', 405, 235, 215, 10],
+    ['partying_face', 285, 225, 250, 0],
+  ],
+  guarda: [['eyes', 175, 235, 290, 0]],
   meme: [
     ['framed_picture', 230, 215, 300, -8],
     ['rolling_on_the_floor_laughing', 410, 270, 215, 10],
@@ -17,9 +24,21 @@ const F = {
     ['raised_hand', 180, 200, 230, -16],
     ['see-no-evil_monkey', 360, 235, 290, 4],
   ],
+  bevi: [
+    ['flushed_face', 190, 205, 235, -8],
+    ['beer_mug', 365, 235, 275, 8],
+  ],
   tabu: [
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],
+  ],
+  mimi: [
+    ['performing_arts', 215, 210, 290, -8],
+    ['shushing_face', 395, 255, 220, 8],
+  ],
+  parole: [
+    ['speech_balloon', 250, 200, 310, -4],
+    ['game_die', 390, 275, 190, 10],
   ],
   impostore: [
     ['magnifying_glass_tilted_left', 170, 270, 200, -8],

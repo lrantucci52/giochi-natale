@@ -299,7 +299,8 @@ const Tel = {
       s ||= verdetto(R, p);
       const r = G[R.g].ruolo?.(R, id);
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
-    } else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);
+    } else if (S.view === 'parole') s = paroleTel(p.id);
+    else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);
     if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l]) => [v, l, P(v)?.av]) };
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
@@ -310,6 +311,7 @@ const Tel = {
       s &&
       R &&
       !R.b &&
+      !s.calmo && // non è il suo turno: ha solo un tasto che può servirgli
       !(['mano', 'bj', 'poker'].includes(s.v) && s.lib) &&
       tastiDi(s).length &&
       ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca')

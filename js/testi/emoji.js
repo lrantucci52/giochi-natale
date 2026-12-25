@@ -406,5 +406,6 @@ TESTI.emoji = [
   {"t": "Rocco Schiavone", "c": "🏔️👮‍♂️🚬🧥", "s": 1, "l": "s", "f": 2},
   {"t": "The Mentalist", "c": "🧠🛋️🔴🙂", "s": 1, "l": "s", "f": 1},
   {"t": "Shameless", "c": "🍺👨‍👧‍👦🏚️💸", "s": 1, "l": "s", "f": 1},
-  {"t": "Californication", "c": "✍️🚬🌴🛏️", "s": 1, "l": "h", "f": 2}
+  {"t": "Californication", "c": "✍️🚬🌴🛏️", "s": 1, "l": "h", "f": 2},
+  {"t": "Buen Camino", "c": "🥾🐚👨‍👧🇪🇸", "l": "s", "f": 1}
 ];

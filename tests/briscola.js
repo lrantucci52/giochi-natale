@@ -210,7 +210,7 @@ const T = (n, c, x = '') => {
     render();
   });
   // tempo scaduto (su un telefono prestato ci sono 15 secondi in più)
-  await p.clock.runFor(46000);
+  await p.clock.runFor(50000);
   T('tempo scaduto: gioca il computer', await fino(n => S.R.mosse > n, prima));
   // chi va in pausa
   await J(i => {

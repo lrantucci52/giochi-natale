@@ -45,7 +45,7 @@ const cast = roles => {
   const R = S.R,
     c = R.cam;
   return c == null
-    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p>${btn('cambia', 'Cambia', 'sm', i)}</div>`).join('')}</div>`
+    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p><button class="btn sm" data-a="cambia" data-v="${i}" aria-label="Cambia ${N(R.ps[i])}">Cambia</button></div>`).join('')}</div>`
     : `<div class="cambia"><p class="mid"><b>${roles[c]}</b>: chi mettete al posto di ${N(R.ps[c])}?</p>${pick(cambiabili(R, c), 'scambia', [])}${row(btn('swap', ico('dices') + 'A caso', 'sm', c), btn('cambia', 'Lascia così', 'sm'))}</div>`;
 };
 // le parole uscite nel turno (Taboo, L’intesa vincente): { i, e: esito }. Si toccano per correggere: esiti { chiave: [testo, icona] }
@@ -72,7 +72,7 @@ const quanti = g => {
 };
 const quantiOpz = (g, titolo, testo) => [
   titolo,
-  `${testo}, su ${here().length} presenti`,
+  `${testo}. Siete in ${here().length}`,
   `<button class="tondo" data-a="quanti" data-v="${g}|-1" ${quanti(g) < 2 ? 'disabled' : ''} aria-label="Uno in meno">${ico('minus')}</button><b class="quanti">${quanti(g)}</b><button class="tondo" data-a="quanti" data-v="${g}|1" ${quanti(g) >= here().length ? 'disabled' : ''} aria-label="Uno in più">${ico('plus')}</button>`,
 ];
 // quante parole si possono saltare in un turno (Taboo, L’intesa vincente)

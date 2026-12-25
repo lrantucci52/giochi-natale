@@ -23,7 +23,21 @@ G.mai = {
     togli: /^(io\s+)?non ho mai\s+/i,
     via: () => ACT.maiV(),
   },
-  opz: () => [quantiOpz('mai', 'Quante frasi', 'Una a testa')],
+  opz: () => [
+    quantiOpz('mai', 'Quante frasi', 'Una a testa'),
+    [
+      'Chi l’ha fatto',
+      S.maiC ? 'Prende un punto, e se ha scelto di bere beve un sorso' : 'Prende un punto',
+      seg(
+        'maiC',
+        [
+          [0, 'Un punto'],
+          [1, 'Un punto e un sorso'],
+        ],
+        S.maiC,
+      ),
+    ],
+  ],
   init: R => {
     R.ps = draw('mai', 1);
     R.i = vostreDi('mai') ? null : deal('mai');
@@ -38,7 +52,8 @@ G.mai = {
       return R.b
         ? `${t}${votoView(R)}`
         : `${t}${mid('Alzi la mano chi l’ha fatto, e toccate i nomi')}${pick(maiRisponde(R))}${btn('maiM', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}`;
-    const L = R.si;
+    const L = R.si,
+      sorso = S.maiC ? L.filter(i => P(i)?.beve) : [];
     return `${t}<div class="halves"><div>${big('L’ha fatto')}<p class="n" data-conta="${L.length}">${L.length}</p><div class="row ${L.length > 6 ? 'many' : ''}">${arrivano(L)}</div></div><div>${big('Mai')}<p class="n" data-conta="${R.no.length}">${R.no.length}</p><div class="row ${R.no.length > 6 ? 'many' : ''}">${arrivano(R.no)}</div></div></div>${mid(
       !L.length
         ? 'Siete tutti dei santi. O dei bugiardi.'
@@ -46,7 +61,7 @@ G.mai = {
           ? `Solo <b>${N(L[0])}</b>! Adesso lo devi raccontare.`
           : `${R.no.length ? '' : 'Tutti! '}<b>${N(R.chi)}</b>, raccontaci com’è andata`,
       'dopo',
-    )}${giroFine('mai', 'Il prossimo')}${S.maiN > 3 ? btn('maiR', ico('trophy') + 'Chi ha vissuto di più', 'sm') : ''}`;
+    )}${sorso.length ? mid(`${sorso.length > 1 ? 'Bevono' : 'Beve'} un sorso <b>${NN(sorso)}</b>`, 'mu') : ''}${giroFine('mai', 'Il prossimo')}${S.maiN > 3 ? btn('maiR', ico('trophy') + 'Chi ha vissuto di più', 'sm') : ''}`;
   },
   svela: () => suspense('La verità, adesso'),
   tel: fraseTel,
@@ -60,6 +75,9 @@ G.mai = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  maiC: v => {
+    S.maiC = +v;
+  },
   maiV: () => {
     const R = S.R,
       w = maiRisponde(R);

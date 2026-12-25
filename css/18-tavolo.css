@@ -185,6 +185,7 @@
   overflow-wrap: anywhere;
 }
 .ocaturno small {
+  display: block;
   color: var(--mu);
   font-size: 1.05rem;
 }

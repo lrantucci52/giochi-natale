@@ -22,7 +22,7 @@ G.vero = {
     const a = R.ps[0],
       A = N(a);
     return R.s === 0
-      ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Segna sul telefono se la tua frase è vera o falsa' : 'Verità registrata, in segreto', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', tempoDi('vero')), frasePronta(R))}${giroView('vero')}`
+      ? `${cast(['Tocca a'])}${tel(a) ? mid(R.ver == null ? 'Di’ una cosa su di te, vera o inventata. Sul telefono segna in segreto se è vera' : 'Verità registrata: adesso dilla a tutti', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', 'Frase detta, via alle domande', 'pri', tempoDi('vero')), frasePronta(R))}${giroView('vero')}`
       : R.s === 1
         ? `${mid(`Fate domande a <b>${A}</b>`)}${time()}${row(btn('veroV', 'Si vota', 'pri'))}`
         : R.s === 2
@@ -53,7 +53,9 @@ G.vero = {
             v: 'scegli',
             k: 'ver' + R.id,
             t: 'La tua frase è…',
-            s: 'Lo sai solo tu. Gli altri lo scoprono alla fine.',
+            s: R.s
+              ? 'Lo sai solo tu. Gli altri lo scoprono alla fine.'
+              : 'Di’ ad alta voce una cosa su di te, vera o inventata. Qui segna com’è: non lo vede nessuno.',
             o: [
               [true, 'Vera'],
               [false, 'Falsa'],

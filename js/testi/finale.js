@@ -61,5 +61,14 @@ TESTI.finale = [
   {"t": "Fai la telecronaca della tua ultima volta a letto, con il replay", "l": "h"},
   {"t": "Balla un lento con una scopa guardandola negli occhi, fino alla fine della canzone", "l": "h"},
   {"t": "Rispondi al telefono con voce erotica per tutta la sera, chiunque chiami", "l": "h"},
-  {"t": "Recita la scena in cui i tuoi ti beccano sul più bello, facendo tutte le parti", "l": "h"}
+  {"t": "Recita la scena in cui i tuoi ti beccano sul più bello, facendo tutte le parti", "l": "h"},
+  {"t": "Fai due minuti di educazione sessuale, con l’aiuto di frutta e verdura", "l": "h"},
+  {"t": "Il gruppo sceglie un mobile: rimorchialo finché non ci sta", "l": "h"},
+  {"t": "Racconta la tua vita sessuale come una favola: «C’era una volta…»", "l": "h"},
+  {"t": "Leggi un racconto erotico scelto dal gruppo, con la voce del telegiornale", "l": "h"},
+  {"t": "Canta una ninna nanna in versione porno, inventando le parole", "l": "h"},
+  {"t": "Tutti ti disegnano senza vestiti, a fantasia: il ritratto peggiore è il tuo sfondo per un giorno", "l": "h"},
+  {"t": "Fatti intervistare dal gruppo come una pornostar che va in pensione", "l": "h"},
+  {"t": "Mettiti in posa con un cuscino in tre posizioni scelte dal gruppo", "l": "h"},
+  {"t": "Manda a un amico assente la foto del tuo piede nudo, con scritto «Te la sei meritata»", "l": "h"}
 ];

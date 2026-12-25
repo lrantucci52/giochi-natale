@@ -129,9 +129,11 @@ const T = (n, c, x = '') => {
     await J(() =>
       [1, 2, 3].every(d => {
         S.diff = d;
-        return ['emoji', 'numero', 'bomba', 'canta', 'stress', 'intesa', 'impostore', 'cinque'].every(k =>
-          Array.from({ length: 60 }, () => TESTI[k][deal(k)].f).every(f => f === d),
-        );
+        // finiti quelli del livello si passa al più vicino: se ne pescano al massimo quanti ce ne sono
+        return ['emoji', 'numero', 'bomba', 'canta', 'stress', 'intesa', 'impostore', 'cinque'].every(k => {
+          S.used[k] = [];
+          return Array.from({ length: Math.min(60, adatti(k).length) }, () => TESTI[k][deal(k)].f).every(f => f === d);
+        });
       }),
     ),
   );
@@ -359,7 +361,7 @@ const T = (n, c, x = '') => {
   T(
     'chi guarda ha sempre in vista «Giocate davvero», una volta sola',
     await K(() =>
-      ['home', 'teams', 'santa', 'score', 'libero', 'premi', 'ruota', 'dadi', 'game'].every(v => {
+      ['home', 'teams', 'santa', 'score', 'libero', 'premi', 'ruota', 'dadi', 'parole', 'game'].every(v => {
         v === 'game' ? ACT.play('trivia') : ACT.go(v);
         render();
         const e = document.querySelectorAll('[data-a=inizia]'),

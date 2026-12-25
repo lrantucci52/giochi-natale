@@ -1,23 +1,28 @@
 // La ruota: estrae una persona, un Sì o No, oppure una scelta scritta da voi. Ogni spicchio è grande quanto la sua probabilità.
 // S.gir: m che cosa gira (p persone, s sì o no, c scelte vostre), via chi resta fuori, s e c le voci { t, w } (w = peso),
-// a l'angolo a cui è ferma, e l'esito. La freccia sta a destra, così il nome uscito si legge dritto.
+// p le stesse voci per le persone, { id, w } in ordine sulla ruota (chi non c'è vale 1, in fondo), pr 1 mentre si cambiano le loro
+// probabilità, chi la persona toccata; a l'angolo a cui è ferma, e l'esito. La freccia sta a destra, così il nome uscito si legge dritto.
 const GIRO = { dur: 5200, giri: 6 },
   VOCI_MAX = 12;
 let giro = null; // la ruota sta girando: { t0, da, a, L, i }
 const giraModo = () => S.gir.m || (here().length > 1 ? 'p' : 's'),
-  giraVoci = m => (m === 'p' ? [] : S.gir[m]),
-  giraPiene = m => giraVoci(m).filter(x => x.t.trim());
+  // le persone in gioco, nell'ordine della ruota: i nuovi arrivati in fondo
+  giraPersone = () => {
+    const ora = here().map(p => p.id),
+      L = (S.gir.p = S.gir.p.filter(x => P(x.id))); // chi è in pausa ritrova il suo posto
+    ora.forEach(id => L.some(x => x.id === id) || L.push({ id, w: 1 }));
+    return L.filter(x => ora.includes(x.id));
+  },
+  giraVoci = m => (m === 'p' ? giraPersone().filter(x => !S.gir.via.includes(x.id)) : S.gir[m]),
+  giraPiene = m => (m === 'p' ? giraVoci(m) : giraVoci(m).filter(x => x.t.trim())),
+  giraUguali = m => giraPiene(m).every((x, _, L) => Math.abs(x.w - L[0].w) < 1e-9);
 // che cosa c'è adesso sulla ruota: [testo, parte da 0 a 1]
 const giraLista = () => {
   if (giro) return giro.L;
-  const m = giraModo();
-  if (m === 'p') {
-    const L = here().filter(p => !S.gir.via.includes(p.id));
-    return L.map(p => ({ id: p.id, t: p.name, q: 1 / L.length }));
-  }
-  const L = giraPiene(m),
+  const m = giraModo(),
+    L = giraPiene(m),
     tot = L.reduce((a, x) => a + x.w, 0);
-  return L.map(x => ({ t: x.t.trim(), q: x.w / tot }));
+  return L.map(x => (m === 'p' ? { id: x.id, t: name(x.id), q: x.w / tot } : { t: x.t.trim(), q: x.w / tot }));
 };
 // le percentuali da leggere, intere, che insieme fanno sempre 100
 const giraPercento = L => {
@@ -55,6 +60,9 @@ const giraDisegno = L => {
     })
     .join('');
 };
+const giraQuota = (m, i, t, pc) =>
+  `<button class="tondo" data-a="girQ" data-v="${m}|${i}|-1" aria-label="${esc(t)}: meno probabile" ${pc <= 1 ? 'disabled' : ''}>${ico('minus')}</button><b class="pc">${pc}%</b><button class="tondo" data-a="girQ" data-v="${m}|${i}|1" aria-label="${esc(t)}: più probabile" ${pc >= 95 ? 'disabled' : ''}>${ico('plus')}</button>`;
+const giraMescola = () => btn('girO', ico('shuffle') + 'Mescola', 'sm');
 const giraRighe = m => {
   const L = giraVoci(m),
     piene = giraPiene(m),
@@ -62,24 +70,43 @@ const giraRighe = m => {
     fisse = m === 's';
   return `<div class="lista">${L.map((x, i) => {
     const k = piene.indexOf(x),
-      quota =
-        k < 0 || piene.length < 2
-          ? ''
-          : `<button class="tondo" data-a="girQ" data-v="${m}|${i}|-1" aria-label="${esc(x.t)}: meno probabile" ${pc[k] <= 5 ? 'disabled' : ''}>${ico('minus')}</button><b class="pc">${pc[k]}%</b><button class="tondo" data-a="girQ" data-v="${m}|${i}|1" aria-label="${esc(x.t)}: più probabile" ${pc[k] >= 95 ? 'disabled' : ''}>${ico('plus')}</button>`;
+      quota = k < 0 || piene.length < 2 ? '' : giraQuota(m, i, x.t, pc[k]);
     return `<div>${fisse ? `<b class="g">${x.t}</b>` : `<input type="text" class="g" id="gir${i}" data-gir="${i}" value="${esc(x.t)}" placeholder="Scelta ${i + 1}" maxlength="28" autocomplete="off" aria-label="Scelta ${i + 1}">`}${quota}${!fisse && L.length > 2 ? `<button class="tondo" data-a="girX" data-v="${i}" aria-label="Togli ${esc(x.t) || `la scelta ${i + 1}`}">${ico('x')}</button>` : ''}</div>`;
   }).join(
     '',
-  )}</div>${row(!fisse && L.length < VOCI_MAX ? btn('girN', ico('plus') + 'Un’altra scelta', 'sm') : '', new Set(pc).size > 1 && piene.some(x => x.w !== piene[0].w) ? btn('girU', 'Tutte uguali', 'sm', m) : '')}`;
+  )}</div>${row(!fisse && L.length < VOCI_MAX ? btn('girN', ico('plus') + 'Un’altra scelta', 'sm') : '', piene.length > 1 ? giraMescola() : '', giraUguali(m) ? '' : btn('girU', 'Tutte uguali', 'sm', m))}`;
 };
-const giraGente = () =>
-  here().length < 2
-    ? `${mid('Per estrarre una persona servono almeno due giocatori', 'mu')}${btn('side', ico('user-plus') + 'Aggiungi persone')}`
-    : `<p class="mu">Toccate chi volete lasciare fuori</p><div class="row ${here().length > 10 ? 'many' : ''}">${here()
-        .map(p => {
-          const fuori = S.gir.via.includes(p.id);
-          return `<button class="chip ${fuori ? 'fuori' : ''}" data-a="girV" data-v="${p.id}" aria-pressed="${!fuori}">${av(p.id)}${N(p.id)}</button>`;
-        })
-        .join('')}</div>${S.gir.via.length ? btn('girT', 'Rimetti tutti', 'sm') : ''}`;
+// le persone: un tocco le lascia fuori. Con «Probabilità» un tocco le sceglie, e sotto c'è un solo comando per lei: niente elenchi lunghi
+const giraGente = () => {
+  if (here().length < 2)
+    return `${mid('Per estrarre una persona servono almeno due giocatori', 'mu')}${btn('side', ico('user-plus') + 'Aggiungi persone')}`;
+  const g = S.gir,
+    L = giraPiene('p'),
+    pr = g.pr && L.length > 1,
+    pc = giraPercento(L),
+    k = Math.max(
+      0,
+      L.findIndex(x => x.id === g.chi),
+    ),
+    chip = pr
+      ? L.map((x, i) => [x.id, i === k, 'girC', L.length > 16 ? '' : `&ensp;<b>${pc[i]}%</b>`])
+      : giraPersone().map(x => [x.id, !g.via.includes(x.id), 'girV', '']);
+  return `<p class="mu">${pr ? 'Toccate una persona e cambiate la sua probabilità' : 'Toccate chi volete lasciare fuori'}</p>${
+    pr
+      ? `<div class="lista girquota"><div><b class="g">${N(L[k].id)}</b>${giraQuota('p', L[k].id, name(L[k].id), pc[k])}</div></div>`
+      : ''
+  }<div class="row ${chip.length > 10 ? 'many' : ''} ${chip.length > 16 ? 'girfolla' : ''}">${chip
+    .map(
+      ([id, on, a, q]) =>
+        `<button class="chip ${pr ? (on ? 'scelta' : '') : on ? '' : 'fuori'}" data-a="${a}" data-v="${id}" aria-pressed="${on}">${av(id)}${N(id)}${q}</button>`,
+    )
+    .join('')}</div>${row(
+    pr ? '' : giraMescola(),
+    L.length > 1 ? btn('girP', pr ? 'Fatto' : 'Probabilità', 'sm') : '',
+    giraUguali('p') ? '' : btn('girU', 'Tutte uguali', 'sm', 'p'),
+    g.via.length && !pr ? btn('girT', 'Rimetti tutti', 'sm') : '',
+  )}`;
+};
 const giraEsito = () => {
   const e = S.gir.e;
   if (giro) return `<p class="big l mu">Gira…</p>`;
@@ -194,14 +221,31 @@ Object.assign(ACT, {
   },
   girU: m => {
     S.gir[m].forEach(x => (x.w = 1));
+    giraCambia();
   },
-  // cambia una probabilità di 5 punti alla volta: le altre si adattano tra loro in proporzione
+  // un altro ordine sulla ruota, sempre diverso da quello di prima. Le probabilità restano a chi le aveva
+  girO: () => {
+    const m = giraModo(),
+      era = giraPiene(m);
+    if (era.length < 2) return;
+    while (giraPiene(m).every((x, i) => x === era[i])) S.gir[m] = mix(S.gir[m]);
+    giraCambia();
+  },
+  girP: () => {
+    S.gir.pr = S.gir.pr ? 0 : 1;
+  },
+  girC: v => {
+    S.gir.chi = v;
+  },
+  // cambia una probabilità di 5 punti alla volta (di 1 sotto il 10%, se no in tanti non si può): le altre si adattano tra loro
   girQ: v => {
     const [m, i, d] = v.split('|'),
       L = giraPiene(m),
-      x = S.gir[m][i],
+      x = m === 'p' ? L.find(y => y.id === i) : S.gir[m][i],
       tot = L.reduce((a, y) => a + y.w, 0),
-      p = Math.min(95, Math.max(5, Math.round(((x.w / tot) * 100) / 5) * 5 + d * 5)),
+      ora = (x.w / tot) * 100,
+      passo = ora < 9.5 || (d < 0 && ora < 10.5) ? 1 : 5,
+      p = Math.min(95, Math.max(1, (d > 0 ? Math.floor(ora / passo + 0.001) + 1 : Math.ceil(ora / passo - 0.001) - 1) * passo)),
       altre = tot - x.w;
     L.forEach(y => (y.w = y === x ? p : (y.w / altre) * (100 - p)));
     giraCambia();

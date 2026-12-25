@@ -191,5 +191,7 @@ TESTI.numero = [
   {"t": "Quante lettere ha «precipitevolissimevolmente»?", "c": 26, "l": "s", "f": 2},
   {"t": "Quanti secondi dura «Bohemian Rhapsody» dei Queen, circa?", "c": 355, "l": "s", "f": 3},
   {"t": "Quanti centimetri è alto il David di Michelangelo, circa?", "c": 517, "l": "s", "f": 2},
-  {"t": "Quanti piani ha l’Empire State Building?", "c": 102, "l": "s", "f": 3}
+  {"t": "Quanti piani ha l’Empire State Building?", "c": 102, "l": "s", "f": 3},
+  {"t": "Quante medaglie ha vinto l’Italia alle Olimpiadi di Milano Cortina 2026?", "c": 30, "l": "s", "f": 2},
+  {"t": "Quanti anni aveva Kimi Antonelli quando ha vinto il Mondiale di Formula 1?", "c": 20, "l": "s", "f": 1}
 ];

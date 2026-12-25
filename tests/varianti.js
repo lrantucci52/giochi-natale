@@ -296,13 +296,16 @@ const T = (n, c, x = '') => {
     const R = S.R,
       frase = R.i,
       chi = [];
+    let bene = true; // non legge mai chi risponde, né un suo compagno
     for (let k = 0; k < 3; k++) {
-      chi.push(R.ps[0]);
+      const [a, l] = R.ps;
+      chi.push(a);
+      if (a === l || (cinSq() && P(a).team === P(l).team)) bene = false;
       R.s = 3;
       ACT.cinque('0');
       if (R.poi) ACT.cinqueP();
     }
-    const r = [new Set(chi).size, !chi.includes(R.ps[1]), R.i === frase, R.poi];
+    const r = [new Set(chi).size, bene, R.i === frase, R.poi];
     S.cinP = 0;
     start('cinque');
     S.R.s = 3;

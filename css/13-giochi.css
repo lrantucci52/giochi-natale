@@ -848,16 +848,6 @@
   gap: 1.2rem;
   padding: 1.2rem 1.8rem;
 }
-.soft .icona {
-  flex: none;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: var(--r-s);
-}
-.soft .icona .i {
-  width: 1.8rem;
-  height: 1.8rem;
-}
 .soft .g {
   font-size: 1.4rem;
   font-weight: 600;
@@ -890,6 +880,11 @@
 .scelte .icona .i {
   width: 2.4rem;
   height: 2.4rem;
+}
+.scelte .opt > img {
+  height: 9rem;
+  width: auto;
+  margin: -0.4rem 0 0.6rem -0.6rem;
 }
 /* Lupus: frasi da leggere, guida del narratore, spiegazione dei ruoli, conteggio dei voti */
 .storia {
@@ -1111,6 +1106,28 @@ dialog .carta {
 }
 .sottoz .chip {
   font-size: max(14px, 0.95rem);
+}
+/* Rispondi o bevi: quanto si beve, e le domande tenute */
+.bevidom {
+  margin-bottom: 1.4rem;
+}
+.bevisorso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
+.bevisorso .i {
+  width: 0.95em;
+  height: 0.95em;
+  color: var(--ac);
+}
+.bevimie p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
 }
 /* podio e classifica della partita, uno accanto all'altra */
 .finale {
@@ -1639,9 +1656,17 @@ dialog .carta {
 /* il turno è sul telefono di qualcuno (js/tv/turno.js) */
 .daltel {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.5rem 0.6rem;
+  max-width: 100%;
+}
+.daltel span {
+  min-width: 0;
+}
+.daltel b {
+  color: var(--tx);
 }
 .daltel .i {
   flex: none;
@@ -1649,9 +1674,24 @@ dialog .carta {
   height: 1.5rem;
 }
 .daltel i {
+  margin-left: 0.3rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 99px;
+  background: var(--fill);
+  color: var(--tx);
   font-style: normal;
+  font-size: max(13px, 0.72em);
   font-weight: 600;
-  color: var(--ac);
+}
+/* accanto a un nome il tempo si legge come tempo */
+.row > #clock::after {
+  content: " s";
+  color: var(--mu);
+  font-weight: 500;
+}
+/* una scelta sola non occupa tutta la TV */
+.stage > .blocco:has(> h3) {
+  width: min(100%, 44rem);
 }
 .ferma {
   cursor: default;
