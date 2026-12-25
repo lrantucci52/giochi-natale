@@ -85,6 +85,12 @@
 .strettasl .slotsotto {
   height: 9.8rem;
 }
+.slotg.avoce.strettasl {
+  --h: min(8.2vh, 9.4vw);
+}
+.avoce.strettasl .slotsotto {
+  height: 11.2rem;
+}
 .macchina {
   position: relative;
   width: max-content;
@@ -314,6 +320,30 @@ button.rigasl:hover {
 .messi .preso {
   color: var(--gn);
   font-weight: 700;
+}
+/* un giro a testa: chi sta girando, com'è andata agli altri, e la sua puntata sotto la macchina */
+.messi .perso {
+  opacity: 0.6;
+}
+.messi .ora {
+  color: var(--tx);
+  font-weight: 700;
+}
+.messi .ora .av {
+  box-shadow: 0 0 0 0.2rem var(--tx);
+}
+.rigasl.sua {
+  box-shadow: inset 0 0 0 0.2rem var(--tx);
+}
+.suasl {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0;
+}
+.suasl .simbolo {
+  width: 2.6rem;
+  height: 2.6rem;
 }
 .rigasl:has(.messi) .simbolo {
   grid-row: span 2;

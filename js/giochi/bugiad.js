@@ -143,7 +143,7 @@ const bugdScena = (R, t) => {
     pezzi.push({
       id: 'd' + i,
       // di lato i dadi in fila sono più larghi che alti; su un telefono in verticale stanno sotto il nome
-      ...(t.w < 420 && q.lat && !poco ? { x: q.px, y: q.py + 50 + d * 1.4 } : { x: m.x + q.nx * d * 0.75, y: m.y }),
+      ...(t.w < 420 && q.lat && !poco ? { x: q.px, y: q.py + 50 + d * 1.4 } : { x: m.x + q.nx * d * 1.1, y: m.y + q.ny * d * 0.2 }),
       o: folla ? 0 : 1,
       k: `bugmano ${esito ? 'conta' : ''}`,
       // coperti: sulla TV non c'è scritto niente di quello che c'è sotto
