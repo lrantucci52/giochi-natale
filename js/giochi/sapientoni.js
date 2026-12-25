@@ -90,6 +90,7 @@ const sapGiudice = R => {
 };
 const sapEsito = (R, i, giusto) => {
   const d = R.d;
+  ripensabile(R);
   if (giusto) R.pt[i] += d.val;
   else if (R.mal !== 'niente') R.pt[i] -= d.val;
   if (giusto) {
@@ -298,7 +299,8 @@ G.sapientoni = {
       const a = R.sq[R.t];
       return `${mid(q.t, 'mu')}${card(q.c)}${mid(`${d.scade ? 'Tempo! ' : ''}<b>${N(a)}</b> l’ha detta giusta?`)}${row(btn('sapS', 'Sì', 'ok', 1), btn('sapS', 'No', '', 0))}`;
     }
-    if (R.s === 'ris') return `${mid(q.t, 'mu')}${card(q.c)}${mid(sapDetto(R))}${sapPunti(R)}${btn('sapA', 'Avanti', 'pri')}`;
+    if (R.s === 'ris')
+      return `${mid(q.t, 'mu')}${card(q.c)}${mid(sapDetto(R))}${sapPunti(R)}${row(btn('sapA', 'Avanti', 'pri'), ripTasto())}`;
     if (R.s === 'finP') {
       const carta = R.sq.filter(i => !capoTel(i)),
         ok = R.sq.every(i => R.pu[i] != null);
@@ -594,6 +596,7 @@ Object.assign(ACT, {
   sapA: () => {
     const R = S.R;
     if (R.s !== 'ris') return;
+    ripBasta();
     if (!R.pres) R.t = (R.d.t + 1) % R.sq.length;
     sapChiude(R);
   },
@@ -618,7 +621,10 @@ Object.assign(ACT, {
     R.sq.forEach(i => (R.pt[i] += (R.ok.includes(i) ? 1 : -1) * (R.pu[i] || 0)));
     sapSpareggio(R);
   },
-  sapX: () => sapFine(S.R),
+  sapX: () => {
+    ripBasta();
+    sapFine(S.R);
+  },
   sapSp: v => {
     const x = S.R.spa;
     if (S.R.s !== 'spa' || x.prn || !x.L.includes(v)) return;
@@ -632,6 +638,7 @@ Object.assign(ACT, {
   sapSg: v => {
     const R = S.R;
     if (R.s !== 'spa') return;
+    ripensabile(R);
     if (!+v) return sapSpareggio(R);
     R.spa.w = R.spa.prn;
     sapFine(R);

@@ -168,10 +168,19 @@ const nomTuttiVotato = R => {
     () => nomAvanti(R),
   );
 };
+// si riguarda la categoria R.c: i voti restano, si possono cambiare
+const nomRivede = R => {
+  const c = R.giri[R.c];
+  delete R.esi[c];
+  for (const i in R.vt[c]) R.vt[c][i].f = 0;
+  nomApri(R);
+};
 const nomAvanti = R => {
   const c = R.giri[R.c];
   R.esi[c] = R.gr[c].map((_, g) => nomPt(R, c, g)); // deciso: chi si scollega dopo non cambia più niente
   if (++R.c < R.giri.length) return nomApri(R);
+  // all’ultima categoria si passa ai punti da soli: se una parola andava cambiata, si può tornare indietro
+  ripensabile({ ...R, c: R.c - 1 });
   nomRis(R);
 };
 const nomRis = R => {
@@ -428,7 +437,7 @@ G.nomi = {
     if (R.s === 'scrive') return nomScriveView(R);
     if (R.s === 'raccoglie') return `${nomTessera(R.let)}${big('Stop!')}${mid('Giù i telefoni, adesso si legge', 'mu')}`;
     if (R.s === 'vota') return nomVotaView(R);
-    return `${mid(`Lettera ${R.let}, ${R.q + 1} di ${S.nom.g}`, 'mu')}${graduatoria(R, 16, R.giro)}${btn('nomA', R.q + 1 < S.nom.g ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
+    return `${mid(`Lettera ${R.let}, ${R.q + 1} di ${S.nom.g}`, 'mu')}${graduatoria(R, 16, R.giro)}${row(btn('nomA', R.q + 1 < S.nom.g ? 'Avanti' : 'Chi ha vinto?', 'pri'), ripTasto('Torna alle parole'))}`;
   },
   // le lettere girano finché non si ferma su una
   dopo: R => {
@@ -520,6 +529,7 @@ G.nomi = {
     else if (R.s === 'raccoglie') nomGuarda(R);
     else if (R.s === 'vota') nomAvanti(R);
   },
+  ripreso: nomRivede,
   uscito: R => G.nomi.senza(R),
   // qualcuno è andato via o gioca senza telefono: forse si aspettava solo lui
   senza: R => {
@@ -591,13 +601,12 @@ Object.assign(ACT, {
     R.ov[k] = { 20: 10, 10: 5, 5: 0 }[ora] ?? (S.nom.x ? 20 : 10);
   },
   nomI: () => {
-    const R = S.R;
-    R.c--;
-    const c = R.giri[R.c];
-    delete R.esi[c];
-    for (const i in R.vt[c]) R.vt[c][i].f = 0;
-    nomApri(R);
+    S.R.c--;
+    nomRivede(S.R);
   },
   nomN: () => S.R.s === 'vota' && nomAvanti(S.R),
-  nomA: () => nomVia(S.R),
+  nomA: () => {
+    ripBasta();
+    nomVia(S.R);
+  },
 });

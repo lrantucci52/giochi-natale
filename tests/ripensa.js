@@ -42,6 +42,11 @@ const T = (n, c, x = '') => {
       },
       [n, t],
     );
+  const CHI = R => {
+    R.sel = S.people.slice(0, 2).map(q => q.id);
+    ACT.chiG();
+    ACT.chiVia();
+  };
   // [gioco, che cosa preparare, la scelta sbagliata, quella giusta]
   const CASI = {
     cinque: ['cinque', R => (R.s = 3), () => ACT.cinque(1), () => ACT.cinque(0)],
@@ -97,6 +102,37 @@ const T = (n, c, x = '') => {
       () => ACT.dita2(),
       () => ACT.dita2(),
     ],
+    numero: [
+      'numero',
+      R => Object.assign(R, { s: 2, v: { [S.people[0].id]: '99999999', [S.people[1].id]: String(TESTI.numero[R.i].c) } }),
+      () => ACT.numero(),
+      () => ACT.numero(),
+    ],
+    'disegna, persona sbagliata': [
+      'disegna',
+      R => Object.assign(R, { s: 'chi', w: 'mare' }),
+      () => ACT.disChi(S.people.find(q => q.id !== S.R.ps[0]).id),
+      () => ACT.disNo(),
+    ],
+    'jeopardy, a turno': [
+      'sapientoni',
+      R => {
+        Object.assign(R, { sel: S.people.slice(0, 3).map(q => q.id) });
+        ACT.sapV();
+        const j = R.tab.findIndex((_, j) => `${j}.0` !== R.dop);
+        ACT.sapQ(`${j}.0`);
+        ACT.sapM();
+      },
+      () => ACT.sapS(1),
+      () => ACT.sapS(0),
+    ],
+    'indovina chi, la risposta': ['chi', CHI, () => ACT.chiR(1), () => ACT.chiR(0)],
+    'indovina chi, il nome': [
+      'chi',
+      new Function('R', `(${CHI})(R); ACT.chiP();`),
+      () => ACT.chiPr(S.R.seg[dopo(S.R, chiTurno(S.R))]),
+      () => ACT.chiPr((S.R.seg[dopo(S.R, chiTurno(S.R))] + 1) % S.R.c.length),
+    ],
   };
   await gruppo(6, 0);
   await J(() => ['bevi', 'mai', 'lati', 'probabile'].forEach(g => (S.svago[g] = false)));
@@ -145,6 +181,66 @@ const T = (n, c, x = '') => {
       ACT.undo(S.log.length - 1);
       ACT.ripensa();
       return S.people.map(q => q.pts).join() === prima;
+    }),
+  );
+  T(
+    'andati avanti, la scelta di prima non torna più: Jeopardy, Indovina chi, Disegna',
+    await J(() => {
+      const L = [];
+      ACT.go('home');
+      start('sapientoni');
+      S.R.sel = S.people.slice(0, 3).map(q => q.id);
+      ACT.sapV();
+      ACT.sapQ(`${S.R.tab.findIndex((_, j) => `${j}.0` !== S.R.dop)}.0`);
+      ACT.sapM();
+      ACT.sapS(1);
+      L.push(ripPuo(S.R));
+      ACT.sapA();
+      L.push(ripPuo(S.R));
+      ACT.go('home');
+      start('chi');
+      S.R.sel = S.people.slice(0, 2).map(q => q.id);
+      ACT.chiG();
+      ACT.chiVia();
+      ACT.chiR(1);
+      L.push(ripPuo(S.R));
+      ACT.chiN();
+      L.push(ripPuo(S.R));
+      ACT.go('home');
+      start('disegna');
+      Object.assign(S.R, { s: 'disegna', w: 'mare' });
+      G.disegna.end(S.R);
+      L.push(ripPuo(S.R));
+      ACT.ripensa();
+      L.push(S.R.s !== 'chi');
+      ACT.disChi(S.people.find(q => q.id !== S.R.ps[0]).id);
+      L.push(S.R.pt[S.R.ps[0]] === 1);
+      ACT.disA();
+      L.push(ripPuo(S.R));
+      return L.map(Number).join('');
+    }).then(x => x === '10101010'),
+  );
+  T(
+    'Nomi: dai punti si torna all’ultima categoria, si cambia una parola e i punti si contano una volta',
+    await J(() => {
+      ACT.go('home');
+      start('nomi');
+      ACT.nomV();
+      const [a, c] = S.people.map(q => q.id),
+        R = S.R;
+      R.let = 'M';
+      R.w = { [a]: { w: R.cat.map(() => 'mare'), f: 1 }, [c]: { w: R.cat.map(() => 'mela'), f: 1 } };
+      nomGuarda(R);
+      while (S.R.s === 'vota') ACT.nomN();
+      const prima = S.R.pt[a];
+      ACT.ripensa();
+      const torna = S.R.s === 'vota' && S.R.c === S.R.giri.length - 1 && !S.R.pt[a],
+        g = S.R.gr[S.R.giri[S.R.c]].findIndex(x => x.ids.includes(a));
+      while (nomPt(S.R, S.R.giri[S.R.c], g)) ACT.nomT(String(g));
+      ACT.nomN();
+      const dopo = S.R.pt[a];
+      ACT.nomA();
+      return torna && dopo === prima - 10 && !ripPuo(S.R);
     }),
   );
   T(
