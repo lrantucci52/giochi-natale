@@ -84,6 +84,7 @@ const fresh = () => ({
   tabu: 0, // Taboo: turni per squadra (0 = tutti parlano una volta)
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
+  ovv: { a: 300, d: 'tutte' }, // La più ovvia: a quanti punti si vince, domande 'tutte' o solo quelle di uno 'studio'
   sin: { m: 'squadre', p: 10, carte: 7, lato: 1, rec: 1, w: 'normale' }, // Sintonia: a 'squadre' o tutti 'insieme', punti per vincere, coppie se si gioca insieme, 1 se le altre squadre dicono sinistra o destra, 1 se chi fa centro e resta dietro gioca ancora, bersaglio 'largo' | 'normale' | 'stretto'
   mim: { m: 'timer', g: 0, r: 0 }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite

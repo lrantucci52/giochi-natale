@@ -91,6 +91,11 @@ const GUIDA = {
     'Per quella cifra lo faresti? Rispondi in segreto.',
     'TV: 1 punto a chi sta con la maggioranza. Qualcuno dell’altra parte spiega perché.',
   ],
+  ovvia: [
+    'Uno per squadra: chi si prenota per primo risponde. La risposta più in alto vince la sfida.',
+    'Chi presenta ha la lista sul telefono: ascolta, e tocca la risposta che c’è.',
+    'TV: Al terzo errore gli altri hanno una risposta sola per rubare tutto.',
+  ],
   tabu: [
     'Fai indovinare la parola alla tua squadra senza dire le cinque vietate.',
     'Gli avversari vedono la stessa carta: se te ne scappa una toccano «Taboo!».',

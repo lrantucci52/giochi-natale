@@ -693,6 +693,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click('trisT', R(has('trisT'))[1]);
       return;
     }
+    // La più ovvia: di solito decide chi presenta dal suo telefono; ogni tanto finisce il tempo, che da solo non decide niente
+    if (g === 'ovvia' && ['sfida', 'gioca', 'furto', 'finG'].includes(st.s) && Math.random() < 0.93) {
+      const x = R([...has('ovvS'), ...has('ovvF'), ...has('ovvP')]);
+      if (x && Math.random() < 0.6) await click(x[0], x[1]);
+      else await att(200);
+      return;
+    }
     if (g === 'bomba' && st.s === 1 && has('bombaP').length && Math.random() < 0.7) {
       await click('bombaP', has('bombaP')[0][1]);
       return;
@@ -796,6 +803,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           'sapP',
           'sapX',
           'bombaM',
+          'ovvPc',
+          'ovvPr',
+          'ovvC',
+          'ovvU',
+          'ovvFc',
           'bombaC',
           'disS',
           'carS',

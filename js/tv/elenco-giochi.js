@@ -6,7 +6,7 @@ const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
-  squadre: ['A squadre', ['tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
+  squadre: ['A squadre', ['ovvia', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['schedina', 'ruotone', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
@@ -35,6 +35,7 @@ const FRASI_G = {
   conosci: 'Una domanda su uno di voi: chi lo conosce meglio?',
   bevi: 'Una domanda scomoda: dici la verità davanti a tutti o bevi',
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
+  ovvia: 'Trovate le risposte che darebbero tutti: uno presenta e decide',
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
   sintonia: 'Un indizio solo: la squadra sposta la lancetta fino al bersaglio nascosto',
   mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
@@ -91,6 +92,7 @@ const DURATE = {
   conosci: 15,
   bevi: 10,
   soldi: 10,
+  ovvia: 20,
   tabu: 15,
   sintonia: 25,
   mimi: 15,
@@ -148,7 +150,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot ruotone mai bevi tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot ruotone mai bevi ovvia tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

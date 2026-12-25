@@ -31,6 +31,7 @@
       "css/26-guida.css",
       "css/26-bugia.css",
       "css/26-fake.css",
+      "css/28-ovvia.css",
       "css/15-schermi.css",
       "css/27-tv-vecchie.css"
     ],
@@ -80,6 +81,7 @@
       "js/testi/numero.js",
       "js/testi/chi.js",
       "js/testi/sapientoni.js",
+      "js/testi/ovvia.js",
       "js/testi/nomi.js",
       "js/testi/tabu.js",
       "js/testi/mimi.js",
@@ -182,6 +184,7 @@
       "js/giochi/bugia.js",
       "js/giochi/bugiad.js",
       "js/giochi/sapientoni.js",
+      "js/giochi/ovvia.js",
       "js/giochi/trivia.js",
       "js/giochi/disegna-foglio.js",
       "js/giochi/disegna.js",
@@ -244,6 +247,7 @@
       "css/24-fiches.css",
       "css/25-burraco-telefono.css",
       "css/26-bugia.css",
+      "css/28-ovvia.css",
       "css/26-profili.css"
     ],
     "js": [
@@ -294,6 +298,7 @@
       "js/telefono/bugiad.js",
       "js/telefono/aiuto-carte.js",
       "js/telefono/sapientoni.js",
+      "js/telefono/ovvia.js",
       "js/telefono/foglio.js",
       "js/telefono/carte.js",
       "js/telefono/meme.js",

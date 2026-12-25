@@ -33,6 +33,7 @@ const ESEMPI = {
  "mai": "“Non ho mai vomitato in macchina di qualcuno.” Marco e Giulia rispondono “Io sì”: 1 punto a testa, e un sorso a chi ha scelto di bere. Uno dei due, a sorpresa, racconta com’è andata, se gli va.",
  "bevi": "Anna chiede a Luca: “Quanto hai sul conto?” Luca risponde e Anna dice che vale: 1 punto a Luca. Se non vuole dirlo, beve un sorso.",
  "disegna": "Giulia sceglie “Squalo in piscina” e lo disegna. Sara lo dice per prima: 2 punti a Sara e 1 a Giulia.",
+ "ovvia": "“Una cosa che si perde sempre.” Anna si prenota e dice “telefono”: è terza. Luca dice “chiavi”: è prima, vince la sfida e fa giocare i suoi. Trovano anche “calzini”: 57 punti. Poi fanno tre errori. Gli altri dicono “ombrello”: c’è, e i 57 punti sono loro.",
  "tabu": "La parola è Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini.” Indovinata: 1 punto a voi. Se dici “moglie” è Taboo: 1 punto agli altri.",
  "sintonia": "La coppia è «Da pigri» e «Da iperattivi», il bersaglio è un po’ a sinistra. Anna dà l’indizio «Ascensore». La squadra ferma la lancetta accanto al centro: 3 punti. Gli altri dicono «a sinistra», ed è giusto: 1 punto.",
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",

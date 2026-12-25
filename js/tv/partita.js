@@ -79,6 +79,7 @@ const LUNGHI = [
   'chi',
   'navale',
   'sapientoni',
+  'ovvia',
   'tombola',
   'briscola',
   'uno',

@@ -25,6 +25,7 @@ const spia = (p, w) => {
 };
 const BOT = `window.__veleno=${JSON.stringify(CATTIVI ? VELENO : '')};
 setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
+ if(m.classList.contains('ovvt')){const c=[...m.querySelectorAll('button.viva:not([disabled])')];if(c.length&&r(3)===0)c[r(c.length)].click();return}
  if(m.querySelector('.tagli')){const g=m.querySelector('.tastim .btn.pri'),c=[...m.querySelectorAll('.tagli button:not([disabled])')];if(!g.disabled&&(r(3)||!c.length))g.click();else c[r(Math.min(3,c.length))]?.click();return}
  if(m.classList.contains('mburraco')){const T=[...m.querySelectorAll('.tastim .btn:not(:disabled)')],V=[...m.querySelectorAll('button.vabene')],H=schermo.h,
    tocca=c=>Mano.carte.get(c)?.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));

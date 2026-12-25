@@ -35,7 +35,7 @@ const turno = () => {
 };
 const turnoDi = (t, a, v = '') => t.mio.get(a + '|*') || t.mio.get(a + '|' + v);
 // la pagina della TV senza i pulsanti di chi li ha sul telefono. Quello che si guarda (caselle, foto) resta, ma non si tocca
-const TAVOLE = '.casella,.lista .sm,.quiz button,.provini button,.risp button,.mari button,.tris button';
+const TAVOLE = '.casella,.lista .sm,.quiz button,.provini button,.risp button,.mari button,.tris button,.ovv-tab button';
 const soloSuo = html => {
   const t = turno();
   if (!t.mio.size) return html;
@@ -55,7 +55,7 @@ const soloSuo = html => {
   }
   let primo;
   for (const e of suoi) {
-    const riga = e.closest('.lista,.row,.scacchi,.mari,.quiz,.provini,.risp,.trisboard') || e;
+    const riga = e.closest('.lista,.row,.ovv-tab,.scacchi,.mari,.quiz,.provini,.risp,.trisboard') || e;
     if (!primo) {
       primo = document.createElement('button');
       primo.className = 'mid mu daltel';

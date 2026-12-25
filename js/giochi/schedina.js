@@ -158,9 +158,9 @@ const schScheda = (R, k) => {
     const fatte = SCH_GIOCATE.map(e => [e, schGioca(R).filter(i => R.gio[i][k] === e)]).filter(x => x[1].length),
       L = fatte.length ? fatte : Sch.SEGNI.map(e => [e, []]),
       n = L.length;
-    sotto = `<div class="schq ${n > 3 ? 'fitta' : ''}">${L.map(
+    sotto = `<div class="schq ${n > 2 ? 'fitta' : ''}">${L.map(
       ([e, p]) =>
-        `<div class="${Sch.ESITI[e].ok(...ora) ? 'si' : ''}">${n > 3 ? `<b>${Sch.ESITI[e].n}</b>` : segno(e)}${p.length ? schFacce(p, n > 6 ? +(p.length < 2) : [6, 6, 3, 1][n] || 1) : ''}</div>`,
+        `<div class="${Sch.ESITI[e].ok(...ora) ? 'si' : ''}">${n > 2 ? `<b>${Sch.ESITI[e].n}</b>` : segno(e)}${p.length ? schFacce(p, n > 6 ? +(p.length < 2) : [6, 6, 3, 3][n] || 1) : ''}</div>`,
     ).join('')}</div>`;
   }
   return `<section class="schpart" data-k="${k}"><p class="sqd2">${Sch.maglia(m.cc[0])}${nome(0)}${ora ? `<b class="ris cifre">${ora[0]}<i>-</i>${ora[1]}</b>` : '<span class="contro" aria-label="contro">-</span>'}${nome(1)}${Sch.maglia(m.cc[1])}</p>${sotto}</section>`;
