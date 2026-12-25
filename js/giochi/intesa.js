@@ -63,7 +63,7 @@ G.intesa = {
           ? `${R.len ? time() : ''}${intesaChi(R)}${
               R.hold
                 ? `${mid(`<b>${N(R.ps[2])}</b>, rispondi!`)}<div class="clock tre" id="tre" role="timer">${intesaTre(R)}</div>${row(btn('hit', 'Giusta', 'ok', 1), btn('hit', 'Sbagliata', '', -1), R.skip ? btn('passo', passoTesto(R.skip)) : '')}${btn('riparti', ico('play') + 'Riprendi con questa parola', 'sm')}`
-                : `${btn('fermaI', 'Stop', 'pri stop')}${R.skip || intesaRad(R) ? row(R.skip ? btn('passo', passoTesto(R.skip), 'sm') : '', intesaRad(R) ? btn('raddoppia', intesaRad(R), 'sm') : '') : ''}<p class="rule">${tel(R.ps[2]) ? 'Per rispondere si preme Stop sul telefono' : 'Per rispondere si preme Stop, anche con la barra spaziatrice'}</p>`
+                : `${btn('fermaI', 'Stop', 'pri stop')}${R.skip || intesaRad(R) ? row(R.skip ? btn('passo', passoTesto(R.skip), 'sm') : '', intesaRad(R) ? btn('raddoppia', intesaRad(R), 'sm') : '') : ''}${tel(R.ps[2]) ? '' : '<p class="rule">Per rispondere si preme Stop, anche con la barra spaziatrice</p>'}`
             }${R.prima ? mid(`La parola di prima era <b>${esc(R.prima)}</b>`, 'mu') : ''}${R.x2 ? avviso('Questa parola vale doppio', 'star') : ''}${big(punti(R.n), 'l')}${R.len ? '' : btn('fineT', 'Fine del turno', 'due2')}`
           : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${carteUscite(R.usc, TESTI.intesa, INT_ESITI, 'intC', 8)}${tabella('intesa')}${again('Prossimo terzetto')}`;
   },
@@ -107,6 +107,8 @@ G.intesa = {
       lib: 1,
     };
   },
+  fa: R => R.s === 2 && (R.hold ? 'dice se è giusta' : 'preme Stop per rispondere'),
+  inTanti: R => R.s === 2 && (R.hold ? 'Dite se è giusta' : `<b>${N(R.ps[2])}</b> risponde con Stop`),
   suo: R => (R.s === 2 ? [[intesaPorta(R)?.su[0], '', 'fineT']] : []),
   senza: R => portaSenza(R),
   end: R => {

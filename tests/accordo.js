@@ -31,7 +31,11 @@ const accordo = async ({ p, tel, cod, k, note }) => {
         for (const x of ['mis', 'pa', 'cm']) delete s[x];
         return {
           s: JSON.stringify(s),
-          t: document.querySelector('#m').innerText,
+          // il conto dei secondi che scorre da solo non conta
+          t: [...document.querySelectorAll('#m [data-fine]')].reduce(
+            (t, x) => (x.innerText ? t.replace(x.innerText, '#') : t),
+            document.querySelector('#m').innerText,
+          ),
           tu: !!s.tu,
           stato: document.querySelector('#rete').innerText,
         };
@@ -123,7 +127,7 @@ module.exports = accordo;
 if (require.main === module) {
   fs.mkdirSync(__dirname + '/out', { recursive: true });
   fs.writeFileSync(FILE, '');
-  const e = { TEL: 4, VOCE: 1, GIRI: 1, ...process.env, ACCORDO: 1, PIATTO: 1, OUT: __dirname + '/out/accordo' };
+  const e = { TEL: 5, VOCE: 1, GIRI: 1, ...process.env, ACCORDO: 1, PIATTO: 1, OUT: __dirname + '/out/accordo' };
   require('child_process')
     .spawn('node', [__dirname + '/gioca.js'], { env: e, stdio: 'inherit' })
     .on('close', c => process.exit(c));

@@ -93,6 +93,8 @@ G.tabu = {
     R.tot = tabuTurniSq() * tabuSquadre().length;
     tabuTurno(R);
   },
+  fa: R => R.s === 2 && 'segna i punti',
+  inTanti: R => R.s === 2 && 'Le altre squadre controllano',
   view: R => {
     const f = R.s < 3 && tabuPorta(R),
       a = N(R.ps[0]),
