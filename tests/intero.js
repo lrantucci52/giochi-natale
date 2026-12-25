@@ -10,7 +10,7 @@ const T = (n, c, x = '') => {
 };
 (async () => {
   const b = await L.chromium.launch(),
-    p = await L.tv(b, { vp: { width: 1366, height: 768 } }),
+    p = await L.tv(b, { vp: { width: 1366, height: 768 }, intero: 1 }),
     J = (f, a) => p.evaluate(f, a),
     pieno = () => J(() => !!document.fullscreenElement),
     tasto = p.locator('#top [data-a=full]'),
@@ -63,7 +63,7 @@ const T = (n, c, x = '') => {
     render();
   });
   T('un telefono non lo fa partire: serve un tocco sul computer', await J(() => (Schermo.daSolo(), !document.fullscreenElement)));
-  const t = await L.tv(b, { vp: { width: 390, height: 800 } });
+  const t = await L.tv(b, { vp: { width: 390, height: 800 }, intero: 1 });
   T('su uno schermo piccolo il tasto non c’è', (await t.locator('#top [data-a=full]').count()) === 0);
   console.log(`schermo intero: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
