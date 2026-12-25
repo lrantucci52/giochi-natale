@@ -830,7 +830,7 @@ TESTI.disegna = [
   {"t": "Reggiseno che esplode", "l": "h", "f": 3},
   {"t": "Beccati dai genitori", "l": "h", "f": 3},
   {"t": "Postino e casalinga", "l": "h", "f": 3},
-  {"t": "Cane che guarda mentre lo fate", "l": "h", "f": 3},
+  {"t": "Cane che guarda mentre fate sesso", "l": "h", "f": 3},
   {"t": "Nonna che trova il vibratore", "l": "h", "f": 3},
   {"t": "Esame della prostata", "l": "h", "f": 3},
   {"t": "Bagno nudi di notte", "l": "h", "f": 3},

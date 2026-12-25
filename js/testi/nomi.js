@@ -50,7 +50,7 @@ TESTI.nomi = [
   { g: 'r', t: 'Cosa da non dire a un colloquio' },
   { g: 'h', l: 'h', t: 'Parolaccia' },
   { g: 'h', l: 'h', t: 'Cosa da non dire a letto' },
-  { g: 'h', l: 'h', t: 'Posto dove farlo' },
+  { g: 'h', l: 'h', t: 'Posto dove fare sesso' },
   { g: 'h', l: 'h', t: 'Modo di chiamare il pene' },
   { g: 'h', l: 'h', t: 'Mestiere da film porno' },
   { g: 'h', l: 'h', t: 'Cosa che ti smonta sul più bello' },
