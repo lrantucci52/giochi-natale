@@ -7,6 +7,7 @@ const ESEMPI = {
  "tressette": "Anna comincia con il re di coppe. Luca ha coppe e deve rispondere: mette il 4. Sara gioca il tre di coppe, la carta più alta, e prende due terzi di punto.",
  "briscola": "Briscola: coppe. Anna gioca il tre di denari, Luca l’asso di denari: sta prendendo lui, 21 punti. Poi Sara mette il due di coppe: è briscola e prende tutto lei.",
  "uno": "Sul tavolo c’è il 7 rosso. Anna gioca il 7 blu: ora comanda il blu. Luca non ha né blu né 7: pesca una carta, è il 3 blu, e può giocarla subito.",
+ "bugia": "Si gioca a re. Anna mette 2 carte coperte: “2 re”. Luca tocca «Bugiardo!» e si girano: un re e una donna. Anna mentiva, quindi rischia lei: clic, è salva. Il prossimo colpo è 1 su 5.",
  "blackjack": "Anna punta 50 e riceve un 9 e un 7: 16. Chiede carta, arriva un 4: fa 20 e si ferma. Il banco fa 18: Anna riprende i suoi 50 e ne vince altri 50.",
  "vero": "Anna dice: “Ho dormito in una stalla in Umbria.” Gli altri fanno domande, poi votano. Era inventata: 1 punto a chi ha votato falso.",
  "cinque": "La frase è “Tre cose che porti in spiaggia”. Chi legge preme OK. Luca dice “Telo, crema, birra” prima del suono: 1 punto.",

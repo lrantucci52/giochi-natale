@@ -197,6 +197,11 @@ const F = {
     ['u:62', 335, 212, 172, 8],
     ['u:104', 420, 245, 172, 24],
   ],
+  bugia: [
+    ['b:12', 165, 240, 178, -18],
+    ['b:13', 285, 212, 178, -3],
+    ['b:8', 410, 240, 178, 15],
+  ],
   blackjack: [
     ['f:0', 205, 200, 215, -12],
     ['f:25', 345, 215, 215, 8],
@@ -236,7 +241,7 @@ const prendi = async f => {
   const solo = process.argv[2]?.split(','),
     b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 560, height: 420 } }),
-    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'fiches']
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches']
       .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
       .join('\n');
   await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');

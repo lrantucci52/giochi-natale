@@ -60,7 +60,7 @@ const L = require('./lib');
       },
       [g, ada],
     );
-  for (const g of ['briscola', 'uno', 'tressette', 'poker', 'scopa', 'scopone', 'burraco']) {
+  for (const g of ['briscola', 'uno', 'tressette', 'poker', 'scopa', 'scopone', 'burraco', 'bugia']) {
     for (const come of ['staccato', 'spento', 'suo']) {
       await inizia(g, come === 'suo');
       await passa(2);

@@ -551,6 +551,116 @@ REGOLE.uno = {
   ],
   fonte: ['Foglio delle regole di UNO, Mattel', 'https://service.mattel.com/instruction_sheets/42885-0920_Uno_30th_Instr.pdf'],
 };
+REGOLE.bugia = {
+  scopo: 'Finire le carte senza farsi scoprire, e restare l’ultimo in piedi.',
+  chi: 'Da 2 a 10 persone, ognuno per sé o a squadre.',
+  parti: [
+    [
+      'Il mazzo',
+      [
+        'Venti carte: 6 re, 6 donne, 6 assi e 2 jolly. I semi non contano.',
+        'Da 5 a 8 persone si usano due mazzi, in 9 o 10 tre.',
+      ],
+    ],
+    [
+      'Prima di iniziare',
+      [
+        'Cinque carte a testa. A ogni mano si estrae la carta della mano: re, donne o assi. I jolly valgono come quella carta.',
+        'Ognuno ha il suo tamburo da sei colpi, con un colpo buono solo. Nessuno sa dov’è, e il tamburo non si rimischia per tutta la partita.',
+      ],
+    ],
+    [
+      'Il turno',
+      [
+        'Si mettono da una a tre carte coperte, e per tutti sono della carta della mano. Si può mentire.',
+        'Chi viene dopo sceglie: ci crede e mette le sue, oppure tocca «Bugiardo!». Il primo della mano può solo mettere carte.',
+        'Per decidere ci sono {tempo}. Se finiscono, gioca il computer.',
+      ],
+    ],
+    [
+      'Bugiardo!',
+      [
+        'Si girano solo le ultime carte messe. Se anche una sola non è quella giusta era una bugia, e rischia chi le ha messe.',
+        'Se erano tutte giuste rischia chi ha dubitato.',
+        'Chi rischia preme il grilletto del suo tamburo. A vuoto si salva, ma il prossimo colpo è più pericoloso. Se parte, è fuori.',
+        'Poi si danno carte nuove e si estrae un’altra carta. Comincia chi è stato scoperto, se è ancora in gioco. Altrimenti comincia chi viene dopo di lui.',
+      ],
+    ],
+    [
+      'Chi finisce le carte',
+      [
+        'Salta i turni fino alla mano dopo. Ma delle ultime carte messe si può ancora dubitare.',
+        'Se resta con le carte uno solo, o una sola squadra, chi tocca deve dubitare.',
+      ],
+    ],
+    [
+      'A squadre',
+      [
+        'Le squadre si alternano: gioca uno di una squadra, poi uno di quella dopo. Si dubita solo degli avversari.',
+        'Ognuno ha le sue carte e il suo tamburo. Se siete più di dieci, si siede lo stesso numero di persone per squadra.',
+      ],
+    ],
+    [
+      'Chi vince',
+      [
+        'L’ultimo in piedi, o l’ultima squadra con qualcuno ancora in gioco: 3 punti a testa. Se escono tutti insieme non vince nessuno.',
+      ],
+    ],
+  ],
+  scelte: [
+    {
+      t: 'Che cosa si rischia',
+      o: [
+        ['Il tamburo', 'Sei colpi e uno solo è buono: chi lo trova è fuori.'],
+        ['2 vite', 'Chi ha torto perde una vita. Alla seconda è fuori.'],
+        ['3 vite', 'Come sopra, con una vita in più.'],
+      ],
+    },
+    {
+      t: 'Come si gioca',
+      s: 'Si può scegliere da quattro persone in su.',
+      o: [
+        ['Ognuno per sé', 'Tutti contro tutti.'],
+        ['A squadre', 'Due squadre o più, che si alternano.'],
+      ],
+    },
+    { t: 'Al tavolo', s: 'Quanti giocano, fino a dieci. Gli altri fanno il tifo dal telefono e poi entrano.' },
+    {
+      t: 'Le carte speciali',
+      s: 'Quando si resta in due si gioca senza.',
+      o: [
+        ['Nessuna', 'Solo re, donne, assi e jolly.'],
+        [
+          'Il Diavolo',
+          'Una carta buona diventa il Diavolo, e si mette da sola. Se qualcuno la scopre rischiano lui e tutti gli avversari che hanno ancora carte. Chi l’ha messa è salvo.',
+        ],
+        [
+          'Caos',
+          'Tre carte a testa, una per turno, senza assi. Chi scopre una bugia spara a un avversario. Con il Boss spara chi l’ha messo, con il Caos sparano tutti. Si mira a chi ha ancora carte. Chi colpisce ricomincia con sei colpi.',
+        ],
+      ],
+    },
+    {
+      t: 'Chi può dubitare',
+      o: [
+        ['Chi viene dopo', 'Solo chi deve giocare subito dopo.'],
+        ['Chiunque', 'Tutti gli avversari ancora in gioco: vale il primo che tocca «Bugiardo!».'],
+      ],
+    },
+    { t: 'Tempo', s: 'Quanto c’è per giocare o dubitare. Se scade, gioca il computer.' },
+    {
+      t: 'Chi beve',
+      o: [
+        ['Nessuno', 'Si gioca e basta.'],
+        ['Chi rischia', 'Un sorso a chi rischia, solo se ha scelto di bere.'],
+      ],
+    },
+  ],
+  fonte: [
+    'Bugiardo con il tamburo, le regole (in inglese)',
+    'https://www.debigare.com/how-to-play-liars-deck-from-liars-bar-full-rules-and-variants/',
+  ],
+};
 REGOLE.blackjack = {
   scopo: 'Avvicinarsi a 21 più del banco, senza superarlo, e finire con più fiches degli altri.',
   chi: 'Da 1 a 10 persone. Ognuno gioca contro il banco, che lo fa la TV.',

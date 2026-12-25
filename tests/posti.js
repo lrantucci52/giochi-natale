@@ -100,7 +100,7 @@ const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Fr
         }
       }
   // un nome con i segni del codice resta scritto com'è, anche nel titolo di chi vince o pareggia
-  for (const g of ['briscola', 'uno', 'blackjack', 'tressette', 'poker', 'scopa', 'scopone', 'burraco'])
+  for (const g of ['briscola', 'uno', 'blackjack', 'tressette', 'poker', 'scopa', 'scopone', 'burraco', 'bugia'])
     for (const pari of ['uno', 'blackjack', 'tressette', 'poker', 'burraco'].includes(g) ? [0, 1] : [0]) {
       const h = await p.evaluate(
         ([g, pari]) => {
