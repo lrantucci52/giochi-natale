@@ -36,6 +36,14 @@ const F = {
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],
   ],
+  raffica: [
+    ['stopwatch', 200, 215, 285, -8],
+    ['speech_balloon', 390, 205, 230, 8],
+  ],
+  rovescio: [
+    ['upside-down_face', 205, 215, 285, -8],
+    ['cross_mark', 400, 235, 190, 8],
+  ],
   sintonia: [
     ['radio', 200, 235, 270, -8],
     ['bullseye', 390, 215, 260, 8],

@@ -95,6 +95,16 @@ const GUIDA = {
     'Uno per squadra: chi si prenota per primo risponde. La risposta più in alto vince la sfida.',
     'Chi presenta ha la lista sul telefono: ascolta, e tocca la risposta che c’è.',
     'TV: Al terzo errore gli altri hanno una risposta sola per rubare tutto.',
+    ],
+  raffica: [
+    'Quando tocca a te scegli una categoria: otto domande, un tempo solo.',
+    'Un altro legge ad alta voce. Vede anche la risposta e segna giusta o sbagliata.',
+    'TV: Finito il tempo si vedono tutte le risposte. 1 punto per ogni giusta.',
+  ],
+  rovescio: [
+    'Domande facilissime: chi è di turno deve dire la risposta sbagliata.',
+    'Un altro legge e tocca quella che sente. Verde va avanti, rossa si riparte.',
+    'TV: Conta la fila più lunga prima che finisca il tempo.',
   ],
   tabu: [
     'Fai indovinare la parola alla tua squadra senza dire le cinque vietate.',

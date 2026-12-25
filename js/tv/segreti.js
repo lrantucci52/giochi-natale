@@ -48,6 +48,8 @@ const perche = R =>
     chi: 'Il personaggio lo sa solo chi lo sceglie',
     ovvia: 'La lista delle risposte la vede solo chi presenta',
     tabu: 'La carta la vede solo chi parla',
+    raffica: 'Domande e risposte le vede solo chi legge',
+    rovescio: 'Domande e risposte le vede solo chi legge',
     sintonia: 'Il bersaglio lo vede solo chi dà l’indizio',
   })[R.g] ||
   (G[R.g].dadi

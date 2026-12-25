@@ -34,6 +34,8 @@ const ESEMPI = {
  "bevi": "Anna chiede a Luca: “Quanto hai sul conto?” Luca risponde e Anna dice che vale: 1 punto a Luca. Se non vuole dirlo, beve un sorso.",
  "disegna": "Giulia sceglie “Squalo in piscina” e lo disegna. Sara lo dice per prima: 2 punti a Sara e 1 a Giulia.",
  "ovvia": "“Una cosa che si perde sempre.” Anna si prenota e dice “telefono”: è terza. Luca dice “chiavi”: è prima, vince la sfida e fa giocare i suoi. Trovano anche “calzini”: 57 punti. Poi fanno tre errori. Gli altri dicono “ombrello”: c’è, e i 57 punti sono loro.",
+ "raffica": "Anna sceglie «Capitali». Luca legge: “Capitale della Grecia?” Anna dice “Atene”: giusta. Alla quarta dice “passo”, e la domanda torna alla fine. Finisce il tempo con 6 giuste: 6 punti ad Anna.",
+ "rovescio": "Marco legge: “Di che colore è il latte? Bianco o nero?” Anna dice “Nero”: va avanti. Alla nona, “Quante ruote ha una bici?”, dice “Due”: è giusta, e riparte dalla prima. La sua fila più lunga è 8.",
  "tabu": "La parola è Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini.” Indovinata: 1 punto a voi. Se dici “moglie” è Taboo: 1 punto agli altri.",
  "sintonia": "La coppia è «Da pigri» e «Da iperattivi», il bersaglio è un po’ a sinistra. Anna dà l’indizio «Ascensore». La squadra ferma la lancetta accanto al centro: 3 punti. Gli altri dicono «a sinistra», ed è giusto: 1 punto.",
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",

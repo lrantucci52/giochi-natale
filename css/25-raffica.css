@@ -1,0 +1,232 @@
+/* TV: Otto al volo e Tutto sbagliato (js/giochi/raffica.js, js/giochi/rovescio.js) */
+.rafturno {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  width: 100%;
+}
+.rafchi {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: clamp(28px, 3.2rem, 150px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.rafchi .av {
+  font-size: 1.9rem;
+}
+.rafchi .t {
+  padding: 0.1em 0.5em;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--h) 82%, #000);
+  color: #fff;
+}
+.rafnome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1.2rem 0.45rem 0.9rem;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--h) 78%, #000);
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.rafnome .i {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.rafcat {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+  width: min(100%, 78rem);
+}
+.rafcat button {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 1.1rem;
+  min-height: 9.4rem;
+  padding: 1.2rem 1.3rem;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--h) 74%, #000);
+  color: #fff;
+  text-align: left;
+  transition: transform 0.15s;
+}
+.rafcat button[data-a]:hover {
+  transform: translateY(-0.2rem);
+}
+.rafcat .i {
+  width: 2.7rem;
+  height: 2.7rem;
+}
+.rafcat b {
+  font-size: 1.65rem;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.raffila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.raffila i {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--mu);
+  font-size: 1.45rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.raffila .i {
+  width: 1.8rem;
+  height: 1.8rem;
+  stroke-width: 3;
+}
+.raffila .ora {
+  background: var(--tx);
+  color: var(--bg);
+}
+.raffila .si {
+  background: var(--gnf);
+  color: #fff;
+}
+.raffila .no {
+  background: var(--acf);
+  color: #fff;
+}
+.rafscorsa {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 62rem;
+  min-height: 4rem;
+  font-size: 1.6rem;
+  line-height: 1.25;
+  color: var(--mu);
+}
+.rafscorsa b {
+  color: var(--tx);
+}
+.rafscorsa .i {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+}
+.rafscorsa.si .i,
+.raflista .si .i {
+  color: var(--gn);
+}
+.rafscorsa.no .i,
+.raflista .no .i {
+  color: var(--ac);
+}
+.rafvoto {
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+.rafvoto b {
+  font-size: 4.4rem;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.raflista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  width: min(100%, 78rem);
+}
+.raflista button {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+  text-align: left;
+}
+.raflista .i {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  color: var(--mu);
+}
+.raflista span {
+  min-width: 0;
+  color: var(--mu);
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+.raflista b {
+  display: block;
+  color: var(--tx);
+  font-size: 1.4rem;
+  letter-spacing: -0.015em;
+}
+.vinceT {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+@media (max-width: 1000px) {
+  .rafcat {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rafcat button {
+    min-height: 7rem;
+  }
+}
+@media (max-width: 640px) {
+  .raflista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .raffila {
+    gap: 0.35rem;
+  }
+  .raffila i {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+}
+.rovfila {
+  display: flex;
+  gap: 0.45rem;
+  width: min(100%, 62rem);
+}
+.rovfila i {
+  flex: 1;
+  height: 1.5rem;
+  border-radius: 99px;
+  background: var(--card);
+}
+.rovfila .si {
+  background: var(--gnf);
+}
+/* fin dove era arrivato prima di ripartire */
+.rovfila .meta {
+  box-shadow: inset 0 0 0 0.2rem var(--gn);
+}
+.raflista.una {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 38rem);
+}
+.raflista > div {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+  text-align: left;
+}

@@ -221,6 +221,28 @@ module.exports = () => {
       R.s < 3
         ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t'])
         : [],
+    // le domande ancora da fare, con la risposta, le vede solo chi legge
+    raffica: R =>
+      R.s < 3 && R.cat != null
+        ? R.coda.flatMap(k =>
+            ['t', 'c'].map(c => ({
+              che: c === 't' ? 'la domanda' : 'la risposta',
+              vede: rafPorta(R)?.su || [],
+              fa: () => testo(TESTI.raffica[R.L[k]], c),
+            })),
+          )
+        : [],
+    // le domande non ancora sentite le vede solo chi legge
+    rovescio: R =>
+      R.s < 3
+        ? R.L.slice(R.top + (R.giu.includes(R.top) ? 1 : 0)).flatMap(i =>
+            ['t', 'c', 'x'].map(c => ({
+              che: { t: 'la domanda', c: 'la risposta giusta', x: 'la risposta sbagliata' }[c],
+              vede: rovPorta(R)?.su || [],
+              fa: () => testo(TESTI.rovescio[i], c),
+            })),
+          )
+        : [],
     mimi: R =>
       R.s < 3
         ? parola(

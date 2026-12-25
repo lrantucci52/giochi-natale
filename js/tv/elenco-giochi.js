@@ -4,7 +4,7 @@
 // Ogni gioco sta in un tipo solo; la frase dice che cosa si fa, senza bisogno di aprire le regole.
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
-  quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'fake', 'lingua', 'emoji', 'numero']],
+  quiz: ['Quiz e parole', ['nomi', 'raffica', 'rovescio', 'trivia', 'sapientoni', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['schedina', 'ruotone', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
@@ -22,6 +22,8 @@ const FRASI_G = {
   lati: 'Due scelte assurde: da che parte state?',
   nomi: 'Esce una lettera: una parola per categoria, prima degli altri',
   trivia: 'Domande a raffica: quattro risposte, pochi secondi',
+  raffica: 'Scegliete una categoria: otto domande in un minuto, uno legge',
+  rovescio: 'Domande facili: vince chi le sbaglia tutte, di fila',
   sapientoni: 'Quiz a squadre: scegliete la categoria e quanto rischiare',
   fake: 'Un titolo di giornale: è successo davvero o no?',
   lingua: 'Che lingua è? Cinque risposte, poi la traduzione',
@@ -79,6 +81,8 @@ const DURATE = {
   lati: 10,
   nomi: 20,
   trivia: 10,
+  raffica: 15,
+  rovescio: 15,
   sapientoni: 25,
   fake: 10,
   lingua: 10,
@@ -150,7 +154,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot ruotone mai bevi ovvia tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot ruotone mai bevi ovvia tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

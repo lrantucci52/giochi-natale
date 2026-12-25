@@ -15,6 +15,80 @@ REGOLE.comuni = {
 };
 
 /* a squadre */
+REGOLE.raffica = {
+  scopo: 'Dare più risposte giuste degli altri, in otto domande e un tempo solo.',
+  chi: 'Da 2 persone. Ognuno per sé, oppure a squadre da almeno 2.',
+  parti: [
+    ['Prima di iniziare', [
+      'Fino a 8 persone si gioca ognuno per sé, da 9 in su a squadre. Potete cambiare.',
+      'Serve almeno un telefono: domande e risposte le vede solo chi legge.',
+    ]],
+    ['La categoria', [
+      'A ogni turno la TV mostra otto categorie. Chi è di turno ne sceglie una.',
+      'Una categoria giocata non torna finché ce ne sono altre, e lascia il posto a una nuova.',
+      'Ogni categoria ha otto domande, dalla più facile alla più difficile.',
+    ]],
+    ['Le domande', [
+      'Legge un altro, estratto a caso. A squadre legge un avversario.',
+      'C’è {tempo} per tutte e otto le domande, compreso il tempo di leggerle.',
+      'Vale la prima risposta che si dice. A squadre possono parlare tutti: vale la prima che si sente.',
+      'Chi legge tocca «Giusta» o «Sbagliata» e passa subito alla prossima. Basta che si capisca: il cognome da solo va bene, un errore di pronuncia anche.',
+      'Con «passo» la domanda torna in fondo: si rifà se avanza tempo.',
+      'Chi legge può rileggere, ma non aiutare. Il pubblico non suggerisce.',
+      'Se chi legge sbaglia tasto tocca «Annulla l’ultima».',
+    ]],
+    ['Punti', [
+      'Ogni risposta giusta è 1 punto. Quelle sbagliate e quelle rimaste non contano.',
+      'A fine turno domande e risposte appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
+    ]],
+    ['Chi vince', [
+      'Chi ha più punti dopo l’ultimo turno. A pari punti sta davanti chi ha usato meno tempo.',
+      'In classifica: 3 punti al primo, 2 al secondo, 1 al terzo. A squadre, 3 punti a ognuno della squadra che vince.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Come si gioca', o: [['Ognuno per sé', 'risponde una persona alla volta'], ['A squadre', 'risponde tutta la squadra, legge un avversario']] },
+    { t: 'Turni a testa', s: 'Quante categorie gioca ogni persona o squadra. Con «Consigliati» sono 3 se siete in due, 2 fino a cinque, 1 da sei in su. A squadre si contano le squadre.' },
+    { t: 'Tempo', s: 'Quanto c’è per tutte e otto le domande.' },
+    { t: 'Chi sceglie la categoria', o: [['Chi risponde', 'sceglie quella che sa meglio'], ['Chi legge', 'può scegliere la peggiore per voi']] },
+    { t: 'Risposta sbagliata', o: [['Niente', 'non toglie punti'], ['1 in meno', 'ogni errore toglie 1 punto']] },
+  ],
+  nostre: ['È un gioco nostro: le regole le abbiamo scritte noi.'],
+};
+REGOLE.rovescio = {
+  scopo: 'Dare la risposta sbagliata a più domande di fila degli altri.',
+  chi: 'Da 2 persone, una alla volta.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si sceglie quanti rispondono: la TV li estrae a caso. Ognuno gioca una volta, con domande nuove.',
+      'Serve almeno un telefono: domande e risposte le vede solo chi legge.',
+    ]],
+    ['Le domande', [
+      'Legge un altro, estratto a caso. Dice la domanda e le due risposte: una è giusta, l’altra no.',
+      'Chi risponde deve dire quella sbagliata.',
+      'Chi legge tocca la risposta che sente. Verde va avanti, rossa si riparte.',
+      'Vale la prima che si dice. Chi legge non aspetta: appena sente la risposta passa alla prossima.',
+      'Se chi legge sbaglia tasto tocca «Annulla l’ultima».',
+    ]],
+    ['Se dici quella giusta', [
+      'Riparti dalla prima domanda, e il tempo continua a scorrere.',
+      'Le domande sono le stesse, nello stesso ordine.',
+    ]],
+    ['Fine del turno', [
+      'Il turno finisce quando sbagliate tutte le domande di fila, o quando scade il tempo: 21 domande in 150 secondi.',
+    ]],
+    ['Chi vince', [
+      'Chi ha la fila più lunga. Se è uguale, sta davanti chi ci è arrivato in meno tempo.',
+      'In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti rispondono', s: 'Quante persone fanno il loro turno. Gli altri leggono e guardano.' },
+    { t: 'Domande di fila', o: [['21', 'in 150 secondi, come in TV'], ['15', 'in 110 secondi'], ['10', 'in 70 secondi']] },
+  ],
+  nostre: ['È come il gioco finale di «Avanti un altro!». In TV gioca una persona sola e finito il tempo il premio scende: qui si gioca tutti, e conta la fila più lunga.'],
+  fonte: ['Avanti un altro!, Wikipedia', 'https://en.wikipedia.org/wiki/Avanti_un_altro!'],
+};
 REGOLE.tabu = {
   scopo: 'Far indovinare alla propria squadra più parole degli altri, senza mai dire quelle vietate.',
   chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',

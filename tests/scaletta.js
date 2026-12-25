@@ -59,7 +59,11 @@ const T = (n, c, x = '') => {
   T('i giochi scelti stanno insieme, nell’ordine scelto', (await schede()).join() === 'trivia,vero,lupus,santa,bomba');
   T('la prima voce si chiama Scelti', (await p.locator('[data-a=cat]').first().innerText()) === 'Scelti');
   await p.click('[data-a=cat][data-v=bluff]');
-  T('nel loro tipo restano solo gli altri', (await schede()).join() === 'impostore,conosci,bevi,soldi', await schede());
+  T(
+    'nel loro tipo restano solo gli altri',
+    (await schede()).join() === (await J(() => TIPI.bluff[1].filter(g => !S.scal.L.includes(g)).join())),
+    await schede(),
+  );
   await p.click('[data-a=cat][data-v=""]');
   /* a caso */
   const pesca = n =>

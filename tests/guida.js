@@ -124,6 +124,16 @@ const MOMENTI = {
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],
   ],
+  raffica: [
+    [`R.s===0&&R.cat==null`, `!!m.querySelector('.catego')`],
+    [`R.s===2&&R.e.filter(Boolean).length>2`, `!!m.querySelector('.segna')`],
+    [`R.s===3&&rafPunti(R)>4&&(R.uso=473,render({}),1)`, null], // il robot risponde in due secondi
+  ],
+  rovescio: [
+    [`R.s===2&&R.k>2&&R.ult?.e==='no'`, `/Di’ quella sbagliata/.test(m.innerText)`],
+    [`R.s===2&&R.top>2&&R.ult?.e==='si'`, `!!m.querySelector('.segna')`],
+    [`R.s===3&&R.top>3&&R.giu.length>0`, null],
+  ],
   sintonia: [
     [
       `R.s===2&&R.t===1490`,

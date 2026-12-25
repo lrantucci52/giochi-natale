@@ -2,6 +2,7 @@
 const Avvisi = {
   tu: false,
   da: 0, // l'ultimo lampo
+  mio: 0, // l'ultimo tasto premuto qui
   guarda(s) {
     if (s.tu && !Avvisi.tu) Avvisi.tocca(s);
     Avvisi.tu = !!s.tu;
@@ -12,6 +13,8 @@ const Avvisi = {
     vibra([90, 60, 90]);
     // quando due si alternano in fretta basta sentire il telefono
     if (Date.now() - Avvisi.da < (['mano', 'bj', 'poker'].includes(s.v) ? 90000 : 15000)) return;
+    // ha appena dato lui il via: sta già guardando, e il lampo coprirebbe la prima domanda
+    if (Date.now() - Avvisi.mio < 6000) return;
     Avvisi.da = Date.now();
     $('.lampo')?.remove();
     const e = el('div', { class: 'lampo', role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` }, 'Tocca a te!');

@@ -1,6 +1,7 @@
 // Telefono: messaggi da e per la TV.
 const manda = o => {
   if (o) {
+    if (o.t === 'act') Avvisi.mio = Date.now();
     o.q = mio = Math.max(mio + 1, Date.now());
     if (!RIPETUTI_ALTROVE.includes(o.t)) sospesi = [...sospesi.filter(x => x.o !== o), { o, da: Date.now(), dal: Date.now() }];
   }
