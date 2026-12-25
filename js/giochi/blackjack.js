@@ -394,7 +394,7 @@ const bjScena = (R, t) => {
         y,
         k: 'fic',
         // i mucchietti accanto non si toccano
-        s: Math.min(1, (posto * 0.9) / (f * 2.2)),
+        s: Math.min(1, (posto * 0.92) / (f * Fiches.LARGO)),
         h: Fiches.mucchio(R.fi[i]),
         z: 5,
         da: R.p === 'inizio' ? { x: cx, y: yb } : { x: p.x, y: p.y },
