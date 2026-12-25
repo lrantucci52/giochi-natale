@@ -110,7 +110,7 @@ const Tel = {
       ph = S.phones[tid];
     if (v) {
       v.pid = null;
-      v.era = q.id; // se è il suo e torna acceso, riprende il posto senza chiedere
+      v.era = q.id; // se è il suo e torna acceso, può richiedere il posto; con dei segreti in gioco serve comunque un sì
       v.err = `${q.name} ora gioca da un altro telefono.`;
     }
     say(v ? `${q.name} è di nuovo in gioco, da un altro telefono` : `${q.name} ora gioca con il telefono`);
@@ -151,7 +151,7 @@ const Tel = {
       const q = P(m.v);
       // si riprende il proprio posto (punti, squadra, ruolo) anche da un altro telefono, se il primo è scollegato
       if (!p && q && (!q.tel || Tel.perso(q) || ph.era === q.id)) {
-        if (custodito(q.id) && ph.era !== q.id) {
+        if (custodito(q.id)) {
           ph.vuole = q.id;
           beep(620, 0.12);
         } else Tel.prende(tid, q);

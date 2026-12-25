@@ -1,6 +1,7 @@
 // Gioca da sola i giochi fino in fondo, con telefoni e senza: TEL telefoni, VOCE persone senza telefono (in tutto al massimo 30), G giochi, GIRI.
 // SEGRETI=1: a ogni passo controlla che dalla TV e dai telefoni degli altri non si capisca niente di segreto (segreti-regole.js).
 // STACCA=1: ogni tanto un telefono si scollega davvero a metà partita e poi rientra; a volte si va avanti sulla TV, a volte lo si aspetta.
+// INSIEME=1: su alcuni telefoni giocano in due o in tre (js/telefono/profili.js).
 // COMANDI=1: il computer non si tocca mai. Il gioco si apre, si imposta (tutte le scelte), si avvia e si finisce dai comandi sul telefono
 // dell'admin e del co-admin; un pulsante che si può premere solo dal computer è un errore.
 // DUE=1: da ogni telefono giocano in due, e se lo passano (in tutto TEL × 2 + VOCE persone).
@@ -28,8 +29,22 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     });
   const cod = await p.evaluate(() => S.net.codice);
   const tel = [];
-  for (let i = 0; i < NT; i++) {
-    tel.push(await L.phone(b, cod, NOMI[i], DUE ? { due: NOMI[NT + i] } : {}));
+  // INSIEME=1: le TEL persone stanno in tre, in due o da sole su ogni telefono
+  const gruppi = [];
+  for (let i = 0, k = 0; i < NT; k++) {
+    const n = process.env.INSIEME ? [3, 2, 1, 2][k % 4] : 1;
+    gruppi.push(NOMI.slice(i, Math.min(NT, i + n)));
+    i += n;
+  }
+  for (const g of gruppi) {
+    const f = await L.phone(b, cod, g[0], g.length > 1 ? { nomi: g } : DUE ? { due: NOMI[NT + tel.length] } : {});
+    tel.push(f);
+    for (let j = 1; j < g.length; j++) {
+      const dentro = n => p.waitForFunction(n => S.people.some(x => x.name === n && x.tel), n, { timeout: 20000 });
+      await dentro(g[j - 1]);
+      await f.evaluate(() => Profili.aggiungi());
+      await dentro(g[j]);
+    }
   }
   for (let i = 0; i < NV; i++) {
     await p.evaluate(
@@ -203,11 +218,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   const persi = () =>
     p.evaluate(
       L => (__persi = L),
-      [...via].map(k => NOMI[k]),
+      [...via].flatMap(k => gruppi[k]),
     );
   const stacca = async () => {
-    if (Math.random() < 0.06 && via.size < Math.max(1, NT / 3)) {
-      const k = Math.floor(Math.random() * NT);
+    if (Math.random() < 0.06 && via.size < Math.max(1, tel.length / 3)) {
+      const k = Math.floor(Math.random() * tel.length);
       if (via.has(k)) return;
       via.add(k);
       await tel[k].goto('about:blank');
@@ -789,6 +804,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         }, g);
       let n = 0,
         fermo = 0,
+        votoPrima,
         vuoti = 0,
         seq = [];
       for (;;) {
@@ -800,10 +816,26 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200, schedina: 200 }[g] || 60) * (DUE ? 5 : 1)) {
-            for (const [i, f] of tel.entries())
-              if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(await f.innerText('#m')))
+          // un voto nuovo (la parità si rivota) riparte da capo; se manca solo chi è scollegato, dopo un po’ qualcuno chiude il voto
+          const [voto, soloVia] = await p.evaluate(() => {
+            const b = S.view === 'game' && S.R.b,
+              L = b ? chiVota(b).filter(i => !(i in b.v)) : [];
+            return [b?.k, L.length > 0 && L.every(i => Tel.perso(P(i)))];
+          });
+          if (voto !== votoPrima) fermo = 0;
+          votoPrima = voto;
+          if (soloVia && fermo > 30 && (await p.locator('#app [data-a=chiudiV]').count())) {
+            await click('chiudiV');
+            fermo = 0;
+            continue;
+          }
+          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)) {
+            for (const [i, f] of tel.entries()) {
+              // uno per riquadro, se sul telefono sono in più d’uno
+              const T = await Promise.all(f.frames().map(x => x.innerText('#m', { timeout: 500 }).catch(() => '')));
+              if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(T.join(' ')))
                 await f.screenshot({ path: `${OUT}/fermo${i}.png` });
+            }
             note(
               g,
               'telefoni fermi: ' +
@@ -850,7 +882,16 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           await inv(g);
           break;
         }
-        if (++n > (g === 'completa' && !NT ? 40 : g === 'uno' ? 6000 : g === 'lupus' || GIOCO_CARTE.includes(g) ? 1500 : 400)) {
+        if (
+          ++n >
+          (g === 'completa' && !NT
+            ? 40
+            : g === 'uno'
+              ? 6000
+              : ['lupus', 'impostore'].includes(g) || GIOCO_CARTE.includes(g)
+                ? 1500
+                : 400)
+        ) {
           if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
           break;
         }

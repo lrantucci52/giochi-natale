@@ -15,6 +15,7 @@ const TIPI = {
   '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
 };
 const PORTA = +process.env.PORTA || 8123,
   [PERDE, RITARDO, CADE] = (process.env.CAOS || '0,0,0').split(',').map(Number);
@@ -65,6 +66,8 @@ const filo = s => {
         const gz = !e && /gzip/.test(q.headers['accept-encoding']) && /\.(html|js|css|svg)$/.test(f);
         r.writeHead(e ? 404 : 200, {
           'content-type': TIPI[path.extname(f)] || 'text/plain',
+          // le immagini restano nel telefono, come con GitHub Pages: se no a ogni pagina si richiedono tutte
+          ...(/\.(webp|png|svg)$/.test(f) ? { 'cache-control': 'max-age=600' } : {}),
           ...(gz ? { 'content-encoding': 'gzip' } : {}),
         });
         r.end(gz ? gzipSync(b) : b);
