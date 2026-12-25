@@ -160,6 +160,55 @@ AIUTI.scopa = {
     ['testo', 'Se si gioca con asso piglia tutto, napola o re bello, i loro punti sono nel regolamento.'],
   ],
 };
+AIUTI.burraco = {
+  b: 'Punti',
+  t: 'I giochi e quanto valgono',
+  m: 'f',
+  r: [
+    [
+      'mani',
+      [
+        [[4, 5, 6], 'Scala', 'In fila, dello stesso seme. L’asso sta sotto il 2 o sopra il re'],
+        [[7, 20, 46], 'Numeri uguali', 'Tre o più, di qualunque seme'],
+        [[21, 52, 23], 'Con una matta', 'Un jolly o un 2 al posto di una carta che manca. Una sola per gioco'],
+        [[1, 2, 3], 'Il 2 al suo posto', 'Sotto il 3 del suo seme è una carta normale, non una matta'],
+      ],
+    ],
+    [
+      'elenco',
+      'I premi',
+      [
+        ['Burraco pulito', '200: sette carte o più, senza matta'],
+        ['Burraco sporco', '100: sette carte o più, con una matta'],
+        ['Chiusura', '100'],
+        ['Senza pozzetto', '−100'],
+      ],
+    ],
+    [
+      'elenco',
+      'Quanto vale ogni carta',
+      [
+        ['Jolly', '30'],
+        ['2', '20'],
+        ['Asso', '15'],
+        ['Dal re all’8', '10'],
+        ['Dal 7 al 3', '5'],
+      ],
+    ],
+    ['testo', 'Quelle calate si sommano, quelle rimaste in mano si tolgono.'],
+    [
+      'elenco',
+      'Parole da tavolo',
+      [
+        ['Matte', 'I jolly e i 2, che si chiamano pinelle'],
+        ['Tallone', 'Il mazzo da cui si pesca'],
+        ['Monte', 'Le carte scartate: si prendono tutte insieme'],
+        ['Pozzetto', 'Le carte che si prendono quando si finiscono le prime'],
+      ],
+    ],
+    ['testo', 'Se si gioca «Come in gara»: semipulito 150, otto carte uguali senza matta 250, scala completa senza matta 300.'],
+  ],
+};
 AIUTI.uno = {
   b: 'Le carte',
   t: 'Che cosa fanno le carte',

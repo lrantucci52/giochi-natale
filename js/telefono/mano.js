@@ -5,6 +5,7 @@ const Mano = {
   mazzo: '',
   carte: new Map(), // carta → elemento, con dentro dove sta adesso
   su: null, // la carta alzata
+  molte: new Set(), // le carte scelte, dove se ne scelgono più di una (burraco)
   via: null, // la carta appena giocata: { c, k, da }
   box: null,
   coperte: false, // le carte girate, per chi ha qualcuno accanto: tenendo premuto si sbirciano
@@ -79,6 +80,7 @@ const Mano = {
       Mano.carte.forEach(e => e.remove());
       Mano.carte.clear();
       Mano.su = null;
+      Mano.molte.clear();
       Mano.mazzo = s.m;
     }
     const box = (Mano.box ||= el('div', { class: 'ventaglio' })),
@@ -116,12 +118,16 @@ const Mano = {
         const mezzo = i - (R.length - 1) / 2,
           gira = apre ? mezzo * Math.min(3, 15 / R.length) : 0,
           x = (W - larga) / 2 + i * passo + (passo !== p.x && i > alzata ? p.w - passo : 0),
-          y = su + r * p.y + (apre ? mezzo * mezzo * (14 / ((R.length - 1) / 2) ** 2) : 0) - (i === alzata ? su : 0),
+          y =
+            su +
+            r * p.y +
+            (apre ? mezzo * mezzo * (14 / ((R.length - 1) / 2) ** 2) : 0) -
+            (i === alzata || Mano.molte.has(c) ? su : 0),
           prima = e.dove;
         e.dove = [x, y, gira];
         e.style.cssText = `transform:${Mano.posto(e.dove)};z-index:${r * 30 + i}`;
-        e.className = `cartam ${i === alzata ? 'su' : ''} ${buone && !buone.includes(c) ? 'no' : ''}`;
-        e.setAttribute('aria-pressed', i === alzata);
+        e.className = `cartam ${i === alzata || Mano.molte.has(c) ? 'su' : ''} ${buone && !buone.includes(c) ? 'no' : ''} ${s.pr?.includes(c) ? 'fresca' : ''}`;
+        e.setAttribute('aria-pressed', i === alzata || Mano.molte.has(c));
         e.setAttribute('aria-label', Mano.coperte ? 'Carta coperta' : Mazzo.nome(c, s.m));
         if (nata) {
           e.animate(
@@ -192,6 +198,7 @@ const Mano = {
     return !L || L.length < 2 ? 0 : Mano.modo?.c === c && Mano.modo.k === schermo.k ? Mano.modo.i : null;
   },
   tocca(c) {
+    if (schermo.v === 'burraco') return ManoBur.tocca(c);
     // dove le carte non si giocano (il poker) un tocco le copre
     if (schermo.v !== 'mano') return Mano.copri(true);
     if (Mano.su === c && Mano.buona(c)) return Mano.gioca(c);
@@ -453,4 +460,4 @@ Object.assign(V, {
 });
 // girato il telefono o cambiata la barra del browser, le carte si rimettono a posto
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => Mano.sbircia(false));
-addEventListener('resize', () => ['mano', 'poker'].includes(schermo?.v) && !dito && disegna());
+addEventListener('resize', () => ['mano', 'poker', 'burraco'].includes(schermo?.v) && !dito && disegna());

@@ -163,6 +163,9 @@ const ICO = {
     '<rect x="4.500" y="2.500" width="15" height="19" rx="2.500"/><circle cx="12" cy="12" r="4.200"/><path d="m12 9.600.700 1.700 1.700.7-1.700.7-.7 1.700-.7-1.700-1.700-.7 1.700-.7z"/>',
   scopone:
     '<rect x="3" y="3" width="7.500" height="8" rx="1.500"/><rect x="13.500" y="3" width="7.500" height="8" rx="1.500"/><rect x="3" y="13.500" width="7.500" height="8" rx="1.500"/><rect x="13.500" y="13.500" width="7.500" height="8" rx="1.500"/><path d="M6.750 6v2M17.250 6v2M6.750 16.500v2M17.250 16.500v2"/>',
+  // sette carte in fila, le ultime due di traverso: disegno nostro
+  burraco:
+    '<path d="M8 5H4.500A1.500 1.500 0 0 0 3 6.500v11A1.500 1.500 0 0 0 4.500 19H8M12 5H9.500A1.500 1.500 0 0 0 8 6.500v11A1.500 1.500 0 0 0 9.500 19H12"/><rect x="12" y="5" width="9" height="6" rx="1.500"/><rect x="12" y="13" width="9" height="6" rx="1.500"/>',
   // due carte a ventaglio, disegno nostro
   briscola:
     '<rect x="8.5" y="4" width="11" height="16" rx="2" transform="rotate(12 14 12)"/><path d="M7.2 6.3 4.1 7.400a2 2 0 0 0-1.2 2.500l3.6 9.900a2 2 0 0 0 2.3 1.3"/><path d="m14 9 2.2 3-2.2 3-2.2-3z"/>',

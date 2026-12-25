@@ -222,6 +222,8 @@ const Tel = {
       // una cifra scelta sul telefono: s.n è [azione, minimo, massimo, passo], e l'azione sa di chi è
       else if (s.k === m.k && s.n?.[0] === m.a && Number.isInteger(m.v) && m.v >= s.n[1] && m.v <= s.n[2] && m.v % s.n[3] === 0)
         ACT[m.a](`${gioca}|${m.v}`);
+      // più carte scelte dalla mano: s.ca sono le azioni permesse, il gioco controlla le carte. Prima della | c'è dove si mettono
+      else if (s.k === m.k && s.ca?.includes(m.a) && /^(\d+\|)?\d+(,\d+)*$/.test(m.v)) ACT[m.a](m.v);
     }
   },
   schermo(tid) {

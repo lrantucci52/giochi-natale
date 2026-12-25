@@ -20,6 +20,7 @@
       "css/23-uno.css",
       "css/24-fiches.css",
       "css/24-scopa.css",
+      "css/25-burraco.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -43,6 +44,7 @@
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
       "js/comune/mazzo-francese.js",
+      "js/comune/burraco.js",
       "js/comune/fiches.js",
       "js/testi/elenco.js",
       "js/testi/vero.js",
@@ -146,6 +148,8 @@
       "js/giochi/scopa.js",
       "js/giochi/blackjack.js",
       "js/giochi/poker.js",
+      "js/giochi/burraco.js",
+      "js/giochi/burraco-tavolo.js",
       "js/giochi/uno.js",
       "js/giochi/sapientoni.js",
       "js/giochi/trivia.js",
@@ -190,7 +194,8 @@
       "css/22-carta-telefono.css",
       "css/22-mano.css",
       "css/23-uno.css",
-      "css/24-fiches.css"
+      "css/24-fiches.css",
+      "css/25-burraco-telefono.css"
     ],
     "js": [
       "js/comune/icone.js",
@@ -210,6 +215,7 @@
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
       "js/comune/mazzo-francese.js",
+      "js/comune/burraco.js",
       "js/comune/fiches.js",
       "js/testi/lupus-ruoli.js",
       "js/comune/carte-ruolo.js",
@@ -225,6 +231,7 @@
       "js/telefono/mano.js",
       "js/telefono/banco.js",
       "js/telefono/poker.js",
+      "js/telefono/burraco.js",
       "js/telefono/aiuto-carte.js",
       "js/telefono/sapientoni.js",
       "js/telefono/foglio.js",
