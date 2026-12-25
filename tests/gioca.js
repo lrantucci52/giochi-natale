@@ -607,7 +607,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click('bombaP', has('bombaP')[0][1]);
       return;
     }
-    if (g === 'tombola' && st.s === 'vinto' && !has('sel').some(x => x[3] === 'true') && Math.random() < 0.7) {
+    if (
+      g === 'tombola' &&
+      st.s === 'vinto' &&
+      has('sel').length &&
+      !has('sel').some(x => x[3] === 'true') &&
+      Math.random() < 0.7
+    ) {
       const x = R(has('sel'));
       await click(x[0], x[1]);
       return;

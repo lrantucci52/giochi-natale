@@ -538,7 +538,8 @@
   text-align: center;
   width: min(100%, 54rem);
 }
-.podio div {
+.podio > div {
+  container-type: inline-size;
   flex: 1;
   background: var(--card);
   border-radius: 1.2rem 1.2rem 0 0;
@@ -548,7 +549,7 @@
 }
 .podio b {
   display: block;
-  font-size: clamp(18px, 1.6rem, 70px);
+  font-size: min(clamp(18px, 1.6rem, 70px), 14cqi); /* i nomi lunghi si stringono, non si spezzano */
   color: var(--tx);
   line-height: 1.15;
   letter-spacing: -0.02em;

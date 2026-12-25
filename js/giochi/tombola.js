@@ -208,7 +208,7 @@ G.tombola = {
     const ora = R.u.at(-1);
     if (R.s === 'vinto') {
       // con le cartelle sui telefoni il sito sa già chi ha vinto: si chiede solo di chi il telefono non ce l'ha
-      const L = R.q ? here().filter(p => !tel(p.id)) : here(),
+      const L = R.auto.length ? here().filter(p => !tel(p.id)) : here(),
         n = R.sel.length;
       return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${big(n ? `${tomNomi()[R.liv]}!` : `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`)}${
         n

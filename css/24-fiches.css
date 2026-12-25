@@ -302,8 +302,19 @@
   --fi: clamp(20px, calc(var(--cw) * 0.42), 2.6rem);
 }
 .pokdice span {
+  width: max-content;
+  max-width: calc(var(--posto) - 0.6rem);
+  white-space: normal;
   font-size: max(13px, 1.05rem);
   font-weight: 650;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
+}
+.pokdice.corta span {
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.8rem;
+  font-size: 12px;
 }
 .pokdice.perc span {
   font-size: max(17px, 1.6rem);

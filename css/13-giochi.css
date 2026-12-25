@@ -1018,6 +1018,28 @@ dialog .carta {
   font-size: 0.82em;
   color: var(--mu);
 }
+@media (min-width: 621px) {
+  /* sempre fianco a fianco: un nome lungo si stringe, non manda l'altro sotto */
+  .cast.difese {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-width: 84rem;
+  }
+  .cast.difese > div {
+    container-type: inline-size;
+    justify-items: stretch;
+    min-width: 0;
+    padding: 0.6rem 0;
+  }
+  .difese .av {
+    justify-self: center;
+  }
+  .difese .big {
+    font-size: min(clamp(26px, 4rem, 180px), 11cqi);
+  }
+}
 .difese > div {
   opacity: 0.5;
   transition: opacity 0.3s;
@@ -1200,6 +1222,16 @@ dialog .carta {
 .quadro .gradu {
   margin-top: 0.6rem;
 }
+@media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
+  .quadro {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.3rem;
+  }
+  #foglio {
+    width: min(100%, 52vh);
+  }
+}
 .lettere {
   font-size: clamp(20px, 1.9rem, 90px);
   font-weight: 700;
@@ -1351,6 +1383,9 @@ dialog .carta {
 }
 /* ancora più alta della TV (entraTutto in js/tv/disegno.js) */
 #app.fitto .stage {
+  gap: 0.6rem;
+}
+#app.fitto .quadro .pila {
   gap: 0.6rem;
 }
 #app.fitto .stage > .nera {
@@ -1557,6 +1592,16 @@ dialog .carta {
 .nomcat.due2 {
   grid-template-columns: auto auto;
   font-size: clamp(17px, 1.45rem, 80px);
+}
+@media (max-width: 620px) {
+  .nomdue:not(.piccola) {
+    flex-direction: column;
+  }
+  .nomcat.due2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1.2rem;
+    overflow-wrap: break-word;
+  }
 }
 .vota small {
   color: var(--mu);

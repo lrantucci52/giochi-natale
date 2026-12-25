@@ -79,6 +79,33 @@ const prova = async (b, vp) => {
         if (process.env.FOTO && (await p.waitForTimeout(1500), 1))
           await p.screenshot({ path: `out/altezza_${vp.width}_${g}_${s}${quale}_${quanti}.png` });
       }
+  // Lupus, il ballottaggio: due nomi lunghi restano fianco a fianco e il tempo si vede
+  for (const parla of [0, 1]) {
+    const h = await p.evaluate(
+      async ([parla, NOMI]) => {
+        S.people = NOMI.slice(0, 8).map((name, i) => ({ id: 'q' + i, name, pt: 0, tel: 'f' + i, av: avLibero() }));
+        S.people[0].name = 'Massimiliano B.';
+        S.people[1].name = 'Alessandrone Grande';
+        start('lupus');
+        const R = S.R,
+          ids = S.people.map(x => x.id);
+        Object.assign(R, {
+          ps: ids,
+          ruo: Object.fromEntries(ids.map((x, i) => [x, i < 2 ? 'lupo' : 'contadino'])),
+          s: 'dif',
+          fase: 'v1',
+        });
+        Object.assign(R, { L: { notte: 1 }, sos: ids.slice(0, 2), ct: { [ids[0]]: 3, [ids[1]]: 2 }, d: 0 });
+        R.lv = { modo: 'diretta', ord: ids.slice(2), v: {} };
+        if (parla) R.rest = 20000;
+        render({});
+        return document.scrollingElement.scrollHeight;
+      },
+      [parla, NOMI],
+    );
+    n++;
+    if (h > vp.height + 1) note(dove, `lupus, ballottaggio${parla ? ' con il tempo' : ''}: alto ${h}`);
+  }
   return n;
 };
 (async () => {
