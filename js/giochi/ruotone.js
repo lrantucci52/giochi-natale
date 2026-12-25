@@ -352,7 +352,7 @@ G.ruotone = {
     );
     return `<div class="rng ${R.m ? 'mondo' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocern'} ${occhiata() || nuoviView() || assentiView() ? 'strettarn' : ''}"><div id="rnPosto"></div><div class="rndx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${rnTitolo(R)}</p>${
       R.s === 'esito'
-        ? `<div class="rnvetro">${graduatoria(R, R.m ? 5 : 8, netti)}</div>`
+        ? `<div class="rnvetro">${graduatoria(R, (R.m ? 5 : 7) - !!rnBeve(R).chi.length, netti)}</div>`
         : R.m
           ? rnChi(R)
           : `<div class="rntab">${Ruotone.POSTI.map((_, s) => rnRiga(R, s)).join('')}</div>`
