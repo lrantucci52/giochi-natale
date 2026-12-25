@@ -166,6 +166,14 @@ const muove = async b => {
         render();
       },
     ],
+    [
+      'schedina',
+      () => {
+        for (const i of chiVota(S.R.b)) S.R.b.v[i] = G.schedina.finta(S.R);
+        chiudiVoto();
+        render();
+      },
+    ],
   ]) {
     await p.evaluate(g => {
       ACT.go('home');

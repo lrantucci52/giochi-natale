@@ -134,7 +134,7 @@ const schMia = (R, i) => R.boz[i] || R.b.v[i] || R.m.map(() => '');
 const SCH_GIOCATE = [...Sch.SEGNI, ...Sch.DOPPIE, ...Sch.RETI];
 // le facce di chi ha fatto quella giocata: max quante ce ne stanno
 const schFacce = (L, max) =>
-  `<span class="tifosi">${L.slice(0, max).map(av).join('')}${L.length > max ? `<small>${max ? '+' : ''}${L.length - max}</small>` : ''}</span>`;
+  `<span class="tifosi">${L.slice(0, max).map(av).join('')}${L.length > max ? `<small>${max ? '+' : ico('users')}${L.length - max}</small>` : ''}</span>`;
 const schScheda = (R, k) => {
   const m = R.m[k],
     voce = R.b && schVoce(R),

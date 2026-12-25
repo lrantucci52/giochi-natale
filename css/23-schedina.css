@@ -230,6 +230,16 @@
 .schdx .fitta .tifosi small {
   margin-left: 0.15rem;
 }
+.schdx .fitta .tifosi small:only-child {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin: 0;
+}
+.schdx .fitta .tifosi small svg {
+  width: 0.9em;
+  height: 0.9em;
+}
 .schdx.n5 {
   gap: 0.5rem;
 }
