@@ -70,6 +70,7 @@ G.bomba = {
         : R.s === 2
           ? `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(here(), 'bomba')}`
           : `<p class="big boom">BOOM!</p>${mid('È scoppiata in mano a')}<div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${again()}`,
+  fa: R => R.s === 1 && 'passa la bomba',
   tel: (R, id) => {
     if (R.s === 0)
       return R.modo === 'tel'

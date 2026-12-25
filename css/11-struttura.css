@@ -35,6 +35,9 @@ body {
   line-height: 1.1;
   margin-right: auto;
 }
+.top h1.muto {
+  visibility: hidden;
+}
 .top h1 small {
   display: block;
   font-size: 1rem;

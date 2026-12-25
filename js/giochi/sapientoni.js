@@ -198,6 +198,7 @@ G.sapientoni = {
       ),
     ],
   ],
+  fa: R => R.s === 'tab' && 'sceglie la domanda',
   suo: R => (R.s === 'tab' && S.sapM !== 'uno' ? [[capo(R.sq[R.t]), 'sapQ']] : []),
   view: R => {
     if (R.s === 'set') {

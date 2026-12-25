@@ -596,9 +596,16 @@
     gap: 0.9rem;
     padding: 1rem 1.2rem;
   }
-  .soft .icona {
-    width: 2.6rem;
-    height: 2.6rem;
+  .stage > .entra .qr {
+    width: min(100%, 34vh);
+    justify-self: center;
+  }
+  .scelte .opt {
+    padding: 1.1rem 1.2rem;
+  }
+  .scelte .opt > img {
+    height: 5rem;
+    margin: 0 0 0.3rem -0.4rem;
   }
   .soft .g {
     font-size: 19px;
@@ -653,6 +660,9 @@
 /* i giochi, dove lo schermo è stretto */
 .daltel i {
   white-space: nowrap;
+}
+.ocalato .daltel .i {
+  display: none;
 }
 @media (max-width: 1000px) and (orientation: portrait) {
   .quattro > div {

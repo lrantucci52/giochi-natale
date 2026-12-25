@@ -579,6 +579,13 @@
   width: 100%;
   height: 100%;
 }
+/* all'ingresso si inquadra dal divano: il codice è grande, e si stringe solo in tanti */
+.stage > .entra .qr {
+  width: min(24rem, 44vh);
+}
+.stage > .entra.folla .qr {
+  width: min(18.5rem, 34vh);
+}
 .entra {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

@@ -9,6 +9,13 @@ const fs = require('fs'),
 // [oggetto, x, y del centro, grandezza, gradi]; dal fondo a davanti, foglio 560 × 420.
 // Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore
 const F = {
+  // la prima pagina: aggiungere giocatori, dare un’occhiata
+  gruppo: [
+    ['smiling_face_with_sunglasses', 165, 240, 205, -10],
+    ['cowboy_hat_face', 405, 235, 215, 10],
+    ['partying_face', 285, 225, 250, 0],
+  ],
+  guarda: [['eyes', 175, 235, 290, 0]],
   meme: [
     ['framed_picture', 230, 215, 300, -8],
     ['rolling_on_the_floor_laughing', 410, 270, 215, 10],
