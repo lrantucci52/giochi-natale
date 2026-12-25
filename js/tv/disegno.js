@@ -200,7 +200,7 @@ const ridisegna = (from, leggero) => {
         [...document.querySelectorAll('[data-a]')].find(b => b.dataset.a === from.a && b.dataset.v === from.v && box.contains(b));
     (
       same ||
-      (side && !q ? $('#nome') : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda])')) ||
+      (side && !q ? $('#nome') : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda],[data-a=bombaX])')) ||
       app
     ).focus({
       preventScroll: true,
