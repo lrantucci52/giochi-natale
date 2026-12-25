@@ -95,15 +95,13 @@ const lupConta = (R, c) => {
   else if (!S.lup.ballo) nomi = primi1;
   // i due posti: il nome del gufo, poi i più votati, un gruppo alla pari dopo l'altro
   R.sos = gufo ? [gufo] : [];
-  nomi = nomi.filter(i => i !== gufo);
-  while (R.sos.length < 2 && nomi.length) {
-    const m = Math.max(...nomi.map(v)),
-      g = nomi.filter(i => v(i) === m),
-      posti = 2 - R.sos.length;
-    if (g.length > posti) return lupPari(R, g, posti, 'dif');
-    R.sos.push(...g);
-    nomi = nomi.filter(i => !g.includes(i));
-  }
+  const x = perPosti(
+    nomi.filter(i => i !== gufo),
+    c,
+    2 - R.sos.length,
+  );
+  R.sos.push(...x.presi);
+  if (x.pari.length) return lupPari(R, x.pari, x.posti, 'dif');
   lupSospetti(R);
 };
 // alla pari: il villaggio si mette d'accordo sui nomi che servono, se no si tira a sorte (js/tv/pari.js). per: 'dif' ballottaggio, 'rogo'

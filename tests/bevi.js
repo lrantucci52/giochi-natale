@@ -305,7 +305,7 @@ const T = (n, c, x = '') => {
     await fino(() => S.R.s === 'pari' && !!app.querySelector('[data-a=pariM]')),
     await J(() => S.R),
   );
-  T('e i telefoni lo dicono', await legge(bea, 'Pari: Vale e Non vale'));
+  T('e i telefoni lo dicono', await legge(bea, 'Siete pari'));
   await J(() => (ACT.pariS('no'), ACT.pariS('si'), ACT.pariOk(), render()));
   T('vale quello che si è deciso', await fino(() => S.R.s === 4 && S.R.si === 1), await J(() => S.R));
   // sceglie chi chiede
