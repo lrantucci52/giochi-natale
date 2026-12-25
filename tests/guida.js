@@ -115,6 +115,15 @@ const MOMENTI = {
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],
   ],
+  sintonia: [
+    [
+      `R.s===2&&R.t===1490`,
+      `schermo.f==='indizio'&&/Rumore/.test(schermo.a)`,
+      `const i=m.querySelector('#ind');i.value='La pioggia sui vetri';i.dispatchEvent(new Event('input',{bubbles:true}))`,
+    ],
+    [`R.s===3&&R.lan===1405&&/pioggia/.test(R.ind)`, `schermo.f==='muove'`],
+    [`R.s===6&&R.esito.v===3&&/pioggia/.test(R.ind)`, null],
+  ],
   mimi: [
     [`R.s===2`, `!!m.querySelector('.parola')`],
     [`R.s===3`, null],
@@ -363,6 +372,18 @@ const frasi = async (p, tel) => {
     if (R.g === 'disegna' && R.s === 'disegna' && R.w !== 'Casa') ((R.w = 'Casa'), render({}));
     if (R.g === 'nomi' && R.s === 'lettera') R.cat = K;
     if (R.g === 'lupus' && R.s === 'chi') (ACT.lupM('tel'), render({}));
+    // Sintonia: la pioggia sui vetri tra «Rumore fastidioso» e «Rumore rilassante», e una squadra che quasi ci prende
+    if (R.g === 'sintonia' && [2, 3, 4, 5].includes(R.s)) {
+      const i = TESTI.sintonia.findIndex(x => x.a === 'Rumore fastidioso'),
+        n = R.s > 2 && (R.lan < 1360 || R.lan > 1450) && Lancetta.presa('x') === false;
+      if (R.i !== i || R.t !== 1490 || n || (R.s > 2 && R.ind !== 'La pioggia sui vetri')) {
+        Object.assign(R, { i, t: 1490 });
+        if (R.s === 2) R.cambi++; // il telefono ridisegna il bersaglio
+        if (R.s > 2) R.ind = 'La pioggia sui vetri';
+        if (n) R.lan = Lancetta.vista = 1405;
+        render({});
+      }
+    }
     const c = R.g === 'numero' && tx(R)?.c;
     return { g: R.g, c };
   }, Object.keys(PAROLE));

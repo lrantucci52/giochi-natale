@@ -3,7 +3,7 @@
 // coppie [id, punti]: i punti dati a una squadra vanno a ognuno dei presenti che ne fa parte
 // i giochi per svago si giocano uguale, ma non danno punti alla classifica: si cambia dalla barra in fondo al gioco
 const SVAGO = ['probabile', 'mai', 'bevi', 'lati', 'navale', 'tombola'];
-const inGara = g => !S.prova && !(S.svago[g] ?? SVAGO.includes(g));
+const inGara = g => !S.prova && !G[g].senzaPunti && !(S.svago[g] ?? SVAGO.includes(g));
 const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
 const puntiS = t => S.people.filter(p => p.team === t).reduce((a, p) => a + p.pts, 0);
 // segreto: la TV dice solo quante persone hanno preso punti, non chi (i nomi direbbero chi ha votato chi)

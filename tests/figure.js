@@ -32,6 +32,10 @@ const F = {
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],
   ],
+  sintonia: [
+    ['radio', 200, 235, 270, -8],
+    ['bullseye', 390, 215, 260, 8],
+  ],
   mimi: [
     ['performing_arts', 215, 210, 290, -8],
     ['shushing_face', 395, 255, 220, 8],

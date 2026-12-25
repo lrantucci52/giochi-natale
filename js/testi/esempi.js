@@ -34,6 +34,7 @@ const ESEMPI = {
  "bevi": "Anna chiede a Luca: “Quanto hai sul conto?” Luca risponde e Anna dice che vale: 1 punto a Luca. Se non vuole dirlo, beve un sorso.",
  "disegna": "Giulia sceglie “Squalo in piscina” e lo disegna. Sara lo dice per prima: 2 punti a Sara e 1 a Giulia.",
  "tabu": "La parola è Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini.” Indovinata: 1 punto a voi. Se dici “moglie” è Taboo: 1 punto agli altri.",
+ "sintonia": "La coppia è «Da pigri» e «Da iperattivi», il bersaglio è un po’ a sinistra. Anna dà l’indizio «Ascensore». La squadra ferma la lancetta accanto al centro: 3 punti. Gli altri dicono «a sinistra», ed è giusto: 1 punto.",
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "schedina": "Marta gioca 1 a quota 2,10 e X a quota 3,40: la schedina è a 7,14. Le azzecca tutte e due: 71 punti. Luca ne ha messe quattro e ne sbaglia una: zero.",
  "ruotone": "Marta mette 20 sul 6 e 10 sui pacchi. Esce Pacchi: il 6 è perso, ma sceglie il pacco 9 e dentro c’è ×8. Ne aveva puntati 30, gliene tornano 80.",

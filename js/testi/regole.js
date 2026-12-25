@@ -57,6 +57,74 @@ REGOLE.tabu = {
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
+REGOLE.sintonia = {
+  scopo: 'Portare la lancetta sul bersaglio nascosto, capendo che cosa aveva in testa chi ha dato l’indizio.',
+  chi: 'A squadre da 4 persone, in 2 o più squadre da almeno 2. Tutti insieme da 2 persone.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si fanno le squadre. Quale comincia lo decide il caso: parte da 0 punti, le altre da 1.',
+      'Serve almeno un telefono: il bersaglio non appare sulla TV finché non si scopre.',
+    ]],
+    ['L’indizio', [
+      'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa.',
+      'Sul suo telefono appaiono due coppie di estremi, per esempio «Sopravvalutato» e «Sottovalutato». Ne sceglie una e la coppia va sulla TV. Se non gli piacciono, una volta può averne altre due.',
+      'Solo dopo vede il bersaglio: uno spicchio largo in un punto qualunque tra i due estremi.',
+      'Dà un indizio che stia proprio lì in mezzo. Può scriverlo, e resta sulla TV, oppure dirlo a voce.',
+      'Dopo l’indizio non dice e non fa capire più niente: né parole, né gesti, né facce.',
+    ]],
+    ['Come deve essere l’indizio', [
+      'Un’idea sola. «La pizza» va bene, «la pizza, ma fredda e di ieri» no.',
+      'Deve parlare di quello che dice la coppia: niente doppi sensi per aggirarla.',
+      'Niente parole della coppia, né loro parenti o sinonimi.',
+      'Niente numeri, percentuali o ore. Vanno bene solo se fanno parte di un nome, come «Blink-182».',
+      'Deve esistere: non si inventa sul momento. Film, libri e personaggi vanno bene.',
+      'Meglio se è corto, al massimo cinque parole, e senza «quasi», «molto» o «un po’».',
+      'Se l’indizio non vale, o scappa qualcosa di troppo, sulla TV si apre «⋯» e si tocca «L’indizio non vale»: stessa persona, coppia e bersaglio nuovi.',
+    ]],
+    ['La lancetta', [
+      'La squadra ne parla ad alta voce, per {tempo}. Vietato indicare il punto con numeri o percentuali: si dice «più in qua», «ancora un po’».',
+      'Tutti i compagni la possono spostare dal telefono, uno alla volta, e sulla TV si muove in diretta.',
+      'Quando siete d’accordo toccate «Fermiamola qui». Avete 3 secondi per ripensarci: basta spostarla di nuovo.',
+      'Se avete scelto un tempo e finisce, la lancetta resta dov’è.',
+    ]],
+    ['Sinistra o destra', [
+      'Ogni altra squadra dice se il centro del bersaglio è più a sinistra o più a destra della lancetta.',
+      'Vale una risposta per squadra, e si può cambiare finché non si scopre.',
+      'Con due squadre la risposta si vede sulla TV. Da tre in su si vede solo chi ha già scelto, così nessuno copia.',
+    ]],
+    ['Punti', [
+      'Chi ha dato l’indizio scopre il bersaglio. La squadra prende i punti dello spicchio dov’è la lancetta: 4 al centro, 3 accanto, 2 ai bordi, 0 fuori.',
+      'Se la lancetta è sul confine tra due spicchi vale il più alto.',
+      'Le altre squadre prendono 1 punto a testa se il lato era giusto. Se la lancetta è nel centro non prendono niente.',
+      '**Rimonta:** se fate 4 punti e siete ancora dietro alla prima, giocate subito un altro turno. L’indizio lo dà un’altra persona.',
+    ]],
+    ['Chi vince', [
+      'La partita finisce appena una squadra arriva a 10 punti, o a quelli che avete scelto. Vince chi ne ha di più.',
+      'Se in testa siete pari, spareggio: un turno a testa solo tra le squadre pari, e si contano anche i punti di sinistra o destra. Se siete ancora pari si ripete.',
+      'In classifica: 3 punti a ognuno della squadra che vince.',
+    ]],
+    ['Tutti insieme', [
+      'Una squadra sola contro il bersaglio: uno dà l’indizio, tutti gli altri spostano la lancetta. In due o tre si gioca sempre così.',
+      'Si giocano 7 coppie, o quante ne avete scelte. Il centro vale 3 punti invece di 4, ma aggiunge una coppia da giocare.',
+      'Non c’è sinistra o destra. Alla fine la TV dice quanto siete in sintonia, e la classifica della serata non cambia.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Come si gioca', o: [['A squadre', 'due o più squadre, una contro l’altra'], ['Tutti insieme', 'una squadra sola che fa più punti possibile']] },
+    { t: 'Si vince a', s: 'Quanti punti servono per finire la partita: 10 è la regola ufficiale, 5 per una partita veloce, 15 per una lunga.' },
+    { t: 'Quante coppie', s: 'Solo giocando tutti insieme: quante coppie si giocano. 7 è la regola ufficiale.' },
+    { t: 'Sinistra o destra', o: [['Sì', 'le altre squadre scelgono da che parte è il centro, per 1 punto'], ['No', 'le altre squadre guardano e basta']] },
+    { t: 'Rimonta', o: [['Sì', 'chi fa centro e resta dietro gioca subito un altro turno'], ['No', 'un turno a testa, sempre']] },
+    { t: 'Bersaglio', o: [['Largo', 'più facile da prendere'], ['Normale', 'la misura di sempre'], ['Stretto', 'per chi si conosce bene']] },
+    { t: 'Tempo', s: 'Quanto può parlarne la squadra prima di fermare la lancetta. Di partenza non c’è limite, come nel gioco ufficiale.' },
+  ],
+  nostre: [
+    'Il gioco ufficiale è per due squadre. Con tre o più ogni squadra dice sinistra o destra per conto suo, e la rimonta vale per chi è dietro alla prima.',
+    'Prima di fermarsi la lancetta aspetta 3 secondi.',
+    'Coppie, nome e disegno sono nostri.',
+  ],
+  fonte: ['Regolamento ufficiale di Wavelength', 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Wavelength%20Instructions.pdf'],
+};
 REGOLE.mimi = {
   scopo: 'Far indovinare le parole alla propria squadra usando solo il corpo.',
   chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',

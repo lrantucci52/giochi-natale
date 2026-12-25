@@ -1,0 +1,70 @@
+/* Sintonia: il quadrante, uguale sulla TV e sul telefono (js/comune/quadrante.js) */
+.quadrante {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.qfondo {
+  fill: var(--card);
+}
+.qbordo {
+  fill: none;
+  stroke: url(#qbordo);
+  stroke-width: 15;
+  stroke-linecap: round;
+}
+.qt {
+  stroke: var(--c3);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.qt.lunga {
+  stroke: var(--mu);
+  stroke-width: 6;
+}
+.qv2 {
+  fill: #3b3a86;
+}
+.qv3 {
+  fill: #6a5ae0;
+}
+.qv4 {
+  fill: #ffc933;
+}
+.qbers text {
+  fill: #fff;
+  font: 700 38px var(--font);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.qbers text:nth-of-type(3) {
+  fill: #1c1c1e;
+}
+.qago path {
+  fill: #ff453a;
+  stroke: #ff453a;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.qperno {
+  fill: var(--c2);
+  stroke: var(--c3);
+  stroke-width: 3;
+}
+.qperno2 {
+  fill: #ff453a;
+}
+@keyframes qapre {
+  from {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.qbers.nuovo {
+  transform-origin: 500px 500px;
+  animation: qapre 0.7s 0.75s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
+}

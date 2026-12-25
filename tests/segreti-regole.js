@@ -211,6 +211,31 @@ module.exports = () => {
             ['t'],
           )
         : [],
+    // dov'è il bersaglio lo sa solo chi dà l'indizio; da che parte hanno detto le altre squadre, in tre o più, si vede quando si scopre
+    sintonia: R => {
+      if (R.s < 1 || R.s > 5) return [];
+      const r = [
+        {
+          che: 'dov’è il bersaglio',
+          vede: R.s < 3 ? sinPorta(R)?.su || [] : [R.ps[0]],
+          fa: r => (r.t = (r.t + 700) % 1801),
+        },
+      ];
+      if (R.s === 1)
+        r.push({
+          che: 'le coppie tra cui sceglie',
+          vede: sinPorta(R)?.su || [],
+          fa: r => (r.due = r.due.map(i => (i + 9) % TESTI.sintonia.length)),
+        });
+      const [x] = Object.keys(R.lr);
+      if (R.s === 5 && x && sinSquadre().length > 2)
+        r.push({
+          che: 'il lato scelto da una squadra',
+          vede: team(x).map(p => p.id),
+          fa: r => (r.lr[x] = r.lr[x] === 's' ? 'd' : 's'),
+        });
+      return r;
+    },
     stress: R =>
       R.s < 2
         ? R.qs.slice(R.s ? R.k : 0).map(i => ({
