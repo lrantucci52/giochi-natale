@@ -143,7 +143,7 @@ const slotSotto = R => {
       ripete = voci.filter(i => !(i in R.b.v) && R.pri[i]);
     return `${
       voce && voci.length > 1 && voci.length < 13
-        ? `<div class="row chipsl">${voci.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === voce}" aria-label="${N(i)}">${av(i)}</button>`).join('')}</div>`
+        ? `<div class="row soloav">${voci.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === voce}" aria-label="${N(i)}">${av(i)}</button>`).join('')}</div>`
         : ''
     }${R.b.corre ? time('breve') : ''}<div class="row">${
       voce

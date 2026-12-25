@@ -32,8 +32,8 @@
 .schpart {
   display: grid;
   align-content: center;
-  gap: 0.7rem;
-  padding: 1.1rem 1.3rem;
+  gap: 0.45rem;
+  padding: 0.8rem 1rem;
   border-radius: var(--r-l);
   background: var(--card);
 }
@@ -46,8 +46,9 @@
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
-.n3 .sqd2 {
-  font-size: max(14px, 1.15rem);
+.n3 .sqd2,
+.n5 .sqd2 {
+  font-size: max(13px, 1.12rem);
 }
 .sqd2 .nome {
   overflow-wrap: break-word;
@@ -73,7 +74,7 @@
 }
 .schq {
   display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
 }
 .schq > * {
@@ -120,25 +121,22 @@
 .schq .tifosi small {
   margin-left: 0.3rem;
 }
-/* con i gol le caselle sono sette: più strette, e le schede più basse */
-.reti {
-  gap: 0.45rem;
-}
-.reti .schpart {
-  padding: 0.55rem 0.9rem;
+/* sotto 1 X 2 le altre sette giocate: nome sopra, quota sotto */
+.schq.sette {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.35rem;
 }
-.reti .schq > * {
-  min-height: max(34px, 2.6rem);
-}
-.reti .schq:nth-of-type(2) > * {
-  gap: 0.3rem;
-  padding: 0;
-  font-size: max(12px, 0.95rem);
+.sette > * {
+  flex-direction: column;
+  gap: 0;
+  min-height: max(38px, 3.1rem);
+  padding: 0.1rem 0;
+  font-size: max(12px, 1.05rem);
+  line-height: 1.2;
   white-space: nowrap;
 }
-.reti .sqd2 {
-  font-size: max(14px, 1.15rem);
+.sette > * > b {
+  font-size: 0.82em;
 }
 /* mentre si gioca: il campo a sinistra, i risultati a destra */
 .schedina.gioca {
@@ -202,10 +200,17 @@
 .schdx .schq > .si > b {
   color: #fff;
 }
+.schdx .schq {
+  display: flex;
+}
+.schdx .schq > * {
+  flex: 1 1 0;
+}
 .schdx .fitta {
   gap: 0.3rem;
 }
 .schdx .fitta > * {
+  flex: 1 1 auto;
   flex-direction: column;
   justify-content: center;
   gap: 0.1rem;
@@ -227,6 +232,26 @@
 .schdx.n5 .schpart {
   padding: 0.55rem 0.9rem;
   gap: 0.35rem;
+}
+/* con la fascia «State solo guardando» c’è meno posto */
+.schedina.strettasch {
+  gap: 0.6rem;
+}
+.schedina.gioca.strettasch {
+  height: calc(100vh - 12.6rem);
+}
+.strettasch .schsx {
+  gap: 0.5rem;
+}
+.strettasch .schsx .big {
+  font-size: 2.6rem;
+}
+.strettasch .schpart {
+  padding: 0.5rem 0.9rem;
+  gap: 0.3rem;
+}
+.strettasch.punta .schq > * {
+  min-height: max(36px, 2.7rem);
 }
 .schcampo,
 .schcampo > div {
@@ -356,6 +381,9 @@
 main.schm {
   gap: 12px;
 }
+.magliat {
+  flex: none;
+}
 .magliat .maglia {
   width: 22px;
 }
@@ -415,6 +443,13 @@ main.schm {
 }
 .segnisch.quattrom button b {
   font-size: 13px;
+  white-space: nowrap;
+}
+@media (max-width: 370px) {
+  .segnisch.quattrom button b {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
 }
 .segnisch button[aria-pressed="true"] {
   background: var(--tx);
@@ -464,7 +499,7 @@ main.schm {
 }
 .scontrino > div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 64px;
+  grid-template-columns: minmax(0, 1fr) auto 78px;
   align-items: center;
   gap: 12px;
   padding: 11px 12px;
@@ -489,6 +524,9 @@ main.schm {
   font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
+.legendasch {
+  font-size: 14px;
+}
 .segnato {
   display: grid;
   place-items: center;
@@ -496,7 +534,7 @@ main.schm {
   border-radius: var(--r-s);
   background: var(--fill);
   color: var(--mu);
-  font-size: 17px;
+  font-size: 16px;
 }
 .si .segnato {
   background: var(--gnf);

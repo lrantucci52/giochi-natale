@@ -1874,3 +1874,13 @@ dialog .carta {
   letter-spacing: -0.03em;
   text-align: center;
 }
+/* tante persone senza telefono: una fila di sole facce, chi ha già risposto è spento */
+.soloav {
+  gap: 0.3rem;
+}
+.soloav .chip {
+  padding: 0.3rem;
+}
+.soloav .fatta {
+  opacity: 0.4;
+}

@@ -17,7 +17,7 @@ V.schedina = s => {
         'button',
         {
           'aria-pressed': mia[k] === e,
-          'aria-label': `${Sch.ESITI[e].n}, quota ${Sch.scrivi(quote[k][e])}`,
+          'aria-label': `${Sch.nome(e)}, quota ${Sch.scrivi(quote[k][e])}`,
           on: {
             click: () => {
               vibra(10);
@@ -28,7 +28,7 @@ V.schedina = s => {
             },
           },
         },
-        el('b', {}, Sch.ESITI[e].n),
+        el('b', {}, Sch.nome(e)),
         el('span', {}, Sch.scrivi(quote[k][e])),
       );
   m.className = 'schm';
@@ -40,9 +40,11 @@ V.schedina = s => {
         { class: 'partsch', 'aria-label': `${c} contro ${o}` },
         el('p', {}, magliaT(cc), el('span', {}, c), el('span', {}, o), magliaT(oc)),
         el('div', { class: 'segnisch' }, ...Sch.SEGNI.map(e => segno(k, e))),
-        s.gol ? el('div', { class: 'segnisch quattrom' }, ...Sch.RETI.map(e => segno(k, e))) : null,
+        el('div', { class: 'segnisch' }, ...Sch.DOPPIE.map(e => segno(k, e))),
+        el('div', { class: 'segnisch quattrom' }, ...Sch.RETI.map(e => segno(k, e))),
       ),
     ),
+    el('p', { class: 's legendasch' }, 'Gol: segnano tutte e due. Over 2,5: almeno tre gol in tutto. 1X: va bene sia 1 sia X.'),
     el(
       'div',
       { class: 'fondosch' },
@@ -53,7 +55,7 @@ V.schedina = s => {
             el('span', {}, n === 1 ? '1 partita' : `${n} partite`, el('b', {}, `Quota ${Sch.scrivi(q)}`)),
             el('span', {}, 'Se le azzecchi', el('b', {}, `${Sch.numero(Sch.vince(q))} punti`)),
           )
-        : el('p', { class: 's' }, 'Tocca un segno in una o più partite. Per vincere devi azzeccarle tutte.'),
+        : el('p', { class: 's' }, 'Tocca una giocata in una o più partite. Per vincere devi azzeccarle tutte.'),
       el(
         'button',
         {
@@ -98,7 +100,7 @@ V.schedinaV = s => {
           { class: ok ? 'si' : 'no' },
           el('span', { class: 'nomis' }, el('span', {}, magliaT(cc), c), el('span', {}, magliaT(oc), o)),
           el('span', { class: 'risu' }, el('b', {}, String(r[0])), el('b', {}, String(r[1]))),
-          el('b', { class: 'segnato', 'aria-label': `${Sch.ESITI[e].n}, ${ok ? 'giusto' : 'sbagliato'}` }, Sch.ESITI[e].n),
+          el('b', { class: 'segnato', 'aria-label': `${Sch.nome(e)}, ${ok ? 'giusto' : 'sbagliato'}` }, Sch.nome(e)),
         ),
       ),
     ),

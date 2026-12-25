@@ -980,7 +980,9 @@ REGOLE.schedina = {
   chi: 'Da 2 persone. Giocano tutti insieme.',
   parti: [
     ['La schedina', [
-      'A ogni giornata escono le partite con le quote: 1 vince la squadra scritta per prima, X pareggio, 2 vince l’altra.',
+      'A ogni giornata escono le partite, con dieci giocate e la quota di ognuna.',
+      '1: vince la squadra scritta per prima. X: pareggio. 2: vince l’altra. 1X, 12 e X2 vanno bene con tutti e due i segni.',
+      'Gol: segnano tutte e due. No gol: almeno una non segna. Over 2,5: tre gol o più in tutto. Under 2,5: al massimo due.',
       'Ognuno mette nella schedina le partite che vuole, da una a tutte. Una sola giocata per partita.',
       'Si può cambiare finché non si comincia. Le schedine degli altri si vedono solo dopo.',
     ]],
@@ -1006,7 +1008,6 @@ REGOLE.schedina = {
     { t: 'Quante giornate', s: 'I punti si sommano da una giornata all’altra.' },
     { t: 'Chi beve un sorso', o: [['Chi perde', 'a ogni giornata, chi ha sbagliato la schedina'], ['Decide chi vince', 'chi l’azzecca fa bere chi vuole'], ['Nessuno', 'si gioca solo per i punti']] },
     { t: 'Quante partite', s: 'Da quante si può scegliere a ogni giornata.' },
-    { t: 'Che cosa si gioca', o: [['1 X 2', 'chi vince, o pareggio'], ['Anche i gol', 'Gol: segnano tutte e due. Over: almeno 3 gol in tutto. No gol e Under sono il contrario']] },
   ],
   nostre: [
     'Nelle scommesse vere le quote sono più basse di quelle giuste: la differenza se la tiene il banco, e alla lunga ci perde chi gioca. Qui il banco non c’è.',

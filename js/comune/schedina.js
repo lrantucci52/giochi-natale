@@ -1,17 +1,22 @@
 // La schedina: quello che serve uguale alla TV e al telefono.
 const Sch = {
-  // che cosa si può giocare su una partita: ok(gol di chi sta a sinistra, gol di chi sta a destra)
+  // le dieci giocate di una partita: ok(gol di chi sta a sinistra, gol di chi sta a destra). l il nome intero, se n è corto
   ESITI: {
     1: { n: '1', ok: (a, b) => a > b },
     X: { n: 'X', ok: (a, b) => a === b },
     2: { n: '2', ok: (a, b) => a < b },
+    '1X': { n: '1X', ok: (a, b) => a >= b },
+    12: { n: '12', ok: (a, b) => a !== b },
+    X2: { n: 'X2', ok: (a, b) => a <= b },
     G: { n: 'Gol', ok: (a, b) => a > 0 && b > 0 },
     N: { n: 'No gol', ok: (a, b) => !a || !b },
-    O: { n: 'Over', ok: (a, b) => a + b > 2 },
-    U: { n: 'Under', ok: (a, b) => a + b < 3 },
+    O: { n: 'Over', l: 'Over 2,5', ok: (a, b) => a + b > 2 },
+    U: { n: 'Under', l: 'Under 2,5', ok: (a, b) => a + b < 3 },
   },
   SEGNI: ['1', 'X', '2'],
+  DOPPIE: ['1X', '12', 'X2'],
   RETI: ['G', 'N', 'O', 'U'],
+  nome: e => Sch.ESITI[e].l || Sch.ESITI[e].n,
   PUNTATA: 10, // punti messi su ogni schedina: quando vince diventano 10 × quota
   scrivi: q => q.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   numero: n => n.toLocaleString('it-IT', { useGrouping: true }),

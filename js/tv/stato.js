@@ -88,7 +88,7 @@ const fresh = () => ({
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
-  sch: { n: 3, p: 4, g: 0, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere, 1 se si giocano anche i gol, chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
+  sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere, chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
   slot: { n: 10, b: 'secco' }, // Slot: quanti giri, chi beve: chi resta a 'secco', al 'tris' chi non ce l'ha, 'no' nessuno
   tav: {}, // giochi di carte: { gioco: scelte fatte prima di iniziare } (js/tv/tavolo.js)
   oca: { p: '', n: 50, o: '', d: [], a: '', s: 0 }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere, a 'basta' se per vincere basta arrivarci, s 1 se ci si scambia di posto

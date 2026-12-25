@@ -85,15 +85,6 @@
 .strettasl .slotsotto {
   height: 9.8rem;
 }
-.chipsl {
-  gap: 0.3rem;
-}
-.chipsl .chip {
-  padding: 0.3rem;
-}
-.chipsl .fatta {
-  opacity: 0.4;
-}
 .macchina {
   position: relative;
   width: max-content;
