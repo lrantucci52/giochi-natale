@@ -37,7 +37,7 @@ REGOLE.tabu = {
       'Fare gesti, indicare oggetti o fare rumori con la bocca. Cantare invece si può.',
     ]],
     ['Punti', [
-      'Parola indovinata: 1 punto a voi. Taboo e passo: 1 punto a ognuna delle altre squadre, se non avete scelto diverso.',
+      'Parola indovinata: 1 punto a voi. Taboo: 1 punto a ognuna delle altre squadre. Il passo non costa niente, se non avete scelto diverso.',
       'La carta rimasta a metà quando finisce il tempo non conta.',
       'A fine turno le carte appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
     ]],
@@ -48,12 +48,12 @@ REGOLE.tabu = {
   ],
   scelte: [
     { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno parla almeno una volta, come nella scatola, ma mai più di 6 turni a squadra.' },
-    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
+    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo dà 1 punto a ogni altra squadra, il passo è gratis'], ['Anche il passo', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Tempo', s: 'Quanto dura un turno.' },
   ],
   nostre: [
-    'Nella scatola i passo sono senza limite, perché ognuno regala un punto agli altri. Qui di solito sono 3: si può cambiare.',
+    'Nella scatola i passo sono senza limite, ma ognuno regala un punto agli altri. Qui di solito sono gratis, e al massimo 3 per turno: si può cambiare.',
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
@@ -581,13 +581,13 @@ REGOLE.mai = {
       'La TV mostra chi ha risposto sì. Uno di loro, a sorpresa, racconta com’è andata, se gli va.',
       'Chi ha scritto o detto la frase, per quella volta non risponde.',
     ]],
-    ['Punti', ['1 punto a chi l’ha fatto.']],
+    ['Punti', ['1 punto a chi l’ha fatto. Se ha scelto di bere, anche un sorso.']],
   ],
   scelte: [
     { t: 'Quante frasi', s: 'Quanto dura il giro.' },
-    { t: 'Chi l’ha fatto', o: [['Un punto', 'prende un punto e basta'], ['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso']] },
+    { t: 'Chi l’ha fatto', o: [['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso'], ['Un punto', 'prende un punto e basta']] },
   ],
-  nostre: ['Di solito si abbassa un dito, o si beve, ogni volta che uno l’ha fatto. Qui invece si prende un punto.'],
+  nostre: ['Nel gioco classico chi l’ha fatto abbassa un dito o beve. Qui prende anche un punto, e beve solo chi ha scelto di bere.'],
   fonte: ['Non ho mai (Never have I ever)', 'https://en.wikipedia.org/wiki/Never_have_I_ever'],
 };
 REGOLE.bevi = {
