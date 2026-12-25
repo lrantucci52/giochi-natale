@@ -73,10 +73,12 @@ const soloSuo = html => {
     }
   }
   if (!primo) return html;
-  // in due va avanti il primo che tocca
-  if (chi.size < 3)
-    primo.innerHTML = `${ico('smartphone')}<span><b>${[...chi].map(N).join('</b> o <b>')}</b> ${G[R.g].fa?.(R) || (R.s === 0 ? 'dà il via' : 'va avanti')} dal telefono</span><i>Fai da qui</i>`;
-  else primo.remove();
+  // in due va avanti il primo che tocca, in tanti non serve l’elenco dei nomi
+  primo.innerHTML = `${ico('smartphone')}<span>${
+    chi.size < 3
+      ? `<b>${[...chi].map(N).join('</b> o <b>')}</b> ${G[R.g].fa?.(R) || (R.s === 0 ? 'dà il via' : 'va avanti')} dal telefono`
+      : 'Si va avanti dai telefoni'
+  }</span><i>Fai da qui</i>`;
   return q.innerHTML;
 };
 
