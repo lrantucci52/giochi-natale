@@ -33,7 +33,7 @@ const T = (n, c, x = '') => {
           return Array.from({ length: n }, () => deal(g));
         };
       S.kat = {};
-      const tutto = new Set(giro(80).map(i => TESTI[g][i].k)).size;
+      const tutto = new Set(giro(TESTI[g].length).map(i => TESTI[g][i].k)).size;
       const una = nomi.map((_, k) => {
         S.kat[g] = [k];
         const n = TESTI[g].filter(x => x.k === k).length,

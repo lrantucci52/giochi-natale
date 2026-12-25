@@ -165,6 +165,18 @@ const lupUscito = (R, f) => {
 /* le schermate della TV */
 const facciaV = i => (i === NESSUNO ? `<span class="av nulla" aria-hidden="true">${ico('ban')}</span>` : av(i));
 const N2 = i => (i === NESSUNO ? 'Nessuno' : N(i));
+// un nome lungo si scrive più piccolo, invece di andare a capo a metà
+const lunghezza = i => {
+  const n =
+    i === NESSUNO
+      ? 7
+      : Math.max(
+          ...name(i)
+            .split(' ')
+            .map(x => x.length),
+        );
+  return n > 10 ? 'nlungo piu' : n > 7 ? 'nlungo' : '';
+};
 // i nomi con i voti che arrivano: sotto ognuno, chi l'ha votato. toccano: si vota toccando un nome sulla TV
 const urna = (R, { L, voti, toccano, conta: soli }) => {
   const c = soli || contati(voti),
@@ -177,7 +189,7 @@ const urna = (R, { L, voti, toccano, conta: soli }) => {
     const q = c[i] || 0,
       chi = soli ? [] : Object.keys(voti).filter(x => voti[x] === i),
       tag = toccano && i !== toccano ? 'button' : 'div';
-    return `<${tag} class="scheda ${q && q === cima ? 'piuvoti' : ''}" ${tag === 'button' ? `data-a="manV" data-v="${i}"` : ''}><i class="livello" data-chi="${i}" style="height:${Math.round((q / tot) * 100)}%"></i><span class="tizio">${facciaV(i)}<b>${N2(i)}</b></span><b class="quantiV">${q || ''}</b><span class="da">${chi
+    return `<${tag} class="scheda ${q && q === cima ? 'piuvoti' : ''}" ${tag === 'button' ? `data-a="manV" data-v="${i}"` : ''}><i class="livello" data-chi="${i}" style="height:${Math.round((q / tot) * 100)}%"></i><span class="tizio">${facciaV(i)}<b class="${lunghezza(i)}">${N2(i)}</b></span><b class="quantiV">${q || ''}</b><span class="da">${chi
       .slice(0, posti)
       .map(x => `<span class="gett" data-voto="${x}|${i}" title="${N(x)}">${av(x)}</span>`)
       .join('')}${chi.length > posti ? `<small>+${chi.length - posti}</small>` : ''}</span></${tag}>`;

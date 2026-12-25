@@ -153,7 +153,7 @@
 }
 .tanti .scheda {
   padding: 0.6rem 0.7rem;
-  min-height: 5.6rem;
+  min-height: 5.4rem;
 }
 .scheda > :not(.livello) {
   position: relative;
@@ -180,6 +180,23 @@
   overflow-wrap: anywhere;
   line-height: 1.15;
 }
+.tanti .scheda .tizio {
+  gap: 0.45rem;
+}
+#app.fitto .urna {
+  gap: 0.5rem;
+}
+#app.fitto .tanti .scheda {
+  gap: 0.3rem;
+  padding-block: 0.45rem;
+  min-height: 4.6rem;
+}
+.tanti .nlungo {
+  font-size: max(12px, 0.72rem);
+}
+.tanti .nlungo.piu {
+  font-size: max(11px, 0.6rem);
+}
 .pochi .scheda .tizio {
   font-size: 1.35em;
 }
@@ -190,6 +207,9 @@
   font-size: 1.7rem;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+}
+.tanti .quantiV {
+  font-size: 1.4rem;
 }
 .pochi .quantiV {
   font-size: 2.6rem;
@@ -404,7 +424,7 @@ button.scheda:hover {
 .scoperte small {
   display: block;
   color: var(--mu);
-  font-size: max(12px, 0.8rem);
+  font-size: max(12px, 0.72rem);
 }
 .scoperte .vince {
   background: var(--card);

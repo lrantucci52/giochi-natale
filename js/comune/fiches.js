@@ -1,6 +1,7 @@
 // Le fiches, disegnate da noi, con i colori veri dei tavoli: 1 bianca, 5 rossa, 10 blu, 50 verde, 100 nera, 500 viola, 1000 gialla. Sono finte: non valgono soldi.
 const Fiches = {
   TAGLI: [1000, 500, 100, 50, 10, 5, 1],
+  LARGO: 3.2, // un mucchietto (tre colonne) quante volte è più largo di una fiche
   TINTE: {
     1: ['#8d93a1', '#666c7a'],
     5: ['#d8342f', '#a01c20'],
