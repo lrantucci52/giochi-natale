@@ -16,7 +16,7 @@ const IMPO = {
     Object.entries(FREQ).map(([k, f]) => [k, f[0]]),
     S.freq,
   )}</div>
-  ${impoRiga('Quanti a testa', 'Al massimo, in tutta la serata', `<button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>`)}
+  ${impoRiga('Quanti a testa', 'Al massimo, in tutta la serata', `<button class="tondo" data-a="cap" data-v="-1" aria-label="Uno in meno">${ico('minus')}</button><b class="quanti" style="font-size:1.3rem">${S.cap}</b><button class="tondo" data-a="cap" data-v="1" aria-label="Uno in più">${ico('plus')}</button>`)}
   ${impoRiga('Fallo uscire adesso', '', btn('shot', 'Shottino', 'sm'))}</div>`,
   ],
   mis: [

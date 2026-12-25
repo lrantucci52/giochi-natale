@@ -76,7 +76,7 @@ const vista = () => {
   try {
     const h = VIEW[S.view]();
     return ['game', 'santa'].includes(S.view)
-      ? `${assentiView()}${S.view === 'santa' && S.prova && !occhiata() ? `<div class="assenti">${provaView()}</div>` : ''}${S.view === 'game' ? soloSuo(h) : h}`
+      ? `${(S.view === 'game' && nuoviView()) || assentiView()}${S.view === 'santa' && S.prova && !occhiata() ? `<div class="assenti">${provaView()}</div>` : ''}${S.view === 'game' ? soloSuo(h) : h}`
       : h;
   } catch (e) {
     console.error(e);

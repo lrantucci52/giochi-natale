@@ -59,7 +59,7 @@ const Comando = {
         shotOn ? 'sh' : '',
         inPausa() ? 'pa' : '',
         $('#regole').open ? 'fi' : '',
-        side ? 'pan' : '',
+        side ? `pan${side}.${persA}.${impoP}` : '',
         R.id,
         R.s,
         R.i,
@@ -76,19 +76,37 @@ const Comando = {
       .map(x => (x == null || typeof x === 'object' ? '' : x))
       .join('|');
   },
+  // Persone e Impostazioni aperte dal telefono: una persona alla volta, e niente punti, file o cancellazioni
+  pannello() {
+    const q = x => [...$('#side').querySelectorAll(x)];
+    if (P(avEd)?.av) return q('.btn[data-a=avE]');
+    if (side === true)
+      return persA
+        ? q(`.pers .sottoz [data-a],[data-a=off][data-v="${persA}"],[data-a=persA][data-v="${persA}"]`)
+        : q('[data-a=side],[data-a=persA],.pers [data-a=off]');
+    if (side === 'impo') return impoP === 'dati' ? q('[data-a=impoP]') : q('[data-a]').filter(e => e.dataset.v !== 'dati');
+    return q('[data-a=side]');
+  },
+  // il campo da riempire che c'è adesso: la risposta di chi gioca a voce, la puntata, il nome di chi non ha il telefono
+  campo() {
+    if (shotOn || $('#regole').open || inPausa()) return null;
+    const f = side ? side === true && !persA && $('#side #add') : $('#app #manF') || $('#app #sapF'),
+      i = f && f.querySelectorAll('input:not([type=checkbox])');
+    return i?.length === 1 ? { f, i: i[0] } : null;
+  },
   // gli elementi che si possono toccare adesso, nell'ordine della pagina
   tasti() {
     if ($('#regole').open) return []; // si chiude con «chiudiF»
     const box = shotOn
       ? [...$('#shot').querySelectorAll('[data-a]')]
       : side
-        ? [...$('#side').querySelectorAll('[data-a=side]')]
+        ? Comando.pannello()
         : inPausa()
           ? [...$('#inpausa').querySelectorAll('[data-a]')]
           : [
               ...app.querySelectorAll('[data-a]'),
               ...$('#nav').querySelectorAll('[data-a]'),
-              ...$('#top').querySelectorAll('[data-a=caso],[data-a=go],[data-a=pausa]'),
+              ...$('#top').querySelectorAll('[data-a=caso],[data-a=go],[data-a=pausa],[data-a=side],[data-a=impo]'),
             ];
     const { pc } = turno();
     return box.filter(
@@ -98,14 +116,17 @@ const Comando = {
         !pc.has(e.dataset.a) &&
         e.offsetParent &&
         !Comando.MAI.includes(e.dataset.a) &&
-        // chi risponde a voce si segna da qui, chi scrive ha bisogno della tastiera del computer
-        !(e.dataset.a === 'man' && S.R?.b?.type !== 'scegli'),
+        // chi risponde a voce si segna da qui; le battute sui meme, con più scritte sulla foto, solo dal computer
+        !(e.dataset.a === 'man' && S.R?.b?.type === 'meme'),
     );
   },
   testo(e) {
     // senza la pagina intorno non si capirebbe di chi si parla: si legge il nome intero
+    if (e.dataset.a === 'persA') return persA ? 'Torna alle persone' : name(e.dataset.v);
+    if (e.dataset.a === 'tema') return `TV ${S.tema === 'light' ? 'chiara' : 'scura'}: cambia`;
+    if (e.dataset.a === 'off' && !persA && side === true) return `Rientra ${name(e.dataset.v)}`;
     if (e.dataset.a === 'cambia') return e.getAttribute('aria-label') || e.textContent;
-    if (e.matches('.tile,.opt:has(b)')) return e.querySelector('b').textContent;
+    if (e.matches('.tile,.opt:has(b),.rapido,.altre:has(b)')) return e.querySelector('b').textContent;
     const c = e.cloneNode(true);
     c.querySelectorAll('[aria-hidden],small').forEach(x => x.remove());
     const t = c.textContent.replace(/\s+/g, ' ').trim();
@@ -117,6 +138,8 @@ const Comando = {
   },
   tipo(e) {
     if (e.closest('#nav,#top')) return 'z';
+    if (e.dataset.a === 'side') return 'z';
+    if (e.dataset.a === 'persA') return persA ? 'b' : 'c';
     for (const [k, c] of [
       ['s', '.seg button'],
       ['w', '.sw'],
@@ -131,13 +154,20 @@ const Comando = {
   // { k la schermata, t che cosa c'è sulla TV, v i gruppi: { t, s, q, L: [[tipo, a, v, testo, acceso, sotto]] } }
   schermata() {
     const L = [],
+      campo = Comando.campo(),
       fi = $('#regole').open;
     let prima = null;
     for (const e of Comando.tasti()) {
       const k = Comando.tipo(e),
-        riga = e.closest('.lista > div'),
+        chi = e.closest('.pers'),
+        riga = chi ? null : e.closest('.lista > div'),
         casa =
-          k === 'z' ? 'z' : riga || e.closest('.seg,.tiles,.row,.scelte1,.parole,.vota,.provini,.quiz,.opts') || e.parentNode;
+          k === 'z'
+            ? 'z'
+            : riga ||
+              (chi && chi.parentNode) ||
+              e.closest('.seg,.tiles,.row,.scelte1,.parole,.vota,.provini,.quiz,.opts') ||
+              e.parentNode;
       if (casa !== prima) {
         const tit =
           riga?.querySelector('.g') ||
@@ -147,7 +177,9 @@ const Comando = {
               e.closest('.blocco')?.querySelector('h3')
             : e.closest('.indice section')?.firstChild);
         L.push({
-          t: (tit && (tit.querySelector?.('b')?.textContent || tit.firstChild?.textContent)) || undefined,
+          t: chi
+            ? persA && name(persA)
+            : (tit && (tit.querySelector?.('b')?.textContent || tit.firstChild?.textContent)) || undefined,
           q: riga?.querySelector('.quanti')?.textContent,
           L: [],
         });
@@ -166,10 +198,13 @@ const Comando = {
     }
     return {
       k: Comando.firma(),
+      c: campo
+        ? [campo.i.getAttribute('aria-label'), campo.i.type === 'number' ? 1 : 0, campo.i.maxLength, side ? 'Aggiungi' : 'Segna']
+        : undefined,
       t: fi
         ? 'Sul computer c’è una finestra aperta.'
         : side
-          ? 'Sul computer è aperto un pannello.'
+          ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sul computer è aperto un pannello.'
           : S.view === 'game' && S.R?.sqv
             ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
             : undefined,
@@ -185,6 +220,14 @@ const Comando = {
     if (u && u.id !== id && u.a === m.a && ora - u.ora < 1500) return;
     // le regole o un’altra finestra lasciate aperte sul computer: si chiudono come con il loro pulsante, senza confermare niente
     if (m.a === 'chiudiF') return $('#regole').open && $('#regole').close();
+    if (m.a === 'campo') {
+      const c = Comando.campo();
+      if (!c || typeof m.v !== 'string' || !m.v.trim()) return;
+      Comando.ultimo = { id, a: m.a, ora };
+      c.i.value = c.i.type === 'number' ? parseFloat(m.v.replace(',', '.')) : m.v.trim().slice(0, 90);
+      if (c.i.value) c.f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      return;
+    }
     const e = Comando.tasti().find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v);
     if (!e) return;
     Comando.ultimo = { id, a: m.a, ora };

@@ -18,6 +18,8 @@ const chiudiVoto = () => {
     b = R?.b;
   if (!b) return;
   if (b.corre) basta(R);
+  // chi è stato eliminato non conta più; chi è solo scollegato o in pausa sì
+  Object.keys(b.v).forEach(i => P(i) || delete b.v[i]);
   R.b = null;
   R.man = null;
   G[R.g].chiuso(R, b);
@@ -47,12 +49,7 @@ const votato = (id, v) => {
   if (n === w.length) {
     if (b.corre) basta(R);
     rullo(0.8);
-    setTimeout(() => {
-      if (S.R?.b === b && S.view === 'game' && !side) {
-        chiudiVoto();
-        render({});
-      }
-    }, 800);
+    traPoco(R, 800, () => R.b === b, chiudiVoto);
   }
   return true;
 };

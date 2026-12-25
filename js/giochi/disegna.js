@@ -41,6 +41,7 @@ const disFine = (R, chi) => {
 };
 G.disegna = {
   n: 'Disegna e indovina',
+  parola: 'ruolo',
   sub: 'Dal telefono alla TV',
   cerca: 'pictionary disegno disegnare parola',
   ic: 'brush',
@@ -107,6 +108,8 @@ G.disegna = {
       );
       if (p)
         return `${giro}${cast(['Disegna'])}${p.presta ? portaView(p) : mid('Sceglie una parola sul telefono')}${row(btn('disS', 'Salta il turno', 'sm'), altro(btn('disX', 'Finiamo qui', 'sm')))}`;
+      if (!daSoli())
+        return `${giro}${serveTel(R)}${row(btn('disS', 'Salta il turno', 'sm'), altro(btn('disX', 'Finiamo qui', 'sm')))}`;
       return `${giro}${cast(['Disegna su un foglio'])}${avviso(`Tutti girati! Guarda la TV solo ${N(a)}`)}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn hold" id="hold" data-chi="${a}">Tieni premuto per vedere la parola</button>${row(btn('disV', 'Via al tempo', 'pri'), btn('disC', ico('shuffle') + 'Un’altra', 'sm'), btn('disS', 'Salta il turno', 'sm'))}`;
     }
     const carta = R.carta,

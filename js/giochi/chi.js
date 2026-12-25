@@ -163,7 +163,7 @@ const chiPrestaTel = (R, id) => {
         b: [['chiPre', 'via', `Sono ${chi}`, 'pri']],
       };
 };
-// i 50 tra cui si sceglie; con «tocca» li sceglie il capitano senza telefono, con gli altri girati: solo se non c’è nemmeno un telefono
+// i 50 tra cui si sceglie; con «tocca» li sceglie il capitano senza telefono, con gli altri girati: solo se si prova da soli, senza telefono
 const chiRosaView = (R, tocca) =>
   `<div class="scacchi n50">${R.rosa
     .map(k => {
@@ -189,6 +189,7 @@ const chiFatti = x => {
 
 G.chi = {
   n: 'Indovina chi?',
+  parola: 'ruolo',
   min: 2,
   prep: 1,
   sub: 'Personaggi famosi',
@@ -251,6 +252,7 @@ G.chi = {
       const senza = R.sq.find(i => !capoTel(i) && R.sc[i] == null),
         tutti = R.sq.every(i => R.sc[i] != null);
       const p = chiPresta(R);
+      if (senza && !p && !daSoli()) return serveTel(R);
       if (senza && !p && R.apre === senza)
         return `${mid(`<b>${N(senza)}</b>, tocca il tuo personaggio e tienilo a mente`)}${chiRosaView(R, 1)}`;
       return `${mid(tutti ? `<b>Tutti pronti.</b> Adesso ne restano ${S.chiQ}, con dentro i vostri` : `Guardateli bene: ogni capitano ne sceglie uno in segreto${senza && !p ? '' : ', dal telefono'}`)}<div class="row">${R.sq.map(i => latoTag(i, R.sc[i] != null ? ico('check') : '')).join('')}</div>${p ? avviso(`<b>${N(capo(p.lato))}</b> sceglie sul telefono di <b>${N(p.su)}</b>`, 'smartphone') : ''}${chiRosaView(R)}${row(

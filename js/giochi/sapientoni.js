@@ -48,7 +48,7 @@ const sapPesca = (R, k, i) => {
     m = Math.min(...M.map(j => vicino(TESTI.sapientoni[j].v))),
     f = M.filter(j => vicino(TESTI.sapientoni[j].v) === m),
     x = f[rnd(f.length)];
-  S.used.sapientoni.push(x);
+  if (x != null) S.used.sapientoni.push(x);
   return x;
 };
 // tutte insieme: ogni casella prende una categoria diversa, finché ce ne sono
@@ -57,6 +57,23 @@ const sapMista = R => {
   R.mazzo = (R.mazzo || []).filter(k => ok.includes(k));
   if (!R.mazzo.length) R.mazzo = mix(ok);
   return R.mazzo.pop();
+};
+// «Serata soft» accesa a metà: le colonne che non hanno più domande adatte prendono un'altra categoria, e la domanda aperta cambia
+const sapPulisci = R => {
+  const ok = categorieOk(CATEGORIE, TESTI.sapientoni).map(x => x[0]),
+    libere = L => mix(ok.filter(k => !L.includes(k)));
+  if (R.cat) {
+    R.cat = R.cat.filter(k => ok.includes(k));
+    while (R.s === 'set' && R.cat.length < 3) R.cat.push(libere(R.cat)[0]);
+  }
+  for (const c of R.tab || [])
+    if (c.k != null && !ok.includes(c.k) && c.f.length < R.val.length) c.k = libere(R.tab.map(x => x.k))[0] ?? ok[rnd(ok.length)];
+  if (['dom', 'doppio'].includes(R.s) && !adatta(TESTI.sapientoni[R.d.i])) {
+    const [j, i] = R.d.c;
+    R.d.i = sapPesca(R, R.tab[j].k ?? sapMista(R), i);
+    if (R.s === 'dom') sapParte(R);
+  }
+  if (R.s === 'spa' && !R.spa.vista && !adatta(TESTI.sapientoni[R.spa.i])) sapSpareggio(R);
 };
 // si apre la domanda: chi si prenota ha il tempo dopo il tocco, chi è di turno da subito
 const sapParte = R => {
@@ -212,6 +229,7 @@ G.sapientoni = {
     ],
   ],
   fa: R => R.s === 'tab' && 'sceglie la domanda',
+  pulisci: sapPulisci,
   suo: R => (R.s === 'tab' && S.sapM !== 'uno' ? [[capo(R.sq[R.t]), 'sapQ']] : []),
   view: R => {
     if (R.s === 'set') {
@@ -226,7 +244,7 @@ G.sapientoni = {
           ],
           R.corto,
         )}${S.sapM !== 'preno' && R.sel.length > 1 ? `<p class="mu">${sapGiri(R)}</p>` : ''}${S.sapM === 'preno' && conTel(here()).length ? `<div class="row"><span>Presentatore</span>${R.pres ? tag(R.pres) : '<b>Nessuno</b>'}${btn('sapP', 'Cambia', 'sm')}</div>` : ''}</div>`;
-      return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div>${R.altre ? '' : `<div class="blocco"><h3>${S.quizT ? 'Tutte le categorie insieme' : 'Si gioca con queste'}</h3>${S.quizT ? '<p class="mu">In ogni casella ce n’è una diversa: la scoprite quando l’aprite.</p>' : `<ul class="scelte1 ferme">${R.cat.map(i => `<li>${CATEGORIE[i]}</li>`).join('')}</ul>`}<div class="row">${S.quizT ? '' : btn('sapK', ico('shuffle') + 'Altre a caso', 'sm')}${apriScelte('Scegli voi')}</div></div></div>`}${
+      return `<div class="due pari"><div class="pila">${sfidaView(R)}${come}</div>${R.altre ? '' : `<div class="blocco"><h3>${S.quizT ? 'Tutte le categorie insieme' : 'Si gioca con queste'}</h3>${S.quizT ? '<p class="mu">In ogni casella ce n’è una diversa: la scoprite quando l’aprite.</p>' : `<ul class="scelte1 ferme">${R.cat.map(i => `<li>${CATEGORIE[i]}</li>`).join('')}</ul>`}<div class="row">${S.quizT ? '' : btn('sapK', ico('shuffle') + 'Altre a caso', 'sm')}${apriScelte('Scegliete voi')}</div></div></div>`}${
         R.altre
           ? `<div class="blocco"><h3>Quali categorie?</h3>${seg(
               'sapTutte',
@@ -537,8 +555,10 @@ Object.assign(ACT, {
       [j, i] = v.split('.').map(Number),
       c = R.tab[j];
     if (!c || !(i in R.val) || c.f.includes(i)) return;
+    const x = sapPesca(R, c.k ?? sapMista(R), i);
+    if (x == null) return say('Qui non ci sono altre domande: scegliete un’altra casella');
     c.f.push(i);
-    R.d = { i: sapPesca(R, c.k ?? sapMista(R), i), val: R.val[i], no: [], prn: null, n: ++R.mosse, t: R.t };
+    R.d = { i: x, c: [j, i], val: R.val[i], no: [], prn: null, n: ++R.mosse, t: R.t };
     if (v !== R.dop) {
       sapParte(R);
       return beep(520);

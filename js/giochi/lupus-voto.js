@@ -4,7 +4,9 @@
 //   con la stessa probabilità per tutti: una moneta se sono due, un sorteggio se sono di più;
 // - senza ballottaggio esce subito il più votato; se in testa sono alla pari, o c'è il nome del gufo, si fa il ballottaggio;
 // - se ogni giorno deve uscire qualcuno, la parità al ballottaggio la decide la moneta; se no la parità salva tutti,
-//   e nel primo voto c'è anche «Nessuno», che vince se è il più votato o è alla pari con il primo.
+//   e nel primo voto c'è anche «Nessuno», che vince se è il più votato o è alla pari con il primo;
+// - il nome del gufo si dice a voto chiuso e va al ballottaggio comunque: se ha vinto «Nessuno» ci va da solo, rogo o grazia;
+// - al ballottaggio non votano mai i due sospettati: se resta una persona sola decide lei.
 // R.fase 'v1' sospettati, 'v2' rogo. R.lv il voto in corso: { ord chi vota, i a chi tocca, v chi ha votato chi, o i nomi, modo, ult l'ultimo voto }.
 // R.ct i voti contati, R.sos chi è al ballottaggio, R.d quante difese sono finite, R.mon l'estrazione { fra, presi, poi }.
 // R.cv conteggio per alzata di mano: { o nomi, v voti segnati, max }.
@@ -18,6 +20,8 @@ const elettori = R => {
 };
 // a turno finché si è in pochi; in tanti ci vorrebbe troppo, e si vota tutti insieme
 const lupModo = (n = S.R.L ? elettori(S.R).length : lupGente().length) => S.lup.voto || (n > 12 ? 'insieme' : 'turno');
+// voto segreto senza un telefono a testa: si scrive su un biglietto, se no lo vedrebbero tutti
+const lupSchede = () => S.lup.voto === 'segreto';
 const lupVota = (R, fase, who, o) => {
   const modo = lupModo(who.length),
     testo =
@@ -27,6 +31,7 @@ const lupVota = (R, fase, who, o) => {
   R.fase = R.s = fase;
   R.b = R.cv = null;
   R.lv = { ord: who, i: 0, v: {}, o, modo, testo };
+  if (!who.length) return lupChiuso(R); // non è rimasto nessuno che può votare: decide la sorte
   if (modo === 'turno') return lupTocca(R);
   // tutti insieme: dal telefono se ce l'hanno tutti; se no si indica con il dito e si contano i voti toccando i nomi
   if (lupTel() || who.every(tel) || S.prova) apriVoto(R, { ...testo, nomi: 1, noself: 1, who, o: o.map(i => [i, nomeV(i)]) });
@@ -71,6 +76,10 @@ const lupConta = (R, c) => {
   basta(R);
   R.cv = null;
   R.ct = c;
+  if (R.fase === 'v1' && L.chiedi) {
+    R.s = 'gufo'; // il narratore ha usato il PC: il nome del gufo si dice adesso, a voto chiuso
+    return;
+  }
   if (R.fase === 'v2') {
     const [a, b] = R.sos;
     if (b && v(a) === v(b)) return forza ? lupSorte(R, R.sos, 1, 'rogo') : ACT.rogo('', 'pari');
@@ -204,7 +213,7 @@ const votoLive = R => {
   if (b.turno) {
     const poi = l.ord.slice(l.i + 1).find(i => votaUno(R, i)),
       ult = chi in b.v ? chi : l.ult,
-      tocca = R.man && !(!lupTel() && narrTel()) ? chi : null;
+      tocca = R.man && (lupTel() || !narrTel() || narrPassivo(R)) ? chi : null;
     return `<div class="tocca-a">${av(chi)}<p class="big l">Vota ${N(chi)}</p>${poi ? `<span class="mu mid">poi ${N(poi)}</span>` : ''}</div>${
       R.man
         ? mid(tocca ? `${N(chi)} dice un nome ad alta voce: toccatelo qui.` : `${N(chi)} dice un nome ad alta voce.`, 'mu')
@@ -229,7 +238,9 @@ const votoLive = R => {
   }${R.man ? '' : btn('chiudiV', 'Chiudi il voto', manca.length ? 'sm' : 'pri')}`;
 };
 const contaView = R =>
-  `${mid('Al tre indicate tutti insieme. Per ogni dito puntato, toccate il nome.')}<div class="row conta-v">${nomiCv(R)
+  `${mid(lupSchede() ? 'Scrivete un nome su un biglietto e piegatelo. Uno li apre: per ogni biglietto tocca il nome, senza dire chi l’ha scritto.' : 'Al tre indicate tutti insieme. Per ogni dito puntato, toccate il nome.')}<div class="row conta-v">${nomiCv(
+    R,
+  )
     .map(i => {
       const n = quantiV(R, i);
       return `<button class="chip" data-a="contaV" data-v="${i}" aria-pressed="${!!n}">${facciaV(i)}${N2(i)}<b class="voti">${n}</b></button>`;
@@ -262,8 +273,7 @@ const lupVotoView = R => {
     gufo = L.gufo && vivo(R, L.gufo) ? L.gufo : null,
     facce = c =>
       `<div class="cast ${c}">${R.sos.map((i, k) => `<div class="${c === 'difese' ? (k < R.d ? 'fatto' : k === R.d ? 'ora' : '') : ''}">${av(i)}<p class="big">${N(i)}</p><p class="mu mid">${[R.ct?.[i] && R.fase === 'v1' ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : '', i === gufo ? 'scelto dal gufo' : ''].filter(Boolean).join(', ')}</p></div>`).join('')}</div>`;
-  if (R.s === 'v1')
-    return `${big('Chi sospettate?', 'l')}${gufo ? mid(`Il gufo ha già scelto <b>${N(gufo)}</b>: va al ballottaggio.`, 'mu') : ''}${voto()}`;
+  if (R.s === 'v1') return `${big('Chi sospettate?', 'l')}${voto()}`;
   if (R.s === 'esito') {
     const chi = Object.keys(R.ct).sort((a, b) => R.ct[b] - R.ct[a]);
     return `${big(R.fase === 'v2' ? 'Il voto è chiuso' : 'I voti', 'l')}${chi.length ? urna(R, { L: chi.slice(0, 16), voti: R.lv.v, conta: R.lv.modo === 'segreto' && R.ct }) : mid('Nessuno ha votato')}${btn('lupEs', 'Avanti', 'pri')}`;
@@ -281,9 +291,9 @@ const lupVotoView = R => {
     }`;
   }
   if (R.s === 'v2')
-    return `${big('Chi va al rogo?', 'l')}${R.b?.turno ? '' : mid(R.lv.ord.some(i => R.sos.includes(i)) ? 'Siete rimasti in pochi: votano tutti, mai per sé.' : `Votano gli altri, non ${NN(R.sos)}.`, 'mu')}${voto()}`;
+    return `${big('Chi va al rogo?', 'l')}${R.b?.turno ? '' : mid(R.lv.ord.length === 1 ? `Decide <b>${N(R.lv.ord[0])}</b>: può votare solo chi non è al ballottaggio.` : `Votano gli altri, non ${NN(R.sos)}.`, 'mu')}${voto()}`;
   if (R.s === 'unico')
-    return `${big(`${N(R.sos[0])}: rogo o grazia?`, 'l')}${storia(R)}${facce('')}${R.b ? votoView(R) : `${mid('Votano gli altri per alzata di mano. In parità, grazia.')}${row(btn('lupUn', 'Rogo', 'pri', 'rogo'), btn('lupUn', 'Grazia', '', 'grazia'))}`}`;
+    return `${big(`${N(R.sos[0])}: rogo o grazia?`, 'l')}${storia(R)}${facce('')}${R.b ? votoView(R) : `${mid(`Votano gli altri ${lupSchede() ? 'con un biglietto piegato' : 'per alzata di mano'}. In parità, grazia.`)}${row(btn('lupUn', 'Rogo', 'pri', 'rogo'), btn('lupUn', 'Grazia', '', 'grazia'))}`}`;
   return monetaView(R);
 };
 // dopo ogni disegno si muove solo quello che è appena cambiato: il voto che arriva e il livello che sale
@@ -317,10 +327,6 @@ Object.assign(ACT, {
   lupV1: () => {
     const R = S.R;
     basta(R);
-    if (R.L.chiedi) {
-      R.s = 'gufo'; // il narratore ha usato il PC: il nome del gufo si dice adesso, davanti a tutti
-      return;
-    }
     R.sos = [];
     R.ct = null;
     dico(R, racconta('voto'));
@@ -348,9 +354,12 @@ Object.assign(ACT, {
   lupV2: () => {
     const R = S.R;
     basta(R);
-    let w = elettori(R).filter(i => vivo(R, i) && !R.sos.includes(i));
-    if (w.length < 2) w = elettori(R).filter(i => vivo(R, i));
-    lupVota(R, 'v2', w, R.sos);
+    lupVota(
+      R,
+      'v2',
+      elettori(R).filter(i => vivo(R, i) && !R.sos.includes(i)),
+      R.sos,
+    );
   },
   lupUn: v => {
     const R = S.R;

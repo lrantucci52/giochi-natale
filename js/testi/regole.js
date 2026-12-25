@@ -159,7 +159,7 @@ REGOLE.chi = {
   chi: 'Da 2 a 4, squadre o persone. Per ogni squadra sceglie e risponde il capitano.',
   parti: [
     ['Prima di iniziare', [
-      'La TV mostra 50 personaggi. Ogni capitano ne sceglie uno in segreto, dal telefono.',
+      'La TV mostra 50 personaggi. Ogni capitano ne sceglie uno in segreto, dal telefono. Ne basta uno in tutto: ve lo passate.',
       'Poi sulla scacchiera ne restano meno, uguali per tutti: dentro ci sono anche quelli scelti.',
       'Ognuno deve scoprire il personaggio della squadra che gioca dopo. L’ultima scopre quello della prima.',
     ]],
@@ -419,7 +419,7 @@ REGOLE.impostore = {
   chi: 'Da 4 persone.',
   parti: [
     ['Prima di iniziare', [
-      'Ognuno guarda in segreto il suo telefono. Quasi tutti leggono la stessa parola; l’impostore scopre di essere lui.',
+      'Ognuno guarda in segreto il suo telefono. Quasi tutti leggono la stessa parola; l’impostore scopre di essere lui. Chi non ha il telefono usa quello di un altro: ne basta uno.',
       'Se gli impostori sono più di uno, non si conoscono tra loro.',
     ]],
     ['Il giro di parole', [
@@ -462,7 +462,7 @@ REGOLE.lupus = {
       'I lupi sono 1 fino a 6 giocatori, 2 da 7 a 15, 3 da 16 a 23, 4 da 24. I ruoli consigliati ci sono già, e si possono cambiare: tra parentesi, più sotto, c’è da quanti giocatori conviene usarli.',
     ]],
     ['La notte', [
-      'Tutti chiudono gli occhi e stanno zitti. Il narratore chiama i ruoli uno alla volta. Se racconta il sito, ognuno sceglie dal telefono.',
+      'Tutti chiudono gli occhi e stanno zitti. Il narratore chiama i ruoli uno alla volta: chi si sveglia legge sulla TV che cosa deve fare, lo fa a gesti e richiude gli occhi. Se racconta il sito, ognuno sceglie dal telefono.',
       'I **lupi** scelgono insieme chi mandare fuori. Non possono scegliere un altro lupo. Se non sono d’accordo vale il nome più scelto, e in parità decide la sorte.',
       'Il **veggente** indica una persona e scopre se è un lupo.',
       'I ruoli usciti si chiamano lo stesso, così nessuno capisce chi erano.',
@@ -471,7 +471,7 @@ REGOLE.lupus = {
       'Al mattino si scopre chi non si è svegliato. Poi si discute per {tempo}.',
       'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
-      'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta.',
+      'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta. Se può votare una persona sola, decide lei.',
     ]],
     ['Chi esce', [
       'Non parla più, non fa segni e non dice chi era. Il suo ruolo resta segreto fino alla fine.',
@@ -483,7 +483,7 @@ REGOLE.lupus = {
       '**Guardia del corpo:** dalla seconda notte protegge una persona dai lupi. Mai la stessa per due notti di fila.',
       '**Medium** (da 9): dalla seconda notte scopre se l’ultima persona andata al rogo era un lupo.',
       '**Massoni** (da 13): sono due, e la prima notte si riconoscono. Possono fidarsi l’uno dell’altro.',
-      '**Gufo** (da 12): ogni notte sceglie una persona, che il giorno dopo va al ballottaggio per forza.',
+      '**Gufo** (da 12): ogni notte sceglie una persona, che il giorno dopo va al ballottaggio per forza. Il nome si dice a voto chiuso.',
       '**Strega** (da 8): ha due pozioni, da usare una volta sola. Una salva chi hanno scelto i lupi, l’altra manda fuori chi vuole lei.',
       '**Cacciatore** (da 8): se esce, porta fuori con sé un’altra persona.',
       '**Mitomane** (da 16): la seconda notte sceglie una persona. Se è un lupo diventa lupo, se è il veggente diventa veggente, se no resta contadino.',
@@ -502,8 +502,8 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti']] },
-    { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
+    { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno. Se non avete tutti il telefono si scrive su un biglietto']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
     { t: 'La prima notte', o: [['Tranquilla', 'i lupi si riconoscono e basta: nessuno esce prima di avere giocato'], ['Si comincia subito', 'i lupi colpiscono già']] },
@@ -514,6 +514,8 @@ REGOLE.lupus = {
   nostre: [
     'Nella scatola i lupi colpiscono già la prima notte. Qui di solito no, ma si può scegliere.',
     'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui decide la sorte.',
+    'Nella scatola al ballottaggio si vota di nascosto. Qui si vede chi vota chi, ma si può scegliere «Segreto».',
+    'Nella scatola da 20 giocatori il gufo diventa letale. Qui resta uguale.',
     'Strega, cacciatore e la regola della guardia che cambia persona non sono nella scatola base: sono varianti molto usate.',
   ],
   fonte: ['Lupus in Tabula, regolamento del gioco in scatola', 'https://ultraboardgames.com/lupus-in-tabula/game-rules.php'],
@@ -697,7 +699,7 @@ REGOLE.disegna = {
   chi: 'Almeno 3 persone. Disegna uno alla volta.',
   parti: [
     ['Il turno', [
-      'Chi disegna vede tre parole sul telefono e ne sceglie una. Può farsene dare altre tre, una volta sola.',
+      'Chi disegna vede tre parole sul telefono e ne sceglie una. Può farsene dare altre tre, una volta sola. Se non ha il telefono, ne prende uno in prestito.',
       'Disegna con il dito, e tutti lo vedono sulla TV. Gli altri dicono quello che vedono, senza limiti.',
       'Quando qualcuno ci arriva, chi disegna tocca «Hanno indovinato» e sceglie chi l’ha detta per primo.',
       'Per le scenette basta il senso, non le parole esatte.',
@@ -725,7 +727,7 @@ REGOLE.disegna = {
 };
 REGOLE.carte = {
   scopo: 'Riempire i buchi della frase con le carte che fanno più ridere.',
-  chi: 'Almeno 3 persone. Giocano tutti insieme, serve il telefono.',
+  chi: 'Almeno 3 persone, tutte insieme. Le carte stanno sul telefono: se ce l’hanno in pochi si gioca a voce, con sei carte sulla TV.',
   parti: [
     ['Prima di iniziare', [
       'Ognuno riceve le sue carte sul telefono. Nessuno le deve vedere.',

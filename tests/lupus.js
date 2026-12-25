@@ -140,6 +140,12 @@ const regole = async b => {
     ['gufo più il più votato', [4, 2, 1], { gufo: 5 }, ['dif', [0, 5], 0]],
     ['gufo e pari merito: moneta', [3, 3, 1], { gufo: 5 }, ['moneta', [0, 1], 1]],
     ['gufo già votato', [3, 1], { gufo: 0 }, ['dif', [0, 1], 0]],
+    [
+      '«Nessuno» in testa, ma c’è il gufo: solo quel nome, rogo o grazia',
+      [3, 2],
+      { obbligo: 0, no: 4, gufo: 5 },
+      ['unico', [5], 0],
+    ],
     ['senza ballottaggio esce il più votato', [5, 3, 1], { ballo: 0 }, ['rogo', [0], 0]],
     ['senza ballottaggio, pari in due: ballottaggio', [3, 3, 1], { ballo: 0 }, ['dif', [0, 1], 0]],
     ['senza ballottaggio, pari in tre: se ne estraggono due', [2, 2, 2, 1], { ballo: 0 }, ['moneta', [0, 1, 2], 2]],
@@ -194,29 +200,42 @@ const regole = async b => {
     ACT.lupNotte();
     render();
   });
-  const passi = () => J(() => [...document.querySelectorAll('.passi [data-a=passoA]')].map(e => e.innerText.trim()));
-  T(
-    'dal PC un pulsante per ogni ruolo, i lupi prima del veggente',
-    u(
-      await passi(),
-      ['la guardia', 'i lupi', 'la strega', 'il veggente', 'il gufo', 'il mitomane'].map(x => 'Chiama ' + x),
-    ),
-    (await passi()).join(),
-  );
   // dal PC, davanti a tutti: né nomi né risposte, e la pagina è la stessa con altri ruoli e con i ruoli già fuori
   const visto = async () => {
     const x = [];
-    for (const k of ['guardia', 'lupo', 'strega', 'veggente', 'gufo', 'mitomane']) {
-      await p.click(`[data-a=passoA][data-v=${k}]`);
+    await p.click('[data-a=passoA]');
+    for (let k = 0; k < 6; k++) {
       x.push(await p.innerText('#app'));
       await p.click('[data-a=passoF]');
     }
+    x.push(await p.innerText('#app'));
     await J(() => {
       S.R.L.fatti = [];
       render();
     });
-    return x.join('|');
+    return x;
   };
+  const giro = await visto();
+  T(
+    'dal PC si chiama un ruolo dopo l’altro, i lupi prima del veggente',
+    ['la guardia', 'i lupi', 'la strega', 'il veggente', 'il gufo', 'il mitomane'].every((x, k) =>
+      new RegExp(`Si svegli(a|ano) ${x}`).test(giro[k]),
+    ) && /La notte è finita/.test(giro[6]),
+    giro.join('|'),
+  );
+  T(
+    'ogni ruolo legge che cosa fare e quando richiudere gli occhi, e il narratore che cosa dire',
+    giro.slice(0, 6).every(x => /Poi richiud/.test(x) && /Leggi ad alta voce/.test(x) && /chiud(i|ete) gli occhi/.test(x)),
+  );
+  await p.click('[data-a=passoA]');
+  await p.click('[data-a=passoF]');
+  await p.click('[data-a=passoI]');
+  T('se si è andati troppo avanti si torna indietro', /Si sveglia la guardia/.test(await p.innerText('#app')));
+  await J(() => {
+    S.R.L.passo = null;
+    S.R.L.fatti = [];
+    render();
+  });
   const v1 = await visto();
   await J(() => {
     const R = S.R;
@@ -226,7 +245,10 @@ const regole = async b => {
     render();
   });
   const v2 = await visto();
-  T('la notte dal PC è identica chiunque sia chi, e non fa nomi', v1 === v2 && !NOMI.slice(1, 13).some(n => v1.includes(n)));
+  T(
+    'la notte dal PC è identica chiunque sia chi, e non fa nomi',
+    `${v1}` === `${v2}` && !NOMI.slice(1, 13).some(n => `${v1}`.includes(n)),
+  );
   await J(() => {
     [S.R.L.r, S.R.L.vivi] = window.__v;
     render();
@@ -249,6 +271,23 @@ const regole = async b => {
   T('la strega sa chi è stato colpito', (await fai('strega', [['stPick', 'x10']])).includes(await J(() => name(S.R.ps[7]))));
   await fai('gufo', [['nPick', 1]]);
   T('il mitomane diventa lupo', /Diventa un lupo/.test(await fai('mitomane', [['nPick', 2]])));
+  T(
+    'prima di svegliare tutti il narratore rilegge la notte, e la TV non dice niente',
+    await J(() => {
+      S.R.L.passo = null;
+      S.R.L.fatti = chiamatiPc(S.R);
+      render();
+      const g = riepilogo(S.R),
+        t = JSON.stringify(g);
+      return (
+        g.esito.includes(name(S.R.ps[7])) &&
+        g.esito.includes(name(S.R.ps[10])) &&
+        /era il cacciatore/.test(t) &&
+        /è un lupo/.test(t) &&
+        !S.R.ps.some(i => app.innerText.includes(name(i)))
+      );
+    }),
+  );
   await J(() => {
     ACT.nFine();
     render();
@@ -277,6 +316,7 @@ const regole = async b => {
     'ed esce solo chi è segnato',
     await J(() => S.R.s === 'alba' && u2(S.R.L.morti, [S.R.ps[10]]) && !S.R.L.cac && S.R.L.gufo === S.R.ps[1]),
   );
+  T('la correzione non fa dimenticare chi è stato protetto', await J(() => S.R.L.prot === S.R.ps[3]));
   await J(() => {
     S.R.L.man = {};
     S.R.L.gufo = null;
@@ -286,12 +326,20 @@ const regole = async b => {
   await p.click('[data-a=segnaF]');
   await p.click('[data-a=lupG]');
   await p.click('[data-a=lupV1]');
-  T(
-    'senza il telefono del narratore il gufo si dichiara quando si vota',
-    /Chi ha scelto il gufo/.test(await p.innerText('#app')),
-  );
+  T('prima del voto non si sa che c’è un nome del gufo', await J(() => S.R.s === 'v1' && !/gufo/i.test(app.innerText)));
+  await J(() => {
+    const R = S.R;
+    R.lv.v = Object.fromEntries(R.lv.ord.map(i => [i, R.ps[i === R.ps[5] ? 6 : 5]]));
+    lupChiuso(R);
+    ACT.lupEs();
+    render();
+  });
+  T('senza il telefono del narratore il gufo si dichiara a voto chiuso', /Chi ha scelto il gufo/.test(await p.innerText('#app')));
   await J(() => document.querySelector(`[data-a=gufoV][data-v="${S.R.ps[1]}"]`).click());
-  T('e poi si vota', await J(() => S.R.s === 'v1' && S.R.L.gufo === S.R.ps[1] && /Il gufo ha già scelto/.test(app.innerText)));
+  T(
+    'e quel nome va al ballottaggio con il più votato',
+    await J(() => S.R.s === 'dif' && u2(S.R.sos, [S.R.ps[1], S.R.ps[5]]) && /scelto dal gufo/.test(app.innerText)),
+  );
   await J(() => {
     basta(S.R);
     S.R.b = S.R.man = S.R.lv = null;
@@ -443,7 +491,7 @@ const regole = async b => {
   await p.context().close();
 };
 
-const entrano = async (b, p, n) => {
+const entrano = async (b, p, n, gia = 0) => {
   const cod = await p.evaluate(() => S.net.codice),
     F = await Promise.all(NOMI.slice(0, n).map(x => L.phone(b, cod, x, { bot: false })));
   for (const [i, f] of F.entries()) {
@@ -451,7 +499,7 @@ const entrano = async (b, p, n) => {
     await f.click('form .btn');
     await f.waitForSelector('.edav .pri');
     await f.click('.edav .pri');
-    await p.waitForFunction(n => S.people.length > n, i);
+    await p.waitForFunction(n => S.people.length > n, i + gia);
   }
   return F;
 };
@@ -523,18 +571,21 @@ const narratore = async b => {
   await F[2].waitForFunction(() => !document.querySelector('#cartona'));
   T('se cambia il momento la carta si ricopre da sola', true);
   await F[0].waitForSelector('text=Chiama il veggente');
-  const muta = () =>
-    J(
-      () =>
-        !/lupi|lupo|veggente|guardia|contadino/i.test(app.innerText.replace(S.R.L.frase, '')) &&
-        !document.querySelector('#app svg[role=img]'),
-    );
-  T('sulla TV niente ruoli', await muta());
+  // la TV dice quale ruolo è sveglio, mai chi è
+  const muta = () => J(() => !S.R.ps.some(i => app.innerText.includes(name(i))));
+  T('sulla TV tutti chiudono gli occhi', /Chiudete tutti gli occhi/.test(await p.innerText('#app')) && (await muta()));
   await F[0].click('text=Chiama il veggente');
   await F[0].click(`.o.g button:has-text("${F[1].nome}")`);
   await F[0].waitForSelector('.esito');
-  T('la risposta sta solo sul telefono del narratore', /È un lupo/.test(await F[0].innerText('.esito')) && (await muta()));
-  await F[0].click('.btn.pri');
+  const tvV = await p.innerText('#app');
+  T(
+    'in TV chi si sveglia legge che cosa deve fare',
+    /Si sveglia il veggente/.test(tvV) && /Indica una persona/.test(tvV) && /Poi richiudi gli occhi/.test(tvV),
+  );
+  T(
+    'la risposta sta solo sul telefono del narratore',
+    /È un lupo/.test(await F[0].innerText('.esito')) && !/È un lupo/.test(tvV) && (await muta()),
+  );
   T('il narratore ha la carta con i ruoli di tutti', new RegExp('Lupo\\s+' + F[1].nome).test(await legge(F[0])));
   T(
     'l’admin che gioca vede solo la sua carta: niente chiamate e niente comandi',
@@ -546,8 +597,14 @@ const narratore = async b => {
       return !f.cm && f.v === n.v && f.t === n.t && !!f.ruolo;
     }),
   );
-  await F[0].click('text=Chiama i lupi');
-  await F[0].click('text=Fatto');
+  await F[0].click('text=Fatto, chiama i lupi');
+  await F[0].waitForSelector('text=I lupi si svegliano');
+  T('TV e telefono vanno di pari passo', await fino(() => /Si svegliano i lupi/.test(app.innerText)));
+  await F[0].click('.fondo .btn');
+  await F[0].waitForSelector('text=Com’è andata');
+  await F[0].click('.notteL button:has-text("Veggente")');
+  T('dal riepilogo si torna a una scelta', await F[0].waitForSelector('text=Si sveglia il veggente').then(() => true));
+  await F[0].click('.fondo .btn');
   await F[0].click('text=Sveglia il villaggio');
   T('il narratore porta alla mattina', await fino(() => S.R.s === 'alba'));
   await F[0].click('text=Avvia la discussione');
@@ -602,7 +659,8 @@ const narratore = async b => {
     suoni.length = 0;
   });
   await F[0].waitForSelector('text=Chiama la guardia');
-  // quello che si vede e si sente: la TV e i telefoni di tutti tranne il narratore
+  // quello che si vede e si sente: la TV e i telefoni di tutti tranne il narratore. La TV cambia solo con il ruolo chiamato:
+  // quale persona è, se è già fuori e che cosa sceglie non si deve capire
   const fuori = () =>
     J(() =>
       JSON.stringify([
@@ -612,27 +670,42 @@ const narratore = async b => {
         window.suoni,
       ]),
     );
-  const prima = await fuori(),
-    diversi = [];
-  const fa = async t => {
-    await F[0].click(t);
+  const diversi = [],
+    nomeB = i => `.o.g button:has-text("${F[i].nome}")`;
+  await F[0].click('text=Chiama la guardia');
+  await F[0].waitForSelector('text=Si sveglia la guardia');
+  T('un ruolo già fuori si chiama lo stesso', /leggi lo stesso/.test(await F[0].innerText('#m')));
+  T(
+    'e sulla TV non si capisce che è fuori',
+    await J(() => {
+      const prima = nottata(S.R),
+        v = S.R.L.vivi;
+      S.R.L.vivi = [...S.R.ps];
+      const dopo = nottata(S.R);
+      S.R.L.vivi = v;
+      return prima === dopo;
+    }),
+  );
+  for (const [ruolo, tocca] of [
+    ['il veggente', nomeB(1)],
+    ['i lupi', nomeB(2)], // i lupi scelgono il veggente
+    ['la strega', nomeB(5)],
+  ]) {
+    await F[0].click('.fondo .btn');
+    await F[0].waitForSelector(`h1:has-text("${ruolo}")`);
+    await att(300);
+    const prima = await fuori();
+    await F[0].click(tocca);
     await att(500);
-    if ((await fuori()) !== prima) diversi.push(t);
-  };
-  const nomeB = i => `.o.g button:has-text("${F[i].nome}")`;
-  await fa('text=Chiama la guardia');
-  T('un ruolo già fuori si chiama lo stesso', /chiamalo lo stesso/.test(await F[0].innerText('#m')));
-  await fa('text=Fatto');
-  await fa('text=Chiama il veggente');
-  await fa(nomeB(1));
-  await fa('text=Fatto');
-  await fa('text=Chiama i lupi');
-  await fa(nomeB(2)); // i lupi scelgono il veggente
-  await fa('text=Fatto');
-  await fa('text=Chiama la strega');
-  await fa(`text=Elimina ${F[5].nome}`);
-  await fa('text=Fatto');
-  T('fino all’alba TV, suoni e telefoni degli altri restano identici', !diversi.length, diversi.join());
+    if ((await fuori()) !== prima) diversi.push(ruolo);
+  }
+  T('le scelte non cambiano niente sulla TV e sugli altri telefoni', !diversi.length, diversi.join());
+  await F[0].click('.fondo .btn');
+  await F[0].waitForSelector('text=Com’è andata');
+  T(
+    'il riepilogo dice chi non arriva al mattino, solo al narratore',
+    (await F[0].innerText('.esito').then(t => [2, 5].every(i => t.includes(F[i].nome)))) && (await muta()),
+  );
   await F[0].click('text=Sveglia il villaggio');
   T(
     'all’alba escono tutti insieme, compreso chi hanno scelto i lupi',
@@ -653,7 +726,7 @@ const narratore = async b => {
     await J(
       () =>
         S.R.s === 'notte' &&
-        !document.querySelector('.guida,[data-a=passoA],#app svg[role=img]') &&
+        !document.querySelector('.sveglia,[data-a=passoA],#app svg[role=img]') &&
         !!document.querySelector('[data-a=lupPc]') &&
         /non è collegato/.test(app.innerText) &&
         /smette di giocare/.test(app.innerText),
@@ -667,7 +740,7 @@ const narratore = async b => {
   await p.click('[data-a=lupPc]');
   T(
     'oppure continua dal PC: le chiamate, nessun nome di chi gioca',
-    await J(() => !!document.querySelector('.guida [data-a=passoA]') && !S.R.ps.some(i => app.innerText.includes(name(i)))),
+    await J(() => !!document.querySelector('[data-a=passoA]') && !S.R.ps.some(i => app.innerText.includes(name(i)))),
   );
   await p.screenshot({ path: OUT + 'lup-pc.png' });
   await J(() => {
@@ -794,11 +867,130 @@ const sito = async b => {
   await p.context().close();
 };
 
+/* 4. casi rari: pausa, un telefono solo, gli ultimi tre, voto segreto a voce, narratore al PC con il telefono acceso */
+const casi = async b => {
+  const p = await L.tv(b, { calm: 1 }),
+    { J, fino } = strumenti(p);
+  await J(
+    n => {
+      n.forEach(x => entra(x, false));
+      render();
+    },
+    NOMI.slice(7, 13),
+  );
+  const F = await entrano(b, p, 1, 6),
+    f = F[0];
+  await J(n => {
+    start('lupus');
+    ACT.lupM('narr');
+    ACT.lupN(S.people.find(x => x.name === n).id);
+    S.lup.on = { gufo: true };
+    S.lup.cust = true;
+    S.lup.lupi = 1;
+    ACT.lupVia();
+    render();
+  }, f.nome);
+  T(
+    'l’unico telefono è del narratore: prima lo passa a chi deve guardare la carta',
+    await f.waitForSelector('text=/Passa il telefono a/').then(() => true),
+  );
+  T('e la guida del narratore intanto non c’è', !/narratore|Comincia lo stesso/.test(await f.innerText('#m')));
+  for (let k = 0; k < 60 && !(await J(() => S.R.ps.every(i => S.R.vis[i]))); k++) {
+    const cop = f.locator('.copre'),
+      sono = f.locator('button:has-text("Sono ")');
+    if (await f.locator('#cartona').count()) await f.click('#cartona .rigira');
+    else if (await sono.count()) await sono.first().click();
+    else if (await f.locator('.btn.pri:not([disabled]):has-text("Ho visto")').count())
+      await f.click('.btn.pri:not([disabled]):has-text("Ho visto")');
+    else if (await cop.count()) await cop.first().click();
+    await att(250);
+  }
+  T('tutti hanno visto la loro carta', await J(() => S.R.ps.every(i => S.R.vis[i])));
+  await f.click('text=Comincia la prima notte');
+  await f.waitForSelector('text=Leggi ad alta voce');
+  /* il PC scelto dal narratore, con il telefono acceso */
+  await p.click('[data-a=lupPc]');
+  await f.waitForSelector('text=Racconti dal PC');
+  await p.click('[data-a=passoA]');
+  T('dal PC i tasti sono subito lì, senza «Fai da qui»', (await p.locator('[data-a=passoF]').count()) === 1);
+  await J(() => {
+    ACT.rogo('');
+    ACT.lupNotte();
+    render();
+  });
+  T('e resta il PC anche la notte dopo', (await p.locator('[data-a=passoA]').count()) === 1);
+  await f.click('text=Racconta dal telefono');
+  T('poi si può tornare al telefono', await f.waitForSelector('text=/^Chiama /').then(() => true));
+  /* gli ultimi tre: al ballottaggio non votano i sospettati */
+  const tre = await J(() => {
+    const R = S.R;
+    S.lup.voto = '';
+    R.L.vivi = R.ps.slice(0, 3);
+    R.L.r = Object.fromEntries(R.ps.map((i, k) => [i, k ? 'contadino' : 'lupo']));
+    R.fase = 'v1';
+    R.sos = R.ps.slice(0, 2);
+    ACT.lupV2();
+    render();
+    const chi = R.lv.ord.length === 1 && R.lv.ord[0] === R.ps[2];
+    R.lv.v = { [R.ps[2]]: R.ps[0] };
+    lupChiuso(R);
+    ACT.lupEs();
+    return [chi, R.s, R.L.ultimo === R.ps[0]];
+  });
+  T('gli ultimi tre: decide chi non è al ballottaggio', u(tre, [true, 'rogo', true]), JSON.stringify(tre));
+  T(
+    'se non può votare nessuno decide la sorte',
+    await J(() => {
+      const R = S.R;
+      R.L.vivi = R.ps.slice(0, 2);
+      R.sos = R.ps.slice(0, 2);
+      ACT.lupV2();
+      ACT.lupEs();
+      return R.s === 'moneta';
+    }),
+  );
+  /* voto segreto senza telefoni: su un biglietto, mai con il dito */
+  await J(() => {
+    const R = S.R;
+    basta(R);
+    R.L.vivi = [...R.ps];
+    S.lup.voto = 'segreto';
+    ACT.lupV1();
+    render();
+  });
+  T(
+    'il voto segreto senza telefoni si scrive su un biglietto',
+    /biglietto/.test(await p.innerText('#app')) &&
+      !/indicate/.test(await p.innerText('#app')) &&
+      (await f.waitForSelector('text=/biglietto/').then(() => true)),
+  );
+  /* la pausa quando hanno già scelto tutti */
+  await J(() => {
+    const R = S.R;
+    R.cv = null;
+    S.lup.modo = 'tel';
+    S.lup.voto = '';
+    R.L.notte = 1;
+    nuovaNotte(R);
+    R.L.vivi.forEach(i => (R.L.sc[i] = R.ps[0]));
+    delete R.L.sc[R.ps[1]];
+    G.lupus.voto(R, R.ps[1], `n${R.id}.${R.L.notte}`, R.ps[2]);
+    render();
+  });
+  T('hanno scelto tutti: la notte dura ancora sei secondi', await J(() => left() <= 6 && left() > 3));
+  await J(() => (ACT.pausa(''), render()));
+  await att(7500);
+  T('in pausa resta ferma', await J(() => S.R.s === 'notte' && inPausa()));
+  await J(() => (ACT.pausa(''), render()));
+  T('poi finisce', await fino(() => S.R.s !== 'notte'));
+  await p.context().close();
+};
+
 (async () => {
   const b = await L.chromium.launch();
-  const chi = (process.env.SOLO || 'regole,narratore,sito').split(',');
+  const chi = (process.env.SOLO || 'regole,narratore,sito,casi').split(',');
   await Promise.all(
-    Object.entries({ regole, narratore, sito })
+    Object.entries({ regole, narratore, sito, casi })
       .filter(([k]) => chi.includes(k))
       .map(([, f]) => f(b)),
   );

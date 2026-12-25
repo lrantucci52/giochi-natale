@@ -38,10 +38,12 @@ const podioTre = R => {
   return lv.length ? `<div class="podio">${c(1)}${c(0)}${c(2)}</div>` : mid('Nessuno ha fatto punti');
 };
 const premia = R => {
+  if (R.s === 'fine') return; // i premi si danno una volta sola
+  basta(R);
   const lv = livelliP(R).slice(0, 3);
   award(ordinati(R).flatMap(i => (lv.includes(R.pt[i]) ? [[i, 3 - lv.indexOf(R.pt[i])]] : [])));
   R.s = 'fine';
   lv.length ? vittoria() : buzz();
 };
 const garaFine = (R, dopo = 'Altra partita', extra = '') =>
-  `<div class="finale">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 16) : ''}</div>${mid(seGara('In classifica: 3 punti al primo, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;
+  `<div class="finale">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 16) : ''}</div>${mid(seGara('In classifica: 3 punti al punteggio più alto, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;

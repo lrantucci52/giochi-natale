@@ -69,11 +69,12 @@ const nomTuttiFinito = R => {
   const L = nomTel();
   if (R.s !== 'scrive' || !L.length || nomCarta(R).length || !L.every(p => R.w[p.id]?.f)) return;
   const q = R.q;
-  setTimeout(() => {
-    if (S.R !== R || R.q !== q || R.s !== 'scrive' || S.view !== 'game' || side || !nomTel().every(p => R.w[p.id]?.f)) return;
-    nomFerma(R);
-    render({});
-  }, 700);
+  traPoco(
+    R,
+    700,
+    () => R.q === q && R.s === 'scrive' && nomTel().every(p => R.w[p.id]?.f),
+    () => nomFerma(R),
+  );
 };
 // Si consegna quando si vuole, anche con qualche casella vuota. Il tempo per gli altri parte quando hanno scritto tutto i primi 1, 2 o 3,
 // oppure quando ha consegnato almeno metà: così uno che consegna subito non mette fretta a nessuno.
@@ -160,11 +161,12 @@ const nomTuttiVotato = R => {
       return n === tutti && !nomCarta(R).length;
     };
   if (R.s !== 'vota' || !ok()) return;
-  setTimeout(() => {
-    if (S.R !== R || R.s !== 'vota' || nomKV(R) !== k || S.view !== 'game' || side || shotOn || R.man2 || !ok()) return;
-    nomAvanti(R);
-    render({});
-  }, 1100);
+  traPoco(
+    R,
+    1100,
+    () => R.s === 'vota' && nomKV(R) === k && ok(),
+    () => nomAvanti(R),
+  );
 };
 const nomAvanti = R => {
   const c = R.giri[R.c];

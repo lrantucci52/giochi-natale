@@ -104,10 +104,30 @@ const Tel = {
     }
     Tel.invia(o.id, l.ack < l.seq ? 600 : 6000);
   },
+  // questo telefono adesso è di q
+  prende(tid, q) {
+    const v = S.phones[q.tel],
+      ph = S.phones[tid];
+    if (v) {
+      v.pid = null;
+      v.err = `${q.name} ora gioca da un altro telefono.`;
+    }
+    say(v ? `${q.name} è di nuovo in gioco, da un altro telefono` : `${q.name} ora gioca con il telefono`);
+    q.tel = tid;
+    q.senza = q.off = false;
+    ph.pid = q.id;
+    ph.vuole = null;
+  },
+  // i telefoni che aspettano un sì: [telefono, persona]. Chi se ne va non aspetta più
+  aspettano: () =>
+    Object.entries(S.phones)
+      .filter(([t, ph]) => ph.vuole && !ph.pid && P(ph.vuole) && Date.now() - (Tel.live[t]?.last || 0) < 40000)
+      .map(([t, ph]) => [t, P(ph.vuole)]),
   fai(tid, ph, m) {
     const p = P(ph.pid);
     ph.err = '';
     if (m.t === 'nome') {
+      ph.vuole = null;
       const [n, e] = nomeOk(m.v, ph.pid);
       if (e) {
         const q = !p && S.people.find(x => !x.f && x.name.toLowerCase() === String(m.v).trim().toLowerCase());
@@ -129,15 +149,10 @@ const Tel = {
       const q = P(m.v);
       // si riprende il proprio posto (punti, squadra, ruolo) anche da un altro telefono, se il primo è scollegato
       if (!p && q && (!q.tel || Tel.perso(q))) {
-        const v = S.phones[q.tel];
-        if (v) {
-          v.pid = null;
-          v.err = `${q.name} ora gioca da un altro telefono.`;
-        }
-        say(v ? `${q.name} è di nuovo in gioco, da un altro telefono` : `${q.name} ora gioca con il telefono`);
-        q.tel = tid;
-        q.senza = q.off = false;
-        ph.pid = q.id;
+        if (custodito(q.id)) {
+          ph.vuole = q.id;
+          beep(620, 0.12);
+        } else Tel.prende(tid, q);
       } else if (!p) ph.err = 'Questo nome è già collegato: scrivi il tuo.';
       return;
     }
@@ -229,6 +244,12 @@ const Tel = {
   schermo(tid) {
     const ph = S.phones[tid],
       p = P(ph.pid);
+    if (!p && P(ph.vuole))
+      return {
+        v: 'attesa',
+        t: `Sei ${name(ph.vuole)}?`,
+        s: 'La partita ha dei segreti: fai toccare «Sì» sulla TV, o a chi comanda dal telefono.',
+      };
     if (!p)
       return {
         v: 'nome',
@@ -301,7 +322,7 @@ const Tel = {
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
     } else if (S.view === 'parole') s = paroleTel(p.id);
     else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);
-    if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l]) => [v, l, P(v)?.av]) };
+    if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l, a]) => [v, l, P(v)?.av ?? a]) };
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti

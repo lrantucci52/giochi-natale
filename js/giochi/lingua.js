@@ -39,13 +39,14 @@ const linRisponde = (R, id, k) => {
   R.v[id] = k;
   const tutti = triVotano();
   beep(420 + (Object.keys(R.v).length / Math.max(1, tutti.length)) * 480, 0.08, 'sine', 0.2);
+  const q = R.q;
   if (tutti.every(p => p.id in R.v || (!p.f && Tel.perso(p))) && !senzaTel().length)
-    setTimeout(() => {
-      if (S.R === R && R.s === 'dom' && R.v[id] === k && !side && !shotOn) {
-        linSvela(R);
-        render({});
-      }
-    }, 500);
+    traPoco(
+      R,
+      500,
+      () => R.s === 'dom' && R.q === q,
+      () => linSvela(R),
+    );
   aggiorna();
 };
 const linSvela = R => {
@@ -57,6 +58,12 @@ const linSvela = R => {
   here().forEach(p => segnaP(R, p.id, 0));
   R.bravi.forEach(i => segnaP(R, i, d.f));
   R.bravi.length ? good() : buzz();
+};
+// i punti segnati a mano, una volta sola: prima chi ha detto la lingua a voce, poi chi ha indovinato che cosa vuol dire
+const linSegna = R => {
+  if (R.s === 'ris') R.sel.filter(i => P(i) && !(i in R.v)).forEach(i => segnaP(R, i, linFrase(R).f));
+  if (R.s === 'trad') R.sel.filter(P).forEach(i => segnaP(R, i, 1));
+  R.sel = [];
 };
 // la voce c'è solo se il computer ha quella lingua: se manca il pulsante non si vede
 const linVoce = d => window.speechSynthesis?.getVoices().find(v => v.lang.replace('_', '-').startsWith(d.v.split('-')[0] + '-'));
@@ -126,7 +133,7 @@ G.lingua = {
     return `${testa}<div class="quattro cinque ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<div class="${ris && !x ? 'giusta' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCDE'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</div>`).join('')}</div>${
       ris
         ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i)).join('')}</div>` : tot ? mid('Non l’ha presa nessuno') : ''}${
-            senzaTel().length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(senzaTel())}` : ''
+            aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
           }${mid('E che cosa vorrà dire?')}${row(btn('linD', 'Traduci', 'pri'), linAscolta(d), altro(btn('linX', 'Finiamo qui', 'sm')))}`
         : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', linAscolta(d), btn('linS', 'Mostra la risposta', 'sm'))}`
     }`;
@@ -168,17 +175,17 @@ Object.assign(ACT, {
     S.lin.t = +v;
   },
   linS: () => linSvela(S.R),
-  linX: () => premia(S.R),
+  linX: () => {
+    linSegna(S.R);
+    premia(S.R);
+  },
   linD: () => {
-    const R = S.R;
-    R.sel.filter(P).forEach(i => segnaP(R, i, linFrase(R).f));
-    R.sel = [];
-    R.s = 'trad';
+    linSegna(S.R);
+    S.R.s = 'trad';
   },
   linA: () => {
-    const R = S.R;
-    R.sel.filter(P).forEach(i => segnaP(R, i, 1));
-    linAvanti(R);
+    linSegna(S.R);
+    linAvanti(S.R);
   },
   linV: () => {
     const R = S.R,

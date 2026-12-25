@@ -192,9 +192,12 @@ const lupSchermo = (R, id) => {
         : 'Tra poco ricevi il tuo ruolo qui. Intanto guarda che cosa fanno.',
     );
   if (narra) {
+    // se il suo è l'unico telefono, prima lo passa a chi deve guardare la carta: la guida arriva dopo
+    const presta = R.s === 'ruoli' && segretoTel(R, id, 'lr', '');
+    if (presta) return presta;
     return {
       v: 'guida',
-      k: `g${R.id}.${R.s}.${L.notte}.${L.passo || ''}.${L.fatti.length}.${R.lv?.i || 0}.${R.b?.k || ''}.${R.d || 0}${R.end || R.rest != null ? 'p' : ''}`,
+      k: `g${R.id}.${R.s}.${L.notte}.${L.passo || ''}.${L.fatti.length}${L.pc ? 'pc' : ''}.${R.lv?.i || 0}.${R.b?.k || ''}.${R.d || 0}${R.end || R.rest != null ? 'p' : ''}`,
       ...guida(R),
     };
   }
@@ -261,7 +264,7 @@ const lupSchermo = (R, id) => {
     v: 'attesa',
     ...({
       segna: { t: 'È mattina', s: 'Il narratore dice chi non si sveglia.' },
-      gufo: { t: 'Si vota', s: 'Prima si dice chi ha scelto il gufo.' },
+      gufo: { t: 'Si vota', s: 'Il voto è chiuso. Adesso si dice chi ha scelto il gufo.' },
       alba: { t: 'Sei ancora in gioco', s: 'Se stanotte è cambiato qualcosa per te, lo leggi sulla carta.' },
       giorno: { t: 'Si discute', s: 'Ascolta, accusa, difenditi. Tra poco si vota.' },
       dif: sos
@@ -313,8 +316,8 @@ Object.assign(G.lupus, {
   },
   voto: (R, id, k, v) => {
     const L = R.L;
-    if (!R.ps.includes(id) || !L) return;
     if (R.s === 'ruoli' && segretoVoto(R, id, k, 'lr')) return;
+    if (!R.ps.includes(id) || !L) return;
     if (lupMitPc(R, id)) {
       const x = Array.isArray(v) && k === `n${R.id}.${L.notte}` && v.find(i => i !== L.sc[id] && i !== id && vivo(R, i));
       if (x) L.sc[id] = x;
@@ -340,14 +343,9 @@ Object.assign(G.lupus, {
       L.sc[id] = v;
       if (L.r[id] === 'veggente') vede(R, id, v);
       if (L.vivi.every(i => i in L.sc)) {
-        const n = L.notte;
-        // un momento per leggere la risposta, poi la notte finisce da sola
-        setTimeout(() => {
-          if (S.R === R && R.s === 'notte' && L.notte === n) {
-            ACT.nFine();
-            render({});
-          }
-        }, 6000);
+        // un momento per leggere la risposta, poi la notte finisce da sola. È il tempo della partita: in pausa si ferma anche lui
+        if (R.rest != null) R.rest = Math.min(R.rest, 6000);
+        else if (left() > 6) clock(6);
       }
     }
     if (R.s === 'strega' && L.r[id] === 'strega' && k === `st${R.id}.${L.notte}` && Array.isArray(v)) {

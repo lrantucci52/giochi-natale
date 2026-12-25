@@ -29,6 +29,15 @@ const tempoDi = g => S.tempi[g] || (typeof G[g].tempi.base === 'function' ? G[g]
   aParole = s => (s >= 120 ? `${s / 60} minuti` : `${s} secondi`),
   conTempo = (g, t) => t.replaceAll('{tempo}', G[g].tempi ? aParole(tempoDi(g)) : '');
 const left = () => Math.max(0, Math.ceil((S.R.rest ?? S.R.end - Date.now()) / 1000));
+// un'attesa breve prima di andare avanti da soli: con la pausa, un pannello o lo shottino aperti aspetta anche lei.
+// vale() dice se il momento è ancora quello: se intanto sono cambiati partita, domanda o risposte non succede niente
+const traPoco = (R, ms, vale, fa) =>
+  setTimeout(() => {
+    if (S.R !== R || S.view !== 'game' || !vale()) return;
+    if (inPausa() || side || shotOn) return traPoco(R, 300, vale, fa);
+    fa();
+    render({});
+  }, ms);
 let lastS = -1;
 const onTick = () => {
   if (!S.R?.end) return clearInterval(tick); // fermato da un telefono: non è scaduto

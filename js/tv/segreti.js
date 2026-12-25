@@ -1,5 +1,6 @@
 // Parole e ruoli segreti. Di spalle alla TV non ci si sta: il segreto appare solo sul telefono di chi lo deve vedere.
 // Se non ha il telefono guarda quello di un compagno; se in squadra non ce n'è, ne prende uno in prestito.
+// Vale anche per i ruoli e le scelte segrete (parola: 'ruolo'): con persone vere non si parte senza un telefono da passarsi.
 // Le parole da far indovinare (parola: 1) e le carte in mano (parola: 'carte') sulla TV non ci vanno mai: senza nemmeno un telefono si aspetta che se ne colleghi uno.
 const vicini = () => conTel(here()).filter(p => !Tel.perso(p)); // telefoni accesi adesso
 // devono: chi deve vedere la parola, no: chi la deve indovinare.
@@ -30,15 +31,25 @@ const porta = (devono, no = []) => {
       }
     : null;
 };
+// da soli davanti alla TV non c'è niente da nascondere: si prova anche senza telefono
+const daSoli = () => veri().filter(p => !p.off).length < 2;
 // senza un telefono il gioco non parte, e se se ne va l'ultimo si ferma
 const mancaTel = R => {
   const o = G[R.g];
-  // con le carte in mano, da soli davanti alla TV non c'è niente da nascondere
-  if (!o.parola || anyTel() || (o.parola === 'carte' && veri().filter(p => !p.off).length < 2)) return false;
+  if (!o.parola || anyTel() || (o.parola !== 1 && daSoli())) return false;
+  if (o.parola === 'ruolo') return R.s === 'prima'; // a partita iniziata ci pensa la schermata del gioco, solo dove serve
   return R.s === 'prima' || R.s < 3;
 };
+const perche = R =>
+  ({
+    impostore: 'Ognuno vede la sua parola da solo',
+    lupus: 'Ognuno vede la sua carta da solo',
+    disegna: 'La parola la vede solo chi disegna',
+    chi: 'Il personaggio lo sa solo chi lo sceglie',
+    tabu: 'La carta la vede solo chi parla',
+  })[R.g] || (G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : 'La parola la vede solo chi fa indovinare');
 const serveTel = R =>
-  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : R.g === 'tabu' ? 'La carta la vede solo chi parla' : 'La parola la vede solo chi fa indovinare')}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
+  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
 // nessun telefono rimasto a metà turno: si torna a «pronti», con il tempo che restava
 const portaSenza = R => {
@@ -73,7 +84,8 @@ const portaPassa = (p, id, devono) =>
     : null;
 
 /* segreti da leggere uno alla volta (parola dell'Impostore, ruolo di Lupus): chi ha il telefono guarda lì.
-   Chi non ce l'ha usa quello di un altro, che se lo fa passare; senza telefoni si va uno per uno davanti alla TV. */
+   Chi non ce l'ha usa quello di un altro, che se lo fa passare: prima arriva solo «Passa il telefono», il segreto parte quando la
+   persona giusta tocca «Sono io» (R.passa). Senza telefoni si aspetta; solo chi prova il gioco da solo lo vede sulla TV. */
 const visto = (R, id) => {
   R.vis[id] = true;
 };
@@ -88,20 +100,37 @@ const segretoTel = (R, id, base, titolo) => {
     altri = ospite(R) === id && (!mio || R.vis[id]) ? daVedere(R) : [],
     x = altri[0] || (mio ? id : null);
   if (!x) return null;
+  if (x !== id && R.passa !== x)
+    return {
+      v: 'parola',
+      k: `${base}${R.id}.${x}.p`,
+      t: 'Passa il telefono a',
+      w: name(x),
+      b: [['sonoIo', x, `Sono ${name(x)}`, 'pri']],
+    };
   return {
     v: 'segreto',
     k: `${base}${R.id}.${x}`,
-    t: x === id ? titolo : `Passa il telefono a ${name(x)}`,
-    ...(x === id ? {} : { s: `Tieni premuto solo se sei ${name(x)}, poi premi «Ho visto» e ridallo.` }),
+    t: x === id ? titolo : `${name(x)}, questo è solo per te`,
+    ...(x === id ? {} : { s: 'Tieni premuto per leggere, poi premi «Ho visto» e ridai il telefono.' }),
     my: R.vis[x] || null,
     ...G[R.g].segreto(R, x),
   };
 };
 const segretoVoto = (R, id, k, base) => {
   const s = segretoTel(R, id, base, '');
-  if (!s || s.k !== k) return false;
+  if (s?.v !== 'segreto' || s.k !== k) return false;
   visto(R, k.slice(k.lastIndexOf('.') + 1));
   return true;
+};
+// ha già qualcosa che gli altri non devono sapere: una carta, un ruolo, la mano, la flotta. Un telefono nuovo che dice
+// di essere questa persona aspetta un sì sulla TV, se no chiunque potrebbe leggere il segreto di un altro
+const custodito = id => {
+  const R = S.view === 'game' && S.R;
+  if (!R || ['prima', 'set', 'fine'].includes(R.s) || R.g === 'disegna') return false;
+  if (!(G[R.g].segreto || G[R.g].parola === 'carte' || ['chi', 'navale'].includes(R.g))) return false;
+  const sq = P(id)?.team;
+  return dentro(R, id) || (R.g === 'lupus' && S.lup.narr === id) || (!!T(sq) && capo(sq) === id && dentro(R, sq));
 };
 // la schermata della TV
 const guarda = (R, fine, via = 'Si comincia') => {
@@ -113,10 +142,12 @@ const guarda = (R, fine, via = 'Si comincia') => {
     tutti = L.every(pronto),
     o = ospite(R),
     tv = o ? [] : L.filter(i => !tel(i) && !pronto(i)),
+    fermi = tv.length && !daSoli(), // persone vere e nessun telefono acceso: si aspetta, e si riprende dal primo che non ha visto
     lista = `<div class="vota">${L.filter(i => o || tel(i))
       .map(i => `<div class="${pronto(i) ? 'si' : ''}">${av(i)}${N(i)}</div>`)
       .join('')}</div>`,
     vai = btn(fine, tutti ? via : 'Comincia lo stesso', tutti ? 'pri' : '');
+  if (fermi) return `${serveTel(R)}${mid(`Manca ancora ${tv.length > 4 ? `la carta di ${tv.length} persone` : NN(tv)}`, 'mu')}`;
   if (!tv.length) {
     const senza = o ? daVedere(R) : [];
     return `${big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}${lista}${senza.length ? mid(`Chi non ha il telefono usa quello di <b>${N(o)}</b>: adesso tocca a <b>${N(senza[0])}</b>`) : ''}${vai}`;
@@ -125,6 +156,9 @@ const guarda = (R, fine, via = 'Si comincia') => {
 };
 
 Object.assign(ACT, {
+  sonoIo: v => {
+    S.R.passa = v;
+  },
   visto: v => {
     visto(S.R, v);
     S.R.seen = 0;

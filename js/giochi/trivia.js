@@ -56,16 +56,24 @@ const triRisponde = (R, id, k) => {
   R.fila.push(id);
   beep(420 + (R.fila.length / Math.max(1, triVotano().length)) * 480, 0.08, 'sine', 0.2);
   // hanno risposto tutti: si svela subito. Chi ha il telefono scollegato non si aspetta
+  const q = R.q;
   if (triVotano().every(p => p.id in R.v || (!p.f && Tel.perso(p))) && !senzaTel().length)
-    setTimeout(() => {
-      if (S.R === R && R.s === 'dom' && R.v[id] === k && !side && !shotOn) {
-        triSvela(R);
-        render({});
-      }
-    }, 500);
+    traPoco(
+      R,
+      500,
+      () => R.s === 'dom' && R.q === q,
+      () => triSvela(R),
+    );
   aggiorna();
 };
 const senzaTel = () => here().filter(p => !p.f && !tel(p.id));
+// chi si segna a voce sulla TV: non chi ha già risposto dal telefono a questa domanda
+const aVoce = R => senzaTel().filter(p => !(p.id in R.v));
+// i punti di chi è stato segnato a voce, una volta sola: con «Avanti» e con «Finiamo qui»
+const triSegna = R => {
+  if (R.s === 'ris') R.sel.filter(i => P(i) && !(i in R.v)).forEach(i => segnaP(R, i, triVale(R)));
+  R.sel = [];
+};
 const triSvela = R => {
   const d = triDomanda(R);
   R.giu = R.o.indexOf(0);
@@ -75,7 +83,7 @@ const triSvela = R => {
   R.bravi.forEach((i, k) => segnaP(R, i, triVale(R) + (k ? 0 : 1)));
   R.bravi.length ? good() : buzz();
   // chi gioca senza telefono si segna toccando il nome: in quel caso si va avanti a mano
-  if (senzaTel().length) basta(R);
+  if (aVoce(R).length) basta(R);
   else clock(d.x ? 8 : 5);
 };
 G.trivia = {
@@ -167,7 +175,7 @@ G.trivia = {
       <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<div class="${ris && !x ? 'giusta' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</div>`).join('')}</div>${
         ris
           ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : mid('Non l’ha presa nessuno')}${
-              senzaTel().length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(senzaTel())}` : ''
+              aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
             }${row(btn('triA', 'Avanti', 'pri'), altro(btn('triX', 'Finiamo qui', 'sm')))}`
           : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', btn('triS', 'Mostra la risposta', 'sm'))}`
       }`;
@@ -233,11 +241,14 @@ Object.assign(ACT, {
   },
   triK: v => (S.tri.k = v === '' ? [] : [+v]),
   triS: () => triSvela(S.R),
-  triX: () => premia(S.R),
+  triX: () => {
+    triSegna(S.R);
+    premia(S.R);
+  },
   triA: () => {
     const R = S.R;
-    if (R.s === 'ris') R.sel.filter(P).forEach(i => segnaP(R, i, triVale(R)));
-    R.sel = [];
+    if (R.s === 'fine') return;
+    triSegna(R);
     // ogni cinque domande un'occhiata alla classifica, e prima dell’ultima quando vale doppio
     const fatte = R.q + 1;
     if (R.s === 'ris' && fatte < R.L.length && (fatte % 5 === 0 || (fatte === R.L.length - 1 && S.tri.d === 2))) {
