@@ -762,19 +762,6 @@
   opacity: 0.28;
   transform: scale(0.94);
 }
-.segni {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.6rem;
-  display: flex;
-  gap: 0.2rem;
-}
-.segni i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--h);
-}
 .chip.attivo {
   background: var(--h);
   color: #fff;
