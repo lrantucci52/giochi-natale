@@ -245,7 +245,7 @@ G.impostore = {
     if (R.s === 'fuori')
       return (
         impPagina(R) ||
-        `${big(R.esi, 'l')}${mid(impResto(R))}${impScritte(R) ? impTavola(R) : ''}${row(btn('impG2', 'Un’altra parola a testa', 'pri'), btn('impA', 'Votate subito'), altro(impScriviBtn()))}`
+        `${big(R.esi, 'l')}${mid(impResto(R))}${impScritte(R) ? impTavola(R) : ''}${row(btn('impG2', 'Un’altra parola a testa', 'pri'), btn('impA', 'Votate subito'), altro(impScriviBtn(), ripBtn()))}`
       );
     return `${big(impTitolo(R), 'l')}${mid(impPerche(R))}<div class="row">${arrivano(R.imp, i => (R.fuori.includes(i) ? '' : '&ensp;<small>mai scoperto</small>'))}</div>${card(tx(R).t, mid(`era la parola${R.reg.inf ? `, ${R.imp.length > 1 ? 'gli infiltrati avevano' : 'l’infiltrato aveva'} <b>${esc(tx(R).s)}</b>` : ''}`, 'mu'), 'l')}${mid(impPuntiT(R), 'mu')}${again()}`;
   },
@@ -593,6 +593,7 @@ const impGiroTel = (R, id) => {
 };
 /* il voto */
 const impVota = R => {
+  ripPrima = null; // un voto nuovo: lo sbaglio di prima non si corregge più
   R.s = 2;
   R.sel = [];
   R.b = null;
@@ -826,6 +827,7 @@ Object.assign(ACT, {
     const R = S.R,
       L = R.sel;
     if (R.s !== 2 || R.b || !L.length) return;
+    ripensabile(R);
     R.sel = [];
     if (L.length > R.posti) return impConta(R, Object.fromEntries(L.map(i => [i, 1])));
     R.out.push(...L);
@@ -856,6 +858,7 @@ Object.assign(ACT, {
   impW: v => {
     const R = S.R;
     if (R.s !== 3) return;
+    ripensabile(R);
     if (+v) {
       R.w = R.top;
       return impFine(R, 'loro', 'parola');

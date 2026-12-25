@@ -607,17 +607,18 @@ G.uno = {
   tv: 'Resta senza carte prima degli altri, e ricordati di dirlo.',
   tempi: { s: 'Per giocare una carta', L: [15, 30, 60], base: 30 },
   parola: 'carte',
-  base: { n: unoMax, m: 0, r22: 0, r44: 0, r42: 0, r24: 0, sf: 0, ob: 0, fi: 0, du: 2, sz: 0, id: 0, pc: 0, pu: 0 },
+  base: { n: unoMax, m: 0, r22: 1, r44: 1, r42: 0, r24: 0, sf: 0, ob: 0, fi: 0, du: 2, sz: 0, id: 0, pc: 0, pu: 0 },
   how: [
     'Sette carte a testa sul telefono. A turno si mette una carta dello stesso colore, dello stesso numero o dello stesso simbolo di quella sul tavolo. I jolly vanno sempre bene.',
     'Chi non può, o non vuole, pesca una carta: se va bene può giocare subito quella, altrimenti tocca a chi viene dopo.',
     'Quando giochi la penultima carta tocca «Uno!». Se te lo dimentichi e qualcuno se ne accorge prima che giochi il prossimo, peschi 2 carte.',
     '«Salta turno» fa saltare chi viene dopo. «Cambia giro» inverte il verso: in due vale come «Salta turno». Il +2 fa pescare 2 carte e saltare il turno.',
+    'A un +2 si può rispondere con un altro +2, a un +4 con un altro +4: le carte si sommano e le pesca tutte chi non risponde.',
     '«Cambia colore» sceglie il colore. Anche il +4, e in più chi viene dopo pesca 4 e salta il turno: ma si può giocare solo se non hai carte del colore sul tavolo.',
     'Se pensi che il +4 sia un bluff tocca «Non ci credo!»: se avevi ragione pesca 4 chi l’ha giocato, se no ne peschi 6 tu.',
     'Vince la mano chi finisce le carte. Se si gioca a punti prende il valore delle carte rimaste agli altri: i numeri valgono quanto c’è scritto, i simboli 20, i jolly 50.',
     'Se la prima carta scoperta è un simbolo vale già per chi comincia. Finito il mazzo si rimischiano gli scarti.',
-    'Queste sono le regole ufficiali. Quelle di casa si scelgono prima di iniziare, in «Altre scelte»: rispondere a un +2 o a un +4, il 7 e lo 0 che scambiano le carte, la carta identica fuori turno e altre.',
+    'Rispondere a un +2 o a un +4 è una regola di casa: nel regolamento si pesca e basta. Si cambia prima di iniziare, in «Altre scelte», come il 7 e lo 0 che scambiano le carte, la carta identica fuori turno e altre.',
     'Si gioca in 10 al massimo. Chi resta fuori fa il tifo dal telefono: 3 punti in classifica a chi vince, 1 a chi ha tifato giusto.',
   ],
   quanti: () => Math.min(unoMax(), Math.max(2, sceltaT('uno', 'n'))),
@@ -643,7 +644,7 @@ G.uno = {
       [
         'Rispondere a +2 e +4',
         UNO_RE.slice(0, 4).some(k => sceltaT('uno', k))
-          ? 'Le carte si sommano e le pesca tutte chi non può rispondere. Un +2 sopra un +4 deve essere del colore chiesto'
+          ? `Le carte si sommano e le pesca tutte chi non risponde.${sceltaT('uno', 'r24') ? ' Un +2 sopra un +4 deve essere del colore chiesto.' : ''} Se non ne toccate nessuna si pesca e basta, come nel regolamento`
           : 'Regolamento ufficiale: non si risponde, si pesca. Toccate quello che volete permettere',
         `<div class="seg">${[
           ['r22', '+2 su +2'],

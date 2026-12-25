@@ -15,7 +15,7 @@ G.mai = {
     'Chi è di turno sceglie la frase dal suo telefono: ne usa una pronta, la scrive, oppure la dice a voce.',
     'Ognuno risponde dal telefono se l’ha fatto o no. Senza telefoni, alza la mano chi l’ha fatto.',
     'La TV mostra chi ha detto sì e chi ha detto no. Uno dei sì, a sorpresa, racconta com’è andata, se gli va.',
-    'Si vince vivendo: 1 punto a chi l’ha fatto.',
+    'Si vince vivendo: 1 punto a chi l’ha fatto, e un sorso se ha scelto di bere.',
   ],
   frasi: {
     inizio: 'Non ho mai',
@@ -27,14 +27,14 @@ G.mai = {
     quantiOpz('mai', 'Quante frasi', 'Una a testa'),
     [
       'Chi l’ha fatto',
-      S.maiC ? 'Prende un punto, e se ha scelto di bere beve un sorso' : 'Prende un punto',
+      S.maiS ? 'Prende un punto, e se ha scelto di bere beve un sorso' : 'Prende un punto',
       seg(
-        'maiC',
+        'maiS',
         [
-          [0, 'Un punto'],
           [1, 'Un punto e un sorso'],
+          [0, 'Un punto'],
         ],
-        S.maiC,
+        S.maiS,
       ),
     ],
   ],
@@ -53,7 +53,7 @@ G.mai = {
         ? `${t}${votoView(R)}`
         : `${t}${mid('Alzi la mano chi l’ha fatto, e toccate i nomi')}${pick(maiRisponde(R))}${btn('maiM', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}`;
     const L = R.si,
-      sorso = S.maiC ? L.filter(i => P(i)?.beve) : [];
+      sorso = S.maiS ? L.filter(i => P(i)?.beve) : [];
     return `${t}<div class="halves"><div>${big('L’ha fatto')}<p class="n" data-conta="${L.length}">${L.length}</p><div class="row ${L.length > 6 ? 'many' : ''}">${arrivano(L)}</div></div><div>${big('Mai')}<p class="n" data-conta="${R.no.length}">${R.no.length}</p><div class="row ${R.no.length > 6 ? 'many' : ''}">${arrivano(R.no)}</div></div></div>${mid(
       !L.length
         ? 'Siete tutti dei santi. O dei bugiardi.'
@@ -72,7 +72,7 @@ G.mai = {
       L.length === 1 ? 'Solo tu!' : R.chi === id ? 'Racconta tu' : 'L’hai fatto anche tu',
       [
         L.length === 1 || R.chi === id ? 'Adesso vogliono sapere com’è andata.' : `Racconta ${name(R.chi)}.`,
-        S.maiC && P(id)?.beve ? 'E bevi un sorso.' : '',
+        S.maiS && P(id)?.beve ? 'E bevi un sorso.' : '',
       ]
         .filter(Boolean)
         .join('\n'),
@@ -89,8 +89,8 @@ G.mai = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  maiC: v => {
-    S.maiC = +v;
+  maiS: v => {
+    S.maiS = +v;
   },
   maiV: () => {
     const R = S.R,
@@ -111,6 +111,7 @@ Object.assign(ACT, {
   },
   maiM: () => {
     const R = S.R;
+    ripensabile(R);
     R.no = maiRisponde(R)
       .map(p => p.id)
       .filter(i => !R.sel.includes(i));

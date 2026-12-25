@@ -68,7 +68,7 @@ const T = (n, c, x = '') => {
   T('sorteggio: due nomi diversi tra i quattro', new Set(await esce()).size === 2);
 
   await J(() => apre({ fra: ['si', 'no'], nomi: { si: 'Vale', no: 'Non vale' }, chi: 'La parola vale?', esito: null }));
-  T('anche tra due risposte', /Pari: Vale e Non vale/.test(await p.innerText('#app')));
+  T('anche tra due risposte', /Siete pari/.test(await p.innerText('#app')));
   await p.click('[data-a=pariS] >> nth=1');
   T('la risposta si conferma con il suo nome', (await p.innerText('[data-a=pariOk]')) === 'Non vale');
   await p.click('[data-a=pariM]');

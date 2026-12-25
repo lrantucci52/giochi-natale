@@ -37,7 +37,7 @@ REGOLE.tabu = {
       'Fare gesti, indicare oggetti o fare rumori con la bocca. Cantare invece si può.',
     ]],
     ['Punti', [
-      'Parola indovinata: 1 punto a voi. Taboo e passo: 1 punto a ognuna delle altre squadre, se non avete scelto diverso.',
+      'Parola indovinata: 1 punto a voi. Taboo: 1 punto a ognuna delle altre squadre. Il passo non costa niente, se non avete scelto diverso.',
       'La carta rimasta a metà quando finisce il tempo non conta.',
       'A fine turno le carte appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
     ]],
@@ -48,12 +48,12 @@ REGOLE.tabu = {
   ],
   scelte: [
     { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno parla almeno una volta, come nella scatola, ma mai più di 6 turni a squadra.' },
-    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
+    { t: 'Taboo e passo', o: [['Punto agli altri', 'ogni Taboo dà 1 punto a ogni altra squadra, il passo è gratis'], ['Anche il passo', 'ogni Taboo e ogni passo danno 1 punto a ogni altra squadra, come nella scatola'], ['1 in meno', 'il Taboo toglie 1 punto a voi, il passo è gratis']] },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Tempo', s: 'Quanto dura un turno.' },
   ],
   nostre: [
-    'Nella scatola i passo sono senza limite, perché ognuno regala un punto agli altri. Qui di solito sono 3: si può cambiare.',
+    'Nella scatola i passo sono senza limite, ma ognuno regala un punto agli altri. Qui di solito sono gratis, e al massimo 3 per turno: si può cambiare.',
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
@@ -170,7 +170,7 @@ REGOLE.chi = {
       'Invece della domanda si può tentare il nome. Attenti: chi sbaglia ha perso, se non avete scelto diverso. Se resta in gioco una squadra sola, vince lei.',
     ]],
     ['Chi vince', [
-      'Chi indovina il nome per primo. Il giro però si completa: se nello stesso giro ci riesce anche un altro, si vince insieme.',
+      'Chi indovina il nome per primo. La partita finisce lì: gli altri non hanno un altro turno.',
       'In classifica: 3 punti a chi vince.',
     ]],
   ],
@@ -348,7 +348,8 @@ REGOLE.numero = {
   chi: 'Da 2 persone. Giocano tutti insieme.',
   parti: [
     ['Come si gioca', [
-      'La risposta alla domanda è sempre un numero. Ognuno scrive il suo sul telefono, in segreto.',
+      'La risposta alla domanda è sempre un numero. L’unità è scritta sotto la domanda e accanto al campo: metri, anni, milioni di euro.',
+      'Ognuno scrive il suo sul telefono, in segreto.',
       'Poi appaiono tutti insieme, dal più vicino al più lontano.',
     ]],
     ['Punti', [
@@ -391,7 +392,7 @@ REGOLE.cinque = {
       'Chi risponde deve dire tre cose diverse e finire l’ultima prima del suono.',
     ]],
     ['Chi dà l’ok', [
-      'Di solito gli altri votano se le tre risposte valgono, e in parità valgono. Oppure decide uno solo: si sceglie prima di iniziare.',
+      'Di solito gli altri votano se le tre risposte valgono. In parità ci si mette d’accordo o si lancia la moneta. Oppure decide uno solo: si sceglie prima di iniziare.',
       'Chi risponde non giudica mai se stesso. A squadre giudicano gli avversari.',
       'Se ha deciso uno solo e ha detto di no, chi ha risposto può chiedere il voto di tutti, una volta. Vale quello.',
       'Se siete in dubbio su una risposta, si può controllare su internet.',
@@ -490,7 +491,8 @@ REGOLE.lupus = {
       'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
       'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
-      'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta. Se può votare una persona sola, decide lei.',
+      'Se sono pari per un posto al ballottaggio, o alla fine, il villaggio si mette d’accordo a voce. Se non ci riesce si tira a sorte.',
+      'Se al ballottaggio può votare una persona sola, decide lei.',
     ]],
     ['Chi esce', [
       'Non parla più, non fa segni e non dice chi era. Il suo ruolo resta segreto fino alla fine.',
@@ -521,7 +523,7 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
     { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno. Se non avete tutti il telefono si scrive su un biglietto']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
@@ -532,7 +534,7 @@ REGOLE.lupus = {
   ],
   nostre: [
     'Nella scatola i lupi colpiscono già la prima notte. Qui di solito no, ma si può scegliere.',
-    'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui decide la sorte.',
+    'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui ci si mette d’accordo, oppure decide la sorte.',
     'Nella scatola al ballottaggio si vota di nascosto. Qui si vede chi vota chi, ma si può scegliere «Segreto».',
     'Nella scatola da 20 giocatori il gufo diventa letale. Qui resta uguale.',
     'Strega, cacciatore e la regola della guardia che cambia persona non sono nella scatola base: sono varianti molto usate.',
@@ -597,13 +599,13 @@ REGOLE.mai = {
       'La TV mostra chi ha risposto sì. Uno di loro, a sorpresa, racconta com’è andata, se gli va.',
       'Chi ha scritto o detto la frase, per quella volta non risponde.',
     ]],
-    ['Punti', ['1 punto a chi l’ha fatto.']],
+    ['Punti', ['1 punto a chi l’ha fatto. Se ha scelto di bere, anche un sorso.']],
   ],
   scelte: [
     { t: 'Quante frasi', s: 'Quanto dura il giro.' },
-    { t: 'Chi l’ha fatto', o: [['Un punto', 'prende un punto e basta'], ['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso']] },
+    { t: 'Chi l’ha fatto', o: [['Un punto e un sorso', 'prende un punto, e se ha scelto di bere beve anche un sorso'], ['Un punto', 'prende un punto e basta']] },
   ],
-  nostre: ['Di solito si abbassa un dito, o si beve, ogni volta che uno l’ha fatto. Qui invece si prende un punto.'],
+  nostre: ['Nel gioco classico chi l’ha fatto abbassa un dito o beve. Qui prende anche un punto, e beve solo chi ha scelto di bere.'],
   fonte: ['Non ho mai (Never have I ever)', 'https://en.wikipedia.org/wiki/Never_have_I_ever'],
 };
 REGOLE.bevi = {
@@ -614,7 +616,7 @@ REGOLE.bevi = {
       'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
       'Se è scritta o suggerita, la domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
       'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
-      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, in parità vale, e conta quel voto. In due non si può.',
+      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, e conta quel voto. In due non si può.',
     ]],
     ['Bere', [
       'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
@@ -633,7 +635,7 @@ REGOLE.bevi = {
     { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
     { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
     { t: 'Quanto ci pensa', o: [['Quanto vuole', 'decide con calma se rispondere o bere'], ['10 s', 'se il tempo finisce, beve'], ['20 s', 'un po’ più di calma, poi beve']] },
-    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
+    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità ci si mette d’accordo, o moneta']] },
     { t: 'Quante domande', s: 'Quanto dura il giro.' },
   ],
   nostre: [
@@ -888,9 +890,9 @@ REGOLE.sfide = {
     ['Il turno', [
       'Escono due sfidanti e una prova, uguale per tutti e due. Se manca un oggetto si cambia prova.',
       'Si parte insieme e si hanno {tempo}. Se finite prima, si tocca «Finita».',
-      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti.',
+      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti. Se i due sfidanti sono pari ci si mette d’accordo, o si lancia la moneta.',
     ]],
-    ['Punti', ['2 punti a chi vince. Se è parità, 1 a testa.']],
+    ['Punti', ['2 punti a chi vince. Se vince «Parità», 1 a testa.']],
   ],
   scelte: [
     { t: 'Tempo', s: 'Quanto dura la sfida.' },

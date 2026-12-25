@@ -266,7 +266,26 @@ const guida = R => {
       ],
     };
   if (R.s === 'esito') return { t: 'I voti', fai: 'Sono sulla TV.', b: [['lupEs', '', 'Avanti', 'pri']] };
-  if (R.s === 'moneta') return { t: 'Pari merito', leggi: L.leggi ?? L.frase, fai: 'Decide la sorte: guardate la TV.' };
+  if (R.s === 'pari') {
+    const p = R.pari;
+    return {
+      t: 'Pari merito',
+      leggi: L.leggi ?? L.frase,
+      ...(p.presi
+        ? { fai: 'Decide la sorte: guardate la TV.' }
+        : {
+            fai: `${p.chi} Se si mettono d’accordo tocca ${p.posti > 1 ? `${p.posti} nomi` : 'il nome'}, se no tira a sorte.`,
+            na: 'pariS',
+            o: gente(p.fra.map(P)),
+            nomi: 1,
+            sel: p.sel,
+            b: [
+              ...(p.sel.length === p.posti ? [['pariOk', '', pariEsito(p, p.sel), 'pri']] : []),
+              ['pariM', '', p.fra.length === 2 ? 'Lancia la moneta' : 'Tira a sorte', ''],
+            ],
+          }),
+    };
+  }
   if (R.b?.turno) {
     const i = R.b.who[0];
     return {

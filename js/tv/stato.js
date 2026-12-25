@@ -145,7 +145,7 @@ const fresh = () => ({
   chiN: 'perso', // Indovina chi: chi sbaglia il nome ha 'perso' oppure 'salta' un turno
   kat: {}, // categorie scelte, gioco per gioco (js/tv/estrazioni.js)
   ok: {}, // chi dà l'ok alle risposte a voce, gioco per gioco (js/tv/prima.js)
-  maiC: 0, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
+  maiS: 1, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
   proV: 0, // Chi è più probabile: 1 se dopo il voto si vede chi ha votato la persona al primo posto
   sorso: {}, // gioco: 1 se dopo il voto qualcuno beve un sorso (js/tv/sorso.js)
   verT: 0, // Vero o falso: 1 se si dicono due verità e una bugia
@@ -158,7 +158,7 @@ const fresh = () => ({
   tomR: 0, // Tombola: 1 se non si vincono due premi con la stessa riga
   tomB: 0, // Tombola: 1 se c'è anche il tombolino
   intRad: 0, // L'intesa vincente: 1 se si può raddoppiare
-  tabP: 'loro', // Taboo: ogni Taboo e ogni passo danno un punto agli altri, oppure 'meno' (il Taboo ne toglie uno a chi parla)
+  tabP: 'loro', // Taboo: ogni Taboo dà un punto agli altri ('scatola': anche ogni passo), oppure 'meno' (ne toglie uno a chi parla)
   sec: 60,
   bombaM: 'tel',
   miccia: 'm', // La bomba: corta, media o lunga

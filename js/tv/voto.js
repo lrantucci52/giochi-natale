@@ -154,9 +154,11 @@ Object.assign(ACT, {
   },
   dueM: () => {
     const R = S.R;
+    ripensabile(R);
     meta1(R, Object.fromEntries(here().map(p => [p.id, R.sel.includes(p.id) ? 'a' : 'b'])), R.g === 'lati' ? 3 : 0);
   },
   uno: v => {
+    ripensabile(S.R);
     give([v], 1);
     S.R.s = 3;
   },

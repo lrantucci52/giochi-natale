@@ -124,6 +124,7 @@ node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del g
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/casi-rari.js                      premi doppi, pausa, segreti senza telefoni, telefono nuovo, «Serata soft» a metà
+node tests/ripensa.js                        «Ho sbagliato a toccare»: la scelta torna e i punti si sistemano, gioco per gioco
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
 node tests/burraco.js                        Burraco: giochi validi, pozzetti, chiusura, conto, 600 partite con un arbitro a parte, telefoni, misure
 node tests/mazzi.js                          Giochi di carte uno dopo l'altro sullo stesso telefono: ogni carta è del mazzo giusto
@@ -134,6 +135,7 @@ node tests/ripresa.js                        «Serata di prima» e copia su file
 node tests/profili.js                        Due persone sullo stesso telefono: voti, carte, segreti divisi, il telefono scarico che torna
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/arbitro-poker.js 40 · arbitro-scopa.js 200 · arbitro-burraco.js 200    un arbitro a parte rifà ogni conto e lo confronta con il sito
+node tests/impostore.js                      L’impostore: 1500 partite contro il regolamento, poi telefoni veri (SOLO=arbitro o SOLO=telefoni)
 node tests/pari.js                           la parità: accordo, moneta, sorteggio, chi se ne va, pagina ricaricata
 node tests/arbitro-voti.js 100                i giochi a voto e a punti: 20 giochi, voti a caso, conti rifatti dal regolamento; estrazioni, sorsi e tempo per decidere
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure

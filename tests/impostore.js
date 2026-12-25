@@ -414,6 +414,14 @@ const telefoni = async b => {
   await J(() => (ACT.impW(0), render()));
   T('sbagliata: avete vinto', (await legge(F[0], 'Avete vinto!')) && (await legge(F[2], 'Hai perso')));
   await foto('fine-voi');
+  await p.click('[data-a=altroA]');
+  await p.click('[data-a=ripensa]');
+  T(
+    '«Ho sbagliato a toccare»: si torna alla domanda, senza i punti',
+    await J(() => S.R.s === 3 && S.people.every(x => !x.pts)),
+    await J(() => [S.R.s, S.people.map(x => x.pts)]),
+  );
+  await J(() => (ACT.impW(0), render()));
   await F[0].screenshot({ path: OUT + 'imp-fine-tel.png' });
 
   /* due impostori, voto a due nomi, una sola possibilità */

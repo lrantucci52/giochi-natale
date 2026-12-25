@@ -65,7 +65,7 @@ const pariView = R => {
     pochi = p.fra.length < 6;
   if (p.presi)
     return `${big(p.fra.length === 2 ? 'Decide la moneta' : 'Decide la sorte', 'l')}${monetaGira(R, p.fra, p.presi, p.nomi)}<p class="big l dopoSorte" style="${monetaDa(R)}">${pariEsito(p, p.presi)}</p>${monetaOdds(p.fra)}`;
-  return `${big(pochi ? `Pari: ${esc(pariNomi(p, p.fra))}` : `Siete pari in ${p.fra.length}`, 'l')}${mid(`Mettetevi d’accordo a voce. ${p.chi}${p.posti > 1 ? ` Toccate ${p.posti} nomi.` : ''}`)}${`<div class="row ${p.fra.length > 14 ? 'many' : ''}">${p.fra.map(i => (p.nomi?.[i] ? `<button class="chip nudo" data-a="pariS" data-v="${esc(i)}" aria-pressed="${p.sel.includes(i)}">${esc(p.nomi[i])}</button>` : chip(i, 'pariS', p.sel.includes(i)))).join('')}</div>`}${row(
+  return `${big(p.nomi ? 'Siete pari' : pochi ? `Pari: ${esc(pariNomi(p, p.fra))}` : `Siete pari in ${p.fra.length}`, 'l')}${mid(`Mettetevi d’accordo a voce. ${p.chi}${p.posti > 1 ? ` Toccate ${p.posti} nomi.` : ''}`)}${`<div class="row ${p.fra.length > 14 ? 'many' : ''}">${p.fra.map(i => (p.nomi?.[i] ? `<button class="chip nudo" data-a="pariS" data-v="${esc(i)}" aria-pressed="${p.sel.includes(i)}">${esc(p.nomi[i])}</button>` : chip(i, 'pariS', p.sel.includes(i)))).join('')}</div>`}${row(
     p.sel.length === p.posti ? btn('pariOk', pariEsito(p, p.sel), 'pri') : '',
     btn('pariM', p.fra.length === 2 ? 'Lancia la moneta' : 'Tira a sorte'),
   )}`;
@@ -73,7 +73,10 @@ const pariView = R => {
 const pariTel = R =>
   R.pari.presi
     ? attendi(R.pari.fra.length === 2 ? 'Decide la moneta' : 'Decide la sorte', 'Guarda la TV.')
-    : attendi(`Pari: ${pariNomi(R.pari, R.pari.fra)}`, 'Mettetevi d’accordo a voce. Se non ci riuscite, si tira a sorte.');
+    : attendi(
+        R.pari.nomi ? 'Siete pari' : `Pari: ${pariNomi(R.pari, R.pari.fra)}`,
+        'Mettetevi d’accordo a voce. Se non ci riuscite, si tira a sorte.',
+      );
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
