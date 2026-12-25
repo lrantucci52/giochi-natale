@@ -83,7 +83,9 @@ const MOMENTI = {
   ],
   impostore: [
     [`R.s===0`, `!!m.querySelector('.hold')`, tieni],
-    [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    // senza le parole inventate dai telefoni di prova
+    [`R.s===1&&R.t===2&&!Object.keys(R.par).length`, tu],
+    [`${votano(2)}&&!Object.keys(R.par).length`, `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
   ],
   lupus: [
     [`R.s==='ruoli'&&lupTel()`, `!!m.querySelector('.copre.grande')`, `m.querySelector('.copre.grande').click()`],

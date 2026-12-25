@@ -462,7 +462,7 @@ const impTavola = (R, modo = '') => {
           ),
     turni = R.s === 1 && R.reg.par !== 'insieme',
     n = fila.length;
-  return `<div class="posti ${n > 14 ? 'tanti' : n > 10 ? 'molti' : ''} ${modo}">${fila
+  return `<div class="posti ${n > 14 ? 'tanti' : n > 10 ? 'molti' : ''} ${modo}" style="--col:${n < 6 ? n : Math.ceil(n / 2)}">${fila
     .map((i, k) => {
       const fuori = R.fuori.includes(i),
         fatto = turni ? k < R.t : R.s === 1 && !!R.par[i]?.[impK(R)],
