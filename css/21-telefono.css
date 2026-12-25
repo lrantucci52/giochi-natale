@@ -20,6 +20,20 @@ header button {
   text-align: left;
   min-height: 44px;
 }
+/* un nome lungo si accorcia, i tasti restano interi */
+header button:first-child {
+  min-width: 0;
+}
+header button .av,
+header .apricm,
+header .libro {
+  flex: none;
+}
+header .mio {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 header .per {
   display: grid;
   text-align: left;
@@ -35,6 +49,12 @@ header .p {
   color: var(--mu);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  header .apricm ~ .p span {
+    display: none;
+  }
 }
 main {
   flex: 1;

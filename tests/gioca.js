@@ -19,6 +19,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   const p = await L.tv(b);
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
+  if (process.env.LUCE)
+    await p.evaluate(() => {
+      S.tema = 'light';
+      render();
+    });
   const cod = await p.evaluate(() => S.net.codice);
   const tel = [];
   for (let i = 0; i < NT; i++) {
@@ -89,6 +94,17 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await att(150);
       await tel[i].screenshot({ path: `${OUT}/tel_${k}.png` });
       if (L.CATTIVI) (await L.pulita(tel[i])).forEach(x => note('telefono ' + k, x));
+      for (const [j, f] of tel.slice(0, 6).entries()) {
+        const x = await f.evaluate(() => {
+          const l = [...document.querySelectorAll('body *')].filter(e => {
+            const q = e.getBoundingClientRect();
+            return !e.children.length && e.textContent.trim() && q.width && q.height && (q.left < -1 || q.right > innerWidth + 1);
+          });
+          return document.scrollingElement.scrollWidth > innerWidth + 1 ? 'largo ' + (l[0]?.textContent.slice(0, 40) || '') : '';
+        });
+        if (x) console.log('  grafica telefono', k, x);
+        if (process.env.TUTTI && j < 4) await f.screenshot({ path: `${OUT}/tel${j}_${k}.png` });
+      }
     }
   };
   if (process.env.SEGRETI) await p.evaluate(`(${require('./segreti-regole')})()`);

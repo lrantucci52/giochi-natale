@@ -102,6 +102,9 @@ const finte = c =>
   });
 // VP=820x1180 lo schermo principale è un tablet (o un telefono) invece della TV
 const VP = process.env.VP?.split('x').map(Number);
+// TP=320x568 un telefono piccolo, LUCE=1 il tema chiaro ovunque
+const TP = process.env.TP?.split('x').map(Number),
+  LUCE = process.env.LUCE;
 const tv = async (b, o = {}) => {
   const c = await b.newContext({
     viewport: o.vp || (VP ? { width: VP[0], height: VP[1] } : { width: 1920, height: 1080 }),
@@ -126,11 +129,11 @@ const tv = async (b, o = {}) => {
 };
 const phone = async (b, cod, nome, o = {}) => {
   const c = await b.newContext({
-    viewport: o.vp || { width: 390, height: 760 },
+    viewport: o.vp || (TP ? { width: TP[0], height: TP[1] } : { width: 390, height: 760 }),
     deviceScaleFactor: 1,
     hasTouch: true,
     isMobile: true,
-    colorScheme: o.light ? 'light' : 'dark',
+    colorScheme: o.light || LUCE ? 'light' : 'dark',
   });
   await finte(c);
   const p = await c.newPage();

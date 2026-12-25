@@ -30,7 +30,9 @@ const disegna = () => {
               },
             },
             av(s.me.n, s.me.id, s.me.av),
-            s.me.per ? el('span', { class: 'per' }, s.me.n, el('small', {}, 'per ' + s.me.per)) : s.me.n,
+            s.me.per
+              ? el('span', { class: 'per' }, s.me.n, el('small', {}, 'per ' + s.me.per))
+              : el('span', { class: 'mio' }, s.me.n),
           ),
           // chi comanda: i pulsanti della TV si aprono anche mentre si vota o si scrive
           s.cm && (modifica === 'comandi' || (!['attesa', 'idea'].includes(s.v) && !modifica))
@@ -51,7 +53,7 @@ const disegna = () => {
             : '',
           // le regole del gioco, sempre a portata di mano: prima e durante
           s.me.rg ? libretto() : '',
-          el('span', { class: 'p' }, s.me.pts + (Math.abs(s.me.pts) === 1 ? ' punto' : ' punti')),
+          el('span', { class: 'p' }, String(s.me.pts), el('span', {}, Math.abs(s.me.pts) === 1 ? ' punto' : ' punti')),
         ]
       : []),
   );
