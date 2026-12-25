@@ -1,0 +1,217 @@
+/* TV: i mimi (js/giochi/mimi.js), le squadre di qua e di là e il gioco in mezzo */
+.mimi {
+  display: grid;
+  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) minmax(13rem, 17rem);
+  gap: 2rem;
+  align-items: stretch;
+  width: 100%;
+  flex: 1;
+}
+.mimc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3rem;
+  min-width: 0;
+}
+.mimlato {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.mimsq {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.6rem 1.1rem;
+  border-radius: var(--r-l);
+  background: var(--card);
+  text-align: center;
+  transition: background 0.4s;
+}
+.mimsq.su {
+  background: color-mix(in srgb, var(--h) 26%, var(--card));
+  box-shadow: inset 0 0 0 0.2rem var(--h);
+}
+.mimsq h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.mimsq small {
+  color: var(--mu);
+  font-size: 1.05rem;
+}
+.mimsq.su small {
+  color: var(--tx);
+}
+.mimn {
+  font-size: 5.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.mimn.ore {
+  font-size: 3.2rem;
+}
+.mimgiri {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.mimgiri i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--c3);
+}
+.mimgiri .si {
+  background: var(--h);
+}
+.mimsq ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.1rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}
+.mimsq li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.3rem;
+  border-radius: 99px;
+  font-weight: 500;
+}
+.mimsq li span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mimsq .ora {
+  background: var(--h);
+  color: #fff;
+  font-weight: 700;
+}
+.mimi.piu .mimsq {
+  padding: 1.1rem 0.9rem;
+}
+.mimi.piu .mimn {
+  font-size: 3.4rem;
+}
+.mimi.piu .mimn.ore {
+  font-size: 2.4rem;
+}
+.mimris {
+  font-size: clamp(56px, 7rem, 300px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+/* tante squadre: in fila sotto */
+.mimi.tante {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.mimfila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.mimfila .mimsq {
+  grid-template-columns: auto auto;
+  column-gap: 0.7rem;
+  padding: 0.5rem 1rem;
+  align-items: center;
+}
+.mimfila h3 {
+  font-size: 1.1rem;
+}
+.mimfila .mimn,
+.mimfila .mimn.ore {
+  font-size: 1.5rem;
+}
+.mimfila small,
+.mimfila .mimgiri {
+  display: none;
+}
+/* parole a caso (js/tv/parole-caso.js) */
+.pescate {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.3rem;
+}
+.cartello {
+  width: min(100%, 64rem);
+  min-height: 15rem;
+  padding: 1.6rem 2rem;
+  border-radius: var(--r-l);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  text-align: center;
+}
+.cartello .av {
+  font-size: 2.6rem;
+}
+.cartello.n1 .big {
+  font-size: clamp(36px, 5.6rem, 260px);
+}
+.cartello.n3 .big {
+  font-size: clamp(24px, 3rem, 140px);
+}
+.cartello.n5 {
+  gap: 0.5rem;
+}
+.cartello.n5 .big {
+  font-size: clamp(20px, 2.1rem, 100px);
+}
+.pescate .lista {
+  width: min(100%, 48rem);
+}
+.pescate .partipi {
+  max-width: 64rem;
+}
+.pescate .partipi .chip[aria-pressed="true"] {
+  background: var(--tx);
+  color: var(--bg);
+}
+@media (max-width: 1000px) {
+  .mimi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+  }
+  .mimi:not(.tante) .mimc {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .mimsq {
+    padding: 0.9rem 0.6rem;
+  }
+  .mimsq ul {
+    display: none;
+  }
+  .mimn {
+    font-size: 3rem;
+  }
+  .mimn.ore,
+  .mimi.piu .mimn.ore {
+    font-size: 2rem;
+  }
+}

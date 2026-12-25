@@ -33,6 +33,7 @@ const TIT = {
   premi: 'Premi',
   ruota: 'La ruota',
   dadi: 'I dadi',
+  parole: 'Parole a caso',
   fine: 'Fine della serata',
 };
 const topView = () => {

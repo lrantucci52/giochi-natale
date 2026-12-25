@@ -19,6 +19,7 @@
       "css/19-panno.css",
       "css/23-uno.css",
       "css/24-fiches.css",
+      "css/25-mimi.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -64,6 +65,7 @@
       "js/testi/sapientoni.js",
       "js/testi/nomi.js",
       "js/testi/tabu.js",
+      "js/testi/mimi.js",
       "js/testi/oca.js",
       "js/testi/cavalli.js",
       "js/testi/trivia.js",
@@ -112,6 +114,7 @@
       "js/tv/missione.js",
       "js/tv/premi.js",
       "js/tv/ruota.js",
+      "js/tv/parole-caso.js",
       "js/tv/scena.js",
       "js/tv/dadi.js",
       "js/tv/sfidanti.js",
@@ -153,6 +156,7 @@
       "js/giochi/meme.js",
       "js/giochi/nomi.js",
       "js/giochi/tabu.js",
+      "js/giochi/mimi.js",
       "js/giochi/oca-tavolo.js",
       "js/giochi/oca.js",
       "js/giochi/cavalli.js",

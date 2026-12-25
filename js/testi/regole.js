@@ -57,6 +57,67 @@ REGOLE.tabu = {
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
+REGOLE.mimi = {
+  scopo: 'Far indovinare le parole alla propria squadra usando solo il corpo.',
+  chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si fanno le squadre. Quale comincia lo decide il caso.',
+      'Si sceglie se giocare con il timer o con il cronometro.',
+      'Serve almeno un telefono: la parola non appare mai sulla TV.',
+    ]],
+    ['Il turno', [
+      'Le squadre giocano una alla volta, e ogni volta mima una persona diversa.',
+      'Chi mima vede la parola sul telefono. La vedono anche le altre squadre, che controllano.',
+      'I compagni dicono tutto quello che viene in mente: sbagliare non costa niente. Le altre squadre non suggeriscono.',
+      'Bisogna dire la parola giusta. Se la frase è lunga basta il senso con le parole principali, ma i titoli di film e serie vanno detti interi.',
+      '«Indovinata» la può toccare chi mima, una squadra che controlla, o chi è al computer.',
+      'Una parola troppo difficile si può saltare con «Passo». Il tempo non si ferma.',
+    ]],
+    ['Con il timer', [
+      'Appena una parola è indovinata ne arriva un’altra, finché non finisce il tempo.',
+      'Ogni parola indovinata è 1 punto. Quella rimasta a metà non conta.',
+      'A fine turno le parole appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
+    ]],
+    ['Con il cronometro', [
+      'In ogni turno si indovina una parola sola. Il cronometro parte dopo il 3, 2, 1 e si ferma quando la dite.',
+      'Si segna il tempo che ci avete messo. Se arrivate al tempo massimo senza indovinare, si segna quello.',
+      'I tempi di tutti i turni si sommano.',
+    ]],
+    ['Che cosa non si può fare', [
+      'Parlare, o muovere le labbra per far leggere la parola.',
+      'Indicare o usare oggetti e persone della stanza.',
+      'Disegnare lettere nell’aria o fare lo spelling con le dita.',
+      'Se succede, chi controlla tocca «Non vale»: la parola è annullata, non dà punti e ne arriva un’altra. Il tempo non si ferma.',
+    ]],
+    ['I gesti che si possono usare', [
+      'Quante parole sono: si alzano le dita. Poi si alzano di nuovo per dire quale si sta mimando.',
+      'Quante sillabe: le dita appoggiate sull’avambraccio.',
+      'Film: si gira la manovella di una cinepresa. Serie: si disegna un rettangolo con gli indici.',
+      'Assomiglia a, o fa rima con: si tocca l’orecchio.',
+      'Parola corta: indice e pollice vicini. Ci siete quasi: la mano fa segno di venire avanti.',
+      'Giusto: un dito sul naso e l’altro verso chi l’ha detto.',
+    ]],
+    ['Chi vince', [
+      'Con il timer la squadra con più punti. Con il cronometro quella che in tutto ci ha messo meno.',
+      'Se in testa sono pari, un turno di spareggio a testa: fate mimare chi è più bravo. Ancora pari: vincono insieme.',
+      'In classifica: 3 punti a ognuno della squadra che vince.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Timer o cronometro', o: [['Timer', 'più parole possibili prima che finisca il tempo'], ['Cronometro', 'una parola a turno, e vince chi ci mette meno']] },
+    { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno mima almeno una volta, ma mai più di 6 turni a squadra.' },
+    { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
+    { t: 'Rumori', o: [['Vietati', 'bocca chiusa, si usa solo il corpo'], ['Permessi', 'si possono fare versi e rumori, ma mai parole']] },
+    { t: 'Che cosa si mima', o: [['Un po’ di tutto', 'tutte le categorie insieme']] },
+    { t: 'Tempo', s: 'Con il timer, quanto dura un turno. Con il cronometro, quanto avete al massimo per una parola.' },
+  ],
+  nostre: [
+    'Nel gioco classico le parole le scrivono gli avversari sui bigliettini. Qui le sceglie il sito.',
+    'Di solito si può passare una volta sola per turno. Qui 3: si può cambiare.',
+  ],
+  fonte: ['Mimi (Charades), regole del gioco classico', 'https://cs.umd.edu/~nau/misc/charades.html'],
+};
 REGOLE.intesa = {
   scopo: 'In due si costruisce una frase, una parola a testa, per far indovinare la parola al terzo.',
   chi: 'Terzetti: servono almeno 3 persone. Con le squadre, almeno 3 per squadra.',

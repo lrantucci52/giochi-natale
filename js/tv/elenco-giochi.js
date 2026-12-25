@@ -6,10 +6,10 @@ const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'soldi']],
-  squadre: ['A squadre', ['tabu', 'intesa', 'canta', 'chi', 'navale']],
+  squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide', 'ridere']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'tressette', 'poker']],
-  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'libero', 'premi']],
+  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
 const FRASI_G = {
   oca: 'Tirate i dadi, muovete la vostra oca e fate quello che dice la casella',
@@ -32,6 +32,7 @@ const FRASI_G = {
   conosci: 'Una domanda su uno di voi: chi lo conosce meglio?',
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
+  mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
   intesa: 'In due danno una parola a testa, il terzo indovina',
   canta: 'Canticchia a bocca chiusa, gli altri trovano la canzone',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
@@ -53,6 +54,7 @@ const FRASI_G = {
   libero: 'Un gioco che non c’è qui: segnate voi chi vince',
   ruota: 'Estrae una persona, un sì o no, o quello che scrivete voi',
   dadi: 'Da uno a sei dadi, quando non li avete a portata di mano',
+  parole: 'Una parola a caso per i vostri giochi, anche segreta sul telefono',
   premi: 'Quanti soldi ci sono e come si dividono',
 };
 // quanto dura circa, in minuti: una partita, oppure un giro per tutti
@@ -77,6 +79,7 @@ const DURATE = {
   conosci: 15,
   soldi: 10,
   tabu: 15,
+  mimi: 15,
   intesa: 15,
   canta: 10,
   chi: 15,
@@ -113,6 +116,13 @@ const TINFO = {
     c: '#0f8f8c',
   },
   dadi: { n: 'I dadi', sub: 'Lanciali qui', cerca: 'dado lancio lanciare numero caso', ic: 'dice-5', c: '#0a7fd6' },
+  parole: {
+    n: 'Parole a caso',
+    sub: 'Per i vostri giochi',
+    cerca: 'generatore di parole parola casuale sorteggio mimi impiccato indovinare estrarre',
+    ic: 'whole-word',
+    c: '#7a55c7',
+  },
   premi: { n: 'Premi in soldi', sub: 'Quanto a testa', cerca: 'montepremi euro quota vincita', ic: 'trophy', c: '#b8860b' },
 };
 const TILES = Object.values(TIPI)
@@ -120,7 +130,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli mai tabu impostore nomi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni canta chi stress tris sfide'.split(
+  'oca meme cavalli mai tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni canta chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

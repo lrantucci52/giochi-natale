@@ -21,6 +21,14 @@ const F = {
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],
   ],
+  mimi: [
+    ['performing_arts', 215, 210, 290, -8],
+    ['shushing_face', 395, 255, 220, 8],
+  ],
+  parole: [
+    ['speech_balloon', 250, 200, 310, -4],
+    ['game_die', 390, 275, 190, 10],
+  ],
   impostore: [
     ['magnifying_glass_tilted_left', 170, 270, 200, -8],
     ['disguised_face', 350, 215, 300, 6],
