@@ -20,7 +20,7 @@ const ESEMPI = {
  "soldi": "“Per 500 € leccheresti un cartello stradale?” Otto dicono Sì, due dicono No: 1 punto a ognuno degli otto.",
  "conosci": "“Che voto dà Marco alla propria vita?” Marco sceglie “8” in segreto. Anna e Luca scelgono “8”: 1 punto a testa.",
  "completa": "“Il mio ex era come…” Sulla TV appare “una multa: arriva quando meno te l’aspetti”, senza nome. Si vota chi l’ha scritta: 1 punto a chi indovina.",
- "bomba": "La categoria è “Cose rosse”. Anna dice “Pomodoro” e passa la bomba. Luca dice “Ferrari” e la passa. Scoppia in mano a Sara: 1 punto in meno a Sara.",
+ "bomba": "La categoria è “Cose rosse”. Anna dice “pomodoro” e passa. Luca dice “mela”, ma era già stata detta: due contestano e la bomba torna a Luca, che dice “Ferrari”. Scoppia in mano a Sara: Sara è fuori.",
  "chi": "“Il vostro è una donna?” “No.” Abbassate tutte le donne, poi tocca agli altri. Al posto della domanda potete dire un nome: se è quello vincete, se no siete fuori.",
  "navale": "Dite “C4”: colpito, e tirate ancora. “C5”: affondata, e chi ha perso la nave fa una mini penitenza. “F2”: acqua, tocca agli altri.",
  "sapientoni": "Luca sceglie Cibo da 300 e risponde giusto: 300 punti. Se sbaglia, ne perde 300. Poi sceglie il prossimo.",

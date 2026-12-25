@@ -845,25 +845,55 @@ REGOLE.nomi = {
   fonte: ['Nomi, cose, città: le regole', 'https://www.nostrofiglio.it/giochi/nomi-cose-citta'],
 };
 REGOLE.bomba = {
-  scopo: 'Dire una parola della categoria e liberarsi della bomba prima che scoppi.',
+  scopo: 'Dire una cosa giusta e liberarsi della bomba prima che scoppi.',
   chi: 'Da 2 persone, meglio da 4.',
   parti: [
     ['Come si gioca', [
-      'La TV dà una categoria. Chi ha la bomba dice ad alta voce una cosa che c’entra, poi la passa.',
-      'Con i telefoni la bomba salta da uno schermo all’altro: si tocca «Detta! Passa» solo dopo averla detta.',
-      'Non si ripete una parola già detta. Se gli altri non la accettano, ne dite un’altra.',
+      'Chi comincia accende la miccia. In quel momento appare il tema: una categoria, oppure delle lettere.',
+      'Chi ha la bomba dice ad alta voce una cosa giusta e la passa. Chi la riceve ne dice subito un’altra, sullo stesso tema.',
+      'Sui telefoni si tocca «Detta! Passa» solo dopo averla detta. La TV mostra sempre a chi tocca, chi è in gioco e chi è fuori.',
+      'Chi è senza telefono gioca lo stesso: passa la bomba con il tasto sulla TV.',
       'Il ticchettio accelera, ma quando scoppia non lo sa nessuno.',
     ]],
-    ['Punti', ['Chi ha la bomba in mano al botto perde 1 punto.']],
+    ['Quali parole valgono', [
+      'Quelle che si usano davvero, anche nomi propri, marche e parole straniere entrate nell’italiano.',
+      'Con le lettere devono essere tutte vicine e nello stesso ordine: con «STR» vale strada, non storia.',
+      'Una parola si dice una volta sola per bomba. Dalla bomba dopo si può ripetere.',
+    ]],
+    ['Se una parola non va bene', [
+      'Si contesta subito, prima che chi ha la bomba dica la sua. La miccia intanto brucia.',
+      'La bomba torna a chi ha detto quella parola, che ne dice un’altra e la rimanda alla stessa persona.',
+      'Vale anche appena dopo il botto: se l’ultima parola non andava bene, è scoppiata in mano a chi l’ha detta. Dalla TV si può tornare indietro.',
+      'Senza telefoni la bomba si ridà a mano. Se non siete d’accordo si vota per alzata di mano.',
+    ]],
+    ['Al botto', [
+      'Chi ha la bomba in mano perde una vita. Con una vita sola è fuori.',
+      'Comincia la bomba dopo chi l’ha fatta scoppiare. Se è fuori, comincia un altro.',
+    ]],
+    ['Chi vince', [
+      'Fino all’ultimo: vince chi resta in gioco. 3 punti al primo, 2 al secondo, 1 al terzo; chi esce per primo non ne prende mai.',
+      'A botti: vince chi l’ha fatta scoppiare meno volte, anche in più di uno. In classifica ogni botto toglie 1 punto.',
+    ]],
   ],
   scelte: [
-    { t: 'La bomba', o: [['Sui telefoni', 'salta a caso da uno schermo all’altro. Servono almeno 3 telefoni'], ['Un mandarino', 'vi passate un oggetto di mano in mano']] },
-    { t: 'La miccia', o: [['Corta', 'giro velocissimo'], ['Media', 'il giusto'], ['Lunga', 'tensione fino in fondo']] },
-    { t: 'Al botto', o: [['Un punto in meno', 'lo perde chi ha la bomba in mano'], ['Anche penitenza', 'oltre al punto, una mini penitenza']] },
+    { t: 'La bomba', o: [['Sui telefoni', 'salta da uno all’altro e la TV mostra a chi tocca. Servono almeno 3 telefoni'], ['Solo sulla TV', 'la TV dà il tema e il tempo, voi vi passate un mandarino']] },
+    { t: 'Si gioca', s: 'In più di 14 è già scelto A botti, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A botti', 'non esce nessuno, come nella scatola']] },
+    { t: 'Vite', s: 'Quante volte può scoppiarti in mano prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo botto sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
+    { t: 'Quanti botti', s: 'Quanto dura la partita. Nella scatola sono 13.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['13', 'come nella scatola']] },
+    { t: 'Che cosa si dice', o: [['Categorie', 'cose che c’entrano con il tema'], ['Lettere', 'parole che cominciano, finiscono o hanno dentro certe lettere'], ['Tutte e due', 'ogni volta una delle due, a caso']] },
+    { t: 'La miccia', o: [['Corta', 'da 10 a 30 secondi'], ['Media', 'da 10 a 60 secondi'], ['Lunga', 'da 20 a 90 secondi'], ['Si accorcia', 'lunga all’inizio, sempre più corta verso la fine']] },
+    { t: 'Chi contesta', s: 'Solo sui telefoni. Dal computer si può sempre.', o: [['Tutti', 'serve circa un telefono su tre, da 2 a 4: anche chi è fuori'], ['Chi riceve', 'chi ha appena avuto la bomba la rimanda indietro, una volta sola'], ['Chi comanda', 'admin e co-admin, dal telefono o dal computer']] },
+    { t: 'A chi passa', s: 'Solo sui telefoni.', o: [['A caso', 'più spesso a chi l’ha avuta meno'], ['In giro', 'sempre nell’ordine che si vede sulla TV']] },
+    { t: 'Il tema', s: 'Solo sui telefoni.', o: [['Uno per bomba', 'lo stesso fino al botto'], ['Cambia sempre', 'ce ne sono quattro, a ogni passaggio ne esce uno']] },
+    { t: 'Al botto', o: [['Niente', 'si perde solo la vita, o il punto'], ['Mini penitenza', 'chi la fa scoppiare fa anche una mini penitenza']] },
+    { t: 'Chi beve', o: [['Nessuno', 'non beve nessuno'], ['Chi la fa scoppiare', 'un sorso, solo se ha scelto di bere']] },
     { t: 'Volume', s: 'Il ticchettio si deve sentire bene.' },
   ],
-  nostre: ['Nella scatola le parole devono contenere le lettere di una carta. Qui devono stare in una categoria.'],
-  fonte: ['Passa la bomba (Pass the Bomb), regolamento del gioco in scatola', 'https://ultraboardgames.com/pass-the-bomb/game-rules.php'],
+  nostre: [
+    'Nella scatola la bomba gira sempre verso sinistra e non esce nessuno. Qui di partenza va a caso, e chi la fa scoppiare esce.',
+    'Nella scatola una parola dubbia si vota. Qui bastano abbastanza contestazioni dai telefoni.',
+  ],
+  fonte: ['Regolamento del gioco in scatola a cui ci ispiriamo', 'https://ultraboardgames.com/pass-the-bomb/game-rules.php'],
 };
 
 /* uno contro uno */

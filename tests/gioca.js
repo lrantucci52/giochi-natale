@@ -772,6 +772,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           'sapP',
           'sapX',
           'bombaM',
+          'bombaC',
           'disS',
           'carS',
           'memN',

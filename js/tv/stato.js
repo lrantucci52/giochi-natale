@@ -152,7 +152,8 @@ const fresh = () => ({
   strT: 0, // Stress quiz: 1 se disturbano tutti
   bev: { q: 1, a: 'caso', n: {}, u: '', t: 0 }, // Rispondi o bevi: t secondi per decidere (0 = quanto vuole), sorsi di chi non risponde (1 | 2 | 'su' uno in più ogni volta, fino a 3), a chi si chiede ('caso' | 'sceglie' chi fa la domanda), quante volte ognuno non ha risposto, chi ha giocato per ultimo
   bevMie: [], // e le domande scritte da voi che avete tenuto: { t, k, l } come in js/testi/bevi.js
-  bomF: 0, // La bomba: 1 se al botto, oltre al punto in meno, c'è una mini penitenza
+  bom: { g: '', v: 0, n: 8, c: 'cat', p: 'caso', q: 0 }, // La bomba: fino all'ultimo o a botti ('' lo decidono le persone), vite (0 = lo decidiamo noi), botti, categorie ('cat') lettere ('let') o tutte e due ('mix'), a chi passa ('caso' | 'giro'), 1 se il tema cambia a ogni passaggio
+  bomF: 0, // La bomba: 1 se al botto c'è anche una mini penitenza
   cinP: 1, // Cinque secondi: 1 se la frase sbagliata passa a un altro
   numS: 0, // Chi va più vicino: 1 se non si può superare la risposta
   tomR: 0, // Tombola: 1 se non si vincono due premi con la stessa riga
@@ -161,7 +162,7 @@ const fresh = () => ({
   tabP: 'loro', // Taboo: ogni Taboo dà un punto agli altri ('scatola': anche ogni passo), oppure 'meno' (ne toglie uno a chi parla)
   sec: 60,
   bombaM: 'tel',
-  miccia: 'm', // La bomba: corta, media o lunga
+  miccia: 'm', // La bomba: corta, media, lunga, 's' si accorcia
   car: { f: 5, n: 7, l: 1, t: 90, g: 0 }, // Carte: frasi, carte in mano, carte libere, secondi, 1 se sceglie un giudice
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo

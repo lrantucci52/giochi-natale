@@ -100,7 +100,7 @@ const DURATE = {
   cavalli: 5,
   schedina: 10,
   slot: 8,
-  bomba: 5,
+  bomba: 10,
   cinque: 10,
   stress: 10,
   sfide: 10,

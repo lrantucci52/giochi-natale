@@ -256,16 +256,18 @@ Object.assign(V, {
       vibra([120, 60, 120]);
     }
     return [
-      el('p', { class: 's' }, 'Hai la bomba! Di’ ad alta voce'),
-      el('p', { class: 'parola' }, s.t),
+      el('p', { class: 's' }, s.tit || 'Hai la bomba! Di’ ad alta voce'),
+      el('p', { class: `parola ${s.t.length > 34 ? 'lunga' : ''}` }, s.t),
       ...pulsanti(s, 'grande pri'),
+      ...pulsanti({ ...s, b: s.b2 }, 'lieve'),
     ];
   },
   botto: s => {
-    m.className = `c ${s.tu ? 'boom' : ''}`;
-    if (bozza.b !== s.k) {
-      bozza.b = s.k;
-      if (s.tu) {
+    m.className = `c ${s.mio ? 'boom' : ''}`;
+    // lo scoppio una volta sola, anche se la schermata cambia perché qualcuno contesta
+    if (bozza.b !== s.n) {
+      bozza.b = s.n;
+      if (s.mio) {
         vibra([500, 80, 300, 80, 700]);
         try {
           const ac = (V.ac ||= new AudioContext());
@@ -274,6 +276,12 @@ Object.assign(V, {
         } catch {}
       }
     }
-    return [el('p', { class: 'parola' }, 'BOOM!'), s.t ? el('p', { class: 's' }, s.t) : null];
+    return [
+      el('p', { class: 'parola' }, 'BOOM!'),
+      s.t ? el('p', { class: 's forte' }, s.t) : null,
+      s.s ? el('p', { class: 's' }, s.s) : null,
+      ...pulsanti(s),
+      ...pulsanti({ ...s, b: s.b2 }, 'lieve'),
+    ];
   },
 });
