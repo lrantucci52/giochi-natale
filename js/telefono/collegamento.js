@@ -31,6 +31,7 @@ const rispondi = (v, k = schermo.k) => {
   attesa = { t: 'voto', k, v, da: Date.now() };
   schermo = { ...schermo, my: v };
   manda({ t: 'voto', k, v });
+  attesa.q = mio;
   disegna();
 };
 const ricevi = async o => {
@@ -71,7 +72,9 @@ const ricevi = async o => {
   }
   if (attesa) {
     const cambio = attesa.v === 'cambia'; // Carte: non è una risposta, è finita quando non si può più chiedere
-    if (s.k !== attesa.k || (cambio ? !s.cam : JSON.stringify(s.my) === JSON.stringify(attesa.v))) attesa = null;
+    // la TV l'ha già registrata, magari corretta (una puntata più alta del massimo): vale quello che dice lei
+    const presa = x.f >= attesa.q && s.my != null;
+    if (presa || s.k !== attesa.k || (cambio ? !s.cam : JSON.stringify(s.my) === JSON.stringify(attesa.v))) attesa = null;
     else if (!cambio) s.my = attesa.v;
   }
   if (salto) {
