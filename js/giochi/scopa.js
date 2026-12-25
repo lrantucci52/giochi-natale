@@ -370,10 +370,14 @@ const scoScena = (R, t) => {
     mezzo = col.length ? (Math.min(...col) + Math.max(...col)) / 2 : 0,
     larghe = col.length ? Math.max(...col) - Math.min(...col) + 1 : 1,
     libera = t.w - 2 * (7.9 * t.rem + ch * sm + c * 0.4),
-    s = Math.min(1, n === 2 ? 1 : libera / (larghe * c * 1.1)),
+    // sul telefono in verticale tra chi sta ai lati non c'è posto: una fila sopra e una sotto, con carte più grandi
+    alta = t.w < t.h * 0.9,
+    s = alta
+      ? Math.min(1.4, (t.w * (n > 2 ? 0.55 : 0.66)) / (larghe * c * 1.1))
+      : Math.min(1, n === 2 ? 1 : libera / (larghe * c * 1.1)),
     dove = x => {
       const [a, b] = SCO_POSTI[R.sl[x]];
-      return [cx + (a - mezzo) * c * 1.1 * s, cy + (b - 0.5) * ch * 1.06 * s];
+      return [cx + (a - mezzo) * c * 1.1 * s, cy + (b - 0.5) * (alta && n > 2 ? t.h * 0.39 : ch * 1.06 * s)];
     };
   R.tav.forEach((x, i) => {
     const [X, Y] = dove(x),
