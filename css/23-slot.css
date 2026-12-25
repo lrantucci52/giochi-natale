@@ -65,6 +65,23 @@
 .strettasl .rigasl {
   height: 5.4rem;
 }
+/* e anche quando si aspetta un telefono scollegato */
+.slotg.attesasl {
+  --h: min(11vh, 10.4vw);
+}
+.slotg.avoce.attesasl {
+  --h: min(8.8vh, 9.4vw);
+}
+.attesasl .rigasl {
+  height: 5.4rem;
+}
+:is(.strettasl, .attesasl) .messi {
+  min-height: 1.5rem;
+}
+:is(.strettasl, .attesasl) .messi .av {
+  width: 1.5rem;
+  height: 1.5rem;
+}
 .strettasl .slotsotto {
   height: 9.8rem;
 }

@@ -98,7 +98,7 @@ const Macchina = {
           );
           s.lastChild.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms * 0.25, delay: ms * 0.12, fill: 'both' });
           s.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms * 0.25, delay: ms * 0.12, fill: 'both' });
-          setTimeout(() => Macchina.k === k && Macchina.tonfo(), ms * 0.86);
+          setTimeout(() => Macchina.k === k && S.R?.g === 'slot' && Macchina.tonfo(), ms * 0.86);
           setTimeout(() => {
             a.cancel();
             if (Macchina.k === k) Macchina.fermo(n, f);

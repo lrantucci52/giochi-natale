@@ -229,7 +229,7 @@ const SOLO = process.env.SOLO;
     await giro([null, [0, 112], [0, 50], [4, 20]], [1, 1, 3]);
     T('chi perde tutto riparte da 20, chi non punta resta com’è', (await pt()) === '400,20,40,60', await pt());
     T('e beve un sorso', /Bea a secco: un sorso/.test((await p.innerText('.slotsotto')).replace(/\s+/g, ' ')));
-    T('lo legge sul telefono', await legge(F[1], 'Eri a secco: riparti da 20 e bevi un sorso.'));
+    T('lo legge sul telefono', await legge(F[1], 'Un sorso, oppure fai il rumore della slot.'));
     T('chi ha guardato sa a che posto è', await legge(F[0], 'Slot'));
     /* TRIS */
     await J(() => (S.slot.b = 'tris'));
@@ -250,6 +250,23 @@ const SOLO = process.env.SOLO;
     });
     T('chi esce non ferma la partita', await J(() => S.R.s === 'punta' && chiVota(S.R.b).length === 3));
     await J(() => (ACT.off(S.people[3].id), render({})));
+    T(
+      'se va via chi tira la leva, tocca a un altro',
+      await J(() => {
+        const R = S.R,
+          b = R.b;
+        R.gio = Object.fromEntries(S.people.map(x => [x.id, [0, 10]]));
+        slotLeva(R);
+        const [chi] = R.ps;
+        ACT.off(chi);
+        fixup();
+        const altro = R.ps[0] !== chi && !P(R.ps[0]).off;
+        ACT.off(chi);
+        Object.assign(R, { s: 'punta', gio: null, ps: [], b });
+        render({});
+        return altro;
+      }),
+    );
     await J(() => {
       chiudiVoto();
       render({});

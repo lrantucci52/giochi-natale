@@ -1036,7 +1036,7 @@ REGOLE.slot = {
       'Non si puntano soldi.',
     ]],
     ['Bere', [
-      'Chi beve lo decidete prima. Chi non beve fa una penitenza da poco.',
+      'Chi beve lo decidete prima. Chi non beve fa il rumore della slot.',
     ]],
   ],
   scelte: [

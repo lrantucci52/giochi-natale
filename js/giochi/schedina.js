@@ -330,6 +330,7 @@ G.schedina = {
       b = R.s === 'esito' && schBeve(R);
     return {
       v: 'schedinaV',
+      lib: 1, // si guarda e basta: se il telefono si scollega non lo si aspetta
       k: `sch${R.id}.${R.q}`,
       fine: R.s === 'esito' ? 1 : 0,
       si: vinta ? 1 : 0,
