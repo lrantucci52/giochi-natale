@@ -28,7 +28,8 @@ const Bur = {
     const s = Bur.seme(vere[0]);
     if (vere.some(c => Bur.seme(c) !== s)) return { no: 'Servono carte in fila dello stesso seme, o tutte dello stesso numero' };
     if (new Set(vere.map(Bur.num)).size < vere.length) return { no: 'In una scala non ci sono due carte uguali' };
-    // l'asso sotto o sopra, il due al suo posto o come matta: si tiene il modo con meno matte
+    // l'asso sotto o sopra, il due al suo posto o come matta: si tiene il modo con meno matte e,
+    // a parità, quello con più carte vere in fila: nelle regole di gara può valere un semipulito
     const asso = vere.some(c => !Bur.num(c)),
       suo = due.find(c => Bur.seme(c) === s);
     let m = null,
@@ -45,7 +46,7 @@ const Bur = {
         const da = Math.min(...P.keys()),
           a = Math.max(...P.keys()),
           buchi = a - da + 1 - P.size;
-        if (buchi > w.length || (m && (m.w != null) <= w.length)) continue;
+        if (buchi > w.length || (m && (m.w != null) < w.length)) continue;
         // la matta: nel buco, se no in fondo; sotto l'asso non c'è posto, e allora va in cima
         let q = null;
         if (w.length) {
@@ -54,7 +55,8 @@ const Bur = {
           P.set(q, w[0]);
         }
         const posti = [...P.keys()].sort((x, y) => x - y);
-        m = { k: 's', s, L: posti.map(x => P.get(x)), w: w[0] ?? null, da: posti[0], a: posti.at(-1), q };
+        const g = { k: 's', s, L: posti.map(x => P.get(x)), w: w[0] ?? null, da: posti[0], a: posti.at(-1), q };
+        if (!m || (m.w != null) > w.length || Bur.fila(g) > Bur.fila(m)) m = g;
       }
     return m || { no };
   },
@@ -64,6 +66,11 @@ const Bur = {
     if (r.no) return r;
     return r.k === g.k ? r : { no: 'Non va con questo gioco' };
   },
+  // quante carte vere sono in fila, senza contare la matta
+  fila(g) {
+    const i = g.L.indexOf(g.w);
+    return Math.max(i, g.L.length - 1 - i);
+  },
   // che burraco è: null finché le carte sono meno di 7. Con le regole di gara (gara) ci sono anche semipulito, reale e super
   tipo(g, gara) {
     if (g.L.length < 7) return null;
@@ -71,8 +78,7 @@ const Bur = {
       return !gara ? 'pulito' : g.k === 'c' ? (g.L.length > 7 ? 'super' : 'pulito') : g.L.length > 12 ? 'reale' : 'pulito';
     if (!gara) return 'sporco';
     // semipulito: anche senza la matta le carte in fila, o uguali, sono almeno 7
-    const i = g.L.indexOf(g.w);
-    return Math.max(i, g.L.length - 1 - i) > 6 ? 'semipulito' : 'sporco';
+    return Bur.fila(g) > 6 ? 'semipulito' : 'sporco';
   },
   PREMI: { sporco: 100, semipulito: 150, pulito: 200, super: 250, reale: 300 },
   NOMI: { sporco: 'sporco', semipulito: 'semipulito', pulito: 'pulito', super: 'super', reale: 'reale' },
