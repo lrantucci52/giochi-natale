@@ -59,19 +59,21 @@ header .p {
     display: none;
   }
 }
-/* il tempo della TV: non occupa posto, così la pagina non salta quando parte */
+/* il tempo della TV: sul bordo in alto, non occupa posto e resta in vista anche scorrendo */
 #tm {
+  position: fixed;
+  z-index: 2;
+  top: env(safe-area-inset-top);
+  left: 0;
+  right: 0;
   height: 4px;
-  margin: 6px 0 -10px;
-  border-radius: 2px;
-  background: var(--card);
   overflow: hidden;
 }
 #tm i {
   display: block;
   height: 100%;
-  border-radius: 2px;
-  background: var(--tx);
+  background: var(--g);
+  background: color-mix(in srgb, var(--g) 70%, var(--tx)); /* si vede anche se il colore del gioco è scuro */
   transform-origin: left;
 }
 @keyframes tm {
