@@ -5,7 +5,7 @@ const PASSI = [2, 3, 4, 5, 15, 15]; // quanti numeri servono, premio per premio:
 const cartella = () => {
   for (;;) {
     const quanti = Array(9).fill(1);
-    for (let r = 6; r;) {
+    for (let r = 6; r; ) {
       const c = rnd(9);
       if (quanti[c] < 3) {
         quanti[c]++;
@@ -208,7 +208,7 @@ G.tombola = {
     const ora = R.u.at(-1);
     if (R.s === 'vinto') {
       // con le cartelle sui telefoni il sito sa già chi ha vinto: si chiede solo di chi il telefono non ce l'ha
-      const L = R.q ? here().filter(p => !tel(p.id)) : here(),
+      const L = R.auto.length ? here().filter(p => !tel(p.id)) : here(),
         n = R.sel.length;
       return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${big(n ? `${tomNomi()[R.liv]}!` : `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`)}${
         n
