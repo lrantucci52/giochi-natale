@@ -10,6 +10,9 @@ const bombaOra = R => {
   n[R.ha] = (n[R.ha] || 0) + 1;
   R.mosse = (R.mosse || 0) + 1;
 };
+const bombaPaga = R => {
+  if (S.bomF) R.m = TESTI.penitenze.indexOf(unoDi(TESTI.penitenze));
+};
 const bombaTel = () => conTel(here()).length > 2;
 G.bomba = {
   n: 'La bomba',
@@ -56,6 +59,18 @@ G.bomba = {
         S.miccia,
       ),
     ],
+    [
+      'Al botto',
+      S.bomF ? 'Un punto in meno e una mini penitenza' : 'Chi ha la bomba in mano perde un punto',
+      seg(
+        'bombaF',
+        [
+          [0, 'Un punto in meno'],
+          [1, 'Anche penitenza'],
+        ],
+        S.bomF,
+      ),
+    ],
     ['Volume', 'Si deve sentire il ticchettio', audioView()],
   ],
   init: R => {
@@ -69,7 +84,7 @@ G.bomba = {
         ? `${card(tx(R).t, '', 'l')}${R.modo === 'tel' ? `<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid('ha la bomba: dilla e passala', 'mu')}${btn('bombaP', 'Passa', '', R.mosse)}` : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}`}`
         : R.s === 2
           ? `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(here(), 'bomba')}`
-          : `<p class="big boom">BOOM!</p>${mid('È scoppiata in mano a')}<div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${again()}`,
+          : `<p class="big boom">BOOM!</p>${mid('È scoppiata in mano a')}<div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${R.m == null ? '' : `${mid('Mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza', 'sm')}`}${again()}`,
   fa: R => R.s === 1 && 'passa la bomba',
   tel: (R, id) => {
     if (R.s === 0)
@@ -108,6 +123,7 @@ G.bomba = {
     if (R.modo === 'tel') {
       R.top = R.ha;
       give([R.ha], -1);
+      bombaPaga(R);
       R.s = 3;
     } else R.s = 2;
   },
@@ -116,6 +132,9 @@ G.bomba = {
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   bombaM: v => (S.bombaM = v),
+  bombaF: v => {
+    S.bomF = +v;
+  },
   bombaL: v => {
     S.miccia = v;
   },
@@ -139,6 +158,7 @@ Object.assign(ACT, {
   bomba: v => {
     S.R.top = v;
     give([v], -1);
+    bombaPaga(S.R);
     S.R.s = 3;
   },
 });

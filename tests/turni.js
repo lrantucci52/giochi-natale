@@ -121,20 +121,22 @@ const T = (n, c, x = '') => {
   await p.screenshot({ path: OUT + 'tur_jeo_tv.png' });
   await tocca(A, 'Mostra la risposta');
   T(
-    'vede la risposta e segna lui',
+    'vede la risposta, e segna un avversario',
     (await fino(() => S.R.s === 'risp')) &&
       (await legge(A, q.c)) &&
+      (await legge(B, 'l’ha detta giusta?')) &&
       (await fino(() => !!document.querySelector('#app [data-a=sapS]'))) &&
-      !(await B.locator('#m .btn').count()),
+      !(await A.locator('#m .btn').count()) &&
+      !(await C.locator('#m .btn').count()),
   );
-  await tocca(A, 'Sì');
+  await tocca(B, 'Sì');
   T('punti e avanti', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[0]));
   await tocca(A, 'Avanti');
   T('tocca al prossimo', (await legge(B, 'Tocca a te, scegli')) && (await J(() => S.R.sq[S.R.t])) === id[1]);
   await B.screenshot({ path: OUT + 'tur_jeo_320.png' });
   await B.locator('.tabq button').nth(6).click();
   await tocca(B, 'Mostra la risposta');
-  await tocca(B, 'No');
+  await tocca(C, 'No');
   T('se sbaglia perde i punti e basta, nessuno ruba', await fino(i => S.R.s === 'ris' && S.R.pt[i] === -S.R.d.val, id[1]));
   T('lo dice la TV', await fino(() => /perde [1-5]00/.test(app.textContent)), await J(() => app.textContent.slice(0, 300)));
   T('gli altri non hanno pulsanti', !(await C.locator('#m .btn').count()));
@@ -165,8 +167,8 @@ const T = (n, c, x = '') => {
     await fino(i => S.R.s === 'risp' && S.R.pt[i] === 0, id[2]),
     await J(() => JSON.stringify([S.R.s, S.R.pt, S.R.t, S.R.end])),
   );
-  T('e lo segna ancora chi è di turno', await legge(C, 'Tempo! L’avevi detta giusta?'));
-  await tocca(C, 'Sì');
+  T('e lo segna un avversario', await legge(A, 'Tempo! Ciro l’ha detta giusta?'));
+  await tocca(A, 'Sì');
   T('vale lo stesso', await fino(i => S.R.s === 'ris' && S.R.pt[i] === S.R.d.val, id[2]));
   // stesso numero di domande a testa, e «Non perdi niente»
   const giri = await J(id => {
@@ -492,9 +494,10 @@ const T = (n, c, x = '') => {
     render();
   }, id);
   T('Non ridere: chi resiste non ha tasti', (await legge(A, 'Tu non devi ridere')) && !(await A.locator('#m > .btn').count()));
+  await J(c => (S.R.giu = c), id[2]);
   await tocca(B, 'Pronto');
-  await tocca(B, 'Ha riso!');
-  T('segna chi fa ridere', await fino(() => S.R.s === 2 && S.R.riso === true));
+  await tocca(C, 'Ha riso!');
+  T('segna il giudice', await fino(() => S.R.s === 2 && S.R.riso === true));
   await J(([a, b, c]) => {
     start('stress');
     S.R.ps = [a, b, c];
@@ -527,7 +530,7 @@ const T = (n, c, x = '') => {
   await tocca(B, 'OK, via!');
   T('e ha la frase davanti', await legge(A, 'Tre cose, adesso!'));
   await p.clock.runFor(5500);
-  T('poi votano gli altri', (await legge(C, 'valgono?')) && (await legge(A, 'Gli altri decidono')));
+  T('poi votano gli altri', (await legge(C, 'valgono?')) && (await legge(A, 'Gli altri votano')));
 
   /* Battaglia navale: le navi si trascinano e si girano */
   for (const [f, i, altro, nome] of [

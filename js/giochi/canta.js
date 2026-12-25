@@ -2,6 +2,7 @@
 G.canta = {
   n: 'Canticchiala',
   min: 2,
+  categorie: { nomi: TEMI_CANTA, su: 1 },
   sub: 'Solo «mmm», niente parole',
   ic: 'music',
   c: '#e8416f',

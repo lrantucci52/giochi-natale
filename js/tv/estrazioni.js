@@ -36,21 +36,46 @@ const categorieOk = (nomi, L) => nomi.map((x, i) => [i, x]).filter(([i]) => L.fi
 // il tono si sceglie solo dove di frasi soft e hard ce ne sono abbastanza
 const livelli = k => S.sera !== 's' && ['h', 's'].every(l => TESTI[k]?.filter(x => x.l === l).length > TESTI[k]?.length / 6);
 const haDiff = k => k === 'sapientoni' || !!TESTI[k]?.some(x => x.f); // f = difficoltà: 1 facile, 2 media, 3 difficile
-const adatti = key => {
+// Categorie scelte prima di iniziare, nei giochi che hanno categorie: { nomi, su }. Ogni testo dice la sua con k.
+// S.kat[gioco] quali: nessuna = un po’ di tutto. Quelle che stasera hanno poche frasi adatte non si vedono e non contano
+const katOk = g => {
+    const { nomi } = G[g].categorie,
+      tono = livelli(g) && S.liv !== 't';
+    return categorieOk(
+      nomi,
+      TESTI[g].filter(x => !tono || x.l === S.liv),
+    );
+  },
+  katDi = g => {
+    if (!G[g]?.categorie || !S.kat[g]?.length) return [];
+    const ok = katOk(g).map(x => x[0]);
+    return S.kat[g].filter(k => ok.includes(k));
+  };
+const adatti = (key, ogni) => {
   const L = TESTI[key],
     f0 = G[key]?.filtro, // il gioco può limitare la pesca con una scelta fatta prima di iniziare
-    tutti = numeri(L).filter(i => !f0 || f0(L[i])),
-    f = haDiff(key) ? tutti.filter(i => L[i].f === S.diff) : tutti,
+    kat = katDi(key),
+    tutti = numeri(L).filter(i => (!f0 || f0(L[i])) && (!kat.length || kat.includes(L[i].k))),
+    f = haDiff(key) && !ogni ? tutti.filter(i => L[i].f === S.diff) : tutti,
     l = S.liv === 't' || !livelli(key) ? f : f.filter(i => L[i].l === S.liv);
   return l.length ? l : f.length ? f : tutti;
 };
 const deal = key => {
-  // pesca un testo mai uscito, del livello scelto; ricomincia solo quando sono finiti
+  // pesca un testo mai uscito, del livello scelto. Finiti quelli passa alla difficoltà più vicina, e ricomincia solo quando sono finiti tutti
   const ok = adatti(key),
-    last = S.used[key]?.at(-1);
-  let f = ok.filter(i => !(S.used[key] ||= []).includes(i));
+    last = S.used[key]?.at(-1),
+    nuovi = L => L.filter(i => !S.used[key].includes(i));
+  S.used[key] ||= [];
+  let f = nuovi(ok);
+  if (!f.length && haDiff(key)) {
+    const lontano = i => Math.abs(TESTI[key][i].f - S.diff),
+      altri = nuovi(adatti(key, 1)),
+      m = Math.min(...altri.map(lontano));
+    f = altri.filter(i => lontano(i) === m);
+  }
   if (!f.length) {
-    S.used[key] = S.used[key].filter(i => !ok.includes(i));
+    const tutti = [...ok, ...adatti(key, 1)];
+    S.used[key] = S.used[key].filter(i => !tutti.includes(i));
     f = ok.length > 1 ? ok.filter(i => i !== last) : ok;
   }
   const i = f[rnd(f.length)];

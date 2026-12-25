@@ -21,10 +21,10 @@ const T = (n, c, x = '') => {
   T('acceso vale da subito', await J(() => S.sera === 's'));
   await p.click('.soft [data-a=sera]');
   T('e si spegne', await J(() => S.sera === 'n'));
+  await p.click('.soft [data-a=sera]');
   await p.click('[data-a=aggiungi]');
-  T('il tasto c’è anche quando si aggiungono i giocatori', (await p.locator('[data-a=sera]').count()) === 1);
+  T('la domanda non si ripete quando si aggiungono i giocatori', (await p.locator('[data-a=sera]').count()) === 0);
   await p.screenshot({ path: OUT + 'tono_entra.png' });
-  await p.click('[data-a=sera][data-v=s]');
   T('Soft scelto', await J(() => S.sera === 's'));
   await J(
     N => {

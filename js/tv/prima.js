@@ -9,6 +9,31 @@ const apri = g => {
 };
 const sw = (a, on, t, v = '') =>
   `<button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}" data-v="${v}" aria-label="${t}"></button>`;
+// le categorie dei testi: «Un po’ di tutto», oppure quelle toccate
+const katOpz = g => {
+  const L = katDi(g),
+    c = (v, t, on) => `<button class="chip nudo" data-a="kat" data-v="${g}|${v}" aria-pressed="${on}">${t}</button>`;
+  return [
+    'Categorie',
+    (L.length ? (L.length === 1 ? 'Solo quella' : `${L.length} scelte da voi`) : 'Mescolate, un po’ per tipo') +
+      (G[g].categorie.nota || ''),
+    '',
+    `<div class="row many l">${c('', 'Un po’ di tutto', !L.length)}${katOk(g)
+      .map(([i, x]) => c(i, x, L.includes(i)))
+      .join('')}</div>`,
+  ];
+};
+// chi dà l’ok nei giochi dove si risponde a voce: G[g].ok = { scelte: { chiave: [nome, spiegazione] }, base: () => chiave }. S.ok[g] quella scelta
+const okDi = g => (G[g].ok.scelte[S.ok[g]] ? S.ok[g] : G[g].ok.base()),
+  okOpz = g => [
+    'Chi dà l’ok',
+    G[g].ok.scelte[okDi(g)][1],
+    seg(
+      'okG',
+      Object.entries(G[g].ok.scelte).map(([k, [t]]) => [`${g}|${k}`, t]),
+      `${g}|${okDi(g)}`,
+    ),
+  ];
 const primaOpz = g => {
   const o = G[g],
     r = [], // le prime due restano in vista: difficoltà e quello che cambia davvero il gioco
@@ -56,6 +81,8 @@ const primaOpz = g => {
         S.vostre[g] ? 1 : 0,
       ),
     ]);
+  const kat = o.categorie && katOpz(g);
+  if (kat && o.categorie.su) r.push(kat);
   if (livelli(g) && !vostreDi(g))
     poi.push([
       'Tono delle frasi',
@@ -82,7 +109,7 @@ const primaOpz = g => {
       ),
     ]);
   // quelle che si aprono in una seconda riga (categorie, foto vostre) stanno in fondo
-  return [...r, ...altre.filter(x => !x[3]), ...poi, ...altre.filter(x => x[3])];
+  return [...r, ...altre.filter(x => !x[3]), ...poi, ...altre.filter(x => x[3]), ...(kat && !o.categorie.su ? [kat] : [])];
 };
 // una pagina leggera: i primi tre punti delle regole e, se le scelte sono più di tre, le prime due. Il resto è a un tocco
 // chi gioca questa volta: un tocco lascia fuori una persona solo per questo gioco
@@ -158,6 +185,16 @@ Object.assign(ACT, {
     if (mancaTel(R)) return;
     if (G[R.g].teams) squadreApri(R, 1);
     else partenza(R.g);
+  },
+  kat: v => {
+    const [g, k] = v.split('|');
+    if (k === '') S.kat[g] = [];
+    else toggle((S.kat[g] = katDi(g)), +k);
+    if (S.kat[g].length === katOk(g).length) S.kat[g] = []; // tutte vuol dire un po’ di tutto
+  },
+  okG: v => {
+    const [g, k] = v.split('|');
+    S.ok[g] = k;
   },
   chiGioca: () => {
     S.R.chi = !S.R.chi;
