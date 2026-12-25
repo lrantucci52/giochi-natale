@@ -14,8 +14,9 @@
   width: min(100%, 78rem);
   font-size: 1.25rem;
 }
-.ovv-su .mu b {
+.ovv-st b {
   color: var(--tx);
+  font-weight: 600;
 }
 .ovv-pres {
   display: flex;
@@ -71,9 +72,6 @@
 /* «Fai da qui» sta sotto, vicino a chi risponde: il tabellone non si sposta */
 .ovv > .daltel {
   order: 1;
-}
-.ovv > .ovv-sq {
-  order: 2;
 }
 /* il tabellone: due colonne, la più ovvia in alto a sinistra */
 .ovv-tab {
@@ -445,7 +443,7 @@
     grid-template-columns: 1fr auto;
     gap: 0.4rem 1rem;
   }
-  .ovv-su > .mu {
+  .ovv-su > :nth-child(2) {
     grid-area: 2 / 1 / 3 / 3;
   }
   .ovv-turno .poi {

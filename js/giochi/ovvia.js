@@ -92,15 +92,14 @@ const ovvFoto = R => {
   R.ann = JSON.stringify({ s: R.s, d: R.d, pt: R.pt, ora: R.ora, fin: R.fin });
   R.mosse++;
 };
-// la sfida: la risposta più alta vince subito, se no provano gli altri e vince la migliore
+// la sfida: la prima della lista vince subito, se no provano gli altri e vince chi è più in alto
 const ovvSfida = (R, v) => {
   const d = R.d,
-    q = ovvQ(R),
     t = d.tur;
   d.ris[t] = v;
   if (v >= 0) ovvScopri(R, v);
   else buzz();
-  let vince = v >= 0 && (d.giro || q.r[v][1] === q.r[0][1]) ? t : null;
+  let vince = v >= 0 && (d.giro || !v) ? t : null;
   if (!vince) {
     const altra = R.sq.map((_, k) => ovvSq(R, d.primo, k)).find(x => d.ris[x] == null);
     if (altra) {
@@ -110,7 +109,7 @@ const ovvSfida = (R, v) => {
     vince = R.sq
       .map((_, k) => ovvSq(R, d.primo, k))
       .filter(x => d.ris[x] >= 0)
-      .sort((a, b) => q.r[d.ris[b]][1] - q.r[d.ris[a]][1])[0];
+      .sort((a, b) => d.ris[a] - d.ris[b])[0];
   }
   if (!vince) {
     // nessuno l’ha presa: provano quelli dopo, e vince il primo che ne dice una
@@ -187,8 +186,9 @@ const ovvFinChiude = R => {
 };
 
 /* pezzi della TV */
+// t: quello che sta in mezzo, i punti delle squadre o che momento è
 const ovvTesta = (R, t, monte) =>
-  `<div class="ovv-su"><span class="ovv-pres">${R.pres ? `${av(R.pres)}<span><small>Presenta</small><b>${N(R.pres)}</b></span>` : ''}</span><span class="mu">${t}</span><span class="ovv-monte">${monte == null ? '' : `<small>In palio</small><b>${monte}</b>`}</span></div>`;
+  `<div class="ovv-su"><span class="ovv-pres">${R.pres ? `${av(R.pres)}<span><small>Presenta</small><b>${N(R.pres)}</b></span>` : ''}</span>${t}<span class="ovv-monte">${monte == null ? '' : `<small>In palio</small><b>${monte}</b>`}</span></div>`;
 const ovvSquadre = (R, su) =>
   `<div class="ovv-sq">${R.sq
     .map(
@@ -238,8 +238,10 @@ const ovvFinTab = (R, tutto) => {
       `<p>${esc(TESTI.ovvia[i].t)}${tutto ? `<small>La più ovvia: ${esc(TESTI.ovvia[i].r[0][0])}</small>` : ''}</p>${c(0, k)}${tutto ? c(1, k) : ''}`,
   ).join('')}</div>`;
 };
+// «⋯» serve solo a chi sta facendo tutto dal computer: se no quei pulsanti li ha chi presenta
+const ovvAltro = (R, ...b) => (attivo(P(R.pres)) && !(R.qui === R.quiK && R.qui?.startsWith(R.s + '|')) ? '' : altro(...b));
 // i pulsanti di chi non ha la lista davanti: il numero si tocca sul tabellone
-const ovvNo = R => row(btn('ovvS', ico('x') + 'Non c’è', 'grande', -1), altro(R.ann ? btn('ovvU', 'Annulla l’ultima', 'sm') : ''));
+const ovvNo = R => row(btn('ovvS', ico('x') + 'Non c’è', 'grande', -1), ovvAltro(R, R.ann && btn('ovvU', 'Annulla l’ultima', 'sm')));
 
 G.ovvia = {
   n: 'La più ovvia',
@@ -327,7 +329,7 @@ G.ovvia = {
     if (R.s === 'finP') {
       const F = R.fin,
         [a, b] = F.chi;
-      return `${ovvTesta(R, 'Finale')}${big(F.g ? `Tocca a ${N(b)}` : 'La finale', 'l')}<div class="ovv-duo">${[a, b]
+      return `${ovvTesta(R, '<span class="mu">Finale</span>')}${big(F.g ? `Tocca a ${N(b)}` : 'La finale', 'l')}<div class="ovv-duo">${[a, b]
         .map(
           (i, g) =>
             `<div class="${g === F.g ? 'su' : ''}">${av(i)}<b>${N(i)}</b><small>${g ? 'risponde per secondo' : F.g ? `ha fatto ${ovvFinPunti(R, 0)}` : 'risponde per primo'}</small></div>`,
@@ -343,7 +345,7 @@ G.ovvia = {
     if (R.s === 'finG') {
       const F = R.fin,
         k = F.coda[0];
-      return `${ovvTesta(R, `Finale, risponde ${N(F.chi[F.g])}`)}${time()}${card(TESTI.ovvia[F.L[k]].t, '', 'l')}<div class="ovv-punti">${F.L.map((_, j) => `<i class="${F.r[F.g][j] != null ? 'si' : j === k ? 'ora' : ''}"></i>`).join('')}</div>${
+      return `${ovvTesta(R, `<span class="mu">Finale, risponde ${N(F.chi[F.g])}</span>`)}${time()}${card(TESTI.ovvia[F.L[k]].t, '', 'l')}<div class="ovv-punti">${F.L.map((_, j) => `<i class="${F.r[F.g][j] != null ? 'si' : j === k ? 'ora' : ''}"></i>`).join('')}</div>${
         F.gia ? mid('Già detta: un’altra!') : ''
       }${
         ovvNuda(R)
@@ -352,7 +354,7 @@ G.ovvia = {
       }${row(btn('ovvF', 'Non c’è', '', -1), btn('ovvF', 'Passo', '', 'passo'))}`;
     }
     if (R.s === 'finR')
-      return `${ovvTesta(R, 'Finale')}${ovvFinTab(R)}${mid(`Per arrivare a ${OVV_FINALE} ne ${OVV_FINALE - ovvFinPunti(R, 0) === 1 ? 'serve' : 'servono'} <b>${Math.max(0, OVV_FINALE - ovvFinPunti(R, 0))}</b>. ${N(R.fin.chi[1])} non deve ancora guardare`)}${btn('ovvFa', `Nascondi e chiama ${N(R.fin.chi[1])}`, 'pri')}`;
+      return `${ovvTesta(R, '<span class="mu">Finale</span>')}${ovvFinTab(R)}${mid(`Per arrivare a ${OVV_FINALE} ne ${OVV_FINALE - ovvFinPunti(R, 0) === 1 ? 'serve' : 'servono'} <b>${Math.max(0, OVV_FINALE - ovvFinPunti(R, 0))}</b>. ${N(R.fin.chi[1])} non deve ancora guardare`)}${btn('ovvFa', `Nascondi e chiama ${N(R.fin.chi[1])}`, 'pri')}`;
     if (R.s === 'fine') {
       const F = R.fin;
       return F
@@ -365,8 +367,12 @@ G.ovvia = {
     }
     const d = R.d,
       q = ovvQ(R),
-      testa = ovvTesta(R, `Domanda ${d.n}${OVV_MOL[d.mol] ? `, <b>${OVV_MOL[d.mol]}</b>` : ''}`, ovvMonte(R) * d.mol),
-      base = `${testa}${big(q.t, 'l ovv-q')}<p class="ovv-st mu">${ovvStudio(q, R.s === 'esito')}</p>${ovvTavola(R)}`;
+      testa = ovvTesta(
+        R,
+        ovvSquadre(R, [d.tur, R.s === 'scegli' && d.vin, R.s === 'gioca' && d.sq, R.s === 'furto' && d.ladri[0], R.s === 'esito' && d.vince]),
+        ovvMonte(R) * d.mol,
+      ),
+      base = `${testa}${big(q.t, 'l ovv-q')}<p class="ovv-st mu">Domanda ${d.n}${OVV_MOL[d.mol] ? `, <b>${OVV_MOL[d.mol]}</b>` : ''}. ${ovvStudio(q, R.s === 'esito')}</p>${ovvTavola(R)}`;
     let sotto = '';
     if (R.s === 'sfida')
       sotto = d.tur
@@ -374,13 +380,13 @@ G.ovvia = {
             R,
             d.tur,
             d.sf[d.tur],
-            d.giro ? 'Nessuno l’ha trovata: risponde' : d.tur === d.primo ? 'Si è prenotato per primo, risponde' : 'Può fare meglio, risponde',
+            d.giro ? 'Nessuno l’ha trovata: risponde' : d.tur === d.primo ? 'Più veloce, risponde' : 'Può fare meglio, risponde',
             R.sq
               .map((_, k) => ovvSq(R, d.primo, k))
               .filter(t => t !== d.tur && d.ris[t] == null)
               .map(t => d.sf[t]),
           )}${ovvTempoView(R)}</div>${ovvNo(R)}`
-        : `<div class="ovv-vs">${R.sq.map(t => `<div style="--h:${col(t)}">${av(d.sf[t])}<b>${N(d.sf[t])}</b><small>${N(t)}</small></div>`).join('<span>contro</span>')}</div>${row(...R.sq.map(t => btn('ovvP', `Prima ${N(d.sf[t])}`, '', t)), altro(btn('ovvC', 'Cambia domanda', 'sm')))}`;
+        : `<div class="ovv-vs">${R.sq.map(t => `<div style="--h:${col(t)}">${av(d.sf[t])}<b>${N(d.sf[t])}</b><small>${N(t)}</small></div>`).join('<span>contro</span>')}</div>${row(...R.sq.map(t => btn('ovvP', `Prima ${N(d.sf[t])}`, '', t)), ovvAltro(R, btn('ovvC', 'Cambia domanda', 'sm')))}`;
     else if (R.s === 'scegli')
       sotto = `<div class="ovv-giu">${ovvTurno(R, d.vin, d.sf[d.vin], 'Vince la sfida e sceglie')}</div>${row(btn('ovvG', `Gioca la squadra ${N(d.vin)}`, 'pri', 'si'), btn('ovvG', `Passa alla squadra ${N(ovvSq(R, d.vin))}`, '', 'no'))}`;
     else if (R.s === 'gioca') {
@@ -399,7 +405,7 @@ G.ovvia = {
       sotto = `${mid(
         `<b>${N(d.vince)}</b> ${d.furto ? 'ruba' : d.vince === d.sq && d.x > 2 ? 'si salva e prende' : 'prende'} ${punti(d.punti)}${d.mol > 1 ? `, ${ovvMonte(R)} per ${d.mol}` : ''}`,
       )}${row(btn('ovvA', R.pt[d.vince] >= R.meta ? 'Chi ha vinto?' : 'Prossima domanda', 'pri'), altro(R.ann ? btn('ovvU', 'Annulla l’ultima', 'sm') : '', R.pres ? btn('ovvPc', 'Cambia chi presenta', 'sm') : ''))}`;
-    return `<div class="ovv">${base}${sotto}${ovvSquadre(R, [d.tur, R.s === 'scegli' && d.vin, R.s === 'gioca' && d.sq, R.s === 'furto' && d.ladri[0], R.s === 'esito' && d.vince])}</div>`;
+    return `<div class="ovv">${base}${sotto}</div>`;
   },
   tel: (R, id) => {
     const d = R.d,
