@@ -530,9 +530,9 @@
 .edav .av.max {
   font-size: 5rem;
 }
+/* i gradini scendono dall'alto: il primo è sempre il più alto, anche se al secondo ci sono due nomi su due righe */
 .podio {
   display: flex;
-  align-items: flex-end;
   justify-content: center;
   gap: 0.7rem;
   text-align: center;
@@ -562,10 +562,10 @@
   color: #241700;
 }
 .podio .p2 {
-  min-height: 8.4rem;
+  margin-top: 2.4rem;
 }
 .podio .p3 {
-  min-height: 6.4rem;
+  margin-top: 4.2rem;
 }
 .qr {
   background: #fff;

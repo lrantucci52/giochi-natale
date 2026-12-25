@@ -1,0 +1,96 @@
+/* TV: «Come funziona» e «Guarda un turno» (js/tv/guida.js). La TV e il telefono alti uguali, uno accanto all’altro; sotto la frase. */
+#regole.unturno {
+  --alta: min(62vh, 38vw);
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 94vh;
+  padding: 1.6rem;
+}
+.gscena {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  /* larga sempre uguale, così la finestra non cambia misura quando c’è solo la TV */
+  width: calc(var(--alta) * (16 / 9 + 330 / 643) + 1rem);
+  max-width: 100%;
+  height: var(--alta);
+}
+.gscena img {
+  height: 100%;
+  width: auto;
+  background: #000;
+  border-radius: var(--r-s);
+  box-shadow: 0 0 0 1px var(--sep);
+}
+.gscena .gtel {
+  border-radius: 1.4rem;
+}
+.gsotto {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin-top: 1.4rem;
+}
+.gfrase {
+  flex: 1;
+  width: 0;
+  min-height: 4.6rem;
+  font-size: clamp(16px, 1.4rem, 62px);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.gfrase b {
+  display: block;
+  color: var(--mu);
+  font-size: max(14px, 0.75em);
+  font-weight: 600;
+}
+.gtasti {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.gpunti {
+  display: flex;
+  gap: 0.45rem;
+  margin-right: 0.6rem;
+}
+.gpunti i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--c3);
+}
+.gpunti .su {
+  background: var(--tx);
+}
+/* tablet in piedi e telefono: il telefono va sotto la TV, i tasti in fondo */
+@media (max-width: 800px) {
+  #regole.unturno {
+    width: 94vw;
+    padding: 1rem;
+  }
+  .gscena {
+    width: auto;
+    height: auto;
+    flex-direction: column;
+    align-items: center;
+  }
+  .gscena .gtv {
+    width: 100%;
+    height: auto;
+  }
+  .gscena .gtel {
+    height: min(38vh, 22rem);
+  }
+  .gsotto {
+    display: grid;
+    gap: 1rem;
+  }
+  .gfrase {
+    width: auto;
+  }
+  .gtasti .pri {
+    margin-left: auto;
+  }
+}

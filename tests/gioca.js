@@ -3,7 +3,7 @@
 // STACCA=1: ogni tanto un telefono si scollega davvero a metà partita e poi rientra; a volte si va avanti sulla TV, a volte lo si aspetta.
 // COMANDI=1: il computer non si tocca mai. Il gioco si apre, si imposta (tutte le scelte), si avvia e si finisce dai comandi sul telefono
 // dell'admin e del co-admin; un pulsante che si può premere solo dal computer è un errore.
-// CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
+// GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
   fs = require('fs');
 const { err, note, NOMI, att } = L;
@@ -16,7 +16,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scopone', 'poker', 'burraco'];
 (async () => {
   const b = await L.chromium.launch();
-  const p = await L.tv(b);
+  const p = await L.tv(b, { calm: !!process.env.GUIDA && process.env.G !== 'cavalli' });
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.LUCE)
@@ -41,6 +41,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   for (let k = 0; k < 80 && (await p.evaluate(() => S.people.length)) < NT + NV; k++) await att(300);
   console.log('dentro', await p.evaluate(() => [S.people.length, conTel(here()).length, Tel.su]));
   await p.screenshot({ path: OUT + '/entra.png' });
+  if (process.env.GUIDA) await require('./guida').inizio({ b, p, tel, cod });
   const foto = async () => {
     const k = await p.evaluate(() => {
       const R = S.R;
@@ -48,7 +49,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         ? [
             R.g,
             R.s,
-            R.b ? 'voto' : '',
+            R.b ? (R.b.corre ? 'votocorre' : 'voto') : '', // quando manca poco c'è anche il tempo
             R.man ? 'man' : '',
             R.hold ? 'hold' : '',
             R.f || '',
@@ -59,6 +60,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
               ? S.santa.m + S.santa.ph + S.santa.st + (S.santa.k < 0 ? 'pre' : '') + (S.santa.k >= S.santa.o.length ? 'fine' : '')
               : '');
     });
+    if (process.env.GUIDA) return require('./guida').scatta({ p, tel });
     if (visti.has(k)) return;
     visti.add(k);
     await att(+process.env.POSA || 60);
@@ -751,6 +753,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         seq = [];
       for (;;) {
         await foto();
+        if (process.env.GUIDA && require('./guida').finito(g)) break;
         if (process.env.STACCA) await stacca();
         await inv(g);
         const x = await passo(g);

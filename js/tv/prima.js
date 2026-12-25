@@ -139,7 +139,7 @@ const primaView = R => {
     .map(x => `<li>${conTempo(R.g, x)}</li>`)
     .join(
       '',
-    )}</ol><div>${btn('regole', ico('book-open') + 'Tutte le regole', 'sm')}</div>${o.need ? `<p class="mu">${o.need}.</p>` : ''}${o.crediti ? `<p class="crediti">${o.crediti}</p>` : ''}</div>
+    )}</ol><div class="row l">${btn('regole', ico('book-open') + 'Tutte le regole', 'sm')} ${guidaTasto(R.g, 'Guarda un turno')}</div>${o.need ? `<p class="mu">${o.need}.</p>` : ''}${o.crediti ? `<p class="crediti">${o.crediti}</p>` : ''}</div>
   <div>${
     L.length
       ? `<div class="lista">${L.map(([t, s, c, sotto]) => `<div><span class="g"><b>${t}</b><small>${s}</small></span>${c}${sotto ? `<div class="sottoz">${sotto}</div>` : ''}</div>`).join('')}${nascoste.length ? `<button class="altre" data-a="altreS" data-v=""><span class="g"><b>Altre scelte</b><small>${lista(nascoste)}</small></span>${ico('chevron-right')}</button>` : ''}</div>`

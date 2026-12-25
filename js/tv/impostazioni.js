@@ -58,6 +58,7 @@ const impoView = () => {
   ${rapido('persone', '', 'smartphone', 'Persone e telefoni', n ? `${n} ${n === 1 ? 'persona' : 'persone'}, ${t} con il telefono` : 'Fai entrare qualcuno')}</div>
   <div class="lista">${impoVoce('shot', 'martini', 'Shottino a sorpresa', 'Solo per chi ha scelto «Beve»', FREQ[S.freq][0])}
   ${impoVoce('mis', 'venetian-mask', 'Sfida segreta', 'Una sorpresa sul telefono di uno a caso', S.mis.on ? 'Accesa' : 'Spenta')}
+  <button class="altre" data-a="guarda" data-v="come">${ico('eye')}<span class="g"><b>Come funziona</b><small>Tre immagini: si entra, si sceglie, si gioca</small></span>${ico('chevron-right')}</button>
   ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
 };
 addEventListener('fullscreenchange', () => side === 'impo' && aggiorna());

@@ -33,7 +33,8 @@ js/comune/             quello che serve sia alla TV sia al telefono
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus
-js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti
+guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
+js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti; guida le frasi sotto le immagini
 js/tv/                 la TV
   stato.js             stato della serata e salvataggio; elenchi G (giochi), ACT (azioni), VIEW (schermate)
   suoni tempo pezzi    suoni, conto alla rovescia, pezzi di pagina
@@ -54,6 +55,7 @@ js/tv/                 la TV
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
   missione ruota foto  sfida segreta, ruota, foto dei meme
   parole-caso          Parole a caso: una o più parole per i giochi a voce, sulla TV o su un telefono solo
+  guida                «Come funziona» e «Guarda un turno»: la TV e il telefono fianco a fianco, poche immagini, si salta con un tocco
   impostazioni         tutto quello che si cambia durante la serata, copia dei dati, «Ricomincia da zero»
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
@@ -67,7 +69,7 @@ tests/                 le prove
 `f` = difficoltà (1 facile, 2 media, 3 difficile), `es` = 1 o 2 esempi del punto «i».
 
 **Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`,
-il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/figure.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
+il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/figure.js`, due o tre momenti in `tests/guida.js` con le frasi in `js/testi/guida.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
 Se ha dei punti dentro la partita (`R.pt`) si correggono già da «Correggi la partita»; per il resto (pedine, caselle) servono `corr` e `corrFa`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 
@@ -98,6 +100,8 @@ TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo 
                                              COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica)
 node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
+node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone
+G=meme node tests/guida.js                   rifà le foto della guida di un gioco (in tests/out/guida); poi `G=meme node tests/guida.js salva`. I cavalli da soli
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare

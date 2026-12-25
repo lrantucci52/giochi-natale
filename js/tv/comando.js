@@ -8,6 +8,7 @@ const Comando = {
   // restano sul computer: correggono i punti, aprono finestre, file o campi da riempire lì, oppure senza la pagina intorno non si capiscono
   MAI: [
     'regole',
+    'guarda',
     'fotoA',
     'fotoX',
     'full',

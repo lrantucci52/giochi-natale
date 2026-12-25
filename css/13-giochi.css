@@ -68,6 +68,18 @@
   opacity: 0.4;
   transition: opacity 0.25s;
 }
+.vota.stretta {
+  gap: 0.4rem;
+}
+.vota.stretta > * {
+  font-size: max(13px, 0.95rem);
+}
+.stage:has(.stretta) {
+  gap: 0.9rem;
+}
+.memedue.mentre > div:has(.stretta) .meme .istantanea:only-child {
+  --alta: 23vh;
+}
 .vota.folla {
   gap: 0.5rem 0.1rem;
 }
@@ -1337,6 +1349,44 @@ dialog .carta {
 .stage:has(.vota.folla):has(.dette) .tempo.breve .clock {
   font-size: 2.6rem;
 }
+/* ancora più alta della TV (entraTutto in js/tv/disegno.js) */
+#app.fitto .stage {
+  gap: 0.6rem;
+}
+#app.fitto .stage > .nera {
+  padding: 0.8rem 1.6rem;
+}
+#app.fitto .stage > .nera .big {
+  max-width: none;
+  font-size: clamp(20px, 1.75rem, 90px);
+}
+#app.fitto .dette {
+  gap: 0.4rem;
+}
+#app.fitto .dette > div {
+  padding-block: 0.3rem;
+}
+#app.fitto .dette p {
+  font-size: clamp(14px, 1rem, 40px);
+  line-height: 1.2;
+}
+#app.fitto .stage > .mid,
+#app.fitto .vota .mid {
+  font-size: 1.1rem;
+}
+#app.fitto .dette.fitta:has(> :nth-child(7)) {
+  grid-template-columns: repeat(4, 1fr);
+}
+#app.fitto .memedue:not(.mentre) .meme .istantanea {
+  --alta: 27vh;
+}
+#app.fitto .finale .gradu > div {
+  padding-block: 0.2rem;
+  font-size: max(15px, 1.05rem);
+}
+#app.fitto .tempo.breve .clock {
+  font-size: 1.8rem;
+}
 /* cinque risposte: tre sopra e due sotto */
 .cinque.quattro {
   grid-template-columns: repeat(6, 1fr);
@@ -1413,8 +1463,9 @@ dialog .carta {
   justify-items: center;
   gap: 1.4rem;
 }
+/* una foto stretta e alta non deve stringere anche la battuta */
 .memedue .meme:has(figcaption) {
-  min-width: min(24rem, 100%);
+  min-width: min(24rem, 78vw);
 }
 .memedue .dette {
   gap: 0.5rem;
