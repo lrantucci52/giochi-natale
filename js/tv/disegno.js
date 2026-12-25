@@ -184,7 +184,7 @@ const ridisegna = (from, leggero) => {
         from.a !== 'side' &&
         !['next', 'play', 'hit', 'step'].includes(from.a) &&
         [...document.querySelectorAll('[data-a]')].find(b => b.dataset.a === from.a && b.dataset.v === from.v && box.contains(b));
-    (same || (side && !q ? $('#nome') : box.querySelector('.stage .pri') || box.querySelector('.stage .btn')) || app).focus({
+    (same || (side && !q ? $('#nome') : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda])')) || app).focus({
       preventScroll: true,
     });
     if (['go', 'play', 'next'].includes(from.a)) scrollTo(0, 0);

@@ -22,6 +22,7 @@
       "css/24-scopa.css",
       "css/25-burraco.css",
       "css/25-mimi.css",
+      "css/26-guida.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -85,6 +86,7 @@
       "js/testi/penitenze.js",
       "js/testi/finale.js",
       "js/testi/esempi.js",
+      "js/testi/guida.js",
       "js/testi/regole.js",
       "js/testi/regole-carte.js",
       "js/testi/lupus-ruoli.js",
@@ -114,6 +116,7 @@
       "js/tv/partita.js",
       "js/tv/prima.js",
       "js/tv/regole.js",
+      "js/tv/guida.js",
       "js/tv/shottino.js",
       "js/tv/santa.js",
       "js/tv/missione.js",

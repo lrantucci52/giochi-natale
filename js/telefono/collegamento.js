@@ -26,6 +26,8 @@ const ripeti = () => {
     }
 };
 const rispondi = (v, k = schermo.k) => {
+  // la domanda è cambiata mentre il dito era giù: il tocco era per quella di prima, e non deve rispondere a quella nuova
+  if (k !== davanti) return disegna();
   attesa = { t: 'voto', k, v, da: Date.now() };
   schermo = { ...schermo, my: v };
   manda({ t: 'voto', k, v });

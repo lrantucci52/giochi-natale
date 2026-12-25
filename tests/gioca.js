@@ -49,7 +49,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         ? [
             R.g,
             R.s,
-            R.b ? 'voto' : '',
+            R.b ? (R.b.corre ? 'votocorre' : 'voto') : '', // quando manca poco c'è anche il tempo
             R.man ? 'man' : '',
             R.hold ? 'hold' : '',
             R.f || '',

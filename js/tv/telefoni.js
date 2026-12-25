@@ -14,7 +14,7 @@ const qr = () => {
   return qrFatto[1];
 };
 const codice = () =>
-  `<b style="letter-spacing:.08em;font-variant-numeric:tabular-nums">${S.net.codice.slice(0, 4)} ${S.net.codice.slice(4)}</b>`;
+  `<b class="codice" style="letter-spacing:.08em;font-variant-numeric:tabular-nums">${S.net.codice.slice(0, 4)} ${S.net.codice.slice(4)}</b>`;
 const telStato = () =>
   !Rete.pronta || !S.net
     ? 'I telefoni non sono disponibili qui: si gioca lo stesso, tutto sulla TV.'

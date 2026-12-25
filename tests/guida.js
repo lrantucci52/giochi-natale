@@ -14,6 +14,7 @@ const scrive = t =>
   votano = n => `R.b&&chiVota(R.b).filter(i=>i in R.b.v).length>=${n}`,
   // chi tocca adesso, con le sue carte in mano
   tu = '!!schermo.tu';
+const ORIZZ = `!(fotoDi(R.foto).b||[]).length&&fotoDi(R.foto).w>fotoDi(R.foto).h`; // la foto è larga e senza scritte dentro
 // gioco: [[quando (in TV, R è la partita), di chi è il telefono (null: solo la TV), che cosa ci fa sopra]]
 const MOMENTI = {
   oca: [
@@ -21,7 +22,7 @@ const MOMENTI = {
     [`R.s==='casella'&&R.ped.some(x=>x.pos>12)`, tu],
   ],
   meme: [
-    [votano(3), `!!m.querySelector('#txt')`, scrive('Io dopo il terzo pandoro')],
+    [`${ORIZZ}&&${votano(3)}`, `!!m.querySelector('#txt')`, scrive('Io dopo il terzo pandoro')],
     [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
   ],
   carte: [
@@ -51,7 +52,7 @@ const MOMENTI = {
   ],
   lati: [
     [votano(3), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
-    [`R.s===3`, null],
+    [`R.s===3&&/Maggioranza/.test(app.innerText)`, null],
   ],
   nomi: [
     [
@@ -61,20 +62,20 @@ const MOMENTI = {
     [`R.s==='vota'`, `!!m.querySelector('.nmno')`],
   ],
   trivia: [
-    [`R.s==='dom'&&Object.keys(R.v).length>2`, `!m.querySelector('[aria-pressed=true]')`],
-    [`R.s==='ris'`, `!!m.querySelector('.o')`],
+    [`R.s==='dom'&&Object.keys(R.v).length>1`, `!/Risposta data/.test(m.innerText)`],
+    [`R.s==='ris'&&R.bravi.length`, `/Giusta|Giusto|giusta/.test(m.innerText)`],
   ],
   sapientoni: [
     [`R.s==='tab'&&R.sq.some(i=>R.pt[i])`, `!!m.querySelector('.tabq button:not(:disabled)')`],
-    [`R.s==='risp'`, `/L.ha detta giusta/.test(m.innerText)&&!!m.querySelector('.btn')`],
+    [`R.s==='risp'`, `/detta giusta\\?/.test(m.innerText)&&!!m.querySelector('.btn')`],
   ],
   lingua: [
-    [`R.s==='dom'&&Object.keys(R.v||{}).length>1`, `!m.querySelector('[aria-pressed=true]')`],
+    [`R.s==='dom'&&Object.keys(R.v||{}).length>1`, `!/Risposta data/.test(m.innerText)`],
     [`R.s==='trad'`, null],
   ],
   emoji: [
     [`R.s===0`, `/La so/.test(m.innerText)`],
-    [`R.s===3`, null],
+    [`R.s===3&&/ha detto/.test(app.innerText)`, null],
   ],
   numero: [
     [votano(2), `!!m.querySelector('#num')`],
@@ -106,7 +107,7 @@ const MOMENTI = {
   ],
   soldi: [
     [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
-    [`R.s===3`, null],
+    [`R.s===3&&/maggioranza/.test(app.innerText)`, null],
   ],
   tabu: [
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
@@ -117,7 +118,7 @@ const MOMENTI = {
     [`R.s===3`, null],
   ],
   intesa: [
-    [`R.s===2`, `!!m.querySelector('.parola')`],
+    [`R.s===2`, `/Fai indovinare/i.test(m.innerText)`],
     [`R.s===2`, `/La sai/.test(m.innerText)`],
   ],
   canta: [
@@ -125,16 +126,23 @@ const MOMENTI = {
     [`R.s===5`, null],
   ],
   chi: [
-    [`R.s==='gioco'&&R.f==='chiede'&&Object.values(R.via).flat().length>6`, tu],
-    [`R.s==='gioco'&&R.f==='abbassa'&&Object.values(R.via).flat().length>3`, `!!m.querySelector('.facce')`],
+    [`R.s==='gioco'&&R.f==='chiede'`, `/Suggerisci|domanda/.test(m.innerText)&&!!m.querySelector('.btn.pri')`],
+    [
+      `R.s==='gioco'&&R.f==='abbassa'`,
+      `/escludere/.test(m.innerText)`,
+      `[2,5,7,9].forEach(i=>m.querySelectorAll('.faccia')[i]?.click())`,
+    ],
   ],
   navale: [
     [`R.s==='navi'`, `!!m.querySelector('.porto,.mare')`],
-    [`R.s==='gioco'&&R.f==='tira'&&Object.values(R.tiri).every(x=>x.length>5)`, tu],
+    [
+      `R.s==='gioco'&&R.f==='tira'&&Object.values(R.tiri).every(x=>x.length>5)`,
+      `/Spara/.test(m.innerText)&&!!m.querySelector('.mare')`,
+    ],
   ],
   cavalli: [
-    [`R.s==='punta'`, `m.querySelectorAll('.puntate button').length>3`],
-    [`R.s==='corsa'`, null],
+    [`R.s==='punta'&&app.querySelector('canvas')`, `m.querySelectorAll('.puntate button').length>3`],
+    [`R.s==='corsa'&&app.querySelector('canvas')&&/comando|testa|davanti/.test(app.innerText)`, null],
   ],
   bomba: [
     [`R.s===1`, `/Passa/.test(m.innerText)`],
@@ -189,7 +197,7 @@ const MOMENTI = {
     [`R.p==='vince'&&R.bo.length>2`, null],
   ],
   burraco: [
-    [`R.p==='tira'&&R.giu.flat().length>1&&R.giu.flat().some(g=>g.L.length>3)`, tu],
+    [`R.p==='tira'&&R.giu.flat().length>1`, `/Tocca a te/.test(m.innerText)`],
     [`R.s==='fine'`, null],
   ],
   tombola: [
@@ -200,8 +208,8 @@ const MOMENTI = {
 const fatti = {};
 // quando rispondono tutti in un lampo: Giulia aspetta, così si fotografa il suo telefono prima che risponda
 const ASPETTA = {
-  trivia: `R.s==='dom'`,
-  lingua: `R.s==='dom'`,
+  trivia: `R.s==='via'||R.s==='dom'`,
+  lingua: `R.s==='via'||R.s==='dom'`,
   impostore: `R.s===2`,
   sfide: `R.s===2`,
   cavalli: `R.s==='punta'`,
@@ -242,21 +250,24 @@ const scatta = async ({ p, tel }) => {
   for (const [i, [quando, chi, fa]] of MOMENTI[g].entries()) {
     const nome = `${g}${i + 1}`;
     if (fatti[nome]) continue;
+    if (i && !fatti[`${g}${i}`]) break; // in ordine: le immagini raccontano lo stesso turno
     // mentre si aspetta la seconda foto si va avanti; le foto di uno stesso momento si fanno insieme
     if (!(await p.evaluate(`(()=>{try{const R=S.R;return !!(${quando})}catch{return false}})()`))) continue;
     await fermi(tel, 1);
     await L.att(1300);
     let f = null;
-    if (chi)
-      for (const x of [...tel.slice(1), tel[0]]) // per ultimo chi comanda: ha un tasto in più
+    // per ultimo chi comanda, che ha un tasto in più; se la pagina giusta non c'è ancora si aspetta un po'
+    for (let volta = 0; chi && !f && volta < 4; volta++) {
+      if (volta) await L.att(700);
+      for (const x of [...tel].sort((a, b) => !!a.capo - !!b.capo))
         if (
-          await x
+          !f &&
+          (await x
             .evaluate(`(()=>{const m=document.querySelector('#m');try{return !!(${chi})}catch{return false}})()`)
-            .catch(() => false)
-        ) {
+            .catch(() => false))
+        )
           f = x;
-          break;
-        }
+    }
     const ancora = await p.evaluate(`(()=>{try{const R=S.R;return !!(${quando})}catch{return false}})()`);
     if (ancora && (f || !chi)) {
       if (f && fa === 'casa') await casa(f);
@@ -286,6 +297,7 @@ const BATTUTE = [
     'Il gruppo di famiglia a Natale',
     'Quando dicono «arrivo» e sono in doccia',
     'Io che dico «solo una fetta»',
+    'Il lunedì mattina',
   ],
   NONNA = [
     'un’app per incontri sul tablet',
@@ -326,7 +338,7 @@ const frasi = async (p, tel) => {
     tel.map((f, i) =>
       f
         .evaluate(o => Object.assign(window, o), {
-          __frase: x.g === 'meme' ? BATTUTE[i % 5] : x.g === 'completa' ? NONNA[i % 5] : x.g === 'chi' ? 'Zio Pino' : null,
+          __frase: x.g === 'meme' ? BATTUTE[i % 6] : x.g === 'completa' ? NONNA[i % 5] : x.g === 'chi' ? 'Zio Pino' : null,
           __numero: x.c ? Math.round(x.c * [0.97, 1.02, 0.9, 1.05, 1.01, 0.94][i % 6]) : null,
           __nomi: Object.fromEntries(Object.entries(PAROLE).map(([k, v]) => [k, v[i % 6]])),
         })
@@ -336,16 +348,17 @@ const frasi = async (p, tel) => {
 };
 // prima dei giochi: come si entra e la pagina dei giochi. Il codice si sfoca, così nessuno inquadra quello di una foto
 const inizio = async ({ b, p, tel, cod }) => {
-  for (const f of tel) await f.evaluate(() => (window.__guida = 1));
+  for (const f of tel) {
+    f.capo = await f.evaluate(() => ((window.__guida = 1), /admin/.test(document.querySelector('#m').innerText)));
+    await f.addStyleTag({ content: '.presi{display:none!important}' });
+  }
   const nuovo = await L.phone(b, cod, 'Anna', { bot: false });
   await nuovo.waitForSelector('#nome');
   await nuovo.fill('#nome', 'Anna');
-  await p.addStyleTag({ content: '.qr svg,.qr canvas,.qr img{filter:blur(5px)}.nocod{filter:blur(6px)}' });
+  await p.addStyleTag({ content: '.qr svg,.qr canvas,.qr img{filter:blur(5px)}.codice{filter:blur(6px)}' });
   await p.evaluate(() => {
     S.view = 'entra';
     render({});
-    const c = codice();
-    for (const e of app.querySelectorAll('p')) if (e.textContent.startsWith('Codice')) e.innerHTML = '&nbsp;';
   });
   await L.att(700);
   await p.evaluate(() => (document.querySelector('#msg').textContent = ''));
@@ -361,7 +374,7 @@ const inizio = async ({ b, p, tel, cod }) => {
   await L.att(1500);
   await p.evaluate(() => (document.querySelector('#msg').textContent = ''));
   await p.screenshot({ path: O + '/come2.png' });
-  await tel[0].screenshot({ path: O + '/come2t.png' });
+  await (tel.find(f => f.capo) || tel[0]).screenshot({ path: O + '/come2t.png' });
   await fermi(tel, 0);
 };
 // i meme veri non si copiano: nella guida c'è un gatto nostro (Fluent Emoji, licenza MIT) sul suo divano
@@ -376,7 +389,7 @@ const gatto = async () => {
     f = path.join(__dirname, 'out/gatto.svg');
   fs.writeFileSync(
     f,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#e9c9a0"/><rect y="470" width="800" height="130" fill="#b98556"/><image href="${d}" x="-20" y="60" width="520" height="520"/><image href="${c}" x="270" y="170" width="260" height="260"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#e9c9a0"/><rect y="470" width="800" height="130" fill="#b98556"/><image href="${d}" x="-20" y="60" width="520" height="520"/><image href="${c}" x="235" y="290" width="290" height="290"/></svg>`,
   );
   return f;
 };
