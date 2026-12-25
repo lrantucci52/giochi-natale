@@ -36,6 +36,8 @@ for (const [nome, pagina] of [
       }),
       testo = TESTATA + code;
     scrivi(f, testo);
+    // un’unione di rami può perdere la riga nella pagina: senza, il telefono non trova più quel file
+    if (!html.includes(`${f}?v=`)) throw new Error(`${pagina} non carica più ${f}`);
     html = html.replace(new RegExp(`${f}\\?v=[^"]*`), `${f}?v=${createHash('sha256').update(testo).digest('hex').slice(0, 8)}`);
   }
   scrivi(pagina, html);

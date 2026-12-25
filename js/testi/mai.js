@@ -244,7 +244,7 @@ TESTI.mai = [
   {"t": "Non ho mai aperto gli armadietti del bagno a casa di qualcuno, per curiosare", "l": "s"},
   {"t": "Non ho mai sparlato del capo o di un professore, con lui dietro di me", "l": "s"},
   {"t": "Non ho mai partecipato a una videochiamata di lavoro senza pantaloni", "l": "s"},
-  {"t": "Non ho mai dormito di nascosto al lavoro, magari in bagno", "l": "s"},
+  {"t": "Non ho mai dormito nel bagno del lavoro", "l": "s"},
   {"t": "Non ho mai pianto sul posto di lavoro", "l": "s"},
   {"t": "Non ho mai lanciato il telefono o un joystick per rabbia", "l": "s"},
   {"t": "Non ho mai vinto una litigata da solo, sotto la doccia", "l": "s"},
