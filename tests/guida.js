@@ -184,6 +184,10 @@ const MOMENTI = {
     [`R.p==='tira'&&R.last&&R.mani[R.t].length>2`, `${tu}&&!!schermo.ca`, `ManoBug.tocca(schermo.h[0])`],
     [`R.p==='pena'&&R.re.pe==='t'`, `${tu}&&/grilletto/.test(m.innerText)`],
   ],
+  bugiad: [
+    [`R.p==='tira'&&R.pu`, `${tu}&&!!schermo.n`],
+    [`R.p==='esito'&&R.sv.n>1`, null],
+  ],
   blackjack: [
     [`R.p==='punta'`, `!!schermo.pu||/Punta/.test(m.innerText)`],
     [`R.p==='tira'`, tu],

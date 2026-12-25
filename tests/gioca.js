@@ -16,7 +16,7 @@ const NT = +process.env.TEL || 0,
   GIRI = +process.env.GIRI || 3,
   OUT = process.env.OUT || __dirname + '/out/foto';
 fs.mkdirSync(OUT, { recursive: true });
-const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scopone', 'poker', 'burraco', 'bugia'];
+const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scopone', 'poker', 'burraco', 'bugia', 'bugiad'];
 (async () => {
   const b = await L.chromium.launch();
   const p = await L.tv(b, { calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot'].includes(process.env.G) });

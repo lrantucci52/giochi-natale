@@ -19,7 +19,12 @@ const ManoBug = {
 };
 const quelloCheResta = s => {
   const e = el('div', { class: 'bugresta' });
-  e.innerHTML = s.vt.length > 1 ? Bugia.cuori(...s.vt) : `${Bugia.tamburo(s.vt[0])}<small>${Bugia.rischio(s.vt[0])}</small>`;
+  e.innerHTML =
+    s.vt.length > 1
+      ? s.vt[2]
+        ? Bugia.resta(s.vt[0])
+        : Bugia.cuori(...s.vt.slice(0, 2))
+      : `${Bugia.tamburo(s.vt[0])}<small>${Bugia.rischio(s.vt[0])}</small>`;
   return e;
 };
 Object.assign(V, {
@@ -98,7 +103,7 @@ Object.assign(V, {
     const e = s.d || s.cu ? el('div', { class: 'bugrischia' }) : null;
     if (e) {
       const [n, gira, bum, k] = s.d || [];
-      e.innerHTML = s.d ? Bugia.tamburo(n, { gira, bum, k }) : Bugia.cuori(...s.cu, 1);
+      e.innerHTML = s.d ? Bugia.tamburo(n, { gira, bum, k }) : Bugia.cuori(...s.cu);
     }
     return [
       el('h1', {}, s.t),

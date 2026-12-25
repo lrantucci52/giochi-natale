@@ -42,9 +42,76 @@ const Bugia = {
   naso: '<path d="M-26-3C-26-19-14-29 0-29 13-29 22-21 24-9L56-6C60-5.5 60 2 56 2.5L23 5C19 17 11 24 0 24-14 24-26 14-26-3Z"/>',
   // quanto si rischia con n colpi già partiti a vuoto
   rischio: n => (n > 4 ? 'Resta solo quello buono' : `Rischio 1 su ${6 - n}`),
-  // n vite rimaste su tot; persa: quella appena andata via
-  cuori: (n, tot, persa) =>
-    `<span class="bugcuori" role="img" aria-label="${n} vite">${Array.from({ length: Math.max(tot, n) }, (_, i) => `<svg viewBox="0 0 24 22" class="${i < n ? 'si' : persa && i === n ? 'persa' : ''}"><path d="M12 21C4 15 1 11 1 7 1 3.5 3.7 1 7 1 9.2 1 11 2.1 12 4 13 2.1 14.8 1 17 1 20.3 1 23 3.5 23 7 23 11 20 15 12 21Z"/></svg>`).join('')}</span>`,
+  // n vite rimaste su tot; persa: quella appena andata via. dadi: le vite sono i dadi che restano
+  cuori: (n, tot, persa, dadi) =>
+    `<span class="bugcuori ${dadi ? 'cubi' : ''}" role="img" aria-label="${n} ${dadi ? 'dadi' : 'vite'}">${Array.from(
+      { length: Math.max(tot, n) },
+      (_, i) =>
+        `<svg viewBox="0 0 24 22" class="${i < n ? 'si' : persa && i === n ? 'persa' : ''}">${dadi ? '<rect x="2" y="1" width="20" height="20" rx="5"/>' : '<path d="M12 21C4 15 1 11 1 7 1 3.5 3.7 1 7 1 9.2 1 11 2.1 12 4 13 2.1 14.8 1 17 1 20.3 1 23 3.5 23 7 23 11 20 15 12 21Z"/>'}</svg>`,
+    ).join('')}</span>`,
+  // quanti dadi restano, in poco posto
+  resta: n => `<u class="cifre">${n}</u>${Bugia.cuori(1, 1, 0, 1)}`,
+  // i numeri dei dadi: uno e più di uno
+  FACCE: [
+    ['', ''],
+    ['uno', 'uno'],
+    ['due', 'due'],
+    ['tre', 'tre'],
+    ['quattro', 'quattro'],
+    ['cinque', 'cinque'],
+    ['sei', 'sei'],
+  ],
+  quanti: (n, f) => `${n === 1 ? 'un' : n} ${Bugia.FACCE[f][n > 1 ? 1 : 0]}`,
+  dadi: n => (n === 1 ? 'Un dado' : `${n || 'Nessun'} dad${n ? 'i' : 'o'}`),
+  // un dado visto dall'alto; jolly: gli uno valgono sempre, e il loro punto è una stella
+  dado(f, jolly) {
+    const P = [
+        [],
+        [[0, 0]],
+        [
+          [-1, -1],
+          [1, 1],
+        ],
+        [
+          [-1, -1],
+          [0, 0],
+          [1, 1],
+        ],
+        [
+          [-1, -1],
+          [1, -1],
+          [-1, 1],
+          [1, 1],
+        ],
+        [
+          [-1, -1],
+          [1, -1],
+          [0, 0],
+          [-1, 1],
+          [1, 1],
+        ],
+        [
+          [-1, -1],
+          [1, -1],
+          [-1, 0],
+          [1, 0],
+          [-1, 1],
+          [1, 1],
+        ],
+      ][f],
+      uno = f === 1;
+    return `<svg class="bugdado" viewBox="0 0 100 100" role="img" aria-label="${f ? Bugia.FACCE[f][0] : 'dado coperto'}"><rect x="3" y="5" width="94" height="93" rx="20" fill="#b9ab90"/><rect x="3" y="2" width="94" height="92" rx="20" fill="${uno && jolly ? '#ffe08a' : '#fffaf0'}"/>${
+      uno && jolly
+        ? '<path d="M50 17 59.4 36.5 80.9 39.2 65 54 69 75 50 64.5 31 75 35 54 19.1 39.2 40.6 36.5Z" fill="#c81e2b"/>'
+        : P.map(
+            ([x, y]) =>
+              `<circle cx="${50 + x * 25}" cy="${48 + y * 25}" r="${uno ? 15 : 9.5}" fill="${uno ? '#c81e2b' : '#23262e'}"/>`,
+          ).join('')
+    }</svg>`;
+  },
+  // il bicchiere capovolto, con il segno del gioco
+  bicchiere: k =>
+    `<svg class="bugbicch ${k}" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="106" rx="52" ry="10" fill="#0006"/><path d="M27 14Q28 6 37 6H83Q92 6 93 14L108 98Q109 108 97 109 60 113 23 109 11 108 12 98Z" fill="#2b2e36"/><path d="M27 14Q28 6 37 6H50L42 111Q31 110 23 109 11 108 12 98Z" fill="#ffffff14"/><path d="M14 88 106 88 108 98Q109 108 97 109 60 113 23 109 11 108 12 98Z" fill="#d9a441"/><g transform="translate(54 50) scale(.5)" fill="#d9a441">${Bugia.naso}</g></svg>`,
   // il tamburo visto davanti: n colpi già partiti a vuoto. Il prossimo è in alto; bum: è quello col colpo
   tamburo(n, { gira = n, bum, k = '' } = {}) {
     const camere = Array.from({ length: 6 }, (_, i) => {

@@ -135,6 +135,10 @@ const GUIDA = {
     'La TV dice a che carta si gioca. Metti da una a tre carte coperte: possono essere quelle, o una bugia.',
     'Non credi a chi ha giocato prima di te? Tocca «Bugiardo!». Chi ha torto preme il grilletto.',
   ],
+  bugiad: [
+    'Vedi solo i tuoi dadi. Di’ quanti ce ne sono con lo stesso numero sotto tutti i bicchieri, sempre più di chi ha parlato prima.',
+    'TV: Qualcuno non ci crede: si alzano i bicchieri e si contano. Chi ha torto perde una vita.',
+  ],
   blackjack: [
     'Punta con le fiches. Sono finte, e tutti partono con le stesse.',
     'Avvicinati a 21 senza superarlo: «Carta» ne chiede un’altra, «Stai» ti ferma.',
