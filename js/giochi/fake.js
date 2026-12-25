@@ -1,6 +1,6 @@
 // Gioco: Riconosci la fake news. Un titolo di giornale: è successo davvero o no? Le notizie: js/testi/fake.js.
 // R.L le notizie di ogni giro ([una], oppure [falsa, vera, vera] con S.fak.m 3), R.q quale giro, R.o l'ordine delle risposte (0 è la giusta),
-// R.v chi ha risposto che cosa, R.pt i punti, R.fila quante di fila ne ha prese ognuno, R.presi i punti dell'ultimo giro.
+// R.v chi ha risposto che cosa, R.pt i punti, R.serie quante di fila ne ha prese ognuno, R.presi i punti dell'ultimo giro.
 // Quanto è difficile una notizia non si dice mai: tra le facili quasi tutte sono vere, e si capirebbe.
 // Le notizie già uscite si ricordano a parte: «Ricomincia da zero» non le dimentica, così tornano solo quando sono finite tutte le altre.
 const FAK_DOVE = 'giochi-natale-fake';
@@ -97,8 +97,8 @@ const fakRisponde = (R, id, k) => {
 };
 // 1 punto se è giusta, 2 dalla terza giusta di fila
 const fakPunti = (R, id, giusta) => {
-  R.fila[id] = giusta ? (R.fila[id] || 0) + 1 : 0;
-  if (giusta) segnaP(R, id, (R.presi[id] = R.fila[id] > 2 ? 2 : 1));
+  R.serie[id] = giusta ? (R.serie[id] || 0) + 1 : 0;
+  if (giusta) segnaP(R, id, (R.presi[id] = R.serie[id] > 2 ? 2 : 1));
 };
 const fakSvela = R => {
   basta(R);
@@ -181,7 +181,7 @@ G.fake = {
     ],
   ],
   init: R => {
-    Object.assign(R, { L: fakPrepara(), q: -1, pt: {}, v: {}, fila: {}, presi: {}, s: 'via' });
+    Object.assign(R, { L: fakPrepara(), q: -1, pt: {}, v: {}, serie: {}, presi: {}, s: 'via' });
     clock(3);
   },
   view: R => {
