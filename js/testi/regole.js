@@ -111,7 +111,7 @@ REGOLE.mimi = {
     { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno mima una volta, fino a 6 turni a squadra. Se le squadre non sono pari, in quella più piccola qualcuno mima di nuovo.' },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Rumori', o: [['Vietati', 'bocca chiusa, si usa solo il corpo'], ['Permessi', 'si possono fare versi e rumori, ma mai parole']] },
-    { t: 'Che cosa si mima', o: [['Un po’ di tutto', 'tutte le categorie insieme']] },
+    { t: 'Categorie', s: 'Che cosa si mima. Con «Un po’ di tutto» si mescolano tutte.' },
     { t: 'Tempo', s: 'Con il timer, quanto dura un turno. Con il cronometro, quanto avete al massimo per una parola.' },
   ],
   nostre: [
@@ -601,6 +601,41 @@ REGOLE.mai = {
   ],
   nostre: ['Di solito si abbassa un dito, o si beve, ogni volta che uno l’ha fatto. Qui invece si prende un punto.'],
   fonte: ['Non ho mai (Never have I ever)', 'https://en.wikipedia.org/wiki/Never_have_I_ever'],
+};
+REGOLE.bevi = {
+  scopo: 'Rispondere la verità alle domande scomode. Chi non se la sente beve.',
+  chi: 'Da 2 persone, meglio da 4. Uno chiede e uno risponde, gli altri ascoltano.',
+  parti: [
+    ['Il turno', [
+      'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
+      'Se è scritta o suggerita, la domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
+      'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
+      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, in parità vale, e conta quel voto. In due non si può.',
+    ]],
+    ['Bere', [
+      'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
+      'Sono sorsi, mai il bicchiere intero. Con i superalcolici sorsi piccoli.',
+    ]],
+    ['Punti', ['1 punto a chi risponde e la risposta vale.']],
+    ['Le vostre domande', [
+      'Chi ne scrive una dal telefono, a fine turno la può tenere: uscirà di nuovo tra quelle suggerite con «Un po’ di tutto».',
+      'La categoria «Le vostre» appare quando ne avete almeno cinque. Quelle tenute in una serata normale non escono in una serata soft.',
+      'Restano sul computer. Si guardano e si tolgono nella pagina prima del gioco.',
+    ]],
+    ['Che cosa resta qui', ['Quello che si racconta non esce dalla stanza.']],
+  ],
+  scelte: [
+    { t: 'Categorie', s: 'Da dove si pescano le domande suggerite. Con «Un po’ di tutto» si mescolano tutte.' },
+    { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
+    { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
+    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
+    { t: 'Quante domande', s: 'Quanto dura il giro.' },
+  ],
+  nostre: [
+    'Nel gioco in scatola una persona pesca la carta e ne sceglie due, che si fanno le domande a vicenda: il punto va alla risposta migliore. Qui risponde uno solo, e il punto è suo se la risposta vale.',
+    'Chi non beve ha una mini penitenza al posto del sorso.',
+  ],
+  fonte: ['Truth or Drink, regole del gioco in scatola', 'https://gamerules.com/rules/truth-or-drink/'],
 };
 REGOLE.probabile = {
   scopo: 'Decidere tutti insieme chi di voi è il più adatto alla frase.',

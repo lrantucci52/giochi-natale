@@ -24,6 +24,10 @@ const F = {
     ['raised_hand', 180, 200, 230, -16],
     ['see-no-evil_monkey', 360, 235, 290, 4],
   ],
+  bevi: [
+    ['flushed_face', 190, 205, 235, -8],
+    ['beer_mug', 365, 235, 275, 8],
+  ],
   tabu: [
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],

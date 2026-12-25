@@ -5,7 +5,7 @@
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
-  bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'soldi']],
+  bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide', 'ridere']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker']],
@@ -30,6 +30,7 @@ const FRASI_G = {
   lupus: 'Di notte i lupi sbranano, di giorno si vota chi eliminare',
   vero: 'Uno racconta un fatto suo: è vero o l’ha inventato?',
   conosci: 'Una domanda su uno di voi: chi lo conosce meglio?',
+  bevi: 'Una domanda scomoda: dici la verità davanti a tutti o bevi',
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
   mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
@@ -79,6 +80,7 @@ const DURATE = {
   lupus: 30,
   vero: 15,
   conosci: 15,
+  bevi: 10,
   soldi: 10,
   tabu: 15,
   mimi: 15,
@@ -134,7 +136,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli mai tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni canta chi stress tris sfide'.split(
+  'oca meme cavalli mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni canta chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

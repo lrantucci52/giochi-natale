@@ -121,10 +121,10 @@ Object.assign(ACT, {
     return 2;
   },
   resetV: () => {
-    const { net, sound, vol, tema, used, phones, bn } = S;
+    const { net, sound, vol, tema, used, phones, bn, bevMie } = S;
     for (const t in phones) Object.assign(phones[t], { pid: null, err: '' });
-    // le frasi già uscite non si ripetono nemmeno nella serata nuova
-    cambiaSerata(Object.assign(fresh(), { net, sound, vol, tema, used, phones, bn, view: 'entra' }));
+    // le frasi già uscite non si ripetono nemmeno nella serata nuova, e le domande scritte da voi restano
+    cambiaSerata(Object.assign(fresh(), { net, sound, vol, tema, used, phones, bn, bevMie, view: 'entra' }));
     say('Si riparte da zero');
   },
   prima: () => {

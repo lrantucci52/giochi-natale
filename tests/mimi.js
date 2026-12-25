@@ -21,7 +21,18 @@ const T = (n, c, x = '') => {
         () => true,
         () => false,
       ),
-    inTv = () => J(() => app.innerText.toLowerCase().includes(tx(S.R).t.toLowerCase())),
+    // al posto della parola una che non può stare nella pagina per caso, come invece «Telefono»
+    inTv = () =>
+      J(() => {
+        const x = tx(S.R),
+          t = x.t;
+        x.t = 'zzparolazz';
+        render();
+        const c = app.innerText.toLowerCase().includes(x.t);
+        x.t = t;
+        render();
+        return c;
+      }),
     // niente fuori dallo schermo e niente tagliato
     misure = () =>
       J(() => {
@@ -90,14 +101,14 @@ const T = (n, c, x = '') => {
     await p.click('[data-a=tempoG][data-v="60"]');
     await p.click('[data-a=mimM][data-v=timer]');
     T('cambiando modo torna il tempo consigliato', await J(() => tempoDi('mimi') === 60 && !S.tempi.mimi));
-    await p.click('[data-a=mimC][data-v="1"]');
+    await p.click('[data-a=kat][data-v="mimi|1"]');
     T(
       'le parole escono solo dalla categoria scelta',
       await J(() => Array.from({ length: 30 }, () => TESTI.mimi[deal('mimi')].k).every(k => k === 1)),
     );
     await J(() => {
       S.sera = 's';
-      S.mim.k = [];
+      S.kat = {};
     });
     T(
       'in serata soft niente parole spinte',

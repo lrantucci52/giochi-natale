@@ -84,7 +84,7 @@ const fresh = () => ({
   tabu: 0, // Taboo: turni per squadra (0 = tutti parlano una volta)
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
-  mim: { m: 'timer', g: 0, r: 0, k: [] }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori, categorie (nessuna = tutte)
+  mim: { m: 'timer', g: 0, r: 0 }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
@@ -108,6 +108,9 @@ const fresh = () => ({
   gir: {
     m: '',
     via: [],
+    p: [],
+    pr: 0,
+    chi: '',
     s: [
       { t: 'Sì', w: 1 },
       { t: 'No', w: 1 },
@@ -141,6 +144,8 @@ const fresh = () => ({
   ok: {}, // chi dà l'ok alle risposte a voce, gioco per gioco (js/tv/prima.js)
   maiC: 0, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
   proV: 0, // Chi è più probabile: 1 se dopo il voto si vede chi ha votato la persona al primo posto
+  bev: { q: 1, a: 'caso', n: {}, u: '' }, // Rispondi o bevi: sorsi di chi non risponde (1 | 2 | 'su' uno in più ogni volta, fino a 3), a chi si chiede ('caso' | 'sceglie' chi fa la domanda), quante volte ognuno non ha risposto, chi ha giocato per ultimo
+  bevMie: [], // e le domande scritte da voi che avete tenuto: { t, k, l } come in js/testi/bevi.js
   bomF: 0, // La bomba: 1 se al botto, oltre al punto in meno, c'è una mini penitenza
   cinP: 1, // Cinque secondi: 1 se la frase sbagliata passa a un altro
   numS: 0, // Chi va più vicino: 1 se non si può superare la risposta

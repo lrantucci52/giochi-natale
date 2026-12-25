@@ -63,6 +63,20 @@
   background: var(--card);
   color: inherit;
 }
+.girella .chip.scelta {
+  background: var(--tx);
+  color: var(--bg);
+}
+.girella .girfolla .av {
+  display: none;
+}
+.girella .girfolla .chip {
+  padding: 0.35rem 0.75rem;
+  min-height: 0;
+}
+.girella .girquota {
+  max-width: 30rem;
+}
 .girella .chip.fuori {
   background: none;
   color: var(--mu);

@@ -1107,6 +1107,28 @@ dialog .carta {
 .sottoz .chip {
   font-size: max(14px, 0.95rem);
 }
+/* Rispondi o bevi: quanto si beve, e le domande tenute */
+.bevidom {
+  margin-bottom: 1.4rem;
+}
+.bevisorso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+}
+.bevisorso .i {
+  width: 0.95em;
+  height: 0.95em;
+  color: var(--ac);
+}
+.bevimie p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
 /* podio e classifica della partita, uno accanto all'altra */
 .finale {
   display: grid;

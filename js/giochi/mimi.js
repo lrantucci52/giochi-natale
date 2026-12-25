@@ -121,55 +121,43 @@ G.mimi = {
       '3 punti in classifica a ognuno della squadra che vince.',
     ];
   },
-  opz: () => {
-    const k = S.mim.k,
-      ci = categorieOk(MIMI_K, TESTI.mimi);
-    return [
-      [
-        'Timer o cronometro',
-        mimCrono() ? 'Una parola a turno: vince chi ci mette meno' : 'Più parole possibili prima che finisca il tempo',
-        seg(
-          'mimM',
-          [
-            ['timer', 'Timer'],
-            ['crono', 'Cronometro'],
-          ],
-          S.mim.m,
-        ),
-      ],
-      [
-        'Turni per squadra',
-        S.mim.g ? 'Ogni volta mima una persona diversa' : 'Ognuno mima una volta, fino a 6 turni a squadra',
-        seg(
-          'mimG',
-          [0, 2, 3, 4, 6].map(n => [n, n || 'Tutti']),
-          S.mim.g,
-        ),
-      ],
-      passiOpz('mimi'),
-      [
-        'Rumori',
-        S.mim.r ? 'Si possono fare versi e rumori, ma mai parole' : 'Bocca chiusa: si usa solo il corpo',
-        seg(
-          'mimR',
-          [
-            [0, 'Vietati'],
-            [1, 'Permessi'],
-          ],
-          S.mim.r,
-        ),
-      ],
-      [
-        'Che cosa si mima',
-        k.length ? (k.length === 1 ? 'Solo una' : `${k.length} scelte da voi`) : 'Di tutto, o toccate quello che volete',
-        seg('mimK', [['', 'Un po’ di tutto']], k.length ? null : ''),
-        `<div class="row many l">${ci
-          .map(([i, x]) => `<button class="chip nudo" data-a="mimC" data-v="${i}" aria-pressed="${k.includes(i)}">${x}</button>`)
-          .join('')}</div>`,
-      ],
-    ];
-  },
-  filtro: x => !S.mim.k.length || S.mim.k.includes(x.k),
+  categorie: { nomi: MIMI_K },
+  opz: () => [
+    [
+      'Timer o cronometro',
+      mimCrono() ? 'Una parola a turno: vince chi ci mette meno' : 'Più parole possibili prima che finisca il tempo',
+      seg(
+        'mimM',
+        [
+          ['timer', 'Timer'],
+          ['crono', 'Cronometro'],
+        ],
+        S.mim.m,
+      ),
+    ],
+    [
+      'Turni per squadra',
+      S.mim.g ? 'Ogni volta mima una persona diversa' : 'Ognuno mima una volta, fino a 6 turni a squadra',
+      seg(
+        'mimG',
+        [0, 2, 3, 4, 6].map(n => [n, n || 'Tutti']),
+        S.mim.g,
+      ),
+    ],
+    passiOpz('mimi'),
+    [
+      'Rumori',
+      S.mim.r ? 'Si possono fare versi e rumori, ma mai parole' : 'Bocca chiusa: si usa solo il corpo',
+      seg(
+        'mimR',
+        [
+          [0, 'Vietati'],
+          [1, 'Permessi'],
+        ],
+        S.mim.r,
+      ),
+    ],
+  ],
   init: R => {
     const L = mimSquadre();
     Object.assign(R, {
@@ -353,13 +341,6 @@ Object.assign(ACT, {
   },
   mimR: v => {
     S.mim.r = +v;
-  },
-  mimK: () => {
-    S.mim.k = [];
-  },
-  mimC: v => {
-    toggle(S.mim.k, +v);
-    if (S.mim.k.length === MIMI_K.length) S.mim.k = [];
   },
   mimVia: () => {
     if (S.R.s !== 0 || mancaTel(S.R)) return;
