@@ -538,13 +538,16 @@ const V = {
         inputmode: 'decimal',
         step: 'any',
         placeholder: 'Il tuo numero',
-        'aria-label': 'Il tuo numero',
+        'aria-label': 'Il tuo numero' + (s.u ? ': ' + s.u : ''),
+        unita: s.u,
         value: s.my ?? '',
       },
       s.my != null ? 'Cambia numero' : 'Invia',
       v => rispondi(+v),
     ),
-    s.my != null ? inviato('Inviato: ' + s.my.toLocaleString('it-IT')) : null,
+    s.my != null
+      ? inviato('Inviato: ' + (s.u === 'anno' ? s.my : s.my.toLocaleString('it-IT') + (s.u && s.my !== 1 ? ' ' + s.u : '')))
+      : null,
   ],
   voto: s => {
     const n = el('p', { class: 'n' }, bozza.voto ?? s.my ?? 50),
