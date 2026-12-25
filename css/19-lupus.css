@@ -586,6 +586,23 @@ button.scheda:hover {
     flex-wrap: wrap;
     gap: 1.4rem;
   }
+  .sveglia {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.4rem;
+    text-align: center;
+  }
+  .stage .sveglia .tarocco {
+    width: min(11rem, 26vh);
+  }
+  .sveglia::before {
+    left: 50%;
+    top: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    transform: translate(-50%, -20%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .moneta,
