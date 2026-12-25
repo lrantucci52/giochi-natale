@@ -16,7 +16,8 @@ const ripensabile = R => {
 };
 const ripPuo = R =>
   !!R && !R.b && ripPrima?.id === R.id && ripPrima.chi === ripChi() && (!ripPrima.log || S.log.includes(ripPrima.log));
-const ripTasto = (t = 'Ho sbagliato a toccare') => (ripPuo(S.R) ? altro(btn('ripensa', ico('undo-2') + t, 'sm')) : '');
+const ripBtn = (t = 'Ho sbagliato a toccare') => (ripPuo(S.R) ? btn('ripensa', ico('undo-2') + t, 'sm') : ''),
+  ripTasto = t => altro(ripBtn(t));
 // si va avanti: dopo, quella scelta non si può più rifare
 const ripBasta = () => (ripPrima = null);
 

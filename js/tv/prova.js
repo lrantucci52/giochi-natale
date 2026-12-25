@@ -56,7 +56,10 @@ const provaVera = () => {
 const provaPosto = n => {
   const L = S.people.filter(p => p.f),
     p =
-      L.find(x => x.name.toLowerCase() === n.toLowerCase()) || L.find(x => S.R?.ps?.includes(x.id)) || L.find(provaServe) || L[0];
+      L.find(x => x.name.toLowerCase() === n.toLowerCase()) ||
+      L.find(x => S.R?.ps?.includes(x.id)) ||
+      L.find(provaServe) ||
+      L[0];
   if (!p) return null;
   if (S.R?.s === 0) delete S.R.vis?.[p.id]; // il segreto lo guarda da sé
   if (S.R?.b) delete S.R.b.v[p.id];
@@ -77,6 +80,7 @@ const provaVota = (R, b) => {
           if (G[R.g].finta) votato(i, G[R.g].finta(R, i));
           else if (b.type === 'meme')
             votato(i, Scritte.riempi(fotoDi(R.foto).b, [scrive, es[k + 1] || 'e poi questo', 'e questo', 'e anche questo']));
+          else if (b.tanti) votato(i, mix(o.map(x => x[0])).slice(0, b.tanti));
           else votato(i, o ? o[rnd(o.length)][0] : b.type === 'numero' ? 1 + rnd(100) : scrive);
           aggiorna();
         },

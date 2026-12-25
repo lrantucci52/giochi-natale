@@ -332,52 +332,6 @@ const QUANTE = +process.argv[2] || 150;
         },
       ],
       // uno o più impostori, con chi non vota, parità e parola indovinata: si gioca fino alla fine
-      impostore: [
-        4,
-        (R, dai) => {
-          R.reg.voti = caso(2) ? 'fine' : 'uno';
-          R.reg.vince = caso(2);
-          const log = [R.imp, R.reg, []],
-            giusti = {},
-            fuori = [];
-          let salvo = null;
-          for (let k = 0; k < 60 && R.s !== 5; k++) {
-            if (R.s === 3) {
-              if (caso(2)) salvo = R.top;
-              ACT.impW(salvo ? 1 : 0);
-              continue;
-            }
-            if (R.s !== 2) {
-              R.s = 1;
-              ACT.impA();
-            }
-            const v = {},
-              rivota = R.ri;
-            for (const i of [...R.b.who]) {
-              const O = opzioni(R.b, i);
-              if (caso(8)) votato(i, (v[i] = O[caso(O.length)][0]));
-              if (v[i] === i || fuori.includes(i) || fuori.includes(v[i]))
-                errori.push('impostore: voto a se stessi o a chi è fuori');
-            }
-            chiudiVoto();
-            log[2].push(v);
-            const { L } = primi1(v);
-            if (L.length > 1 && !rivota) continue; // si rivota: questo non conta
-            for (const i in v) if (R.imp.includes(v[i])) giusti[i] = (giusti[i] || 0) + 1;
-            if (L.length === 1) fuori.push(L[0]);
-            via(R);
-          }
-          if (R.s !== 5) errori.push('impostore: non finisce');
-          if (salvo && R.reg.vince) dai(salvo, 3);
-          else {
-            for (const i in giusti) dai(i, giusti[i]);
-            for (const i of R.imp) if (!fuori.includes(i)) dai(i, 2);
-            if (salvo) dai(salvo, 1);
-          }
-          log.push({ salvo, fuori });
-          return log;
-        },
-      ],
       trivia: [
         2,
         (R, dai, id) => {

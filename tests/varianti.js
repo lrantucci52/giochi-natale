@@ -113,7 +113,10 @@ const T = (n, c, x = '') => {
   await p.clock.runFor(1100);
   const due = await p.innerText('#tre');
   await p.clock.runFor(2100);
-  T('Intesa: 3, 2, 1 e poi «Tempo!»', due === '2' && (await p.innerText('#tre')) === 'Tempo!', [due, await p.innerText('#tre')]);
+  T('Intesa: 3, 2, 1 e poi «Tempo!»', due === '2' && (await p.innerText('#tre')) === 'Tempo!', [
+    due,
+    await p.innerText('#tre'),
+  ]);
   T('Intesa: il tempo del turno intanto è fermo', await J(() => !S.R.end && S.R.rest > 55000));
   const rad = await J(() => {
     ACT.hit('1');
@@ -194,7 +197,8 @@ const T = (n, c, x = '') => {
         L.some((x, i) =>
           L.some(
             (y, j) =>
-              i < j && Flotta.celle(x).some(([p, q]) => Flotta.celle(y).some(([r, s]) => Math.abs(p - r) + Math.abs(q - s) < 2)),
+              i < j &&
+              Flotta.celle(x).some(([p, q]) => Flotta.celle(y).some(([r, s]) => Math.abs(p - r) + Math.abs(q - s) < 2)),
           ),
         ),
       );
@@ -415,21 +419,24 @@ const T = (n, c, x = '') => {
   /* L'impostore */
   const imp = await J(() => {
     const prova = v => {
-      S.imp = { ...fresh().imp, n: 1, vince: v };
+      S.imp = { ...fresh().imp, n: 1, ind: v };
       start('impostore');
       const R = S.R,
         i = R.imp[0],
         altri = R.ps.filter(x => x !== i);
       S.people.forEach(x => (x.pts = 0));
-      R.vt = Object.fromEntries(altri.map(x => [x, i]));
-      R.top = i;
-      R.s = 3;
-      ACT.impW('1');
+      R.s = 2;
+      R.posti = 1;
+      R.out = [i];
+      for (const x of altri) R.pv[x] = 1;
+      impFuori(R);
+      ACT.impE();
+      if (R.s === 3) ACT.impW('1');
       return [P(i).pts, P(altri[0]).pts];
     };
     return [prova(0), prova(1)];
   });
-  T('Impostore: scoperto che indovina, 1 punto oppure vince lui', imp.join('|') === '1,1|3,0', imp);
+  T('Impostore: scoperto, è fuori e basta oppure indovina e vince lui', imp.join('|') === '0,2|3,0', imp);
 
   /* Carte e meme con il giudice */
   const giu = await J(() => {

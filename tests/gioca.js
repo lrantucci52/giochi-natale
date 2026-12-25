@@ -74,7 +74,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           ].join('_')
         : S.view +
             (S.view === 'santa' && S.santa
-              ? S.santa.m + S.santa.ph + S.santa.st + (S.santa.k < 0 ? 'pre' : '') + (S.santa.k >= S.santa.o.length ? 'fine' : '')
+              ? S.santa.m +
+                S.santa.ph +
+                S.santa.st +
+                (S.santa.k < 0 ? 'pre' : '') +
+                (S.santa.k >= S.santa.o.length ? 'fine' : '')
               : '');
     });
     if (process.env.GUIDA) return require('./guida').scatta({ p, tel });
@@ -117,9 +121,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         const x = await f.evaluate(() => {
           const l = [...document.querySelectorAll('body *')].filter(e => {
             const q = e.getBoundingClientRect();
-            return !e.children.length && e.textContent.trim() && q.width && q.height && (q.left < -1 || q.right > innerWidth + 1);
+            return (
+              !e.children.length && e.textContent.trim() && q.width && q.height && (q.left < -1 || q.right > innerWidth + 1)
+            );
           });
-          return document.scrollingElement.scrollWidth > innerWidth + 1 ? 'largo ' + (l[0]?.textContent.slice(0, 40) || '') : '';
+          return document.scrollingElement.scrollWidth > innerWidth + 1
+            ? 'largo ' + (l[0]?.textContent.slice(0, 40) || '')
+            : '';
         });
         if (x) console.log('  grafica telefono', k, x);
         if (process.env.TUTTI && j < 4) await f.screenshot({ path: `${OUT}/tel${j}_${k}.png` });
@@ -143,7 +151,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       }
       const R = S.R;
       if (S.view === 'game' && R) {
-        if (R.g === 'impostore' && R.s < 3) {
+        if (R.g === 'impostore' && ![3, 5].includes(R.s)) {
           const w = tx(R).t;
           if (
             !hold.on &&
@@ -702,7 +710,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click(x[0], x[1]);
       return;
     }
-    for (const k of ['impV', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'lupUn'])
+    for (const k of ['bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'lupUn'])
       if (
         has(k).length &&
         !(k === 'nPick' && has(k).some(x => x[3] === 'true')) &&
@@ -842,7 +850,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           if (voto !== votoPrima) fermo = 0;
           votoPrima = voto;
           // il narratore si è scollegato di notte e nessuno riaccende il telefono: si continua dal computer
-          if (g === 'lupus' && fermo > 30 && (await p.evaluate(() => S.R.s === 'notte' && !lupTel() && !lupPc() && !narrTel()))) {
+          if (
+            g === 'lupus' &&
+            fermo > 30 &&
+            (await p.evaluate(() => S.R.s === 'notte' && !lupTel() && !lupPc() && !narrTel()))
+          ) {
             await click('lupPc');
             fermo = 0;
             continue;

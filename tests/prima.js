@@ -145,7 +145,7 @@ const T = (n, v, x = '') => {
     const r = [];
     for (const cat of [true, false])
       for (const aiuto of [true, false]) {
-        S.imp = { cat, aiuto, n: 1 };
+        S.imp = { ...fresh().imp, cat, aiuto, n: 1 };
         start('impostore');
         tx(S.R).a ||= 'AIUTOPROVA';
         const x = G.impostore.segreto(S.R, S.R.imp[0]),
@@ -155,7 +155,7 @@ const T = (n, v, x = '') => {
         if (!x.i || !y.i || JSON.stringify(Object.keys(x)) !== JSON.stringify(Object.keys(y))) r.push('si riconosce da fuori');
         if (tx(S.R).a === 'AIUTOPROVA') delete tx(S.R).a;
       }
-    S.imp = { cat: true, aiuto: false, n: 0 };
+    S.imp = { ...fresh().imp, cat: true };
     return r;
   });
   T('impostore: categoria e aiuto si accendono da soli o insieme', !casi.length, JSON.stringify(casi));

@@ -11,7 +11,7 @@ const ESEMPI = {
  "vero": "Anna dice: “Ho dormito in una stalla in Umbria.” Gli altri fanno domande, poi votano. Era inventata: 1 punto a chi ha votato falso.",
  "cinque": "La frase è “Tre cose che porti in spiaggia”. Chi legge preme OK. Luca dice “Telo, crema, birra” prima del suono: 1 punto.",
  "probabile": "“Chi è più probabile che vomiti in un taxi?” In cinque votano Luca, che è il più votato: 1 punto a ognuno dei cinque.",
- "impostore": "La parola è Sauna. Gli altri dicono “caldo”, “sudore”, “legno”. L’impostore sa solo che è un luogo e dice “relax”. Chi lo vota prende 1 punto. Se non viene scoperto, 2 punti a lui.",
+ "impostore": "La parola è Sauna. Gli altri dicono “caldo”, “sudore”, “legno”. L’impostore sa solo che è un luogo e dice “relax”. È il più votato: ha un tentativo per dire la parola, dice “terme” e perde. 1 punto a tutti gli altri, 2 a chi l’aveva votato.",
  "lati": "Sette scelgono “Essere l’unico sobrio della serata”, tre “Essere l’unico ubriaco”: 1 punto a ognuno dei sette.",
  "stress": "“Quanto fa 7 per 8?” Luca deve rispondere mentre Marco gli canta accanto. Alla fine ne ha giuste 4 su 5: 2 punti a Luca. Con 2 o meno, 2 punti a Marco.",
  "sfide": "La prova è portare un biscotto dalla fronte alla bocca senza mani. Gli altri votano chi ha finito prima: 2 punti a lui.",
