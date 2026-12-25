@@ -106,15 +106,18 @@ G.trivia = {
   ],
   opz: () => {
     const t = triTemi(),
+      // quante ce ne sono con queste categorie: se non bastano, l'ultima scelta sono tutte quelle che ci sono
+      ci = numeri(TESTI.trivia).filter(i => t.includes(TESTI.trivia[i].k)).length,
+      quante = [10, 20, 30].filter((n, i, L) => !i || L[i - 1] < ci),
       cultura = TEMI.indexOf('Cultura generale');
     return [
       [
         'Quante domande',
-        '',
+        ci < 30 ? `Con ${t.length === 1 ? 'questa categoria' : 'queste categorie'} ce ne sono ${ci}` : '',
         seg(
           'triN',
-          [10, 20, 30].map(n => [n, n]),
-          S.tri.n,
+          quante.map(n => [n, Math.min(n, ci)]),
+          Math.min(S.tri.n, quante.at(-1)),
         ),
       ],
       [
@@ -133,7 +136,7 @@ G.trivia = {
           'triK',
           [
             ['', 'Tutte insieme'],
-            [cultura, 'Cultura generale'],
+            [cultura, 'Solo cultura generale'],
           ],
           S.tri.k.length > 1 ? null : (S.tri.k[0] ?? ''),
         ),
@@ -203,12 +206,12 @@ G.trivia = {
         ? {
             giu: R.giu,
             es: !(id in R.v)
-              ? 'Tempo scaduto'
+              ? 'Non hai risposto'
               : k < 0
                 ? 'Sbagliata'
                 : k
-                  ? `Giusta! +${triVale(R)}`
-                  : `Giusta e più veloce di tutti! +${triVale(R) + 1}`,
+                  ? `Giusta! +${triVale(R)}, sei a ${R.pt[id]}`
+                  : `Giusta e più veloce! +${triVale(R) + 1}, sei a ${R.pt[id]}`,
           }
         : {}),
     };

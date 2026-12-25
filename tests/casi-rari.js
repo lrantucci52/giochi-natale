@@ -257,6 +257,189 @@ const att = ms => new Promise(r => setTimeout(r, ms));
   });
   T('voto: chi è eliminato non conta', voto.join() === '1,2', voto.join());
 
+  /* il tempo sul telefono: lo stesso della TV, a chi ha da fare; in pausa e nella Bomba no */
+  await gruppo(4, 3);
+  await via('trivia', 'S.tri.n = 10; S.tri.t = 20');
+  const tempo = await J(() => {
+    const R = S.R,
+      tm = () => Tel.foto('FINTO0000001')[0].tm;
+    ACT.triA();
+    render();
+    const dom = tm(),
+      giusto = dom?.[0] === R.end && dom[1] === 20;
+    ACT.pausa();
+    render();
+    const fermo = tm();
+    ACT.pausa();
+    triRisponde(R, S.people[0].id, R.o.indexOf(0));
+    ACT.triS();
+    render();
+    const primo = Tel.foto('FINTO0000000')[0].es,
+      altro = Tel.foto('FINTO0000001')[0].es;
+    start('bomba');
+    S.R.s = 1;
+    clock(30);
+    render();
+    return [
+      giusto,
+      fermo === undefined,
+      primo,
+      altro,
+      S.R.s === 1 && S.R.end > 0,
+      S.people.every((x, i) => i > 2 || !Tel.foto(x.tel)[0].tm),
+    ];
+  });
+  T('telefono: il tempo è quello della TV, e in pausa sparisce', tempo[0] && tempo[1], tempo.join());
+  T(
+    'telefono: l’esito dice quanti punti si hanno nel quiz; chi non ha risposto lo legge',
+    /^Giusta.*sei.a.\d+$/.test(tempo[2]) && tempo[3] === 'Non hai risposto',
+    tempo.join(),
+  );
+  T('telefono: la miccia della Bomba non si vede', tempo[4] && tempo[5], tempo.join());
+
+  /* la pausa subito dopo l'ultima risposta regge anche in Lingua, Carte e Nomi */
+  for (const [g, prepara] of [
+    ['lingua', () => (ACT.linA?.(), S.R.s !== 'dom' && linAvanti(S.R), S.people.forEach(x => linRisponde(S.R, x.id, 0)))],
+    [
+      'nomi',
+      () => {
+        S.nom.m = 'subito';
+        nomScrive(S.R);
+        S.people.forEach(x => (S.R.w[x.id] = { w: S.R.cat.map(() => S.R.let + 'aaa'), f: 1 }));
+        nomTuttiFinito(S.R);
+      },
+    ],
+  ]) {
+    await gruppo(4, 4);
+    await via(g);
+    const prima = await J(
+      ([f]) => {
+        if (S.R.g === 'nomi') Object.assign(S.R, { cat: ['Nomi', 'Cose', 'Città'], w: {}, q: 0 });
+        eval('(' + f + ')()');
+        ACT.pausa();
+        render();
+        return [S.R.s, inPausa()].join();
+      },
+      [prepara.toString()],
+    );
+    await att(1300);
+    const poi = await J(() => [S.R.s, inPausa()].join());
+    await J(() => (ACT.pausa(), render()));
+    await att(1300);
+    const ripresa = await J(() => S.R.s);
+    T(
+      `${g}: in pausa dopo l’ultima risposta resta ferma, poi va avanti`,
+      prima === poi && prima.endsWith('true') && ripresa !== poi.split(',')[0],
+      [prima, poi, ripresa].join(' '),
+    );
+  }
+  await J(() => (S.nom.m = 'primo'));
+
+  /* lo shottino proposto in segreto cade se si toglie «Beve» o si arriva al massimo */
+  await gruppo(4, 4);
+  const sorso = await J(() => {
+    const p = S.people[0],
+      offre = () => {
+        p.beve = true;
+        p.shots = 0;
+        S.cap = 1;
+        S.mis.on = true;
+        S.mis.cur = { n: 1, id: p.id, sh: 1, i: -1, s: 'offerta', fino: Date.now() + 1e5, cambi: 0 };
+        return misTel(p.id)?.k;
+      },
+      k = offre();
+    p.beve = false;
+    const senza = misTel(p.id);
+    misVoto(p.id, k, 'bevuto');
+    const a = p.shots;
+    offre();
+    p.shots = 1;
+    const max = misTel(p.id);
+    misVoto(p.id, k, 'bevuto');
+    const b = p.shots;
+    misGuarda();
+    const via = !S.mis.cur;
+    offre();
+    misVoto(p.id, k, 'bevuto');
+    S.mis.on = false;
+    return [!!k, senza, a, max, b, via, p.shots];
+  });
+  T(
+    'missione: lo shottino vale solo per chi beve ancora',
+    JSON.stringify(sorso) === '[true,null,0,null,1,true,1]',
+    JSON.stringify(sorso),
+  );
+
+  /* Più probabile: voto segreto anche nella classifica, e riepilogo adatto alla serata */
+  await gruppo(4, 4);
+  const seg = await J(() => {
+    S.log = [];
+    S.frasi = [];
+    S.svago.probabile = false;
+    S.proV = 0;
+    const L = S.people.map(x => x.id);
+    award(
+      [
+        [L[0], 2],
+        [L[1], 1],
+      ],
+      undefined,
+      true,
+    );
+    const muto = S.log.at(-1).x;
+    start('probabile');
+    Object.assign(S.R, { ct: { [L[0]]: 3 }, top: [L[0]] });
+    S.R.i = TESTI.probabile.findIndex(x => x.l === 'h');
+    probSegna(S.R);
+    const t = TESTI.probabile[S.R.i].t,
+      n = probRiepilogo().includes(esc(t));
+    S.sera = 's';
+    const s = probRiepilogo().includes(esc(t));
+    S.sera = 'n';
+    delete S.svago.probabile;
+    return [muto, n, s];
+  });
+  T('più probabile: i punti non dicono chi ha votato chi', seg[0] === 'Punti a 2 persone', seg.join());
+  T('più probabile: nel riepilogo soft niente frasi pesanti', seg[1] && !seg[2], seg.join());
+
+  /* Lingua: togliendo una frase il nome resta alla sua */
+  await gruppo(4, 4);
+  const nomi = await J(() => {
+    const T = TESTI.lingua,
+      con = T.findIndex(x => /{nome}/.test(x.t) && x.l !== 'h'),
+      h = T.findIndex(x => x.l === 'h');
+    start('lingua');
+    Object.assign(S.R, { L: [0, h, con], nomi: ['', '', 'Giacomo'], q: 0 });
+    S.sera = 's';
+    G.lingua.pulisci(S.R);
+    S.sera = 'n';
+    S.R.q = 1;
+    return [S.R.L.length, linNome(S.R, T[S.R.L[1]].t).includes('Giacomo')];
+  });
+  T('lingua: il nome resta nella sua frase', nomi.join() === '2,true', nomi.join());
+
+  /* scelte che si vedono solo se cambiano qualcosa */
+  await gruppo(10, 2);
+  const scelte = await J(() => {
+    const legge = h =>
+      [...new DOMParser().parseFromString(h, 'text/html').querySelectorAll('button')].map(x => x.textContent).join('|');
+    S.nom.n = 3;
+    const nom = legge(G.nomi.opz()[0][2]);
+    S.sera = 's';
+    S.tri.k = [TEMI.indexOf('TV trash')];
+    S.tri.n = 30;
+    const [, sotto, h] = G.trivia.opz()[0];
+    S.sera = 'n';
+    S.tri.k = [];
+    return [nom, sotto, legge(h), legge(G.trivia.opz()[0][2])];
+  });
+  T('nomi: con due telefoni niente «Dopo 3»', scelte[0] === 'Dopo il primo|Tempo massimo', scelte[0]);
+  T(
+    'trivia: si vede quante domande ci sono davvero',
+    /ce ne sono 1\d$/.test(scelte[1]) && /^10\|1\d$/.test(scelte[2]) && scelte[3] === '10|20|30',
+    scelte.join(' / '),
+  );
+
   console.log(`casi rari: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);

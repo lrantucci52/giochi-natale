@@ -22,6 +22,20 @@ const icona = ([n, c, g]) => {
   e.innerHTML = ico(n);
   return e;
 };
+// le scelte prima della partita: le prime due aperte, delle altre si legge il titolo con quello che va già bene, e si aprono
+// con un tocco. Gli elenchi lunghi (le categorie) partono sempre chiusi
+let cmApri = '';
+const chiuse = c => {
+  const L = c.pr ? c.v.filter(g => g.t) : [];
+  return L.filter(
+    (g, i) =>
+      g.t !== cmApri && g.L.length > 1 && g.L.every(x => 'sc'.includes(x[0])) && (g.L.length > 6 || (L.length > 3 && i > 1)),
+  );
+};
+const scelto = g => {
+  const L = g.L.filter(x => x[4]);
+  return L.length > 1 ? `${L.length} scelte` : L[0]?.[3] || 'No';
+};
 const comandi = s => {
   const c = s.cm,
     tasto = x => {
@@ -44,7 +58,10 @@ const comandi = s => {
     tutti = c.v.flatMap(g => g.L),
     primi = tutti.filter(x => x[0] === 'p'),
     ultimi = tutti.filter(x => x[0] === 'z'),
-    gruppi = c.v.map(g => ({ ...g, L: g.L.filter(x => !'pz'.includes(x[0])) })).filter(g => g.L.length);
+    ridotte = chiuse(c),
+    gruppi = c.v
+      .map(g => ({ ...g, chiuso: ridotte.includes(g), L: g.L.filter(x => !'pz'.includes(x[0])) }))
+      .filter(g => g.L.length);
   return el(
     'section',
     { class: 'cm', 'aria-label': 'Comandi della TV' },
@@ -70,12 +87,27 @@ const comandi = s => {
       : null,
     ...primi.map(tasto),
     ...gruppi.map(g =>
-      el(
-        'div',
-        { class: `cmg ${g.L.every(x => x[0] === 'g') ? 'giochi' : ''}` },
-        g.t && g.L[0][3] !== g.t ? el('p', { class: 'cmt' }, g.t, g.q ? el('b', {}, g.q) : null) : null,
-        ...g.L.map(tasto),
-      ),
+      g.chiuso
+        ? el(
+            'button',
+            {
+              class: 'cmr',
+              on: {
+                click: () => {
+                  cmApri = g.t;
+                  disegna();
+                },
+              },
+            },
+            el('span', {}, g.t),
+            el('b', {}, scelto(g)),
+          )
+        : el(
+            'div',
+            { class: `cmg ${g.L.every(x => x[0] === 'g') ? 'giochi' : ''}` },
+            g.t && g.L[0][3] !== g.t ? el('p', { class: 'cmt' }, g.t, g.q ? el('b', {}, g.q) : null) : null,
+            ...g.L.map(tasto),
+          ),
     ),
     ultimi.length ? el('div', { class: 'cmg cmz' }, ...ultimi.map(tasto)) : null,
     // l'admin sceglie i co-admin; chi non è solo può smettere

@@ -264,7 +264,7 @@ const unoPrendi = R => {
   // con «Solo senza colore» un +4 può non essere giocabile
   const va = x => unoLecite(R).includes(x);
   do c = unoPesca(R, k, 1)[0];
-  while (R.re.fi && c != null && !va(c) && R.mani[k].length < 60);
+  while (R.re.fi && c != null && !va(c));
   R.ev = `${chi} pesca`;
   if (c == null || !va(c)) return unoTurno(R, unoDopo(R));
   R.p = 'pescata';

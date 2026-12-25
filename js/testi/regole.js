@@ -469,6 +469,7 @@ REGOLE.lupus = {
     ]],
     ['Il giorno', [
       'Al mattino si scopre chi non si è svegliato. Poi si discute per {tempo}.',
+      'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
       'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
       'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta. Se può votare una persona sola, decide lei.',
@@ -509,7 +510,7 @@ REGOLE.lupus = {
     { t: 'La prima notte', o: [['Tranquilla', 'i lupi si riconoscono e basta: nessuno esce prima di avere giocato'], ['Si comincia subito', 'i lupi colpiscono già']] },
     { t: 'La guardia del corpo', o: [['Solo gli altri', 'non può proteggere se stessa'], ['Anche se stessa', 'può, ma mai due notti di fila']] },
     { t: 'Voce', s: 'Se racconta il sito, il computer può leggere la storia ad alta voce.' },
-    { t: 'Tempo', s: 'Quanto si discute ogni giorno.' },
+    { t: 'Tempo', s: 'Quanto si discute ogni giorno: 3 minuti, come nella scatola, oppure 2, 5, senza limite o quanto decidete voi.' },
   ],
   nostre: [
     'Nella scatola i lupi colpiscono già la prima notte. Qui di solito no, ma si può scegliere.',
@@ -816,8 +817,8 @@ REGOLE.nomi = {
   scelte: [
     { t: 'Il tempo', o: [
       ['Dopo il primo', 'parte quando uno ha scritto tutto: gli altri hanno solo quello che resta. Parte comunque quando ha consegnato almeno metà di voi'],
-      ['Dopo 2', 'parte quando hanno scritto tutto in due, o quando ha consegnato almeno metà di voi'],
-      ['Dopo 3', 'parte quando hanno scritto tutto in tre, o quando ha consegnato almeno metà di voi'],
+      ['Dopo 2', 'parte quando hanno scritto tutto in due, o quando ha consegnato almeno metà di voi. Servono almeno tre telefoni'],
+      ['Dopo 3', 'parte quando hanno scritto tutto in tre, o quando ha consegnato almeno metà di voi. Servono almeno quattro telefoni'],
       ['Tempo massimo', 'uguale per tutti dalla lettera, e si può usare tutto anche se qualcuno ha già finito'],
     ] },
     { t: 'Quanto tempo', s: 'Quanto resta da quando il tempo parte.' },

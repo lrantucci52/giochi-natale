@@ -83,6 +83,16 @@ const portaPassa = (p, id, devono) =>
     ? { v: 'attesa', t: `Passa il telefono a ${names(devono)}`, s: 'Quello che deve leggere appare qui.' }
     : null;
 
+// questo telefono adesso è in mano a un altro, che ci guarda le sue carte o la sua parola: niente Comandi né missione del proprietario
+const inPrestito = id => {
+  const R = S.view === 'game' && S.R;
+  if (!R || R.s === 'prima' || R.s === 'fine') return false;
+  if (typeof R.passa === 'string') return ospite(R) === id && R.passa !== id && !R.vis?.[R.passa];
+  if (R.passa) return R.s === 'gioco' && R.passa.su === id && !!R.passa.ok; // js/tv/tavolo.js
+  if (R.g === 'chi') return R.s === 'segreti' && R.pren?.su === id && !!R.pren.st;
+  if (R.g === 'disegna') return R.pre === id && !!R.pronto && !tel(R.ps[0]) && R.s !== 'ris';
+  return G[R.g].parola === 1 && R.pre === id && (R.s === 1 || R.s === 2) && G[R.g].porta(R)?.presta === id;
+};
 /* segreti da leggere uno alla volta (parola dell'Impostore, ruolo di Lupus): chi ha il telefono guarda lì.
    Chi non ce l'ha usa quello di un altro, che se lo fa passare: prima arriva solo «Passa il telefono», il segreto parte quando la
    persona giusta tocca «Sono io» (R.passa). Senza telefoni si aspetta; solo chi prova il gioco da solo lo vede sulla TV. */

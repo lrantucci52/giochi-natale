@@ -1,4 +1,13 @@
 // Telefono: disegno della pagina.
+// la pagina che si vede: quando ne arriva un’altra si riparte dall’alto. Nelle partite a carte e alla lavagna la mossa dopo è la stessa pagina
+let paginaOra = '';
+const pagina = (s, vista) =>
+  [
+    vista,
+    s.g?.[2],
+    ['mano', 'bj', 'poker', 'tela'].includes(vista) ? '' : s.k,
+    ['attesa', 'idea', 'comandi'].includes(vista) ? s.cm?.k.split('|', 9).join('|') : '',
+  ].join();
 const disegna = () => {
   const s = schermo;
   if (!s) return;
@@ -60,6 +69,8 @@ const disegna = () => {
   );
   m.className = '';
   if (modifica === 'regole' && !s.me?.rg) modifica = false;
+  // non comanda più, o il telefono è in mano a un altro: si torna subito al gioco
+  if (modifica === 'comandi' && !s.cm) modifica = false;
   const vista =
       s.err != null && s.v === 'nome'
         ? 'nome'
@@ -87,6 +98,9 @@ const disegna = () => {
           ),
     );
   m.replaceChildren(...parti);
+  const p = pagina(s, vista);
+  if (p !== paginaOra && !(f && document.getElementById(f))) scrollTo(0, 0);
+  paginaOra = p;
   Coperta.guarda(s);
   document.body.classList.toggle('notte', !!s.notte && !modifica);
   missione();
@@ -101,6 +115,18 @@ const disegna = () => {
         } catch {}
     }
   }
+};
+// il tempo che si vede sulla TV: una riga sul bordo in alto che si accorcia, del colore del gioco, e negli ultimi cinque secondi diventa rossa
+const tempo = ({ tm, g }) => {
+  const e = $('#tm');
+  e.hidden = !tm;
+  if (tm && e.di === tm[0]) return;
+  e.di = tm?.[0];
+  if (!tm) return;
+  const resta = (tm[0] - Date.now() - scarto) / 1000,
+    // !important: vale anche con «Riduci movimento»
+    style = `--g: ${g?.[1]}; animation: tm ${tm[1]}s linear ${resta - tm[1]}s both, tmfine .3s ${resta - 5}s both !important`;
+  e.replaceChildren(el('i', { style }));
 };
 const chiediCodice = t => {
   m.className = '';

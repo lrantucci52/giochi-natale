@@ -169,11 +169,19 @@ const T = (n, c, x = '') => {
   T('e si annulla', await J(i => P(i).pts === 0 && !S.log.some(l => l.mano), primo));
   await A.waitForSelector('.apricm');
   if (!(await A.locator('.cm').count())) await A.click('.apricm');
+  await J(() => (ACT.voti(), render()));
+  await A.waitForFunction(() => schermo.v !== 'attesa');
+  if (!(await A.locator('.cm').count())) await A.click('.apricm');
   if (!(await A.locator('.kpassa[aria-expanded=true]').count())) await tocca(A, 'o-admin');
   await tocca(A, 'Non voglio più');
   await fino(i => S.guide.join() === i, id[1]);
   await A.waitForFunction(() => !document.querySelector('.cm,.apricm'));
   T('i comandi si lasciano', true);
+  T(
+    'e chi li lascia può rispondere subito',
+    (await A.locator('#m .o button, #m .quiz button').count()) > 1,
+    await A.innerText('#m'),
+  );
   await B.waitForSelector('.cm,.apricm');
   if (!(await B.locator('.cm').count())) await B.click('.apricm');
   await tocca(B, 'Esci dal gioco');
@@ -244,6 +252,25 @@ const T = (n, c, x = '') => {
   await B.waitForSelector('.cm');
   T('e si aggiungono i co-admin', (await J(() => S.guide.length === 2)) && (await legge(B, 'Sei co-admin')));
   await p.screenshot({ path: OUT + 'cmd_persone.png' });
+  // le scelte prima della partita: due aperte, le altre in una riga con quello che va già bene
+  await J(() => {
+    ACT.side();
+    apri('trivia');
+    S.R.altre = 1;
+    render();
+  });
+  await B.locator('.cmr', { hasText: 'Categorie' }).waitFor();
+  T('scelte in righe da aprire', (await B.locator('.cmr b').first().textContent()).length > 1);
+  await B.locator('.cmr', { hasText: 'Tempo per rispondere' }).click();
+  await tocca(B, '15 s');
+  await fino(() => S.tri.t === 15);
+  T('una riga si apre e si sceglie', (await B.locator('.cmr', { hasText: 'Tempo per rispondere' }).count()) === 0);
+  await J(() => {
+    ACT.go('home');
+    ACT.side();
+    Comando.aperto = 1;
+    render();
+  });
   await p.click('[data-a=guida][data-v=nessuno]');
   await F[2].waitForFunction(() => !document.querySelector('.cm'));
   T('oppure solo il computer', await J(() => S.soloPc && !S.guide.length));

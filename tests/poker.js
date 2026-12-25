@@ -290,6 +290,19 @@ const T = (n, c, x = '') => {
     }).then(x => x === true || (console.log(x), false)),
   );
   T(
+    'chi riprende qualche fiche ma ne ha perse di più non legge «Pari»',
+    await R(() => {
+      const r = via({ fi: [90, 100, 100], mani: ['Ap Ac', 'Kp Kc', 'Qp Qc'], bo: '2q 4c 7f 9q Jp' });
+      const x = fa(r, '90 100 c'),
+        s = r.po.map(i => G.poker.tel(r, i)).map(s => [s.t, s.s || ''].join(' '));
+      return !x &&
+        s.join('|') === 'Hai vinto 180! |Hai perso 80 Dal piatto ti tornano 20 fiches.|Hai perso 100 ' &&
+        r.saldo.join() === '180,-80,-100'
+        ? true
+        : JSON.stringify([x, r.p, s, r.saldo]);
+    }).then(x => x === true || (console.log(x), false)),
+  );
+  T(
     'lasciano tutti: vince senza mostrare',
     await R(() => {
       const r = via({ fi: [1000, 1000, 1000] });

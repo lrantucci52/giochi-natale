@@ -398,6 +398,40 @@ const regole = async b => {
     guardia[6][2] && !guardia[6][3] && !guardia[7][2] && guardia[7][3],
     JSON.stringify(guardia),
   );
+  /* il tempo per discutere: 3 minuti, quelli pronti, uno a scelta, oppure senza limite */
+  const tempo = await J(() => {
+    const riga = () => {
+        const d = document.createElement('div');
+        d.innerHTML = tempoRiga('lupus').slice(2).join('');
+        return [d.querySelector('[aria-pressed=true]').textContent, d.querySelector('.quanti')?.textContent];
+      },
+      r = [riga()];
+    ACT.tempoG('altro');
+    ACT.tempoP('1');
+    r.push(riga());
+    ACT.tempoP('-1');
+    r.push(riga()); // tornati a 3 minuti i tasti meno e più restano lì
+    ACT.tempoG('-1');
+    r.push(riga(), lupRiassunto().split(',')[0]);
+    ACT.lupG();
+    r.push(lupTempo(S.R), /Il tempo è finito/.test(G.lupus.view(S.R)));
+    S.R.s = 'alba';
+    delete S.tempi.lupus;
+    return r;
+  });
+  T(
+    'il tempo per discutere si sceglie, anche libero',
+    u(tempo, [
+      ['3 min', null],
+      ['Altro', '3 minuti e mezzo'],
+      ['Altro', '3 minuti'],
+      ['Senza limite', null],
+      'Si discute per quanto volete',
+      false,
+      false,
+    ]),
+    JSON.stringify(tempo),
+  );
   /* il voto a turno, a voce, toccando i nomi sulla TV */
   await p.click('[data-a=lupG]');
   await p.click('[data-a=lupV1]');
@@ -608,7 +642,7 @@ const narratore = async b => {
   await F[0].click('text=Sveglia il villaggio');
   T('il narratore porta alla mattina', await fino(() => S.R.s === 'alba'));
   await F[0].click('text=Avvia la discussione');
-  await F[0].click('text=Si vota');
+  await F[0].click('.btn:has-text("Si vota")');
   T('si vota a turno dal telefono', await fino(() => S.R.s === 'v1' && S.R.b?.turno && S.R.lv.ord.length === 6));
   const nome = f => J(n => S.people.find(x => x.name === n).id, f.nome);
   const id = await Promise.all(F.map(nome));
@@ -864,6 +898,34 @@ const sito = async b => {
   await att(400);
   const t = await legge(F[6]);
   T('di base chi è fuori non sa i ruoli', !new RegExp(F[0].nome + ': lupo').test(t), t);
+  /* il voto lo fa partire una persona: non il tempo, e non chiunque */
+  const ad = await J(() => S.people.findIndex(x => x.id === Comando.admin()));
+  await J(() => {
+    const R = S.R;
+    R.L.cac = null;
+    R.L.vivi = [...R.ps];
+    R.s = 'alba';
+    ACT.lupG();
+    clock(1);
+    render();
+  });
+  await fino(() => /Il tempo è finito/.test(app.innerText));
+  await att(700);
+  T('a tempo finito il voto non parte da solo', await J(() => S.R.s === 'giorno' && !S.R.b));
+  await F[ad].waitForSelector('#m .btn:has-text("Si vota")');
+  const conTasto = (await Promise.all(F.map(f => f.locator('#m .btn:has-text("Si vota")').count()))).filter(Boolean).length;
+  T('il tasto per votare ce l’ha solo l’admin', conTasto === 1, conTasto);
+  T('e il computer può farlo lo stesso', (await p.locator('[data-a=qui]').count()) === 1, await p.innerText('#app'));
+  await F[ad].click('#m .btn:has-text("Si vota")');
+  T('con il suo tocco parte il voto', await fino(() => S.R.s === 'v1' && /La discussione è chiusa/.test(app.innerText)));
+  T(
+    'e non si torna a discutere',
+    await J(() => {
+      ACT.lupG();
+      ACT.lupSp();
+      return S.R.s === 'v1' && !/Chi non ha ancora parlato/.test(S.R.L.frase);
+    }),
+  );
   await p.context().close();
 };
 
@@ -929,6 +991,7 @@ const casi = async b => {
     R.L.r = Object.fromEntries(R.ps.map((i, k) => [i, k ? 'contadino' : 'lupo']));
     R.fase = 'v1';
     R.sos = R.ps.slice(0, 2);
+    R.s = 'dif';
     ACT.lupV2();
     render();
     const chi = R.lv.ord.length === 1 && R.lv.ord[0] === R.ps[2];
@@ -944,6 +1007,7 @@ const casi = async b => {
       const R = S.R;
       R.L.vivi = R.ps.slice(0, 2);
       R.sos = R.ps.slice(0, 2);
+      R.s = 'dif';
       ACT.lupV2();
       ACT.lupEs();
       return R.s === 'moneta';
@@ -955,6 +1019,7 @@ const casi = async b => {
     basta(R);
     R.L.vivi = [...R.ps];
     S.lup.voto = 'segreto';
+    R.s = 'giorno';
     ACT.lupV1();
     render();
   });

@@ -116,7 +116,8 @@ const tv = async (b, o = {}) => {
   });
   await finte(c);
   // a schermo intero il browser delle prove non cambia più misura: lo accende solo intero.js
-  if (!o.intero) await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('nelle prove no'))));
+  if (!o.intero)
+    await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('nelle prove no'))));
   // PIATTO=1: un computer senza grafica 3D, si gioca sul tabellone piatto (ed è molto più svelto nelle prove)
   if (process.env.PIATTO)
     await c.addInitScript(() => {
@@ -125,6 +126,8 @@ const tv = async (b, o = {}) => {
         return /webgl/.test(t) ? null : f.call(this, t, ...a);
       };
     });
+  // a schermo intero la finestra non cambia misura e le prove sulle altre grandezze si rompono: lo prova intero.js
+  if (!o.intero) await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('prova'))));
   const p = await c.newPage();
   spia(p, 'TV');
   if (o.clock !== false) await p.clock.install();

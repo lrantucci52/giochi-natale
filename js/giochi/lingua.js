@@ -151,14 +151,21 @@ G.lingua = {
       lib: 1,
       ...(R.s === 'dom'
         ? {}
-        : { giu: R.giu, es: !(id in R.v) ? 'Tempo scaduto' : R.v[id] === R.giu ? `Giusta! +${d.f}` : 'Sbagliata' }),
+        : {
+            giu: R.giu,
+            es: !(id in R.v) ? 'Non hai risposto' : R.v[id] === R.giu ? `Giusta! +${d.f}, sei a ${R.pt[id]}` : 'Sbagliata',
+          }),
     };
   },
   voto: (R, id, k, v) => {
     if (k === `li${R.id}.${R.q}`) linRisponde(R, id, v);
   },
   // quello che deve ancora uscire e non va bene per una serata Soft
-  pulisci: R => (R.L = R.L.filter((i, q) => q <= R.q || adatta(TESTI.lingua[i]))),
+  pulisci: R => {
+    const ok = (_, q) => q <= R.q || adatta(TESTI.lingua[R.L[q]]);
+    R.nomi = R.nomi.filter(ok); // un nome per frase: si tolgono insieme
+    R.L = R.L.filter(ok);
+  },
   uscito: () => {},
   end: R => {
     if (R.s === 'dom') linSvela(R);

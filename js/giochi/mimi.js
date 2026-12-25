@@ -97,6 +97,7 @@ G.mimi = {
   tv: 'Fai indovinare la parola solo con i gesti.',
   teams: 1,
   parola: 1,
+  porta: R => mimPorta(R),
   pc: 1, // chi mima ha le mani occupate: segna chi è più comodo, anche dal computer
   tempi: {
     get s() {
