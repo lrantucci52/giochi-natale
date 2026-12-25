@@ -110,13 +110,14 @@ const Tel = {
       ph = S.phones[tid];
     if (v) {
       v.pid = null;
+      v.era = q.id; // se è il suo e torna acceso, riprende il posto senza chiedere
       v.err = `${q.name} ora gioca da un altro telefono.`;
     }
     say(v ? `${q.name} è di nuovo in gioco, da un altro telefono` : `${q.name} ora gioca con il telefono`);
     q.tel = tid;
     q.senza = q.off = false;
     ph.pid = q.id;
-    ph.vuole = null;
+    ph.vuole = ph.era = null;
   },
   // i telefoni che aspettano un sì: [telefono, persona]. Chi se ne va non aspetta più
   aspettano: () =>
@@ -141,6 +142,7 @@ const Tel = {
         P(id).tel = tid;
         P(id).beve = !!m.b;
         ph.pid = id;
+        ph.era = null;
         say(`${n} è dei vostri`);
       }
       return;
@@ -148,8 +150,8 @@ const Tel = {
     if (m.t === 'sono') {
       const q = P(m.v);
       // si riprende il proprio posto (punti, squadra, ruolo) anche da un altro telefono, se il primo è scollegato
-      if (!p && q && (!q.tel || Tel.perso(q))) {
-        if (custodito(q.id)) {
+      if (!p && q && (!q.tel || Tel.perso(q) || ph.era === q.id)) {
+        if (custodito(q.id) && ph.era !== q.id) {
           ph.vuole = q.id;
           beep(620, 0.12);
         } else Tel.prende(tid, q);
@@ -181,6 +183,11 @@ const Tel = {
       const t = T(p.team),
         n = String(m.v).replace(/\s+/g, ' ').trim().slice(0, 20);
       if (t && t.cap === id && n) t.name = n;
+      return;
+    }
+    // non gioca più da questo telefono (js/telefono/profili.js): il posto resta, e lo riprende dal suo
+    if (m.t === 'lascia') {
+      p.tel = ph.pid = null;
       return;
     }
     if (m.t === 'beve') {
@@ -255,9 +262,10 @@ const Tel = {
       return {
         v: 'nome',
         err: ph.err,
+        alt: ph.era ? 1 : undefined,
         // chi si può riprendere: 1 se aveva un telefono che ora è scollegato
         libere: S.people
-          .filter(x => !x.f && (!x.tel || Tel.perso(x)))
+          .filter(x => !x.f && (!x.tel || Tel.perso(x) || ph.era === x.id))
           .map(x => [x.id, x.name, x.av, x.tel ? 1 : 0])
           .sort((a, b) => b[3] - a[3])
           .slice(0, 30),

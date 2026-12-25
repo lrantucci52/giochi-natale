@@ -85,6 +85,34 @@ const { att } = L;
     await shot(__dirname + '/out/wk3.png');
     await W('POST', S + '/refresh', {});
     T('ricarica', await fino("document.querySelector('.o button[aria-pressed=true]')"));
+    // un altro sullo stesso telefono: la sua pagina è in un riquadro
+    await p.evaluate(() => (ACT.go('home'), render()));
+    await att(700);
+    await js("document.querySelector('header button').click()");
+    await js("[...document.querySelectorAll('.lista button')].find(b=>b.textContent==='Aggiungi').click()");
+    const pag = (k, c) =>
+      `(()=>{const w=[...document.querySelectorAll('iframe')].find(f=>new URL(f.src).searchParams.get('p')==='${k}')?.contentWindow,document_=w?.document;return ${c}})()`;
+    T('riquadri', await fino("document.querySelectorAll('iframe').length===2"));
+    T('chi si aggiunge vede i nomi', await fino(pag(1, "document_?.querySelector('.o.g button')")));
+    await shot(__dirname + '/out/wk6.png');
+    await js(pag(1, "[...document_.querySelectorAll('.o.g button')].find(b=>b.textContent.includes('Amico 0')).click()"));
+    T('Amico 0 gioca da qui', await fino("document.querySelectorAll('#proftab b')[1]?.textContent==='Amico 0'"));
+    T('per la TV sono due telefoni', await p.evaluate(() => !!S.people[1].tel && S.people[1].tel !== S.people[0].tel));
+    await p.evaluate(() => (start('lati'), ACT.voti(), render()));
+    T('tocca anche a Safari', await fino("document.querySelector('#proftab .tocca')?.textContent.includes('Safari')"));
+    await js("document.querySelector('#proftab .tocca').click()");
+    await shot(__dirname + '/out/wk7.png');
+    await js("document.querySelector('.profsono .pri').click()");
+    await att(500);
+    await shot(__dirname + '/out/wk8.png');
+    await js(pag('', "document_.querySelector('.o.x button').click()"));
+    await att(700);
+    T('vota Safari e non Amico 0', await p.evaluate(() => S.R.b.v[S.people[0].id] === 'a' && S.R.b.v[S.people[1].id] == null));
+    await att(12000);
+    T(
+      'la pagina chiusa resta collegata',
+      await p.evaluate(() => S.people.slice(0, 2).every(x => Date.now() - Tel.live[x.tel].last < 9500)),
+    );
     // anche la TV in WebKit
     await W('POST', S + '/window/rect', { width: 1366, height: 768 });
     await W('POST', S + '/url', { url: L.B + 'index.html' + L.Q });
