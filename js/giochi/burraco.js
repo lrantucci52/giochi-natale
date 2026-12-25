@@ -56,9 +56,10 @@ const BUR_DAI = 0.028,
   burDura = R => R.po.length * BUR_MANO * BUR_DAI + 0.9;
 // chi ha tante carte ha bisogno di più tempo, come nel codice di gara: metà con poche carte, tutto con più di dieci
 const burTempo = R => {
-  const h = R.mani[R.t].length;
+  // si conta anche la carta che si sta per pescare
+  const h = R.mani[R.t].length + (R.pe ? 0 : 1);
   toccaT(R);
-  if (robot(R.po[R.t]) || h > 9) return;
+  if (robot(R.po[R.t]) || h > 10) return;
   clock(R.len * (h > 3 ? 0.75 : 0.5));
 };
 const burTurno = (R, dato) => {
@@ -246,7 +247,7 @@ const burContati = R => {
     primi = R.tot.flatMap((x, i) => (x === m ? [i] : [])),
     finita = R.serve < 10 ? R.nr + 1 >= R.serve : m >= R.serve;
   // in tre possono vincere tutti e due quelli che hanno giocato insieme
-  if (finita && (primi.length === 1 || (R.solo != null && primi.length === 2)))
+  if (finita && (primi.length === 1 || (R.solo != null && primi.length === 2 && !primi.includes(R.solo))))
     return tavPremia(R, primi.length > 1 ? primi : primi[0]);
   good();
   clock(20);

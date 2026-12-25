@@ -825,7 +825,7 @@ REGOLE.burraco = {
         'Poi si può calare, quanto si vuole: giochi nuovi, o carte da aggiungere ai giochi del proprio lato.',
         'Alla fine si scarta una carta sola. Si può scartare anche una matta.',
         'Se il monte era di una carta sola non si può riscartare quella, a meno di averne un’altra uguale.',
-        'Il tempo è {tempo} con più di dieci carte in mano, tre quarti da quattro a dieci, metà con meno di quattro.',
+        'Il tempo è {tempo} con più di dieci carte in mano, contando quella pescata, tre quarti da quattro a dieci, metà con meno di quattro.',
       ],
     ],
     [
@@ -859,8 +859,8 @@ REGOLE.burraco = {
       [
         'Lo prende il primo di ogni lato che finisce le carte in mano. Ogni lato ne ha uno solo.',
         'Se le finisci senza scartare lo prendi e continui subito il turno. Se le finisci scartando lo usi dal turno dopo.',
-        'A coppie, chi lo prende scartando lo guarda quando ha scartato il compagno.',
-        'In 3 il primo che finisce le carte prende quello da diciotto e gioca da solo. Gli altri due si uniscono, con i loro giochi, e possono prendere quello da undici.',
+        'Chi ha un compagno e lo prende scartando lo guarda quando ha scartato il compagno.',
+        'In 3 il primo che finisce le carte prende quello da diciotto e gioca da solo. Gli altri due si uniscono e possono prendere quello da undici. I loro giochi si tengono tutti, anche se due sono dello stesso numero.',
       ],
     ],
     [
@@ -869,19 +869,25 @@ REGOLE.burraco = {
         'Servono tre cose: il pozzetto preso, almeno un burraco, e un’ultima carta da scartare che non sia una matta.',
         'Se il burraco manca, prima di scartare bisogna avere almeno due carte.',
         'Non si può chiudere prima che abbiano giocato tutti almeno una volta.',
-        'La smazzata finisce anche quando nel tallone restano due carte: chi ha pescato la terzultima completa il turno, e il premio di chiusura non lo prende nessuno.',
+        'La smazzata finisce anche quando nel tallone restano due carte: chi ha pescato la terzultima completa il turno. Se non chiude, il premio di chiusura non lo prende nessuno.',
       ],
     ],
     [
       'I punti',
       [
         'Burraco pulito 200, sporco 100, chiusura 100.',
-        'Ogni carta calata vale: jolly 30, 2 20, asso 15, dal re all’8 10, dal 7 al 3 5.',
-        'Le carte rimaste in mano si tolgono, con lo stesso valore. Chi non ha preso il pozzetto perde 100 punti.',
+        'Ogni carta calata vale: 30 punti il jolly, 20 il due, 15 l’asso, 10 dal re all’otto, 5 dal sette al tre.',
+        'Le carte rimaste in mano si tolgono, con lo stesso valore, anche quelle di un pozzetto non ancora guardato. Chi non ha preso il pozzetto perde 100 punti.',
         'In 3 i due che hanno giocato insieme si dividono il punteggio a metà.',
       ],
     ],
-    ['Chi vince', ['Chi ha più punti alla fine. A parità si gioca un’altra smazzata.']],
+    [
+      'Chi vince',
+      [
+        'Chi ha più punti alla fine. A parità si gioca un’altra smazzata.',
+        'In 3, se sono pari i due che hanno giocato insieme l’ultima smazzata, vincono tutti e due.',
+      ],
+    ],
   ],
   scelte: [
     { t: 'Al tavolo', s: 'In 2, in 3 o in 4. Gli altri fanno il tifo dal telefono e poi entrano.' },

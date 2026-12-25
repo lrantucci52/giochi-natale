@@ -5,6 +5,16 @@
 .bursed .chi b {
   max-width: 6rem;
 }
+.bursed.senzafaccia .av {
+  display: none;
+}
+.bursed.bassa .chi {
+  padding: 0.1rem 0.7rem 0.1rem 0.1rem;
+}
+.bursed.bassa .av {
+  width: 1.8rem;
+  height: 1.8rem;
+}
 .bursed em {
   margin-left: 0.1rem;
   padding: 0 0.5em;

@@ -46,43 +46,58 @@ const burScena = (R, t) => {
   }
   const L = burLati(R),
     { rem, w, h } = t,
-    bordo = 1.5 * rem,
+    bordo = (h > w ? 1.2 : 1.5) * rem,
     alto = h - 2 * bordo,
-    mezzo = alto * (L.length > 2 ? 0.18 : 0.21),
-    striscia = (alto - mezzo - 2 * rem) / L.length,
-    colonna = Math.min(13 * rem, w * 0.2),
     F = Mazzo.FORMA.f,
+    mezzo = Math.min(alto * (L.length > 2 ? 0.18 : 0.21), (w * 0.075) / F + 1.7 * rem),
+    media = (alto - mezzo - 2 * rem) / L.length,
+    colonna = Math.min(13 * rem, w * 0.2),
+    // su telefoni e tablet la colonna dei nomi è stretta: i nomi vanno in fila sopra i giochi,
+    // o, se manca anche l'altezza, restano a lato senza faccia
+    piccolo = colonna < 11 * rem,
+    riga = piccolo && (media > 9 * rem || h > w),
+    testa = riga ? 2.4 * rem : 0,
+    X0 = riga ? bordo : bordo + colonna + rem,
+    nota = (piccolo ? 1.35 : 1.9) * rem,
+    // in tre su uno schermo piccolo ognuno ha il posto che gli serve, e il resto si divide
+    serve = L.map(l =>
+      piccolo && L.length > 2 ? testa + Math.max(2 * rem, burImpagina(R, R.giu[l], w - X0 - bordo, 0, 25, nota).alta + 4) : 0,
+    ),
+    strisce = serve.map(q => q + media - serve.reduce((a, b) => a + b, 0) / L.length),
     c = Math.min((mezzo - 1.6 * rem) * F, w * 0.075),
     ch = c / F,
     carte = [],
     pezzi = [],
     // con due lati il monte sta in mezzo, con tre in fondo
     ordine = L.length > 2 ? L : [L[1], L[0]],
-    cimaDi = i => bordo + i * striscia + (L.length > 2 ? 0 : i * (mezzo + 2 * rem)),
-    yM = L.length > 2 ? bordo + 3 * striscia + 1.6 * rem + mezzo / 2 : bordo + striscia + rem + mezzo / 2,
+    cimaDi = i => bordo + strisce.slice(0, i).reduce((a, b) => a + b, 0) + (L.length > 2 ? 0 : i * (mezzo + 2 * rem)),
+    yM = L.length > 2 ? bordo + 3 * media + 1.6 * rem + mezzo / 2 : bordo + media + rem + mezzo / 2,
     xT = bordo + c * 0.75,
     daMazzo = { x: xT, y: yM, r: 0, s: 1, giu: 1 };
   ordine.forEach((l, i) => {
     const y0 = cimaDi(i),
       chi = burChi(R, l),
+      striscia = strisce[i],
       alta = striscia / chi.length;
     chi.forEach((id, j) => {
       const k = seduto(R, id),
         H = R.mani[k],
         tocca = R.p === 'tira' && R.t === k,
         y = y0 + alta * (j + 0.5),
-        s = Math.min(0.62, (alta - 3.6 * rem) / ch),
+        s = riga ? 0 : Math.min(0.62, (alta - 3.6 * rem) / ch),
+        posto = (w - 2 * bordo) / chi.length,
         visto = s > 0.22,
         sc = Math.max(0.3, s),
         passo = Math.min(c * sc * 0.4, (colonna - rem - c * sc) / Math.max(1, H.length - 1)),
-        x = bordo + (c * sc) / 2 + 0.3 * rem,
-        yc = visto ? y - alta / 2 + 1.7 * rem : y;
+        xs = riga ? bordo + j * posto : bordo,
+        x = xs + (c * sc) / 2 + 0.3 * rem,
+        yc = riga ? y0 + rem : visto ? y - alta / 2 + 1.7 * rem : y;
       pezzi.push({
         id: 's' + k,
-        x: bordo,
+        x: xs,
         y: yc,
-        k: `sedia bursed ${tocca ? 'tocca' : ''}`,
-        h: `<span class="chi">${av(id)}<b>${N(id)}</b><em class="cifre">${H.length}</em></span>`,
+        k: `sedia bursed ${tocca ? 'tocca' : ''} ${riga ? 'bassa' : piccolo ? 'senzafaccia' : ''}`,
+        h: `<span class="chi">${av(id)}<b${piccolo ? ` style="max-width:${((riga ? posto - 6.5 * rem : colonna - 3.2 * rem) / rem).toFixed(1)}rem"` : ''}>${N(id)}</b><em class="cifre">${H.length}</em></span>`,
         z: 60,
       });
       H.forEach((q, m) =>
@@ -102,17 +117,17 @@ const burScena = (R, t) => {
     });
     // i giochi calati, uno accanto all'altro
     const G = R.giu[l],
-      X0 = bordo + colonna + rem,
-      nota = 1.9 * rem,
-      q = burImpagina(R, G, w - X0 - bordo, striscia - 0.4 * rem, Math.min(c * 1.1, (striscia - nota) * F), nota),
+      y1 = y0 + testa,
+      libera = striscia - testa,
+      q = burImpagina(R, G, w - X0 - bordo, libera - 0.4 * rem, Math.min(c * (riga ? 1.4 : 1.1), (libera - nota) * F), nota),
       s = q.c / c,
-      salta = Math.max(0, (striscia - q.alta) / 2);
+      salta = Math.max(0, (libera - q.alta) / 2);
     G.forEach((g, i) => {
       const [x, y] = q.pos[i],
         tipo = Bur.tipo(g, R.gara),
         tr = BUR_TRAVERSO[tipo] || 0,
         n = g.L.length,
-        yc = y0 + salta + y + q.c / F / 2,
+        yc = y1 + salta + y + q.c / F / 2,
         nuovo = ['cala', 'burraco'].includes(R.fatto?.[0]) && R.fatto[2] === g.id;
       g.L.forEach((a, j) => {
         // semipulito: la penultima, gli altri le ultime
@@ -147,7 +162,7 @@ const burScena = (R, t) => {
       pezzi.push({
         id: 'v' + l,
         x: X0 + (w - X0 - bordo) / 2,
-        y: y0 + striscia / 2,
+        y: y1 + libera / 2,
         k: 'burvuoto',
         h: '<span>Ancora nessun gioco</span>',
       });
@@ -161,7 +176,7 @@ const burScena = (R, t) => {
     x: xT,
     y: yM + ch / 2 + 0.2 * rem,
     k: 'burnota mezzo',
-    h: `<span>${R.mz.length <= BUR_FINE ? 'Finito' : `${R.mz.length - BUR_FINE} da pescare`}</span>`,
+    h: `<span>${R.mz.length <= BUR_FINE ? 'Finito' : `${R.mz.length - BUR_FINE}${piccolo ? '' : ' da pescare'}`}</span>`,
     z: 4,
   });
   // i pozzetti: uno di traverso sull'altro

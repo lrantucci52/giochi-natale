@@ -760,6 +760,10 @@ const T = (n, c, x = '') => {
       [1920, 1080],
       [1366, 768],
       [1024, 768],
+      [1180, 820],
+      [820, 1180],
+      [844, 390],
+      [390, 844],
     ]) {
       await p.setViewportSize({ width: w, height: h });
       await att(450);
@@ -782,6 +786,19 @@ const T = (n, c, x = '') => {
               sopra++;
           }),
         );
+        // e i nomi non coprono le carte scoperte
+        const C = [...document.querySelectorAll('#strato .cr')].filter(e => !e.querySelector('.giu')).map(B);
+        document.querySelectorAll('#strato .bursed .chi').forEach(e => {
+          const a = B(e);
+          if (
+            C.some(
+              b =>
+                Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 &&
+                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2,
+            )
+          )
+            sopra++;
+        });
         const min = Math.min(
           ...[...document.querySelectorAll('#strato .cr')]
             .filter(e => !e.querySelector('.giu'))
@@ -791,7 +808,7 @@ const T = (n, c, x = '') => {
       });
       T(
         `TV ${w}×${h} in ${n}, tavolo pieno: niente fuori e niente coperto`,
-        !r.fuori && !r.sopra && r.larga && r.min > 24,
+        !r.fuori && !r.sopra && r.larga && r.min > (Math.min(w, h) < 500 ? 13 : 24),
         JSON.stringify(r),
       );
       await p.screenshot({ path: `${OUT}burraco-pieno-${n}-${w}.png` });
