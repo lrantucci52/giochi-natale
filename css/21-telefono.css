@@ -279,6 +279,7 @@ h1 {
 .sqd[aria-pressed="true"] {
   background: var(--h) !important;
 }
+.sqd[aria-pressed="true"] b,
 .sqd[aria-pressed="true"] small {
   color: #fff;
 }

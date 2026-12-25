@@ -110,6 +110,7 @@ G.bevi = {
     const b = fair('bevi', here());
     R.ps = [fair('beviC', others(b)), b];
   },
+  fa: R => ({ chi: 'sceglie a chi chiedere', 0: 'sceglie la domanda', 1: 'sceglie', 2: 'dice se la risposta vale' })[R.s],
   view: R => {
     const [a, b] = R.ps,
       q = beviDi(R);
@@ -121,7 +122,9 @@ G.bevi = {
       return `${testa}${
         q && qui
           ? card(esc(q), info(R), 'l')
-          : mid(qui ? `${N(a)}, fai una domanda a ${N(b)}. Più è scomoda, meglio è` : 'Sta scegliendo la domanda', 'mu')
+          : qui
+            ? mid(`${N(a)}, fai una domanda a ${N(b)}. Più è scomoda, meglio è`, 'mu')
+            : ''
       }${q ? row(btn('beviV', 'Usa questa', 'pri', R.i), unaltra()) : row(btn('hint', 'Suggerisci una domanda', 'pri'), btn('beviA', 'Domanda fatta a voce'))}${giroView('bevi')}`;
     }
     const f = q
