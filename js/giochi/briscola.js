@@ -196,12 +196,14 @@ const briScena = (R, t) => {
   // le carte giocate, davanti a chi le ha messe
   R.tav.forEach(([i, x], j) => {
     const q = S0[i],
-      l = n > 4 ? 1.35 : 1;
+      l = n > 4 ? 1.35 : 1,
+      // sul telefono in verticale ai lati c'è poco posto: si allarga in su e in giù
+      [px, py] = t.w < t.h * 0.9 && n < 5 ? [0.5, 0.75] : [0.95, 0.4];
     carte.push({
       id: x,
       c: x,
-      x: n > 2 ? cx - q.nx * c * 0.95 * l : cx + (i ? 1 : -1) * c * 0.56,
-      y: cy - q.ny * ch * (n > 2 ? 0.4 : 0.08) * l,
+      x: n > 2 ? cx - q.nx * c * px * l : cx + (i ? 1 : -1) * c * 0.56,
+      y: cy - q.ny * ch * (n > 2 ? py : 0.08) * l,
       r: ((x * 37) % 9) - 4,
       s: n > 4 ? 0.88 : 1,
       z: 30 + j,
