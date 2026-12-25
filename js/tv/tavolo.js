@@ -97,7 +97,7 @@ const setView = R => {
     fuori.length
       ? `<div class="fuorit">${mid(fuori.length > 1 ? 'Intanto fanno il tifo, poi entrano loro' : 'Intanto fa il tifo, poi entra', 'mu')}<div class="row ${fuori.length > 10 ? 'many' : ''}">${fuori.map(p => b(p.id)).join('')}</div></div>`
       : ''
-  }${mid(R.scambio ? `Con chi scambiate <b>${N(R.scambio)}</b>?` : 'Per scambiare due persone toccate prima una e poi l’altra', 'mu')}${row(btn('tavV', 'Si gioca', 'pri'), btn('tavM', ico('shuffle') + 'Mischia'))}`;
+  }${mid(R.scambio ? `Con chi scambiate <b>${N(R.scambio)}</b>?` : 'Per scambiare due persone toccate prima una e poi l’altra', 'mu scambi')}${row(btn('tavV', 'Si gioca', 'pri'), btn('tavM', ico('shuffle') + 'Mischia'))}`;
 };
 // quanto tempo ha chi tocca. Il computer ci pensa un attimo, così si vede che cosa fa
 const toccaT = (R, sec) => {
