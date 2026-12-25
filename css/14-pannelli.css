@@ -11,7 +11,7 @@
   box-shadow: 0 1rem 4rem #0007;
   animation: sd 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-[data-theme="light"] #side {
+[data-theme='light'] #side {
   background: #f2f2f7;
 }
 #side .lista {
@@ -233,7 +233,7 @@ body:has(#side:not([hidden])) #msg {
 #side .add {
   flex-wrap: wrap;
 }
-#side .add input[type="text"] {
+#side .add input[type='text'] {
   flex: 1 1 60%;
 }
 #side .add .spunta {
@@ -300,7 +300,7 @@ body:has(#side:not([hidden])) #msg {
   background: var(--fill);
   font-size: 1.3rem;
 }
-.rapido[aria-pressed="true"] > i {
+.rapido[aria-pressed='true'] > i {
   background: var(--tx);
   color: var(--bg);
 }
@@ -387,25 +387,13 @@ h3 small {
 #side .larga .g {
   flex: 1 1 100%;
 }
-/* all'ingresso le due scelte della serata stanno affiancate, così il pulsante resta a vista anche in trenta */
-@media (min-width: 1001px) {
-  .lista.serata.due3 {
-    display: grid;
-    grid-template-columns: 1fr 1.3fr;
-    width: min(100%, 80rem);
-  }
-  .lista.serata.due3 > * + * {
-    border-top: 0;
-    border-left: 1px solid var(--sep);
-  }
-}
 .comanda > div {
   flex-wrap: wrap;
 }
 .lista.comanda {
   margin-bottom: 1rem;
 }
-.comanda .chip:not([aria-pressed="true"]) {
+.comanda .chip:not([aria-pressed='true']) {
   background: var(--fill);
 }
 /* partita in pausa: copre tutto, così nessuno ragiona a tempo fermo */
@@ -428,7 +416,7 @@ h3 small {
   -webkit-touch-callout: none;
 }
 .partita .top h1::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 0;
   right: 0;

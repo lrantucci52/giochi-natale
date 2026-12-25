@@ -230,7 +230,8 @@ const ocaArrivo = R => {
   R.fermi = 0;
   beep(620, 0.1);
 };
-const ocaChi = R => (T(R.t) ? `<b>${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>` : `<b>${N(R.t)}</b>`);
+const ocaChi = R =>
+  T(R.t) ? `<b>${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>` : `<small>Tocca a</small><b>${N(R.t)}</b>`;
 const ocaCorsa = R =>
   `<div class="ocacorsa ${R.ped.length > 6 ? 'due2' : ''}">${[...R.ped]
     .sort((a, b) => b.pos - a.pos)
@@ -464,6 +465,7 @@ G.oca = {
       lib: 1,
     };
   },
+  fa: R => (R.s !== 'tira' ? '' : ocaDadi(R) > 1 ? 'tira i dadi' : 'tira il dado'),
   suo: R => (R.s === 'casella' ? [[R.chi, 'ocaC']] : []),
   // js/tv/correggi.js: spostare le oche, far ripartire chi è fermo, dare il turno a un altro. All’arrivo si va solo con i dadi
   corrNota: 'Il numero è la casella.',

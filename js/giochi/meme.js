@@ -233,6 +233,7 @@ G.meme = {
     }${R.fila.length > 6 ? mid(R.fila.length === 7 ? 'E un’altra' : `E altre ${R.fila.length - 6}`, 'mu') : ''}</div></div>${btn('memA', R.q + 1 < S.mem.f ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
   svela: R => suspense(R.giu ? 'Il giudice ha scelto quello di' : 'Il meme più votato è di'),
+  fa: R => R.s === 'sceglie' && 'sceglie la foto',
   suo: R => (R.s === 'sceglie' ? [[R.chi, 'memK memG']] : []),
   tel: (R, id) => {
     if (R.s === 'fine' || R.s === 'riep' || R.s === 'ris')

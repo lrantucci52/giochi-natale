@@ -74,8 +74,16 @@
 .prima .lista b {
   font-size: max(15px, 1.12rem);
 }
+/* quando le scelte sono larghe vanno sotto, invece di schiacciare la spiegazione */
+.prima .lista > div {
+  flex-wrap: wrap;
+}
+.prima .lista .g {
+  flex: 1 1 15rem;
+}
 .prima .seg {
   flex: none;
+  max-width: 100%;
 }
 .prima .row.l {
   justify-content: flex-start;

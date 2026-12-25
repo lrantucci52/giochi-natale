@@ -100,7 +100,7 @@
 .tile:hover {
   background: var(--c2);
 }
-[data-theme="light"] .tile:hover {
+[data-theme='light'] .tile:hover {
   background: #e9e9ee;
 }
 .tile:active {
@@ -138,11 +138,11 @@
 .scelti.grandi .cella .tile {
   padding-bottom: 4.3rem;
 }
-.cella[data-st="r"] .statoG,
-.cella[data-st="x"] .statoG {
+.cella[data-st='r'] .statoG,
+.cella[data-st='x'] .statoG {
   color: var(--tx);
 }
-.cella[data-st="x"] .tile {
+.cella[data-st='x'] .tile {
   opacity: 0.45;
 }
 .scelti .note {
@@ -165,7 +165,7 @@
 .spunte .segno {
   box-shadow: inset 0 0 0 0.12rem var(--mu);
 }
-.spunte [aria-pressed="true"] .segno {
+.spunte [aria-pressed='true'] .segno {
   background: #2fa84f;
   color: #fff;
   box-shadow: none;
@@ -475,7 +475,7 @@
   font-weight: 700;
   font-size: 1.3rem;
 }
-.team .chip:not([aria-pressed="true"]) {
+.team .chip:not([aria-pressed='true']) {
   background: var(--fill);
 }
 .pallino {
@@ -491,7 +491,7 @@
   color: var(--yw);
   display: inline-flex;
 }
-.chip[aria-pressed="true"] .capo {
+.chip[aria-pressed='true'] .capo {
   color: inherit;
 }
 .avb {
@@ -578,6 +578,13 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+/* all'ingresso si inquadra dal divano: il codice è grande, e si stringe solo in tanti */
+.stage > .entra .qr {
+  width: min(24rem, 44vh);
+}
+.stage > .entra.folla .qr {
+  width: min(18.5rem, 34vh);
 }
 .entra {
   display: grid;

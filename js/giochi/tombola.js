@@ -5,7 +5,7 @@ const PASSI = [2, 3, 4, 5, 15, 15]; // quanti numeri servono, premio per premio:
 const cartella = () => {
   for (;;) {
     const quanti = Array(9).fill(1);
-    for (let r = 6; r;) {
+    for (let r = 6; r; ) {
       const c = rnd(9);
       if (quanti[c] < 3) {
         quanti[c]++;
@@ -217,7 +217,7 @@ G.tombola = {
           : ''
       }${mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu')}${pick(L)}${row(n ? btn('tomOk', tomNomi()[R.liv + 1] ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
     }
-    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${R.q && R.liv > 1 ? `<p class="quasi">${tomQuasi(R) || '&nbsp;'}</p>` : ''}${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${tomNomi()[R.liv]} con la cartella di carta`, 'sm')}`;
+    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${R.q && R.liv > 1 ? `<p class="quasi">${tomQuasi(R) || '&nbsp;'}</p>` : ''}${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${!R.q || here().some(p => !tel(p.id)) ? btn('tomC', `${tomNomi()[R.liv]} con la cartella di carta`, 'sm') : ''}`;
   },
   tel: (R, id) => {
     if (!R.q || R.s === 'set')
