@@ -90,6 +90,11 @@ const GUIDA = {
     'Fai indovinare la parola alla tua squadra senza dire le cinque vietate.',
     'Gli avversari vedono la stessa carta: se te ne scappa una toccano «Taboo!».',
   ],
+  sintonia: [
+    'Solo tu vedi il bersaglio tra i due estremi. Dai un indizio che stia proprio lì.',
+    'La tua squadra sposta la lancetta con il dito: sulla TV si muove in diretta.',
+    'TV: Si scopre il bersaglio: 4 punti al centro, poi 3 e 2. Gli altri 1 punto se il lato era giusto.',
+  ],
   mimi: [
     'Uno mima, senza parlare. La parola sta sul suo telefono e su quello di chi controlla.',
     'TV: Finito il tempo si contano le parole indovinate. Poi tocca all’altra squadra.',

@@ -113,6 +113,11 @@ const MOMENTI = {
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],
   ],
+  sintonia: [
+    [`R.s===2`, `schermo.f==='indizio'`, `const i=m.querySelector('#ind');i.value='Ascensore';i.dispatchEvent(new Event('input',{bubbles:true}))`],
+    [`R.s===3&&Math.abs(R.lan-900)>150&&R.ind`, `schermo.f==='muove'`],
+    [`R.s===6&&R.esito.v===3`, null],
+  ],
   mimi: [
     [`R.s===2`, `!!m.querySelector('.parola')`],
     [`R.s===3`, null],

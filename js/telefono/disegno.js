@@ -5,7 +5,7 @@ const pagina = (s, vista) =>
   [
     vista,
     s.g?.[2],
-    ['mano', 'bj', 'poker', 'tela'].includes(vista) ? '' : s.k,
+    ['mano', 'bj', 'poker', 'tela', 'sintonia'].includes(vista) ? '' : s.k,
     ['attesa', 'idea', 'comandi'].includes(vista) ? s.cm?.k.split('|', 9).join('|') : '',
   ].join();
 const disegna = () => {

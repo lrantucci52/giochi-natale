@@ -47,6 +47,7 @@ const perche = R =>
     disegna: 'La parola la vede solo chi disegna',
     chi: 'Il personaggio lo sa solo chi lo sceglie',
     tabu: 'La carta la vede solo chi parla',
+    sintonia: 'Il bersaglio lo vede solo chi dà l’indizio',
   })[R.g] || (G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : 'La parola la vede solo chi fa indovinare');
 const serveTel = R =>
   `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
@@ -138,6 +139,7 @@ const segretoVoto = (R, id, k, base) => {
 const custodito = id => {
   const R = S.view === 'game' && S.R;
   if (!R || ['prima', 'set', 'fine'].includes(R.s) || R.g === 'disegna') return false;
+  if (R.g === 'sintonia') return R.s > 0 && R.s < 6 && R.ps[0] === id; // sa dov’è il bersaglio
   if (!(G[R.g].segreto || G[R.g].parola === 'carte' || ['chi', 'navale'].includes(R.g))) return false;
   const sq = P(id)?.team;
   return dentro(R, id) || (R.g === 'lupus' && S.lup.narr === id) || (!!T(sq) && capo(sq) === id && dentro(R, sq));

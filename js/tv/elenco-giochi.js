@@ -6,7 +6,7 @@ const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'bevi', 'soldi']],
-  squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'chi', 'navale']],
+  squadre: ['A squadre', ['tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['schedina', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
@@ -33,6 +33,7 @@ const FRASI_G = {
   bevi: 'Una domanda scomoda: dici la verità davanti a tutti o bevi',
   soldi: 'Una proposta e una cifra: ci state? La minoranza perde',
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
+  sintonia: 'Un indizio solo: la squadra sposta la lancetta fino al bersaglio nascosto',
   mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
   intesa: 'In due danno una parola a testa, il terzo indovina',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
@@ -84,6 +85,7 @@ const DURATE = {
   bevi: 10,
   soldi: 10,
   tabu: 15,
+  sintonia: 25,
   mimi: 15,
   intesa: 15,
   chi: 15,
@@ -138,7 +140,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot mai bevi tabu impostore sintonia nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

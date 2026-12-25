@@ -547,6 +547,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       const x = R([...has('mimX'), ...has('mimZ')]);
       if (x) return void (await click(x[0], x[1]));
     }
+    // Sintonia: chi ha il telefono fa da lì; ogni tanto si va avanti dal computer
+    if (g === 'sintonia' && [1, 2, 3, 4, 5].includes(st.s)) {
+      if (NT && Math.random() < 0.7) return (await att(250), 'attesa');
+      const x = R(has(st.s === 3 && Math.random() < 0.5 ? 'sinSp' : 'sinLato'));
+      if (x && Math.random() < 0.8) return void (await click(x[0], x[1]));
+      if (st.s === 4) return void (await p.clock.runFor(1200));
+    }
     if (g === 'conosci' && st.s === 3 && Math.random() < 0.6) {
       const x = R(has('conosciT'));
       if (x) await click(x[0], x[1]);
