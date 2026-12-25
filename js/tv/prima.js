@@ -169,6 +169,7 @@ const partenza = g => {
   S.giro = 1;
   if (!S.prova && !S.fatti.includes(g)) S.fatti.push(g);
   if (g === 'cinque') S.gara = {}; // la gara di Cinque secondi riparte da zero
+  if (g === 'bevi') S.bev.n = {}; // e i rifiuti di Rispondi o bevi
   start(g);
   sipario(g);
 };

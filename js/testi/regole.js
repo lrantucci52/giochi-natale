@@ -539,6 +539,40 @@ REGOLE.mai = {
   nostre: ['Di solito si abbassa un dito, o si beve, ogni volta che uno l’ha fatto. Qui invece si prende un punto.'],
   fonte: ['Non ho mai (Never have I ever)', 'https://en.wikipedia.org/wiki/Never_have_I_ever'],
 };
+REGOLE.bevi = {
+  scopo: 'Rispondere la verità alle domande scomode. Chi non se la sente beve.',
+  chi: 'Da 2 persone, meglio da 4. Uno chiede e uno risponde, gli altri ascoltano.',
+  parti: [
+    ['Il turno', [
+      'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
+      'La domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
+      'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
+      'Se non vale per chi ha chiesto, chi ha risposto può far votare gli altri, una volta. Conta quel voto.',
+    ]],
+    ['Bere', [
+      'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
+      'Sono sorsi, mai il bicchiere intero. Con i superalcolici sorsi piccoli.',
+    ]],
+    ['Punti', ['1 punto a chi risponde e la risposta vale.']],
+    ['Le vostre domande', [
+      'Chi ne scrive una dal telefono, a fine turno la può tenere: uscirà di nuovo tra quelle suggerite.',
+      'Restano sul computer. Si guardano e si tolgono nella pagina prima del gioco.',
+    ]],
+    ['Che cosa resta qui', ['Quello che si racconta non esce dalla stanza.']],
+  ],
+  scelte: [
+    { t: 'Categorie', s: 'Da dove si pescano le domande suggerite. Con «Un po’ di tutto» si mescolano tutte.' },
+    { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
+    { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Mai due volte di fila alla stessa persona']] },
+    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
+    { t: 'Quante domande', s: 'Quanto dura il giro.' },
+  ],
+  nostre: [
+    'Nel gioco in scatola una terza persona pesca la carta, fa rispondere due persone e dà il punto alla risposta migliore. Qui la domanda la fa uno di voi, e il punto va a chi risponde.',
+    'Chi non beve ha una mini penitenza al posto del sorso.',
+  ],
+  fonte: ['Truth or Drink, regole del gioco in scatola', 'https://gamerules.com/rules/truth-or-drink/'],
+};
 REGOLE.probabile = {
   scopo: 'Decidere tutti insieme chi di voi è il più adatto alla frase.',
   chi: 'Almeno 3 persone. Giocano tutti insieme.',
