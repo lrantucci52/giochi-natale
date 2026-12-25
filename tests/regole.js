@@ -902,7 +902,7 @@ const tris = () => {
   return { err: [...err], conta };
 };
 
-/* INDOVINA CHI: chi deve indovinare chi, un turno a testa, il nome sbagliato, chi vince nello stesso giro */
+/* INDOVINA CHI: chi deve indovinare chi, un turno a testa, il nome sbagliato, vince subito il primo che indovina */
 const chi = () => {
   const err = new Set(),
     conta = {},
@@ -951,17 +951,11 @@ const chi = () => {
       if (vivi.length === 1 && !vinti.length) {
         vinti.push(vivi[0]);
         visto('resta uno solo');
-        finita = true;
       }
-      // tocca al prossimo ancora in gioco; chi salta sta fermo una volta, e il giro si completa sempre
+      finita = vinti.length > 0;
+      // tocca al prossimo ancora in gioco; chi salta sta fermo una volta
       while (!finita) {
-        if (++turno === n) {
-          turno = 0;
-          if (vinti.length) {
-            finita = true;
-            break;
-          }
-        }
+        if (++turno === n) turno = 0;
         if (out[turno]) continue;
         if (!salta[turno]) break;
         salta[turno] = 0;
