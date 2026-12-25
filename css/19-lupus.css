@@ -593,7 +593,13 @@ button.scheda:hover {
     text-align: center;
   }
   .stage .sveglia .tarocco {
-    width: min(11rem, 26vh);
+    width: min(8rem, 20vh);
+  }
+  .stage .sveglia .big {
+    font-size: 40px;
+  }
+  .stage .sveglia .compito {
+    font-size: 24px;
   }
   .sveglia::before {
     left: 50%;
