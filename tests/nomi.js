@@ -299,7 +299,7 @@ const T = (n, c, x = '') => {
   await foto('fine');
   // Soft: spariscono le categorie da grandi, scelte o in gioco
   await J(() => {
-    S.nom.c = ['Cosa', 'Città', 'Parolaccia', 'Posto dove farlo'];
+    S.nom.c = ['Cosa', 'Città', 'Parolaccia', 'Posto dove fare sesso'];
     S.nom.uscite = [];
     start('nomi');
     ACT.nomV();

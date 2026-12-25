@@ -745,7 +745,7 @@ TESTI.mimi = [
   {"k": 6, "t": "Cerniera dei pantaloni incastrata", "l": "h", "f": 3},
   {"k": 6, "t": "Spiaggia per nudisti", "l": "h", "f": 3},
   {"k": 6, "t": "Bagno chimico al concerto", "l": "h", "f": 3},
-  {"k": 6, "t": "Il cane che vi guarda mentre lo fate", "l": "h", "f": 3},
+  {"k": 6, "t": "Il cane che vi guarda mentre fate sesso", "l": "h", "f": 3},
   {"k": 6, "t": "Addormentarsi durante il sesso", "l": "h", "f": 3},
   {"k": 6, "t": "Posizione del Kamasutra impossibile", "l": "h", "f": 3},
   {"k": 6, "t": "Sculettare davanti allo specchio e venire scoperti", "l": "h", "f": 3},
