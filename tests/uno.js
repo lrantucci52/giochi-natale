@@ -49,7 +49,7 @@ const T = (n, c, x = '') => {
       const n = mani.length;
       S.sound = false;
       S.R = { g: 'uno', id: ++S.bn, s: 'gioco', po: mani.map((_, i) => 'x' + i), tifo: {} };
-      S.tav = { uno: { n, m: 0, ...extra.re } };
+      S.tav = { uno: { n, m: 0, r22: 0, r44: 0, ...extra.re } };
       delete extra.re;
       G.uno.via(S.R);
       const usate = [...mani.flat(), cima];
@@ -308,7 +308,11 @@ const T = (n, c, x = '') => {
       },
       [re, mano, cima, col],
     );
-  T('risposte: di base nessuna', (await lec({}, [48, 104, 23], 98, 3)) === '');
+  T(
+    'di partenza: +2 su +2 e +4 su +4, e basta',
+    (await J(() => ((S.tav = {}), ['r22', 'r44', 'r42', 'r24'].map(k => +sceltaT('uno', k)).join()))) === '1,1,0,0',
+  );
+  T('risposte: come nel regolamento, nessuna', (await lec({}, [48, 104, 23], 98, 3)) === '');
   T('+2 su +2', (await lec({ r22: 1 }, [48, 104], 98, 3)) === '48');
   T('+4 su +2', (await lec({ r42: 1 }, [48, 104], 98, 3)) === '104');
   T('+4 su +4', (await lec({ r44: 1 }, [48, 105], 104, 1)) === '105');

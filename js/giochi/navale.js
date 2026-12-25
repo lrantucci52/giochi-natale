@@ -27,27 +27,26 @@ const navGriglia = (R, b, tocca, tutto) => {
     )
     .join('')}${navi}</div>${Flotta.fila(giu)}`;
 };
-// quanti tiri ha chi è di turno: uno solo, fino a 3 se colpisce, oppure a salve (tanti quante navi ha ancora a galla)
+// quanti tiri può avere chi è di turno: finché colpisce, uno solo, oppure a salve (tanti quante navi ha ancora a galla)
 const navTiri = R =>
-  ({ uno: 1, tre: 3 })[S.nav.colpo] ||
+  ({ fino: R.lato * R.lato, uno: 1 })[S.nav.tira] ||
   Math.max(1, R.navi[navTurno(R)].length - Flotta.giu(R.navi[navTurno(R)], R.tiri[navTurno(R)], R.lato).length);
 const navAvanti = R => {
   R.ult = null;
+  if (R.vinti.length) {
+    // la prima flotta tutta affondata chiude la partita
+    R.s = 'fine';
+    basta(R);
+    give(R.vinti, 3);
+    vittoria();
+    return;
+  }
   if (R.ancora) {
     R.ancora = 0;
     R.n++;
   } else {
     R.n = 1;
-    if (++R.t >= R.sq.length) {
-      if (R.vinti.length) {
-        R.s = 'fine';
-        basta(R);
-        give(R.vinti, 3);
-        vittoria();
-        return;
-      }
-      R.t = 0;
-    }
+    R.t = (R.t + 1) % R.sq.length;
   }
   if (R.n === 1) R.max = navTiri(R);
   R.f = 'tira';
@@ -65,7 +64,7 @@ const navSpara = (R, i) => {
   R.f = 'esito';
   R.pen = x === 'f' ? unoDi(TESTI.penitenze).t : '';
   if (navGiu(R, b)) R.vinti.push(a);
-  R.ancora = (x !== 'a' || S.nav.colpo === 'salve') && R.n < R.max && !navGiu(R, b) ? 1 : 0;
+  R.ancora = (x !== 'a' || S.nav.tira === 'salve') && R.n < R.max && !navGiu(R, b) ? 1 : 0;
   if (x === 'a') beep(200, 0.4, 'sine', 0.3);
   else scoppio(x === 'c' ? 0.45 : 1.1);
   if (x === 'f')
@@ -88,26 +87,26 @@ G.navale = {
   how: [
     'Il capitano di ogni squadra trascina le navi dove vuole, e le gira toccandole. Può anche mischiarle a caso. Senza telefono le mette la TV e non le vede nessuno.',
     'A turno si dice una casella, per esempio C4. Il capitano la tocca sul telefono; se non ce l’ha, la toccate sulla TV.',
-    'Un tiro a testa, colpito o no. Prima di iniziare potete scegliere che chi colpisce tiri ancora, o di sparare a salve.',
+    'Chi colpisce tira ancora, finché non fa acqua. Poi tocca agli altri.',
     'Chi si fa affondare una nave fa una mini penitenza.',
-    'Vince chi affonda per primo tutta la flotta. Il giro si completa sempre, quindi si può pareggiare.',
+    'Vince subito chi affonda per primo tutta la flotta.',
   ],
   opz: () => [
     [
       'I tiri',
       {
+        fino: 'Chi colpisce tira ancora, finché non sbaglia',
         uno: 'Uno a testa, che si colpisca o no',
-        tre: 'Chi colpisce tira ancora, fino a 3 tiri',
         salve: 'Ogni turno tanti tiri quante navi avete ancora a galla',
-      }[S.nav.colpo],
+      }[S.nav.tira],
       seg(
         'navC',
         [
+          ['fino', 'Finché colpisce'],
           ['uno', 'Uno'],
-          ['tre', 'Fino a 3'],
           ['salve', 'A salve'],
         ],
-        S.nav.colpo,
+        S.nav.tira,
       ),
     ],
     [
@@ -142,13 +141,12 @@ G.navale = {
       b = R.s === 'gioco' && dopo(R, a),
       mari = tocca =>
         `<div class="mari n${R.sq.length}">${R.sq.map(i => `<div class="${i === b ? 'mira' : ''}"><p style="--h:${col(i)}"><span class="pallino"></span>${N(i)}</p>${navGriglia(R, i, tocca && i === b, R.s === 'fine')}</div>`).join('')}</div>`;
-    if (R.s === 'fine')
-      return `${mid(R.vinti.length > 1 ? 'Pareggio tra' : 'Vince', 'mu')}${big(NN(R.vinti))}${mari()}${again('Altra partita')}`;
+    if (R.s === 'fine') return `${mid('Vince', 'mu')}${big(NN(R.vinti))}${mari()}${again('Altra partita')}`;
     if (R.f === 'esito') {
       const u = R.ult;
       return `${big({ a: 'Acqua', c: 'Colpito!', f: 'Affondata!' }[u.x], 'l')}${mid(`${N(a)} ha ${u.x === 'f' ? `affondato ${Flotta.nomi[u.k]}` : 'sparato'} in ${Flotta.nome(u.i, R.lato)}${R.ancora ? ' e tira ancora' : ''}${R.pen ? `. Mini penitenza per <b>${N(b)}</b>: ${R.pen}` : ''}`)}${mari()}${btn('navA', 'Avanti', 'pri')}`;
     }
-    return `<div class="row"><p class="mid"><b>${N(a)}</b> spara a <b>${N(b)}</b>${(R.max > 1 && S.nav.colpo === 'salve') || R.n > 1 ? `, tiro ${R.n} di ${R.max}` : ''}</p><b class="mid cifre" id="clock" role="timer">${left()}</b></div>${mari(true)}`;
+    return `<div class="row"><p class="mid"><b>${N(a)}</b> spara a <b>${N(b)}</b>${S.nav.tira === 'salve' ? (R.max > 1 ? `, tiro ${R.n} di ${R.max}` : '') : R.n > 1 ? ': ha colpito e tira ancora' : ''}</p><b class="mid cifre" id="clock" role="timer">${left()}</b></div>${mari(true)}`;
   },
   tel: (R, id) => {
     const a = latoDi(R, id),
@@ -177,7 +175,7 @@ G.navale = {
         g: navVede(R, b),
         giu: Flotta.giu(R.navi[b], R.tiri[b], R.lato).map(k => [k, R.navi[b][k], 1]),
         t: `Spara a ${name(b)}`,
-        s: 'Scegliete insieme la casella.',
+        s: R.n > 1 && S.nav.tira !== 'salve' ? 'Avete colpito: sparate ancora.' : 'Scegliete insieme la casella.',
       };
     const u = R.f === 'esito' && R.ult,
       x = u && { a: 'Acqua', c: 'Colpito!', f: 'Affondata!' }[u.x];
@@ -218,7 +216,7 @@ G.navale = {
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   navC: v => {
-    S.nav.colpo = v;
+    S.nav.tira = v;
   },
   navL: v => {
     S.nav.largo = +v;

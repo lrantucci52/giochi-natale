@@ -22,7 +22,7 @@ const ESEMPI = {
  "completa": "“Il mio ex era come…” Sulla TV appare “una multa: arriva quando meno te l’aspetti”, senza nome. Si vota chi l’ha scritta: 1 punto a chi indovina.",
  "bomba": "La categoria è “Cose rosse”. Anna dice “Pomodoro” e passa la bomba. Luca dice “Ferrari” e la passa. Scoppia in mano a Sara: 1 punto in meno a Sara.",
  "chi": "“Il vostro è una donna?” “No.” Abbassate tutte le donne, poi tocca agli altri. Al posto della domanda potete dire un nome: se è quello vincete, se no siete fuori.",
- "navale": "Dite “C4”: colpito. Poi tocca agli altri. Al turno dopo dite “C5”: affondata, e chi ha perso la nave fa una mini penitenza.",
+ "navale": "Dite “C4”: colpito, e tirate ancora. “C5”: affondata, e chi ha perso la nave fa una mini penitenza. “F2”: acqua, tocca agli altri.",
  "sapientoni": "Luca sceglie Cibo da 300 e risponde giusto: 300 punti. Se sbaglia, ne perde 300. Poi sceglie il prossimo.",
  "tombola": "Esce il 25. Marta ha già un altro numero sulla stessa riga: la TV segna ambo e lei prende 1 punto. Da adesso si gioca per il terno.",
  "trivia": "“Quale parte del corpo di Einstein fu rubata dopo la morte?” Dodici scelgono “Il cervello”, la risposta giusta: 1 punto a testa, 2 al più veloce. Chi ha sbagliato non perde niente.",

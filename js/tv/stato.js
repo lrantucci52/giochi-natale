@@ -141,7 +141,7 @@ const fresh = () => ({
   lup: null,
   beve: false,
   libero: { t: '', n: 1, sel: [] },
-  nav: { colpo: 'uno', largo: 0 }, // Battaglia navale: tiri per turno (uno | tre | salve), 1 se le navi non si toccano
+  nav: { tira: 'fino', largo: 0 }, // Battaglia navale: i tiri di un turno (fino: finché si colpisce | uno | salve), 1 se le navi non si toccano
   chiN: 'perso', // Indovina chi: chi sbaglia il nome ha 'perso' oppure 'salta' un turno
   kat: {}, // categorie scelte, gioco per gioco (js/tv/estrazioni.js)
   ok: {}, // chi dà l'ok alle risposte a voce, gioco per gioco (js/tv/prima.js)

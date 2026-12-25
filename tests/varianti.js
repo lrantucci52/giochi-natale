@@ -178,7 +178,7 @@ const T = (n, c, x = '') => {
   /* Battaglia navale */
   const nav = await J(() => {
     const gioca = (colpo, largo) => {
-      S.nav = { colpo, largo };
+      S.nav = { tira: colpo, largo };
       start('navale');
       ACT.navM();
       const R = S.R;
@@ -189,7 +189,7 @@ const T = (n, c, x = '') => {
         b = dopo(R, a);
       let n = 0;
       const celle = R.navi[b].flatMap(x => Flotta.celle(x).map(([x, y]) => y * R.lato + x)); // solo colpi a segno
-      while (navTurno(R) === a && n < 9) (navSpara(R, celle[n]), n++, navAvanti(R));
+      while (navTurno(R) === a && n < 17 && R.s === 'gioco') (navSpara(R, celle[n]), n++, navAvanti(R));
       const vicine = Object.values(tocca).some(L =>
         L.some((x, i) =>
           L.some(
@@ -201,11 +201,16 @@ const T = (n, c, x = '') => {
       return [n, vicine];
     };
     const L = Array.from({ length: 12 }, () => gioca('uno', 1)[1]);
-    return [gioca('uno', 0)[0], gioca('tre', 0)[0], gioca('salve', 0)[0], L.some(Boolean)];
+    return [gioca('uno', 0)[0], gioca('fino', 0)[0], gioca('salve', 0)[0], L.some(Boolean)];
   });
-  T('Navale: uno, fino a 3, a salve; le navi larghe non si toccano', nav.join() === '1,3,5,false', nav);
+  T('Navale: uno, finché colpisce, a salve; le navi larghe non si toccano', nav.join() === '1,17,5,false', nav);
+  const prima = await J(() => completaSerata({ ...fresh(), nav: { colpo: 'uno', largo: 1 } }).nav);
+  T(
+    'Navale: una serata di prima passa alla regola nuova, le navi restano come scelte',
+    prima.tira === 'fino' && prima.largo === 1,
+  );
   const salve = await J(() => {
-    S.nav = { colpo: 'salve', largo: 0 };
+    S.nav = { tira: 'salve', largo: 0 };
     start('navale');
     ACT.navM();
     const R = S.R;

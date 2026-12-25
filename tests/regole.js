@@ -708,9 +708,9 @@ const navale = () => {
     S.people.forEach(p => (p.team = null));
     S.teams = [];
     const n = 2 + (giro % 3),
-      colpo = ['uno', 'tre', 'salve'][Math.floor(giro / 6) % 3],
+      colpo = ['uno', 'fino', 'salve'][Math.floor(giro / 6) % 3],
       largo = giro % 12 > 5 ? 1 : 0;
-    S.nav = { colpo, largo };
+    S.nav = { tira: colpo, largo };
     S.R = { g: 'navale', id: 'n' + giro, s: 'set', fmt: giro % 2, sel: S.people.slice(0, n).map(p => p.id) };
     ACT.navM();
     const R = S.R;
@@ -732,7 +732,11 @@ const navale = () => {
     }
     const giu = i => mare[i].flat().every(y => colpiti[i].has(y)),
       diritto = i =>
-        colpo === 'uno' ? 1 : colpo === 'tre' ? 3 : Math.max(1, mare[i].filter(x => !x.every(y => colpiti[i].has(y))).length);
+        colpo === 'uno'
+          ? 1
+          : colpo === 'fino'
+            ? Infinity
+            : Math.max(1, mare[i].filter(x => !x.every(y => colpiti[i].has(y))).length);
     let tiri = 1,
       turno = 0,
       max = diritto(R.sq[0]);
@@ -759,10 +763,9 @@ const navale = () => {
         max = diritto(R.sq[turno % n]);
       }
       navAvanti(R);
-      if (turno === n) {
-        turno = 0;
-        if (vinti.length !== (R.s === 'fine' ? R.vinti.length : 0)) male('fine del giro', { vinti, s: R.s });
-      } else if (R.s !== 'gioco') male('finita prima della fine del giro', 0);
+      if (turno === n) turno = 0;
+      // la prima flotta affondata chiude subito la partita
+      if ((R.s === 'fine') !== tutta) male('fine della partita', { vinti, s: R.s });
     }
     if (R.s !== 'fine' || R.vinti.join() !== vinti.join()) male('chi vince', { vinti, dice: R.vinti });
     basta(R);
