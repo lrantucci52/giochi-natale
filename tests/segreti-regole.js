@@ -126,6 +126,15 @@ module.exports = () => {
       R.s < 3
         ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t'])
         : [],
+    mimi: R =>
+      R.s < 3
+        ? parola(
+            R,
+            [...(mimPorta(R)?.su || []), ...S.people.filter(p => T(p.team) && p.team !== R.team).map(p => p.id)],
+            'mimi',
+            ['t'],
+          )
+        : [],
     canta: R => (R.s < 4 ? parola(R, prestito([R.ps[0]]), 'canta', ['t', 'c']) : []),
     stress: R =>
       R.s < 2

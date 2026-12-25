@@ -452,6 +452,17 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'poker'];
       await click('tabuC', R(has('tabuC'))[1]);
       return;
     }
+    // Mimi: come Taboo. Con il cronometro la prima indovinata chiude il turno
+    if (g === 'mimi' && st.s === 2 && Math.random() < 0.9) {
+      const x = R(has('mimE'));
+      if (x && Math.random() < 0.5) await click(x[0], x[1]);
+      else await att(200);
+      return;
+    }
+    if (g === 'mimi' && st.s === 3 && Math.random() < 0.4) {
+      const x = R([...has('mimX'), ...has('mimZ')]);
+      if (x) return void (await click(x[0], x[1]));
+    }
     if (g === 'conosci' && st.s === 3 && Math.random() < 0.6) {
       const x = R(has('conosciT'));
       if (x) await click(x[0], x[1]);
@@ -627,6 +638,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'poker'];
           'altroA',
           'ocaC',
           'tabuC',
+          'mimX',
+          'mimZ',
           'probN',
           'probR',
           'hint',

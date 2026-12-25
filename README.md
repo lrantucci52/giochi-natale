@@ -20,7 +20,7 @@ js/elenco.json         i file della TV e del telefono, in ordine
 css/                   stile, caricato in ordine numerico
   01 … 05              comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme, regolamento, carte dei ruoli
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
-  19 23 24             solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
+  19 23 24 25          solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches, Mimi e Parole a caso; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 carte/                 le carte da gioco (napoletane: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
@@ -53,6 +53,7 @@ js/tv/                 la TV
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
   missione ruota foto  sfida segreta, ruota, foto dei meme
+  parole-caso          Parole a caso: una o più parole per i giochi a voce, sulla TV o su un telefono solo
   impostazioni         tutto quello che si cambia durante la serata, copia dei dati, «Ricomincia da zero»
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
@@ -106,6 +107,7 @@ node tests/uno.js                            Uno: ogni regola del foglio ufficia
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
+node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole
 node tests/varianti.js                       ogni variante cambia davvero la partita
 node tests/regole.js                         arbitro scritto dai regolamenti, non dal codice: migliaia di partite a caso

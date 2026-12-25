@@ -15,6 +15,13 @@
   gap: 1.3rem;
   min-width: 0;
 }
+/* fra un momento e l’altro si muove solo il centro: le squadre stanno ferme */
+.nuova .stage > .mimi {
+  animation: none;
+}
+.nuova .stage > .mimi > .mimc > * {
+  animation: su 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
 .mimlato {
   display: flex;
   flex-direction: column;
@@ -221,6 +228,9 @@ div.pescate .pri {
   .mimsq {
     padding: 0.9rem 0.6rem;
   }
+  .mimlato .mimsq {
+    flex: 1;
+  }
   .mimsq ul {
     display: none;
   }
@@ -240,7 +250,35 @@ div.pescate .pri {
   }
 }
 @media (max-width: 640px) {
+  /* da tre squadre in su: solo nome e punti, se no il gioco finisce sotto */
+  .mimi.piu .mimlato {
+    gap: 0.6rem;
+  }
+  .mimi.piu {
+    gap: 0.6rem 0.6rem;
+  }
+  .mimi.piu .mimsq {
+    padding: 0.5rem 0.6rem;
+    gap: 0.1rem;
+  }
+  .mimi.piu h3 {
+    font-size: 1rem;
+  }
+  .mimi.piu .mimn,
+  .mimi.piu .mimn.ore {
+    font-size: 1.5rem;
+  }
+  .mimi.piu .mimsq small,
+  .mimi.piu .mimgiri {
+    display: none;
+  }
   .pescate .lista > div {
     flex-wrap: wrap;
+  }
+  .pescate .lista > div > .g {
+    flex: 1 1 9rem;
+  }
+  .pescate .lista .seg {
+    max-width: 100%;
   }
 }

@@ -26,6 +26,8 @@ const T = (n, c, x = '') => {
     misure = () =>
       J(() => {
         const r = [];
+        document.getAnimations().forEach(a => a.effect.getTiming().iterations !== Infinity && a.finish());
+        for (const e of app.querySelectorAll('.mimi,.pescate')) if (!e.innerText.trim()) r.push('pagina vuota');
         if (document.documentElement.scrollWidth > innerWidth + 1) r.push('pagina larga');
         if (document.documentElement.scrollHeight > innerHeight + 1 && innerWidth > 1000) r.push('pagina alta');
         for (const e of app.querySelectorAll('.btn,.mimsq,.mimn,.big,.cartello,.clock')) {
@@ -416,7 +418,7 @@ const T = (n, c, x = '') => {
             }, s);
             const x = await misure();
             T(`misure ${nome} ${n} persone ${sq} squadre ${m} ${s}`, !x.length, x);
-            if ((n === 16 && sq === 3) || (n === 30 && sq === 9) || (n === 7 && s !== 9) || (n === 30 && sq === 6 && s === 3))
+            if ((n === 16 && sq === 3) || (n === 30 && sq === 9) || (n === 7 && s !== 9) || (n === 30 && sq === 6 && s & 2))
               await p.screenshot({ path: `${OUT}mim_${nome}_${n}_${sq}_${m}_${s}.png` });
           }
         }

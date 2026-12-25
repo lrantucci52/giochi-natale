@@ -63,7 +63,7 @@ REGOLE.mimi = {
   parti: [
     ['Prima di iniziare', [
       'Si fanno le squadre. Quale comincia lo decide il caso.',
-      'Si sceglie se giocare con il timer o con il cronometro.',
+      'Si sceglie se giocare con il timer o con il cronometro, e quanto tempo dare a ogni turno: adesso {tempo}.',
       'Serve almeno un telefono: la parola non appare mai sulla TV.',
     ]],
     ['Il turno', [
@@ -82,10 +82,12 @@ REGOLE.mimi = {
     ['Con il cronometro', [
       'In ogni turno si indovina una parola sola. Il cronometro parte dopo il 3, 2, 1 e si ferma quando la dite.',
       'Si segna il tempo che ci avete messo. Se arrivate al tempo massimo senza indovinare, si segna quello.',
+      'Se la parola non era valida, a fine turno si tocca «Non era valida» e si segna il tempo massimo.',
       'I tempi di tutti i turni si sommano.',
     ]],
     ['Che cosa non si può fare', [
       'Parlare, o muovere le labbra per far leggere la parola.',
+      'Fare versi e rumori, se non li avete permessi nelle scelte.',
       'Indicare o usare oggetti e persone della stanza.',
       'Disegnare lettere nell’aria o fare lo spelling con le dita.',
       'Se succede, chi controlla tocca «Non vale»: la parola è annullata, non dà punti e ne arriva un’altra. Il tempo non si ferma.',
@@ -100,13 +102,13 @@ REGOLE.mimi = {
     ]],
     ['Chi vince', [
       'Con il timer la squadra con più punti. Con il cronometro quella che in tutto ci ha messo meno.',
-      'Se in testa sono pari, un turno di spareggio a testa: fate mimare chi è più bravo. Ancora pari: vincono insieme.',
+      'Se in testa sono pari, un turno di spareggio a testa: chi mima lo potete cambiare. Ancora pari: vincono insieme.',
       'In classifica: 3 punti a ognuno della squadra che vince.',
     ]],
   ],
   scelte: [
     { t: 'Timer o cronometro', o: [['Timer', 'più parole possibili prima che finisca il tempo'], ['Cronometro', 'una parola a turno, e vince chi ci mette meno']] },
-    { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno mima almeno una volta, ma mai più di 6 turni a squadra.' },
+    { t: 'Turni per squadra', s: 'Quante volte gioca ogni squadra. Con «Tutti» ognuno mima una volta, fino a 6 turni a squadra. Se le squadre non sono pari, in quella più piccola qualcuno mima di nuovo.' },
     { t: 'Passo', o: [['Nessuno', 'le parole non si saltano'], ['3', 'al massimo 3 per turno'], ['5', 'al massimo 5 per turno'], ['Senza limite', 'si salta quanto si vuole']] },
     { t: 'Rumori', o: [['Vietati', 'bocca chiusa, si usa solo il corpo'], ['Permessi', 'si possono fare versi e rumori, ma mai parole']] },
     { t: 'Che cosa si mima', o: [['Un po’ di tutto', 'tutte le categorie insieme']] },
