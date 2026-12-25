@@ -195,22 +195,23 @@ REGOLE.navale = {
     ]],
     ['Il turno', [
       'Si sceglie una casella, per esempio C4, entro {tempo}. Se il tempo finisce, il colpo parte a caso.',
-      '**Acqua:** non c’è niente.',
-      '**Colpito:** c’è una nave. Quanti tiri avete dipende da che cosa avete scelto; di solito uno.',
-      '**Affondata:** la nave è stata colpita in tutte le sue caselle, e si vede intera. Chi la perde fa una mini penitenza.',
+      '**Colpito:** c’è una nave, e si tira ancora. Si continua finché non si sbaglia.',
+      '**Acqua:** non c’è niente. Il turno passa.',
+      '**Affondata:** la nave è stata colpita in tutte le sue caselle, e si vede intera. Anche qui si tira ancora. Chi perde la nave fa una mini penitenza.',
     ]],
     ['Chi vince', [
-      'Chi affonda per primo tutte e cinque le navi. Il giro però si completa: se ci riesce anche un altro, è pareggio.',
+      'Vince subito chi affonda per primo tutte e cinque le navi.',
       'In classifica: 3 punti a chi vince.',
     ]],
   ],
   scelte: [
     { t: 'Quanto lunga?', o: [['Veloce, 8 × 8', 'mare piccolo, si colpisce più spesso'], ['Classica, 10 × 10', 'il mare di sempre']] },
-    { t: 'I tiri', o: [['Uno', 'uno a testa, colpito o no, come nella scatola'], ['Fino a 3', 'chi colpisce tira ancora, al massimo 3 tiri per turno'], ['A salve', 'ogni turno tanti tiri quante navi avete ancora a galla: è una variante ufficiale']] },
+    { t: 'I tiri', o: [['Finché colpisce', 'chi colpisce tira ancora, finché non fa acqua'], ['Uno', 'uno a testa, colpito o no, come nella scatola'], ['A salve', 'ogni turno tanti tiri quante navi avete ancora a galla: è una variante ufficiale']] },
     { t: 'Le navi', o: [['Possono toccarsi', 'si possono mettere anche attaccate, come nella scatola'], ['Non si toccano', 'come su carta: tra due navi c’è almeno una casella di mare. Di spigolo possono stare vicine']] },
     { t: 'Tempo', s: 'Quanto c’è per scegliere dove sparare.' },
   ],
   nostre: [
+    'Nella scatola si tira una volta a testa. Qui di partenza chi colpisce continua: si può cambiare prima di iniziare.',
     'Nella scatola si gioca in due. Qui fino in quattro, e ognuno spara a quello dopo. Di solito il mare è 8 × 8, per fare prima; nella scatola è 10 × 10.',
   ],
   fonte: ['Battaglia navale', 'https://it.wikipedia.org/wiki/Battaglia_navale_(gioco)'],

@@ -104,7 +104,7 @@ const GUIDA = {
   ],
   navale: [
     'Il capitano mette le navi dove vuole, dal telefono. Gli altri non le vedono.',
-    'A turno si tocca una casella e si spara. Vince chi affonda tutta la flotta.',
+    'Si tocca una casella e si spara: chi colpisce continua. Vince chi affonda tutta la flotta.',
   ],
   schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
   slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
