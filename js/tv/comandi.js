@@ -67,6 +67,11 @@ document.addEventListener('submit', e => {
     if (votato(S.R.man, v)) S.R.man = null;
     return render({});
   }
+  if (e.target.id === 'impF') {
+    e.preventDefault();
+    ACT.impP($('#manIp').value);
+    return render({});
+  }
   if (e.target.id === 'chiA') {
     e.preventDefault();
     const i = $('#chiN');

@@ -106,6 +106,7 @@ Object.assign(ACT, {
     const R = S.R,
       p = emoChi(R);
     if (R.s || !p) return;
+    ripensabile(R);
     R.pr = null;
     if (!+v) {
       R.no.push(p);
@@ -113,6 +114,7 @@ Object.assign(ACT, {
     }
     R.vince = p;
     good();
-    ACT.uno(p);
+    give([p], 1);
+    R.s = 3;
   },
 });

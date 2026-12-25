@@ -168,7 +168,9 @@ const fresh = () => ({
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [], d: 2 }, // Trivia: quante domande, secondi, categorie (nessuna = tutte), quanto vale l’ultima (2 il doppio, 1 come le altre)
-  imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, voti: 'fine', vince: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), giri di parole (0 = deciso da noi), infiltrato, votazioni, 1 se vince chi, scoperto, indovina la parola
+  // L'impostore: sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), parole nel primo giro (0 = deciso da noi), infiltrato,
+  // e le altre scelte, spiegate in js/giochi/impostore.js; L l'ordine scelto l'ultima volta
+  imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, par: 'voce', ord: 'caso', voto: 'uno', fine: 'avanti', ind: true, L: [] },
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi

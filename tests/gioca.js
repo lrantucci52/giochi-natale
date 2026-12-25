@@ -143,7 +143,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       }
       const R = S.R;
       if (S.view === 'game' && R) {
-        if (R.g === 'impostore' && R.s < 3) {
+        if (R.g === 'impostore' && ![3, 5].includes(R.s)) {
           const w = tx(R).t;
           if (
             !hold.on &&
@@ -702,7 +702,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click(x[0], x[1]);
       return;
     }
-    for (const k of ['impV', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'lupUn'])
+    for (const k of ['bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'lupUn'])
       if (
         has(k).length &&
         !(k === 'nPick' && has(k).some(x => x[3] === 'true')) &&

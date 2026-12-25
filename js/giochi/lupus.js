@@ -267,7 +267,9 @@ const lupRegole = () => {
       ],
       [
         'Ogni giorno',
-        c.obbligo ? 'Qualcuno esce per forza. In parità decide la moneta' : 'Si può votare «Nessuno», e la parità salva tutti',
+        c.obbligo
+          ? 'Qualcuno esce per forza. In parità vi mettete d’accordo, o moneta'
+          : 'Si può votare «Nessuno», e la parità salva tutti',
         si('obbligo', [
           [1, 'Esce qualcuno'],
           [0, 'Anche nessuno'],
@@ -452,7 +454,7 @@ G.lupus = {
     'Di giorno si discute per {tempo}, poi si vota: i due più votati si difendono e il villaggio sceglie chi va al rogo.',
     'Il villaggio vince se manda fuori tutti i lupi. I lupi vincono quando sono almeno tanti quanti gli altri.',
     'Racconta uno di voi, che non gioca, oppure il sito. Il narratore usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia.',
-    'Se per un posto al ballottaggio ci sono più persone con gli stessi voti si tira a sorte: una moneta se sono due. Anche la parità finale la decide la moneta.',
+    'Se per un posto al ballottaggio ci sono più persone con gli stessi voti vi mettete d’accordo a voce. Se non ci riuscite si tira a sorte: una moneta se sono due. Lo stesso per la parità finale.',
     'Chi esce non parla più e non dice il suo ruolo: non lo dice neanche la TV. L’unico che si scopre è il cacciatore.',
     'La guardia del corpo comincia dalla seconda notte, e non può proteggere la stessa persona per due notti di fila.',
     'Con «Cambia le regole», prima di iniziare, si sceglie come votare, se qualcuno deve uscire per forza e che cosa si scopre di chi esce.',
@@ -478,7 +480,7 @@ G.lupus = {
   ambiente: R =>
     ['ruoli', 'notte', 'strega'].includes(R.s)
       ? 'notte'
-      : ['v1', 'gufo', 'esito', 'moneta', 'dif', 'v2', 'unico', 'rogo'].includes(R.s)
+      : ['v1', 'gufo', 'esito', 'pari', 'dif', 'v2', 'unico', 'rogo'].includes(R.s)
         ? 'notte fuoco'
         : ['segna', 'alba'].includes(R.s)
           ? 'notte aurora'
@@ -524,7 +526,6 @@ G.lupus = {
       R.d++;
       buzz();
     } else if (R.s === 'esito') ACT.lupEs();
-    else if (R.s === 'moneta') ACT.lupMon();
   },
   uscito: (R, via) => {
     const L = R.L;

@@ -125,6 +125,7 @@ Object.assign(ACT, {
   stressP: () => {
     const R = S.R,
       n = R.ok.length;
+    ripensabile(R);
     award(n > 2 ? [[R.ps[0], n > 3 ? 2 : 1]] : strContro(R).map(i => [i, R.tutti ? 1 : 2]));
     R.s = 3;
   },

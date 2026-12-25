@@ -77,6 +77,7 @@ const provaVota = (R, b) => {
           if (G[R.g].finta) votato(i, G[R.g].finta(R, i));
           else if (b.type === 'meme')
             votato(i, Scritte.riempi(fotoDi(R.foto).b, [scrive, es[k + 1] || 'e poi questo', 'e questo', 'e anche questo']));
+          else if (b.tanti) votato(i, mix(o.map(x => x[0])).slice(0, b.tanti));
           else votato(i, o ? o[rnd(o.length)][0] : b.type === 'numero' ? 1 + rnd(100) : scrive);
           aggiorna();
         },

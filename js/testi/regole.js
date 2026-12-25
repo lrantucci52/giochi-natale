@@ -392,7 +392,7 @@ REGOLE.cinque = {
       'Chi risponde deve dire tre cose diverse e finire l’ultima prima del suono.',
     ]],
     ['Chi dà l’ok', [
-      'Di solito gli altri votano se le tre risposte valgono, e in parità valgono. Oppure decide uno solo: si sceglie prima di iniziare.',
+      'Di solito gli altri votano se le tre risposte valgono. In parità ci si mette d’accordo o si lancia la moneta. Oppure decide uno solo: si sceglie prima di iniziare.',
       'Chi risponde non giudica mai se stesso. A squadre giudicano gli avversari.',
       'Se ha deciso uno solo e ha detto di no, chi ha risposto può chiedere il voto di tutti, una volta. Vale quello.',
       'Se siete in dubbio su una risposta, si può controllare su internet.',
@@ -424,36 +424,51 @@ REGOLE.impostore = {
   parti: [
     ['Prima di iniziare', [
       'Ognuno guarda in segreto il suo telefono. Quasi tutti leggono la stessa parola; l’impostore scopre di essere lui. Chi non ha il telefono usa quello di un altro: ne basta uno.',
-      'Se gli impostori sono più di uno, non si conoscono tra loro.',
+      'L’impostore legge anche la categoria o l’aiuto, se li avete accesi. Se gli impostori sono più di uno leggono la stessa cosa, e non si conoscono tra loro.',
     ]],
     ['Il giro di parole', [
-      'La TV dice chi comincia, poi si va in senso orario. Ognuno dice **una sola parola** collegata a quella segreta.',
+      'La TV mostra in che ordine si parla e a chi tocca. Ognuno dice **una sola parola** collegata a quella segreta.',
       'Non si ripete una parola già detta. Troppo precisa aiuta l’impostore, troppo vaga vi rende sospetti.',
-      'Si fanno due giri, uno solo se siete più di 8. Si può scegliere diverso.',
+      'Nel primo giro ognuno dice due parole, una sola se siete più di 8. Si può scegliere diverso. Nei giri dopo, sempre una.',
+      'Chi vuole scrive la sua parola dal telefono, così resta sulla TV. Se è sbagliata la correggono solo admin e co-admin, o il computer.',
+      'Due nomi si possono scambiare di posto: dal computer o dai Comandi dell’admin, con i tre puntini.',
     ]],
     ['Il voto', [
       'Si discute per {tempo}, poi si vota in segreto. Non si può votare se stessi.',
-      'Se in testa sono pari si rivota una volta. Se sono ancora pari non viene scoperto nessuno.',
-      'Se gli impostori sono di più si continua: chi viene votato è fuori, anche se non c’entrava niente, e non parla e non vota più. Gli altri dicono un’altra parola a testa e rivotano.',
-      'L’impostore scoperto ha un’ultima possibilità: un tentativo per dire la parola degli altri.',
+      'Il più votato è fuori, e si scopre subito se era un impostore. Chi è fuori non parla e non vota più.',
+      'Se siete pari si va al ballottaggio: votano tutti, ma solo tra chi era in testa.',
+      'Se siete pari anche lì vi mettete d’accordo a voce e toccate il nome. Se non ci riuscite decide la moneta, o un sorteggio se i nomi sono più di due.',
+    ]],
+    ['L’ultima possibilità', [
+      'L’impostore scoperto ha un tentativo per dire la parola degli altri. La dice ad alta voce, poi la legge sul telefono e risponde lui se era giusta. Se la indovina la partita finisce e vincono gli impostori.',
+      'Se sbaglia è fuori, e ha perso anche se poi vince un altro impostore.',
+    ]],
+    ['Come finisce', [
+      'Avete vinto quando tutti gli impostori sono fuori e nessuno ha indovinato la parola.',
+      'Vincono gli impostori quando restano tanti quanti gli altri: uno contro uno, o due contro due.',
+      'Se non è finita scegliete insieme: un’altra parola a testa, oppure votate subito.',
     ]],
     ['Punti', [
-      '1 punto a chi ha votato un impostore. 2 a ogni impostore non scoperto. 1 all’impostore scoperto che indovina la parola, e la partita finisce lì.',
+      'Se vincete voi: 1 punto a tutti quelli che non erano impostori, anche se sono fuori, e 1 in più a chi ha votato almeno un impostore.',
+      'Se vincono gli impostori: 3 punti a chi non è stato scoperto e a chi ha indovinato la parola.',
     ]],
   ],
   scelte: [
     { t: 'Categorie', s: 'Da dove si pescano le parole. Con «Un po’ di tutto» si mescolano tutte. Le categorie scelte le vede anche l’impostore.' },
     { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come pandoro invece di panettone, e non sa di essere lui']] },
-    { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
-    { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
-    { t: 'Quante votazioni', o: [['Finché serve', 'si va avanti finché li trovate tutti, o restano tanti quanti gli altri: allora vincono loro'], ['Una per impostore', 'due impostori, due votazioni, anche se una finisce in parità']] },
-    { t: 'Giri di parole', s: 'Quante parole dice ognuno prima di discutere: 1, 2 o 3. In pochi conviene farne di più.' },
-    { t: 'Se scoperto indovina la parola', o: [['1 punto', 'a lui, e 1 a chi l’aveva votato'], ['Vince lui', '3 punti a lui e niente agli altri']] },
+    { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
+    { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
+    { t: 'Le parole', o: [['A voce', 'si dicono a turno, e chi vuole la scrive anche'], ['Scritte a turno', 'ognuno la scrive quando tocca a lui e appare sulla TV. Chi non può la dice a voce'], ['Scritte insieme', 'le scrivete tutti nello stesso momento e appaiono insieme. Serve almeno un telefono']] },
+    { t: 'Chi parla prima', o: [['A caso', 'l’ordine lo sceglie il caso'], ['Scegliete il posto', 'ognuno prende dal telefono il posto che vuole, scambiandosi con chi c’era. Vale anche per le partite dopo']] },
+    { t: 'Parole nel primo giro', s: 'Quante parole dice ognuno prima del primo voto: 1, 2 o 3. In pochi conviene farne di più. Nei giri dopo, sempre una.' },
+    { t: 'Come si vota', o: [['Uno alla volta', 'un nome a testa: esce il più votato, poi decidete se dire un’altra parola o rivotare'], ['Tutti insieme', 'ognuno vota tanti nomi quanti sono gli impostori rimasti, ed escono insieme i più votati']] },
+    { t: 'Se sbagliate', o: [['Si va avanti', 'chi non c’entrava è fuori e la partita continua'], ['Avete perso', 'basta mandare fuori una persona che non c’entrava e vincono gli impostori']] },
+    { t: 'Chi è scoperto indovina la parola', s: 'Se è acceso l’impostore scoperto ha un tentativo, e se la dice giusta vince. Se è spento è fuori e basta.' },
     { t: 'Tempo', s: 'Quanto si discute prima del voto.' },
   ],
-  nostre: ['In Undercover gli infiltrati vincono quando resta un solo altro giocatore. Qui basta che siano tanti quanti gli altri, e i punti sono i nostri.'],
+  nostre: ['In Undercover gli infiltrati vincono quando resta un solo altro giocatore. Qui basta che siano tanti quanti gli altri. Il ballottaggio, la moneta e i punti sono nostri.'],
   fonte: ['Undercover, come si gioca', 'https://yanstarstudio.com/undercover-how-to-play'],
 };
 REGOLE.lupus = {
@@ -476,7 +491,8 @@ REGOLE.lupus = {
       'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
       'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
-      'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta. Se può votare una persona sola, decide lei.',
+      'Se sono pari per un posto al ballottaggio, o alla fine, il villaggio si mette d’accordo a voce. Se non ci riesce si tira a sorte.',
+      'Se al ballottaggio può votare una persona sola, decide lei.',
     ]],
     ['Chi esce', [
       'Non parla più, non fa segni e non dice chi era. Il suo ruolo resta segreto fino alla fine.',
@@ -507,7 +523,7 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
     { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno. Se non avete tutti il telefono si scrive su un biglietto']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
@@ -518,7 +534,7 @@ REGOLE.lupus = {
   ],
   nostre: [
     'Nella scatola i lupi colpiscono già la prima notte. Qui di solito no, ma si può scegliere.',
-    'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui decide la sorte.',
+    'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui ci si mette d’accordo, oppure decide la sorte.',
     'Nella scatola al ballottaggio si vota di nascosto. Qui si vede chi vota chi, ma si può scegliere «Segreto».',
     'Nella scatola da 20 giocatori il gufo diventa letale. Qui resta uguale.',
     'Strega, cacciatore e la regola della guardia che cambia persona non sono nella scatola base: sono varianti molto usate.',
@@ -600,7 +616,7 @@ REGOLE.bevi = {
       'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
       'Se è scritta o suggerita, la domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
       'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
-      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, in parità vale, e conta quel voto. In due non si può.',
+      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, e conta quel voto. In due non si può.',
     ]],
     ['Bere', [
       'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
@@ -619,7 +635,7 @@ REGOLE.bevi = {
     { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
     { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
     { t: 'Quanto ci pensa', o: [['Quanto vuole', 'decide con calma se rispondere o bere'], ['10 s', 'se il tempo finisce, beve'], ['20 s', 'un po’ più di calma, poi beve']] },
-    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
+    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità ci si mette d’accordo, o moneta']] },
     { t: 'Quante domande', s: 'Quanto dura il giro.' },
   ],
   nostre: [
@@ -904,9 +920,9 @@ REGOLE.sfide = {
     ['Il turno', [
       'Escono due sfidanti e una prova, uguale per tutti e due. Se manca un oggetto si cambia prova.',
       'Si parte insieme e si hanno {tempo}. Se finite prima, si tocca «Finita».',
-      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti.',
+      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti. Se i due sfidanti sono pari ci si mette d’accordo, o si lancia la moneta.',
     ]],
-    ['Punti', ['2 punti a chi vince. Se è parità, 1 a testa.']],
+    ['Punti', ['2 punti a chi vince. Se vince «Parità», 1 a testa.']],
   ],
   scelte: [
     { t: 'Tempo', s: 'Quanto dura la sfida.' },

@@ -111,6 +111,7 @@ Object.assign(ACT, {
   },
   maiM: () => {
     const R = S.R;
+    ripensabile(R);
     R.no = maiRisponde(R)
       .map(p => p.id)
       .filter(i => !R.sel.includes(i));

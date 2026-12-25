@@ -109,7 +109,7 @@ const regole = async b => {
         R.L.r = Object.fromEntries(R.ps.map((i, k) => [i, k === 11 ? 'lupo' : 'contadino']));
         R.L.vivi = [...R.ps];
         R.L.gufo = o.gufo != null ? R.ps[o.gufo] : null;
-        R.b = R.cv = R.mon = null;
+        R.b = R.cv = R.pari = null;
         R.fase = R.s = o.v2 ? 'v2' : 'v1';
         R.sos = (o.v2 || []).map(i => R.ps[i]);
         const c = Object.fromEntries(v.map((n, i) => [R.ps[i], n]).filter(x => x[1]));
@@ -118,8 +118,8 @@ const regole = async b => {
         const n = L => L.map(i => R.ps.indexOf(i)).sort((a, b) => a - b);
         return [
           R.s,
-          R.s === 'moneta' ? n(R.mon.fra) : R.s === 'rogo' ? n([R.L.ultimo].filter(Boolean)) : n(R.sos),
-          R.s === 'moneta' ? R.mon.presi.length : 0,
+          R.s === 'pari' ? n(R.pari.fra) : R.s === 'rogo' ? n([R.L.ultimo].filter(Boolean)) : n(R.sos),
+          R.s === 'pari' ? R.pari.posti : 0,
         ];
       },
       [v, o],
@@ -127,18 +127,18 @@ const regole = async b => {
   for (const [n, v, o, a] of [
     ['5 3 1: ballottaggio tra i primi due', [5, 3, 1], {}, ['dif', [0, 1], 0]],
     ['4 4 2: ballottaggio tra i due in testa', [4, 4, 2], {}, ['dif', [0, 1], 0]],
-    ['5 3 3: moneta per il secondo posto', [5, 3, 3], {}, ['moneta', [1, 2], 1]],
-    ['3 3 3: se ne estraggono due', [3, 3, 3], {}, ['moneta', [0, 1, 2], 2]],
-    ['4 1 1 1: sorteggio per un posto', [4, 1, 1, 1], {}, ['moneta', [1, 2, 3], 1]],
+    ['5 3 3: moneta per il secondo posto', [5, 3, 3], {}, ['pari', [1, 2], 1]],
+    ['3 3 3: se ne estraggono due', [3, 3, 3], {}, ['pari', [0, 1, 2], 2]],
+    ['4 1 1 1: sorteggio per un posto', [4, 1, 1, 1], {}, ['pari', [1, 2, 3], 1]],
     ['un solo nome: va al rogo', [0, 6], {}, ['rogo', [1], 0]],
     ['un solo nome, ma si può non mandare fuori nessuno: rogo o grazia', [0, 6], { obbligo: 0 }, ['unico', [1], 0]],
-    ['nessun voto, ma qualcuno deve uscire: due a sorte', [], {}, ['moneta', [...Array(12).keys()], 2]],
+    ['nessun voto, ma qualcuno deve uscire: due a sorte', [], {}, ['pari', [...Array(12).keys()], 2]],
     ['nessun voto e si può: nessuno esce', [], { obbligo: 0 }, ['rogo', [], 0]],
     ['«Nessuno» in testa: nessuno esce', [3, 2], { obbligo: 0, no: 4 }, ['rogo', [], 0]],
     ['«Nessuno» alla pari con il primo: nessuno esce', [4, 2], { obbligo: 0, no: 4 }, ['rogo', [], 0]],
     ['«Nessuno» dietro: ballottaggio', [4, 2], { obbligo: 0, no: 3 }, ['dif', [0, 1], 0]],
     ['gufo più il più votato', [4, 2, 1], { gufo: 5 }, ['dif', [0, 5], 0]],
-    ['gufo e pari merito: moneta', [3, 3, 1], { gufo: 5 }, ['moneta', [0, 1], 1]],
+    ['gufo e pari merito: moneta', [3, 3, 1], { gufo: 5 }, ['pari', [0, 1], 1]],
     ['gufo già votato', [3, 1], { gufo: 0 }, ['dif', [0, 1], 0]],
     [
       '«Nessuno» in testa, ma c’è il gufo: solo quel nome, rogo o grazia',
@@ -148,9 +148,9 @@ const regole = async b => {
     ],
     ['senza ballottaggio esce il più votato', [5, 3, 1], { ballo: 0 }, ['rogo', [0], 0]],
     ['senza ballottaggio, pari in due: ballottaggio', [3, 3, 1], { ballo: 0 }, ['dif', [0, 1], 0]],
-    ['senza ballottaggio, pari in tre: se ne estraggono due', [2, 2, 2, 1], { ballo: 0 }, ['moneta', [0, 1, 2], 2]],
+    ['senza ballottaggio, pari in tre: se ne estraggono due', [2, 2, 2, 1], { ballo: 0 }, ['pari', [0, 1, 2], 2]],
     ['ballottaggio: esce chi ha più voti', [2, 4], { v2: [0, 1] }, ['rogo', [1], 0]],
-    ['ballottaggio pari: moneta', [3, 3], { v2: [0, 1] }, ['moneta', [0, 1], 1]],
+    ['ballottaggio pari: moneta', [3, 3], { v2: [0, 1] }, ['pari', [0, 1], 1]],
     ['ballottaggio pari, ma si può: nessuno esce', [3, 3], { v2: [0, 1], obbligo: 0 }, ['rogo', [], 0]],
   ]) {
     const r = await conta(v, o);
@@ -163,10 +163,12 @@ const regole = async b => {
     let testa = 0;
     const n = [0, 0, 0];
     for (let k = 0; k < 3000; k++) {
-      lupSorte(R, [a, b], 1, 'rogo');
-      testa += R.mon.presi[0] === a;
-      lupSorte(R, [a, b, c], 2, 'dif');
-      R.mon.presi.forEach(i => n[R.ps.indexOf(i)]++);
+      lupPari(R, [a, b], 1, 'rogo');
+      ACT.pariM();
+      testa += R.pari.presi[0] === a;
+      lupPari(R, [a, b, c], 2, 'dif');
+      ACT.pariM();
+      R.pari.presi.forEach(i => n[R.ps.indexOf(i)]++);
     }
     return [testa / 3000, ...n.map(x => x / 3000)];
   });
@@ -182,11 +184,47 @@ const regole = async b => {
       const R = S.R;
       R.sos = [R.ps[0]];
       R.ct = {};
-      lupSorte(R, [R.ps[1], R.ps[2]], 1, 'dif');
+      R.fase = 'v1';
+      lupPari(R, [R.ps[1], R.ps[2]], 1, 'dif');
+      ACT.pariM();
       render();
-      const chi = R.mon.presi[0];
+      const chi = R.pari.presi[0];
       await new Promise(r => setTimeout(r, 6500));
       return R.s === 'dif' && R.sos.length === 2 && R.sos[1] === chi;
+    }),
+  );
+  T(
+    'alla pari ci si può mettere d’accordo: al rogo va chi si tocca',
+    await J(() => {
+      const R = S.R;
+      basta(R);
+      R.fase = 'v2';
+      R.L.cac = null;
+      R.sos = [R.ps[0], R.ps[1]];
+      R.L.vivi = [...R.ps];
+      lupPari(R, R.sos, 1, 'rogo');
+      ACT.pariS(R.ps[1]);
+      const scritto = pariEsito(R.pari, R.pari.sel);
+      ACT.pariOk();
+      return R.s === 'rogo' && R.L.ultimo === R.ps[1] && scritto === 'Al rogo va ' + name(R.ps[1]);
+    }),
+  );
+  T(
+    'se va via chi era già al ballottaggio si rifà il conto, senza perdere gli altri',
+    await J(() => {
+      const R = S.R,
+        [a, b, c] = R.ps;
+      basta(R);
+      R.L.cac = null;
+      R.L.vivi = [...R.ps];
+      R.L.gufo = null;
+      R.fase = 'v1';
+      R.sos = [];
+      lupConta(R, { [a]: 5, [b]: 3, [c]: 3 });
+      const prima = R.s === 'pari' && R.sos.join() === a;
+      R.L.vivi = R.L.vivi.filter(i => i !== a);
+      lupUscito(R, [a]);
+      return prima && R.s === 'dif' && [...R.sos].sort().join() === [b, c].sort().join();
     }),
   );
   /* la notte passo per passo, dal computer */
@@ -1010,7 +1048,7 @@ const casi = async b => {
       R.s = 'dif';
       ACT.lupV2();
       ACT.lupEs();
-      return R.s === 'moneta';
+      return R.s === 'pari';
     }),
   );
   /* voto segreto senza telefoni: su un biglietto, mai con il dito */
