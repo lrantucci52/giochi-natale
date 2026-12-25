@@ -257,6 +257,46 @@ const att = ms => new Promise(r => setTimeout(r, ms));
   });
   T('voto: chi è eliminato non conta', voto.join() === '1,2', voto.join());
 
+  /* il tempo sul telefono: lo stesso della TV, a chi ha da fare; in pausa e nella Bomba no */
+  await gruppo(4, 3);
+  await via('trivia', 'S.tri.n = 10; S.tri.t = 20');
+  const tempo = await J(() => {
+    const R = S.R,
+      tm = () => Tel.foto('FINTO0000001')[0].tm;
+    ACT.triA();
+    render();
+    const dom = tm(),
+      giusto = dom?.[0] === R.end && dom[1] === 20;
+    ACT.pausa();
+    render();
+    const fermo = tm();
+    ACT.pausa();
+    triRisponde(R, S.people[0].id, R.o.indexOf(0));
+    ACT.triS();
+    render();
+    const primo = Tel.foto('FINTO0000000')[0].es,
+      altro = Tel.foto('FINTO0000001')[0].es;
+    start('bomba');
+S.R.s = 1;
+    clock(30);
+    render();
+    return [
+      giusto,
+      fermo === undefined,
+      primo,
+      altro,
+      S.R.s === 1 && S.R.end > 0,
+      S.people.every((x, i) => i > 2 || !Tel.foto(x.tel)[0].tm),
+    ];
+  });
+  T('telefono: il tempo è quello della TV, e in pausa sparisce', tempo[0] && tempo[1], tempo.join());
+  T(
+    'telefono: l’esito dice quanti punti si hanno nel quiz; chi non ha risposto lo legge',
+    /^Giusta.*sei.a.\d+$/.test(tempo[2]) && tempo[3] === 'Non hai risposto',
+    tempo.join(),
+  );
+  T('telefono: la miccia della Bomba non si vede', tempo[4] && tempo[5], tempo.join());
+
   console.log(`casi rari: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);

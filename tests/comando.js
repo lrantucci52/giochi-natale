@@ -244,6 +244,25 @@ const T = (n, c, x = '') => {
   await B.waitForSelector('.cm');
   T('e si aggiungono i co-admin', (await J(() => S.guide.length === 2)) && (await legge(B, 'Sei co-admin')));
   await p.screenshot({ path: OUT + 'cmd_persone.png' });
+  // le scelte prima della partita: due aperte, le altre in una riga con quello che va già bene
+  await J(() => {
+    ACT.side();
+    apri('trivia');
+    S.R.altre = 1;
+    render();
+  });
+  await B.locator('.cmr', { hasText: 'Categorie' }).waitFor();
+  T('scelte in righe da aprire', (await B.locator('.cmr b').first().textContent()).length > 1);
+  await B.locator('.cmr', { hasText: 'Tempo per rispondere' }).click();
+  await tocca(B, '15 s');
+  await fino(() => S.tri.t === 15);
+  T('una riga si apre e si sceglie', (await B.locator('.cmr', { hasText: 'Tempo per rispondere' }).count()) === 0);
+  await J(() => {
+    ACT.go('home');
+    ACT.side();
+    Comando.aperto = 1;
+    render();
+  });
   await p.click('[data-a=guida][data-v=nessuno]');
   await F[2].waitForFunction(() => !document.querySelector('.cm'));
   T('oppure solo il computer', await J(() => S.soloPc && !S.guide.length));
