@@ -433,7 +433,7 @@ const V = {
         ),
       ),
       s.ok ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'visto', k: s.k }) } }, s.ok) : null,
-      my != null && !s.m && !s.b?.length ? inviato() : null,
+      my != null && !s.m && !s.b?.length ? inviato(s.inv) : null,
       ...pulsanti(s),
     ];
   },
@@ -517,6 +517,7 @@ const V = {
       v => rispondi(v),
     ),
     s.my ? inviato('Inviata: «' + s.my + '»') : null,
+    ...pulsanti(s),
   ],
   // la frase da votare: una pronta, una scritta, o detta a voce
   frase: s => [
@@ -524,8 +525,10 @@ const V = {
     el('p', { class: 's' }, s.s),
     s.sp ? el('p', { class: 'spunto' }, s.sp) : null,
     ...info(s),
-    el('div', { class: 'fianco' }, ...pulsanti(s).reverse()),
-    riga({ id: 'fra', placeholder: s.ini, 'aria-label': 'Scrivi la tua frase', maxlength: 90 }, v => rispondi(v)),
+    s.b?.length ? el('div', { class: 'fianco' }, ...pulsanti(s).reverse()) : null,
+    riga({ id: 'fra', placeholder: s.ini, 'aria-label': s.et || 'Scrivi la tua frase', maxlength: s.max || 90 }, v =>
+      rispondi(v),
+    ),
     ...pulsanti({ ...s, b: s.b2 }, 'lieve'),
   ],
   numero: s => [

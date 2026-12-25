@@ -275,7 +275,9 @@ const Tel = {
         id: p.id,
         pts: p.pts,
         pos:
-          S.log.length && !S.prova && !p.off ? [presenti().filter(x => x.pts > p.pts).length + 1, presenti().length] : undefined,
+          S.log.length && !S.prova && !p.off
+            ? [presenti().filter(x => x.pts > p.pts).length + 1, presenti().length]
+            : undefined,
         beve: p.beve,
         mis: S.mis.on ? (p.nomis ? 0 : 1) : undefined,
         off: p.off,
@@ -317,7 +319,8 @@ const Tel = {
               nomi: b.nomi,
               li: b.li,
               o: opzioni(b, id),
-              my: b.v[id] ?? null,
+              my: b.par?.[id] ?? b.v[id] ?? null,
+              ...(b.tanti ? { m: b.tanti, lib: id in b.v ? 1 : undefined } : {}),
               es: b.es,
               max: b.max,
               ph: b.ph,
@@ -378,7 +381,7 @@ const Tel = {
     if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];
     if (pid && !altrui && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
-        ...Comando.schermata(),
+        ...Comando.schermata(pid),
         ad: Comando.admin() === pid ? 1 : 0,
         solo: S.guide.length < 2 ? 1 : 0,
         a: S.people

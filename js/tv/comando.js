@@ -50,7 +50,12 @@ const Comando = {
   },
   // l'admin di adesso: il primo che c'è e ha il telefono acceso
   admin: () => S.guide.find(i => P(i) && accesoT(P(i)) && !P(i).off) || S.guide[0],
-  puo: i => S.guide.includes(i) && !P(i)?.off && (i === Comando.admin() || S.view !== 'game' || S.R?.s === 'prima'),
+  // a partita iniziata i co-admin non hanno i pulsanti, tranne quelli che un gioco lascia anche a loro: G[gioco].coadmin
+  solo: i => (i !== Comando.admin() && S.view === 'game' && S.R?.s !== 'prima' ? G[S.R.g].coadmin : null),
+  puo: i =>
+    S.guide.includes(i) &&
+    !P(i)?.off &&
+    (i === Comando.admin() || S.view !== 'game' || S.R?.s === 'prima' || (!!Comando.solo(i) && !!Comando.tasti(i).length)),
   firma() {
     const R = (S.view === 'game' && S.R) || {},
       s = (S.view === 'santa' && S.santa) || {};
@@ -92,12 +97,14 @@ const Comando = {
   // il campo da riempire che c'è adesso: la risposta di chi gioca a voce, la puntata, il nome di chi non ha il telefono
   campo() {
     if (shotOn || $('#regole').open || inPausa()) return null;
-    const f = side ? side === true && !persA && $('#side #add') : $('#app #manF') || $('#app #sapF'),
+    const f = side ? side === true && !persA && $('#side #add') : $('#app #manF, #app #sapF, #app #impF'),
       i = f && f.querySelectorAll('input:not([type=checkbox])');
     return i?.length === 1 ? { f, i: i[0] } : null;
   },
   // gli elementi che si possono toccare adesso, nell'ordine della pagina
-  tasti() {
+  tasti(i) {
+    const suoi = i && Comando.solo(i);
+    if (suoi && (shotOn || side || inPausa())) return [];
     if ($('#regole').open) return []; // si chiude con «chiudiF»
     const box = shotOn
       ? [...$('#shot').querySelectorAll('[data-a]')]
@@ -114,6 +121,7 @@ const Comando = {
     return box.filter(
       e =>
         !e.disabled &&
+        (!suoi || suoi.includes(e.dataset.a)) &&
         !e.dataset.pc &&
         !pc.has(e.dataset.a) &&
         e.offsetParent &&
@@ -164,12 +172,13 @@ const Comando = {
     return t && t.endsWith('?') && t.length < 60 ? t : undefined;
   },
   // { k la schermata, t che cosa c'è sulla TV, v i gruppi: { t, s, q, L: [[tipo, a, v, testo, acceso, sotto]] } }
-  schermata() {
+  schermata(i) {
     const L = [],
       campo = Comando.campo(),
+      solo = i && Comando.solo(i),
       fi = $('#regole').open;
     let prima = null;
-    for (const e of Comando.tasti()) {
+    for (const e of Comando.tasti(i)) {
       const k = Comando.tipo(e),
         chi = e.closest('.pers'),
         riga = chi ? null : e.closest('.lista > div'),
@@ -212,15 +221,22 @@ const Comando = {
       k: Comando.firma(),
       pr: S.view === 'game' && S.R?.s === 'prima' && !side && !S.R.chi ? 1 : undefined, // la pagina prima della partita
       c: campo
-        ? [campo.i.getAttribute('aria-label'), campo.i.type === 'number' ? 1 : 0, campo.i.maxLength, side ? 'Aggiungi' : 'Segna']
+        ? [
+            campo.i.getAttribute('aria-label'),
+            campo.i.type === 'number' ? 1 : 0,
+            campo.i.maxLength,
+            side ? 'Aggiungi' : 'Segna',
+          ]
         : undefined,
-      t: fi
-        ? 'Sul computer c’è una finestra aperta.'
-        : side
-          ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sul computer è aperto un pannello.'
-          : S.view === 'game' && S.R?.sqv
-            ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
-            : app.querySelector('.scambi')?.textContent,
+      t: solo
+        ? 'Tu e l’admin potete scrivere o correggere le parole sulla TV.'
+        : fi
+          ? 'Sul computer c’è una finestra aperta.'
+          : side
+            ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sul computer è aperto un pannello.'
+            : S.view === 'game' && S.R?.sqv
+              ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
+              : app.querySelector('.scambi')?.textContent,
       // le griglie grandi (battaglia navale) si toccano sulla TV o hanno già la loro schermata
       v: fi ? [{ L: [['p', 'chiudiF', '', 'Chiudi la finestra', 0, 0]] }] : L.filter(x => x.L.length <= 45),
     };
@@ -241,7 +257,7 @@ const Comando = {
       if (c.i.value) c.f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       return;
     }
-    const e = Comando.tasti().find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v);
+    const e = Comando.tasti(id).find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v);
     if (!e) return;
     Comando.ultimo = { id, a: m.a, ora };
     e.click();
