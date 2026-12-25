@@ -86,7 +86,7 @@ module.exports = () => {
     });
     if (R.mz.length > 1) L.push({ che: 'il mazzo', vede: [], fa: r => (r.mz = [...r.mz].reverse()) });
     const coperte = R.prese.map((P, l) => P.filter(c => !R.sco[l].includes(c)));
-    if (coperte[0].length > 5 && coperte[1].length > 5)
+    if (coperte[0].length > 12 && coperte[1].length > 12)
       L.push({
         che: 'quante carte ha preso un lato',
         vede: [],

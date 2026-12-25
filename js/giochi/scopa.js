@@ -143,13 +143,14 @@ const scoMano = R => {
     prese: Array.from({ length: lati(R) }, () => []),
     sco: Array.from({ length: lati(R) }, () => []),
     ult: null,
+    fresche: null,
     gi: null,
     sce: null,
     voci: null,
     vinta: null,
     mosse: 0,
   });
-  // con tre o primiera re in tavola non si potrebbe quasi giocare: si ridanno le carte, e il mazziere è lo stesso
+  // con tre o quattro re in tavola non si potrebbe quasi giocare: si ridanno le carte, e il mazziere è lo stesso
   for (let volte = 0; ; volte++) {
     R.mz = mix(Array.from({ length: 40 }, (_, c) => c));
     R.tav = in4 ? R.mz.splice(-4) : [];
@@ -198,15 +199,17 @@ const scoRaccogli = R => {
   const { k, c, pr, sc } = R.gi,
     l = latoT(R, k);
   R.prese[l].push(...pr, c);
+  R.fresche = [l, pr.length + 1];
   if (sc) R.sco[l].push(c);
   R.tav = R.tav.filter(x => !pr.includes(x));
   R.ult = k;
-  if (R.nr === 0 && R.giro > 1) R.tifaOk = 0;
   fruscio(0.05, 0.6, 0.18, 1500);
   scoAvanti(R);
 };
 const scoAvanti = R => {
   R.mosse++;
+  // il tifo si chiude dopo un terzo della prima mano, quando ancora non si capisce chi vince
+  if (R.nr || R.prese.flat().length + R.tav.length > 14) R.tifaOk = 0;
   R.t = (R.t + 1) % R.po.length;
   if (R.mani.some(H => H.length)) {
     R.p = 'tira';
@@ -292,7 +295,7 @@ const scoFoglio = (R, t) => {
   const n = lati(R),
     u = Math.min(t.w / (n > 2 ? 104 : 92), t.h / ((R.voci.length > 5 ? 74 : 62) + (n > 2 ? 7 : 0))),
     riga = (x, i) =>
-      `<div class="scoriga ${x.k || ''}" style="--rr:${(0.35 + i * SCO_PASSO).toFixed(2)}s"><span>${x.t}${x.pari ? '<small>pari, niente</small>' : ''}</span>${x.v
+      `<div class="scoriga ${x.k || ''}" style="--rr:${(0.35 + i * SCO_PASSO).toFixed(2)}s"><span>${x.t}${x.pari ? `<small>${Math.max(...x.v) ? 'pari, niente' : 'nessuno'}</small>` : ''}</span>${x.v
         .map(
           (v, l) =>
             `<div class="${x.p[l] ? 'suo' : ''}">${
@@ -406,38 +409,39 @@ const scoScena = (R, t) => {
         z: 80,
       });
   }
-  // le carte prese: il mucchietto non dice quante sono. Quelle delle scope restano scoperte, di traverso
+  // le carte prese: si disegnano solo le ultime, così il mucchietto non dice quante sono. Quelle delle scope restano scoperte, di traverso
   R.prese.forEach((L, l) => {
     const q = S0[l],
       m = q.mucchio;
-    let i = 0;
-    for (const x of L) {
-      const f = R.sco[l].indexOf(x);
-      if (f >= 0)
+    R.sco[l].forEach((x, f) =>
+      carte.push({
+        id: x,
+        c: x,
+        x: m.x + q.ny * c * sm * (0.5 + f * 0.24),
+        y: m.y - q.nx * c * sm * (0.5 + f * 0.24),
+        r: m.r + 90,
+        s: sm * 0.86,
+        z: 5 - f * 0.1,
+      }),
+    );
+    // quelle appena prese arrivano sopra a quelle che c'erano
+    L.filter(x => !R.sco[l].includes(x))
+      .slice(-(3 + (R.fresche?.[0] === l ? R.fresche[1] : 0)))
+      .reverse()
+      .forEach((x, i) => {
+        const j = i % 3;
         carte.push({
           id: x,
           c: x,
-          x: m.x + q.ny * c * sm * (0.5 + f * 0.24),
-          y: m.y - q.nx * c * sm * (0.5 + f * 0.24),
-          r: m.r + 90,
-          s: sm * 0.86,
-          z: 5 - f * 0.1,
-        });
-      else {
-        const j = Math.min(i++, 3);
-        carte.push({
-          id: x,
-          c: x,
-          x: m.x + [0, 1.5, -1, 0.5][j],
-          y: m.y - j,
-          r: m.r + [-4, 3, -1, 2][j],
+          x: m.x + [0, 1.5, -1][j],
+          y: m.y - 2 + j,
+          r: m.r + [2, -4, 3][j],
           s: sm * 0.86,
           giu: 1,
-          z: 6,
-          k: i > 4 ? 'sotto' : '',
+          z: 7 - i * 0.1,
+          k: i > 2 ? 'sotto' : '',
         });
-      }
-    }
+      });
   });
   return { c, carte, pezzi, apre };
 };
@@ -640,7 +644,7 @@ G.scopa = Object.defineProperties(
       rb: 0,
     },
     how: [
-      'Tre carte a testa sul telefono e primiera in tavola. A turno se ne gioca una; finite le tre se ne danno altre tre, fino alla fine del mazzo.',
+      'Tre carte a testa sul telefono e quattro in tavola. A turno se ne gioca una; finite le tre se ne danno altre tre, fino alla fine del mazzo.',
       'Una carta prende dalla tavola una carta uguale, oppure più carte che sommate fanno il suo valore. Fante 8, cavallo 9, re 10. Se c’è la carta uguale si prende quella.',
       'Chi prende tutto quello che c’è in tavola fa scopa: 1 punto. Con l’ultima carta della mano la scopa non vale.',
       'A fine mano 1 punto a chi ha più carte, 1 a chi ha più denari, 1 a chi ha il settebello (il 7 di denari), 1 a chi ha la primiera.',
@@ -684,7 +688,7 @@ G.scopone = Object.defineProperties(
     ic: 'scopone',
     base: { m: 11, d: 9, as: 0, nap: 0, rb: 0, ul: 0 },
     how: [
-      'In primiera, a coppie: i compagni siedono uno di fronte all’altro. Le carte si danno tutte subito, nove a testa e primiera in tavola.',
+      'In quattro, a coppie: i compagni siedono uno di fronte all’altro. Le carte si danno tutte subito, nove a testa e quattro in tavola.',
       'Una carta prende dalla tavola una carta uguale, oppure più carte che sommate fanno il suo valore. Fante 8, cavallo 9, re 10. Se c’è la carta uguale si prende quella.',
       'Chi prende tutto quello che c’è in tavola fa scopa: 1 punto. Con l’ultima carta della mano la scopa non vale.',
       'A fine mano 1 punto a chi ha più carte, 1 a chi ha più denari, 1 a chi ha il settebello (il 7 di denari), 1 a chi ha la primiera.',
@@ -700,7 +704,7 @@ G.scopone = Object.defineProperties(
         'Le carte',
         sceltaT('scopone', 'd') === 10
           ? 'Dieci a testa e niente in tavola: è lo scopone scientifico'
-          : 'Nove a testa e primiera in tavola, come nel regolamento',
+          : 'Nove a testa e quattro in tavola, come nel regolamento',
         segT('scopone', 'd', [
           [9, '9 a testa'],
           [10, '10, scientifico'],

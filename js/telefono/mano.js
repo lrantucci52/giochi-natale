@@ -2,6 +2,7 @@
 // giocare adesso (s.o) e che cosa c'è sul tavolo (s.tav); qui si tocca una carta, si alza, e si gioca con il pulsante,
 // con un secondo tocco o tirandola verso l'alto. Le carte sono sempre gli stessi elementi, così scivolano invece di saltare.
 const Mano = {
+  mazzo: '',
   carte: new Map(), // carta → elemento, con dentro dove sta adesso
   su: null, // la carta alzata
   via: null, // la carta appena giocata: { c, k, da }
@@ -73,6 +74,13 @@ const Mano = {
   },
   // le carte tue, disposte in un riquadro largo W e alto H
   ventaglio(s, W, H, grande = 120) {
+    // un altro mazzo: gli stessi numeri sono altre carte
+    if (Mano.mazzo !== s.m) {
+      Mano.carte.forEach(e => e.remove());
+      Mano.carte.clear();
+      Mano.su = null;
+      Mano.mazzo = s.m;
+    }
     const box = (Mano.box ||= el('div', { class: 'ventaglio' })),
       L = s.h.filter(c => !(Mano.via && Mano.via.c === c && Mano.via.k === s.k && Date.now() - Mano.via.da < 5000)),
       // sopra resta il posto per la carta alzata

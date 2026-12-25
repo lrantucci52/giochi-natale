@@ -272,6 +272,22 @@ const T = (n, c, x = '') => {
       );
     })) === '12-11 fine 0; 11-11 gioco null; 2-0 fine 0',
   );
+  T(
+    'il tifo si chiude presto, anche nello scopone, e non si riapre',
+    await J(() =>
+      ['scopa', 'scopone'].every(g => {
+        const R = via(4, { g });
+        let quando = null,
+          k = 0;
+        while (!R.voci && k++ < 200) {
+          if (quando == null && !R.tifaOk) quando = 40 - R.mz.length - R.mani.flat().length;
+          if (quando != null && R.tifaOk) return false;
+          G[g].end(R);
+        }
+        return quando > 4 && quando < 20;
+      }),
+    ),
+  );
   /* ASSO PIGLIA TUTTO */
   T('senza la regola l’asso prende solo un asso', (await modi('c5 s10', 'b1')) === '' && (await modi('c1 s10', 'b1')) === 'c1');
   T(

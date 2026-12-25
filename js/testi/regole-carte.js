@@ -712,7 +712,7 @@ REGOLE.poker = {
       [
         'Chi non ha abbastanza fiches può mettere tutte quelle che ha e restare in gioco fino alla fine.',
         'Da ognuno può vincere al massimo quanto ha messo lui. Il resto forma un piatto a parte, che si giocano gli altri.',
-        'Un all in più piccolo di un rilancio intero non fa ripartire le puntate: chi ha già parlato può solo vedere o lasciare.',
+        'Un all in più piccolo di un rilancio intero non fa ripartire le puntate: chi ha già parlato può solo vedere o lasciare. Se però più all in insieme fanno un rilancio intero, può rilanciare di nuovo.',
         'La parte di puntata che nessuno ha visto torna indietro.',
         'Quando non si può più puntare, chi è rimasto scopre le carte e le comuni escono una dopo l’altra. In TV si legge quante probabilità ha ognuno.',
       ],
@@ -731,10 +731,15 @@ REGOLE.poker = {
       [
         'Se restano in due o più, scopre per primo chi ha puntato per ultimo nell’ultimo giro. Se nessuno ha puntato, il primo dopo il mazziere.',
         'Se tutti lasciano, chi resta prende il piatto senza mostrare le carte. Se vuole le mostra dal telefono.',
-        'Se il piatto non si divide in parti uguali, la fiche che avanza va al primo dopo il mazziere.',
+        'Se il piatto non si divide in parti uguali, le fiches che avanzano vanno una alla volta ai primi dopo il mazziere.',
       ],
     ],
-    ['Chi vince', ['Con un numero di mani, chi ha più fiches alla fine. Se no, chi resta da solo con tutte le fiches.']],
+    [
+      'Chi vince',
+      [
+        'Con un numero di mani, chi ha più fiches alla fine, tolte quelle avute rientrando. Se no, chi resta da solo con tutte le fiches.',
+      ],
+    ],
   ],
   scelte: [
     { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },
