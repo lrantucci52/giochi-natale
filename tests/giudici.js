@@ -163,7 +163,10 @@ const T = (n, c, x = '') => {
     clock(1);
     render();
   }, id);
-  T('admin e co-admin hanno tutti e due i tasti', (await legge(F[0], 'ce l’ha fatta?')) && (await legge(F[1], 'ce l’ha fatta?')));
+  T(
+    'admin e co-admin hanno tutti e due i tasti',
+    (await legge(F[0], 'ce l’ha fatta?')) && (await legge(F[1], 'ce l’ha fatta?')),
+  );
   await F[1].screenshot({ path: OUT + 'ok_coadmin.png' });
   await tocca(F[1], 'Valido');
   T('vale il primo che tocca', await fino(() => S.R.s === 4 && S.R.good));
@@ -176,7 +179,10 @@ const T = (n, c, x = '') => {
     clock(1);
     render();
   }, id);
-  T('se risponde l’admin decide il co-admin', (await legge(F[1], 'ce l’ha fatta?')) && !(await F[0].locator('#m .btn').count()));
+  T(
+    'se risponde l’admin decide il co-admin',
+    (await legge(F[1], 'ce l’ha fatta?')) && !(await F[0].locator('#m .btn').count()),
+  );
 
   // a squadre
   await J(() => {
@@ -289,16 +295,17 @@ const T = (n, c, x = '') => {
       S.imp.g = g;
       start('impostore');
       S.R.s = 1;
-      return /un giro solo|per due giri|per tre giri/.exec(txt())?.[0];
+      S.R.c = g - 1;
+      return /Parola \d di \d/.exec(txt())?.[0] || 'una';
     };
-    r.imp = [giri(0), giri(1), giri(3)];
+    r.imp = [giri(1), giri(2), giri(3)];
     S.imp.g = 0;
     return r;
   });
   T('Non ho mai: il sorso solo a chi ha scelto di bere', alt.mai.join() === 'true,2,true', alt.mai);
   T('Chi è più probabile: chi ha votato si vede solo se lo avete scelto', alt.prob.join() === 'true,false', alt.prob);
   T('La bomba: penitenza solo se scelta', alt.bomba.join() === 'true,false', alt.bomba);
-  T('L’impostore: i giri di parole', alt.imp.join() === 'per due giri,un giro solo,per tre giri', alt.imp);
+  T('L’impostore: le parole nel primo giro', alt.imp.join() === 'una,Parola 2 di 2,Parola 3 di 3', alt.imp);
   await b.close();
   console.log(ok, 'giuste,', L.err.length, 'errori');
   process.exit(L.err.length ? 1 : 0);

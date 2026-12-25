@@ -154,7 +154,7 @@ module.exports = () => {
         : []),
     ],
     impostore: R => {
-      if (![0, 1, 1.5, 2, 'svela'].includes(R.s)) return R.s === 3 ? parolaImp(R) : [];
+      if (R.s === 5) return [];
       // chi è già fuori si è scoperto: lo scambio si fa tra chi è ancora in gioco
       const vivi = R.ps.filter(i => !R.fuori.includes(i)),
         a = R.imp.find(i => vivi.includes(i)),
@@ -167,6 +167,17 @@ module.exports = () => {
             fa: r => (r.imp = r.imp.map(i => (i === a ? b : i))),
           },
         ];
+      if (!a) return parolaImp(R); // si è appena scoperto l'ultimo: resta segreta solo la parola
+      // scritte tutti insieme: finché non ci sono tutte, ognuno sa solo la sua
+      const k = impK(R);
+      if (impCoperta(R, k))
+        for (const i of vivi)
+          if (R.par[i]?.[k])
+            r.push({
+              che: 'la parola scritta da uno',
+              vede: [i, ...ospiti(R)],
+              fa: r => (r.par[i][k] = lunga(r.par[i][k])),
+            });
       if (R.boh)
         r.push({
           che: 'quanti sono gli impostori',
@@ -465,7 +476,8 @@ module.exports = () => {
               fa: r => {
                 const ventuno = bjBanco21(r),
                   k = r.mz.findIndex(
-                    c => c !== r.bn[1] && Francese.num(c) !== Francese.num(r.bn[1]) && (bjTot([r.bn[0], c]).n === 21) === ventuno,
+                    c =>
+                      c !== r.bn[1] && Francese.num(c) !== Francese.num(r.bn[1]) && (bjTot([r.bn[0], c]).n === 21) === ventuno,
                   );
                 if (k >= 0 && k < r.mz.length - 8) [r.bn[1], r.mz[k]] = [r.mz[k], r.bn[1]];
               },
@@ -511,7 +523,7 @@ module.exports = () => {
       return [
         {
           che: 'la parola, mentre prova a dirla',
-          vede: R.ps.filter(i => i !== R.top),
+          vede: [...sanno.filter(i => i !== R.top), ...(R.detta ? [R.top] : []), ...ospiti(R)], // se resta un altro impostore, lui no
           fa: () => testo(x, 't'),
         },
       ];

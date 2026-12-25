@@ -439,7 +439,7 @@ REGOLE.impostore = {
       'Se siete pari anche lì vi mettete d’accordo a voce e toccate il nome. Se non ci riuscite decide la moneta, o un sorteggio se i nomi sono più di due.',
     ]],
     ['L’ultima possibilità', [
-      'L’impostore scoperto ha un tentativo per dire la parola degli altri. Se la indovina la partita finisce e vincono gli impostori.',
+      'L’impostore scoperto ha un tentativo per dire la parola degli altri. La dice ad alta voce, poi la legge sul telefono e risponde lui se era giusta. Se la indovina la partita finisce e vincono gli impostori.',
       'Se sbaglia è fuori, e ha perso anche se poi vince un altro impostore.',
     ]],
     ['Come finisce', [

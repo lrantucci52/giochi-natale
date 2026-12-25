@@ -222,7 +222,7 @@ G.impostore = {
     if (R.s === 1.5)
       return (
         impPagina(R) ||
-        `${mid(impDomanda(R))}${impVoce(R)}${impScritte(R) ? impTavola(R) : ''}${time()}${row(btn('impA', 'Si vota', 'pri'), altro(impScriviBtn()))}`
+        `${mid(impDomanda(R))}${impVoce(R)}${impScritte(R) ? impTavola(R) : ''}${time(impScritte(R) && R.ord.length > 14 ? 'breve' : '')}${row(btn('impA', 'Si vota', 'pri'), altro(impScriviBtn()))}`
       );
     if (R.s === 2) {
       const chi = R.ri ? `Ballottaggio${R.spa.length < 5 ? `: ${NN(R.spa)}` : ''}` : impDomanda(R),
@@ -237,7 +237,11 @@ G.impostore = {
     }
     if (R.s === 'era') return `<div class="mano">${av(R.top)}</div>${big(R.esi, 'l')}`;
     if (R.s === 3)
-      return `${big(`Era davvero ${N(R.top)}!`)}<div class="mano">${av(R.top)}</div>${mid(`Adesso <b>${N(R.top)}</b> ha un tentativo per indovinare la parola${R.reg.inf ? ' degli altri' : ''}, ad alta voce.`)}${mid('L’ha indovinata?', 'mu')}${row(btn('impW', 'Sì, vince', '', 1), btn('impW', 'No', 'pri', 0))}`;
+      return `${big(`Era davvero ${N(R.top)}!`)}<div class="mano">${av(R.top)}</div>${mid(`Adesso <b>${N(R.top)}</b> ha un tentativo per indovinare la parola${R.reg.inf ? ' degli altri' : ''}, ad alta voce.`)}${
+        impDaSolo(R) && !R.detta
+          ? btn('impL', 'L’ha detta', 'pri')
+          : `${mid(impGiudice(R) || impDaSolo(R) ? 'L’ha indovinata?' : 'L’ha indovinata? Ditelo tutti insieme.', 'mu')}${row(btn('impW', 'Sì, vince', '', 1), btn('impW', 'No', 'pri', 0))}`
+      }`;
     if (R.s === 'fuori')
       return (
         impPagina(R) ||
@@ -255,7 +259,7 @@ G.impostore = {
           : R.s === 'svela'
             ? attendi('Guarda la TV', `${name(R.top)} era ${impUno(R)}?`)
             : R.s === 3 && id === R.top
-              ? attendi('Ti hanno scoperto!', 'Hai un tentativo: di’ la parola ad alta voce.')
+              ? impScoperto(R)
               : R.s === 3 && id === impGiudice(R)
                 ? {
                     v: 'parola',
@@ -687,8 +691,32 @@ const impPuntiT = R =>
     : R.v === 'voi'
       ? `1 punto a tutti gli altri${Object.keys(R.pv).length ? `, 2 a chi ${R.imp.length > 1 ? 'ne ha votato almeno uno' : 'l’aveva votato'}` : ''}.`
       : `3 punti a ${NN(impVinti(R))}.`;
-// chi dice se la parola è giusta: uno che la sa e ha il telefono, mai chi è stato scoperto
-const impGiudice = R => R.ps.find(i => !R.imp.includes(i) && attivo(P(i)));
+// chi dice se la parola è giusta: uno che la sa e ha il telefono. Finché c'è un altro impostore da trovare va bene solo chi è già
+// fuori: se la TV scrivesse «lo dice Elena», Elena sarebbe di sicuro innocente
+const impGiudice = R =>
+  R.ps.find(i => !R.imp.includes(i) && attivo(P(i)) && (R.fuori.includes(i) || (!R.boh && !impResta(R).length)));
+// se non c'è nessuno così la dice, poi la legge sul suo telefono e risponde lui: se vince la vedono tutti, quindi non può barare
+const impDaSolo = R => !impGiudice(R) && attivo(P(R.top));
+const impScoperto = R => {
+  if (!impDaSolo(R)) return attendi('Ti hanno scoperto!', 'Hai un tentativo: di’ la parola ad alta voce.');
+  return R.detta
+    ? {
+        v: 'parola',
+        k: 'iw' + R.id + R.top,
+        t: 'La parola era',
+        w: tx(R).t,
+        s: 'Avevi detto questa? Non dirla se hai sbagliato: gli altri giocano ancora.',
+        b: [
+          ['impW', 1, 'Sì', 'ok'],
+          ['impW', 0, 'No', 'pri'],
+        ],
+      }
+    : {
+        ...attendi('Ti hanno scoperto!', 'Hai un tentativo: di’ la parola ad alta voce. Poi la leggi qui.'),
+        k: 'id' + R.id + R.top,
+        b: [['impL', '', 'L’ho detta', 'pri']],
+      };
+};
 // alla fine ognuno legge anche sul suo telefono com'è andata a lui
 const impTel = (R, id) => {
   const io = R.imp.includes(id),
@@ -815,11 +843,15 @@ Object.assign(ACT, {
     R.fuori.push(R.top);
     if (era && R.reg.ind && P(R.top)) {
       R.s = 3;
+      R.detta = 0;
       return;
     }
     R.esi = era ? `Scoperto! ${N(R.top)} è fuori` : `${N(R.top)} non c’entrava niente, ed è fuori`;
     if (!era && R.reg.fine === 'secco') return impFine(R, 'loro', 'sbaglio');
     impEra(R);
+  },
+  impL: () => {
+    if (S.R.s === 3) S.R.detta = 1;
   },
   impW: v => {
     const R = S.R;

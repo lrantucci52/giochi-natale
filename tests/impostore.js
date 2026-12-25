@@ -443,7 +443,19 @@ const telefoni = async b => {
     'escono in due, si scopre prima il più votato',
     await fino(i => S.R.s === 3 && S.R.top === i && S.R.coda.length === 1, id[1]),
   );
-  await J(() => (ACT.impW(0), render()));
+  T(
+    'c’è ancora un impostore: la TV non dice chi conosce la parola',
+    (await J(() => !impGiudice(S.R) && impDaSolo(S.R))) &&
+      !(await Promise.all(F.map(testo))).join().includes('L’ha indovinata'),
+  );
+  await tocca(F[1], 'L’ho detta');
+  T(
+    'la dice, poi la legge solo lui',
+    (await legge(F[1], await J(() => tx(S.R).t))) && !(await p.innerText('#app')).includes(await J(() => tx(S.R).t)),
+  );
+  await att(400);
+  await F[1].screenshot({ path: OUT + 'imp-dasolo-tel.png' });
+  await tocca(F[1], 'No');
   await foto('era');
   await p.clock.runFor(6000);
   T('poi il secondo, che indovina e vince', await fino(i => S.R.s === 3 && S.R.top === i, id[5]));

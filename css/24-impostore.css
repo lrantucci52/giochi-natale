@@ -139,9 +139,6 @@
   font-size: max(12px, 0.95rem);
   padding: 0.1rem 0.6rem;
 }
-.posti.tanti ~ .tempo .clock {
-  font-size: 4.6rem;
-}
 /* mentre si vota: solo nomi e parole */
 .posti.mini > * {
   width: auto;
