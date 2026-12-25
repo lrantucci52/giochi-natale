@@ -638,7 +638,7 @@ const V = {
     (m.className = 'c'),
     [
       el('p', { class: 's' }, s.t),
-      el('p', { class: `parola ${s.w.length > 34 ? 'lunga' : ''}` }, s.w),
+      el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
       s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
       s.s ? el('p', { class: 's' }, s.s) : null,
       ...info(s),

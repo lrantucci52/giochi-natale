@@ -137,6 +137,7 @@ node tests/arbitro-poker.js 40 · arbitro-scopa.js 200 · arbitro-burraco.js 200
 node tests/arbitro-voti.js 100                i giochi a voto e a punti: 20 giochi, voti a caso, conti rifatti dal regolamento; estrazioni, sorsi e tempo per decidere
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
+node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
 node tests/bomba.js                           La bomba: 1500 partite rifatte a parte, contestazioni, vite, telefoni, solo TV, misure (SOLO=conti,telefoni)
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare

@@ -223,7 +223,7 @@ const ovvStudio = (q, link) =>
     ? 'Classifica nostra'
     : `Da uno studio: ${link ? `<a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(q.n)}</a>` : esc(q.n)}${q.o ? ', punti nostri' : ''}`;
 const ovvTempoView = R =>
-  R.d.scade ? mid(`Tempo! Decide ${R.pres ? N(R.pres) : 'chi presenta'}`) : R.end || R.rest != null ? time('breve') : '';
+  R.d.scade ? mid(`Tempo! Decide ${R.pres ? N(R.pres) : 'chi presenta'}`) : R.end || R.rest != null ? `<div class="ovv-t">${time('breve')}</div>` : '';
 const ovvCambiaP = R =>
   `${big('Chi presenta?', 'l')}${mid('Legge le domande, vede la lista sul telefono e decide se una risposta c’è. Non risponde.', 'mu')}${pick(ovvPossono(), 'ovvPr', [R.pres])}${btn('ovvPc', 'Lascia così', 'sm')}`;
 const ovvFinTab = (R, tutto) => {
@@ -233,7 +233,7 @@ const ovvFinTab = (R, tutto) => {
         x = TESTI.ovvia[F.L[k]].r[v];
       return `<span class="${x ? '' : 'no'}">${x ? `${esc(x[0])}<b>${x[1]}</b>` : `${v === -1 ? 'Non c’è' : 'Niente'}<b>0</b>`}</span>`;
     };
-  return `<div class="ovv-fin ${tutto ? 'due2c' : ''}"><i></i><span class="chi">${av(F.chi[0])}${N(F.chi[0])}<b>${ovvFinPunti(R, 0)}</b></span>${tutto ? `<span class="chi">${av(F.chi[1])}${N(F.chi[1])}<b>${ovvFinPunti(R, 1)}</b></span>` : ''}${F.L.map(
+  return `<div class="ovv-fin ${tutto ? 'due2c' : ''}"><i class="vuoto"></i><span class="testa">${av(F.chi[0])}${N(F.chi[0])}<b>${ovvFinPunti(R, 0)}</b></span>${tutto ? `<span class="testa">${av(F.chi[1])}${N(F.chi[1])}<b>${ovvFinPunti(R, 1)}</b></span>` : ''}${F.L.map(
     (i, k) =>
       `<p>${esc(TESTI.ovvia[i].t)}${tutto ? `<small>La più ovvia: ${esc(TESTI.ovvia[i].r[0][0])}</small>` : ''}</p>${c(0, k)}${tutto ? c(1, k) : ''}`,
   ).join('')}</div>`;
@@ -329,7 +329,7 @@ G.ovvia = {
     if (R.s === 'finP') {
       const F = R.fin,
         [a, b] = F.chi;
-      return `${ovvTesta(R, '<span class="mu">Finale</span>')}${big(F.g ? `Tocca a ${N(b)}` : 'La finale', 'l')}<div class="ovv-duo">${[a, b]
+      return `${ovvTesta(R, '<i></i>')}${big(F.g ? `Tocca a ${N(b)}` : 'La finale', 'l')}<div class="ovv-duo">${[a, b]
         .map(
           (i, g) =>
             `<div class="${g === F.g ? 'su' : ''}">${av(i)}<b>${N(i)}</b><small>${g ? 'risponde per secondo' : F.g ? `ha fatto ${ovvFinPunti(R, 0)}` : 'risponde per primo'}</small></div>`,
@@ -404,7 +404,7 @@ G.ovvia = {
     else
       sotto = `${mid(
         `<b>${N(d.vince)}</b> ${d.furto ? 'ruba' : d.vince === d.sq && d.x > 2 ? 'si salva e prende' : 'prende'} ${punti(d.punti)}${d.mol > 1 ? `, ${ovvMonte(R)} per ${d.mol}` : ''}`,
-      )}${row(btn('ovvA', R.pt[d.vince] >= R.meta ? 'Chi ha vinto?' : 'Prossima domanda', 'pri'), altro(R.ann ? btn('ovvU', 'Annulla l’ultima', 'sm') : '', R.pres ? btn('ovvPc', 'Cambia chi presenta', 'sm') : ''))}`;
+      )}${row(btn('ovvA', R.pt[d.vince] >= R.meta ? 'Chi ha vinto?' : 'Prossima domanda', 'pri'), ovvAltro(R, R.ann && btn('ovvU', 'Annulla l’ultima', 'sm'), R.pres && btn('ovvPc', 'Cambia chi presenta', 'sm')))}`;
     return `<div class="ovv">${base}${sotto}</div>`;
   },
   tel: (R, id) => {
@@ -526,6 +526,7 @@ G.ovvia = {
         k: `ovp${R.id}.${d.n}`,
         t: 'Sfidi tu. Prenotati prima degli altri',
         w: q.t,
+        lunga: 1,
         b: [['ovvP', sq, 'Prenota', 'pri grande']],
         lib: 1,
       };

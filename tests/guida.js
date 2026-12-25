@@ -109,6 +109,11 @@ const MOMENTI = {
     [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
     [`R.s===3&&/maggioranza/.test(app.innerText)`, null],
   ],
+  ovvia: [
+    [`R.s==='sfida'&&!R.d.tur`, `/Prenota/.test(m.innerText)`],
+    [`R.s==='gioca'&&R.d.tro.length>1&&R.d.tro.length<5&&R.d.x>0&&ovvQ(R).r.length>6`, `!!m.querySelector('.ovvl button')`],
+    [`R.s==='furto'&&R.d.tro.length>1&&ovvQ(R).r.length>5`, null],
+  ],
   tabu: [
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],

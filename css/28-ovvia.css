@@ -70,7 +70,7 @@
   text-underline-offset: 0.2em;
 }
 /* «Fai da qui» sta sotto, vicino a chi risponde: il tabellone non si sposta */
-.ovv > .daltel {
+.ovv > [data-a="qui"] {
   order: 1;
 }
 /* il tabellone: due colonne, la più ovvia in alto a sinistra */
@@ -130,7 +130,7 @@
 .ovv-tab .persa > * {
   opacity: 0.72;
 }
-.ovv-tab button:not(.ferma):hover {
+.ovv-tab button[data-a]:hover {
   background: var(--c2);
 }
 .ovv-tab button span + i,
@@ -182,11 +182,14 @@
   align-items: center;
   gap: 0.5rem;
 }
-.ovv-giu .tempo {
+.ovv-t {
   width: 12rem;
+}
+.ovv-t > div {
+  width: 100%;
   gap: 0.4rem;
 }
-.ovv-giu .tempo .clock {
+.ovv-t > div > :first-child {
   font-size: 3rem;
 }
 .ovv-x {
@@ -308,7 +311,7 @@
 }
 .ovv-set ol {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
   gap: 0.5rem 1rem;
   counter-reset: ovv;
   list-style: none;
@@ -420,7 +423,7 @@
   background: var(--card);
   color: var(--mu);
 }
-.ovv-fin > .chi {
+.ovv-fin > .testa {
   background: none;
   color: var(--tx);
 }

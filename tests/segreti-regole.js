@@ -176,6 +176,24 @@ module.exports = () => {
       return r;
     },
     intesa: R => (R.s < 3 ? parola(R, prestito(R.ps.slice(0, 2), [R.ps[2]]), 'intesa', ['t', 'es']) : []),
+    // la lista ce l’ha solo chi presenta; nella finale le risposte del primo sono coperte finché risponde il secondo
+    ovvia: R => {
+      const vede = [R.pres],
+        F = R.fin,
+        L = [];
+      if (['sfida', 'scegli', 'gioca', 'furto'].includes(R.s)) {
+        const r = TESTI.ovvia[R.i].r,
+          k = r.findIndex((_, i) => !R.d.tro.includes(i));
+        if (k >= 0) L.push({ che: 'una risposta ancora coperta', vede, fa: () => (testo(r[k], 0), testo(r[k], 1, 1), testo(r[k], 2)) });
+      }
+      if (['finP', 'finG', 'finR'].includes(R.s)) {
+        const j = F.g || R.s === 'finR' ? 0 : F.coda[0],
+          r = TESTI.ovvia[F.L[j]].r;
+        if (R.s !== 'finR') L.push({ che: 'le risposte della finale', vede, fa: () => r.forEach(x => testo(x, 0)) });
+        if (R.s === 'finP') L.push({ che: 'le domande della finale', vede, fa: () => testo(TESTI.ovvia[F.L[1]], 't') });
+      }
+      return L;
+    },
     tabu: R =>
       R.s < 3
         ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t'])

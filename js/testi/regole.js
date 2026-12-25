@@ -57,6 +57,58 @@ REGOLE.tabu = {
   ],
   fonte: ['Taboo, regolamento del gioco in scatola', 'https://officialgamerules.org/game-rules/taboo/'],
 };
+REGOLE.ovvia = {
+  scopo: 'Dire le risposte che darebbero tutti: più una risposta è comune, più punti vale.',
+  chi: 'Da 5 persone: uno presenta, gli altri in 2 o più squadre da almeno 2.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si fanno le squadre e si sceglie chi presenta. Legge le domande, giudica le risposte e non gioca.',
+      'Chi presenta deve avere il telefono: la lista delle risposte appare solo lì.',
+      'La TV mostra l’ordine in cui si risponde.',
+    ]],
+    ['La sfida', [
+      'Uno per squadra, a turno. Chi presenta legge la domanda, e chi si prenota per primo risponde. Vale prenotarsi anche prima che finisca di leggere.',
+      'Se dice la prima risposta della lista vince subito. Se no risponde anche l’altro: vince chi è più in alto.',
+      'Se sbagliano tutti e due provano quelli dopo, e vince il primo che ne trova una.',
+      'Chi vince sceglie se far giocare la sua squadra o passare agli altri.',
+    ]],
+    ['Il turno', [
+      'Risponde uno alla volta, ad alta voce, in {tempo}. I compagni non suggeriscono.',
+      'Se la risposta c’è si scopre, e i suoi punti vanno in palio. Se non c’è, o il tempo è finito, è un errore.',
+      'Chi le trova tutte prende i punti in palio.',
+      'Al terzo errore l’altra squadra si mette d’accordo, con il doppio del tempo, e dice una risposta sola. Se c’è, ruba tutto. Se no i punti restano a chi giocava.',
+      'La risposta che ruba non aggiunge punti.',
+    ]],
+    ['Quando una risposta vale', [
+      'Decide chi presenta, non il sito. Vale se vuol dire la stessa cosa, anche con altre parole: sul telefono ci sono dei suggerimenti.',
+      'Conta la prima cosa detta. Un errore di chi presenta si toglie con «Annulla l’ultima».',
+    ]],
+    ['Punti', [
+      'Le prime due domande valgono i punti scritti, la terza il doppio, dalla quarta in poi il triplo.',
+      'Vince la prima squadra che arriva al traguardo. In classifica: 3 punti a ognuno.',
+    ]],
+    ['La finale', [
+      'Se vuole, chi ha vinto gioca la finale: due persone, le stesse cinque domande, 200 punti in due.',
+      'Il primo ha 30 secondi. Il secondo intanto è fuori dalla stanza, poi ha 35 secondi e non può ripetere una risposta già data: se succede ne dice un’altra.',
+      'Con «Passo» la domanda torna alla fine, se resta tempo.',
+      'Se ci riescono, altri 2 punti in classifica a ognuno della squadra.',
+    ]],
+    ['Da dove vengono le classifiche', [
+      'Sotto la domanda c’è scritto. Se viene da uno studio, alla fine il nome diventa il link per leggerlo. Le altre le abbiamo scritte noi.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Si vince a', s: 'Il traguardo in punti.', o: [['200', 'tre o quattro domande'], ['300', 'quattro o cinque'], ['500', 'cinque o sei']] },
+    { t: 'Domande', o: [['Tutte', 'una da uno studio e una nostra, a turno'], ['Solo studi', 'tutte da studi veri, con il link']] },
+    { t: 'Tempo', s: 'Quanto si può pensare prima di rispondere. Il tempo non decide da solo: decide chi presenta.' },
+  ],
+  nostre: [
+    'In TV le squadre sono due, da cinque persone. Qui possono essere di più: si ruba a turno.',
+    'In TV la finale dà 20 secondi al primo e 25 al secondo. Qui 30 e 35, perché chi presenta deve anche segnare.',
+    'Se le percentuali di uno studio insieme passano 100, le abbiamo ridotte in proporzione.',
+  ],
+  fonte: ['Regole del programma a cui ci ispiriamo', 'https://en.wikipedia.org/wiki/Family_Feud'],
+};
 REGOLE.mimi = {
   scopo: 'Far indovinare le parole alla propria squadra usando solo il corpo.',
   chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',
