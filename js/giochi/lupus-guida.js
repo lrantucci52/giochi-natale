@@ -256,7 +256,9 @@ const guida = R => {
       leggi: L.leggi ?? L.frase,
       fai: lupTempo(R)
         ? 'Il tempo è sulla TV. Il voto parte solo quando tocchi «Si vota»: da lì non si discute più.'
-        : 'Il tempo è finito. Tocca «Si vota» e la discussione si chiude.',
+        : L.libero
+          ? 'Non c’è un tempo massimo. Quando avete finito tocca «Si vota»: da lì non si discute più.'
+          : 'Il tempo è finito. Tocca «Si vota» e la discussione si chiude.',
       b: [
         ['lupV1', '', 'Si vota', 'pri'],
         ['lupSp', '', 'Dai una spinta', ''],

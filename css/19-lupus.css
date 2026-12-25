@@ -52,7 +52,19 @@
   grid-column: 1 / -1;
 }
 .regole-l {
-  width: min(100%, 68rem);
+  width: min(100%, 72rem);
+}
+.regole-l > div {
+  flex-wrap: wrap;
+  padding-block: 0.5rem;
+}
+/* sugli schermi stretti i tasti vanno sotto la spiegazione */
+.regole-l > div > .g {
+  flex: 1 1 15rem;
+}
+.regole-l > div > .row {
+  flex: none;
+  gap: 0.6rem;
 }
 .ruolo-i {
   display: grid;

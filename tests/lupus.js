@@ -398,6 +398,40 @@ const regole = async b => {
     guardia[6][2] && !guardia[6][3] && !guardia[7][2] && guardia[7][3],
     JSON.stringify(guardia),
   );
+  /* il tempo per discutere: 3 minuti, quelli pronti, uno a scelta, oppure senza limite */
+  const tempo = await J(() => {
+    const riga = () => {
+        const d = document.createElement('div');
+        d.innerHTML = tempoRiga('lupus').slice(2).join('');
+        return [d.querySelector('[aria-pressed=true]').textContent, d.querySelector('.quanti')?.textContent];
+      },
+      r = [riga()];
+    ACT.tempoG('altro');
+    ACT.tempoP('1');
+    r.push(riga());
+    ACT.tempoP('-1');
+    r.push(riga()); // tornati a 3 minuti i tasti meno e più restano lì
+    ACT.tempoG('-1');
+    r.push(riga(), lupRiassunto().split(',')[0]);
+    ACT.lupG();
+    r.push(lupTempo(S.R), /Il tempo è finito/.test(G.lupus.view(S.R)));
+    S.R.s = 'alba';
+    delete S.tempi.lupus;
+    return r;
+  });
+  T(
+    'il tempo per discutere si sceglie, anche libero',
+    u(tempo, [
+      ['3 min', null],
+      ['Altro', '3 minuti e mezzo'],
+      ['Altro', '3 minuti'],
+      ['Senza limite', null],
+      'Si discute per quanto volete',
+      false,
+      false,
+    ]),
+    JSON.stringify(tempo),
+  );
   /* il voto a turno, a voce, toccando i nomi sulla TV */
   await p.click('[data-a=lupG]');
   await p.click('[data-a=lupV1]');
