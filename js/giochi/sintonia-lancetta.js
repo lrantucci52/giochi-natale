@@ -90,10 +90,30 @@ const Lancetta = {
     };
     Lancetta.gira = requestAnimationFrame(passo);
   },
+  // il quadrante è grande quanto ci sta: quello che gli sta sotto cambia, la pagina non deve scorrere.
+  // Nello stesso turno si può solo restringere, così non va avanti e indietro
+  adatta(R) {
+    const e = $('.sinquadro'),
+      d = document.scrollingElement;
+    if (!e || innerWidth <= 1000) return;
+    const k = `${sinK(R)}|${R.s < 3 ? 0 : 1}|${innerWidth}|${innerHeight}`;
+    if (Lancetta.per !== k) Object.assign(Lancetta, { per: k, largo: 0 });
+    const metti = () => e.style.setProperty('--q', Lancetta.largo ? `${Lancetta.largo}px` : '100%');
+    metti();
+    for (let i = 0; i < 4; i++) {
+      const troppo = d.scrollHeight - innerHeight,
+        w = $('#sinq').offsetWidth,
+        meno = Math.max(innerHeight * 0.45, w - Math.ceil(troppo / 0.56) - 2);
+      if (troppo < 1 || meno >= w) break;
+      Lancetta.largo = meno;
+      metti();
+    }
+  },
   // dopo ogni ridisegno il quadrante è un elemento nuovo
   monta(R) {
     const e = $('#sinq');
     if (!e) return;
+    Lancetta.adatta(R);
     if (R.s < 3) Lancetta.vista = R.lan;
     // finito il turno i fili con i telefoni non servono più
     if (R.s !== 3 && R.s !== 4) {
@@ -119,3 +139,6 @@ const Lancetta = {
     });
   },
 };
+addEventListener('resize', () => {
+  if (S.view === 'game' && S.R?.g === 'sintonia' && $('#sinq')) Lancetta.adatta(S.R);
+});

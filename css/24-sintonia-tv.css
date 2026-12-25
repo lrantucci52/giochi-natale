@@ -17,10 +17,15 @@
   gap: 1rem;
 }
 .sint .sinquadro {
-  width: min(100%, 88vh, 62rem);
+  width: min(100%, 92vh, 62rem);
 }
 .sint.tante .sinquadro {
-  width: min(100%, 74vh, 54rem);
+  width: min(100%, 86vh, 58rem);
+}
+/* --q: quanto è largo il quadrante quando deve lasciare posto a quello che gli sta sotto (Lancetta.adatta) */
+#sinq {
+  width: var(--q, 100%);
+  margin: 0 auto;
 }
 .sinquadro .viva {
   cursor: grab;
@@ -28,9 +33,10 @@
 }
 .sinest {
   display: flex;
+  width: min(100%, max(var(--q, 100%), 38rem));
   justify-content: space-between;
-  gap: 2rem;
-  margin-top: 0.2rem;
+  gap: 12%;
+  margin: -2.5% auto 0;
 }
 .sinest b {
   flex: 1 1 0;
@@ -50,6 +56,7 @@
   letter-spacing: -0.03em;
   line-height: 1.1;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .sinpie {
   display: flex;
@@ -66,6 +73,9 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+}
+.sinchi:empty {
+  display: none;
 }
 .sinchi svg {
   width: 1.5rem;
@@ -109,14 +119,21 @@
   margin-left: 0.3em;
   vertical-align: 0.7em;
 }
+.sint.tante .sinpiu {
+  font-size: 0.75em;
+  vertical-align: 0;
+}
 .sinfuori {
   opacity: 0.45;
 }
 .sinris.v4 {
   color: var(--yw);
 }
-.sinpie.sinesito {
-  flex-direction: column;
+.sinind.lungo {
+  font-size: 2.2rem;
+}
+.sinpie.sinesito .row {
+  flex: 0 1 auto;
 }
 .sinpie .sinno {
   opacity: 0.55;
@@ -133,7 +150,8 @@
   .sinest b {
     font-size: 1.2rem;
   }
-  .sinind {
+  .sinind,
+  .sinind.lungo {
     font-size: 2rem;
   }
 }

@@ -1,0 +1,467 @@
+// Sintonia: ogni regola contro conti rifatti a parte, partite intere in 2, 3 e 5 squadre e tutti insieme, telefoni veri con la lancetta in diretta,
+// chi vede il bersaglio, misure su TV e telefoni. SOLO=regole,telefoni,misure
+const L = require('./lib'),
+  fs = require('fs');
+const { note, NOMI, att } = L,
+  OUT = __dirname + '/out/sintonia',
+  SOLO = (process.env.SOLO || 'regole,telefoni,misure').split(',');
+fs.mkdirSync(OUT, { recursive: true });
+let fatte = 0;
+const T = (che, ok, x = '') => (ok ? fatte++ : note('SINTONIA', `${che} ${typeof x === 'string' ? x : JSON.stringify(x)}`));
+const serata = async (b, n, sq, o = {}) => {
+  const p = await L.tv(b, { calm: 1, clock: false, ...o });
+  await p.evaluate(
+    ([n, sq]) => {
+      S.sound = false;
+      Tel.pazienza = 1e12;
+      n.forEach(x => entra(x, false));
+      if (sq) makeTeams(sq);
+      render();
+    },
+    [NOMI.slice(0, n), sq],
+  );
+  return p;
+};
+// i telefoni finti: bastano per far partire il gioco
+const FINTI = `here().forEach((q, i) => { q.tel = 'FINTO' + i; S.phones[q.tel] = { pid: q.id, q: 0 }; });`;
+
+const regole = async b => {
+  const p = await serata(b, 12, 2);
+  const J = (f, x) => p.evaluate(f, x);
+  // i cinque spicchi, un decimo di grado alla volta, contro una tabella scritta a parte
+  const zone = await J(() => {
+    const r = [];
+    for (const w of [60, 80, 110])
+      for (const t of [0, 5, 333, 900, 1777, 1800])
+        for (let n = 0; n <= 1800; n++) {
+          const d = Math.abs(n - t),
+            atteso = d <= w / 2 ? 4 : d <= w * 1.5 ? 3 : d <= w * 2.5 ? 2 : 0;
+          if (Quadrante.punti(n, t, w) !== atteso) r.push([w, t, n]);
+        }
+    return r;
+  });
+  T('gli spicchi valgono 4, 3, 2 e sul confine il più alto', !zone.length, zone.slice(0, 3));
+  await J(FINTI);
+  // una partita guidata: x = quanto deve valere il turno, lati = che cosa dicono le altre squadre ('ok', 'no', '')
+  await J(() => {
+    window.provaTurno = (v, lati = []) => {
+      const R = S.R;
+      ACT.sinVia();
+      G.sintonia.voto(R, sinSu(R), `${sinK(R)}c${R.cambi}`, R.due[1]);
+      ACT.sinDetta();
+      R.t = 900;
+      R.lan = 900 - { 4: 0, 3: R.w, 2: R.w * 2, 0: R.w * 4 }[v]; // il centro è a destra della lancetta
+      ACT.sinConf();
+      G.sintonia.end(R);
+      sinAltri(R).forEach((t, i) => lati[i] && ACT.sinLato(`${t.id}|${lati[i] === 'ok' ? 'd' : 's'}`));
+      ACT.sinScopri('ora');
+      return [R.team, { ...R.pt }, R.s];
+    };
+    window.provaParti = o => {
+      Object.assign(S.sin, { m: 'squadre', p: 10, carte: 7, lato: 1, rec: 1, w: 'normale' }, o);
+      S.tempi = {};
+      start('sintonia');
+      return S.R;
+    };
+  });
+  const due = await J(() => {
+    const r = {},
+      R = provaParti({}),
+      [a, b] = R.ord;
+    r.inizio = [R.pt[a], R.pt[b], R.team === a];
+    provaTurno(4, ['ok']);
+    r.centro = [R.pt[a], R.pt[b]];
+    ACT.sinN();
+    r.poi = R.team === b;
+    provaTurno(3, ['ok']);
+    r.tre = [R.pt[a], R.pt[b]];
+    ACT.sinN();
+    provaTurno(0, ['no']);
+    r.zero = [R.pt[a], R.pt[b]];
+    // rimonta: b fa centro ma resta dietro
+    R.pt[a] = 9;
+    R.pt[b] = 1;
+    ACT.sinN();
+    const chi = R.ps[0];
+    provaTurno(4, ['no']);
+    r.dietro = [R.pt[b]];
+    ACT.sinN();
+    r.rimonta = [R.team === b, R.ps[0] !== chi, R.ancora];
+    provaTurno(4, ['no']);
+    r.ancoraPari = R.pt[b] === 9;
+    ACT.sinN();
+    r.pariNienteRimonta = R.team === a;
+    // arrivano pari a 10 o più: spareggio
+    R.pt[a] = 7;
+    R.pt[b] = 9;
+    provaTurno(3, ['ok']);
+    r.pari = [R.pt[a], R.pt[b]];
+    ACT.sinN();
+    r.spa = [R.spa?.length, R.s];
+    const primo = R.team;
+    provaTurno(2, ['ok']);
+    ACT.sinN();
+    r.secondo = R.team !== primo && R.s === 0;
+    provaTurno(2, ['ok']);
+    ACT.sinN();
+    r.ancoraSpa = [R.s, R.spa?.length, R.spaF?.length];
+    provaTurno(4);
+    ACT.sinN();
+    provaTurno(3, ['ok']);
+    ACT.sinN();
+    r.fine = [R.s, R.w9?.length];
+    return r;
+  });
+  T('chi comincia parte da 0, gli altri da 1', due.inizio.join() === '0,1,true', due.inizio);
+  T('con il centro 4 punti e niente agli altri', due.centro.join() === '4,1', due.centro);
+  T('poi tocca all’altra squadra', due.poi);
+  T('accanto 3 punti, lato giusto 1', due.tre.join() === '5,4', due.tre);
+  T('fuori 0 punti, lato sbagliato 0', due.zero.join() === '5,4', due.zero);
+  T('rimonta con un’altra persona', due.rimonta.join() === 'true,true,1', due.rimonta);
+  T('se la rimonta porta in parità tocca agli altri', due.ancoraPari && due.pariNienteRimonta, due);
+  T('10 pari: spareggio', due.pari.join() === '10,10' && due.spa.join() === '2,0', due);
+  T('spareggio un turno a testa, e se è pari si ripete', due.secondo && due.ancoraSpa.join() === '0,2,0', due);
+  T('poi vince una sola', due.fine.join() === '9,1', due.fine);
+  const altre = await J(() => {
+    const r = {};
+    makeTeams(4);
+    let R = provaParti({});
+    r.inizio = Object.values(R.pt).sort().join('');
+    const giro = [];
+    for (let i = 0; i < 4; i++) {
+      giro.push(R.team);
+      provaTurno(2, ['ok', 'no', 'ok']);
+      ACT.sinN();
+    }
+    r.giro = [new Set(giro).size, giro.join() === R.ord.join(), R.team === R.ord[0]];
+    r.somma = Object.values(R.pt).reduce((a, b) => a + b, 0); // 3 di partenza + 4 turni da 2 + 2 lati giusti
+    // spareggio in due su quattro: gli altri non scelgono e non giocano
+    R.ord.forEach((t, i) => (R.pt[t] = i < 2 ? 9 : 3));
+    R.team = R.ord[0];
+    R.s = 6;
+    R.pt[R.ord[0]] = R.pt[R.ord[1]] = 10;
+    R.esito = { v: 2, d: {} };
+    ACT.sinN();
+    r.spa = [R.spa.length, sinAltri(R).length, R.spa.includes(R.team)];
+    // le scelte
+    R = provaParti({ lato: 0, rec: 0, p: 5, w: 'stretto' });
+    r.senza = [sinAltri(R).length, R.w, R.max];
+    R.pt[R.ord[1]] = 4.5;
+    provaTurno(4);
+    ACT.sinN();
+    r.noRec = R.team === R.ord[1];
+    // una squadra resta con una persona sola a metà turno
+    R = provaParti({});
+    const t = R.team,
+      via = team(t).slice(1);
+    via.forEach(p => (p.off = true));
+    fixup();
+    r.monca = R.team !== t && R.s === 0;
+    via.forEach(p => (p.off = false));
+    // chi dà l'indizio se ne va prima di darlo, e dopo
+    R = provaParti({});
+    let chi = P(R.ps[0]);
+    chi.off = true;
+    fixup();
+    r.via1 = R.ps[0] !== chi.id && R.s === 0;
+    chi.off = false;
+    ACT.sinVia();
+    G.sintonia.voto(R, sinSu(R), `${sinK(R)}c${R.cambi}`, R.due[0]);
+    ACT.sinDetta();
+    chi = P(R.ps[0]);
+    chi.off = true;
+    fixup();
+    r.via2 = R.s === 3 && R.ps[0] === chi.id;
+    chi.off = false;
+    // indizio che non vale: stessa persona, tutto il resto nuovo
+    const q = [R.ps[0], R.i];
+    ACT.sinNulla();
+    r.nulla = [R.ps[0] === q[0], R.i !== q[1], R.s, R.su == null];
+    // il tempo
+    S.tempi.sintonia = 60;
+    ACT.sinVia();
+    G.sintonia.voto(R, sinSu(R), `${sinK(R)}c${R.cambi}`, R.due[0]);
+    ACT.sinDetta();
+    r.tempo = [left() > 58, R.s];
+    ACT.sinConf();
+    r.conto = [left() <= 3, R.s];
+    ACT.sinAsp();
+    r.ripensa = [left() > 55, R.s];
+    G.sintonia.end(R);
+    r.scaduto = R.s;
+    return r;
+  });
+  T('quattro squadre: partenza, giro in ordine, somma', altre.inizio === '0111' && altre.giro.join() === '4,true,true' && altre.somma === 3 + 8 + 8, altre);
+  T('spareggio solo tra le pari', altre.spa.join() === '2,1,true', altre.spa);
+  T('senza lato, stretto, a 5', altre.senza.join() === '0,60,5', altre.senza);
+  T('senza rimonta tocca agli altri', altre.noRec);
+  T('squadra rimasta con uno: si passa', altre.monca);
+  T('chi dà l’indizio se ne va', altre.via1 && altre.via2, altre);
+  T('indizio che non vale', altre.nulla.join() === 'true,true,0,true', altre.nulla);
+  T('tempo, tre secondi, ripensarci, scaduto', altre.tempo.join() + altre.conto + altre.ripensa + altre.scaduto === 'true,3true,4true,35', altre);
+  const ins = await J(() => {
+    const prima = S.people.map(p => p.pts).join(),
+      R = provaParti({ m: 'insieme' }),
+      r = { ins: R.ins, sq: sinAltri(R).length };
+    provaTurno(4);
+    r.centro = [R.tot, R.carte, R.fatte];
+    ACT.sinN();
+    let n = 1;
+    while (R.s !== 9 && n < 50) {
+      provaTurno(3);
+      ACT.sinN();
+      n++;
+    }
+    r.fine = [n, R.tot];
+    r.punti = S.people.map(p => p.pts).join() === prima;
+    ACT.go('home');
+    // in tre, anche scegliendo «A squadre»
+    S.sin.m = 'squadre';
+    S.people.slice(3).forEach(p => (p.off = true));
+    r.min = minimo('sintonia');
+    apri('sintonia');
+    r.tre = [!!S.prova, !!G.sintonia.teams, inGara('sintonia')];
+    start('sintonia');
+    r.tre.push(S.R.ins, sinGira(S.R).length);
+    return r;
+  });
+  T('insieme: il centro vale 3 e aggiunge una coppia', ins.centro.join() === '3,8,1' && ins.fine.join() === '8,24', ins);
+  T('insieme: la classifica non cambia', ins.punti);
+  T('in tre si gioca insieme e davvero', ins.min === 2 && ins.tre.join() === 'false,false,false,1,2', ins);
+  await p.context().close();
+};
+
+const telefoni = async b => {
+  const p = await L.tv(b, { clock: false });
+  await p.evaluate(() => (S.sound = false));
+  const cod = await p.evaluate(() => S.net.codice),
+    tel = [];
+  for (let i = 0; i < 6; i++) {
+    tel.push(await L.phone(b, cod, NOMI[i], { bot: false, ...(i === 5 ? { vp: { width: 320, height: 568 } } : {}) }));
+    const f = tel[i];
+    await f.waitForSelector('#nome');
+    await f.fill('#nome', NOMI[i]);
+    await f.click('form .btn.pri');
+    await p.waitForFunction(n => S.people.some(x => x.name === n && x.tel), NOMI[i], { timeout: 20000 });
+    await f.click('text=Va bene così');
+  }
+  const foto = async (k, chi) => {
+    await att(1600);
+    await p.screenshot({ path: `${OUT}/${k}_tv.png` });
+    for (const [n, f] of Object.entries(chi || {})) await f.screenshot({ path: `${OUT}/${k}_${n}.png` });
+  };
+  await p.evaluate(() => {
+    makeTeams(3);
+    S.teams.forEach((t, i) => (t.name = ['Renne', 'Elfi', 'Panettoni'][i]));
+    apri('sintonia');
+    render();
+  });
+  await foto('0prima');
+  await p.evaluate(() => {
+    partenza('sintonia');
+    render();
+  });
+  const di = async f => tel[NOMI.indexOf(await p.evaluate(f))],
+    vede = (f, v, t = 8000) => f.waitForFunction(v => schermo?.f === v, v, { timeout: t });
+  const da = await di(() => name(S.R.ps[0])),
+    mio = await di(() => name(sinGira(S.R)[0].id)),
+    alt = await di(() => name(team(sinAltri(S.R)[0].id)[0].id)),
+    alt2 = await di(() => name(team(sinAltri(S.R)[1].id)[0].id));
+  await da.waitForFunction(() => /Dai tu/.test(m.innerText));
+  await foto('1chi', { da, mio, alt });
+  await da.click('.btn.pri');
+  await vede(da, 'coppia');
+  await foto('2coppia', { da });
+  await da.locator('.coppie button').first().click();
+  await vede(da, 'indizio');
+  await foto('3bersaglio', { da, mio });
+  // un indizio con dentro una parola della coppia: prima avvisa, la seconda volta passa
+  const vietata = await da.evaluate(() => schermo.a.split(' ').sort((a, b) => b.length - a.length)[0]);
+  await da.fill('#ind', vietata + ' 7');
+  await da.click('.manda');
+  await att(300);
+  T('avvisa se l’indizio non vale', await da.evaluate(() => /Cambialo/.test(m.innerText)));
+  T('e non lo manda', await p.evaluate(() => S.R.s === 2));
+  await da.fill('#ind', 'Il pandoro della zia');
+  await da.click('.manda');
+  await vede(mio, 'muove');
+  await vede(da, 'guarda');
+  T('l’indizio è sulla TV', await p.evaluate(() => /pandoro della zia/.test(app.innerText)));
+  await foto('4muove', { da, mio, alt });
+  // la lancetta con il dito, passo per passo: quanto ci mette ad arrivare sulla TV
+  const q = await mio.locator('.manop').boundingBox(),
+    [x, y] = [q.x + q.width / 2, q.y + q.height * 0.35],
+    prima = await p.evaluate(() => S.R.lan);
+  const cdp = await mio.context().newCDPSession(mio),
+    dito = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  await dito('touchStart', x, y);
+  await dito('touchMove', x + 14, y);
+  // le due pagine hanno lo stesso orologio: si segna quando il telefono la muove e quando la TV la mette lì
+  await mio.evaluate(() => {
+    window.segni = [];
+    Manopola.scrivi = (g => () => (segni.at(-1)?.[0] !== Manopola.meta && segni.push([Manopola.meta, Date.now()]), g()))(Manopola.scrivi);
+  });
+  await p.evaluate(() => {
+    window.segni = [];
+    Lancetta.metti = (g => (R, id, n) => (g(R, id, n), segni.push([n, Date.now()])))(Lancetta.metti);
+  });
+  for (let i = 1; i <= 25; i++) {
+    await dito('touchMove', x + 14 + i * 4, y + i);
+    await att(40);
+  }
+  await att(250);
+  const suTv = new Map(await p.evaluate(() => segni)),
+    fatti = (await mio.evaluate(() => segni)).slice(1),
+    tempi = fatti.filter(([n]) => suTv.has(n)).map(([n, t]) => suTv.get(n) - t);
+  T('la TV riceve ogni movimento', tempi.length >= fatti.length * 0.9 && tempi.length > 15, [tempi.length, fatti.length]);
+  T('si vede chi la sposta', await p.evaluate(() => /La sposta/.test($('#sinchi').innerText)));
+  await foto('5dito', { mio, da });
+  T('la lancetta si è mossa a destra', (await p.evaluate(() => S.R.lan)) > prima + 100);
+  T('sulla TV e sul telefono sta nello stesso punto', await p.evaluate(() => Math.abs(Lancetta.vista - S.R.lan) < 2));
+  T('chi ha dato l’indizio la vede muoversi', await da.waitForFunction(n => Math.abs(Manopola.n - n) < 3, await p.evaluate(() => S.R.lan), { timeout: 3000 }).then(() => 1, () => 0));
+  await dito('touchEnd');
+  await att(400);
+  T('lasciata, resta lì e nessuno la tiene', await p.evaluate(() => Lancetta.chi === null));
+  tempi.sort((a, b) => a - b);
+  console.log(`  dal dito alla TV: metà delle volte entro ${tempi[tempi.length >> 1]} ms, sempre entro ${tempi.at(-1)} ms; filo diretto: ${await mio.evaluate(() => !!Manopola.filo?.pronto)}`);
+  T('in diretta', tempi[tempi.length >> 1] < 150, tempi);
+  // un tocco secco la porta lì
+  await dito('touchStart', q.x + q.width * 0.2, q.y + q.height * 0.5);
+  await dito('touchEnd');
+  await p.waitForFunction(() => S.R.lan < 700, null, { timeout: 3000 });
+  // chi non c'entra non può spostarla
+  await alt.evaluate(k => spedisci({ t: 'lan', k, p: 1700, n: Date.now() + 9e6 }), await p.evaluate(() => sinK(S.R)));
+  await da.evaluate(k => spedisci({ t: 'lan', k, p: 1700, n: Date.now() + 9e6 }), await p.evaluate(() => sinK(S.R)));
+  await att(400);
+  T('altri telefoni non la spostano', await p.evaluate(() => S.R.lan < 700));
+  // due compagni insieme: vale il primo
+  await p.evaluate(() => {
+    Lancetta.chi = 'tv';
+    Lancetta.da = Date.now();
+    Lancetta.dillo(S.R);
+  });
+  await mio.waitForFunction(() => Manopola.altri(), null, { timeout: 2000 }).catch(() => note('SINTONIA', 'non sa che la sposta un altro'));
+  T('quando la sposta un altro il telefono aspetta', await mio.evaluate(() => /La spostano dalla TV/.test(m.innerText)));
+  await att(1500);
+  await mio.click('.btn.pri');
+  await p.waitForFunction(() => S.R.s === 4);
+  await foto('6ferma', { mio });
+  await dito('touchStart', x, y);
+  await dito('touchMove', x + 30, y);
+  await p.waitForFunction(() => S.R.s === 3, null, { timeout: 2000 }).catch(() => note('SINTONIA', 'spostarla non ferma il conto alla rovescia'));
+  await dito('touchEnd');
+  await att(300);
+  await mio.click('.btn.pri');
+  await p.waitForFunction(() => S.R.s === 5, null, { timeout: 6000 });
+  await vede(alt, 'lato');
+  await foto('7lato', { alt, mio, da });
+  await alt.locator('.manlati .btn').nth(1).click();
+  await p.waitForFunction(() => Object.values(S.R.lr).length === 1);
+  T('con tre squadre la TV non dice che lato', await p.evaluate(() => !app.querySelector('.sindetto, .sinsc .btn.ok')));
+  await alt2.locator('.manlati .btn').nth(0).click();
+  await da.waitForSelector('.btn.grande');
+  await foto('8pronto', { alt, da });
+  await p.evaluate(() => {
+    S.R.t = Math.max(0, S.R.lan - 85);
+  });
+  T('il bersaglio non è nella pagina della TV', await p.evaluate(() => !document.querySelector('.qbers')));
+  await da.click('.btn.grande');
+  await p.waitForFunction(() => S.R.s === 6);
+  await att(2200);
+  await foto('9scoperto', { da, alt, alt2, mio });
+  T('3 punti e 1 a chi ha detto sinistra', await p.evaluate(() => S.R.esito.v === 3 && Object.values(S.R.esito.d).sort().join() === '1,3'), await p.evaluate(() => S.R.esito));
+  // la partita continua anche se il telefono di chi dà l'indizio si spegne: ne presta uno un altro
+  await L.premi(p, 'sinN');
+  const da2 = await di(() => name(S.R.ps[0]));
+  await da2.context().close();
+  await att(500);
+  await p.evaluate(() => {
+    P(S.R.ps[0]).senza = true;
+    render();
+  });
+  const presta = await di(() => name(sinPorta(S.R).su[0]));
+  T('il telefono in prestito è di un’altra squadra', await p.evaluate(() => P(sinPorta(S.R).su[0]).team !== S.R.team));
+  await presta.waitForFunction(() => /Passa il telefono/.test(m.innerText));
+  await foto('10presta', { presta });
+  T('prima di «Sono io» il bersaglio non parte', await p.evaluate(() => !JSON.stringify(Object.keys(S.phones).map(t => Tel.schermo(t))).includes('"bt"')));
+  await presta.click('.btn.pri');
+  await vede(presta, 'coppia');
+  await p.context().close();
+};
+
+const misure = async b => {
+  const casi = [
+    [1920, 1080, 6, 2, 'dark'],
+    [1366, 768, 6, 2, 'light'],
+    [1366, 768, 30, 3, 'dark'],
+    [1920, 1080, 30, 15, 'dark'],
+    [1366, 768, 30, 6, 'light'],
+    [1280, 720, 12, 2, 'dark'],
+    [820, 1180, 12, 2, 'dark'],
+    [390, 760, 8, 2, 'dark'],
+    [1366, 768, 9, 0, 'dark'],
+  ];
+  const uno = async ([w, h, n, sq, tema]) => {
+    const p = await serata(b, n, sq, { vp: { width: w, height: h } }),
+      nome = `${w}x${h}_${n}_${sq}`;
+    await p.evaluate(
+      ([t, sq]) => {
+        S.tema = t;
+        S.sin.m = sq ? 'squadre' : 'insieme';
+        S.teams.forEach((t, i) => i < 2 && (t.name = ['Quelli del pandoro', 'Zampognari stonati'][i]));
+      },
+      [tema, sq],
+    );
+    const guarda = async (k, f) => {
+      await p.evaluate(f);
+      await att(60);
+      const no = await p.evaluate(() => {
+        const r = [],
+          d = document.scrollingElement;
+        if (d.scrollWidth > innerWidth + 1) r.push('largo ' + d.scrollWidth);
+        if (innerWidth > 1000 && d.scrollHeight > innerHeight + 1 && document.querySelector('.sinquadro')) r.push('alto ' + d.scrollHeight);
+        const q = document.querySelector('#sinq')?.getBoundingClientRect();
+        if (q && innerWidth > 1000 && q.width < innerHeight * 0.44) r.push('quadrante piccolo ' + Math.round(q.width));
+        document.querySelectorAll('#app *').forEach(e => {
+          const b = e.getBoundingClientRect();
+          if (!e.children.length && e.textContent.trim() && b.width && (b.left < -1 || b.right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && !e.closest('.av,svg'))))
+            r.push('fuori: ' + e.textContent.slice(0, 30));
+        });
+        return r;
+      });
+      // quindici squadre senza nemmeno un telefono: trenta pulsanti, la pagina può scorrere
+      if (sq === 15 && k === '6') no.splice(0);
+      T(`${nome} ${k}`, !no.length, no.slice(0, 3));
+      await p.screenshot({ path: `${OUT}/m_${nome}_${k}.png` });
+    };
+    // la coppia più lunga e un indizio lungo
+    const LUNGA = `S.R.i = TESTI.sintonia.reduce((a, x, i) => (x.a.length + x.b.length > TESTI.sintonia[a].a.length + TESTI.sintonia[a].b.length ? i : a), 0);`;
+    await guarda('0', `apri('sintonia'); render()`);
+    // un telefono finto per chi dà l'indizio: gli altri fanno dal computer, il caso con più pulsanti
+    await p.evaluate(`start('sintonia'); { const q = P(S.R.ps[0]); q.tel = 'FINTO'; S.phones.FINTO = { pid: q.id, q: 0 }; } render()`);
+    await guarda('1', `render()`);
+    await guarda('2', `ACT.sinVia(); render()`);
+    await guarda('3', `S.R.s = 2; ${LUNGA} render()`);
+    await guarda('4', `S.tempi.sintonia = 90; S.R.ind = 'Il cugino che vende gli aspirapolvere a Natale'; ACT.sinDetta(); S.R.lan = 620; Lancetta.vista = 620; render()`);
+    await guarda('5', `ACT.sinConf(); render()`);
+    await guarda('6', `G.sintonia.end(S.R); sinAltri(S.R).forEach((t, i) => i % 3 && ACT.sinLato(t.id + '|s')); render()`);
+    await guarda('7', `S.R.t = 700; ACT.sinScopri('ora'); render()`);
+    await guarda('8', `S.R.ord.forEach((t, i) => (S.R.pt[t] = i ? 4 : 11)); S.R.carte = S.R.fatte; ACT.sinN(); $$ = document.querySelector('#festa'); render()`.replace(/\$\$ = [^;]+;/, ''));
+    await p.context().close();
+  };
+  // tre alla volta
+  while (casi.length) await Promise.all(casi.splice(0, 3).map(uno));
+};
+
+(async () => {
+  const b = await L.chromium.launch();
+  if (SOLO.includes('regole')) await regole(b);
+  if (SOLO.includes('telefoni')) await telefoni(b);
+  if (SOLO.includes('misure')) await misure(b);
+  await b.close();
+  console.log(L.err.length ? `!! ${L.err.length} errori` : `Sintonia: tutto a posto, ${fatte} controlli`);
+  process.exit(L.err.length ? 1 : 0);
+})().catch(e => {
+  console.log('!!', e);
+  process.exit(1);
+});

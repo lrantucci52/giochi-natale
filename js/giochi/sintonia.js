@@ -103,12 +103,10 @@ const sinChi = () => {
   const R = S.R,
     c = Lancetta.chi;
   if (P(c)) return `${av(c)}<span>La sposta <b>${N(c)}</b></span>`;
-  const L = R.g === 'sintonia' ? conTel(sinGira(R)).filter(attivo) : [];
-  return L.length
-    ? `${ico('smartphone')}<span>La ${L.length > 1 ? 'spostano' : 'sposta'} <b>${L.length > 4 ? `la squadra${R.ins ? '' : ` ${N(R.team)}`}` : NN(L.map(p => p.id))}</b> dal telefono</span>`
-    : `${ico('eye')}<span>Trascinatela da qui</span>`;
+  // chi può spostarla dal telefono lo dice già la riga accanto
+  return R.g === 'sintonia' && conTel(sinGira(R)).some(attivo) ? '' : `<span>Trascinate la lancetta</span>`;
 };
-const sinIndizio = R => (R.ind ? `<p class="sinind">«${esc(R.ind)}»</p>` : '');
+const sinIndizio = R => (R.ind ? `<p class="sinind ${R.ind.length > 26 ? 'lungo' : ''}">«${esc(R.ind)}»</p>` : '');
 // il quadrante con i due estremi. Il bersaglio entra nella pagina solo quando si scopre
 const sinQuadro = (R, coppia = true) => {
   const x = tx(R),
@@ -156,14 +154,20 @@ const sinTitolo = R => {
       ? v === 4
         ? mid('E una coppia in più da giocare', 'mu')
         : ''
-      : sinAltri(R)
+      : v === 4
+        ? sinAltri(R).length
+          ? mid('Con il centro gli altri non prendono punti', 'mu')
+          : ''
+        : sinAltri(R).length > 3
+        ? mid(Object.keys(R.esito.d).length - (v ? 1 : 0) ? '1 punto a chi ha scelto il lato giusto' : 'Nessuno ha scelto il lato giusto', 'mu')
+        : sinAltri(R)
           .map(t => {
             const l = R.lr[t.id];
             return `<span class="chip nudo t ${R.esito.d[t.id] ? '' : 'sinno'}" style="--h:${t.col}">${esc(t.name)}: ${l ? SIN_LATO[l] : 'niente'}${R.esito.d[t.id] ? '&ensp;<b>+1</b>' : ''}</span>`;
           })
           .join('')
           .replace(/^(.+)$/s, '<div class="row">$1</div>')
-  }${!R.ins && v === 4 && sinAltri(R).length ? mid('Con il centro gli altri non prendono punti', 'mu') : ''}`;
+  }`;
 };
 
 G.sintonia = {
@@ -301,9 +305,9 @@ G.sintonia = {
     });
     sinNuovo(R, ins ? null : R.ord[0]);
   },
-  fa: R => ({ 0: 'comincia', 2: 'pensa a un indizio', 3: 'ferma la lancetta', 4: 'può ripensarci', 5: 'va avanti' })[R.s],
+  fa: R => ({ 0: 'comincia', 2: 'pensa a un indizio', 3: 'sposta la lancetta e la ferma', 4: 'può ripensarci', 5: 'va avanti' })[R.s],
   inTanti: R =>
-    ({ 3: 'Quando siete d’accordo fermatela', 4: 'Potete ancora ripensarci', 5: 'Le altre squadre scelgono da che parte è il centro' })[R.s],
+    ({ 3: 'Spostate la lancetta e fermatela', 4: 'Potete ancora ripensarci', 5: 'Le altre squadre scelgono da che parte è il centro' })[R.s],
   view: R => {
     const a = N(R.ps[0]),
       sq = R.ins ? '' : `la squadra <b>${N(R.team)}</b>`,
