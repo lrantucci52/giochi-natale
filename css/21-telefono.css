@@ -26,6 +26,7 @@ header button:first-child {
 }
 header button .av,
 header .apricm,
+header .p,
 header .libro {
   flex: none;
 }
