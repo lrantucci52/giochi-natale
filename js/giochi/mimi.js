@@ -212,9 +212,9 @@ G.mimi = {
         );
       return mimCampo(
         R,
-        `${mid(`Tempo! Squadra ${N(R.team)}`, 'mu')}${big(punti(mimConta(R, 'si')))}${
+        `${mid(`Tempo! L’ultima era <b>${esc(tx(R).t)}</b>`, 'mu')}${big(punti(mimConta(R, 'si')))}${
           carteUscite(R.usc, TESTI.mimi, MIM_ESITI, 'mimX', 8) || mid('Nessuna parola', 'mu')
-        }${mid(`L’ultima era <b>${esc(tx(R).t)}</b>`, 'mu')}${avanti}`,
+        }${avanti}`,
       );
     }
     return mimCampo(
@@ -243,7 +243,7 @@ G.mimi = {
               R,
               'mimVia',
               '',
-              'Mimi tu',
+              'Ora mimi tu',
               `La parola appare qui. ${S.mim.r ? 'Niente parole.' : 'Bocca chiusa: solo gesti.'}`,
             )
         : attendi('Controlli tu', `Vedrai la parola di ${name(R.ps[0])}. Se parla o indica qualcosa tocchi «Non vale».`);

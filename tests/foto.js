@@ -419,6 +419,18 @@ fs.mkdirSync(O, { recursive: true });
     S.R.s = 3;
     render();
   });
+  for (const m of ['timer', 'crono']) {
+    await f(`mimi_${m}_1prima`, `S.mim.m = '${m}'; S.tempi = {}; apri('mimi'); render()`);
+    await f(`mimi_${m}_2scelte`, `document.querySelector('.altre')?.click()`);
+    await f(`mimi_${m}_3chi`, `start('mimi'); render()`);
+    await f(`mimi_${m}_4gioco`, `S.R.s = 2; clock(S.R.max); ACT.mimE('passo'); render()`);
+    await f(
+      `mimi_${m}_5turno`,
+      `for (let k = 0; k < (mimCrono(S.R) ? 0 : 18); k++) S.R.usc.push({ i: deal('mimi'), e: ['si', 'si', 'no', 'passo'][k % 4] });
+       stop(); if (mimCrono(S.R)) { ACT.mimE('si'); S.R.ms = 834 } S.R.s = 3; render()`,
+    );
+    await f(`mimi_${m}_6fine`, `S.R.s = 9; S.R.w = [S.teams[0].id]; render()`);
+  }
   await f('84conosci', () => {
     S.segreti = 'tel';
     S.con = 'scrivi';
@@ -489,6 +501,7 @@ fs.mkdirSync(O, { recursive: true });
     ACT.go('dadi');
     render();
   });
+  await f('94parole', `S.par.n = 3; ACT.go('parole'); ACT.parN(); render()`);
   await f('95indice', () => {
     S.cat = 'tutti';
     ACT.go('home');

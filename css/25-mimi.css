@@ -135,6 +135,13 @@
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
 }
+/* a fine turno con tante parole, tutto più stretto: «Avanti» deve restare in vista */
+.mimc:has(.fitta) {
+  gap: 0.8rem;
+}
+.mimc:has(.fitta) .big {
+  font-size: 3.2rem;
+}
 /* tante squadre: in fila sotto */
 .mimi.tante {
   grid-template-columns: minmax(0, 1fr);
@@ -271,6 +278,15 @@ div.pescate .pri {
   .mimi.piu .mimsq small,
   .mimi.piu .mimgiri {
     display: none;
+  }
+  .mimris {
+    font-size: 20vw;
+  }
+  .cartello.n3 .big {
+    font-size: 1.9rem;
+  }
+  .cartello.n5 .big {
+    font-size: 1.6rem;
   }
   .pescate .lista > div {
     flex-wrap: wrap;
