@@ -7,7 +7,7 @@ const barreView = (b, folla) => {
   const c = conta(b),
     voti = Object.values(c).sort((x, y) => y - x),
     righe = b.barre === 1 ? b.o.map(([v, t]) => [t, c[v] || 0]) : null,
-    n = Math.min(folla || b.barre === 3 ? 3 : 4, b.o.length, chiVota(b).length),
+    n = Math.min(3, b.o.length, chiVota(b).length),
     L = righe || Array.from({ length: n }, (_, i) => ['?', voti[i] || 0]),
     tetto = Math.max(3, chiVota(b).length / (L.length < 3 ? 1.4 : 2), ...L.map(x => x[1])); // pochi voti non riempiono già tutto
   return `<div class="barre ${righe ? '' : 'anonime'} ${L.length === 2 ? 'alte' : ''} ${b.barre === 3 ? 'sottili' : ''}" role="img" aria-label="Voti arrivati: ${Object.keys(b.v).length}">${L.map(
