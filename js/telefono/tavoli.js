@@ -1,5 +1,5 @@
 // Telefono: schermate con caselle e giochi che si muovono: cartelle della tombola, navi, bomba.
-const vibra = x => navigator.vibrate?.(x); // iPhone non lo permette: lì parla lo schermo
+const vibra = x => !self.velata && navigator.vibrate?.(x); // iPhone non lo permette: lì parla lo schermo
 let ultimo = 0; // ultimo numero della tombola già annunciato
 const disegnoNave = (k, x, tag = 'b', a = {}) => {
   const e = el(tag, { class: 'nave', style: Flotta.area(x), ...a });

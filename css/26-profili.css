@@ -1,0 +1,121 @@
+/* Più persone sullo stesso telefono: in alto le linguette, sotto la pagina di chi ha il telefono adesso */
+.condiviso {
+  gap: 0;
+  height: 100svh;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+}
+.condiviso > :not(#proftab, #profpag, #profcopri) {
+  display: none;
+}
+#proftab {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  padding: 8px max(12px, env(safe-area-inset-right)) 2px max(12px, env(safe-area-inset-left));
+}
+#proftab button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--r-m);
+  color: var(--mu);
+  font-size: 15px;
+  text-align: left;
+}
+#proftab .av {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
+#proftab span:last-child {
+  min-width: 0;
+  line-height: 1.15;
+}
+#proftab b {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#proftab small {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#proftab [aria-pressed="true"] {
+  background: var(--card);
+  color: var(--tx);
+}
+#proftab .tocca {
+  background: var(--acf);
+  color: #fff;
+}
+.solo #proftab {
+  display: none;
+}
+#profpag {
+  position: relative;
+  flex: 1;
+}
+/* le pagine chiuse restano collegate, ma non si vedono e non si toccano */
+#profpag iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  visibility: hidden;
+}
+#profpag .su {
+  visibility: visible;
+}
+#profcopri {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--bg);
+  text-align: center;
+}
+#profcopri[hidden] {
+  display: none;
+}
+.profsono {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 14px;
+}
+.profsono .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 64px;
+}
+.profsono .av {
+  width: 40px;
+  height: 40px;
+}
+.profsono small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.lista .btn.sm2 {
+  flex: none;
+}

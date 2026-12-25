@@ -145,8 +145,9 @@ const chiediCodice = t => {
       },
       'Entra',
       v => {
-        location.hash = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
-        location.reload();
+        const pagina = (dentro ? parent : self).location;
+        pagina.hash = v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        pagina.reload();
       },
     ),
   );

@@ -45,8 +45,12 @@ let codice = decodeURIComponent(location.hash.slice(1))
   mioAv = null,
   voce = 0,
   nuovo = false;
+// più persone sullo stesso telefono (js/telefono/profili.js): questa pagina è nel riquadro di una di loro
+const dentro = self !== top && new URLSearchParams(location.search).has('p');
+let prof = dentro ? new URLSearchParams(location.search).get('p') : '';
 let io = null;
 try {
   io = JSON.parse(localStorage.getItem('giochi-natale-io'));
 } catch {} // nome e avatar dell'ultima volta
-const K = () => 'giochi-natale-tel-' + codice;
+if (prof) io = null; // quelli sono del proprietario del telefono
+const K = () => 'giochi-natale-tel-' + codice + (prof && '-' + prof);
