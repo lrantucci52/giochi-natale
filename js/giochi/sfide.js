@@ -11,7 +11,7 @@ G.sfide = {
   how: [
     'Due sfidanti, la stessa prova, {tempo}.',
     'Prima controllate di avere gli oggetti: se mancano, cambiate prova.',
-    'Alla fine gli altri votano dal telefono chi ha vinto. 2 punti a chi vince, 1 a testa se è parità.',
+    'Alla fine gli altri votano dal telefono chi ha vinto. 2 punti a chi vince, 1 a testa se vince «Parità».',
   ],
   init: R => {
     const t = S.teams.filter(t => team(t.id).length);
@@ -25,6 +25,7 @@ G.sfide = {
         mid(x.p) + (R.s ? '' : `<p class="mu">${x.c === 'niente' ? 'Non serve niente' : 'Serve: ' + x.c}</p>${info(R)}`),
         'l',
       );
+    if (R.s === 'pari') return pariView(R);
     return R.s === 0
       ? `${cast(['Sfidante', 'Sfidante'])}${c}${row(btn('timer', `Via, ${aParole(tempoDi('sfide'))}`, 'pri', tempoDi('sfide')), unaltra())}`
       : R.s === 1
@@ -38,6 +39,7 @@ G.sfide = {
   tel: (R, id) => {
     const [a, b] = R.ps,
       x = tx(R);
+    if (R.s === 'pari') return pariTel(R);
     if (!R.ps.includes(id)) return R.s === 1 ? attendi('Guarda la sfida', 'Alla fine voti chi ha vinto.') : null;
     const contro = `Contro ${name(id === a ? b : a)}`;
     if (R.s < 2)
@@ -75,7 +77,10 @@ G.sfide = {
   chiuso: (R, b) => {
     const c = conta(b),
       [x, y] = R.ps.map(i => c[i] || 0);
-    ACT.sfide(x === y || (c.x || 0) >= Math.max(x, y) ? 'x' : R.ps[x > y ? 0 : 1]);
+    if (!Object.keys(b.v).length) return; // nessun voto: si tocca sulla TV
+    if ((c.x || 0) >= Math.max(x, y)) return ACT.sfide('x');
+    if (x !== y) return ACT.sfide(R.ps[x > y ? 0 : 1]);
+    pariApri(R, { fra: R.ps, poi: 'sfidePari', chi: 'Chi ha vinto?', esito: { uno: 'Vince', piu: '' } });
   },
 };
 
@@ -86,6 +91,10 @@ Object.assign(ACT, {
     if (R.s !== 1) return;
     basta(R);
     G.sfide.end(R);
+  },
+  sfidePari: ([v]) => {
+    S.R.s = 2;
+    ACT.sfide(v);
   },
   sfide: v => {
     ripensabile(S.R);

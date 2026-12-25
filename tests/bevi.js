@@ -300,7 +300,14 @@ const T = (n, c, x = '') => {
     votato(i[4], 'no');
     render();
   }, id);
-  T('la parità vale come sì', await fino(() => S.R.s === 4 && S.R.si === 1), await J(() => S.R));
+  T(
+    'alla pari ci si mette d’accordo',
+    await fino(() => S.R.s === 'pari' && !!app.querySelector('[data-a=pariM]')),
+    await J(() => S.R),
+  );
+  T('e i telefoni lo dicono', await legge(bea, 'Pari: Vale e Non vale'));
+  await J(() => (ACT.pariS('no'), ACT.pariS('si'), ACT.pariOk(), render()));
+  T('vale quello che si è deciso', await fino(() => S.R.s === 4 && S.R.si === 1), await J(() => S.R));
   // sceglie chi chiede
   const scelte = await J(() => {
     S.ok = {};

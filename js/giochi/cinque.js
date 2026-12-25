@@ -21,7 +21,7 @@ G.cinque = {
   how: [
     'Appare la frase e una persona la legge ad alta voce. Il tempo è fermo.',
     'Finito di leggere si preme OK, dal telefono di chi legge o, se non ce l’ha, dal computer: solo allora partono i {tempo}.',
-    'Gli altri votano se le tre risposte valgono, oppure decide uno solo: si sceglie prima. La parità vale come valido.',
+    'Gli altri votano se le tre risposte valgono, oppure decide uno solo: si sceglie prima. Se siete pari vi mettete d’accordo, o moneta.',
     '1 punto a chi ce la fa, mini penitenza a chi sbaglia. Vince la gara chi arriva per primo al traguardo.',
     'Se uno sbaglia, la stessa frase può passare ad altri due, uno alla volta. Le risposte già dette non valgono più.',
   ],
@@ -65,6 +65,7 @@ G.cinque = {
       g = Object.entries(S.gara)
         .filter(x => P(x[0]) || T(x[0]))
         .sort((x, y) => y[1] - x[1]);
+    if (R.s === 'pari') return card(tx(R).t) + pariView(R);
     return R.s === 0
       ? `${cast(['Risponde', okDi('cinque') === 'legge' ? 'Legge e dà l’ok' : 'Legge la frase'])}${btn('step', 'Mostra la frase', 'pri', 1)}${
           g.length
@@ -84,6 +85,7 @@ G.cinque = {
   },
   tel: (R, id) => {
     const [a, b] = R.ps;
+    if (R.s === 'pari') return pariTel(R);
     if (id === b) {
       if (R.s === 0) return pronto(R, 'step', 1, 'Leggi la frase tu', `Risponde ${name(a)}.`, 'Mostra la frase');
       if (R.s === 1)
@@ -152,7 +154,14 @@ G.cinque = {
   },
   chiuso: (R, b) => {
     const c = conta(b);
-    ACT.cinque((c.si || 0) >= (c.no || 0) ? 1 : 0);
+    if (!c.si && !c.no) return; // nessun voto: si tocca «Valido» o «Non valido»
+    if (c.si !== c.no) return ACT.cinque((c.si || 0) > (c.no || 0) ? 1 : 0);
+    pariApri(R, {
+      fra: ['si', 'no'],
+      nomi: { si: 'Valido', no: 'Non valido' },
+      poi: 'cinPari',
+      chi: `Le risposte di ${name(R.ps[0])} valgono?`,
+    });
   },
   end: R => {
     R.s = 3;
@@ -222,6 +231,10 @@ Object.assign(ACT, {
         contro = L.filter(p => cinContro(a).includes(p)); // a squadre prima gli avversari
       R.poi = S.cinP && R.gia.length < 3 && L.length ? fair('cinque', contro.length ? contro : L) : null;
     }
+  },
+  cinPari: ([v]) => {
+    S.R.s = 3;
+    ACT.cinque(v === 'si' ? 1 : 0);
   },
   cinqueR: () => {
     const R = S.R;

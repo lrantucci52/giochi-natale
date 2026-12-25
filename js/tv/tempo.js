@@ -105,6 +105,7 @@ const onTick = () => {
   basta(R);
   if (R.b?.corre) chiudiVoto();
   else if (R.s === 'svela') ACT[R.poi]();
+  else if (R.s === 'pari' && R.pari?.presi) pariFine(R);
   else G[R.g].end(R);
   render({});
 };

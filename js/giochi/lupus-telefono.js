@@ -282,7 +282,7 @@ const lupSchermo = (R, id) => {
       v2: (!R.lv?.ord.includes(id) && { t: 'Gli altri stanno votando', s: 'Sei al ballottaggio: tu non voti.' }) ||
         lupAttende(R, id) || { t: 'Si vota', s: R.cv ? 'Al tre indica chi mandare al rogo.' : 'Guarda la TV.' },
       esito: { t: 'Voto chiuso', s: 'I voti sono sulla TV.' },
-      moneta: { t: 'Pari merito', s: 'Decide la sorte: guarda la TV.' },
+      pari: R.pari && pariTel(R),
       unico: { t: sos ? 'Rogo o grazia?' : 'Si vota', s: sos ? 'Decidono gli altri.' : 'Guarda la TV.' },
       rogo: {
         t: 'Sei ancora in gioco',
@@ -316,6 +316,9 @@ Object.assign(G.lupus, {
   },
   // di notte anche i telefoni sono scuri, tutti uguali
   tel: (R, id) => {
+    // racconta il sito: la parità la chiude l'admin, dal telefono o dal computer
+    if (R.s === 'pari' && lupTel() && Comando.admin() === id && Comando.puo(id))
+      return { v: 'guida', k: `pa${R.id}.${R.L.notte}`, ...guida(R), leggi: '' };
     const s = lupSchermo(R, id);
     if (['ruoli', 'notte', 'strega'].includes(R.s)) return { ...s, notte: 1 };
     const b = s.v === 'attesa' && lupAdmin(R, id);

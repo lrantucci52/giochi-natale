@@ -54,6 +54,7 @@ js/tv/                 la TV
   scena dadi           il 3D scritto da noi (WebGL2, senza librerie) e i dadi
   scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
+  pari                 la parità in un voto: ci si mette d’accordo, oppure decide la moneta (uguale in tutti i giochi)
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
   missione ruota foto  sfida segreta, ruota, foto dei meme
   parole-caso          Parole a caso: una o più parole per i giochi a voce, sulla TV o su un telefono solo
@@ -134,6 +135,7 @@ node tests/ripresa.js                        «Serata di prima» e copia su file
 node tests/profili.js                        Due persone sullo stesso telefono: voti, carte, segreti divisi, il telefono scarico che torna
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/arbitro-poker.js 40 · arbitro-scopa.js 200 · arbitro-burraco.js 200    un arbitro a parte rifà ogni conto e lo confronta con il sito
+node tests/pari.js                           la parità: accordo, moneta, sorteggio, chi se ne va, pagina ricaricata
 node tests/arbitro-voti.js 100                i giochi a voto e a punti: 20 giochi, voti a caso, conti rifatti dal regolamento; estrazioni, sorsi e tempo per decidere
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure

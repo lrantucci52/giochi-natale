@@ -32,6 +32,21 @@ const QUANTE = +process.argv[2] || 150;
         ACT[R.poi]();
       }
     };
+    // alla pari: ci si mette d'accordo o si tira a sorte. Restituisce chi è uscito, o niente se il gioco non l'ha chiesto
+    const decide = (R, fra) => {
+      if (R.s !== 'pari' || [...R.pari.fra].sort().join() !== [...fra].sort().join())
+        return void errori.push(R.g + ': parità non chiesta');
+      if (caso(2)) {
+        const x = fra[caso(2)];
+        ACT.pariS(x);
+        ACT.pariOk();
+        return x;
+      }
+      ACT.pariM();
+      const [x] = R.pari.presi;
+      pariFine(R);
+      return x;
+    };
     // votano quasi tutti; torna i voti presi per buoni
     const vota = (R, che) => {
       const v = {};
@@ -240,7 +255,7 @@ const QUANTE = +process.argv[2] || 150;
         3,
         (R, dai) => {
           ACT.bombaV();
-          for (let k = caso(9); k--;) {
+          for (let k = caso(9); k--; ) {
             const da = R.ha;
             ACT.bombaP(R.mosse);
             if (R.ha === da) errori.push('bomba: resta alla stessa persona');
@@ -263,7 +278,10 @@ const QUANTE = +process.argv[2] || 150;
             y = Object.values(v).filter(i => i === z).length;
           if (a in v || z in v) errori.push('sfide: vota chi gioca');
           const pari = Object.values(v).filter(i => i === 'x').length;
-          if (x === y || pari >= Math.max(x, y)) (dai(a, 1), dai(z, 1));
+          if (!Object.keys(v).length)
+            (ACT.sfide(a), dai(a, 2)); // nessun voto: si tocca sulla TV
+          else if (pari >= Math.max(x, y)) (dai(a, 1), dai(z, 1));
+          else if (x === y) dai(decide(R, [a, z]), 2);
           else dai(x > y ? a : z, 2);
           return [R.ps, v];
         },
@@ -280,7 +298,8 @@ const QUANTE = +process.argv[2] || 150;
             si = Object.values(v).filter(x => x === 'si').length,
             no = Object.values(v).length - si;
           if (a in v) errori.push('cinque: si giudica da solo');
-          if (si >= no) dai(a, 1);
+          if (!Object.keys(v).length) (ACT.cinque(1), dai(a, 1));
+          else if (si === no ? decide(R, ['si', 'no']) === 'si' : si > no) dai(a, 1);
           return v;
         },
       ],
@@ -297,7 +316,8 @@ const QUANTE = +process.argv[2] || 150;
             si = Object.values(v).filter(x => x === 'si').length,
             no = Object.values(v).length - si;
           if (z in v) errori.push('bevi: si giudica da solo');
-          if (si >= no) dai(z, 1);
+          if (!Object.keys(v).length) (ACT.beviG(1), dai(z, 1));
+          else if (si === no ? decide(R, ['si', 'no']) === 'si' : si > no) dai(z, 1);
           return v;
         },
       ],

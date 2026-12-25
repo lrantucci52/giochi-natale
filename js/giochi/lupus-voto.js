@@ -1,14 +1,14 @@
 // Lupus, il voto del villaggio. Prima i sospettati, poi (se si è scelto) le difese e il ballottaggio a due.
 // LE REGOLE, in un posto solo (lupConta):
-// - con il ballottaggio ci vanno sempre in due: i più votati. Se per un posto ci sono più nomi alla pari decide la sorte,
-//   con la stessa probabilità per tutti: una moneta se sono due, un sorteggio se sono di più;
+// - con il ballottaggio ci vanno sempre in due: i più votati. Se per un posto ci sono più nomi alla pari ci si mette d'accordo,
+//   oppure decide la sorte con la stessa probabilità per tutti: una moneta se sono due, un sorteggio se sono di più (js/tv/pari.js);
 // - senza ballottaggio esce subito il più votato; se in testa sono alla pari, o c'è il nome del gufo, si fa il ballottaggio;
-// - se ogni giorno deve uscire qualcuno, la parità al ballottaggio la decide la moneta; se no la parità salva tutti,
+// - se ogni giorno deve uscire qualcuno, anche la parità al ballottaggio si decide così; se no la parità salva tutti,
 //   e nel primo voto c'è anche «Nessuno», che vince se è il più votato o è alla pari con il primo;
 // - il nome del gufo si dice a voto chiuso e va al ballottaggio comunque: se ha vinto «Nessuno» ci va da solo, rogo o grazia;
 // - al ballottaggio non votano mai i due sospettati: se resta una persona sola decide lei.
 // R.fase 'v1' sospettati, 'v2' rogo. R.lv il voto in corso: { ord chi vota, i a chi tocca, v chi ha votato chi, o i nomi, modo, ult l'ultimo voto }.
-// R.ct i voti contati, R.sos chi è al ballottaggio, R.d quante difese sono finite, R.mon l'estrazione { fra, presi, poi }.
+// R.ct i voti contati, R.sos chi è al ballottaggio, R.d quante difese sono finite, R.pari la parità da decidere, per 'dif' o per 'rogo'.
 // R.cv conteggio per alzata di mano: { o nomi, v voti segnati, max }.
 const NESSUNO = 'nessuno';
 const nomeV = i => (i === NESSUNO ? 'Nessuno' : name(i));
@@ -31,7 +31,7 @@ const lupVota = (R, fase, who, o) => {
   R.fase = R.s = fase;
   R.b = R.cv = null;
   R.lv = { ord: who, i: 0, v: {}, o, modo, testo };
-  if (!who.length) return lupChiuso(R); // non è rimasto nessuno che può votare: decide la sorte
+  if (!who.length) return lupChiuso(R); // non è rimasto nessuno che può votare: d'accordo o a sorte
   if (modo === 'turno') return lupTocca(R);
   // tutti insieme: dal telefono se ce l'hanno tutti; se no si indica con il dito e si contano i voti toccando i nomi
   if (lupTel() || who.every(tel) || S.prova) apriVoto(R, { ...testo, nomi: 1, noself: 1, who, o: o.map(i => [i, nomeV(i)]) });
@@ -82,7 +82,7 @@ const lupConta = (R, c) => {
   }
   if (R.fase === 'v2') {
     const [a, b] = R.sos;
-    if (b && v(a) === v(b)) return forza ? lupSorte(R, R.sos, 1, 'rogo') : ACT.rogo('', 'pari');
+    if (b && v(a) === v(b)) return forza ? lupPari(R, R.sos, 1, 'rogo') : ACT.rogo('', 'pari');
     return ACT.rogo(!b || v(a) > v(b) ? a : b);
   }
   let nomi = L.vivi.filter(v);
@@ -100,19 +100,24 @@ const lupConta = (R, c) => {
     const m = Math.max(...nomi.map(v)),
       g = nomi.filter(i => v(i) === m),
       posti = 2 - R.sos.length;
-    if (g.length > posti) return lupSorte(R, g, posti, 'dif');
+    if (g.length > posti) return lupPari(R, g, posti, 'dif');
     R.sos.push(...g);
     nomi = nomi.filter(i => !g.includes(i));
   }
   lupSospetti(R);
 };
-// alla pari: posti estratti tra i nomi di fra, tutti con la stessa probabilità
-const SORTE = 5;
-const lupSorte = (R, fra, posti, poi) => {
-  R.mon = { fra: [...fra], presi: mix(fra).slice(0, posti), poi };
-  R.s = 'moneta';
-  dico(R, racconta(fra.length > 2 ? 'sorteggio' : 'moneta'));
-  clock(SORTE);
+// alla pari: il villaggio si mette d'accordo sui nomi che servono, se no si tira a sorte (js/tv/pari.js). per: 'dif' ballottaggio, 'rogo'
+const lupPari = (R, fra, posti, per) => {
+  const rogo = per === 'rogo';
+  pariApri(R, {
+    fra,
+    posti,
+    per,
+    poi: 'lupPresi',
+    chi: rogo ? 'Chi va al rogo?' : R.sos.length ? `Chi va al ballottaggio con ${name(R.sos[0])}?` : 'Chi va al ballottaggio?',
+    esito: rogo ? { uno: 'Al rogo va', piu: '' } : { uno: 'Al ballottaggio va', piu: 'Al ballottaggio vanno' },
+  });
+  dico(R, racconta('pari'));
 };
 // grazia: è rimasto un nome solo perché l'altro ha lasciato la partita, e nessuno l'ha scelto da solo
 const lupSospetti = (R, grazia) => {
@@ -156,16 +161,16 @@ const lupUscito = (R, f) => {
     if (R.b.turno && !resta(R.b.who[0])) lupTocca(R);
     return;
   }
-  if (R.s === 'moneta' && R.mon.poi === 'dif' && !R.mon.fra.every(resta)) {
+  if (R.s === 'pari' && R.pari.per === 'dif' && ![...R.pari.fra, ...R.sos].every(resta)) {
     f.forEach(i => delete R.ct[i]);
     return lupConta(R, R.ct);
   }
-  if (!R.sos || !['dif', 'v2', 'esito', 'unico', 'moneta'].includes(R.s)) return;
+  if (!R.sos || !['dif', 'v2', 'esito', 'unico', 'pari'].includes(R.s)) return;
   if (R.sos.every(resta)) {
     if (R.b?.turno && !resta(R.b.who[0])) lupTocca(R);
     return;
   }
-  R.b = R.cv = null;
+  R.b = R.cv = R.pari = null;
   basta(R);
   R.sos = R.sos.filter(resta);
   lupSospetti(R, 1);
@@ -250,23 +255,6 @@ const contaView = R =>
     )}</div>${row(btn('contaF', `Conferma: ${R.cv.v.length} ${R.cv.v.length === 1 ? 'voto' : 'voti'} su ${R.cv.max}`, R.cv.v.length ? 'pri' : ''), R.cv.v.length ? btn('contaX', 'Togli l’ultimo', 'sm') : '')}`;
 const nomiCv = R => R.cv.o.filter(i => i === NESSUNO || vivo(R, i));
 const quantiV = (R, i) => R.cv.v.filter(x => x === i).length;
-// la moneta gira e si ferma sul nome estratto. Se la pagina si ridisegna a metà, riprende dal punto giusto
-const monetaView = R => {
-  const { fra, presi, poi } = R.mon,
-    passati = Math.max(0, SORTE - ((R.rest ?? R.end - Date.now()) || 0) / 1000),
-    da = `--da:${(-passati).toFixed(1)}s`,
-    esito =
-      poi === 'rogo'
-        ? `Al rogo va ${N(presi[0])}`
-        : presi.length > 1
-          ? `Al ballottaggio vanno ${NN(presi)}`
-          : `Al ballottaggio${R.sos.length ? ` con ${N(R.sos[0])}` : ''} va ${N(presi[0])}`;
-  return `${big('Pari merito', 'l')}${storia(R)}${
-    fra.length === 2
-      ? `<div class="testacroce" style="${da}"><div class="moneta ${presi[0] === fra[0] ? 'testa' : 'croce'}"><span>${av(fra[0])}<b>${N(fra[0])}</b></span><span>${av(fra[1])}<b>${N(fra[1])}</b></span></div></div>`
-      : `<div class="estrai ${fra.length > 8 ? 'tanti' : ''}" style="${da};--n:${fra.length}">${fra.map((i, k) => `<div class="${presi.includes(i) ? 'preso' : ''}" style="--k:${k}">${av(i)}<b>${N(i)}</b></div>`).join('')}</div>`
-  }<p class="big l dopoSorte" style="${da}">${esito}</p>${mid(fra.length === 2 ? 'Metà probabilità a testa' : 'Stessa probabilità per tutti', 'mu')}`;
-};
 const lupVotoView = R => {
   const L = R.L,
     voto = () => (R.cv ? contaView(R) : R.b ? votoLive(R) : ''),
@@ -294,7 +282,7 @@ const lupVotoView = R => {
     return `${big('Chi va al rogo?', 'l')}${R.b?.turno ? '' : mid(R.lv.ord.length === 1 ? `Decide <b>${N(R.lv.ord[0])}</b>: può votare solo chi non è al ballottaggio.` : `Votano gli altri, non ${NN(R.sos)}.`, 'mu')}${voto()}`;
   if (R.s === 'unico')
     return `${big(`${N(R.sos[0])}: rogo o grazia?`, 'l')}${storia(R)}${facce('')}${R.b ? votoView(R) : `${mid(`Votano gli altri ${lupSchede() ? 'con un biglietto piegato' : 'per alzata di mano'}. In parità, grazia.`)}${row(btn('lupUn', 'Rogo', 'pri', 'rogo'), btn('lupUn', 'Grazia', '', 'grazia'))}`}`;
-  return monetaView(R);
+  return pariView(R);
 };
 // dopo ogni disegno si muove solo quello che è appena cambiato: il voto che arriva e il livello che sale
 const lupMosse = { k: '', visti: new Set(), alti: {} };
@@ -337,11 +325,11 @@ Object.assign(ACT, {
   lupEs: () => {
     if (S.R.s === 'esito') lupConta(S.R, S.R.ct);
   },
-  lupMon: () => {
+  // chi è uscito dalla parità: con due al ballottaggio finale va al rogo, prima prende i posti che restano
+  lupPresi: presi => {
     const R = S.R;
-    if (R.s !== 'moneta') return;
-    const { presi, poi } = R.mon;
-    if (poi === 'rogo') return ACT.rogo(presi[0]);
+    if (R.s !== 'pari') return;
+    if (R.fase === 'v2') return ACT.rogo(presi[0]);
     R.sos.push(...presi);
     lupSospetti(R);
   },
