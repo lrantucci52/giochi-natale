@@ -151,7 +151,7 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  padding: 0.7rem 1.1rem;
+  padding: 0.55rem 1.1rem;
   border-radius: var(--r-m);
   background: var(--card);
   text-align: left;

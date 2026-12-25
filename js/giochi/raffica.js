@@ -8,7 +8,9 @@ const RAF_N = 8,
   RAF_TAVOLA = 8; // quante categorie si vedono per volta
 const rafASq = () => (S.raf.m ? S.raf.m === 'sq' : presenti().length > 8);
 const rafLati = R =>
-  R.aSq ? S.teams.filter(t => team(t.id).length > 1).map(t => t.id) : [...new Set([...R.ord, ...here().map(p => p.id)])].filter(i => P(i) && !P(i).off);
+  R.aSq
+    ? S.teams.filter(t => team(t.id).length > 1).map(t => t.id)
+    : [...new Set([...R.ord, ...here().map(p => p.id)])].filter(i => P(i) && !P(i).off);
 // quanti turni a testa se lo decidiamo noi: una partita dura circa un quarto d’ora
 const rafGiri = n => S.raf.g || (n < 3 ? 3 : n < 6 ? 2 : 1);
 const rafPersone = R => (R.aSq ? team(R.chi).map(p => p.id) : [R.chi]);
@@ -55,7 +57,20 @@ const rafDopo = R => {
   return R.ord.filter(i => L.includes(i) && (R.giri[i] || 0) < R.per).sort((a, b) => (R.giri[a] || 0) - (R.giri[b] || 0))[0];
 };
 const rafNuovo = R => {
-  Object.assign(R, { chi: rafDopo(R), s: 0, cat: null, L: [], e: [], coda: [], prima: null, scorsa: null, spin: 1, pre: null, resto: 0, cam: null });
+  Object.assign(R, {
+    chi: rafDopo(R),
+    s: 0,
+    cat: null,
+    L: [],
+    e: [],
+    coda: [],
+    prima: null,
+    scorsa: null,
+    spin: 1,
+    pre: null,
+    resto: 0,
+    cam: null,
+  });
   R.q++;
   R.ps = [chiLegge(R, rafPersone(R))];
   rafTavola(R);
@@ -80,7 +95,10 @@ const rafScritta = (R, k) => {
 };
 const rafSchede = R =>
   `<div class="rafcat">${R.tav
-    .map(k => `<button data-a="rafC" data-v="${k}" style="--h:${COL[k % COL.length]}">${ico(RAF_K[k][1])}<b>${RAF_K[k][0]}</b></button>`)
+    .map(
+      k =>
+        `<button data-a="rafC" data-v="${k}" style="--h:${COL[k % COL.length]}">${ico(RAF_K[k][1])}<b>${RAF_K[k][0]}</b></button>`,
+    )
     .join('')}</div>`;
 G.raffica = {
   n: 'Otto al volo',
@@ -160,12 +178,16 @@ G.raffica = {
     R.ord.forEach(i => ((R.pt[i] = 0), (R.tm[i] = 0)));
     rafNuovo(R);
   },
-  fa: R => (R.s === 2 ? 'legge e segna' : R.s === 0 && R.cat == null ? 'sceglie la categoria' : R.s === 0 ? 'dà il via' : 'va avanti'),
+  fa: R =>
+    R.s === 2 ? 'legge e segna' : R.s === 0 && R.cat == null ? 'sceglie la categoria' : R.s === 0 ? 'dà il via' : 'va avanti',
   inTanti: R => R.s === 0 && 'Scegliete la categoria',
   view: R => {
     if (R.s === 9) return classTView(R);
     const chi = `<div class="rafchi">${R.aSq ? '' : av(R.chi)}<b ${R.aSq ? `class="t" style="--h:${T(R.chi)?.col}"` : ''}>${N(R.chi)}</b></div>`,
-      nome = R.cat == null ? '' : `<p class="rafnome" style="--h:${COL[R.cat % COL.length]}">${ico(RAF_K[R.cat][1])}${RAF_K[R.cat][0]}</p>`;
+      nome =
+        R.cat == null
+          ? ''
+          : `<p class="rafnome" style="--h:${COL[R.cat % COL.length]}">${ico(RAF_K[R.cat][1])}${RAF_K[R.cat][0]}</p>`;
     if (R.s === 0 && R.cat == null)
       return `<div class="rafturno">${chi}${mid(R.sceglie ? `La categoria la sceglie <b>${N(R.ps[0])}</b>` : R.aSq ? 'Scegliete una categoria' : 'Scegli una categoria')}</div>${rafSchede(R)}${Object.values(R.giri).some(Boolean) ? classT(R, 8) : ''}`;
     if (R.s === 0)
@@ -174,13 +196,21 @@ G.raffica = {
     if (R.s === 2)
       return `<div class="rafturno">${chi}${nome}</div>${time()}${rafRiga(R)}${R.scorsa == null ? mid(`Legge <b>${N(R.ps[0])}</b>`, 'mu') : rafScritta(R, R.scorsa)}${row(btn('rafE1', 'Giusta', 'ok', 'si'), btn('rafE1', 'Sbagliata', '', 'no'), R.coda.length > 1 ? btn('rafE1', 'Passo', '', 'passo') : '', R.prima && segnaQui(R, rafPorta(R)) ? altro(btn('rafU', ico('undo-2') + 'Annulla l’ultima', 'sm')) : '')}`;
     const restano = rafRestano(R);
-    return `<div class="rafturno">${chi}<p class="rafvoto"><b>${rafPunti(R)}</b> ${R.meno ? (rafPunti(R) === 1 ? 'punto' : 'punti') : `su ${R.L.length}`}</p></div><div class="raflista">${R.L.map((i, k) => {
-      const x = TESTI.raffica[i];
-      return `<button class="${R.e[k] || 'nulla'}" data-a="rafX" data-v="${k}" aria-label="${esc(x.t)} ${esc(x.c)}. ${{ si: 'Giusta', no: 'Sbagliata' }[R.e[k]] || 'Non risposta'}. Tocca per cambiare">${ico({ si: 'check', no: 'x' }[R.e[k]] || 'minus')}<span>${esc(x.t)}<b>${esc(x.c)}</b></span></button>`;
-    }).join('')}</div>${mid(`${R.uso < R.len * 10 ? `Finite in ${rafOra(R.uso)}. ` : ''}Non siete d’accordo? Toccate la domanda per correggerla`, 'mu')}${btn('rafN', restano ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
+    return `<div class="rafturno">${chi}<p class="rafvoto"><b>${rafPunti(R)}</b> ${R.meno ? (rafPunti(R) === 1 ? 'punto' : 'punti') : `su ${R.L.length}`}</p></div><div class="raflista">${R.L.map(
+      (i, k) => {
+        const x = TESTI.raffica[i],
+          com = { si: 'giusta', no: 'sbagliata' }[R.e[k]] || 'non risposta';
+        return `<button class="${R.e[k] || 'nulla'}" data-a="rafX" data-v="${k}" data-tel="${esc(x.c)}: ${com}" aria-label="${esc(x.t)} ${esc(x.c)}. Segnata come ${com}. Tocca per cambiare">${ico({ si: 'check', no: 'x' }[R.e[k]] || 'minus')}<span>${esc(x.t)}<b>${esc(x.c)}</b></span></button>`;
+      },
+    ).join(
+      '',
+    )}</div>${mid(`${R.uso < R.len * 10 ? `Finite in ${rafOra(R.uso)}. ` : ''}Non siete d’accordo? Toccate la domanda per correggerla`, 'mu')}${btn('rafN', restano ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
   tel: (R, id) => {
-    if (R.s > 2) return R.s === 9 ? null : attendi(`${name(R.chi)}: ${rafPunti(R)} ${R.meno ? 'punti' : `su ${R.L.length}`}`, 'Le risposte sono sulla TV.');
+    if (R.s > 2)
+      return R.s === 9
+        ? null
+        : attendi(`${name(R.chi)}: ${rafPunti(R)} ${R.meno ? 'punti' : `su ${R.L.length}`}`, 'Le risposte sono sulla TV.');
     const suoi = rafPersone(R),
       f = rafPorta(R),
       legge = !!f?.su.includes(id);
@@ -201,7 +231,13 @@ G.raffica = {
     if (R.s < 2)
       return (
         portaPassa(f, id, [R.ps[0]]) ||
-        pronto(R, 'rafVia', '', `Leggi per ${name(R.chi)}`, 'Leggi ad alta voce e segna subito. La risposta giusta è sotto la domanda.')
+        pronto(
+          R,
+          'rafVia',
+          '',
+          `Leggi per ${name(R.chi)}`,
+          'Leggi ad alta voce e segna subito. La risposta giusta è sotto la domanda.',
+        )
       );
     const k = R.coda[0],
       x = TESTI.raffica[R.L[k]];
@@ -215,7 +251,10 @@ G.raffica = {
         ['rafE1', 'si', 'Giusta', 'ok'],
         ['rafE1', 'no', 'Sbagliata', 'pri'],
       ],
-      b2: [...(R.coda.length > 1 ? [['rafE1', 'passo', 'Passo', '']] : []), ...(R.prima ? [['rafU', '', 'Annulla l’ultima', 'lieve']] : [])],
+      b2: [
+        ...(R.coda.length > 1 ? [['rafE1', 'passo', 'Passo', '']] : []),
+        ...(R.prima ? [['rafU', '', 'Annulla l’ultima', 'lieve']] : []),
+      ],
     };
   },
   mio: (R, id) => classTMio(R, id),

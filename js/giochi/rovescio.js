@@ -8,11 +8,20 @@ const ROV_TEMPI = { 21: 150, 15: 110, 10: 70 }; // quante domande in quanti seco
 const rovN = () => (ROV_TEMPI[S.rov.n] ? S.rov.n : 21);
 const rovPorta = R => porta([R.ps[0]], [R.chi]);
 const rovDopo = R => R.ord.find(i => P(i) && !P(i).off && !(i in R.pt));
+// quando le domande finiscono si ricomincia: nella stessa fila non ne torna una già messa
+const rovPesca = n => {
+  const L = [];
+  for (let giri = 0; L.length < n; giri++) {
+    const i = deal('rovescio');
+    if (giri > n * 3 || !L.includes(i)) L.push(i);
+  }
+  return L;
+};
 const rovNuovo = R => {
   R.q++;
   Object.assign(R, { chi: rovDopo(R), s: 0, pre: null, resto: 0, cam: null, spin: 1, mosse: 0 });
   R.ps = [chiLegge(R, [R.chi])];
-  Object.assign(R, { L: Array.from({ length: R.n }, () => deal('rovescio')), k: 0, top: 0, topT: 0, giu: [], ult: null, prima: null });
+  Object.assign(R, { L: rovPesca(R.n), k: 0, top: 0, topT: 0, giu: [], ult: null, prima: null });
   R.or = R.L.map(() => rnd(2));
 };
 const rovUsati = R => Math.round((R.len * 1000 - (R.rest ?? Math.max(0, R.end - Date.now()))) / 100);
@@ -22,7 +31,8 @@ const rovChiude = R => {
 };
 const rovFila = R =>
   `<div class="rovfila" role="img" aria-label="${R.k} di fila su ${R.L.length}, la più lunga ${R.top}">${R.L.map(
-    (_, i) => `<i class="${i < (R.s === 3 ? R.top : R.k) ? 'si' : ''} ${i === R.top - 1 && R.s === 2 && R.k < R.top ? 'meta' : ''}"></i>`,
+    (_, i) =>
+      `<i class="${i < (R.s === 3 ? R.top : R.k) ? 'si' : ''} ${i === R.top - 1 && R.s === 2 && R.k < R.top ? 'meta' : ''}"></i>`,
   ).join('')}</div>`;
 const rovUltima = R => {
   const x = TESTI.rovescio[R.L[R.ult.i]],

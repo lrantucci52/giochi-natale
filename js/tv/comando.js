@@ -131,6 +131,7 @@ const Comando = {
     );
   },
   testo(e) {
+    if (e.dataset.tel) return e.dataset.tel; // scritto apposta per il telefono, più corto
     // senza la pagina intorno non si capirebbe di chi si parla: si legge il nome intero
     if (e.dataset.a === 'persA') return persA ? 'Torna alle persone' : name(e.dataset.v);
     if (['telSi', 'telNo'].includes(e.dataset.a)) {
