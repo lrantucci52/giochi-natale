@@ -7,6 +7,7 @@ const L = require('./lib'),
 // quello che cambia da solo (secondi che scorrono, avvisi) non conta
 const pulito = t =>
   t
+    .replace(/^[\s\S]*?(?=Se finisse adesso|Nessuno ha giocato)/, '') // Schedina: il campo e la telecronaca riprendono dall'ultimo gol
     .replace(/\d+:\d\d|\b\d+\s*(secondi|secondo|s)\b/g, '#')
     .replace(/\s+/g, ' ')
     .trim();

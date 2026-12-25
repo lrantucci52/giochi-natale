@@ -136,6 +136,10 @@ const MOMENTI = {
       `/Spara/.test(m.innerText)&&!!m.querySelector('.mare')`,
     ],
   ],
+  schedina: [
+    [`R.s==='punta'`, `m.querySelectorAll('.segnisch [aria-pressed=true]').length>1&&!!m.querySelector('.fondosch b')`],
+    [`R.s==='gioca'&&R.e>1&&app.querySelector('canvas')&&Campo.u>0.9&&Campo.u<2&&schVincenti(R).length`, null],
+  ],
   cavalli: [
     [`R.s==='punta'&&app.querySelector('canvas')`, `m.querySelectorAll('.puntate button').length>3`],
     [`R.s==='corsa'&&app.querySelector('canvas')&&/comando|testa|davanti/.test(app.innerText)`, null],
@@ -205,6 +209,7 @@ const ASPETTA = {
   impostore: `R.s===2`,
   sfide: `R.s===2`,
   cavalli: `R.s==='punta'`,
+  schedina: `R.s==='punta'`,
 };
 const fermi = (tel, on) =>
   Promise.all(

@@ -7,7 +7,7 @@ const TIPI = {
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
+  sfide: ['Sfide veloci', ['schedina', 'cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
@@ -47,6 +47,7 @@ const FRASI_G = {
   tressette: 'Si risponde al seme e si contano i terzi: a coppie, in 2, o a perdere',
   navale: 'Trovate e affondate le navi dell’altra squadra',
   cavalli: 'Puntate su un cavallo e fate il tifo: chi perde beve un sorso',
+  schedina: 'Pronosticate le partite dal telefono, poi guardatele sulla TV',
   bomba: 'Di’ una cosa giusta e passala prima che scoppi',
   cinque: 'Tre risposte in cinque secondi',
   stress: 'Cinque domande facili mentre uno ti disturba',
@@ -96,6 +97,7 @@ const DURATE = {
   burraco: 20,
   navale: 20,
   cavalli: 5,
+  schedina: 10,
   bomba: 5,
   cinque: 10,
   stress: 10,
@@ -134,7 +136,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

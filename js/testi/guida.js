@@ -106,6 +106,7 @@ const GUIDA = {
     'Il capitano mette le navi dove vuole, dal telefono. Gli altri non le vedono.',
     'A turno si tocca una casella e si spara. Vince chi affonda tutta la flotta.',
   ],
+  schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
   cavalli: ['Punta su un cavallo. Quello che vince meno spesso vale più punti.', 'TV: Poi si corre, e si fa il tifo.'],
   bomba: [
     'Hai la bomba: di’ una cosa della categoria, poi tocca «Passa».',

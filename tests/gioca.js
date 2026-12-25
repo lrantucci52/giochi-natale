@@ -16,7 +16,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scopone', 'poker', 'burraco'];
 (async () => {
   const b = await L.chromium.launch();
-  const p = await L.tv(b, { calm: !!process.env.GUIDA && process.env.G !== 'cavalli' });
+  const p = await L.tv(b, { calm: !!process.env.GUIDA && !['cavalli', 'schedina'].includes(process.env.G) });
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.LUCE)
@@ -365,6 +365,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click('cavP', x[Math.floor(Math.random() * x.length)][1]);
       return;
     }
+    if (g === 'schedina' && st.s === 'punta' && st.a.some(x => x[0] === 'schP')) {
+      const ok = st.a.find(x => x[0] === 'schOk'),
+        L = st.a.filter(x => x[0] === 'schP'),
+        x = ok && Math.random() < 0.5 ? ok : L[Math.floor(Math.random() * L.length)];
+      await click(x[0], x[1]);
+      return;
+    }
     if (st.b) {
       if (st.man) {
         const f = await p.$('#manI');
@@ -472,6 +479,15 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         Pista.t += 2.5;
         Pista.muovi();
       });
+      await p.clock.runFor(40);
+      return 'attesa';
+    }
+    // La Schedina: come la corsa, si guarda a salti; chi è senza telefono la fa sulla TV
+    if (g === 'schedina' && st.s === 'gioca') {
+      await p.evaluate(n => {
+        for (let i = 0; i < n && S.R?.s === 'gioca'; i++) Campo.avanti(S.R, 0.05);
+        Campo.muovi();
+      }, process.env.GUIDA ? 14 : 40);
       await p.clock.runFor(40);
       return 'attesa';
     }
@@ -782,7 +798,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200 }[g] || 60)) {
+          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200, schedina: 200 }[g] || 60)) {
             for (const [i, f] of tel.entries())
               if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(await f.innerText('#m')))
                 await f.screenshot({ path: `${OUT}/fermo${i}.png` });

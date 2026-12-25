@@ -132,6 +132,10 @@ const F = {
     ['party_popper', 185, 215, 220, -10],
     ['boxing_glove', 360, 230, 295, 6],
   ],
+  schedina: [
+    ['receipt', 195, 205, 270, -8],
+    ['soccer_ball', 385, 260, 230, 6],
+  ],
   cavalli: [
     ['chequered_flag', 180, 200, 230, -10],
     ['horse_face', 355, 235, 300, 4],

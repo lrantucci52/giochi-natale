@@ -99,6 +99,20 @@ module.exports = () => {
     return L;
   };
   const SEGRETI = {
+    // il risultato è già estratto quando si comincia: finché non si arriva a quel minuto nessuno lo può sapere
+    schedina: R =>
+      R.s === 'gioca' && R.e < R.via.length - 1
+        ? [
+            {
+              che: 'i gol che devono ancora arrivare',
+              vede: [],
+              fa: r => {
+                r.via.slice(r.e + 1).forEach(x => (x.e = x.e === 'gol' ? 'palo' : 'gol'));
+                r.m.forEach(m => (m.ris = [m.ris[1] + 2, m.ris[0]]));
+              },
+            },
+          ]
+        : [],
     vero: R =>
       R.ver != null && [0, 1, 2, 3, 'svela'].includes(R.s)
         ? [

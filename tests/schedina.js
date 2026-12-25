@@ -1,0 +1,378 @@
+// Schedina: quote vere, risultati e copione, giocate dal telefono e a voce, punti, chi beve, giornate, pagina ricaricata a metà partita, misure.
+const L = require('./lib'),
+  OUT = (process.env.OUT || __dirname + '/out') + '/';
+let ok = 0;
+const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : ' NO', n, v ? '' : x));
+(async () => {
+  const b = await L.chromium.launch(),
+    p = await L.tv(b),
+    J = (f, a) => p.evaluate(f, a),
+    cod = await J(() => S.net.codice),
+    fino = (f, a, t = 8000) =>
+      p.waitForFunction(f, a, { timeout: t, polling: 60 }).then(
+        () => true,
+        () => false,
+      );
+  /* LE QUOTE: conti rifatti qui, senza le funzioni del sito */
+  const conti = await J(() => {
+    const no = [],
+      fatt = n => (n < 2 ? 1 : n * fatt(n - 1)),
+      poi = (l, k) => (Math.exp(-l) * l ** k) / fatt(k),
+      giusto = { 1: (a, b) => a > b, X: (a, b) => a === b, 2: (a, b) => b > a, G: (a, b) => a * b > 0, N: (a, b) => a * b === 0, O: (a, b) => a + b >= 3, U: (a, b) => a + b <= 2 }; // prettier-ignore
+    let resa = 0,
+      n = 0;
+    for (let i = 0; i < 300; i++) {
+      const m = schPartita({ t: 'a', c: i % 8 }, { t: 'b', c: (i * 3) % 8 }),
+        p = { 1: 0, X: 0, 2: 0, G: 0, N: 0, O: 0, U: 0 };
+      let tot = 0;
+      for (let a = 0; a < 8; a++)
+        for (let c = 0; c < 8; c++) {
+          const x = poi(m.l[0], a) * poi(m.l[1], c);
+          tot += x;
+          for (const e in p) if (giusto[e](a, c)) p[e] += x;
+        }
+      for (const e in p) {
+        const q = tot / p[e];
+        if (Math.abs(m.q[e] - q) > 0.006 + q * 0.001) no.push(`${e}: ${m.q[e]} invece di ${q}`);
+        resa += (m.q[e] * p[e]) / tot;
+        n++;
+      }
+      if (schSimili(...m.cc) || camPortieri(m).length < 2) no.push('maglie ' + m.cc);
+    }
+    // le estrazioni seguono le quote
+    const m = schPartita({ t: 'a', c: 0 }, { t: 'b', c: 1 }),
+      N = 60000,
+      c = {};
+    for (let i = 0; i < N; i++) {
+      const r = schRisultato(m.l);
+      for (const e in giusto) if (giusto[e](...r)) c[e] = (c[e] || 0) + 1;
+    }
+    return { no, resa: resa / n, scarto: Math.max(...Object.keys(giusto).map(e => Math.abs(c[e] / N - 1 / m.q[e]))) };
+  });
+  T('le quote sono 1 diviso la probabilità vera', !conti.no.length, conti.no.slice(0, 3).join(' | '));
+  T('nessun guadagno per il banco', Math.abs(conti.resa - 1) < 0.002, conti.resa);
+  T('i risultati escono quante volte dicono le quote', conti.scarto < 0.009, conti.scarto);
+  /* IL COPIONE */
+  const copioni = await J(() => {
+    const no = [];
+    let max = 0,
+      dura = 0;
+    S.people = [];
+    for (const n of ['A', 'B', 'C']) entra(n, false);
+    for (let i = 0; i < 1500; i++) {
+      const R = { m: Array.from({ length: 3 + (i % 3) }, () => schPartita({ t: 'a', c: 0 }, { t: 'b', c: 1 })) };
+      R.m.forEach(m => (m.ris = schRisultato(m.l)));
+      R.via = schCopione(R);
+      R.m.forEach((m, k) => {
+        const g = [0, 1].map(l => R.via.filter(x => x.k === k && x.e === 'gol' && x.l === l).length);
+        if (g.join() !== m.ris.join()) no.push(`${g} invece di ${m.ris}`);
+      });
+      if (R.via.some((x, j) => j && x.t < R.via[j - 1].t)) no.push('fuori ordine');
+      if (R.via.some(x => x.t < 1 || x.t > 94 || (x.f && x.e !== 'gol'))) no.push('minuto o azione');
+      const mostrate = R.via.filter(x => !x.f);
+      max = Math.max(max, mostrate.length);
+      dura = Math.max(dura, 94 / MINUTI + mostrate.reduce((a, x) => a + DURA[x.e] + 1.3, 0));
+      for (const x of mostrate.slice(0, 3)) {
+        const A = camAzione(x);
+        for (let u = -1; u < 6; u += 0.1) {
+          const g = camGente(A, x, u, 0, u),
+            q = camPalla(A, u);
+          if (g.flat().some(v => !Number.isFinite(v)) || q.some(v => !Number.isFinite(v))) no.push('posizioni');
+          if (Math.abs(q[2]) > 9.8 || q[1] < 0) no.push(`palla fuori dal tavolo ${x.e} ${q.map(v => v.toFixed(1))}`);
+        }
+        const fine = camPalla(A, TIRO + 0.3);
+        if ((x.e === 'gol' || x.e === 'var') !== (fine[0] > CAM_L && Math.abs(fine[2]) < PORTA_W && fine[1] < PORTA_H))
+          no.push(`${x.e}: la palla finisce in ${fine.map(v => v.toFixed(1))}`);
+      }
+    }
+    S.people = [];
+    return { no: [...new Set(no)], max, dura };
+  });
+  T(
+    'i gol del copione fanno il risultato estratto, e si vedono in porta',
+    !copioni.no.length,
+    copioni.no.slice(0, 5).join(' | '),
+  );
+  T('una giornata dura al massimo un minuto e mezzo', copioni.dura < 90, copioni.dura);
+  console.log(`   al massimo ${copioni.max} azioni, ${Math.round(copioni.dura)} secondi`);
+
+  /* GIORNATE INTERE: ogni azione si vede, una alla volta, e schede e tabellone dicono sempre lo stesso punteggio */
+  const intere = await J(() => {
+    const no = [],
+      vero = Campo.muovi;
+    let dura = 0;
+    Campo.muovi = () => {};
+    for (const n of ['A', 'B', 'C', 'D']) entra(n, false);
+    for (let i = 0; i < 40; i++) {
+      S.sch = { n: 1, p: 3 + (i % 3), g: 0, b: 'perde' };
+      start('schedina');
+      for (const p of chiVota(S.R.b)) S.R.b.v[p] = G.schedina.finta(S.R);
+      chiudiVoto();
+      render({});
+      if (new Set(S.R.m.flatMap(m => [m.c, m.o])).size !== S.R.m.length * 2) no.push('una squadra gioca due volte');
+      if (Campo.s) Campo.s.disegna = () => {}; // qui si controllano i conti, non i pixel
+      const R = S.R,
+        viste = new Set();
+      let t = 0,
+        e = -1;
+      for (; R.s === 'gioca' && t < 200; t += 0.05) {
+        const u = Campo.u;
+        Campo.avanti(R, 0.05);
+        if (u == null && Campo.u != null) viste.add(Campo.x);
+        if (R.s !== 'gioca') break;
+        Campo.disegna(R, 0.05);
+        if (R.e !== e) {
+          if (R.e > e + 1 && e >= 0) no.push(`saltate da ${e} a ${R.e}`);
+          e = R.e;
+          R.m.forEach((m, k) => {
+            const c = app.querySelector(`.schpart[data-k="${k}"] .ris`).textContent;
+            if (c !== schPunteggio(R, k).join('-')) no.push(`scheda ${c}, vero ${schPunteggio(R, k)}`);
+          });
+        }
+        const ris = Campo.tab.querySelector('.ris, .cifre').textContent;
+        if (Campo.u != null && ris !== schPunteggio(R, Campo.x.k).join('-')) no.push('tabellone indietro');
+      }
+      if (R.s !== 'esito') no.push('mai finita');
+      const tutte = R.via.filter(x => !x.f);
+      if (tutte.some(x => !viste.has(x))) no.push(`viste ${viste.size} azioni su ${tutte.length}`);
+      dura = Math.max(dura, t);
+    }
+    Campo.muovi = vero;
+    Campo.box = null;
+    S.people = [];
+    S.R = null;
+    S.view = 'entra';
+    render({});
+    return { no: [...new Set(no)], dura };
+  });
+  T('giornate intere: nessuna azione saltata, punteggi uguali ovunque', !intere.no.length, intere.no.slice(0, 5).join(' | '));
+  T('e in tempo vero non passano il minuto e mezzo', intere.dura < 90, intere.dura);
+  console.log(`   la più lunga: ${Math.round(intere.dura)} secondi`);
+
+  /* DUE CON IL TELEFONO, DUE A VOCE */
+  const F = [];
+  for (const [i, n] of ['Ada', 'Bea'].entries())
+    F.push(await L.phone(b, cod, n, { bot: false, light: i === 1, vp: i === 1 ? { width: 320, height: 568 } : undefined }));
+  for (const f of F) {
+    await f.fill('#nome', f.nome);
+    await f.click('.btn.pri');
+    await f.locator('.edav .btn.pri').click();
+  }
+  await J(() => {
+    entra('Ciro', false);
+    entra('Dora', false);
+    S.sch = { n: 3, p: 4, g: 1, b: 'perde' };
+    apri('schedina');
+    render({});
+  });
+  T('prima: due scelte in vista', (await p.locator('.prima .lista .seg').count()) === 2);
+  await p.click('[data-a=avvia]');
+  await F[0].waitForSelector('.segnisch');
+  await L.att(1700);
+  T(
+    'una partita è il derby di due di voi',
+    await J(() => S.people.filter(x => (S.R.m.at(-1).c + S.R.m.at(-1).o).includes(x.name)).length === 2),
+  );
+  T('nel telefono stretto niente esce dai bordi', await F[1].evaluate(() => document.documentElement.scrollWidth <= 320));
+  const gioca = async (f, L2) => {
+    for (const [k, i] of L2) await f.locator('.partsch').nth(k).locator('button').nth(i).click();
+  };
+  T('senza partite non si può giocare', await F[0].locator('.fondosch .btn').isDisabled());
+  await gioca(F[0], [
+    [0, 0],
+    [1, 1],
+  ]);
+  const quota = await J(() =>
+    (S.R.m[0].q[1] * S.R.m[1].q.X).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  );
+  T('la quota sul telefono è il prodotto', (await F[0].innerText('.fondosch')).includes(quota), quota);
+  await F[0].click('.fondosch .btn');
+  T('la schedina arriva alla TV', await fino(() => S.R.b?.v[S.people[0].id]?.join() === '1,X,,'));
+  T(
+    'sulla TV non si vede che cosa ha giocato',
+    await J(
+      () =>
+        !document.querySelector('.tifosi') &&
+        !/Ada/.test(app.querySelector('.schparts').innerText.replace(/(Real|Atletico|Dinamo|Sporting|Virtus|Olimpia) Ada/, '')),
+    ),
+  );
+  await gioca(F[0], [[1, 1]]);
+  await F[0].click('.fondosch .btn');
+  T('si può cambiare finché non si comincia', await fino(() => S.R.b?.v[S.people[0].id]?.join() === '1,,,'));
+  // giocate inventate da un telefono furbo
+  T(
+    'le schedine storte non passano',
+    await J(() => {
+      const i = S.people[1].id;
+      return [null, 7, '1', [], ['1'], ['', '', '', ''], ['1', 'Z', '', ''], [['1'], '', '', ''], ['1', '', '', '', '']].every(
+        v => !votato(i, v) && !(i in S.R.b.v),
+      );
+    }),
+  );
+  T('a voce tocca a Ciro', /Ciro/.test(await p.innerText('.schedina .big')));
+  await p.locator('[data-a=schP]').nth(0).click();
+  await p
+    .locator('[data-a=schP]')
+    .nth(7 + 2)
+    .click();
+  await p.screenshot({ path: OUT + 'schedina_punta.png' });
+  await p.click('[data-a=schOk]');
+  T('poi da solo a Dora', await fino(() => /Dora/.test(document.querySelector('.schedina .big').innerText)));
+  await p.locator('[data-a=schP]').nth(5).click(); // Over
+  await p.click('[data-a=schOk]');
+  T('ora si aspetta solo Bea', await fino(() => /Manca Bea/.test(document.querySelector('.schedina .big').innerText)));
+  await gioca(F[1], [
+    [0, 2],
+    [2, 3],
+  ]);
+  await F[1].click('.fondosch .btn');
+  T('hanno giocato tutti: si parte da soli', await fino(() => S.R.s === 'gioca'));
+  /* LA PARTITA: risultati scelti qui, per controllare i conti */
+  await J(() => {
+    const R = S.R,
+      gol = (t, k, l) => ({ t, k, l, e: 'gol', r: 0, p: S.people[0].id, z: t * 7 + 1 });
+    // la prima finisce 2-1, la seconda 0-0, le altre 1-0 e 0-0
+    R.m.forEach((m, k) => (m.ris = [[2, 1], [0, 0], [1, 0], [0, 0]][k])); // prettier-ignore
+    R.via = [{ ...gol(5, 0, 0), f: 1 }, gol(20, 0, 1), { ...gol(50, 1, 0), e: 'var' }, gol(60, 2, 0), gol(88, 0, 0)];
+    R.e = 0;
+    Campo.per = null;
+    render({});
+  });
+  const avanti = s =>
+    J(s => {
+      for (let i = 0; i < s * 20 && S.R.s === 'gioca'; i++) Campo.avanti(S.R, 0.05);
+      return [S.R.e, S.R.s];
+    }, s);
+  T('si parte dallo 0-0', (await p.innerText('.schdx .ris')).replace(/\s/g, '') === '0-0');
+  await J(() => (Campo.muovi = () => {}));
+  const punteggio = async k => (await p.locator('.schdx .ris').nth(k).innerText()).replace(/\s/g, '');
+  while ((await avanti(0.1))[0] < 1);
+  T(
+    'gol da un altro campo',
+    (await punteggio(0)) === '1-0' && /Gol anche/.test(await p.innerText('#cronaca')),
+    await p.innerText('#cronaca'),
+  );
+  T('Ada per ora vince, e lo legge', await F[0].waitForSelector('text=Per ora vinci', { timeout: 6000 }).then(() => true, () => false)); // prettier-ignore
+  T('la TV dice chi vincerebbe adesso', /Ada/.test(await p.innerText('.schcassa')), await p.innerText('.schcassa'));
+  while ((await avanti(0.1))[0] < 2);
+  T('uno pari', (await punteggio(0)) === '1-1');
+  T('Ada non vince più', await F[0].waitForSelector('text=/0 su 1/', { timeout: 6000 }).then(() => true, () => false)); // prettier-ignore
+  await p.screenshot({ path: OUT + 'schedina_gol.png' });
+  await F[1].screenshot({ path: OUT + 'schedina_tel_gioca.png' });
+  // si ricarica la pagina a metà
+  await p.reload();
+  T(
+    'pagina ricaricata: si riprende da lì',
+    await fino(() => S.R?.s === 'gioca' && S.R.e >= 2 && document.querySelector('.schdx .ris')?.textContent === '1-1', 0, 15000),
+  );
+  await J(() => (Campo.muovi = () => {}));
+  while ((await avanti(0.1))[0] < 3);
+  T('il gol annullato dal VAR non conta', (await punteggio(1)) === '0-0');
+  // una persona va via a metà: la partita continua
+  await J(() => {
+    ACT.off(S.people[3].id);
+    fixup();
+    render({});
+  });
+  T('chi esce non ferma la partita', await J(() => S.R.g === 'schedina' && S.R.s === 'gioca'));
+  await J(() => ACT.off(S.people[3].id));
+  while ((await avanti(0.5))[1] === 'gioca');
+  await L.att(300);
+  const fine = await J(() => ({
+    pt: S.people.map(x => S.R.pt[x.id]),
+    q: S.R.m.map(m => m.q),
+    t: document.querySelector('.schsx').innerText.replace(/\s+/g, ' '),
+  }));
+  // Ada: 1 sulla prima (2-1) giusta. Bea: 2 sulla prima, sbagliata. Ciro: 1 sulla prima e 2 sulla seconda, sbagliata. Dora: Over sulla prima, giusta
+  T(
+    'i punti sono 10 per la quota, solo a chi ha azzeccato tutto',
+    fine.pt.join() === [Math.round(fine.q[0][1] * 10), 0, 0, Math.round(fine.q[0].O * 10)].join(),
+    fine.pt.join(),
+  );
+  T('bevono gli altri', /(Bea e Ciro|Ciro e Bea) bevono un sorso/.test(fine.t), fine.t);
+  T('chi ha vinto lo legge sul telefono', await F[0].waitForSelector('text=Hai vinto!', { timeout: 6000 }).then(() => true, () => false)); // prettier-ignore
+  T('chi ha perso anche', await F[1].waitForSelector('text=Schedina persa', { timeout: 6000 }).then(() => true, () => false)); // prettier-ignore
+  await F[0].screenshot({ path: OUT + 'schedina_tel_vinta.png' });
+  await p.screenshot({ path: OUT + 'schedina_esito.png' });
+  T('la classifica della serata non si muove ancora', await J(() => S.people.every(x => !x.pts)));
+  await p.click('[data-a=schA]');
+  T(
+    'seconda giornata, partite nuove',
+    await J(() => S.R.q === 1 && S.R.s === 'punta' && S.R.b && Object.values(S.R.pt).some(Boolean)),
+  );
+  T('sul telefono la schedina nuova è vuota', await F[0].waitForSelector('text=Giornata 2 di 3', { timeout: 6000 }).then(async () => !(await F[0].locator('.segnisch [aria-pressed=true]').count()))); // prettier-ignore
+  /* NESSUNO GIOCA, poi si finisce prima */
+  await J(() => {
+    chiudiVoto();
+    render({});
+  });
+  T('nessuno ha giocato: si guarda lo stesso', /Nessuno ha giocato/.test(await p.innerText('.schcassa')));
+  await J(() => {
+    schFinale(S.R);
+    render({});
+  });
+  T('e non beve nessuno', !(await p.locator('.cavfine').count()));
+  await J(() => {
+    ACT.schX();
+    render({});
+  });
+  const pt = await J(() => S.people.map(x => x.pts).join());
+  T('podio: 3, 2 e 1 punto', (await J(() => S.R.s === 'fine')) && ['3,0,0,2', '2,0,0,3', '3,0,0,3'].includes(pt), pt);
+  /* LE MISURE: tutto in una schermata */
+  for (const [w, h] of [
+    [1920, 1080],
+    [1366, 768],
+  ])
+    for (const [n, g, persone] of [
+      [3, 0, 4],
+      [4, 0, 7],
+      [4, 0, 8],
+      [4, 1, 10],
+      [5, 1, 10],
+      [5, 1, 30],
+    ]) {
+      await p.setViewportSize({ width: w, height: h });
+      const m = await J(
+        ([n, g, persone]) => {
+          while (S.people.length < persone)
+            entra(['Massimiliano', 'Pier Alessandro', 'Persona'][S.people.length % 3] + ' ' + S.people.length, false);
+          S.sch = { n: 3, p: n, g, b: 'perde' };
+          start('schedina');
+          render({});
+          const r = [],
+            alta = d => {
+              const e = document.scrollingElement;
+              if (e.scrollHeight > innerHeight + 1) r.push(`${d} alta ${e.scrollHeight}`);
+              for (const x of app.querySelectorAll('.schq > *,.sqd2 > *,.schsx > *'))
+                if (x.scrollWidth > x.clientWidth + 2)
+                  r.push(`${d}: «${x.innerText.slice(0, 30)}» ${x.scrollWidth}>${x.clientWidth}`);
+            };
+          alta('punta');
+          for (const i of chiVota(S.R.b)) S.R.b.v[i] = G.schedina.finta(S.R);
+          chiudiVoto();
+          render({});
+          alta('gioca');
+          schFinale(S.R);
+          for (const v of [1, 2, 3, 0]) {
+            // uno, due, tre vincitori o nessuno: i nomi lunghi non devono spingere fuori il pulsante
+            Object.keys(S.R.gio).forEach(
+              (i, n) => (S.R.gio[i] = S.R.m.map((m, k) => (k ? '' : ['1', 'X', '2'].find(e => schIn(S.R, 0, e) === n < v)))),
+            );
+            render({});
+            alta(`esito con ${v}`);
+          }
+          return [...new Set(r)];
+        },
+        [n, g, persone],
+      );
+      T(`${w}×${h}, ${n} partite, ${persone} persone: tutto in vista`, !m.length, m.slice(0, 4).join(' | '));
+      if (persone > 9) await p.screenshot({ path: `${OUT}schedina_${w}_${n}_${persone}.png` });
+    }
+  console.log(`schedina: ${ok} giuste, errori ${L.err.length}`);
+  L.err.forEach(e => console.log('!!', e));
+  await b.close();
+  process.exit(L.err.length ? 1 : 0);
+})().catch(e => {
+  console.log('CRASH', e);
+  process.exit(1);
+});

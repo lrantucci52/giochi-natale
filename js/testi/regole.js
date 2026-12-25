@@ -963,6 +963,44 @@ REGOLE.cavalli = {
   nostre: ['Con le carte i cavalli sono i quattro assi: si gira una carta alla volta e avanza quello dello stesso seme. Qui corrono da soli, ognuno con la sua percentuale.'],
   fonte: ['Corsa dei cavalli con le carte (Horserace)', 'https://en.wikipedia.org/wiki/Horserace_(drinking_game)'],
 };
+REGOLE.schedina = {
+  scopo: 'Azzeccare tutte le partite che si mettono nella schedina.',
+  chi: 'Da 2 persone. Giocano tutti insieme.',
+  parti: [
+    ['La schedina', [
+      'A ogni giornata escono le partite con le quote: 1 vince la squadra scritta per prima, X pareggio, 2 vince l’altra.',
+      'Ognuno mette nella schedina le partite che vuole, da una a tutte. Una sola giocata per partita.',
+      'Si può cambiare finché non si comincia. Le schedine degli altri si vedono solo dopo.',
+    ]],
+    ['Le quote', [
+      'Quota 2 vuol dire che succede una volta su due, quota 4 una volta su quattro.',
+      'Con più partite le quote si moltiplicano: 2,10 e 3,40 fanno 7,14.',
+      'Il risultato si estrae alla chiusura delle schedine, con le stesse probabilità scritte nelle quote.',
+    ]],
+    ['Le partite', [
+      'Si giocano tutte insieme. La TV va dove sta succedendo qualcosa, e dice i gol degli altri campi.',
+      'Un gol annullato dal VAR non conta. Vale il risultato al triplice fischio, recupero compreso.',
+    ]],
+    ['Punti', [
+      'La schedina vince solo se sono giuste tutte le partite che ci sono dentro: 10 punti per la quota. Basta un errore e non vale niente.',
+      'I punti delle giornate si sommano. Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['Bere', [
+      'Chi beve lo decidete prima. Chi non beve fa un coro da stadio.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quante giornate', s: 'I punti si sommano da una giornata all’altra.' },
+    { t: 'Chi beve un sorso', o: [['Chi perde', 'a ogni giornata, chi ha sbagliato la schedina'], ['Decide chi vince', 'chi l’azzecca fa bere chi vuole'], ['Nessuno', 'si gioca solo per i punti']] },
+    { t: 'Quante partite', s: 'Da quante si può scegliere a ogni giornata.' },
+    { t: 'Che cosa si gioca', o: [['1 X 2', 'chi vince, o pareggio'], ['Anche i gol', 'Gol: segnano tutte e due. Over: almeno 3 gol in tutto. No gol e Under sono il contrario']] },
+  ],
+  nostre: [
+    'Nelle scommesse vere le quote sono più basse di quelle giuste: la differenza se la tiene il banco, e alla lunga ci perde chi gioca. Qui il banco non c’è.',
+  ],
+  fonte: ['Quote e probabilità nelle scommesse', 'https://en.wikipedia.org/wiki/Mathematics_of_bookmaking'],
+};
 
 /* fuori dai giochi: stesse voci, chiavi che non sono in G */
 REGOLE.santa = {
