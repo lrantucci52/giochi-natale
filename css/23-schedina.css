@@ -206,6 +206,10 @@
 .schdx .schq > * {
   flex: 1 1 0;
 }
+.schdx .schq:not(.fitta) > * > b {
+  margin-right: 0.25rem;
+  opacity: 0.75;
+}
 .schdx .fitta {
   gap: 0.3rem;
 }
