@@ -65,6 +65,39 @@ module.exports = () => {
   const prestito = (devono, no) => porta(devono, no)?.su || [];
   // giochi di carte: chi ha preso in mano il telefono di un altro ci guarda le sue carte
   const inMano = (R, k) => (R.passa?.ok && R.passa.t === k && R.t === k ? [R.passa.su] : []);
+  // le mani, il mazzo, e che cosa c'è nei mucchietti coperti: quante carte e quanti denari ha preso un lato si sa solo al conto
+  const scopaSegreti = R => {
+    if (R.s !== 'gioco' || !['tira', 'presa', 'resto'].includes(R.p)) return [];
+    const L = R.mani.flatMap((H, k) => {
+      const j = (k + 1) % R.po.length;
+      return H.length && R.mani[j].length
+        ? [
+            {
+              che: 'le carte in mano',
+              vede: [R.po[k], R.po[j], ...inMano(R, k), ...inMano(R, j)],
+              fa: r => {
+                const [a, b] = [r.mani[k][0], r.mani[j][0]];
+                [r.mani[k][0], r.mani[j][0]] = [b, a];
+                if (r.nuove) [r.nuove[a], r.nuove[b]] = [r.nuove[b], r.nuove[a]];
+              },
+            },
+          ]
+        : [];
+    });
+    if (R.mz.length > 1) L.push({ che: 'il mazzo', vede: [], fa: r => (r.mz = [...r.mz].reverse()) });
+    const coperte = R.prese.map((P, l) => P.filter(c => !R.sco[l].includes(c)));
+    if (coperte[0].length > 12 && coperte[1].length > 12)
+      L.push({
+        che: 'quante carte ha preso un lato',
+        vede: [],
+        fa: r => {
+          const c = coperte[0].at(-1);
+          r.prese[0] = r.prese[0].filter(x => x !== c);
+          r.prese[1].push(c);
+        },
+      });
+    return L;
+  };
   const SEGRETI = {
     vero: R =>
       R.ver != null && [0, 1, 2, 3, 'svela'].includes(R.s)
@@ -316,6 +349,9 @@ module.exports = () => {
               : [];
           })
         : [],
+    // le carte in mano e quelle già prese: quante carte e quanti denari ha un lato si sa solo al conto. Il mazzo non lo vede nessuno
+    scopa: scopaSegreti,
+    scopone: scopaSegreti,
     // due carte in mano a due persone si scambiano. Quella appena pescata si mostra a tutti, quindi non si tocca. Le scambiate
     // hanno lo stesso valore e nessuna delle due deve cambiare le accuse o le carte permesse di chi non c'entra
     tressette: R =>

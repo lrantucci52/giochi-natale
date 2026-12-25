@@ -137,6 +137,11 @@ const fresh = () => ({
   libero: { t: '', n: 1, sel: [] },
   nav: { colpo: 'uno', largo: 0 }, // Battaglia navale: tiri per turno (uno | tre | salve), 1 se le navi non si toccano
   chiN: 'perso', // Indovina chi: chi sbaglia il nome ha 'perso' oppure 'salta' un turno
+  kat: {}, // categorie scelte, gioco per gioco (js/tv/estrazioni.js)
+  ok: {}, // chi dà l'ok alle risposte a voce, gioco per gioco (js/tv/prima.js)
+  maiC: 0, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
+  proV: 0, // Chi è più probabile: 1 se dopo il voto si vede chi ha votato la persona al primo posto
+  bomF: 0, // La bomba: 1 se al botto, oltre al punto in meno, c'è una mini penitenza
   cinP: 1, // Cinque secondi: 1 se la frase sbagliata passa a un altro
   numS: 0, // Chi va più vicino: 1 se non si può superare la risposta
   tomR: 0, // Tombola: 1 se non si vincono due premi con la stessa riga
@@ -150,7 +155,7 @@ const fresh = () => ({
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [], d: 2 }, // Trivia: quante domande, secondi, categorie (nessuna = tutte), quanto vale l’ultima (2 il doppio, 1 come le altre)
-  imp: { cat: true, aiuto: false, n: 0, inf: 0, voti: 'fine', vince: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), infiltrato, votazioni, 1 se vince chi, scoperto, indovina la parola
+  imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, voti: 'fine', vince: 0 }, // l'impostore sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), giri di parole (0 = deciso da noi), infiltrato, votazioni, 1 se vince chi, scoperto, indovina la parola
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi

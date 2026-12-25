@@ -3,6 +3,11 @@ Dal file «Carte napoletane al completo.jpg» di Wikimedia Commons, rilasciato d
 https://commons.wikimedia.org/wiki/File:Carte_napoletane_al_completo.jpg
 Ritagliate, centrate e ripulite per questo sito.
 
+Carte piacentine (carte/p00.webp ... p39.webp)
+Dal file «Carte piacentine al completo.jpg» di Wikimedia Commons, rilasciato dall'autore nel pubblico dominio:
+https://commons.wikimedia.org/wiki/File:Carte_piacentine_al_completo.jpg
+Ritagliate, raddrizzate e ripulite per questo sito.
+
 I dorsi delle carte (carte/*-dietro.webp) e i simboli dei semi sono disegnati per questo sito.
 
 Carte francesi, solo le figure (carte/f10.webp ... f51.webp)

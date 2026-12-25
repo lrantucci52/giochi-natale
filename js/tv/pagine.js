@@ -8,7 +8,7 @@ const sottoView = () => {
 };
 let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
-  `<form class="add" id="add"><input type="text" id="nome" placeholder="Aggiungi un nome" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
+  `<form class="add" id="add"><input type="text" id="nome" placeholder="${S.net ? 'Nome di chi non ha il telefono' : 'Aggiungi un nome'}" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
 // i cappelli, provati sull'immagine scelta
 const cappelliView = av =>
   `<div class="cappelli" role="group" aria-label="Cappello"><button data-a="avH" data-v="" aria-pressed="${av[2] == null}" aria-label="Senza cappello">${ico('ban')}</button>${Avatar.CAPPELLI.map((x, h) => `<button data-a="avH" data-v="${h}" aria-pressed="${av[2] === h}" aria-label="Cappello: ${x[0]}"><img src="avatar/${x[1]}.webp" alt=""></button>`).join('')}</div>`;
@@ -36,11 +36,13 @@ const TIT = {
   parole: 'Parole a caso',
   fine: 'Fine della serata',
 };
+// la primissima pagina, quando non c’è ancora nessuno: il titolo è grande al centro
+const primaVolta = () => S.view === 'entra' && !S.people.length && !S.aggiungi;
 const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = presenti().length,
     t = conTel(presenti()).length;
-  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
+  return `${g ? `<span class="icona">${ico(g.ic)}</span>` : ''}<h1 ${primaVolta() ? 'class="muto"' : ''}>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
 };
 // una persona nel pannello: a vista nome e stato, i pulsanti si aprono con «⋯» uno alla volta. Chi è in pausa rientra con un tocco
 let persA = '';
@@ -82,14 +84,14 @@ Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
   entra: () => {
     const n = presenti().length;
-    if (!S.people.length && !S.aggiungi)
-      return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="lista soft">${seraRiga(`<span class="icona" style="--g:#0a7d4f">${ico('house')}</span>`)}</div><div class="opts scelte"><button class="opt" data-a="aggiungi" data-v=""><span class="icona" style="--g:#e3262e">${ico('users')}</span><b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home"><span class="icona" style="--g:#5e5ce6">${ico('eye')}</span><b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
-    return `<div class="stage"><div class="entra">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}<div class="row l">${interoBtn()}</div></div></div>
+    if (primaVolta())
+      return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="lista soft">${seraRiga()}</div><div class="opts scelte"><button class="opt" data-a="aggiungi" data-v="">${figura('gruppo')}<b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home">${figura('guarda')}<b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div></div>`;
+    return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}<div class="row l">${interoBtn()}</div></div></div>
     <div class="row many" style="max-width:80rem">${presenti()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join(
         '',
-      )}</div><div class="lista serata ${n > 1 ? 'due3' : ''}">${seraRiga()}${n > 1 ? `<div><span class="g">Sfida segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div>` : ''}</div>${
+      )}</div>${n > 1 ? `<div class="lista serata"><div><span class="g">Sfida segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div></div>` : ''}${
       n > 1
         ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`

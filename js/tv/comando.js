@@ -17,6 +17,7 @@ const Comando = {
     'statoG',
     'ocaU',
     'ritocca',
+    'info',
     'pt',
     'undo',
     'corr',
@@ -101,7 +102,9 @@ const Comando = {
     );
   },
   testo(e) {
-    if (e.matches('.tile')) return e.querySelector('b').textContent;
+    // senza la pagina intorno non si capirebbe di chi si parla: si legge il nome intero
+    if (e.dataset.a === 'cambia') return e.getAttribute('aria-label') || e.textContent;
+    if (e.matches('.tile,.opt:has(b)')) return e.querySelector('b').textContent;
     const c = e.cloneNode(true);
     c.querySelectorAll('[aria-hidden],small').forEach(x => x.remove());
     const t = c.textContent.replace(/\s+/g, ' ').trim();
@@ -138,7 +141,10 @@ const Comando = {
         const tit =
           riga?.querySelector('.g') ||
           e.closest('.team')?.querySelector('h3') ||
-          (k === 's' ? e.closest('.blocco')?.querySelector('h3') : e.closest('.indice section')?.firstChild);
+          (k === 's'
+            ? (casa.previousElementSibling?.matches('h3') && casa.previousElementSibling) ||
+              e.closest('.blocco')?.querySelector('h3')
+            : e.closest('.indice section')?.firstChild);
         L.push({
           t: (tit && (tit.querySelector?.('b')?.textContent || tit.firstChild?.textContent)) || undefined,
           q: riga?.querySelector('.quanti')?.textContent,

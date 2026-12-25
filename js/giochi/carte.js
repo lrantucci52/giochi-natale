@@ -205,7 +205,7 @@ G.carte = {
     if (R.s === 'gioca') {
       const L = carGioca(R),
         n = L.filter(p => p.id in R.gio).length;
-      return `${testa}${f(carHtml(R.parti))}<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${p.id in R.gio ? 'si' : ''}">${av(p.id)}${N(p.id)}</div>`).join('')}</div>${time('breve')}${row(n > 1 ? btn('carG', `Leggiamo: ${n} di ${L.length}`, n === L.length ? 'pri' : 'sm') : '', btn('carS', ico('shuffle') + 'Un’altra frase', 'sm'))}`;
+      return `${testa}${f(carHtml(R.parti))}<div class="vota ${L.length > 14 ? 'folla' : ''}">${L.map(p => `<div class="${p.id in R.gio ? 'si' : ''}">${av(p.id)}${N(p.id)}</div>`).join('')}</div>${n ? '' : mid('Riempite il buco con le carte che avete sul telefono', 'mu')}${time('breve')}${row(n > 1 ? btn('carG', `Leggiamo: ${n} di ${L.length}`, n === L.length ? 'pri' : 'sm') : '', btn('carS', ico('shuffle') + 'Un’altra frase', 'sm'))}`;
     }
     if (R.s === 'leggi') {
       const i = R.let[R.n];

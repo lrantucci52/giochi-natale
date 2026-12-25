@@ -162,14 +162,15 @@ const pokRegala = R => {
 };
 const pokMani = R => {
   const n = R.po.length;
-  R.giro++;
-  R.nr = R.giro;
+  // prima di contare la mano nuova: chi finisce le fiches nell'ottava rientra ancora
   R.presta = [];
   R.fi.forEach((x, i) => {
     if (x || !pokRientra(R, i)) return;
     R.fi[i] = R.pr[i] = R.dote;
     R.presta.push(i);
   });
+  R.giro++;
+  R.nr = R.giro;
   const dentro = i => R.fi[i] > 0,
     quanti = R.fi.filter(x => x > 0).length,
     b = pokBui(R);
@@ -765,7 +766,7 @@ const pokTel = (R, id) => {
     k = `pk${R.id}.${R.nr}.${R.mosse}`;
   if (R.p === 'vince') {
     const s = R.saldo[i],
-      puo = !R.scop[i] && (dentro || R.vinc[0].solo);
+      puo = !R.scop[i] && dentro;
     return {
       ...f,
       k: k + R.scop[i],

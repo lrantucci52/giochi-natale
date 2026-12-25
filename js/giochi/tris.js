@@ -210,6 +210,7 @@ G.tris = {
       'mu',
     )}${sotto}`;
   },
+  fa: R => R.s === 'gioco' && 'sceglie la casella',
   tel: (R, id) => {
     if (R.s === 'set') return null;
     const l = latoDi(R, id);

@@ -175,6 +175,7 @@ G.disegna = {
     }
   },
   // chi disegna ha perso il telefono e si è deciso di andare avanti
+  fa: R => ({ scegli: 'sceglie che cosa disegnare', disegna: 'disegna' })[R.s],
   suo: R => [[disSu(R), R.s === 'scegli' ? 'disC' : 'disOk disN disChi disNo', 'disS disX']],
   senza: R => ['scegli', 'disegna', 'chi'].includes(R.s) && !tel(R.ps[0]) && ACT.disS(),
   uscito: (R, via) => {

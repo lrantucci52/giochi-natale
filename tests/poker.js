@@ -341,6 +341,33 @@ const T = (n, c, x = '') => {
       return r.p === 'vince' && r.fi.join() === '505,0' ? true : JSON.stringify([r.p, r.fi, r.t]);
     }).then(x => x === true || (console.log(x), false)),
   );
+  T(
+    'fino all’ultimo: chi finisce le fiches nell’ottava mano rientra ancora, nella nona no',
+    await R(() => {
+      const f = giro => {
+        const r = via({ fi: [1000, 1000], re: { m: 0, pr: 1 } });
+        r.giro = giro;
+        r.fi = [2000, 0];
+        r.aiuta = 1;
+        pokAvanti(r);
+        return `${r.s} ${r.fi.reduce((a, x) => a + x, 0) + r.tt.reduce((a, x) => a + x, 0)}`;
+      };
+      const a = f(7),
+        b = f(8);
+      return a === 'gioco 3000' && b.startsWith('fine') ? true : `${a} | ${b}`;
+    }).then(x => x === true || (console.log(x), false)),
+  );
+  T(
+    'chi ha lasciato non può mostrare le carte, chi vince da solo sì',
+    await R(() => {
+      const r = via({ fi: [1000, 1000, 1000] });
+      fa(r, 'l l');
+      const b = i => (pokTel(r, r.po[i]).b || []).some(x => x[0] === 'pokM');
+      const L = [0, 1, 2].map(b).join(),
+        v = r.vinti.map(x => x > 0).join();
+      return r.p === 'vince' && L === v ? true : `${r.p} ${L} ${v}`;
+    }).then(x => x === true || (console.log(x), false)),
+  );
   /* LE VARIANTI */
   T(
     'il piatto: al massimo quanto c’è dentro dopo avere visto',

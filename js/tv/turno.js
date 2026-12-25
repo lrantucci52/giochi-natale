@@ -2,6 +2,7 @@
 // Sulla TV e sul telefono di chi comanda spariscono, così nessuno può chiuderle il turno per scherzo o per sbaglio.
 // Se il suo telefono si scollega, o si va avanti sulla TV, tornano da soli. Il computer può sempre fare tutto: con «Fai da qui»
 // i pulsanti tornano per quel turno (R.qui); i giochi con pc: 1 li lasciano sempre. data-pc: solo sul computer, non a chi comanda.
+// fa: R => 'tira i dadi' dice che cosa si aspetta da chi è di turno («Luca tira i dadi dal telefono»).
 // Per i pulsanti con lo stesso nome non serve scrivere niente. Un gioco aggiunge suo: R => [[id, 'azioni', 'altre']]:
 // le azioni che dal telefono si fanno in un altro modo, e quelle che restano solo sul computer (saltare il turno).
 const tastiDi = s => [
@@ -72,7 +73,9 @@ const soloSuo = html => {
     }
   }
   if (!primo) return html;
-  if (chi.size < 3) primo.innerHTML = `${ico('smartphone')}<span>Dal telefono di <b>${NN([...chi])}</b></span><i>Fai da qui</i>`;
+  // in due va avanti il primo che tocca
+  if (chi.size < 3)
+    primo.innerHTML = `${ico('smartphone')}<span><b>${[...chi].map(N).join('</b> o <b>')}</b> ${G[R.g].fa?.(R) || (R.s === 0 ? 'dà il via' : 'va avanti')} dal telefono</span><i>Fai da qui</i>`;
   else primo.remove();
   return q.innerHTML;
 };

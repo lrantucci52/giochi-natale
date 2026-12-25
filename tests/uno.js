@@ -716,6 +716,8 @@ const T = (n, c, x = '') => {
   // Dora non ha il telefono
   T('tocca a chi non ha il telefono, le sue carte restano coperte', (await fino(() => S.R.t === 3)) && !(await segreto()));
   // le guarda sul telefono di chi ha appena giocato
+  // chi ha già prestato il telefono una volta lo ripresta: qui si riparte da chi ha appena giocato
+  await J(() => ((S.R.pre = null), render()));
   await F[2].waitForFunction(() => /Sono Dora/.test(document.querySelector('#m').textContent));
   T('sulla TV non c’è modo di vederle', !(await p.locator('[data-a=tavG], .tvcarte').count()));
   await p.screenshot({ path: OUT + 'uno_senza.png' });

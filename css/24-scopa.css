@@ -1,0 +1,150 @@
+/* TV: scopa e scopone. Il foglio dei punti sul panno, una riga alla volta (--u l'unità, --n quanti lati), e la scelta di che cosa prendere */
+.scofoglio {
+  display: grid;
+  align-content: space-evenly;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 3);
+  white-space: normal;
+  font-size: max(12px, calc(var(--u) * 2.5));
+}
+.scoriga {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 17) repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+  gap: calc(var(--u) * 1.6);
+  padding: calc(var(--u) * 0.9) 0;
+  animation: scoriga 0.45s var(--rr, 0s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.scoriga + .scoriga {
+  border-top: 1px solid #ffffff2b;
+}
+.scoriga > span {
+  font-weight: 600;
+}
+.scoriga > span small {
+  display: block;
+  color: #ffffffb8;
+  font-size: 0.78em;
+  font-weight: 500;
+}
+.scoriga > div {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  min-width: 0;
+  min-height: calc(var(--u) * 4);
+}
+.scoriga b {
+  font-size: calc(var(--u) * 3.3);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ffffffc2;
+}
+.scoriga .suo b {
+  color: #fff;
+}
+.scoriga em {
+  flex: none;
+  padding: 0 0.7em;
+  border-radius: 3em;
+  background: #ffd60a;
+  color: #1c1400;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.scoriga.testa b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #fff;
+  font-size: max(13px, calc(var(--u) * 2.5));
+  line-height: 1.15;
+}
+.scoriga.testa .facce {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.scoriga .av {
+  width: calc(var(--u) * 4.6);
+  height: calc(var(--u) * 4.6);
+}
+.scoriga .av + .av {
+  margin-left: calc(var(--u) * -1.2);
+}
+.scoriga i {
+  display: flex;
+  gap: calc(var(--u) * 0.7);
+  font-style: normal;
+}
+.scoriga u {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: calc(var(--u) * 0.4);
+  width: calc(var(--u) * 4.4);
+  text-decoration: none;
+}
+.minimo u {
+  width: calc(var(--u) * 5.4);
+}
+.minimo u small {
+  display: none;
+}
+.stretto .primiera > div {
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.6) calc(var(--u) * 1.4);
+}
+.stretto .primiera i {
+  flex: 0 0 100%;
+}
+.scoriga u img {
+  display: block;
+  width: 100%;
+  border-radius: calc(var(--u) * 0.3);
+}
+.scoriga u small {
+  font-size: max(11px, calc(var(--u) * 1.9));
+  line-height: 1.1;
+}
+.scoriga u.manca {
+  opacity: 0.6;
+}
+.scoriga u svg {
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+}
+.scoriga.totale b {
+  color: #ffd60a;
+  font-size: calc(var(--u) * 5.4);
+}
+@keyframes scoriga {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+.segno .scopafatta {
+  padding: 0.3em 0.9em 0.4em;
+  border-radius: 9rem;
+  font-size: max(26px, 3.9rem);
+  letter-spacing: -0.045em;
+}
+.scomodi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.scomodo {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.scomodo:hover {
+  background: var(--fill);
+}
+.scomodo img {
+  width: 3.4rem;
+  border-radius: 0.2rem;
+}

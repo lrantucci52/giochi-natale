@@ -1,13 +1,13 @@
 // I mazzi di carte, per la TV e per i telefoni. Una carta è un numero:
-// napoletane 0…39 (seme × 10 + valore − 1, semi: denari, coppe, spade, bastoni). Le figure stanno in carte/.
+// napoletane (n) e piacentine (p) 0…39 (seme × 10 + valore − 1, semi: denari, coppe, spade, bastoni). Le figure stanno in carte/.
 const Mazzo = {
   altri: {}, // i mazzi con un file loro: { nome, faccia, dietro, forma }
   SEMI: ['denari', 'coppe', 'spade', 'bastoni'],
   NUM: ['Asso', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Fante', 'Cavallo', 'Re'],
   // larghezza diviso altezza
-  FORMA: { n: 364 / 602, u: 0.65, f: 364 / 510 },
-  // quanto si deve vedere di una carta coperta da un'altra, in larghezza e in altezza: le napoletane non hanno il numero nell'angolo
-  VEDE: { n: [0.62, 0.5], u: [0.4, 0.27], f: [0.36, 0.3] },
+  FORMA: { n: 364 / 602, p: 364 / 660, u: 0.65, f: 364 / 510 },
+  // quanto si deve vedere di una carta coperta da un'altra, in larghezza e in altezza: le carte italiane non hanno il numero nell'angolo
+  VEDE: { n: [0.62, 0.5], p: [0.62, 0.5], u: [0.4, 0.27], f: [0.36, 0.3] },
   // le carte che stanno vicine in mano: stesso seme o stesso colore
   gruppo: (c, m = 'n') => (m === 'u' ? Math.floor(c / 25) : m === 'f' ? Math.floor((c % 54) / 13) : Mazzo.seme(c)),
   seme: c => Math.floor(c / 10),

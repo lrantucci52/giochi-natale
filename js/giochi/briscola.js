@@ -135,7 +135,7 @@ const briContati = R => {
 const briScena = (R, t) => {
   const n = R.po.length,
     ch = Math.min(t.h * 0.235, t.w * 0.2),
-    c = ch * Mazzo.FORMA.n,
+    c = ch * Mazzo.FORMA[mazzoIt()],
     sm = n > 4 ? 0.62 : 0.7, // le carte in mano sono più piccole di quelle giocate
     cx = t.w / 2,
     cy = t.h / 2,
@@ -264,7 +264,7 @@ const briTel = (R, id) => {
     conta = R.p === 'conta' || R.p === 'dopo',
     tav = R.tav.map(([j, c]) => [c, name(R.po[j])]),
     comune = {
-      m: 'n',
+      m: mazzoIt(),
       g: ['briscola', G.briscola.c, 'briscola'],
       tav,
       br: R.mz.length ? R.br : null,
@@ -311,11 +311,13 @@ G.briscola = {
   min: 2,
   prep: 1,
   telefoni: 1,
-  sub: 'Carte napoletane',
-  cerca: 'carte napoletane asso tre carico coppie seme mazzo',
+  sub: 'Un seme comanda sugli altri',
+  cerca: 'carte napoletane piacentine asso tre carico coppie seme mazzo',
   ic: 'briscola',
   c: '#1f7a4d',
-  mazzo: 'n',
+  get mazzo() {
+    return mazzoIt();
+  },
   parola: 'carte',
   tv: 'Le carte in mano sul telefono, il tavolo sulla TV.',
   tempi: { s: 'Per giocare una carta', L: [15, 30, 60], base: 30 },
@@ -395,9 +397,10 @@ G.briscola = {
           ],
         ]
       : []),
+    ...rigaMazzo(),
   ],
   init: R => {
-    Mazzo.prendi('n');
+    Mazzo.prendi(mazzoIt());
     const n = G.briscola.quanti();
     siSiede(R, n, n > 3);
   },
