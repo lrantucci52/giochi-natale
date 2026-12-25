@@ -343,6 +343,29 @@ module.exports = () => {
     // le carte in mano e quelle già prese: quante carte e quanti denari ha un lato si sa solo al conto. Il mazzo non lo vede nessuno
     scopa: scopaSegreti,
     scopone: scopaSegreti,
+    // le mani, il tallone e i pozzetti. Chi ha preso il pozzetto scartando non lo vede finché non scarta il compagno
+    burraco: R =>
+      R.s === 'gioco' && R.p === 'tira'
+        ? [
+            ...R.mani.flatMap((H, k) =>
+              H.length && R.mz.length
+                ? [
+                    {
+                      che: R.cieco[k] ? 'il pozzetto ancora da guardare' : 'le carte in mano',
+                      vede: R.cieco[k] ? [] : [R.po[k], ...inMano(R, k)],
+                      // si cambia con una del tallone, ma non quella appena presa dal monte, che hanno visto tutti
+                      fa: r => {
+                        const i = r.mani[k].findIndex(c => c !== r.vieta);
+                        if (i >= 0) [r.mani[k][i], r.mz[0]] = [r.mz[0], r.mani[k][i]];
+                      },
+                    },
+                  ]
+                : [],
+            ),
+            ...(R.mz.length > 1 ? [{ che: 'il tallone', vede: [], fa: r => (r.mz = [...r.mz].reverse()) }] : []),
+            ...(R.poz.length ? [{ che: 'i pozzetti', vede: [], fa: r => ([r.poz[0][0], r.mz[0]] = [r.mz[0], r.poz[0][0]]) }] : []),
+          ]
+        : [],
     // due carte in mano a due persone si scambiano. Quella appena pescata si mostra a tutti, quindi non si tocca. Le scambiate
     // hanno lo stesso valore e nessuna delle due deve cambiare le accuse o le carte permesse di chi non c'entra
     tressette: R =>

@@ -48,7 +48,7 @@ const burScena = (R, t) => {
     { rem, w, h } = t,
     bordo = 1.5 * rem,
     alto = h - 2 * bordo,
-    mezzo = alto * (L.length > 2 ? 0.2 : 0.24),
+    mezzo = alto * (L.length > 2 ? 0.18 : 0.21),
     striscia = (alto - mezzo - 2 * rem) / L.length,
     colonna = Math.min(13 * rem, w * 0.2),
     F = Mazzo.FORMA.f,
@@ -75,7 +75,7 @@ const burScena = (R, t) => {
         visto = s > 0.22,
         sc = Math.max(0.3, s),
         passo = Math.min(c * sc * 0.4, (colonna - rem - c * sc) / Math.max(1, H.length - 1)),
-        x = bordo + colonna / 2,
+        x = bordo + (c * sc) / 2 + 0.3 * rem,
         yc = visto ? y - alta / 2 + 1.7 * rem : y;
       pezzi.push({
         id: 's' + k,
@@ -88,7 +88,7 @@ const burScena = (R, t) => {
       H.forEach((q, m) =>
         carte.push({
           id: q,
-          x: visto ? x - ((H.length - 1) / 2 - m) * passo : x,
+          x: x + (visto ? m * passo : 0),
           y: visto ? yc + 1.7 * rem + (ch * sc) / 2 : yc,
           s: sc,
           giu: 1,
@@ -241,14 +241,14 @@ const burFoglio = (R, t) => {
         `<div class="scoriga" style="${da(i)}"><span>${x.t}</span>${x.v
           .map(
             (v, l) =>
-              `<div class="${v ? 'suo' : ''}"><b class="cifre">${v ? burSegno(v) : '0'}</b>${x.s?.[l] ? `<small>${x.s[l]}</small>` : ''}</div>`,
+              `<div class="${v ? 'suo' : ''}"><b class="cifre">${v ? burSegno(v) : '0'}</b>${x.s?.[l] ? `<small class="burpiu">${x.s[l]}</small>` : ''}</div>`,
           )
           .join('')}</div>`,
     )
     .join('')}<div class="scoriga totale" style="${da(R.voci.length)}"><span>In tutto</span>${R.pv
     .map((v, i) => {
       const due = !R.cop && burChi(R, R.lv[i]).length > 1;
-      return `<div><b class="cifre">${String(v).replace('-', '−')}</b>${due ? `<small>${R.punti[R.lv[i]]} a testa</small>` : ''}</div>`;
+      return `<div><b class="cifre">${String(v).replace('-', '−')}</b>${due ? `<small class="burpiu">${R.punti[R.lv[i]]} a testa</small>` : ''}</div>`;
     })
     .join('')}</div></div>`;
 };
@@ -272,7 +272,7 @@ const burLatoTv = R => {
       if (R.voci) return '';
       const x = R.li[l],
         b = R.giu[x].filter(g => g.L.length > 6).length;
-      return [R.pz[x] == null ? 'Senza pozzetto' : 'Pozzetto preso', b ? `${b} burraco` : ''].filter(Boolean).join(', ');
+      return [R.pz[x] == null ? 'Senza pozzetto' : 'Pozzetto preso', b ? (b > 1 ? `${b} burrachi` : 'un burraco') : ''].filter(Boolean).join(', ');
     },
     partita = `<div class="tavvinte tre"><small>${
       R.serve > 9

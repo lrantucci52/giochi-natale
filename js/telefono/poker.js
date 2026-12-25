@@ -80,7 +80,7 @@ Object.assign(V, {
     Mazzo.prendi('f');
     const cop = Mano.coperte,
       apre = s.n && Pok.k === s.k,
-      W = Math.min(innerWidth - 32, 560),
+      W = largoM(),
       occhio = tastoCopri(!cop),
       tasti = (s.b?.length || 0) + (s.n ? 1 : 0);
     return [

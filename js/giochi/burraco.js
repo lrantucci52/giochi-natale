@@ -213,7 +213,7 @@ const burVoci = R => {
       { t: 'Carte calate', v: L.map(l => R.giu[l].reduce((a, g) => a + Bur.somma(g.L), 0)) },
       { t: 'Chiusura', v: L.map(l => (R.chiude != null && R.li[R.chiude] === l ? 100 : 0)) },
       { t: 'Carte in mano', v: L.map(l => -R.mani.reduce((a, H, k) => a + (R.li[k] === l ? Bur.somma(H) : 0), 0)) },
-      { t: 'Senza pozzetto', v: L.map(l => (R.pz[l] == null ? -100 : 0)) },
+      { t: 'Pozzetto', v: L.map(l => (R.pz[l] == null ? -100 : 0)), s: L.map(l => (R.pz[l] == null ? 'non preso' : 'preso')) },
     ],
   };
 };

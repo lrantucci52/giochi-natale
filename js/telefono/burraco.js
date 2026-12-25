@@ -68,16 +68,19 @@ Object.assign(V, {
       dove = ok ? s.giu.filter((g, i) => !Bur.lega(s.giu, i, sel, s.h, s.d).no) : [],
       scarto = sel.length === 1 && s.d ? Bur.scarto(sel[0], s.h, s.d) : '',
       cala = ok && sel.length > 2 && !prova.no,
-      W = Math.min(innerWidth - 32, 560),
+      W = largoM(),
       basso = innerHeight < 640,
       mostra = ManoBur.loro ? s.loro.flatMap(([, G]) => G) : s.giu,
       // i giochi stanno su due righe; se sono di più si scorre di lato, e prima vengono quelli dove le carte vanno bene
       giochi = [...mostra].sort((a, b) => dove.includes(b) - dove.includes(a)),
+      col = Math.floor((W - 18) / 80),
+      // sui telefoni bassi, con il monte in vista, i giochi stanno su una riga sola
+      righe = basso && pesca && s.mon.length ? 1 : 2,
       frase = cop
         ? 'Tieni premuto sulle carte per sbirciare'
         : !sel.length
           ? s.d && s.pe
-            ? 'Tocca le carte da calare, o quella da scartare'
+            ? 'Tocca le carte da calare o da scartare'
             : ''
           : dove.length
             ? `Tocca il gioco ${dove.length > 1 ? 'acceso' : Bur.nome(dove[0])} per aggiungere`
@@ -102,7 +105,8 @@ Object.assign(V, {
         },
       });
     ordina.innerHTML = ManoBur.numero ? Mazzo.semino && '<b>♠♥</b>' : '<b>123</b>';
-    const sopra = (basso ? 262 : 300) + (s.mon.length ? (pesca ? 64 : 0) : 0);
+    const file = giochi.length > col ? righe : 1,
+      sopra = 296 + (W < 300 ? 10 : 0) + (file - 1) * 52 + (s.mon.length && pesca ? 65 : 0);
     return [
       el(
         'div',
@@ -116,7 +120,8 @@ Object.assign(V, {
         pesca && s.mon.length
           ? el(
               'div',
-              { class: 'burmon', style: `--passo:${Math.min(24, (W - 24 - 40) / Math.max(1, s.mon.length - 1))}px` },
+              { class: 'burmon', style: `--passo:${Math.min(24, (W - 24 - 40 - 58) / Math.max(1, s.mon.length - 1))}px` },
+              el('small', {}, 'Monte'),
               ...s.mon.map(c => cartina(c, 'f')),
             )
           : null,
@@ -136,12 +141,12 @@ Object.assign(V, {
         ),
         el(
           'div',
-          { class: 'burgio' },
+          { class: `burgio ${giochi.length > righe * col ? 'molti' : ''}`, style: `--col:${col};--righe:${righe}` },
           ...(giochi.length ? giochi.map(g => tesseraBur(s, g, dove.includes(g))) : [el('p', { class: 'f' }, 'Ancora niente')]),
         ),
       ),
-      Mano.ventaglio({ ...s, h: H }, W, Math.max(150, innerHeight - sopra - 76), 104),
-      el('p', { class: 'f avvisom' }, frase),
+      Mano.ventaglio({ ...s, h: H }, W, Math.max(120, innerHeight - sopra - 76), 124),
+      el('p', { class: 'f avvisom burfrase' }, frase),
       el(
         'div',
         { class: 'tastim' },

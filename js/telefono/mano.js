@@ -1,6 +1,8 @@
 // Telefono: le carte in mano. La stessa mano serve a tutti i giochi con le carte: la TV dice quali carte (s.h), quali si possono
 // giocare adesso (s.o) e che cosa c'è sul tavolo (s.tav); qui si tocca una carta, si alza, e si gioca con il pulsante,
 // con un secondo tocco o tirandola verso l'alto. Le carte sono sempre gli stessi elementi, così scivolano invece di saltare.
+// quanto è largo lo schermo per la mano: innerWidth cresce se per un momento qualcosa sporge, e poi non tornerebbe più indietro
+const largoM = () => Math.min(document.documentElement.clientWidth - 32, 560);
 const Mano = {
   mazzo: '',
   carte: new Map(), // carta → elemento, con dentro dove sta adesso
@@ -374,7 +376,7 @@ Object.assign(V, {
     if (Mano.gara !== gara) Mano.su = null;
     Mano.gara = gara;
     const modi = !cop && s.modi?.[Mano.su]?.length > 1 ? s.modi[Mano.su] : null,
-      W = Math.min(innerWidth - 32, 560),
+      W = largoM(),
       altri = s.b?.length || 0,
       // il pulsante per giocare sta accanto agli altri; i quattro colori sono due righe
       basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
@@ -460,4 +462,9 @@ Object.assign(V, {
 });
 // girato il telefono o cambiata la barra del browser, le carte si rimettono a posto
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => Mano.sbircia(false));
-addEventListener('resize', () => ['mano', 'poker', 'burraco'].includes(schermo?.v) && !dito && disegna());
+// (due volte: subito dopo la rotazione l'altezza può essere ancora quella di prima)
+const rimisura = () => ['mano', 'poker', 'burraco'].includes(schermo?.v) && !dito && disegna();
+addEventListener('resize', () => {
+  rimisura();
+  setTimeout(rimisura, 350);
+});

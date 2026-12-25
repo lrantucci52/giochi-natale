@@ -3,7 +3,7 @@
   transform: translateY(-50%);
 }
 .bursed .chi b {
-  max-width: 7rem;
+  max-width: 6rem;
 }
 .bursed em {
   margin-left: 0.1rem;
@@ -51,7 +51,8 @@
   font-size: max(15px, calc(var(--u) * 2.6));
   font-weight: 600;
 }
-.burfoglio .scoriga > div small {
+.burpiu {
+  font-size: 0.78em;
   color: #ffffffb8;
   line-height: 1.15;
 }
