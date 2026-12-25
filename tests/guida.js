@@ -1,6 +1,6 @@
 // Le immagini vere di «Guarda un turno» e di «Come funziona» (js/tv/guida.js; le frasi: js/testi/guida.js).
 // node guida.js [G=tabu,uno]   gioca con sei telefoni e, quando arriva il momento descritto qui sotto, fotografa la TV e il telefono giusto
-// node guida.js salva          prende le foto da out/guida e le salva leggere in guida/. Prima si guardano: sono quelle che vedranno tutti
+// node guida.js salva          (o G=meme,carte node guida.js salva) prende le foto da out/guida e le salva leggere in guida/. Prima si guardano: sono quelle che vedranno tutti
 const L = require('./lib'),
   fs = require('fs'),
   path = require('path'),
@@ -401,7 +401,8 @@ const salva = async () => {
   fs.mkdirSync(CASA, { recursive: true });
   let peso = 0,
     n = 0;
-  for (const f of fs.readdirSync(O).filter(x => /^[a-z]+\dt?\.png$/.test(x))) {
+  const solo = process.env.G?.split(',');
+  for (const f of fs.readdirSync(O).filter(x => /^[a-z]+\dt?\.png$/.test(x) && (!solo || solo.includes(x.match(/^[a-z]+/)[0])))) {
     const url = await p.evaluate(
         async ([src, w, q]) => {
           const i = new Image();

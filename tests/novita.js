@@ -455,6 +455,15 @@ const T = (n, c, x = '') => {
     await K(() => S.people.length === 6 && new Set(S.people.map(x => x.name)).size === 6),
   );
   await solo.waitForSelector('.o button');
+  T(
+    'un tocco dato mentre cambia la domanda non risponde a quella nuova',
+    await solo.evaluate(() => {
+      const [prima, my] = [davanti, schermo.my];
+      davanti = 'domanda di prima';
+      rispondi(schermo.o[0][0]);
+      return schermo.my === my && davanti === prima;
+    }),
+  );
   await solo.locator('.o button').first().click();
   for (let i = 0; i < 100 && (await K(() => S.R.s)) !== 3; i++) await att(100);
   T('e il voto si chiude', await K(() => S.R.s === 3 && !S.log.length));

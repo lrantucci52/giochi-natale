@@ -97,6 +97,18 @@ const render = (from, leggero) => {
     disegna = false;
   }
 };
+// mentre si vota le risposte possono essere lunghe: se la pagina è più alta della TV si stringe un passo alla volta
+// (foto e nomi più piccoli, via le barre, nomi ancora più piccoli, solo le facce), così «Chiudi il voto» resta sempre in vista
+const entraTutto = (R, leggero) => {
+  app.classList.remove('fitto');
+  if (S.view !== 'game' || !R || innerWidth < 1000) return;
+  const alta = () => document.scrollingElement.scrollHeight > innerHeight + 1;
+  while (R.b && !R.man && app.querySelector('.vota') && (R.b.st || 0) < 4 && alta()) {
+    R.b.st = (R.b.st || 0) + 1;
+    metti(app, vista(), leggero);
+  }
+  app.classList.toggle('fitto', alta()); // non basta: più piccole anche la frase e le risposte
+};
 const ridisegna = (from, leggero) => {
   if (fermo) return;
   capi();
@@ -136,6 +148,7 @@ const ridisegna = (from, leggero) => {
   R = S.R;
   metti($('#top'), topView(), leggero);
   metti($('#occhio'), occhioView(), leggero);
+  entraTutto(R, leggero);
   const ferma = pausaView();
   $('#inpausa').hidden = !ferma;
   metti($('#inpausa'), ferma, leggero);
@@ -184,7 +197,11 @@ const ridisegna = (from, leggero) => {
         from.a !== 'side' &&
         !['next', 'play', 'hit', 'step'].includes(from.a) &&
         [...document.querySelectorAll('[data-a]')].find(b => b.dataset.a === from.a && b.dataset.v === from.v && box.contains(b));
-    (same || (side && !q ? $('#nome') : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda])')) || app).focus({
+    (
+      same ||
+      (side && !q ? $('#nome') : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda])')) ||
+      app
+    ).focus({
       preventScroll: true,
     });
     if (['go', 'play', 'next'].includes(from.a)) scrollTo(0, 0);
