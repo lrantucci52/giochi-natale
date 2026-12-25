@@ -187,6 +187,7 @@ G.navale = {
       s: 'Guarda la TV.',
     };
   },
+  mio: (R, id) => (R.s === 'fine' ? finita(R.vinti, latoDi(R, id)) : null),
   suo: R => (R.s === 'gioco' && R.f === 'tira' ? [[capo(navTurno(R)), 'navT']] : []),
   ruolo: (R, id) => {
     const a = latoDi(R, id);

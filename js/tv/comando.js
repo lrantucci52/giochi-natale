@@ -16,7 +16,6 @@ const Comando = {
     'aggiungi',
     'statoG',
     'ocaU',
-    'sqSposta',
     'ritocca',
     'pt',
     'undo',
@@ -57,6 +56,7 @@ const Comando = {
         S.giro,
         shotOn ? 'sh' : '',
         inPausa() ? 'pa' : '',
+        $('#regole').open ? 'fi' : '',
         side ? 'pan' : '',
         R.id,
         R.s,
@@ -76,7 +76,7 @@ const Comando = {
   },
   // gli elementi che si possono toccare adesso, nell'ordine della pagina
   tasti() {
-    if ($('#regole').open) return [];
+    if ($('#regole').open) return []; // si chiude con «chiudiF»
     const box = shotOn
       ? [...$('#shot').querySelectorAll('[data-a]')]
       : side
@@ -126,7 +126,8 @@ const Comando = {
   },
   // { k la schermata, t che cosa c'è sulla TV, v i gruppi: { t, s, q, L: [[tipo, a, v, testo, acceso, sotto]] } }
   schermata() {
-    const L = [];
+    const L = [],
+      fi = $('#regole').open;
     let prima = null;
     for (const e of Comando.tasti()) {
       const k = Comando.tipo(e),
@@ -136,6 +137,7 @@ const Comando = {
       if (casa !== prima) {
         const tit =
           riga?.querySelector('.g') ||
+          e.closest('.team')?.querySelector('h3') ||
           (k === 's' ? e.closest('.blocco')?.querySelector('h3') : e.closest('.indice section')?.firstChild);
         L.push({
           t: (tit && (tit.querySelector?.('b')?.textContent || tit.firstChild?.textContent)) || undefined,
@@ -157,13 +159,15 @@ const Comando = {
     }
     return {
       k: Comando.firma(),
-      t: $('#regole').open
-        ? 'Sul computer c’è una finestra aperta: chiudetela da lì.'
+      t: fi
+        ? 'Sul computer c’è una finestra aperta.'
         : side
           ? 'Sul computer è aperto un pannello.'
-          : undefined,
+          : S.view === 'game' && S.R?.sqv
+            ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
+            : undefined,
       // le griglie grandi (battaglia navale) si toccano sulla TV o hanno già la loro schermata
-      v: L.filter(x => x.L.length <= 45),
+      v: fi ? [{ L: [['p', 'chiudiF', '', 'Chiudi la finestra', 0, 0]] }] : L.filter(x => x.L.length <= 45),
     };
   },
   fa(id, m) {
@@ -172,6 +176,8 @@ const Comando = {
     const u = Comando.ultimo,
       ora = Date.now();
     if (u && u.id !== id && u.a === m.a && ora - u.ora < 1500) return;
+    // le regole o un’altra finestra lasciate aperte sul computer: si chiudono come con il loro pulsante, senza confermare niente
+    if (m.a === 'chiudiF') return $('#regole').open && $('#regole').close();
     const e = Comando.tasti().find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v);
     if (!e) return;
     Comando.ultimo = { id, a: m.a, ora };

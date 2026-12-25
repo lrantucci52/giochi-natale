@@ -1,7 +1,9 @@
 // Gioca da sola i giochi fino in fondo, con telefoni e senza: TEL telefoni, VOCE persone senza telefono (in tutto al massimo 30), G giochi, GIRI.
 // SEGRETI=1: a ogni passo controlla che dalla TV e dai telefoni degli altri non si capisca niente di segreto (segreti-regole.js).
 // STACCA=1: ogni tanto un telefono si scollega davvero a metà partita e poi rientra; a volte si va avanti sulla TV, a volte lo si aspetta.
-// CATTIVI=1: nomi e risposte con dentro del codice.
+// COMANDI=1: il computer non si tocca mai. Il gioco si apre, si imposta (tutte le scelte), si avvia e si finisce dai comandi sul telefono
+// dell'admin e del co-admin; un pulsante che si può premere solo dal computer è un errore.
+// CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
   fs = require('fs');
 const { err, note, NOMI, att } = L;
@@ -78,6 +80,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       return r.slice(0, 4);
     });
     if (L.CATTIVI) (await L.pulita(p)).forEach(x => note('TV ' + k, x));
+    if (process.env.ACCORDO && !k.endsWith('hold') && (await p.evaluate(() => S.view === 'game' && !shotOn)))
+      await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     const i = Math.floor(Math.random() * Math.max(1, tel.length));
     if (tel[i] && !visti.has('t' + k)) {
@@ -187,32 +191,112 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       }
     }, Math.random());
   };
-  const click = async (a, v) =>
+  // i comandi del telefono di chi: 0 l'admin, 1 il co-admin. Vero se il pulsante c'era ed è stato premuto
+  const comanda = (chi, a, v) =>
     p.evaluate(
-      ([a, v]) => {
-        const e = [...document.querySelectorAll('#shot:not([hidden]) [data-a],#app [data-a]')].find(
-          x => x.dataset.a === a && (v == null || x.dataset.v === String(v)),
-        );
-        if (e) {
-          e.click();
-          return true;
-        }
-        // il pulsante è sul telefono di chi ha il turno: si passa da lì, con gli stessi controlli
-        for (const t in S.phones) {
-          const s = Tel.schermo(t),
-            b = tastiDi(s).find(x => x[0] === a && (v == null || String(x[1]) === String(v)));
-          if (!b) continue;
-          Tel.fai(t, S.phones[t], { t: 'act', k: s.k, a, v: b[1] });
-          render({});
-          return true;
-        }
-        return false;
+      ([chi, a, v]) => {
+        const { k, v: L } = Comando.schermata(),
+          x = L.flatMap(g => g.L).find(x => x[1] === a && (v == null || String(x[2]) === String(v)));
+        if (!x || !Comando.puo(S.guide[chi])) return false;
+        Comando.ultimo = null; // qui i due tocchi non sono insieme
+        Comando.fa(S.guide[chi], { k, a, v: x[2] });
+        return true;
       },
-      [a, v],
+      [chi, a, v],
     );
+  const soloPc = new Set();
+  let g0 = '';
+  // apre un gioco, prova tutte le sue scelte e lo avvia, solo dai comandi: una volta l'admin, una il co-admin
+  let giro = 0;
+  const avviaDalTelefono = async g => {
+    const chi = giro++ % 2;
+    g0 = g;
+    await p.evaluate(() => {
+      if (S.guide.length < 2) ACT.coadmin(S.people.find(x => x.tel && x.id !== S.guide[0]).id);
+      render({});
+    });
+    if ((await p.evaluate(() => S.view)) !== 'home') await comanda(0, 'go', 'home');
+    const tipi = await p.evaluate(() => Object.keys(TIPI));
+    for (const t of [null, ...tipi]) {
+      if (t && !(await comanda(chi, 'cat', t))) note(g, 'dal telefono manca il tipo ' + t);
+      if (await comanda(chi, 'play', g)) break;
+    }
+    if (!(await p.evaluate(g => S.R?.g === g && S.R.s === 'prima', g))) return note(g, 'non si apre dal telefono');
+    await comanda(chi, 'altreS');
+    // ogni scelta si tocca e poi si rimette com'era
+    const scelte = () =>
+      p.evaluate(() =>
+        Comando.schermata()
+          .v.map(x => x.L)
+          .map(L => L.map(x => [x[0], x[1], x[2], x[4]])),
+      );
+    for (const L of await scelte()) {
+      const era = L.find(x => x[3]);
+      for (const x of L) {
+        if (!'sw'.includes(x[0]) || (x[0] === 's' && x[3])) continue;
+        if (!(await comanda(chi, x[1], x[2]))) continue; // cambiando una scelta può sparirne un'altra
+        const ora = (await scelte()).flat().find(y => y[1] === x[1] && y[2] === x[2]);
+        // «Solo i capitani» dice di no se le squadre non bastano
+        if (ora && !!ora[3] === !!x[3] && x[1] !== 'capiS') note(g, `dal telefono la scelta ${x[1]} ${x[2]} non cambia`);
+        if (x[0] === 'w') await comanda(chi, x[1], x[2]);
+      }
+      if (era?.[0] === 's') await comanda(chi, era[1], era[2]);
+    }
+    // le regole lasciate aperte sul computer si chiudono da qui
+    await p.click('[data-a=regole]', { timeout: 4000 }).catch(() => note(g, 'non trovo le regole'));
+    if (!(await comanda(chi, 'chiudiF')) || (await p.evaluate(() => document.querySelector('#regole').open)))
+      note(g, 'le regole non si chiudono dal telefono');
+    if (!(await comanda(chi, 'avvia'))) return note(g, 'non si avvia dal telefono');
+    if (await p.evaluate(() => !!S.R?.sqv)) {
+      const squadre = () => p.evaluate(() => S.people.map(x => x.team).join()),
+        prima = await squadre();
+      await comanda(chi, 'sqSposta');
+      if (prima === (await squadre())) note(g, 'dal telefono non si sposta una persona di squadra');
+      await comanda(chi, 'sqMix');
+      if (!(await comanda(chi, 'sqVia'))) note(g, 'dal telefono non si confermano le squadre');
+    }
+    if (!(await p.evaluate(() => S.view === 'game' && S.R.s !== 'prima' && !S.R.sqv)))
+      note(g, 'dal telefono la partita non parte');
+  };
+  const click = async (a, v) =>
+    (process.env.COMANDI && (await comanda(0, a, v))) ||
+    p
+      .evaluate(
+        ([a, v, COMANDI]) => {
+          if (COMANDI) render({}); // la partita può essere appena andata avanti da un telefono
+          const e = [...document.querySelectorAll('#shot:not([hidden]) [data-a],#app [data-a]')].find(
+            x => x.dataset.a === a && (v == null || x.dataset.v === String(v)),
+          );
+          if (e && !COMANDI) {
+            e.click();
+            return true;
+          }
+          // il pulsante è sul telefono di chi ha il turno: si passa da lì, con gli stessi controlli
+          for (const t in S.phones) {
+            const s = Tel.schermo(t),
+              b = tastiDi(s).find(x => x[0] === a && (v == null || String(x[1]) === String(v)));
+            if (!b) continue;
+            Tel.fai(t, S.phones[t], { t: 'act', k: s.k, a, v: b[1] });
+            render({});
+            return true;
+          }
+          // né dai comandi né dal telefono di chi gioca: serve il mouse
+          if (e) {
+            const suo = turnoDi(turno(), a, e.dataset.v); // chi è di turno lo fa dalla sua schermata, che qui non si sa toccare
+            e.click();
+            return suo || 'mouse';
+          }
+          return false;
+        },
+        [a, v, !!process.env.COMANDI],
+      )
+      .then(x => {
+        if (x === 'mouse') soloPc.add(g0 + ' ' + a);
+        return !!x;
+      });
   // un passo sensato: tempo → avanti veloce; voto → aspetta i telefoni e segna le voci; persone → sceglie; poi il pulsante principale
   const passo = async g => {
-    const st = await p.evaluate(() => {
+    const st = await p.evaluate(COMANDI => {
       const R = S.R;
       return {
         view: S.view,
@@ -227,20 +311,16 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         hold: !!document.querySelector('#hold'),
         nums: document.querySelectorAll('#app [data-num]').length,
         a: [
-          ...[...document.querySelectorAll('#app [data-a]')].map(e => [
-            e.dataset.a,
-            e.dataset.v,
-            e.classList.contains('pri'),
-            e.getAttribute('aria-pressed'),
-            e.disabled,
-          ]),
+          ...[...document.querySelectorAll('#app [data-a]')]
+            .filter(e => !COMANDI || e.dataset.a !== 'qui')
+            .map(e => [e.dataset.a, e.dataset.v, e.classList.contains('pri'), e.getAttribute('aria-pressed'), e.disabled]),
           // i pulsanti che adesso stanno sui telefoni
           ...Object.keys(S.phones).flatMap(t =>
             tastiDi(Tel.schermo(t)).map(b => [b[0], String(b[1] ?? ''), /pri/.test(b[3] || ''), 'false', false]),
           ),
         ],
       };
-    });
+    }, !!process.env.COMANDI);
     if (st.shot) {
       await click('drank');
       return;
@@ -630,10 +710,12 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       sure = '';
     });
     for (let r = 0; r < GIRI; r++) {
-      await p.evaluate(g => {
-        start(g);
-        render({ a: 'play' });
-      }, g);
+      if (process.env.COMANDI) await avviaDalTelefono(g);
+      else
+        await p.evaluate(g => {
+          start(g);
+          render({ a: 'play' });
+        }, g);
       let n = 0,
         fermo = 0,
         vuoti = 0,
@@ -714,6 +796,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await p.evaluate(() => S.people.reduce((a, x) => a + x.pts, 0)),
     );
   }
+  if (soloPc.size) note('COMANDI', 'solo dal computer: ' + [...soloPc].join(', '));
   if (process.env.SEGRETI)
     console.log(
       'segreti provati:',

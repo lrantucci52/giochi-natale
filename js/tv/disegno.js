@@ -45,6 +45,7 @@ const preme = on => (premendo = on);
 addEventListener('pointerdown', () => preme(true), true);
 for (const x of ['pointerup', 'pointercancel', 'blur']) addEventListener(x, () => setTimeout(preme, 0, false), true);
 const metti = (e, html, leggero) => {
+  html = conD(html);
   if (leggero && e.fatto === html) return;
   e.fatto = html;
   e.innerHTML = html;

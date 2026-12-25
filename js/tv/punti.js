@@ -7,6 +7,7 @@ const inGara = g => !S.prova && !(S.svago[g] ?? SVAGO.includes(g));
 const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
 const puntiS = t => S.people.filter(p => p.team === t).reduce((a, p) => a + p.pts, 0);
 const award = (pairs, label) => {
+  if (!label && S.R) segnaPresi(S.R, pairs);
   if (!label && S.R && !inGara(S.R.g)) {
     if (pairs.some(x => x[1] > 0)) good();
     if (S.prova) say('Prova: punti non segnati');

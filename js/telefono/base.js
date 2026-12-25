@@ -6,7 +6,7 @@ const el = (t, a = {}, ...k) => {
   for (const [n, v] of Object.entries(a))
     if (n === 'on') for (const x in v) e.addEventListener(x, v[x]);
     else if (v !== false && v != null) e.setAttribute(n, v);
-  e.append(...k.filter(x => x != null && x !== false));
+  e.append(...k.filter(x => x != null && x !== false).map(x => (typeof x === 'string' ? conD(x) : x)));
   return e;
 };
 const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];

@@ -20,7 +20,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
   const r = ACT[b.dataset.a](b.dataset.v);
-  if (r === 2) return;
+  if (r === 2) return aggiorna(); // chi comanda dal telefono deve sapere che sul computer si è aperta una finestra
   if (r !== 1 && !r?.then) sure = '';
   passaggio(b.dataset.a);
   render(b.dataset);

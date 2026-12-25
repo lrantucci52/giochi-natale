@@ -109,7 +109,7 @@ G.tabu = {
     }
     if (R.s === 3)
       return `${mid(`Tempo! Squadra ${N(R.team)}`, 'mu')}${big(punti(tabuPunti(R)))}${agli}${
-        carteUscite(R.usc, TESTI.tabu, TABU_ESITI, 'tabuC') || mid('Nessuna carta', 'mu')
+        carteUscite(R.usc, TESTI.tabu, TABU_ESITI, 'tabuC', 11) || mid('Nessuna carta', 'mu')
       }${btn('tabuN', R.q + 1 < tabuTurni(R) ? 'Avanti' : 'Chi ha vinto?', 'pri')}${tabuTavola(R)}${turno}`;
     return `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${tabuTavola(R)}${again('Altra partita')}`;
   },
@@ -148,6 +148,7 @@ G.tabu = {
       ...(parla ? {} : { lib: 1 }),
     };
   },
+  mio: (R, id) => (R.s === 9 ? finita(R.w, T(id) ? id : P(id).team) : null),
   senza: R => portaSenza(R),
   end: R => {
     if (R.s === 1) {

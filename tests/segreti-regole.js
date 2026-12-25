@@ -27,7 +27,7 @@ module.exports = () => {
   const lato = (R, a) => S.people.filter(p => p.id === a || p.team === a || latoDi(R, p.id) === a).map(p => p.id);
 
   // giochi in cui la TV fa vedere i voti mentre arrivano: lì è segreto solo chi ha votato che cosa. In Lupus si vede anche quello
-  const PALESI = ['lupus'];
+  const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
     if (!b || PALESI.includes(R.g)) return [];

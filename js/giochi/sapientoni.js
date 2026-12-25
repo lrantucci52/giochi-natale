@@ -433,8 +433,18 @@ G.sapientoni = {
         s: 'Scrivi la risposta della squadra.',
         my: R.ris[a] || null,
       };
-    return { v: 'attesa', t: 'Jeopardy', s: 'Guarda la TV.' };
+    // chi non scrive aiuta il suo capitano
+    const lui = a && T(a) && name(capo(a));
+    if (R.s === 'doppio')
+      return attendi(
+        'Doppio rischio!',
+        a === sceglie && lui ? `${lui} sceglie quanto puntare: decidete insieme.` : `Risponde solo ${name(sceglie)}.`,
+      );
+    if (lui && R.s === 'finP') return attendi('Domanda finale', `${lui} punta per la squadra: decidete insieme, sottovoce.`);
+    if (lui && R.s === 'finD') return attendi(FINALI[R.fin].t, `${lui} scrive la risposta: suggerite sottovoce.`);
+    return null;
   },
+  mio: (R, id) => (R.s === 'fine' ? finita(R.top, latoDi(R, id)) : null),
   voto: (R, id, k, v) => {
     const a = latoDi(R, id);
     if (!a || capo(a) !== id) return;

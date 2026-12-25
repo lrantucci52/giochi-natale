@@ -18,7 +18,7 @@ const names = ids => lista(ids.map(name)),
   NN = ids => esc(names(ids));
 const punti = n => n + (Math.abs(n) === 1 ? ' punto' : ' punti');
 const say = m => {
-  $('#msg').textContent = m;
+  $('#msg').textContent = conD(m);
   clearTimeout(msgT);
   msgT = setTimeout(() => ($('#msg').textContent = ''), 3600);
 };

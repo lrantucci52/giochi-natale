@@ -23,6 +23,16 @@ const meta1 = (R, v, solo) => {
           : seGara(`Un punto alla maggioranza, ${x.length} a ${y.length}`, `Maggioranza: ${x.length} a ${y.length}`);
   if (a.length !== b.length && !uguali) award([...x.map(i => [i, 1]), ...(solo && y.length === 1 ? [[y[0], solo]] : [])]);
 };
+const metaMio = (R, id) => {
+  const [mio, altri] = R.A?.includes(id) ? [R.A, R.B] : [R.B, R.A];
+  if (R.s !== 3 || !mio?.includes(id)) return null;
+  if (!altri.length) return ['Tutti d’accordo', ''];
+  if (mio.length === altri.length) return ['Parità perfetta', ''];
+  return [
+    mio.length > altri.length ? 'Sei con la maggioranza' : mio.length > 1 ? 'Sei in minoranza' : 'La pensi così solo tu!',
+    '',
+  ];
+};
 const meta2 = (R, a, b) =>
   `<div class="halves">${[
     [a, R.A],

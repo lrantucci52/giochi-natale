@@ -376,12 +376,27 @@ G.chi = {
         ],
       };
     }
-    return {
-      v: 'attesa',
-      t: a === t ? 'Tocca alla tua squadra' : a === b ? 'Fanno la domanda a voi' : 'Indovina chi?',
-      s: 'Guarda la TV.',
-    };
+    if (R.f === 'esito') {
+      const si = R.vinti.includes(t);
+      return attendi(
+        a === t ? (si ? 'Avete indovinato!' : 'Sbagliato!') : `${name(t)} ${si ? 'ha indovinato' : 'ha sbagliato'}`,
+        'Guarda la TV.',
+      );
+    }
+    return attendi(
+      a === t
+        ? 'Tocca alla tua squadra'
+        : R.f === 'tenta'
+          ? `${name(t)} prova a dire il nome`
+          : a === b
+            ? R.f === 'abbassa'
+              ? 'Avete risposto'
+              : 'Fanno la domanda a voi'
+            : `Tocca a ${name(t)}`,
+      'Guarda la TV.',
+    );
   },
+  mio: (R, id) => (R.s === 'fine' ? finita(R.vinti, latoDi(R, id)) : null),
   suo: R =>
     R.s === 'gioco' && R.f !== 'esito'
       ? [

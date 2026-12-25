@@ -37,6 +37,7 @@ G.lati = {
       ],
     }),
   svela: () => suspense('Da che parte sta il gruppo?'),
+  mio: metaMio,
   chiuso: (R, b) => {
     R.vt = b.v;
     svela(R, 'metaS');
