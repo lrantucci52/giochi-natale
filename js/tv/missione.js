@@ -60,7 +60,7 @@ const misGuarda = () => {
   }
   if (['detta', 'svela', 'beccato'].includes(c.s)) return misTv(S.view !== 'game' && S.view !== 'santa');
   const p = P(c.id);
-  if (!p || p.off || (c.s !== 'corso' && ora > c.fino)) misFine();
+  if (!p || p.off || !misVale(c) || (c.s !== 'corso' && ora > c.fino)) misFine();
   else if (c.s === 'corso' && ora > c.fino) Object.assign(c, { s: 'scaduta', fino: ora + 6e4 });
   else return;
   aggiorna();
@@ -86,6 +86,8 @@ const misChiudi = () => {
   shotOn = null;
   if (S.R && !S.R.man2 && !S.R.att) play();
 };
+// lo shottino proposto in segreto vale solo finché la persona beve e non è al massimo: può cambiare idea mentre l'offerta è aperta
+const misVale = c => !c.sh || (P(c.id).beve && P(c.id).shots < S.cap);
 const misView = () => {
   const c = S.mis.cur;
   if (!c) return '';
@@ -99,7 +101,7 @@ const misView = () => {
 // che cosa vede il telefono di chi ha la missione, sopra alla schermata del gioco
 const misTel = id => {
   const c = S.mis.cur;
-  if (!c || c.id !== id || !S.mis.on || !['offerta', 'corso', 'scaduta', 'detta'].includes(c.s)) return null;
+  if (!c || c.id !== id || !S.mis.on || !['offerta', 'corso', 'scaduta', 'detta'].includes(c.s) || !misVale(c)) return null;
   const k = `${c.n}.${c.s}.${c.cambi}`;
   if (c.sh) return { k, s: c.s, sh: 1 };
   return {

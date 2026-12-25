@@ -6,7 +6,8 @@ const SVAGO = ['probabile', 'mai', 'bevi', 'lati', 'navale', 'tombola'];
 const inGara = g => !S.prova && !(S.svago[g] ?? SVAGO.includes(g));
 const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
 const puntiS = t => S.people.filter(p => p.team === t).reduce((a, p) => a + p.pts, 0);
-const award = (pairs, label) => {
+// segreto: la TV dice solo quante persone hanno preso punti, non chi (i nomi direbbero chi ha votato chi)
+const award = (pairs, label, segreto) => {
   if (!label && S.R) segnaPresi(S.R, pairs);
   if (!label && S.R && !inGara(S.R.g)) {
     if (pairs.some(x => x[1] > 0)) good();
@@ -26,23 +27,28 @@ const award = (pairs, label) => {
   const w = pairs.filter(x => x[1]),
     per = {};
   w.forEach(([i, n]) => (per[n] ||= []).push(name(i)));
+  const quanti = Object.keys(d).length;
   S.log.push({
     t: label,
     d,
-    x: Object.keys(per)
-      .sort((a, b) => b - a)
-      .map(n => `${lista(per[n])} ${n > 0 ? '+' : '−'}${Math.abs(n)}`)
-      .join(', '),
+    x: segreto
+      ? `Punti a ${quanti === 1 ? 'una persona' : `${quanti} persone`}`
+      : Object.keys(per)
+          .sort((a, b) => b - a)
+          .map(n => `${lista(per[n])} ${n > 0 ? '+' : '−'}${Math.abs(n)}`)
+          .join(', '),
   });
   S.log = S.log.slice(-80);
   // l'avviso sta in alto tra titolo e pulsanti: corto, per non coprirli
   const [[primo, n]] = w;
   say(
-    w.length > 3
-      ? `Punti a ${w.length} ${soloCapi() ? 'squadre' : 'persone'}`
-      : w.length > 2
-        ? `${name(primo)} ${n > 0 ? '+' : '−'}${Math.abs(n)}, e altri due`
-        : S.log.at(-1).x,
+    segreto
+      ? S.log.at(-1).x
+      : w.length > 3
+        ? `Punti a ${w.length} ${soloCapi() ? 'squadre' : 'persone'}`
+        : w.length > 2
+          ? `${name(primo)} ${n > 0 ? '+' : '−'}${Math.abs(n)}, e altri due`
+          : S.log.at(-1).x,
   );
   if (w[0][1] > 0) good();
 };

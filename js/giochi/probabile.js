@@ -91,6 +91,8 @@ G.probabile = {
         Object.entries(R.vt)
           .filter(([, v]) => R.top.includes(v))
           .map(([i, v]) => [i, v === i ? 2 : 1]),
+        undefined,
+        !R.pal,
       );
       return clock(tempoDi('probabile'));
     }
@@ -104,9 +106,13 @@ const probChi = R => {
   const L = R.pal && R.top.length === 1 ? Object.keys(R.vt).filter(i => P(i) && R.vt[i] === R.top[0]) : [];
   return L.length ? mid(`Voto di <b>${NN(L)}</b>`, 'mu') : '';
 };
+// l: se la frase va bene anche nella «Serata soft», per il riepilogo. Di quelle scritte da voi non si può sapere
 const probSegna = R => {
   R.top.forEach(i => (S.dita[i] = (S.dita[i] || 0) + 1));
-  S.frasi = [...S.frasi, { t: fraseDi(R) || '', top: R.top, n: R.ct?.[R.top[0]] || 0 }].slice(-60);
+  S.frasi = [
+    ...S.frasi,
+    { t: fraseDi(R) || '', top: R.top, l: R.i != null ? tx(R).l : S.sera === 's' ? 's' : 'h', n: R.ct?.[R.top[0]] || 0 },
+  ].slice(-60);
 };
 // un po' di tempo a chi è stato votato, che partono da soli
 const difesa = R =>
@@ -127,11 +133,11 @@ const probRiepilogo = () => {
       ([i, L]) =>
         `<div>${av(i)}<div><b>${N(i)}</b><span class="mu"> ${L.length === 1 ? 'una volta' : L.length + ' volte'} al primo posto</span><p>${
           [...L]
-            .filter(x => x.t)
+            .filter(x => x.t && adatta(x))
             .sort((a, b) => b.n - a.n)
             .slice(0, 2)
             .map(x => `…${esc(x.t)}`)
-            .join('<br>') || 'Per una frase vostra'
+            .join('<br>') || (L.some(x => x.t) ? '' : 'Per una frase vostra')
         }</p></div></div>`,
     )
     .join('')}</div>${again()}`;

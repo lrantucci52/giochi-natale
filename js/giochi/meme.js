@@ -105,7 +105,7 @@ G.meme = {
     'In classifica: 3 punti al primo della partita, 2 al secondo, 1 al terzo.',
   ],
   crediti:
-    'I meme famosi arrivano da <a href="https://imgflip.com" target="_blank" rel="noopener">Imgflip</a> e serve internet per vederli. Le foto vostre restano solo su questo computer.',
+    'I meme famosi arrivano da <a href="https://imgflip.com" target="_blank" rel="noopener">Imgflip</a> e serve internet per vederli. Le foto vostre le conserva solo questo computer: mentre giocate, i telefoni ne ricevono una copia piccola.',
   opz: () => {
     const n = Object.keys(Foto.mie).length;
     return [
