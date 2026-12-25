@@ -497,6 +497,19 @@ const SOLO = process.env.SOLO;
               rnTappa(R);
             }
             alta('esito slitta');
+            // un numero, con qualcuno che resta a zero: sotto la classifica c'è anche chi beve
+            S.rn.b = 'zero';
+            rnAvanti(R);
+            chiVota(R.b)
+              .slice(0, 3)
+              .forEach(i => (R.pt[i] = Ruotone.somma(v) - v[0]));
+            chiVota(R.b).forEach((i, k) => (R.b.v[i] = k < 3 ? [0, ...v.slice(1)] : v));
+            chiudiVoto();
+            rnGira(R);
+            R.f = Ruotone.SPICCHI.indexOf(0);
+            rnEsce(R);
+            rnDopo(R);
+            alta('esito numero');
             Palco.poi = monta;
             return r;
           },

@@ -338,7 +338,7 @@ G.ruotone = {
     if (R.b.type === 'rnP') return rnd(15);
     if (R.b.type === 'rnS') return rnd(2);
     const v = rnVuota();
-    for (let n = 1 + rnd(3); n--;) v[rnd(7)] += 10;
+    for (let n = 1 + rnd(3); n--; ) v[rnd(7)] += 10;
     return Ruotone.somma(v) <= rnHa(R, i) ? v : rnVuota().map((_, k) => (k ? 0 : 10));
   },
   // un bonus è un posto a parte: la sua scena sta dietro a tutta la pagina
@@ -346,13 +346,14 @@ G.ruotone = {
   view: R => {
     if (R.s === 'fine') return garaFine(R, 'Altra partita');
     const netti = Object.fromEntries(
-      rnGioca(R)
-        .map(i => [i, R.vin[i] - Ruotone.somma(R.gio[i])])
-        .filter(x => x[1] > 0),
-    );
-    return `<div class="rng ${R.m ? 'mondo' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocern'} ${occhiata() || nuoviView() || assentiView() ? 'strettarn' : ''}"><div id="rnPosto"></div><div class="rndx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${rnTitolo(R)}</p>${
+        rnGioca(R)
+          .map(i => [i, R.vin[i] - Ruotone.somma(R.gio[i])])
+          .filter(x => x[1] > 0),
+      ),
+      stretta = occhiata() || nuoviView() || assentiView(); // una fascia in alto toglie posto
+    return `<div class="rng ${R.m ? 'mondo' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocern'} ${stretta ? 'strettarn' : ''}"><div id="rnPosto"></div><div class="rndx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${rnTitolo(R)}</p>${
       R.s === 'esito'
-        ? `<div class="rnvetro">${graduatoria(R, R.m ? 5 : 8, netti)}</div>`
+        ? `<div class="rnvetro">${graduatoria(R, R.m || stretta ? 5 : 6, netti)}</div>`
         : R.m
           ? rnChi(R)
           : `<div class="rntab">${Ruotone.POSTI.map((_, s) => rnRiga(R, s)).join('')}</div>`
