@@ -405,7 +405,7 @@ const lupMazzo = R => {
   if (!L.every(tel)) return guarda(R, 'lupNotte', 'Comincia la prima notte');
   const n = L.filter(i => R.vis[i]).length,
     tutti = n === L.length;
-  return `${big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}${mid(tutti ? 'Quando c’è silenzio, cala la notte.' : 'La vostra carta è lì, coperta: toccatela per girarla.', 'mu')}<div class="distribuite ${L.length > 20 ? 'tanti folla' : L.length > 12 ? 'tanti' : ''}">${L.map((i, k) => `<div class="${R.vis[i] ? 'vista' : ''}" style="--k:${k}">${CartaR.dorso()}<span>${av(i)}${N(i)}</span></div>`).join('')}</div>${btn('lupNotte', tutti ? 'Comincia la prima notte' : 'Comincia lo stesso', tutti ? 'pri' : 'sm')}`;
+  return `${big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}${mid(tutti ? 'Quando c’è silenzio, cala la notte.' : 'La vostra carta è lì, coperta: toccatela per girarla.', 'mu')}<div class="distribuite ${L.length > 20 ? 'tanti folla' : L.length > 9 ? 'tanti' : ''}">${L.map((i, k) => `<div class="${R.vis[i] ? 'vista' : ''}" style="--k:${k}">${CartaR.dorso()}<span>${av(i)}${N(i)}</span></div>`).join('')}</div>${btn('lupNotte', tutti ? 'Comincia la prima notte' : 'Comincia lo stesso', tutti ? 'pri' : 'sm')}`;
 };
 const lupFine = R => {
   const L = R.L,
@@ -424,7 +424,7 @@ const lupFine = R => {
       L.mito?.id === i
         ? `Mitomane${L.mito.e === 'contadino' ? '' : ', poi ' + RUOLI[L.mito.e].n.toLowerCase()}`
         : RUOLI[L.r[i]].n;
-  return `${mid('Hanno vinto', 'mu')}${big({ villaggio: 'Il villaggio', lupi: 'I lupi', criceto: 'Il criceto mannaro' }[R.win])}${storia(R)}<div class="scoperte ${R.ps.length > 24 ? 'tanti folla' : R.ps.length > 12 ? 'tanti' : ''}">${R.ps
+  return `${mid('Hanno vinto', 'mu')}${big({ villaggio: 'Il villaggio', lupi: 'I lupi', criceto: 'Il criceto mannaro' }[R.win])}${storia(R)}<div class="scoperte ${R.ps.length > 24 ? 'tanti folla' : R.ps.length > 9 ? 'tanti' : ''}">${R.ps
     .filter(i => P(i))
     .map(
       (i, k) =>

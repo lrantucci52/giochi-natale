@@ -1319,14 +1319,23 @@ dialog .carta {
 .rilanci .row {
   justify-content: flex-start;
 }
+.attacca {
+  white-space: nowrap;
+}
 .nera:has(.l) {
   padding: 1.6rem 2.4rem;
 }
-.stage:has(.vota.file) > .nera {
+.stage:has(.vota.folla) > .nera .big {
+  font-size: clamp(28px, 3.5rem, 160px);
+}
+.stage:has(.vota.folla):has(.dette) > .nera {
   padding: 1rem 1.8rem;
 }
-.stage:has(.vota.file) > .nera .big {
+.stage:has(.vota.folla):has(.dette) > .nera .big {
   font-size: clamp(24px, 2.2rem, 100px);
+}
+.stage:has(.vota.folla):has(.dette) .tempo.breve .clock {
+  font-size: 2.6rem;
 }
 /* cinque risposte: tre sopra e due sotto */
 .cinque.quattro {
