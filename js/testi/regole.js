@@ -510,7 +510,7 @@ REGOLE.lupus = {
     { t: 'La prima notte', o: [['Tranquilla', 'i lupi si riconoscono e basta: nessuno esce prima di avere giocato'], ['Si comincia subito', 'i lupi colpiscono già']] },
     { t: 'La guardia del corpo', o: [['Solo gli altri', 'non può proteggere se stessa'], ['Anche se stessa', 'può, ma mai due notti di fila']] },
     { t: 'Voce', s: 'Se racconta il sito, il computer può leggere la storia ad alta voce.' },
-    { t: 'Tempo', s: 'Quanto si discute ogni giorno.' },
+    { t: 'Tempo', s: 'Quanto si discute ogni giorno: 3 minuti, come nella scatola, oppure 2, 5, senza limite o quanto decidete voi.' },
   ],
   nostre: [
     'Nella scatola i lupi colpiscono già la prima notte. Qui di solito no, ma si può scegliere.',

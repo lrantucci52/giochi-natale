@@ -107,6 +107,141 @@ const lupus = () => {
   return { err: [...err], conta };
 };
 
+/* LUPUS, IL VOTO: giornate a caso con tutte le scelte. Chi vota, chi va al ballottaggio, chi esce, quante volte decide la moneta */
+const lupusCasa = () => {
+  const err = new Set(),
+    conta = {},
+    a = x => x[Math.floor(Math.random() * x.length)],
+    male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 320)}`),
+    visto = k => (conta[k] = (conta[k] || 0) + 1),
+    uguali = (x, y) => [...x].sort().join() === [...y].sort().join(),
+    monete = [0, 0];
+  for (let giro = 0; giro < 4000; giro++) {
+    start('lupus');
+    Object.assign(S.lup, { modo: 'narr', narr: S.people[0].id, cust: true, lupi: 1, on: {}, svela: 'no' });
+    Object.assign(S.lup, { ballo: +(Math.random() < 0.6), obbligo: +(Math.random() < 0.5), fuori: a(['vota', 'guarda', 'sa']) });
+    S.lup.voto = a(['turno', 'insieme', 'segreto']);
+    ACT.lupVia();
+    const R = S.R,
+      n = 3 + Math.floor(Math.random() * (R.ps.length - 2)),
+      lupo = R.ps.find(i => R.L.r[i] === 'lupo'), // resta in gioco, se no la partita è già finita
+      vivi = [lupo, ...R.ps.filter(i => i !== lupo).sort(() => Math.random() - 0.5)].slice(0, n),
+      caso = { n, ballo: S.lup.ballo, obbligo: S.lup.obbligo, fuori: S.lup.fuori };
+    R.L.vivi = [...vivi];
+    R.L.notte = 2;
+    const gufo = Math.random() < 0.3 ? a(R.ps) : null, // anche uno che intanto è uscito: allora non conta
+      G0 = vivi.includes(gufo) ? gufo : null;
+    R.L.gufo = gufo;
+    R.s = 'alba';
+    // il tempo che finisce non fa votare nessuno
+    ACT.lupV1();
+    if (R.s !== 'alba') male('si vota solo dopo la discussione', R.s);
+    ACT.lupG();
+    basta(R);
+    G.lupus.end(R);
+    if (R.s !== 'giorno' || R.b || R.cv) male('a tempo finito si aspetta', R.s);
+    ACT.lupV1();
+    if (!uguali(R.lv.ord, S.lup.fuori === 'vota' ? R.ps : vivi)) male('chi vota i sospettati', caso);
+    if (R.lv.o.includes('nessuno') === !!S.lup.obbligo) male('«Nessuno» c’è solo se si può', caso);
+    // i voti: concentrati su pochi nomi, così i pareggi sono tanti
+    const nomi = [...vivi].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 5));
+    if (!S.lup.obbligo && Math.random() < 0.6) nomi.push('nessuno');
+    const vota = (chi, tra) => Object.fromEntries(chi.map(i => [i, a(tra.filter(x => x !== i))]).filter(x => x[1])),
+      conti = v => Object.values(v).reduce((c, x) => ((c[x] = (c[x] || 0) + 1), c), {});
+    let v = Math.random() < 0.03 ? {} : vota(R.lv.ord, nomi);
+    R.lv.v = v;
+    lupChiuso(R);
+    ACT.lupEs();
+    const c = conti(v),
+      p = i => c[i] || 0,
+      max = Math.max(0, ...vivi.map(p)),
+      primi = vivi.filter(i => p(i) === max && max),
+      nessuno = !S.lup.obbligo && p('nessuno') >= max,
+      x = { ...caso, c, gufo: G0 };
+    // che cosa deve succedere: esce uno subito, nessuno, oppure si va in due. certi: ci vanno sicuro; forse: da qui si estrae
+    let subito = null,
+      certi = G0 ? [G0] : [],
+      forse = [];
+    if (nessuno) forse = [];
+    else if (!max) forse = vivi.filter(i => i !== G0);
+    else if (!S.lup.ballo && primi.length === 1 && (!G0 || G0 === primi[0])) subito = primi[0];
+    else {
+      // di due posti, prima i più votati; se per l'ultimo posto sono alla pari, uno di quelli
+      const altri = (S.lup.ballo ? vivi.filter(p) : primi).filter(i => i !== G0).sort((m, k) => p(k) - p(m));
+      while (certi.length < 2 && altri.length) {
+        const pari = altri.filter(i => p(i) === p(altri[0]));
+        if (pari.length > 2 - certi.length) {
+          forse = pari;
+          break;
+        }
+        certi.push(...pari);
+        altri.splice(0, pari.length);
+      }
+    }
+    let posti = forse.length ? 2 - certi.length : 0;
+    if (forse.length && forse.length <= posti) ((certi = [...certi, ...forse]), (forse = []), (posti = 0));
+    if (posti) {
+      if (R.s !== 'moneta' || !uguali(R.mon.fra, forse) || R.mon.presi.length !== posti) male('la sorte per il ballottaggio', x);
+      visto(forse.length === 2 ? 'moneta per il secondo posto' : 'sorteggio in tre o più');
+      if (forse.length === 2) monete[+(R.mon.presi[0] === R.mon.fra[0])]++;
+      certi = [...certi, ...R.mon.presi];
+      ACT.lupMon();
+    } else if (R.s === 'moneta') male('la sorte quando non serve', x);
+    // con un nome solo: se uno deve uscire esce lui, se no si decide rogo o grazia
+    if (!subito && certi.length === 1 && S.lup.obbligo) subito = certi[0];
+    if (subito || !certi.length) {
+      if (R.s !== 'rogo' || R.L.ultimo !== subito) male('esce subito', { ...x, subito, s: R.s, u: R.L.ultimo });
+      visto(subito ? 'esce subito' : 'non esce nessuno');
+      continue;
+    }
+    if (certi.length === 1) {
+      if (R.s !== 'unico' || R.sos[0] !== certi[0]) male('rogo o grazia', { ...x, s: R.s });
+      const rogo = Math.random() < 0.5;
+      ACT.lupUn(rogo ? 'rogo' : 'grazia');
+      if ((R.L.ultimo === certi[0]) !== rogo) male('rogo o grazia, chi esce', x);
+      visto('rogo o grazia');
+      continue;
+    }
+    if (R.s !== 'dif' || !uguali(R.sos, certi)) {
+      male('chi va al ballottaggio', { ...x, certi, s: R.s, sos: R.sos });
+      continue;
+    }
+    visto('ballottaggio a due');
+    // si difende uno alla volta, poi si aspetta: il voto non parte con il tempo
+    ACT.difVia();
+    if (!R.end || R.d !== 0) male('la prima difesa ha il suo tempo', R.d);
+    basta(R);
+    G.lupus.end(R);
+    if (R.s !== 'dif' || R.d !== 1) male('tocca al secondo', { s: R.s, d: R.d });
+    ACT.lupV2();
+    const w = vivi.filter(i => !certi.includes(i));
+    if (!uguali(R.lv.ord, w)) male('chi vota al ballottaggio', { ...x, ord: R.lv.ord });
+    v = vota(w, certi);
+    R.lv.v = v;
+    lupChiuso(R);
+    ACT.lupEs();
+    const [q, z] = certi.map(i => conti(v)[i] || 0);
+    if (q !== z) {
+      if (R.s !== 'rogo' || R.L.ultimo !== certi[q > z ? 0 : 1]) male('va al rogo il più votato', { ...x, v });
+    } else if (S.lup.obbligo) {
+      if (R.s !== 'moneta' || !uguali(R.mon.fra, certi)) male('pari al ballottaggio: la moneta', x);
+      monete[+(R.mon.presi[0] === R.mon.fra[0])]++;
+      const e = R.mon.presi[0];
+      ACT.lupMon();
+      if (R.L.ultimo !== e) male('esce chi ha detto la moneta', x);
+      visto('moneta alla fine');
+    } else {
+      if (R.s !== 'rogo' || R.L.ultimo) male('pari al ballottaggio: si salvano', x);
+      visto('parità che salva');
+    }
+    if (R.L.vivi.length !== n - (R.L.ultimo ? 1 : 0)) male('esce una persona sola', x);
+  }
+  const tot = monete[0] + monete[1];
+  if (Math.abs(monete[0] / tot - 0.5) > 0.1) male('la moneta è metà e metà', monete);
+  visto(`moneta ${Math.round((monete[0] / tot) * 100)} a ${Math.round((monete[1] / tot) * 100)}, lanci ${tot}, prove`);
+  return { err: [...err], conta };
+};
+
 /* UNO: carte a caso tra quelle permesse e no. Chi tocca, quante si pescano, che cosa si può giocare */
 const uno = () => {
   const err = new Set(),
@@ -1550,6 +1685,7 @@ const tressette = () => {
   const b = await L.chromium.launch();
   for (const [g, f] of Object.entries({
     lupus,
+    lupusCasa,
     uno,
     unoCasa,
     briscola,

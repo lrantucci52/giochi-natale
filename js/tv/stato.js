@@ -94,6 +94,7 @@ const fresh = () => ({
   vostre: {}, // gioco: 1 = frasi e domande inventate da voi invece di quelle pronte
   passi: {}, // gioco: quante parole si possono saltare in un turno (99 = senza limite)
   tempi: {}, // gioco: secondi scelti, se non va bene il tempo consigliato (tempi in ogni gioco)
+  tempoSuo: {}, // gioco: 1 = il tempo lo decidete voi, con meno e più (solo dove tempi.altro)
   svago: {}, // gioco: true = per svago, false = in gara (se manca vale SVAGO, in js/tv/punti.js)
   cat: '', // tipo di giochi aperto nella pagina «Giochi»: vuoto = Scelti o, senza scaletta, Consigliati (js/tv/elenco-giochi.js)
   scal: { L: [], st: {} }, // la scaletta: i giochi scelti e a che punto sono, 'r' fatto ma può ricapitare, 'x' non esce più (js/tv/scaletta.js)

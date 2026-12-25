@@ -98,16 +98,7 @@ const primaOpz = g => {
       ),
     ]);
   const altre = o.opz?.() || [];
-  if (o.tempi)
-    poi.unshift([
-      'Tempo',
-      o.tempi.s,
-      seg(
-        'tempoG',
-        o.tempi.L.map(x => [x, x < 120 ? `${x} s` : `${x / 60} min`]),
-        tempoDi(g),
-      ),
-    ]);
+  if (o.tempi) poi.unshift(tempoRiga(g));
   // quelle che si aprono in una seconda riga (categorie, foto vostre) stanno in fondo
   return [...r, ...altre.filter(x => !x[3]), ...poi, ...altre.filter(x => x[3]), ...(kat && !o.categorie.su ? [kat] : [])];
 };
