@@ -161,10 +161,10 @@ const scheda = (k, piccola, vetrina) => {
     note = [
       DURATE[k] && `${DURATE[k]} min`,
       G[k] && n > 1 && n < minimo(k) && `Da ${minimo(k)} persone`,
-      G[k] && !S.prova && !inGara(k) && 'Per svago',
+      G[k] && n >= minimo(k) && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}<b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));

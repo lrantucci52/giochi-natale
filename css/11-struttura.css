@@ -1,6 +1,7 @@
 /* TV: struttura, testata, barra in basso, testi, pulsanti. Le misure in rem crescono con lo schermo. */
 html {
-  font-size: clamp(15px, 1.2vw, 50px);
+  /* su una finestra bassa si stringe tutto insieme, come su una TV più piccola */
+  font-size: clamp(15px, min(1.2vw, 2.14vh), 50px);
 }
 body {
   display: flex;

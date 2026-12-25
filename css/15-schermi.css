@@ -508,14 +508,13 @@
   .grandi .tile b {
     font-size: 17px;
   }
-  .grandi .note {
-    position: static;
-    font-size: 13px;
-  }
   .grandi .tile small,
   .grandi .note {
     grid-column: 2;
     font-size: 14px;
+  }
+  .grandi .note {
+    font-size: 13px;
   }
 }
 @media (max-height: 500px) and (min-width: 641px) {
@@ -537,10 +536,6 @@
     height: 4.5rem;
     align-self: center;
     contain: none;
-  }
-  .grandi .note {
-    position: static;
-    font-size: 13px;
   }
   .grandi .tile small,
   .grandi .note {

@@ -47,21 +47,20 @@ const impoView = () => {
     pag = IMPO[impoP],
     n = veri().length,
     t = S.people.filter(p => p.tel && !p.f).length,
-    pieno = !!document.fullscreenElement;
+    pieno = Schermo.pieno();
   if (pag)
     return `<div class="head"><span class="row"><button class="tondo indietro" data-a="impoP" data-v="" aria-label="Torna alle impostazioni">${ico('chevron-right')}</button><h2>${pag[0]}</h2></span>${chiudi}</div>${pag[1]()}`;
   return `<div class="head"><h2>Impostazioni</h2>${chiudi}</div>
   <div class="lista"><div>${audioView()}</div></div>
   <div class="rapidi">${rapido('sera', S.sera === 's' ? 'n' : 's', 'heart-handshake', 'Serata soft', S.sera === 's' ? 'Accesa' : 'Per genitori e parenti', S.sera === 's')}
   ${rapido('tema', S.tema === 'light' ? 'dark' : 'light', S.tema === 'light' ? 'sun' : 'moon', S.tema === 'light' ? 'Chiaro' : 'Scuro', 'Aspetto della TV')}
-  ${rapido('full', '', 'maximize', 'Schermo intero', pieno ? 'Attivo' : 'Per la TV', pieno)}
+  ${Schermo.puo() || pieno ? rapido('full', '', 'maximize', 'Schermo intero', pieno ? 'Attivo' : 'Per la TV', pieno) : ''}
   ${rapido('persone', '', 'smartphone', 'Persone e telefoni', n ? `${n} ${n === 1 ? 'persona' : 'persone'}, ${t} con il telefono` : 'Fai entrare qualcuno')}</div>
   <div class="lista">${impoVoce('shot', 'martini', 'Shottino a sorpresa', 'Solo per chi ha scelto «Beve»', FREQ[S.freq][0])}
   ${impoVoce('mis', 'venetian-mask', 'Sfida segreta', 'Una sorpresa sul telefono di uno a caso', S.mis.on ? 'Accesa' : 'Spenta')}
   <button class="altre" data-a="guarda" data-v="come">${ico('eye')}<span class="g"><b>Come funziona</b><small>Tre immagini: si entra, si sceglie, si gioca</small></span>${ico('chevron-right')}</button>
   ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
 };
-addEventListener('fullscreenchange', () => side === 'impo' && aggiorna());
 // Serata soft: un interruttore nella prima pagina e nelle impostazioni. Si cambia anche a metà di un gioco
 const seraRiga = () =>
   `<div><span class="g">Serata soft<small>Con genitori e parenti: niente sesso né parolacce pesanti</small></span>${sw('sera', S.sera === 's', 'Serata soft', S.sera === 's' ? 'n' : 's')}</div>`;
