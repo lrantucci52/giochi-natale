@@ -21,7 +21,7 @@ const telStato = () =>
     : Tel.su
       ? ''
       : 'Mi collego alla rete dei telefoni…';
-const TURNI = ['mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
+const TURNI = ['leggi', 'catego', 'mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso

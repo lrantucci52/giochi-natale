@@ -58,7 +58,7 @@ const tabella = g => {
 };
 /* cambiare chi gioca */
 const cambiabili = (R, c) =>
-  (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !(R.g === 'stress' && R.ps[c] === strGiu(R) && !tel(p.id)));
+  (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !G[R.g].nonLegge?.(R).includes(p.id) && !(R.g === 'stress' && R.ps[c] === strGiu(R) && !tel(p.id)));
 const contaTurno = (R, esce, entra) => {
   const c = (S.turns[R.g] ||= {});
   c[esce] = Math.max(0, (c[esce] || 1) - 1);
