@@ -133,9 +133,12 @@ const Macchina = {
   // le caselle uguali in mezzo si accendono
   accendi(R) {
     const n = { terzo: 2, ferma: 2, esito: 3 }[R.s] || 0,
-      L = n ? R.f.slice(0, n).map((f, r) => slotCasella(r, f)) : [];
-    Macchina.rulli.forEach((r, i) => r.classList.toggle('acceso', L.filter(x => x === L[i]).length > 1 && i < n));
-    Macchina.box.classList.toggle('festasl', R.s === 'esito' && slotTris(R) != null);
+      L = n ? R.f.slice(0, n).map((f, r) => slotCasella(r, f)) : [],
+      suo = R.uno ? R.gio?.[R.coda[0]]?.[0] : null; // se gira uno solo si accende soltanto il suo simbolo
+    Macchina.rulli.forEach((r, i) =>
+      r.classList.toggle('acceso', i < n && (R.uno ? L[i] === suo : L.filter(x => x === L[i]).length > 1)),
+    );
+    Macchina.box.classList.toggle('festasl', R.s === 'esito' && slotFesta(R));
     Macchina.box.classList.toggle('corre', ['gira', 'terzo', 'ferma'].includes(R.s));
   },
   monta(R) {
@@ -147,13 +150,15 @@ const Macchina = {
       Macchina.disegna();
     }
     Macchina.accendi(R);
-    const k = `${R.id}.${R.q}.${R.s}`;
+    const k = `${R.id}.${R.q}.${R.gi}.${R.s}`;
     if (Macchina.k === k) return;
     Macchina.k = k;
     const { fermo, frena, via, poi } = Macchina;
-    if (R.s === 'punta' || R.s === 'leva') {
+    if (['punta', 'leva', 'conta'].includes(R.s)) {
       R.ul.forEach((f, n) => fermo(n, f));
-      if (R.s === 'leva') poi(R, 12000, () => slotTira(R)); // nessuno la tira: parte da sola
+      // nessuno la tira: parte da sola. A turno si aspetta meno, se no in tanti non si finisce più
+      if (R.s === 'leva') poi(R, !R.uno ? 12000 : tel(R.ps[0]) ? 8000 : 5000, () => slotTira(R));
+      if (R.s === 'conta') poi(R, 9000, () => slotAvanti(R));
     }
     if (R.s === 'gira') {
       if (calm) {
@@ -161,14 +166,17 @@ const Macchina = {
         return poi(R, 500, () => slotDue(R));
       }
       [0, 1, 2].forEach(via);
-      Macchina.suona(2.6);
-      setTimeout(async () => {
-        if (Macchina.k !== k) return;
-        await frena(0, R.f[0], 13, 1000);
-        if (Macchina.k !== k) return;
-        await frena(1, R.f[1], 13, 1000);
-        poi(R, 150, () => slotDue(R));
-      }, 700);
+      Macchina.suona(R.uno ? 2.1 : 2.6);
+      setTimeout(
+        async () => {
+          if (Macchina.k !== k) return;
+          await frena(0, R.f[0], 13, R.uno ? 850 : 1000);
+          if (Macchina.k !== k) return;
+          await frena(1, R.f[1], 13, R.uno ? 850 : 1000);
+          poi(R, 150, () => slotDue(R));
+        },
+        R.uno ? 450 : 700,
+      );
     }
     if (R.s === 'terzo') {
       R.f.slice(0, 2).forEach((f, n) => fermo(n, f));
@@ -184,12 +192,16 @@ const Macchina = {
       rullo(2);
       // qualcuno ci spera ancora: l'ultimo rullo si fa aspettare
       const L = R.f.map((f, r) => slotCasella(r, f)),
-        sperano = L[0] === L[1];
-      frena(2, R.f[2], sperano ? 22 : 16, sperano ? 2900 : 1700).then(() => poi(R, 250, () => slotConti(R)));
+        sperano = R.uno ? slotUsciti(R, R.gio[R.coda[0]]?.[0], 2) > 1 : L[0] === L[1];
+      frena(2, R.f[2], sperano ? 22 : 16, sperano ? 2900 : R.uno ? 1400 : 1700).then(() => poi(R, 250, () => slotConti(R)));
     }
     if (R.s === 'esito') {
       R.f.forEach((f, n) => fermo(n, f));
-      poi(R, 9000, () => slotAvanti(R));
+      // a turno: più tempo per guardare solo se è successo qualcosa
+      const mio = R.uno && R.coda[0];
+      poi(R, !R.uno ? 9000 : slotFesta(R) || slotBeve(R).chi.length ? 5000 : R.vin[mio] > R.gio[mio]?.[1] ? 3200 : 2200, () =>
+        slotAvanti(R),
+      );
     }
   },
 };

@@ -287,6 +287,7 @@ const T = (n, c, x = '') => {
       start('bomba');
       S.R.s = 2;
       ACT.bomba(S.people[0].id);
+      render();
       return txt().includes('Mini penitenza');
     };
     r.bomba = [botto('1'), botto('0')];

@@ -331,6 +331,17 @@
     0 0 0.04em #000;
   pointer-events: none;
 }
+/* la fascia che passa quando cambia l'inquadratura: di solito sta fuori */
+.schstacco {
+  position: absolute;
+  inset: 0 -14%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(20px, 3rem, 120px);
+  letter-spacing: -0.03em;
+  transform: translateX(-115%);
+  pointer-events: none;
+}
 /* la telecronaca: sempre due righe di posto, così il campo sotto non si sposta e i nomi lunghi si leggono interi */
 .schsx #cronaca {
   display: flex;

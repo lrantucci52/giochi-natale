@@ -166,10 +166,8 @@ fs.mkdirSync(O, { recursive: true });
     () => {
       start('bomba');
       S.R.modo = 'tel';
-      S.R.s = 1;
-      S.R.sq = ['p1', 'p2'];
-      S.R.ha = 'p1';
-      S.R.mosse = 1;
+      S.R.parte = 'p1';
+      ACT.bombaV();
       render();
     },
     ['.grande', '.disegno'],

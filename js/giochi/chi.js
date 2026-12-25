@@ -114,8 +114,7 @@ const chiScacchiera = (R, a, tocca) =>
   `<div class="scacchi n${R.c.length}">${R.c
     .map((x, i) => {
       const giu = a && R.via[a].includes(i),
-        fuori = a ? R.sq.filter(s => s !== a && R.via[s].includes(i)) : [],
-        dentro = `${chiFaccia(x)}<b>${esc(x.t)}</b>${fuori.length ? `<span class="segni">${fuori.map(s => `<i style="--h:${col(s)}" title="${N(s)}"></i>`).join('')}</span>` : ''}`;
+        dentro = `${chiFaccia(x)}<b>${esc(x.t)}</b>`;
       return `<button class="casella ${giu ? 'giu' : ''}" data-a="${tocca}" data-v="${i}" ${tocca === 'chiT' ? `aria-pressed="${giu}"` : giu ? 'disabled' : ''}>${dentro}</button>`;
     })
     .join('')}</div>`;

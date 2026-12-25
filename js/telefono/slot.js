@@ -155,7 +155,8 @@ V.slotk = s => {
     el('p', { class: 's' }, `Avevi puntato ${Slot.numero(p)}. Se non scegli, rischi.`),
   ];
 };
-// mentre gira e alla fine: s.vin quanto è tornato, s.preso quanto si era incassato, s.secco se si riparte da 20, s.beve se tocca un sorso
+// mentre gira e alla fine: s.vin quanto è tornato, s.preso quanto si era incassato, s.secco se si riparte da 20, s.beve se tocca un sorso,
+// s.dopo quanti girano prima di te
 V.slotV = s => {
   const [sim, p] = s.gio,
     netto = s.vin - p;
@@ -178,7 +179,15 @@ V.slotV = s => {
     el(
       'p',
       { class: 's' },
-      s.fine ? `Hai ${Slot.numero(s.ha)} punti: sei ${s.pos}°.` : s.preso != null ? 'Sono tuoi, comunque vada.' : 'Guarda la TV.',
+      s.fine
+        ? `Hai ${Slot.numero(s.ha)} punti: sei ${s.pos}°.`
+        : s.preso != null
+          ? 'Sono tuoi, comunque vada.'
+          : s.dopo
+            ? s.dopo > 1
+              ? `Tocca a te fra ${s.dopo} giri.`
+              : 'Dopo tocca a te.'
+            : 'Guarda la TV.',
     ),
     s.secco ? el('p', { class: 's' }, 'Eri a secco: riparti da 20.') : null,
     s.beve ? el('p', { class: 's' }, 'Un sorso, oppure fai il rumore della slot.') : null,

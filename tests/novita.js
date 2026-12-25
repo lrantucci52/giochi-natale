@@ -331,10 +331,7 @@ const T = (n, c, x = '') => {
   await F[chi].click('.grande', { force: true }); // pulsa: non sta mai fermo
   T('la bomba passa dal telefono', await fino(() => S.R.mosse === 2));
   await J(() => (S.R.end = Date.now() + 50));
-  T(
-    'scoppia in mano a chi ce l’ha, che perde un punto',
-    await fino(() => S.R.s === 3 && S.R.top === S.R.ha && !!document.querySelector('.boom')),
-  );
+  T('scoppia in mano a chi ce l’ha', await fino(() => S.R.s === 3 && S.R.top === S.R.ha && !!document.querySelector('.boom')));
   await p.screenshot({ path: __dirname + '/out/boom.png' });
 
   /* persona aggiunta dal computer */
