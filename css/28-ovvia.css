@@ -189,7 +189,7 @@
   width: 100%;
   gap: 0.4rem;
 }
-.ovv-t > div > :first-child {
+.ovv-giu .ovv-t > div > :first-child {
   font-size: 3rem;
 }
 .ovv-x {
@@ -338,6 +338,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* in tanti: due colonne senza le facce, così si vedono tutti */
+.ovv-set.tanti ol {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ovv-set.tanti li {
+  font-size: max(15px, 1.1rem);
+}
+.ovv-set.tanti li .av {
+  display: none;
 }
 /* la finale */
 .ovv-duo {

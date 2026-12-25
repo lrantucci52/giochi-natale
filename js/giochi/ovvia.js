@@ -314,7 +314,7 @@ G.ovvia = {
     if (!R.pres && !daSoli() && R.s !== 'fine') return serveTel(R);
     if (R.cambio) return ovvCambiaP(R);
     if (R.s === 'set')
-      return `${big('Ecco i turni', 'l')}<div class="ovv-set">${
+      return `${big('Ecco i turni', 'l')}<div class="ovv-set ${R.sq.some(t => ovvL(R, t).length > 6) ? 'tanti' : ''}">${
         R.pres
           ? `<div class="pres">${av(R.pres)}<p><small>Presenta</small><b>${N(R.pres)}</b></p>${btn('ovvPc', 'Cambia', 'sm')}</div>`
           : avviso('Fate una prova: la lista la vede solo chi presenta, qui è sulla TV')
