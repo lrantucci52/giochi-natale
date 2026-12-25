@@ -140,6 +140,17 @@ const MOMENTI = {
     [`R.s==='punta'`, `m.querySelectorAll('.segnisch [aria-pressed=true]').length>1&&!!m.querySelector('.fondosch b')`],
     [`R.s==='gioca'&&R.e>1&&app.querySelector('canvas')&&Campo.u>0.9&&Campo.u<2&&schVincenti(R).length`, null],
   ],
+  ruotone: [
+    [
+      `R.s==='punta'&&R.q===2&&${votano(3)}`,
+      `!!m.querySelector('.rnposti:not(.fermi)')&&!m.querySelector('.f')`,
+      `[0,0,4,5].forEach(i=>m.querySelectorAll('.rnposti button')[i].click())`,
+    ],
+    [
+      `R.s==='volo'&&!document.querySelector('.rnsipario')&&R.q>0&&R.b&&rnBordo(R).length>2`,
+      `!!m.querySelector('.rnbivio')&&!m.querySelector('[aria-pressed=true]')`,
+    ],
+  ],
   slot: [
     [
       `R.s==='punta'&&R.q===2&&${votano(3)}`,
@@ -219,6 +230,7 @@ const ASPETTA = {
   cavalli: `R.s==='punta'`,
   schedina: `R.s==='punta'`,
   slot: `R.s==='punta'&&R.q===2`,
+  ruotone: `R.s==='punta'&&R.q===2`,
 };
 const fermi = (tel, on) =>
   Promise.all(
@@ -249,6 +261,11 @@ const scatta = async ({ p, tel }) => {
   await frasi(p, tel);
   const g = await p.evaluate(() => S.view === 'game' && !shotOn && S.R.g);
   if (!g) return;
+  // la Slitta esce 3 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
+  if (g === 'ruotone' && fatti.ruotone1) {
+    ASPETTA.ruotone = `R.s==='volo'`;
+    await p.evaluate(() => S.R.s === 'gira' && (S.R.f = Ruotone.SPICCHI.indexOf(6)));
+  }
   if (ASPETTA[g]) {
     const piano = await p.evaluate(`(()=>{const R=S.R;return !!(${ASPETTA[g]})})()`);
     await tel[1].evaluate(x => (window.__stop = x), piano && !finito(g) ? 1 : 0);

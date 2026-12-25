@@ -40,6 +40,9 @@ setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySe
  if(m.querySelector('.nmno')){if(r(5))return;const i=m.querySelector('#idea');if(i&&!window.__nomi){if(!window.__idea){window.__idea=1;i.value=window.__veleno+'Cosa di casa mia '+r(99);i.form.requestSubmit()}return} const c=[...m.querySelectorAll('.nmno button')],g=m.querySelector('.btn.pri');if(c.length&&r(3)===0)c[r(c.length)].click();else g?.click();return}
  const cv=[...m.querySelectorAll('.puntate button')];if(cv.length){if(!m.querySelector('.f')||r(20)===0)cv[r(cv.length)].click();return}
  const sl=[...m.querySelectorAll('.simboli button,.puntat button:not(:disabled)')];if(sl.length){const g=m.querySelector('.btn.pri');if(!g.disabled&&r(3)===0)g.click();else if(!m.querySelector('.f')||r(25)===0)sl[r(sl.length)].click();return}
+ const rp=[...m.querySelectorAll('.rnposti:not(.fermi) button:not(:disabled)')];if(m.querySelector('.rnposti:not(.fermi)')){const g=m.querySelector('.btn.pri');if(!g.disabled&&(r(3)===0||!rp.length))g.click();else if(rp.length&&(!m.querySelector('.f')||r(25)===0))rp[r(rp.length)].click();return}
+ const rg=m.querySelector('.rngira,.rnlascia');if(rg){rg.click();return}
+ const rs=[...m.querySelectorAll('.rnscelta button,.rnbivio')];if(rs.length){if(!m.querySelector('[aria-pressed=true]'))rs[r(rs.length)].click();return}
  const lv=m.querySelector('.pomot');if(lv){lv.click();return}
  const in2=[...m.querySelectorAll('.sceltat')];if(in2.length){if(!m.querySelector('[aria-pressed=true]'))in2[r(in2.length)].click();return}
  const sc=[...m.querySelectorAll('.segnisch button')];if(sc.length){const g=m.querySelector('.fondosch .btn');if(!g.disabled&&r(3)===0)g.click();else if(!m.querySelector('.fondosch .f')||r(25)===0)sc[r(sc.length)].click();return}

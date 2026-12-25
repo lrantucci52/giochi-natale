@@ -132,6 +132,10 @@ const F = {
     ['party_popper', 185, 215, 220, -10],
     ['boxing_glove', 360, 230, 295, 6],
   ],
+  ruotone: [
+    ['ferris_wheel', 235, 215, 300, -4],
+    ['wrapped_gift', 425, 285, 170, 10],
+  ],
   slot: [
     ['slot_machine', 270, 225, 330, -4],
     ['cherries', 455, 300, 150, 10],

@@ -1046,6 +1046,52 @@ REGOLE.schedina = {
   ],
   fonte: ['Quote e probabilità nelle scommesse', 'https://en.wikipedia.org/wiki/Mathematics_of_bookmaking'],
 };
+REGOLE.ruotone = {
+  scopo: 'Avere più punti degli altri all’ultimo giro.',
+  chi: 'Da 2 persone. La ruota è una sola, e gira per tutti.',
+  parti: [
+    ['Si punta', [
+      'Si parte tutti con 200 punti.',
+      'A ogni giro ognuno mette le sue fiches dove vuole, anche su più posti: quattro numeri e tre bonus. Chi non punta salta il giro.',
+      'Si può cambiare finché non si gira. Le puntate degli altri si vedono solo dopo.',
+    ]],
+    ['Si gira', [
+      'La ruota la gira uno di voi, a turno. Quanto forte non conta: gli spicchi sono 48 e hanno tutti la stessa probabilità.',
+      'Se esce un numero, chi ci ha puntato prende la puntata moltiplicata per quel numero. Le altre puntate sono perse.',
+      'Se esce un bonus lo gioca solo chi ci aveva puntato. Se non ci aveva puntato nessuno si passa al giro dopo.',
+    ]],
+    ['Pacchi', [
+      'Quindici pacchi chiusi. Ognuno sceglie il suo, anche lo stesso di un altro, e moltiplica la sua puntata per quello che c’è dentro: da 1 a 25.',
+      'Chi non sceglie prende un pacco a caso.',
+    ]],
+    ['Pallina', [
+      'Uno di voi la lascia cadere tra i chiodi. La casella dove si ferma moltiplica la puntata di tutti quelli nel bonus.',
+      'Due caselle su dodici dicono «Doppio»: tutte le altre raddoppiano e la pallina si rilancia.',
+    ]],
+    ['Slitta', [
+      'Si sale tutti sulla slitta, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
+      'Chi resta: metà delle volte sale a ×18, ×30, ×54, ×102 e ×198, metà delle volte cade e prende ×6. A ×198 scendono tutti.',
+      'Chi non sceglie scende.',
+    ]],
+    ['Punti', [
+      'Chi resta a zero riparte da 50.',
+      'Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['Bere', [
+      'Chi beve lo decidete prima. Chi non beve gira su sé stesso.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti giri', s: 'Un giro dura circa quaranta secondi.' },
+    { t: 'Chi beve un sorso', o: [['Chi resta a zero', 'chi finisce i punti'], ['Al bonus', 'quando esce un bonus, chi non ci aveva puntato'], ['Nessuno', 'si gioca solo per i punti']] },
+  ],
+  nostre: [
+    'La ruota, i bonus e i premi sono nostri. Nelle ruote dei casinò si perde alla lunga; qui ogni posto rende in media quello che si è puntato.',
+    'Gli spicchi: 16 per il 3, 8 per il 6, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 4 per la slitta.',
+  ],
+  fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],
+};
 REGOLE.slot = {
   scopo: 'Avere più punti degli altri all’ultimo giro.',
   chi: 'Da 2 persone. La macchina è una sola, sulla TV.',
