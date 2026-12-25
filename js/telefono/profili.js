@@ -139,6 +139,8 @@ const Profili = {
     ];
   },
   aggiungi() {
+    // finora era una persona sola: il suo nome si segna adesso
+    if (!Profili.L[0].n && schermo?.me) Object.assign(Profili.L[0], { n: schermo.me.n, av: schermo.me.av, id: schermo.me.id });
     Profili.L.push({ p: String(Math.max(...Profili.L.map(x => +x.p)) + 1) });
     Profili.salva();
     if (!document.body.classList.contains('condiviso')) return location.reload();
@@ -164,13 +166,13 @@ const Profili = {
     Profili.mostra();
   },
   /* nella pagina di una persona */
-  // ha qualcosa da fare adesso. Di notte in Lupus no: farebbe capire chi ha un ruolo
-  tocca: s =>
-    !!s?.me &&
-    !s.err &&
-    !s.me.off &&
-    !s.pa &&
-    (s.notte ? s.v === 'segreto' && !s.my : !!s.tu || (s.my === null && s.v !== 'attesa')),
+  // ha qualcosa da fare adesso. Di notte in Lupus dipenderebbe dal ruolo, e si capirebbe: lì vale per tutti, finché non hanno guardato
+  tocca(s) {
+    if (!s?.me || s.err || s.me.off || s.pa) return false;
+    if (!s.notte || s.v === 'segreto') return !!s.tu || (s.my === null && s.v !== 'attesa');
+    return !!s.k && (s.v === 'scegli' || s.k.startsWith('st')) && Profili.letta !== s.k;
+  },
+  letta: '', // l’ultima pagina che questa persona ha avuto davanti
   // le righe in fondo alle preferenze
   righe(s) {
     const io = dentro ? parent.profili : Profili,
@@ -200,8 +202,16 @@ const Profili = {
   },
 };
 self.profili = Profili;
+if (dentro) {
+  self.velata = true; // finché chi sta fuori non la mostra
+  document.documentElement.classList.add('riquadro');
+}
 // chi sta fuori dal riquadro chiede da qui: nome, se tocca a lui, e che la pagina si chiuda
-self.profilo = () => ({
+self.profilo = () => {
+  if (!self.velata) Profili.letta = schermo?.k;
+  return Profili.dice();
+};
+Profili.dice = () => ({
   n: schermo?.me?.n,
   av: schermo?.me?.av,
   id: schermo?.me?.id,

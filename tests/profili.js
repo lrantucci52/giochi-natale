@@ -121,24 +121,23 @@ const T = (n, c, x = '') => {
     ),
   );
 
-  // Lupus: di notte niente linguette accese, farebbero capire chi ha un ruolo
+  // Lupus: di notte la linguetta accesa non deve far capire chi ha un ruolo
   await J(() => {
     ACT.go('home');
     for (const n of ['Gino', 'Ugo']) S.people.some(x => x.name === n) || entra(n, false);
     render();
   });
   const notte = await A.evaluate(() => {
-    const t = s => Profili.tocca({ me: {}, ...s });
-    return [
-      t({ notte: 1, v: 'scegli', my: null }),
-      t({ notte: 1, v: 'attesa', tu: 1 }),
-      t({ notte: 1, v: 'segreto', my: null }),
-      t({ v: 'scegli', my: null }),
-      t({ v: 'scegli', my: 'x' }),
-      t({ v: 'attesa', my: null }),
-    ].join();
+    const t = s => Profili.tocca({ me: {}, ...s }),
+      n = { notte: 1, v: 'scegli', k: 'n1.1' };
+    const L = [t({ ...n, my: null }), t({ ...n, my: ['p1'] }), t({ ...n, tu: 1 }), t({ notte: 1, v: 'attesa' })];
+    Profili.letta = 'n1.1';
+    L.push(t({ ...n, my: null }), t({ ...n, my: ['p1'] }), t({ notte: 1, v: 'segreto', my: null }));
+    L.push(t({ v: 'scegli', my: null }), t({ v: 'scegli', my: 'x' }), t({ v: 'attesa', my: null }));
+    Profili.letta = '';
+    return L.map(Number).join('');
   });
-  T('di notte non si dice a chi tocca', notte === 'false,false,true,true,false,false', notte);
+  T('di notte è uguale per tutti: dice solo chi non ha ancora guardato', notte === '1110001100', notte);
 
   // carte: a turno, dallo stesso telefono
   await apri('briscola');

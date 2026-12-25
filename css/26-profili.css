@@ -119,3 +119,10 @@
 .lista .btn.sm2 {
   flex: none;
 }
+/* sotto le linguette ogni riga conta: le carte devono stare nello schermo */
+.riquadro body {
+  padding-top: 4px;
+}
+.riquadro main {
+  padding-top: 12px;
+}
