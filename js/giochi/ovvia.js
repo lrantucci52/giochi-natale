@@ -172,6 +172,7 @@ const ovvFinale = R => {
 };
 const ovvFinPunti = (R, g) => R.fin.L.reduce((n, i, k) => n + (TESTI.ovvia[i].r[R.fin.r[g][k]]?.[1] || 0), 0);
 const ovvFinChiude = R => {
+  R.fin.resta = left();
   basta(R);
   if (!R.fin.g) {
     R.s = 'finR';
@@ -184,6 +185,9 @@ const ovvFinChiude = R => {
     vittoria();
   } else buzz();
 };
+
+// un tocco sbagliato nella finale si toglie, finché resta tempo: anche dopo la quinta risposta del primo
+const ovvFinAnn = R => R.fin.ann && (R.s === 'finG' || (R.s === 'finR' && R.fin.resta > 0));
 
 /* pezzi della TV */
 // t: quello che sta in mezzo, i punti delle squadre o che momento è
@@ -223,7 +227,11 @@ const ovvStudio = (q, link) =>
     ? 'Classifica nostra'
     : `Da uno studio: ${link ? `<a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(q.n)}</a>` : esc(q.n)}${q.o ? ', punti nostri' : ''}`;
 const ovvTempoView = R =>
-  R.d.scade ? mid(`Tempo! Decide ${R.pres ? N(R.pres) : 'chi presenta'}`) : R.end || R.rest != null ? `<div class="ovv-t">${time('breve')}</div>` : '';
+  R.d.scade
+    ? mid(`Tempo! Decide ${R.pres ? N(R.pres) : 'chi presenta'}`)
+    : R.end || R.rest != null
+      ? `<div class="ovv-t">${time('breve')}</div>`
+      : '';
 const ovvCambiaP = R =>
   `${big('Chi presenta?', 'l')}${mid('Legge le domande, vede la lista sul telefono e decide se una risposta c’è. Non risponde.', 'mu')}${pick(ovvPossono(), 'ovvPr', [R.pres])}${btn('ovvPc', 'Lascia così', 'sm')}`;
 const ovvFinTab = (R, tutto) => {
@@ -241,7 +249,8 @@ const ovvFinTab = (R, tutto) => {
 // «⋯» serve solo a chi sta facendo tutto dal computer: se no quei pulsanti li ha chi presenta
 const ovvAltro = (R, ...b) => (attivo(P(R.pres)) && !(R.qui === R.quiK && R.qui?.startsWith(R.s + '|')) ? '' : altro(...b));
 // i pulsanti di chi non ha la lista davanti: il numero si tocca sul tabellone
-const ovvNo = R => row(btn('ovvS', ico('x') + 'Non c’è', 'grande', -1), ovvAltro(R, R.ann && btn('ovvU', 'Annulla l’ultima', 'sm')));
+const ovvNo = R =>
+  row(btn('ovvS', ico('x') + 'Non c’è', 'grande', -1), ovvAltro(R, R.ann && btn('ovvU', 'Annulla l’ultima', 'sm')));
 
 G.ovvia = {
   n: 'La più ovvia',
@@ -325,7 +334,9 @@ G.ovvia = {
               .map(i => `<li>${av(i)}<span>${N(i)}</span></li>`)
               .join('')}</ol></div>`,
         )
-        .join('')}</div></div>${mid(`Si risponde in quest’ordine. Vince chi arriva per primo a ${R.meta} punti`, 'mu')}${btn('ovvVia', 'Prima domanda', 'pri')}`;
+        .join(
+          '',
+        )}</div></div>${mid(`Si risponde in quest’ordine. Vince chi arriva per primo a ${R.meta} punti`, 'mu')}${btn('ovvVia', 'Prima domanda', 'pri')}`;
     if (R.s === 'finP') {
       const F = R.fin,
         [a, b] = F.chi;
@@ -351,10 +362,10 @@ G.ovvia = {
         ovvNuda(R)
           ? `<div class="row many">${TESTI.ovvia[F.L[k]].r.map((x, i) => btn('ovvF', esc(x[0]), 'sm', i)).join('')}</div>`
           : ''
-      }${row(btn('ovvF', 'Non c’è', '', -1), btn('ovvF', 'Passo', '', 'passo'))}`;
+      }${row(btn('ovvF', 'Non c’è', '', -1), btn('ovvF', 'Passo', '', 'passo'), ovvAltro(R, ovvFinAnn(R) && btn('ovvFu', 'Annulla l’ultima', 'sm')))}`;
     }
     if (R.s === 'finR')
-      return `${ovvTesta(R, '<span class="mu">Finale</span>')}${ovvFinTab(R)}${mid(`Per arrivare a ${OVV_FINALE} ne ${OVV_FINALE - ovvFinPunti(R, 0) === 1 ? 'serve' : 'servono'} <b>${Math.max(0, OVV_FINALE - ovvFinPunti(R, 0))}</b>. ${N(R.fin.chi[1])} non deve ancora guardare`)}${btn('ovvFa', `Nascondi e chiama ${N(R.fin.chi[1])}`, 'pri')}`;
+      return `${ovvTesta(R, '<span class="mu">Finale</span>')}${ovvFinTab(R)}${mid(`Per arrivare a ${OVV_FINALE} ne ${OVV_FINALE - ovvFinPunti(R, 0) === 1 ? 'serve' : 'servono'} <b>${Math.max(0, OVV_FINALE - ovvFinPunti(R, 0))}</b>. ${N(R.fin.chi[1])} non deve ancora guardare`)}${row(btn('ovvFa', `Nascondi e chiama ${N(R.fin.chi[1])}`, 'pri'), ovvAltro(R, ovvFinAnn(R) && btn('ovvFu', 'Annulla l’ultima', 'sm')))}`;
     if (R.s === 'fine') {
       const F = R.fin;
       return F
@@ -369,7 +380,13 @@ G.ovvia = {
       q = ovvQ(R),
       testa = ovvTesta(
         R,
-        ovvSquadre(R, [d.tur, R.s === 'scegli' && d.vin, R.s === 'gioca' && d.sq, R.s === 'furto' && d.ladri[0], R.s === 'esito' && d.vince]),
+        ovvSquadre(R, [
+          d.tur,
+          R.s === 'scegli' && d.vin,
+          R.s === 'gioca' && d.sq,
+          R.s === 'furto' && d.ladri[0],
+          R.s === 'esito' && d.vince,
+        ]),
         ovvMonte(R) * d.mol,
       ),
       base = `${testa}${big(q.t, 'l ovv-q')}<p class="ovv-st mu">Domanda ${d.n}${OVV_MOL[d.mol] ? `, <b>${OVV_MOL[d.mol]}</b>` : ''}. ${ovvStudio(q, R.s === 'esito')}</p>${ovvTavola(R)}`;
@@ -446,7 +463,7 @@ G.ovvia = {
           t: `${name(F.chi[0])} ha fatto`,
           w: punti(ovvFinPunti(R, 0)),
           s: `Prima di chiamare ${name(F.chi[1])} nascondi le risposte sulla TV.`,
-          b: [['ovvFa', '', 'Nascondi e vai avanti', 'pri']],
+          b: [['ovvFa', '', 'Nascondi e vai avanti', 'pri'], ...(ovvFinAnn(R) ? [['ovvFu', '', 'Annulla l’ultima', '']] : [])],
         };
       if (io) {
         const j = F.coda[0],
@@ -464,6 +481,7 @@ G.ovvia = {
             ['ovvF', -1, 'Non c’è', 'no'],
             ...(gia >= 0 ? [['ovvF', 'gia', 'Già detta', '']] : []),
             ['ovvF', 'passo', 'Passo', ''],
+            ...(ovvFinAnn(R) ? [['ovvFu', '', gia >= 0 ? 'Annulla' : 'Annulla l’ultima', '']] : []),
           ],
         };
       }
@@ -547,7 +565,8 @@ G.ovvia = {
         };
       return attendi(q.t, `${name(s)} sceglie se giocare o passare.`);
     }
-    if (R.s === 'esito') return attendi(sq === d.vince ? `${punti(d.punti)} per voi!` : `${punti(d.punti)} a ${name(d.vince)}`, '');
+    if (R.s === 'esito')
+      return attendi(sq === d.vince ? `${punti(d.punti)} per voi!` : `${punti(d.punti)} a ${name(d.vince)}`, '');
     if (chi === id) return attendi('Rispondi tu, a voce!', q.t);
     if (R.s === 'gioca')
       return attendi(
@@ -703,20 +722,34 @@ Object.assign(ACT, {
     const k = F.coda[0];
     R.mosse++;
     F.gia = 0;
-    if (v === 'passo') return void F.coda.push(F.coda.shift());
     if (v === 'gia' || (F.g && +v >= 0 && F.r[0][k] === +v)) {
       F.gia = 1;
       return buzz();
     }
-    F.r[F.g][k] = +v;
+    F.ann = [[...F.coda], k];
     F.coda.shift();
+    if (v === 'passo') return void F.coda.push(k);
+    F.r[F.g][k] = +v;
     beep(620, 0.1);
     if (!F.coda.length) ovvFinChiude(R);
+  },
+  ovvFu: () => {
+    const R = S.R,
+      F = R.fin;
+    if (R.g !== 'ovvia' || !F || !ovvFinAnn(R)) return;
+    R.mosse++;
+    F.coda = F.ann[0];
+    delete F.r[F.g][F.ann[1]];
+    F.ann = null;
+    F.gia = 0;
+    // il tempo riparte da dov’era
+    if (R.s === 'finR') clock(F.resta);
+    R.s = 'finG';
   },
   ovvFa: () => {
     const R = S.R;
     if (R.g !== 'ovvia' || R.s !== 'finR') return;
-    Object.assign(R.fin, { g: 1, coda: [0, 1, 2, 3, 4], gia: 0 });
+    Object.assign(R.fin, { g: 1, coda: [0, 1, 2, 3, 4], gia: 0, ann: null });
     R.mosse++;
     R.s = 'finP';
   },
