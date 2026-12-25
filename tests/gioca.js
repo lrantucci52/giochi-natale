@@ -191,9 +191,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             const L = R.L,
               era = [L.r, L.vivi, L.man, L.st],
               prima = G.lupus.view(R),
-              gira = R.ps.map(i => L.r[i]);
+              gira = R.ps.map(i => L.r[i]),
+              // se il telefono del narratore è scollegato, la TV propone di raccontare a chi è già uscito: quello lo sanno tutti
+              cercaNarr = !lupPc() && !narrTel();
             L.r = Object.fromEntries(R.ps.map((i, k) => [i, gira[(k + 1) % gira.length]]));
-            L.vivi = R.ps.slice(1);
+            if (!cercaNarr) L.vivi = R.ps.slice(1);
             L.man = {};
             L.st = { v: [], ok: false };
             if (G.lupus.view(R) !== prima) e.push('la notte in TV cambia con i ruoli, i vivi o le scelte');
@@ -827,6 +829,12 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           });
           if (voto !== votoPrima) fermo = 0;
           votoPrima = voto;
+          // il narratore si è scollegato di notte e nessuno riaccende il telefono: si continua dal computer
+          if (g === 'lupus' && fermo > 30 && (await p.evaluate(() => S.R.s === 'notte' && !lupTel() && !lupPc() && !narrTel()))) {
+            await click('lupPc');
+            fermo = 0;
+            continue;
+          }
           if (soloVia && fermo > 30 && (await p.locator('#app [data-a=chiudiV]').count())) {
             await click('chiudiV');
             fermo = 0;
