@@ -632,8 +632,16 @@ const pokScena = (R, t) => {
         id: 'z' + i,
         x: mx,
         y: dy,
-        k: `bjtot pokdice ${R.val && primo ? 'bene' : dice === 'All in' ? 'male' : dice === 'Lascia' ? 'spento' : R.perc && dentro && !R.val ? 'perc' : ''}`,
-        h: `<span>${dice}</span>`,
+        k: `bjtot pokdice ${posto < 130 ? 'corta' : ''} ${R.val && primo ? 'bene' : dice === 'All in' ? 'male' : dice === 'Lascia' ? 'spento' : R.perc && dentro && !R.val ? 'perc' : ''}`,
+        // su un telefono i posti sono stretti: quanto mette è già scritto accanto alle fiches
+        h: `<span style="--posto:${posto}px">${
+          posto < 130
+            ? dice
+                .replace(/^(Rilancia|Punta) .*/, '$1')
+                .replace(/^(Grande|Piccolo) buio/, 'Buio')
+                .replace(/^(Coppia|Due coppie|Tris|Scala(?! reale| a colore)|Full|Poker|Carta alta)\b.*/, '$1')
+            : dice
+        }</span>`,
         z: 40,
       });
     if (R.p === 'inizio' || fine)

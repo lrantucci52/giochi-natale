@@ -1,4 +1,5 @@
 // Poker e blackjack a tavolo pieno: nomi, fiches e puntate di una persona non coprono quelle del vicino e non escono dal panno.
+// Di base TV e portatile; VP=820x1180 per un altro schermo.
 const L = require('./lib'),
   OUT = __dirname + '/out/';
 const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Francesca', 'Tommaso', 'Ida', 'Nico'];
@@ -10,10 +11,12 @@ const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Fr
     N.forEach(n => entra(n, false));
   }, NOMI);
   for (const g of ['poker', 'blackjack'])
-    for (const [w, h] of [
-      [1366, 768],
-      [1920, 1080],
-    ])
+    for (const [w, h] of process.env.VP
+      ? [process.env.VP.split('x').map(Number)]
+      : [
+          [1366, 768],
+          [1920, 1080],
+        ])
       for (const n of [5, 6, 7, 8, 9, 10]) {
         await p.setViewportSize({ width: w, height: h });
         await p.evaluate(
@@ -35,8 +38,19 @@ const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Fr
           },
           [g, n],
         );
-        for (const fine of [0, 1]) {
-          if (fine)
+        for (const fine of g === 'poker' ? [0, 2, 1] : [0, 1]) {
+          // tutti scoprono: il nome del punto più lungo sta nel suo posto
+          if (fine === 2)
+            await p.evaluate(() => {
+              const R = S.R;
+              basta(R);
+              R.p = 'scopri';
+              R.val = R.po.map((_, i) => ({ k: [2, 1, 6][i % 3], a: [12, 11], v: i }));
+              R.scop = R.po.map(() => true);
+              R.bt = R.bt.map(() => 0);
+              render();
+            });
+          if (fine === 1)
             await p.evaluate(() => {
               const R = S.R;
               basta(R);
@@ -47,7 +61,7 @@ const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Fr
               render();
             });
           await L.att(350);
-          await p.screenshot({ path: `${OUT}posti_${g}${fine ? '_fine' : ''}_${w}_${n}.png` });
+          await p.screenshot({ path: `${OUT}posti_${g}${['', '_fine', '_scopri'][fine]}_${w}_${n}.png` });
           const male = await p.evaluate(() => {
             const t = document.querySelector('#panno').getBoundingClientRect(),
               E = [...document.querySelectorAll('#strato > .pz:not(.pokposto):not(.bjscritta)')]
@@ -78,7 +92,11 @@ const NOMI = ['Massimiliano', 'Gaia', 'Dora', 'Elio', 'Alessandra', 'Bruno', 'Fr
             });
             return no;
           });
-          if (male.length) L.note('FALLITO', `${g}${fine ? ', alla fine,' : ''} in ${n} a ${w}: ${male.slice(0, 4).join('; ')}`);
+          if (male.length)
+            L.note(
+              'FALLITO',
+              `${g}${['', ', alla fine,', ', a carte scoperte,'][fine]} in ${n} a ${w}: ${male.slice(0, 4).join('; ')}`,
+            );
         }
       }
   console.log(`posti: 24 tavoli, errori ${L.err.length}`);
