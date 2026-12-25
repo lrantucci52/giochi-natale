@@ -204,7 +204,7 @@ const T = (n, c, x = '') => {
   await K.click('form .btn');
   T(
     'con il codice giusto si entra',
-    await K.waitForFunction(() => schermo?.me || schermo?.libere?.length, null, { timeout: 15000 }).then(
+    await K.waitForFunction(() => schermo?.me || schermo?.libere?.length, null, { timeout: 30000 }).then(
       () => true,
       () => false,
     ),

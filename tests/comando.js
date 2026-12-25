@@ -169,11 +169,19 @@ const T = (n, c, x = '') => {
   T('e si annulla', await J(i => P(i).pts === 0 && !S.log.some(l => l.mano), primo));
   await A.waitForSelector('.apricm');
   if (!(await A.locator('.cm').count())) await A.click('.apricm');
+  await J(() => (ACT.voti(), render()));
+  await A.waitForFunction(() => schermo.v !== 'attesa');
+  if (!(await A.locator('.cm').count())) await A.click('.apricm');
   if (!(await A.locator('.kpassa[aria-expanded=true]').count())) await tocca(A, 'o-admin');
   await tocca(A, 'Non voglio più');
   await fino(i => S.guide.join() === i, id[1]);
   await A.waitForFunction(() => !document.querySelector('.cm,.apricm'));
   T('i comandi si lasciano', true);
+  T(
+    'e chi li lascia può rispondere subito',
+    (await A.locator('#m .o button, #m .quiz button').count()) > 1,
+    await A.innerText('#m'),
+  );
   await B.waitForSelector('.cm,.apricm');
   if (!(await B.locator('.cm').count())) await B.click('.apricm');
   await tocca(B, 'Esci dal gioco');

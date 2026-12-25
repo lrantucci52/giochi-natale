@@ -416,7 +416,7 @@ const unoCasa = () => {
             visto('chi può deve giocare');
           } else {
             if (!re.fi && prese.length !== 1) male('ne pesca una', prese.length);
-            if (re.fi && (prese.slice(0, -1).some(va) || !si(prese.at(-1))) && prese.length < 40)
+            if (re.fi && (prese.slice(0, -1).some(va) || !si(prese.at(-1))) && R.mz.length + R.sc.length > 1)
               male('pesca finché va bene', prese.map(f));
             if (re.fi && prese.length > 1) visto('pesca finché va bene');
             if (R.p === 'pescata') {

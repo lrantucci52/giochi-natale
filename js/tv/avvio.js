@@ -5,8 +5,7 @@
   sistemaAvatar();
   if (!d) S.view = 'entra';
   if (S.R && !G[S.R.g]) S.R = null;
-  stop();
-  if (S.R?.rest != null && !S.R.man2) play();
+  tempoRipreso();
 }
 if (['localhost', '127.0.0.1'].includes(location.hostname)) Tel.prova = location.search;
 render();

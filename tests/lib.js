@@ -123,6 +123,8 @@ const tv = async (b, o = {}) => {
         return /webgl/.test(t) ? null : f.call(this, t, ...a);
       };
     });
+  // a schermo intero la finestra non cambia misura e le prove sulle altre grandezze si rompono: lo prova intero.js
+  if (!o.intero) await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('prova'))));
   const p = await c.newPage();
   spia(p, 'TV');
   if (o.clock !== false) await p.clock.install();

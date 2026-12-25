@@ -783,7 +783,8 @@ const pokTel = (R, id) => {
     return {
       ...f,
       k: k + R.scop[i],
-      t: R.vinti[i] ? (s > 0 ? `Hai vinto ${s}!` : 'Pari') : dentro ? `Hai perso ${-s}` : chi,
+      t: s > 0 ? `Hai vinto ${s}!` : R.vinti[i] && !s ? 'Pari' : R.vinti[i] || dentro ? `Hai perso ${-s}` : chi,
+      s: R.vinti[i] && s < 0 ? `Dal piatto ti tornano ${R.vinti[i]} fiches.` : '',
       ...(puo ? { b: [['pokM', i, 'Mostra le mie carte a tutti', '']] } : {}),
       lib: 1,
     };

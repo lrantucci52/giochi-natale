@@ -69,6 +69,8 @@ const disegna = () => {
   );
   m.className = '';
   if (modifica === 'regole' && !s.me?.rg) modifica = false;
+  // non comanda più, o il telefono è in mano a un altro: si torna subito al gioco
+  if (modifica === 'comandi' && !s.cm) modifica = false;
   const vista =
       s.err != null && s.v === 'nome'
         ? 'nome'
