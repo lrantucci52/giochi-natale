@@ -79,7 +79,12 @@ i passo si scelgono (`passiOpz`), i giochi a risposte singole possono far rispon
 
 ## Come si parlano TV e telefoni
 
-Non c'è un server nostro. TV e telefoni si scambiano messaggi su server MQTT pubblici e gratuiti, usati tutti insieme:
+Il nostro punto di collegamento è `server/worker.js` (Cloudflare Workers): ogni serata ha una stanza, che passa i messaggi
+e non li legge né li salva. Dorme quando nessuno parla, quindi resta nel piano gratuito. Se non risponde ci sono sempre i server pubblici.
+Prova in locale: `npx wrangler dev --port 8426`, poi le solite prove con `SERVER=ws://127.0.0.1:8426/mqtt/`.
+Lo stesso progetto serve anche il sito; quello che non va pubblicato è in `.assetsignore`.
+
+La riserva: TV e telefoni si scambiano gli stessi messaggi su server MQTT pubblici e gratuiti, usati tutti insieme:
 ne basta uno acceso. I messaggi sono cifrati con il codice del QR; in più ogni telefono ha una chiave sua, quindi ruoli e voti
 non li può leggere nessun altro telefono. La TV comanda: tiene lo stato, manda a ogni telefono solo quello che deve vedere,
 e ripete finché il telefono non conferma. Se i server non rispondono si gioca comunque dalla TV.

@@ -21,6 +21,16 @@ jobs:
         working-directory: tests
       - run: node struttura.js
         working-directory: tests
+      - name: Da Cloudflare si vede solo il sito
+        run: |
+          S=https://giochidinatale.lrantucci52.workers.dev; no=0
+          di() { c=$(curl -s -o /dev/null -w '%{http_code}' "${@:3}" "$S$2"); echo "$c $2"; [ "$c" = "$1" ] || no=1; }
+          for f in / /index.html /t.html /visite/tv.html; do di 200 $f; done
+          for f in /.git/config /.git/HEAD /.github/workflows/dal-vivo.yml /.assetsignore /wrangler.jsonc /server/worker.js /CLAUDE.md /README.md /tests/lib.js /js/elenco.json /mqtt/ /mqtt/prova; do di 404 $f; done
+          stanza=/mqtt/00000000000000000000000000000000
+          di 426 $stanza
+          di 403 $stanza --http1.1 -m 8 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: MDEyMzQ1Njc4OWFiY2RlZg==' -H 'Origin: https://example.com'
+          exit $no
       - name: Codice appena caricato, server dei messaggi veri
         if: github.event_name == 'push'
         working-directory: tests
@@ -28,8 +38,13 @@ jobs:
           node server.js &
           sleep 3
           node dal_vivo.js http://localhost:8123/
+          SOLO=riserva node dal_vivo.js http://localhost:8123/
+          SOLO=nostro node dal_vivo.js http://localhost:8123/ 30
           node visite.js
+          node visite.js cf
       - name: Sito pubblicato
         if: github.event_name != 'push'
         working-directory: tests
-        run: node dal_vivo.js https://lrantucci52.github.io/giochi-natale/
+        run: |
+          node dal_vivo.js https://lrantucci52.github.io/giochi-natale/
+          SOLO=nostro node dal_vivo.js https://giochidinatale.lrantucci52.workers.dev/ 30

@@ -1,13 +1,22 @@
-// Sito vero e server dei messaggi veri: quali server rispondono, e se la serata regge anche con uno solo.
+// Sito vero e server dei messaggi veri: quali server rispondono, e se la serata regge.
+// SOLO=nostro prova con il nostro punto di collegamento e basta, SOLO=riserva come se il nostro fosse spento.
 const L = require('./lib'),
   { att } = L,
   SITO = process.argv[2] || L.B,
-  N = +process.argv[3] || 12;
+  N = +process.argv[3] || 12,
+  SOLO = process.env.SOLO,
+  SPENTI = { nostro: /^wss:(?!.*workers\.dev)/, riserva: /workers\.dev/ }[SOLO];
+// una finestra che non arriva ai server da tenere spenti
+const finestra = async (b, o) => {
+  const c = await b.newContext(o);
+  if (SPENTI) await c.routeWebSocket(SPENTI, w => w.close());
+  return c;
+};
 const no = [];
 const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
 (async () => {
   const b = await L.chromium.launch(),
-    p = await (await b.newContext({ viewport: { width: 1366, height: 768 } })).newPage(),
+    p = await (await finestra(b, { viewport: { width: 1366, height: 768 } })).newPage(),
     J = (f, a) => p.evaluate(f, a);
   p.on('pageerror', e => T('errore TV ' + e.message, false));
   await p.goto(SITO + 'index.html');
@@ -20,7 +29,7 @@ const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
             new Promise(fine => {
               const t0 = Date.now(),
                 r = [],
-                w = new WebSocket(u, 'mqtt'),
+                w = new WebSocket(u.endsWith('/') ? u + '0'.repeat(32) : u, 'mqtt'),
                 di = x => r.push(`${x} ${Date.now() - t0} ms`);
               w.binaryType = 'arraybuffer';
               w.onopen = () => {
@@ -39,16 +48,17 @@ const T = (n, c) => (console.log(c ? ' ok' : '!! FALLITO', n), c || no.push(n));
   console.log(esami.join('\n'));
   for (let i = 0; i < 40 && !(await J(() => Tel.su)); i++) await att(250);
   const su = await J(() => Tel.su);
-  console.log('server collegati alla TV:', su, 'di 4');
+  console.log('server collegati alla TV:', su, 'di', esami.length);
   console.log(await J(() => Tel.r.quali().join(' ')));
   T('almeno un server', su > 0);
-  T('almeno due server, così uno può cadere', su > 1);
+  if (SOLO === 'nostro') T('solo il nostro', su === 1);
+  else T('almeno due server, così uno può cadere', su > 1);
   const url = await J(() => indirizzo());
   T('indirizzo nel QR', url.startsWith(SITO + 't.html#'));
   const t0 = Date.now();
   const F = await Promise.all(
     Array.from({ length: N }, async (_, i) => {
-      const f = await (await b.newContext({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })).newPage();
+      const f = await (await finestra(b, { viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true })).newPage();
       f.setDefaultTimeout(40000);
       f.on('pageerror', e => T('errore telefono ' + e.message, false));
       await f.goto(url);

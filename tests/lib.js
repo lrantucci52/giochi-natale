@@ -1,7 +1,9 @@
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 // PORTA=8223 usa un altro server delle prove (quello con la rete cattiva: vedi server.js), che ha due server dei messaggi
 const PORTA = +process.env.PORTA || 8123,
-  Q = `?server=ws://localhost:${PORTA + 1}` + (process.env.PORTA ? `,ws://localhost:${PORTA + 2}` : ''),
+  Q = process.env.SERVER
+    ? `?server=${process.env.SERVER}`
+    : `?server=ws://localhost:${PORTA + 1}` + (process.env.PORTA ? `,ws://localhost:${PORTA + 2}` : ''),
   B = `http://localhost:${PORTA}/`;
 // CATTIVI=1: nomi e risposte pieni di codice, come farebbe un amico che ci prova. Se la pagina lo esegue o lo mostra male è un errore
 const CATTIVI = !!process.env.CATTIVI,

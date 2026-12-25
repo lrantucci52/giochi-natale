@@ -5,6 +5,7 @@ const Rete = (() => {
   const SERVER = LOCALE
     ? LOCALE.split(',')
     : [
+        'wss://giochidinatale.lrantucci52.workers.dev/mqtt/', // il nostro (cartella server); gli altri sono la riserva
         'wss://broker.emqx.io:8084/mqtt',
         'wss://broker.hivemq.com:8884/mqtt',
         'wss://broker-cn.emqx.io:8084/mqtt',
@@ -71,7 +72,8 @@ const Rete = (() => {
       su = new Set();
     const cl = SERVER.map(u =>
       Posta(
-        u,
+        u.endsWith('/') ? u + st.t.slice(4) : u, // sul nostro ogni serata ha la sua stanza
+
         () => 'gdn' + caso(14),
         canale.map(x => `${st.t}/${x}`),
         {
