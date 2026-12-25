@@ -94,7 +94,9 @@ node tests/struttura.js                      pochi secondi: file pronti aggiorna
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;
-                                             VP=820x1180 un tablet o un telefono al posto della TV)
+                                             VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro;
+                                             COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica)
+node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
@@ -117,6 +119,8 @@ node tests/regolamenti.js .                  i regolamenti dicono le stesse scel
 node tests/varianti.js                       ogni variante cambia davvero la partita
 node tests/regole.js                         arbitro scritto dai regolamenti, non dal codice: migliaia di partite a caso
 node tests/correggi.js                       correggere la partita dallo schermo principale
+node tests/giudici.js · bevi.js              chi dà l'ok; Rispondi o bevi
+node tests/aggiunte.js                       Taboo, L’oca ubriaca, Quanto mi conosci scritto, chi salta un gioco, Intesa senza tempo
 node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti suoi; frase scelta dal telefono; pause
 node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
