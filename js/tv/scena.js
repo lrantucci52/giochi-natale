@@ -1,5 +1,5 @@
 // Il 3D del sito, senza librerie: poche forme (scatole tonde, tubi, sfere), una luce con la sua ombra morbida, colori opachi.
-// Lo usano i dadi (js/tv/dadi.js), l’oca (js/giochi/oca-tavolo.js) e i cavalli (js/giochi/cavalli-pista.js). Si disegna solo quando qualcosa si muove.
+// Lo usano i dadi (js/tv/dadi.js), l’oca (js/giochi/oca-tavolo.js), i cavalli (js/giochi/cavalli-pista.js) e la Schedina (js/giochi/schedina-stadio.js). Si disegna solo quando qualcosa si muove.
 // Scena(tela) risponde null se il computer non sa disegnare in 3D: chi la usa ha sempre una versione piatta.
 const Mat = {
   per: (a, b) => {
@@ -212,13 +212,13 @@ const lineare = h => {
 };
 const VERTICI = `#version 300 es
 in vec3 p;in vec3 n;in vec2 u;in vec4 c;
-uniform mat4 M,V,L;
+uniform mat4 M,V,L,Z[11];uniform float J;
 out vec3 vP,vN,vQ,vR;out vec2 vU;out vec4 vC,vL;
-void main(){vec4 w=M*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(M)*n);vQ=p;vR=n;vU=u;vC=c;vL=L*vec4(w.xyz+vN*.03,1.);gl_Position=V*w;}`;
+void main(){mat4 m=J>.5?M*Z[int(u.x+.5)]:M;vec4 w=m*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(m)*n);vQ=p;vR=n;vU=u;vC=c;vL=L*vec4(w.xyz+vN*.03,1.);gl_Position=V*w;}`;
 const COLORE = `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vP,vN,vQ,vR;in vec2 vU;in vec4 vC,vL;
-uniform vec3 C,O,S;uniform vec4 Q;uniform float T,F,B;uniform sampler2D A;uniform sampler2DShadow D;
+uniform vec3 C,O,S,P[4];uniform vec4 Q;uniform float T,F,B;uniform sampler2D A;uniform sampler2DShadow D;
 out vec4 o;
 float ombra(){
   vec3 q=vL.xyz/vL.w*.5+.5;
@@ -231,7 +231,7 @@ float punto(vec2 q,vec2 a){return length(q-a);}
 void main(){
   float l=ombra();
   if(F>1.5){o=vec4(0.,0.,0.,(1.-l)*B);return;}
-  vec3 b=mix(vC.rgb,C,vC.a),n=normalize(vN);
+  vec3 b=vC.a<-.5?P[int(.5-vC.a)-1]:mix(vC.rgb,C,vC.a),n=normalize(vN);
   float lucido=.22;
   if(F>.5){
     // i puntini del dado: la faccia è quella verso cui guarda la superficie
@@ -248,7 +248,7 @@ void main(){
     vec3 t=v<1.5?vec3(.62,.02,.02):vec3(.02);
     b=mix(b,t*(.7+.6*smoothstep(0.,r,d)),s);lucido=.45;
   }
-  if(T>.5&&vR.y>.6){vec4 t=texture(A,Q.xy+vU*Q.zw);b=mix(b,pow(t.rgb/max(t.a,.001),vec3(2.2)),t.a);}
+  if(T>1.5||(T>.5&&vR.y>.6)){vec4 t=texture(A,Q.xy+vU*Q.zw);b=mix(b,pow(t.rgb/max(t.a,.001),vec3(2.2)),t.a);}
   vec3 w=normalize(O-vP),h=normalize(w+S);
   float f=max(dot(n,S),0.);
   vec3 z=b*(mix(vec3(.16,.155,.17),vec3(.34,.355,.39),n.y*.5+.5)+vec3(.74,.71,.66)*f*l);
@@ -342,7 +342,8 @@ const Scena = tela => {
           Math.min(8, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
         );
     },
-    // cose: [{ f forma, m matrice, c colore, q posto sul foglio, t 1 dado, 2 solo ombra }]; occhio e mira sono punti; raggio quanto è grande la scena
+    // cose: [{ f forma, m matrice, c colore, q posto sul foglio (su: anche sulle facce in piedi), t 1 dado, 2 solo ombra, piatto: non fa ombra,
+    // z le ossa di chi si muove e tinte i suoi altri quattro colori }]; occhio e mira sono punti; raggio quanto è grande la scena
     disegna: ({ cose, occhio, mira, campo = 0.5, raggio = 6, centro = [0, 0, 0], buio: forza = 0.3 }) => {
       const w = tela.width,
         h = tela.height,
@@ -371,12 +372,15 @@ const Scena = tela => {
           gl.bindTexture(gl.TEXTURE_2D, figura);
         }
         for (const x of cose) {
-          if (ombre && x.t === 2) continue;
+          if (ombre && (x.t === 2 || x.piatto)) continue;
           gl.uniformMatrix4fv(p.u.M, false, x.m);
+          gl.uniform1f(p.u.J, x.z ? 1 : 0);
+          if (x.z) gl.uniformMatrix4fv(p.u['Z[0]'], false, x.z);
           if (!ombre) {
             gl.uniform3fv(p.u.C, x.c || [1, 1, 1]);
             gl.uniform1f(p.u.F, x.t || 0);
-            gl.uniform1f(p.u.T, x.q ? 1 : 0);
+            gl.uniform1f(p.u.T, x.q ? (x.su ? 2 : 1) : 0);
+            if (x.tinte) gl.uniform3fv(p.u['P[0]'], x.tinte);
             if (x.q) gl.uniform4fv(p.u.Q, x.q);
           }
           gl.bindVertexArray(x.f.a);

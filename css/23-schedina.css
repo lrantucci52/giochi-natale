@@ -218,10 +218,10 @@
 .schcampo > div {
   overflow: hidden;
   border-radius: var(--r-l);
-  background: radial-gradient(ellipse at 50% 30%, #3a4048, #14161a);
+  background: linear-gradient(#0b1430, #24365c);
 }
 [data-theme="light"] .schcampo > div {
-  background: radial-gradient(ellipse at 50% 30%, #eef1f5, #c3cad3);
+  background: linear-gradient(#6db3ee, #cfe6f7);
 }
 .schcampo canvas {
   position: absolute;

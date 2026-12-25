@@ -177,6 +177,7 @@
       "js/giochi/cavalli.js",
       "js/giochi/cavalli-pista.js",
       "js/giochi/schedina.js",
+      "js/giochi/schedina-stadio.js",
       "js/giochi/schedina-campo.js",
       "js/giochi/lingua.js",
       "js/giochi/mai.js",

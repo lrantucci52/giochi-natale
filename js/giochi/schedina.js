@@ -66,7 +66,7 @@ const schGiornata = R => {
 };
 /* IL COPIONE DELLA GIORNATA: i risultati ci sono già, qui si decide quando si segna e che cosa va storto.
    t il minuto, k la partita, l chi attacca (0 in casa), e che cosa succede, p chi tira, f se non si fa in tempo a mostrarlo */
-const SCH_AZIONI = 12;
+const SCH_AZIONI = 10;
 const schCopione = R => {
   const chi = here().map(p => p.id),
     L = [];

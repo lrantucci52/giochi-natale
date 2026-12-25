@@ -1,23 +1,20 @@
-// Il campo della Schedina: calcio da tavolo in 3D, con le figurine sulla base. Le regole stanno in js/giochi/schedina.js, il 3D di base in js/tv/scena.js.
-// Il copione (R.via) dice già che cosa succede: qui si mette in scena un'azione per volta, sulla partita dove sta succedendo.
+// La partita della Schedina: undici contro undici in 3D, ripresi come in TV. Le regole stanno in js/giochi/schedina.js, stadio e giocatori in
+// js/giochi/schedina-stadio.js. Il copione (R.via) dice già che cosa succede: qui si mette in scena un'azione per volta, sulla partita dove sta succedendo.
 // Ogni azione è una funzione del tempo: da u secondi si ricava dove sono palla e giocatori, quindi si può riprendere da qualunque punto.
 // Campo.box resta sempre lo stesso anche se la pagina si ridisegna. Senza 3D, o con le animazioni ridotte, lo stesso campo visto dall'alto.
-const CAM_L = 13, // metà della lunghezza del tavolo
-  CAM_W = 8.2, // metà della larghezza
-  PORTA_W = 1.75, // metà della porta
-  PORTA_H = 1.5,
-  MINUTI = 7.5, // quanti minuti di partita passano in un secondo, tra un'azione e l'altra
-  TIRO = 2.25, // quando la palla arriva: si sa com'è finita
-  DURA = { gol: 4.1, palo: 3.5, para: 3.5, fuori: 3.4, var: 6.6 };
-/* chi sta dove, visto da chi attacca verso destra */
-const CAM_NOI = [[-12.1, 0], [-1.5, -5], [-2.6, -1.8], [-2.6, 1.8], [-1.5, 5], [3.2, -3.7], [2.4, 0], [3.2, 3.7], [7.6, -5.3], [8.3, 0.6], [7.6, 5.3]], // prettier-ignore
-  CAM_LORO = [[12.35, 0], [8.7, -4.3], [9.8, -1.5], [9.8, 1.7], [8.7, 4.4], [5.4, -3], [4.7, 0.5], [5.4, 3.4], [-3.4, -3.2], [-2.6, 0.9], [-3.4, 4]]; // prettier-ignore
+const MINUTI = 7.5, // quanti minuti di partita passano in un secondo, tra un'azione e l'altra
+  TIRO = 2.8, // quando la palla arriva: si sa com'è finita
+  DURA = { gol: 5.4, palo: 4.1, para: 4.1, fuori: 3.9, var: 7.2 };
+/* chi sta dove a centrocampo, visto da chi attacca verso destra, e di quanto si sposta quando parte l'azione */
+const CAM_NOI = [[-20, 0, 2], [-7, -10, 7], [-9, -3.5, 4], [-9, 3.5, 4], [-7, 10, 7], [0, -6, 9], [-2, 0, 9], [0, 6, 9], [8, -9.5, 9], [10, 0.6, 8], [8, 9.5, 9]], // prettier-ignore
+  CAM_LORO = [[24, 0, 0.3], [13, -8, 6.4], [15, -2.6, 5.6], [15, 2.8, 5.6], [13, 8, 6.4], [7, -5, 9], [5.5, 0.5, 9.5], [7, 5.5, 9], [-1, -4, 6], [0, 1, 7], [-1, 6, 6]]; // prettier-ignore
 const dadoSuo = z => () => (z = (z * 16807) % 2147483647) / 2147483647; // sempre gli stessi numeri per la stessa azione
 const morbida = (u, a, b) => {
   const k = Math.max(0, Math.min(1, (u - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
 const tra = (a, b, k) => a + (b - a) * k;
+const CAM_R = 0.115; // la palla per terra
 /* IL COPIONE DI UN'AZIONE: chi tocca la palla, dove, e quando. x è l'evento */
 const camAzione = x => {
   const d = dadoSuo(x.z + 7),
@@ -26,48 +23,80 @@ const camAzione = x => {
     ala = s < 0 ? 8 : 10,
     rete = x.e === 'gol' || x.e === 'var',
     zt =
-      lato * (rete ? 0.7 + d() * 0.75 : x.e === 'para' ? 0.5 + d() * 0.7 : x.e === 'palo' ? PORTA_W : PORTA_W + 0.7 + d() * 0.9),
-    ht = x.e === 'palo' ? 0.75 : x.e === 'fuori' ? 0.7 + d() * 1.6 : 0.25 + d() * 0.95,
-    mossi = {}, // numero di maglia: [parte, arriva, dove]
+      lato * (rete ? 0.75 + d() * 0.8 : x.e === 'para' ? 0.6 + d() * 0.8 : x.e === 'palo' ? PORTA_W : PORTA_W + 0.6 + d() * 0.9),
+    ht = x.e === 'palo' ? 0.6 : x.e === 'fuori' ? 0.5 + d() * 1.7 : 0.2 + d() * 0.75,
+    mossi = {}, // numero di maglia: { da: quando parte, v: [[quando, x, z]…] }
+    calci = [], // [chi, quando, 1 se è di testa]
     k = []; // la palla: [quando arriva, x, z, altezza della parabola, altezza all'arrivo]
+  // chi porta palla le sta un passo dietro
+  const porta = (chi, t, [ax, az], [bx, bz], da) => {
+      const l = Math.hypot(bx - ax, bz - az) || 1,
+        dietro = ([X, Z], q) => [X - ((bx - ax) / l) * q, Z - ((bz - az) / l) * q],
+        L = (mossi[chi] ||= { da, v: [] }).v;
+      L.push([t[0], ...dietro([ax, az], 0.3)], [t[1], ...dietro([bx, bz], 0.3)]);
+      k.push([t[1], bx, bz, 0, CAM_R]);
+    },
+    palla = (t, [X, Z], arco = 0.05, h = CAM_R) => k.push([t, X, Z, arco, h]);
   let tira = 9,
-    via = 1.86;
+    via = 2.36,
+    testa = 0;
   if (x.r) {
-    // rigore
-    via = 1.75;
-    k.push([0, 9.3, 0, 0, 0.18]);
-    mossi[9] = [0.9, via, [9, -0.05]];
+    // rigore: rincorsa e tiro
+    via = 2.4;
+    palla(0, [CAMPO_L - 5.5, 0]);
+    mossi[9] = { da: -9, v: [[0, CAMPO_L - 7.6, -0.7], [1.45, CAMPO_L - 7.6, -0.7], [via, CAMPO_L - 5.8, -0.08]] }; // prettier-ignore
   } else {
     const tipo = d(),
-      p0 = [3.4 + d(), (d() - 0.5) * 2.4],
-      p1 = [tipo < 0.4 ? 10.3 : 7.6 + d(), s * (tipo < 0.4 ? 5.2 : 3.4)],
-      p2 = tipo < 0.75 ? [9.4 + d() * 1.3, (d() - 0.5) * 2.6] : null;
-    k.push([0.15, p0[0], p0[1], 0, 0.18]);
-    mossi[6] = [-0.6, 0.15, [p0[0] - 0.42, p0[1]]];
-    k.push([0.8, p1[0], p1[1], tipo < 0.4 ? 0.7 : 0.1, 0.18]);
-    if (p2) {
-      mossi[ala] = [0, 0.8, [p1[0] - 0.42, p1[1]]];
-      k.push([1.05, p1[0] + 0.1, p1[1], 0, 0.18], [1.62, p2[0], p2[1], tipo < 0.4 ? 1.7 : 0.15, tipo < 0.4 ? 0.85 : 0.18]);
-      mossi[9] = [0.7, 1.62, [p2[0] - 0.42, p2[1]]];
+      p0 = [7.5 + d() * 2, s * d() * 2.5];
+    palla(0, p0);
+    mossi[6] = { da: -1.2, v: [[0.12, p0[0] - 0.3, p0[1]], [1.2, p0[0] + 2.4, p0[1]]] }; // prettier-ignore
+    calci.push([6, 0.12]);
+    palla(0.12, p0);
+    if (tipo < 0.4) {
+      // palla larga, corsa sulla fascia, cross e colpo di testa
+      const a = [16.2 + d(), s * 11.4],
+        b = [21 + d(), s * (11 + d())],
+        c = [20.6 + d() * 1.4, -s * (0.4 + d() * 1.4)];
+      palla(0.85, a, 0.9);
+      porta(ala, [0.85, 1.62], a, b, -0.4);
+      calci.push([ala, 1.64]);
+      palla(2.38, c, 1.5, 0.99);
+      mossi[9] = { da: 0.1, v: [[2.3, c[0] - 0.12, c[1]], [2.7, c[0] + 0.5, c[1] * 0.9]] }; // prettier-ignore
+      via = 2.38;
+      testa = 1;
+    } else if (tipo < 0.75) {
+      // palla dentro per la punta, che si gira e tira
+      const a = [16 + d(), s * (2.5 + d() * 2)],
+        b = [18.8 + d() * 1.4, s * (0.8 + d() * 2.6)];
+      palla(0.95, a);
+      porta(9, [0.95, 2.3], a, b, -0.3);
+      via = 2.34;
     } else {
-      // tiro da lontano
+      // tiro da fuori
+      const a = [12.6 + d(), s * (4.5 + d() * 2)],
+        b = [15.4 + d(), s * (1.5 + d() * 2)];
+      palla(0.95, a);
+      porta(ala, [0.95, 2.1], a, b, -0.4);
       tira = ala;
-      mossi[ala] = [0, 0.8, [p1[0] - 0.42, p1[1]]];
-      mossi[9] = [0.6, 1.8, [10.4, -s * 1.6]];
-      via = 1.7;
-      k.push([1.5, p1[0] + 0.5, p1[1] - s * 0.8, 0, 0.18]);
-      mossi[ala + 0.5] = [1.0, 1.5, [p1[0] + 0.08, p1[1] - s * 0.8]];
+      via = 2.16;
     }
   }
-  k.push([via, k.at(-1)[1], k.at(-1)[2], 0, k.at(-1)[4]]);
-  k.push([TIRO, rete ? CAM_L + 0.45 : x.e === 'fuori' ? CAM_L + 1.2 : x.e === 'palo' ? CAM_L - 0.12 : 12.1, zt, 0.12, ht]);
-  if (rete) k.push([TIRO + 0.3, CAM_L + 0.85, zt * 0.94, 0, 0.18], [TIRO + 0.7, CAM_L + 0.7, zt * 0.9, 0, 0.18]);
-  if (x.e === 'palo') k.push([TIRO + 0.65, 10.2, zt + lato * 2.4, 0.9, 0.18], [TIRO + 1.3, 8, zt + lato * 4, 0, 0.18]);
-  if (x.e === 'para') k.push([TIRO + 0.55, 10.6, zt + lato * 3.2, 0.8, 0.18], [TIRO + 1.2, 9.6, zt + lato * 5, 0, 0.18]);
-  if (x.e === 'fuori') k.push([TIRO + 0.5, CAM_L + 3, zt * 1.5, 0.2, 0.18]);
+  calci.push([tira, via, testa]);
+  const p = k.at(-1);
+  if (p[0] < via) k.push([via, p[1], p[2], 0, p[4]]);
+  palla(
+    TIRO,
+    [rete ? CAMPO_L + 0.3 : x.e === 'fuori' ? CAMPO_L + 0.9 : x.e === 'palo' ? CAMPO_L - 0.12 : CAMPO_L - 0.75, zt],
+    0.1,
+    ht,
+  );
+  if (rete) k.push([TIRO + 0.12, CAMPO_L + 0.85, zt, 0, ht * 0.9], [TIRO + 0.5, CAMPO_L + 0.62, zt * 0.96, 0, CAM_R], [TIRO + 1.1, CAMPO_L + 0.5, zt * 0.9, 0, CAM_R]); // prettier-ignore
+  if (x.e === 'palo') k.push([TIRO + 0.7, 20.6, zt + lato * 4, 0.7, CAM_R], [TIRO + 1.3, 18.4, zt + lato * 7, 0, CAM_R]);
+  if (x.e === 'para') k.push([TIRO + 0.7, 23.2, zt + lato * 4.6, 0.5, CAM_R], [TIRO + 1.3, 22.4, zt + lato * 7, 0, CAM_R]);
+  if (x.e === 'fuori') k.push([TIRO + 0.45, CAMPO_L + 3.1, zt * 1.6, 0.1, 0.4], [TIRO + 1, CAMPO_L + 2.6, zt * 1.8, 0.2, CAM_R]);
   // il portiere: para, sfiora o si butta dall'altra parte
-  const tuffo = x.e === 'para' ? zt * 0.9 : d() < 0.4 ? -lato * 1.1 : zt * 0.42;
-  return { k, mossi, tira, via, rete, zt, tuffo, s, rig: x.r, corsa: [10.2 + d(), s * 6.2] };
+  const tuffo = x.e === 'para' ? zt - lato * 0.55 : d() < 0.35 ? -lato * 1.3 : lato * Math.min(1.25, Math.abs(zt) * 0.6);
+  return { k, mossi, calci, tira, via, rete, zt, ht, tuffo, s, testa, rig: x.r, corsa: [21.6 + d(), s * (8.5 + d() * 1.5)] };
 };
 const camPalla = (A, u) => {
   const K = A.k;
@@ -76,209 +105,127 @@ const camPalla = (A, u) => {
     if (u > K[i][0]) continue;
     const [a, b] = [K[i - 1], K[i]],
       q = (u - a[0]) / (b[0] - a[0] || 1),
-      f = i > 1 && b[0] <= TIRO ? q : 1 - (1 - q) ** 1.5; // i passaggi rallentano, il tiro no
+      f = b[0] <= TIRO + 0.13 ? q : 1 - (1 - q) ** 1.6; // dopo il tiro la palla rallenta
     return [tra(a[1], b[1], f), tra(a[4], b[4], f) + 4 * b[3] * q * (1 - q), tra(a[2], b[2], f)];
   }
   const z = K.at(-1);
   return [z[1], z[4], z[2]];
 };
-/* dove sono tutti: indietro = quanto si è ancora a centrocampo (1) o già in attacco (0). [x, z, inclinazione avanti, di lato, giro, salto] */
-const camGente = (A, x, u, indietro, ora) => {
+/* dove sono tutti e che cosa fanno. u meno di -1: si gioca a centrocampo. t 0 chi attacca, 1 chi difende; i il numero, 0 il portiere */
+const camGente = (A, x, u, ora) => {
   const L = [],
     dopo = u - TIRO,
-    esulta = A.rete && dopo > 0.25 && !(x.e === 'var' && dopo > 2.2);
+    esulta = A.rete && dopo > 0.3 && !(x.e === 'var' && dopo > 2.4),
+    avanti = morbida(u, -0.8, 2.1),
+    qui = camPalla(A, u),
+    prima = camPalla(A, u - 0.28),
+    marca = A.s < 0 ? 2 : 3; // il difensore che insegue chi porta palla
   for (const [t, F] of [
     [0, CAM_NOI],
     [1, CAM_LORO],
   ])
-    F.forEach(([bx, bz], i) => {
+    F.forEach(([bx, bz, corre], i) => {
       const n = i * 7.3 + t * 3.1 + (x.z % 97),
-        giocano = i > 0;
-      let px = bx + (giocano ? Math.sin(ora * 0.7 + n) * 0.35 - indietro * (t ? 4.2 : 4.6) : 0),
-        pz = bz + Math.sin(ora * 0.55 + n * 1.7) * (giocano ? 0.4 : 0.25),
-        su = 0,
-        fianco = 0,
-        giro = 0,
-        salto = 0;
-      if (A.rig && giocano && !(t === 0 && i === 9)) px = Math.min(px, 6.2 - (i % 3) * 0.5); // sul rigore stanno tutti fuori area
-      if (!t && i) {
-        for (const m of [A.mossi[i], A.mossi[i + 0.5]])
-          if (m) {
-            const k = morbida(u, m[0], m[1]);
-            px = tra(px, m[2][0], k);
-            pz = tra(pz, m[2][1], k);
+        o = { t, i, calcio: null, w: 0, ali: 0, g: 0, tuffo: 0, salto: 0, testa: 0, giu: 0, guarda: null };
+      let px = bx + corre * avanti + (i ? Math.sin(ora * 0.55 + n) * 0.8 : 0),
+        pz = bz * (1 - 0.18 * avanti) + Math.sin(ora * 0.43 + n * 1.7) * (i ? 0.9 : 0.3);
+      if (A.rig && i && !(t === 0 && i === 9) && u > -1) {
+        // sul rigore stanno tutti fuori area
+        px = Math.min(px, CAMPO_L - 8.7 - (i % 3) * 0.7);
+        if (dopo > 0) px += Math.min(3, dopo * 3) * (i % 2);
+      }
+      const M = !t && A.mossi[i];
+      if (M && u > M.da) {
+        let [a, da] = [[px, pz], M.da];
+        let q = null;
+        for (const [quando, X, Z] of M.v) {
+          if (u <= quando) {
+            const k = (u - da) / (quando - da);
+            q = [tra(a[0], X, k), tra(a[1], Z, k)];
+            break;
           }
-        if (i === A.tira) su = Math.max(0, 1 - Math.abs(u - A.via) / 0.16) * 0.5;
-        if (esulta) {
-          // chi ha segnato va alla bandierina, gli altri dietro
-          const k = morbida(dopo, 0.25, 1.1),
-            [cx, cz] = A.corsa,
-            q = i === A.tira ? [cx, cz] : i > 4 ? [cx - 1.1 - (i % 3) * 0.75, cz - A.s * (0.5 + ((i * 5) % 4) * 0.62)] : null;
-          if (q) {
-            px = tra(px, q[0], k);
-            pz = tra(pz, q[1], k);
-            if (k > 0.9) {
-              salto = Math.abs(Math.sin(dopo * 7 + i)) * 0.32;
-              if (i === A.tira) giro = dopo * 7;
-            }
-          }
+          [a, da] = [[X, Z], quando];
         }
+        if (!q) {
+          // finito il suo compito continua per inerzia, poi si ferma
+          const e = 1 - Math.exp(-(u - da) * 2);
+          q = [a[0] + e * 0.8, a[1] * (1 - e * 0.05)];
+        }
+        [px, pz] = q;
       }
+      if (!t)
+        for (const [chi, quando, diTesta] of A.calci)
+          if (chi === i && Math.abs(u - quando) < 0.6) {
+            if (diTesta) {
+              o.testa = Math.max(0, 1 - Math.abs(u - quando - 0.04) / 0.16);
+              o.salto = Math.max(0, 1 - ((u - quando) / 0.34) ** 2) * 0.2;
+            } else o.calcio = u - quando;
+          }
+      if (!t && i && esulta) {
+        // chi ha segnato corre verso la bandierina a braccia larghe, gli altri gli vanno dietro
+        const io = i === A.tira,
+          k = morbida(dopo, io ? 0.3 : 0.45, io ? 1.9 : 2.3),
+          [cx, cz] = A.corsa,
+          q = io ? [cx, cz] : i > 4 ? [cx - 0.7 - (i % 3) * 0.55, cz - A.s * (0.5 + ((i * 5) % 4) * 0.5)] : null;
+        if (q) {
+          px = tra(px, q[0], k);
+          pz = tra(pz, q[1], k);
+          o.ali = io ? morbida(dopo, 0.3, 0.6) * (1 - morbida(dopo, 1.7, 1.95)) : 0;
+          o.w = io ? morbida(dopo, 1.75, 2) : morbida(dopo, 0.3, 0.6);
+          if (k > 0.93) o.salto = Math.abs(Math.sin(dopo * 6.5 + i)) * 0.16;
+        } else o.w = morbida(dopo, 0.3, 0.6);
+      } else if (!t && dopo > 0.25 && i === A.tira) o.giu = morbida(dopo, 0.25, 0.7); // mani nei capelli
       if (t && !i) {
-        const k = morbida(u, TIRO - 0.38, TIRO + 0.05);
-        pz = tra(pz, A.tuffo, k);
-        px = tra(px, 12.3, k);
-        fianco = k * 1.15 * Math.sign(A.tuffo) * (1 - morbida(dopo, 0.7, 1.2));
-      } else if (t && giocano && i < 5 && !A.rig) {
-        // la difesa segue la palla
-        const [qx, , qz] = camPalla(A, u - 0.25),
-          k = 0.34 * morbida(u, 0.2, 1.4) * (1 - morbida(dopo, 0, 0.8));
-        px = tra(px, Math.min(qx + 0.9, 11.4), k);
-        pz = tra(pz, qz, k * 0.8);
+        // il portiere: pronto sulle gambe, poi il tuffo
+        const k = morbida(u, TIRO - 0.42, TIRO + 0.03);
+        o.g = morbida(u, 0.6, 1.4);
+        pz = tra(tra(pz, qui[2] * 0.08, o.g), A.tuffo, k);
+        o.tuffo = k * (1 - morbida(dopo, 1.1, 1.7));
+        o.verso = Math.sign(A.tuffo);
+        o.salto = o.tuffo * (Math.min(0.55, A.ht * 0.6) * (1 - morbida(dopo, 0.05, 0.4)));
+        o.guarda = Math.PI;
+      } else if (t && i && !A.rig) {
+        // la difesa scivola verso la palla, e uno le corre addosso
+        const m = i === marca,
+          k = (m ? 0.92 : i < 5 ? 0.22 : 0.3) * morbida(u, -0.2, m ? 1 : 1.5) * (1 - morbida(dopo, -0.1, 0.5));
+        px = tra(px, Math.min(prima[0] + (m ? 1.15 : i < 5 ? 2.2 : -1), CAMPO_L - 1.6), k);
+        pz = tra(pz, prima[2] * (m ? 0.94 : 0.8), k);
+        if (esulta && i < 5) o.giu = morbida(dopo, 0.5, 1.2);
       }
-      L.push([px, pz, su, fianco, giro, salto, t, i]);
+      L.push(Object.assign(o, { x: px, z: pz }));
     });
   // nessuno sale sopra un altro
-  for (let g = 0; g < 3; g++)
+  for (let g = 0; g < 2; g++)
     for (let a = 0; a < L.length; a++)
       for (let b = a + 1; b < L.length; b++) {
-        const dx = L[b][0] - L[a][0],
-          dz = L[b][1] - L[a][1],
+        const dx = L[b].x - L[a].x,
+          dz = L[b].z - L[a].z,
           h = Math.hypot(dx, dz) || 0.01;
-        if (h > 0.84) continue;
-        const v = (0.84 - h) / 2 / h;
-        L[a][0] -= dx * v;
-        L[a][1] -= dz * v;
-        L[b][0] += dx * v;
-        L[b][1] += dz * v;
+        if (h > 0.55) continue;
+        const v = (0.55 - h) / 2 / h;
+        L[a].x -= dx * v;
+        L[a].z -= dz * v;
+        L[b].x += dx * v;
+        L[b].z += dz * v;
       }
   return L;
 };
 // i portieri: due colori che non si confondono con le maglie della partita
 const camPortieri = m =>
   ['#ff9f0a', '#d7f03c', '#ff6fae', '#e9e9ee', '#17b8c4'].filter(c => !m.cc.some(x => schSimili(x, c))).slice(0, 2);
-/* LE FORME */
-const camAnello = (r, w, da = 0, a = 2 * Math.PI) => {
-  const f = Forma.nuova(),
-    n = 48;
-  for (let i = 0; i <= n; i++)
-    for (const q of [r - w / 2, r + w / 2]) {
-      const g = da + ((a - da) * i) / n;
-      f.p.push(Math.cos(g) * q, 0, Math.sin(g) * q);
-      f.n.push(0, 1, 0);
-      f.u.push(0, 0);
-      f.c.push(1, 1, 1, 1);
-    }
-  for (let i = 0; i < n; i++) f.i.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
-  return f;
-};
-const camForme = s => {
-  const mio = [1, 1, 1, 1],
-    pelle = [0.72, 0.42, 0.28, 0],
-    capelli = [0.05, 0.03, 0.02, 0],
-    calzoni = [0.82, 0.83, 0.85, 0],
-    base = [0.86, 0.86, 0.84, 0],
-    su = (f, x, y, z) => {
-      for (let i = 0; i < f.p.length; i += 3) {
-        f.p[i] += x;
-        f.p[i + 1] += y;
-        f.p[i + 2] += z;
-      }
-      return f;
-    },
-    tubo = (p, c, o) => Forma.tubo(p, c, { giri: 14, passi: 8, ...o }),
-    uomo = [
-      // la base: mezza sfera bianca con il bordo della maglia
-      tubo([[0, 0, 0.3], [0, 0.03, 0.4], [0, 0.1, 0.4], [0, 0.16, 0.32], [0, 0.2, 0.02]], base, { giri: 20 }), // prettier-ignore
-      tubo([[0, 0.07, 0.4], [0, 0.1, 0.42], [0, 0.13, 0.385]], mio, { giri: 20, passi: 4 }), // prettier-ignore
-      ...[-0.09, 0.09].flatMap(z => [
-        su(tubo([[0, 0.16, 0.055], [0, 0.42, 0.06]], mio, { giri: 8, passi: 3 }), 0, 0, z), // prettier-ignore
-        su(tubo([[0, 0.4, 0.075], [0, 0.6, 0.1]], calzoni, { giri: 8, passi: 3 }), 0, 0, z), // prettier-ignore
-        su(Forma.palla([0.05, 0.19, 0], 0.075, capelli, 8), 0, 0, z),
-      ]),
-      tubo([[0, 0.52, 0.1], [0, 0.58, 0.15], [0, 0.8, 0.165], [0, 0.97, 0.175], [0, 1.05, 0.08], [0, 1.08, 0.02]], mio, { passi: 12, schiaccia: 1.25 }), // prettier-ignore
-      Forma.palla([0, 1.2, 0], 0.135, pelle, 12),
-      Forma.palla([-0.025, 1.235, 0], 0.137, capelli, 12),
-    ];
-  // braccia: spalla, gomito, mano
-  for (const l of [-1, 1])
-    uomo.push(
-      su(tubo([[0, 1, 0.06], [0.04, 0.8, 0.055]], mio, { giri: 8, passi: 4 }), 0, 0, l * 0.24), // prettier-ignore
-      su(tubo([[0.04, 0.8, 0.045], [0.14, 0.64, 0.035]], pelle, { giri: 8, passi: 4 }), 0, 0, l * 0.24), // prettier-ignore
-    );
-  // la palla: bianca con le toppe scure
-  const palla = [Forma.palla([0, 0, 0], 0.2, [0.9, 0.9, 0.88, 0], 16)];
-  for (const [x, y, z] of [
-    [0, 1, 0],
-    [0.894, 0.447, 0],
-    [0.276, 0.447, 0.851],
-    [-0.724, 0.447, 0.526],
-    [-0.724, 0.447, -0.526],
-    [0.276, 0.447, -0.851],
-  ])
-    for (const v of [1, -1])
-      palla.push(Forma.palla([x * v * 0.145, y * v * 0.145, z * v * 0.145], 0.066, [0.02, 0.02, 0.025, 0], 7));
-  // la porta, con la rete
-  const bianco = [0.9, 0.9, 0.9, 0],
-    corda = [0.62, 0.64, 0.68, 0],
-    filo = (x, y, z, w, h, p, c = corda) => {
-      const f = Forma.scatola(w, h, p, 0.006, 1);
-      for (let i = 0; i < f.c.length; i += 4) f.c.splice(i, 4, ...c);
-      return su(f, x, y, z);
-    },
-    G2 = PORTA_W * 2,
-    PR = 1.15,
-    porta = [
-      filo(0, PORTA_H / 2, -PORTA_W, 0.12, PORTA_H, 0.12, bianco),
-      filo(0, PORTA_H / 2, PORTA_W, 0.12, PORTA_H, 0.12, bianco),
-      filo(0, PORTA_H, 0, 0.12, 0.12, G2 + 0.12, bianco),
-    ];
-  for (let i = 0; i <= 12; i++)
-    porta.push(
-      filo(PR, PORTA_H / 2, -PORTA_W + (G2 * i) / 12, 0.018, PORTA_H, 0.018),
-      filo(PR / 2, PORTA_H, -PORTA_W + (G2 * i) / 12, PR, 0.018, 0.018),
-    );
-  for (let i = 0; i < 5; i++) {
-    const y = (PORTA_H * i) / 5 + 0.04,
-      x = (PR * (i + 1)) / 5;
-    porta.push(filo(PR, y, 0, 0.018, 0.018, G2), filo(x, PORTA_H, 0, 0.018, 0.018, G2));
-    for (const l of [-1, 1])
-      porta.push(filo(PR / 2, y, l * PORTA_W, PR, 0.018, 0.018), filo(x, PORTA_H / 2, l * PORTA_W, 0.018, PORTA_H, 0.018));
-  }
-  // le righe del campo
-  const riga = (x, z, w, d) => su(Forma.scatola(w, 0.02, d, 0.004, 1), x, 0, z),
-    q = 0.1,
-    alto = f => su(f, 0, 0.01, 0),
-    righe = [
-      riga(0, 0, q, CAM_W * 2),
-      riga(0, -CAM_W, CAM_L * 2 + q, q),
-      riga(0, CAM_W, CAM_L * 2 + q, q),
-      alto(camAnello(2.1, q)),
-      alto(camAnello(0.09, 0.18)),
-    ];
-  for (const l of [-1, 1]) {
-    righe.push(riga(l * CAM_L, 0, q, CAM_W * 2));
-    for (const [w, d] of [
-      [4.1, 4.9],
-      [1.6, 2.9],
-    ])
-      righe.push(riga(l * (CAM_L - w), 0, q, d * 2), riga(l * (CAM_L - w / 2), -d, w, q), riga(l * (CAM_L - w / 2), d, w, q));
-    const g = l > 0 ? Math.PI : 0;
-    righe.push(
-      su(camAnello(1.7, q, g - 0.79, g + 0.79), l * (CAM_L - 2.9), 0.01, 0),
-      su(camAnello(0.08, 0.16), l * (CAM_L - 2.9), 0.01, 0),
-    );
-  }
-  return {
-    uomo: s.forma(Forma.insieme(...uomo)),
-    palla: s.forma(Forma.insieme(...palla)),
-    porta: s.forma(Forma.insieme(...porta)),
-    righe: s.forma(Forma.insieme(...righe)),
-    striscia: s.forma(Forma.scatola((CAM_L * 2 + 3) / 10, 0.1, CAM_W * 2 + 2.4, 0.01, 1)),
-    tavolo: s.forma(Forma.scatola(CAM_L * 2 + 5.4, 0.7, CAM_W * 2 + 4.6, 0.3, 4)),
-    sponda: s.forma(Forma.scatola(CAM_L * 2 + 4.4, 0.75, 0.32, 0.12, 3)),
-    spondina: s.forma(Forma.scatola(0.32, 0.75, CAM_W * 2 + 3.5, 0.12, 3)),
-  };
+// pelle, capelli, calzoncini e calzettoni di un giocatore: sempre gli stessi per la stessa maglia e lo stesso numero
+const CAM_PELLI = ['#e2ac86', '#c98d63', '#8b5a3a', '#efc3a0', '#5f3b26', '#d79c72'].map(lineare),
+  CAM_CAPELLI = ['#1a120c', '#2f1d12', '#5a3a1f', '#b08a4a', '#0e0c0b', '#7a4a24'].map(lineare);
+const camTinte = (maglia, i, squadra) => {
+  const chiara = schRgb(maglia).reduce((a, b) => a + b) > 2.1,
+    sotto = lineare(chiara ? '#20304f' : '#f1f1f3'),
+    n = i * 5 + squadra * 3;
+  return new Float32Array([
+    ...sotto,
+    ...CAM_PELLI[(n * 7 + 1) % CAM_PELLI.length],
+    ...CAM_CAPELLI[(n * 11 + 2) % CAM_CAPELLI.length],
+    ...lineare(i ? maglia : '#22252c'),
+  ]);
 };
 // il pubblico: un soffio che sale e scende. verso: 1 di gioia, 0 di delusione
 const boato = (dura, forza, verso = 1) => {
@@ -327,7 +274,8 @@ const Campo = {
         '<canvas></canvas><p class="schtab"></p><b class="schmin cifre"></b><strong class="schgol" aria-hidden="true"></strong>';
       [Campo.tela, Campo.tab, Campo.orol, Campo.urlo] = Campo.box.children;
       Campo.s = calm ? null : Scena(Campo.tela);
-      Campo.f = Campo.s && camForme(Campo.s);
+      Campo.f = Campo.s && stForme(Campo.s);
+      Object.assign(Campo, { lato: 0, tinte: {}, corpi: [] });
       Campo.per = null;
     }
     if (Campo.box.parentNode !== posto) posto.append(Campo.box);
@@ -511,8 +459,7 @@ const Campo = {
       u = Campo.u ?? -9,
       t = Campo.ora / 1000,
       corre = Campo.u == null,
-      indietro = corre ? 1 : 1 - morbida(u, -0.4, 1.1),
-      gente = camGente(A, x, u, indietro, t),
+      gente = camGente(A, x, u, t),
       verso = x.l ? -1 : 1; // chi gioca in casa attacca verso destra
     const tab = `${m.c}|${ris}|${m.o}`;
     if (Campo.tab.dice !== tab) {
@@ -523,71 +470,120 @@ const Campo = {
     if (Campo.orol.textContent !== min) Campo.orol.textContent = min;
     // la palla: a centrocampo gira tra i tre di mezzo, poi comincia l'azione
     let palla = camPalla(A, u);
-    if (corre || u < 0.15) {
-      const g = t * 0.9,
+    if (corre || u < 0.1) {
+      const g = t * 0.8,
         i = 5 + (Math.floor(g) % 3),
         j = 5 + ((Math.floor(g) + 1) % 3),
-        k = morbida(g % 1, 0.35, 0.9),
-        q = [tra(gente[i][0], gente[j][0], k) + 0.45, 0.18, tra(gente[i][1], gente[j][1], k)],
-        w = corre ? 0 : morbida(u, -0.4, 0.15);
+        k = morbida(g % 1, 0.3, 0.95),
+        q = [tra(gente[i].x, gente[j].x, k) + 0.3, CAM_R, tra(gente[i].z, gente[j].z, k)],
+        w = corre ? 0 : morbida(u, -0.4, 0.1);
       palla = A.rig && !corre ? palla : q.map((v, n) => tra(v, palla[n], w));
+      if (corre && g % 1 < 0.5) gente[i].calcio = (g % 1) / 0.8 - 0.36;
     }
     if (!Campo.s) return Campo.piatta(m, x, gente, palla, verso);
     if (!Campo.s.misura()) return;
     Campo.s.ritmo(dt);
-    const chiaro = S.tema === 'light',
-      F = Campo.f,
-      cose = [],
+    const F = Campo.f,
       prop = Campo.tela.width / Campo.tela.height,
-      m4 = (px, y, z, f, col) => cose.push({ f, m: sposta4(px, y, z), c: lineare(col) }),
       dopo = u - TIRO,
-      festa1 = A.rete && dopo > 0.5 && !corre,
+      festa1 = A.rete && dopo > 0.6 && !corre,
+      chiSegna = gente.find(o => !o.t && o.i === A.tira),
+      // la telecamera sta in tribuna e segue la palla; sul tiro stringe, dopo il gol va su chi ha segnato
       meta = festa1
-        ? { x: (A.corsa[0] - 0.8) * verso, z: A.corsa[1] * verso * 0.55, d: 12.5 }
+        ? { x: chiSegna.x * verso, z: chiSegna.z * verso, d: 10.5 }
         : corre
-          ? { x: palla[0] * 0.8 * verso, z: 0.2, d: 19 }
-          : { x: (Math.min(palla[0], CAM_L) * 0.72 + 2.2) * verso, z: palla[2] * verso * 0.25, d: u > 0.9 ? 13.5 : 16 },
+          ? { x: palla[0] * verso, z: palla[2] * verso * 0.3, d: 27 }
+          : { x: Math.min(palla[0] + (u > 1.7 ? 3.4 : 1.8), 22) * verso, z: palla[2] * verso * 0.72, d: u > 1.7 ? 14.5 : 19.5 },
       c = (Campo.cam ||= { ...meta }),
-      largo = Math.max(1, 1.75 / prop); // schermo stretto: ci si allontana
-    for (const k of ['x', 'z', 'd']) c[k] += (meta[k] - c[k]) * (1 - Math.exp(-dt * (corre ? 2 : 3.4)));
-    m4(0, -0.47, 0, F.tavolo, chiaro ? '#b98d5f' : '#5d4128');
-    for (let i = 0; i < 10; i++) m4((i - 4.5) * ((CAM_L * 2 + 3) / 10), -0.065, 0, F.striscia, i % 2 ? '#2f8f4e' : '#37a058');
-    m4(0, 0, 0, F.righe, '#f2f7f0');
-    for (const l of [-1, 1]) {
-      m4(0, 0.1, l * (CAM_W + 1.55), F.sponda, chiaro ? '#a87b4c' : '#7a5535');
-      m4(l * (CAM_L + 2.05), 0.1, 0, F.spondina, chiaro ? '#a87b4c' : '#7a5535');
-      cose.push({ f: F.porta, m: Mat.da(Mat.giro([0, 1, 0], l > 0 ? 0 : Math.PI), [l * CAM_L, 0, 0]), c: [1, 1, 1] });
+      largo = Math.max(1, 1.6 / prop); // schermo stretto: ci si allontana
+    for (const k of ['x', 'z', 'd']) c[k] += (meta[k] - c[k]) * (1 - Math.exp(-dt * (k === 'd' ? 1.8 : 3.2)));
+    if (Campo.lato !== verso) {
+      Campo.lato = verso;
+      Campo.fermo = stFermo(F, verso);
+      Campo.corpi = [];
     }
-    const maglie = m.cc.map(lineare),
-      portieri = camPortieri(m).map(lineare);
-    for (const [px, pz, su, fianco, giro, salto, sq, i] of gente) {
-      // sq 0 è chi attacca: la maglia dipende da chi sta attaccando
-      const mia = sq ? 1 - x.l : x.l,
-        g = (sq ? Math.PI : 0) + (verso < 0 ? Math.PI : 0) + giro,
-        M = Mat.per3(Mat.per3(Mat.giro([1, 0, 0], fianco * verso), Mat.giro([0, 1, 0], g)), Mat.giro([0, 0, 1], -su));
+    const cose = [...Campo.fermo],
+      maglie = m.cc.map(lineare),
+      portieri = camPortieri(m);
+    // il pubblico salta quando segna la sua squadra
+    const gioia = A.rete && dopo > 0.1 && !(x.e === 'var' && dopo > 2.4) && !corre;
+    stSpalti(verso).forEach(([g, dove, tifo], n) => {
+      if (Math.abs(dove[0] - c.x) > (g ? 24 : 9 + c.d * 0.75)) return; // non si vede: non si disegna
+      const r = Mat.giro([0, 1, 0], g);
+      cose.push({ f: F.gradoni, m: Mat.da(r, dove), c: [1, 1, 1], piatto: 1 });
+      for (const p of [0, 1]) {
+        const su =
+          gioia && tifo === x.l ? Math.abs(Math.sin(t * 7 + n * 1.3 + p * 1.7)) * 0.24 : Math.sin(t * 1.6 + n + p * 2) * 0.012;
+        cose.push({ f: F[`gente${p}`], m: Mat.da(r, [dove[0], dove[1] + su, dove[2]]), c: maglie[tifo], piatto: 1 });
+      }
+    });
+    // la rete si gonfia quando entra la palla
+    const gonfia = A.rete && !corre && dopo > 0 ? Math.exp(-dopo * 3.2) * 0.42 * Math.min(1, dopo * 14) : 0;
+    for (const l of [-1, 1])
+      cose.push({
+        f: F.rete,
+        m: Mat.da(Mat.giro([0, 1, 0], l > 0 ? 0 : Math.PI), [l * CAMPO_L, 0, 0], [1 + (l === verso ? gonfia : 0), 1, 1]),
+        c: [1, 1, 1],
+        piatto: 1,
+      });
+    // a ognuno il suo passo: la velocità viene da quanto si è mosso, i piedi vanno con lei e il corpo guarda dove corre
+    const tutti = (Campo.corpi ||= []);
+    gente.forEach((o, n) => {
+      const X = o.x * verso,
+        Z = o.z * verso;
+      let k = tutti[n];
+      if (!k || k.ev !== x || Math.hypot(k.x - X, k.z - Z) > 2.5)
+        k = tutti[n] = {
+          ev: x,
+          x: X,
+          z: Z,
+          vx: 0,
+          vz: 0,
+          f: n * 1.7,
+          g: (o.t ? Math.PI : 0) + (verso < 0 ? Math.PI : 0),
+          ossa: new Float32Array(OSSA * 16),
+        };
+      const h = Math.max(dt, 0.004),
+        liscio = 1 - Math.exp(-h * 9);
+      k.vx += ((X - k.x) / h - k.vx) * liscio;
+      k.vz += ((Z - k.z) / h - k.vz) * liscio;
+      Object.assign(k, { x: X, z: Z });
+      const v = Math.hypot(k.vx, k.vz),
+        verPalla = Math.atan2(-(palla[2] * verso - Z), palla[0] * verso - X),
+        voglio = o.guarda != null ? o.guarda + (verso < 0 ? Math.PI : 0) : v > 0.7 ? Math.atan2(-k.vz, k.vx) : verPalla;
+      k.g += Math.atan2(Math.sin(voglio - k.g), Math.cos(voglio - k.g)) * (1 - Math.exp(-h * 8));
+      k.f += h * v * (7.6 - 1.05 * Math.min(3.6, v));
+      const r = o.tuffo || o.i === 0 ? Math.min(0.3, v / 4) : Math.min(1, v / 3.7);
+      stPosa(k.ossa, { f: k.f, r, t: o.calcio, w: o.w, ali: o.ali, g: o.g, tuffo: o.tuffo, testa: o.testa, giu: o.giu, ora: t });
+      const mia = o.t ? 1 - x.l : x.l,
+        maglia = o.i ? m.cc[mia] : portieri[mia],
+        base = Mat.giro([0, 1, 0], k.g),
+        // nel tuffo il corpo si stende di lato, verso la palla
+        M = o.tuffo ? Mat.per3(base, Mat.giro([1, 0, 0], -o.tuffo * 1.32 * (o.verso || 1))) : base,
+        chiave = `${maglia}${o.i}${mia}`;
       cose.push({
         f: F.uomo,
-        m: Mat.da(M, [px * verso, salto + Math.abs(fianco) * 0.22, pz * verso]),
-        c: i ? maglie[mia] : portieri[mia],
+        m: Mat.da(M, [X, o.salto + (o.tuffo ? o.tuffo * 0.1 : 0), Z], [UOMO, UOMO, UOMO]),
+        c: lineare(maglia),
+        z: k.ossa,
+        tinte: (Campo.tinte[chiave] ||= camTinte(maglia, o.i, mia)),
       });
-    }
-    const rot = (palla[0] * verso) / 0.2,
-      rz = (palla[2] * verso) / 0.2;
+    });
+    // la palla rotola di quanto si è spostata
+    const px = palla[0] * verso,
+      pz = palla[2] * verso;
     cose.push({
       f: F.palla,
-      m: Mat.da(Mat.per3(Mat.giro([0, 0, 1], -rot), Mat.giro([1, 0, 0], rz)), [
-        palla[0] * verso,
-        palla[1] + 0.03,
-        palla[2] * verso,
-      ]),
+      m: Mat.da(Mat.per3(Mat.giro([0, 0, 1], -px / CAM_R), Mat.giro([1, 0, 0], pz / CAM_R)), [px, palla[1], pz]),
       c: [1, 1, 1],
     });
     const d = c.d * largo;
     Campo.s.disegna({
       cose,
-      occhio: [c.x * 0.94, d * 0.52, c.z + d * 0.854],
-      mira: [c.x, 0.35, c.z - 0.3],
-      raggio: d * 0.85,
+      campo: 0.38,
+      occhio: [c.x * 0.96, d * 0.32 + 1.1, c.z + d * 0.94],
+      mira: [c.x, 0.6, c.z - 0.6],
+      raggio: Math.min(17, d * 0.62),
       centro: [c.x, 0, c.z - 1],
       buio: 0.3,
     });
@@ -600,7 +596,7 @@ const Campo = {
       h = (T.height = Math.round(T.clientHeight * d)),
       g = T.getContext('2d');
     if (!g || !w || !h) return;
-    const q = Math.min(w / (CAM_L * 2 + 3.4), h / (CAM_W * 2 + 1.4)),
+    const q = Math.min(w / (CAMPO_L * 2 + 4), h / (CAMPO_W * 2 + 2)),
       riga = (a, b, c, e) => g.strokeRect(a, b, c, e),
       tondo = (a, b, r, c) => {
         g.beginPath();
@@ -614,23 +610,24 @@ const Campo = {
     g.setTransform(q, 0, 0, q, w / 2, h / 2);
     for (let i = 0; i < 10; i++) {
       g.fillStyle = i % 2 ? '#2f8f4e' : '#37a058';
-      g.fillRect(-CAM_L - 1.5 + i * ((CAM_L * 2 + 3) / 10), -CAM_W - 0.6, (CAM_L * 2 + 3) / 10 + 0.02, CAM_W * 2 + 1.2);
+      g.fillRect(-CAMPO_L - 2 + i * ((CAMPO_L * 2 + 4) / 10), -CAMPO_W - 1, (CAMPO_L * 2 + 4) / 10 + 0.02, CAMPO_W * 2 + 2);
     }
-    g.lineWidth = 0.1;
+    g.lineWidth = 0.12;
     g.strokeStyle = '#fffc';
-    riga(-CAM_L, -CAM_W, CAM_L * 2, CAM_W * 2);
-    riga(0, -CAM_W, 0, CAM_W * 2);
-    tondo(0, 0, 2.1);
+    riga(-CAMPO_L, -CAMPO_W, CAMPO_L * 2, CAMPO_W * 2);
+    riga(0, -CAMPO_W, 0, CAMPO_W * 2);
+    tondo(0, 0, 4.57);
     for (const l of [-1, 1]) {
-      riga(l * CAM_L, -4.9, -l * 4.1, 9.8);
-      riga(l * CAM_L, -PORTA_W, l * 1.1, PORTA_W * 2);
+      riga(l * CAMPO_L, -10.08, -l * 8.25, 20.16);
+      riga(l * CAMPO_L, -4.58, -l * 2.75, 9.16);
+      riga(l * CAMPO_L, -PORTA_W, l * 1, PORTA_W * 2);
     }
     g.strokeStyle = '#0006';
-    for (const [px, pz, , , , , sq, i] of gente) {
+    for (const { x: px, z: pz, t: sq, i } of gente) {
       const mia = sq ? 1 - x.l : x.l;
-      tondo(px * verso, pz * verso, 0.44, i ? m.cc[mia] : camPortieri(m)[mia]);
+      tondo(px * verso, pz * verso, 0.62, i ? m.cc[mia] : camPortieri(m)[mia]);
     }
-    tondo(palla[0] * verso, palla[2] * verso, 0.24 + palla[1] * 0.1, '#fff');
+    tondo(palla[0] * verso, palla[2] * verso, 0.34 + palla[1] * 0.12, '#fff');
   },
 };
 addEventListener('resize', () => S.view === 'game' && S.R?.g === 'schedina' && Campo.box?.isConnected && Campo.muovi());

@@ -75,13 +75,14 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
       for (const x of mostrate.slice(0, 3)) {
         const A = camAzione(x);
         for (let u = -1; u < 6; u += 0.1) {
-          const g = camGente(A, x, u, 0, u),
+          const g = camGente(A, x, u, u),
             q = camPalla(A, u);
-          if (g.flat().some(v => !Number.isFinite(v)) || q.some(v => !Number.isFinite(v))) no.push('posizioni');
-          if (Math.abs(q[2]) > 9.8 || q[1] < 0) no.push(`palla fuori dal tavolo ${x.e} ${q.map(v => v.toFixed(1))}`);
+          if (g.some(o => !Number.isFinite(o.x + o.z + o.salto + o.tuffo)) || q.some(v => !Number.isFinite(v)))
+            no.push('posizioni');
+          if (Math.abs(q[2]) > CAMPO_W || q[1] < 0) no.push(`palla fuori dal tavolo ${x.e} ${q.map(v => v.toFixed(1))}`);
         }
         const fine = camPalla(A, TIRO + 0.3);
-        if ((x.e === 'gol' || x.e === 'var') !== (fine[0] > CAM_L && Math.abs(fine[2]) < PORTA_W && fine[1] < PORTA_H))
+        if ((x.e === 'gol' || x.e === 'var') !== (fine[0] > CAMPO_L && Math.abs(fine[2]) < PORTA_W && fine[1] < PORTA_H))
           no.push(`${x.e}: la palla finisce in ${fine.map(v => v.toFixed(1))}`);
       }
     }
