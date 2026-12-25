@@ -30,7 +30,7 @@ module.exports = () => {
   const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
-    if (!b || PALESI.includes(R.g)) return [];
+    if (!b || PALESI.includes(R.g) || b.type === 'rnP') return []; // e nel Ruotone ognuno vede quale pacco hanno preso gli altri
     const L = Object.keys(b.v),
       r = [];
     if (b.barre) {
@@ -113,6 +113,17 @@ module.exports = () => {
             },
           ]
         : [],
+    // dove si ferma la ruota, dove cade la pallina e se la slitta regge sono già estratti mentre si guarda l'animazione
+    ruotone: R =>
+      R.s === 'gira'
+        ? [{ che: 'dove si ferma la ruota', vede: [], fa: r => (r.f = (r.f + 7) % 48) }]
+        : R.s === 'cade'
+          ? [{ che: 'dove cade la pallina', vede: [], fa: r => (r.per = r.per.map(x => 24 - x)) }]
+          : R.s === 'vola'
+            ? [{ che: 'se la slitta cade', vede: [], fa: r => (r.su = r.su ? 0 : 1) }]
+            : R.s === 'apre'
+              ? [{ che: 'che cosa c’è nei pacchi', vede: [], fa: r => ((r.pac = [...r.pac].reverse()), (r.mul = {})) }]
+              : [],
     // dove si ferma il terzo rullo è già estratto mentre si sceglie se incassare
     slot: R =>
       R.s === 'terzo'

@@ -34,6 +34,7 @@ js/comune/             quello che serve sia alla TV sia al telefono
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus
   schedina             segni, quote e maglie: gli stessi conti sulla TV e sul telefono
+  ruotone              spicchi, bonus e vincite del Ruotone, e il disegno della ruota
   slot                 simboli, rulli e vincite: gli stessi conti sulla TV e sul telefono
 guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
 js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti; guida le frasi sotto le immagini
