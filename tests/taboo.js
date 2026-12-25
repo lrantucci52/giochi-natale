@@ -53,7 +53,7 @@ const T = (n, c, x = '') => {
   T('nemmeno se parte da un’altra strada', /Serve un telefono/.test(await J(() => app.innerText)) && !(await inTv()));
   await J(() => (ACT.tabuVia(), G.tabu.end({ ...S.R }), render()));
   T('il via non vale', await J(() => S.R.s === 0));
-  for (const g of ['intesa', 'canta']) {
+  for (const g of ['intesa']) {
     await J(g => (ACT.play(g), render()), g);
     T(
       g + ': senza telefoni si aspetta, e la TV non si può scegliere',
@@ -61,7 +61,7 @@ const T = (n, c, x = '') => {
         !/sulla TV/i.test(await J(() => document.querySelector('.prima').innerText)),
     );
   }
-  await p.screenshot({ path: OUT + 'tab_canta.png' });
+  await p.screenshot({ path: OUT + 'tab_intesa.png' });
   await J(() => ((S.view = 'home'), (S.R = null), render()));
 
   /* con un telefono: prima le squadre */

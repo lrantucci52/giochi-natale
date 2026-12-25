@@ -154,28 +154,6 @@ REGOLE.intesa = {
   nostre: ['In TV il tempo dipende da come è andato il gioco prima. Qui lo scegliete voi.'],
   fonte: ['Reazione a catena, le regole raccontate da Un due tre', 'https://unduetre.altervista.org/reazione-a-catena-le-novita-delledizione-2024-condotta-da-pino-insegno/'],
 };
-REGOLE.canta = {
-  scopo: 'Far riconoscere una canzone canticchiandola a bocca chiusa.',
-  chi: 'Da 2 persone, anche a squadre da almeno 2.',
-  parti: [
-    ['Il turno', [
-      'Il titolo appare solo sul telefono di chi canticchia, che ha {tempo}. Se non la sa ne chiede un’altra.',
-      'Si canticchia a bocca chiusa: niente parole, neanche una.',
-      'Gli altri dicono titoli ad alta voce finché qualcuno lo prende.',
-    ]],
-    ['A squadre', [
-      'Prova solo la squadra di chi canticchia: se indovina prende 2 punti.',
-      'Se non ce la fa, le altre squadre hanno un tentativo a testa per rubarla: 1 punto alla prima che dice il titolo giusto.',
-    ]],
-    ['Senza squadre', [
-      'Provano tutti. 1 punto a chi canticchia e 1 a chi indovina per primo.',
-    ]],
-  ],
-  scelte: [
-    { t: 'Categorie', s: 'Da dove si pescano le canzoni. Con «Un po’ di tutto» si mescolano tutte.' },
-    { t: 'Tempo', s: 'Quanto c’è per indovinare la canzone.' },
-  ],
-};
 REGOLE.chi = {
   scopo: 'Scoprire il personaggio segreto degli altri prima che loro scoprano il vostro.',
   chi: 'Da 2 a 4, squadre o persone. Per ogni squadra sceglie e risponde il capitano.',
@@ -871,23 +849,6 @@ REGOLE.bomba = {
 };
 
 /* uno contro uno */
-REGOLE.ridere = {
-  scopo: 'Resistere senza ridere, con l’acqua in bocca.',
-  chi: 'In 2 alla volta.',
-  parti: [
-    ['Il turno', [
-      'Uno si mette in bocca un sorso d’acqua e per {tempo} non deve ridere. Si può fare anche senz’acqua.',
-      'L’altro prova a farlo ridere con l’idea che appare solo sul suo telefono. Se non gli piace ne chiede un’altra.',
-      'Vale tutto, tranne toccare.',
-      'Ha perso chi ride o fa uscire l’acqua. Lo dice un giudice, che guarda e basta, premendo «Ha riso!» sul suo telefono.',
-    ]],
-    ['Punti', ['1 punto a chi l’ha fatto ridere, o a chi ha resistito fino alla fine. Poi si può fare la rivincita a parti scambiate.']],
-  ],
-  scelte: [
-    { t: 'Chi dà l’ok', o: [['Un giudice', 'uno di quelli che guardano, diverso ogni volta. Se nessun altro ha il telefono decide chi fa ridere'], ['Chi fa ridere', 'preme lui quando l’altro ride']] },
-    { t: 'Tempo', s: 'Quanto bisogna resistere.' },
-  ],
-};
 REGOLE.sfide = {
   scopo: 'Vincere una prova veloce, uno contro uno.',
   chi: 'In 2 alla volta. Con le squadre, uno per squadra.',

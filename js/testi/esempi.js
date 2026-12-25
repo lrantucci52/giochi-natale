@@ -13,8 +13,6 @@ const ESEMPI = {
  "probabile": "“Chi è più probabile che vomiti in un taxi?” In cinque votano Luca, che è il più votato: 1 punto a ognuno dei cinque.",
  "impostore": "La parola è Sauna. Gli altri dicono “caldo”, “sudore”, “legno”. L’impostore sa solo che è un luogo e dice “relax”. Chi lo vota prende 1 punto. Se non viene scoperto, 2 punti a lui.",
  "lati": "Sette scelgono “Essere l’unico sobrio della serata”, tre “Essere l’unico ubriaco”: 1 punto a ognuno dei sette.",
- "ridere": "Sara ha l’acqua in bocca. Luca prova a farla ridere con l’idea che ha sul telefono. Sara ride dopo 20 secondi: 1 punto a Luca.",
- "canta": "Canticchi “Albachiara” a bocca chiusa. La tua squadra dice il titolo in tempo: 2 punti. Se non ce la fa, un’altra squadra può rubarla: 1 punto.",
  "stress": "“Quanto fa 7 per 8?” Luca deve rispondere mentre Marco gli canta accanto. Alla fine ne ha giuste 4 su 5: 2 punti a Luca. Con 2 o meno, 2 punti a Marco.",
  "sfide": "La prova è portare un biscotto dalla fronte alla bocca senza mani. Gli altri votano chi ha finito prima: 2 punti a lui.",
  "intesa": "La parola è gelato. In due dicono, una parola a testa: “Cosa”, “si”, “mangia”, “in”, “cono”. Il terzo preme Stop e risponde entro 3 secondi. Giusta: 1 punto.",

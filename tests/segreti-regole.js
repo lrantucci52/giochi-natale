@@ -168,7 +168,6 @@ module.exports = () => {
             ['t'],
           )
         : [],
-    canta: R => (R.s < 4 ? parola(R, prestito([R.ps[0]]), 'canta', ['t', 'c']) : []),
     stress: R =>
       R.s < 2
         ? R.qs.slice(R.s ? R.k : 0).map(i => ({
@@ -177,7 +176,6 @@ module.exports = () => {
             fa: () => testo(TESTI.stress[i], 'c'),
           }))
         : [],
-    ridere: R => (R.s < 2 && tel(R.ps[1]) ? parola(R, [R.ps[1]], 'ridere', ['t'], 'l’idea per far ridere') : []),
     emoji: R =>
       !R.s
         ? [

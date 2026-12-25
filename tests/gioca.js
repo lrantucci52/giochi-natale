@@ -636,7 +636,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click(x[0], x[1]);
       return;
     }
-    for (const k of ['impV', 'cantaP', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'ruba', 'lupUn'])
+    for (const k of ['impV', 'bomba', 'uno', 'sfide', 'rogo', 'cac', 'nPick', 'stPick', 'lupUn'])
       if (
         has(k).length &&
         !(k === 'nPick' && has(k).some(x => x[3] === 'true')) &&

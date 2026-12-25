@@ -15,7 +15,7 @@ Struttura, prove e pubblicazione: `README.md`.
 - Lo shottino esce solo a chi ha scelto «Beve», in tutti i giochi e nel Secret Santa, di rado e solo tra un turno e l’altro: non è un’impostazione del singolo gioco.
 - I giochi non devono essere banali: difficoltà di partenza media.
 - I telefoni e l’orologio cambiano la partita anche senza un tocco sulla TV: dopo `stop()` nessun tempo deve scadere.
-- Tolti di proposito il gioco del labiale con le cuffie e «Tre manche»: non riproporli.
+- Tolti di proposito il gioco del labiale con le cuffie, «Tre manche», Canticchiala e Prova a non ridere: non riproporli.
 - Mai far cambiare la pagina sotto le dita di chi tocca o scrive (`rimandato` sul telefono, `premendo` e `metti` sulla TV).
 - **Semplice prima di tutto**: mai elenchi lunghi da scorrere (giochi, personaggi, avatar: pochi per volta, divisi per tipo). Un gioco sta in un tipo solo.
 - «Serata soft» è un interruttore nella prima pagina, per quando ci sono genitori e parenti: niente sesso né parolacce pesanti (`l: "h"`), in nessun gioco.

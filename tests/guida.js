@@ -121,10 +121,6 @@ const MOMENTI = {
     [`R.s===2`, `/Fai indovinare/i.test(m.innerText)`],
     [`R.s===2`, `/La sai/.test(m.innerText)`],
   ],
-  canta: [
-    [`R.s===2`, `!!m.querySelector('.parola')`],
-    [`R.s===5`, null],
-  ],
   chi: [
     [`R.s==='gioco'&&R.f==='chiede'`, `/Suggerisci|domanda/.test(m.innerText)&&!!m.querySelector('.btn.pri')`],
     [
@@ -163,10 +159,6 @@ const MOMENTI = {
   sfide: [
     [`R.s===1`, tu],
     [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
-  ],
-  ridere: [
-    [`R.s===1`, `/Un.altra idea/.test(m.innerText)`],
-    [`R.s===1`, `/Ha riso/.test(m.innerText)`],
   ],
   briscola: [
     [`R.p==='tira'&&R.tav.length===2&&R.mani[R.t].length>2`, tu],

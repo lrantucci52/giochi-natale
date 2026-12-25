@@ -26,7 +26,7 @@ const T = (n, c, x = '') => {
   const kat = await J(() => {
     for (const n of ['Uno', 'Due', 'Tre', 'Quattro']) entra(n, false);
     const r = {};
-    for (const g of ['cinque', 'canta', 'impostore']) {
+    for (const g of ['cinque', 'impostore']) {
       const nomi = G[g].categorie.nomi,
         giro = n => {
           S.used[g] = [];
@@ -52,7 +52,7 @@ const T = (n, c, x = '') => {
     S.used = {};
     return r;
   });
-  for (const g of ['cinque', 'canta', 'impostore'])
+  for (const g of ['cinque', 'impostore'])
     T(
       `${g}: ogni testo ha la sua categoria, e se ne scelgo una esce solo quella, senza ripetere fino alla fine`,
       kat[g].every(Boolean),
@@ -226,24 +226,6 @@ const T = (n, c, x = '') => {
     render();
   });
   await p.screenshot({ path: OUT + 'ok_sq_tv.png' });
-
-  /* Prova a non ridere */
-  await J(() => {
-    ACT.go('home');
-    start('ridere');
-    S.R.s = 1;
-    clock(30);
-    render();
-  });
-  const r = await J(() => ({ ps: S.R.ps, g: S.R.giu }));
-  T('non ridere: il giudice è uno che guarda', r.g && !r.ps.includes(r.g), r);
-  T(
-    'ha il tasto lui e non chi fa ridere',
-    (await legge(di(r.g), 'Ha riso!')) && !(await di(r.ps[1]).locator('#m button', { hasText: 'Ha riso' }).count()),
-  );
-  await di(r.g).screenshot({ path: OUT + 'ok_ridere.png' });
-  await tocca(di(r.g), 'Ha riso!');
-  T('e lo segna', await fino(() => S.R.s === 2 && S.R.riso));
 
   /* Jeopardy */
   await J(() => {
