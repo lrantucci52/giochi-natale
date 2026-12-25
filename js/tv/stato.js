@@ -106,6 +106,9 @@ const fresh = () => ({
   gir: {
     m: '',
     via: [],
+    p: [],
+    pr: 0,
+    chi: '',
     s: [
       { t: 'Sì', w: 1 },
       { t: 'No', w: 1 },

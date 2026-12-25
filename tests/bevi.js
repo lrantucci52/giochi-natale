@@ -223,7 +223,9 @@ const T = (n, c, x = '') => {
   await legge(bea, 'più assurda');
   T(
     'domanda lunga su un telefono piccolo: i due tasti si vedono senza scorrere',
-    await bea.evaluate(() => [...document.querySelectorAll('#m .btn')].every(x => x.getBoundingClientRect().bottom <= innerHeight)),
+    await bea.evaluate(() =>
+      [...document.querySelectorAll('#m .btn')].every(x => x.getBoundingClientRect().bottom <= innerHeight),
+    ),
   );
   await scatto(bea, 'tel_lunga');
   await foto('tv_lunga');
