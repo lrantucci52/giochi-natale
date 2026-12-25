@@ -123,7 +123,9 @@ Object.assign(ACT, {
   resetV: () => {
     const { net, sound, vol, tema, used, bn, bevMie } = S,
       // i telefoni si liberano solo nella serata nuova: quella messa da parte ricorda di chi erano
-      phones = Object.fromEntries(Object.entries(S.phones).map(([t, ph]) => [t, { ...ph, pid: null, vuole: null, err: '' }]));
+      phones = Object.fromEntries(
+        Object.entries(S.phones).map(([t, ph]) => [t, { ...ph, pid: null, vuole: null, era: null, err: '' }]),
+      );
     // le frasi già uscite non si ripetono nemmeno nella serata nuova, e le domande scritte da voi restano
     cambiaSerata(Object.assign(fresh(), { net, sound, vol, tema, used, phones, bn, bevMie, view: 'entra' }));
     say('Si riparte da zero');
