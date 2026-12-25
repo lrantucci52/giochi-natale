@@ -139,7 +139,7 @@ const bugdScena = (R, t) => {
       tocca = R.p === 'tira' ? R.t === i : colpo ? R.pen.some(x => x.b === i) : R.sv?.chi === i,
       m = q.mano(0),
       // in tanti, chi è di lato ha i dadi più verso il centro: così non toccano quelli dell'angolo e si vede di chi sono
-      stacco = q.lat && n > 7 ? Math.max(-d, Math.min(d, cy - m.y)) : 0;
+      stacco = q.lat && n > 7 && t.w >= 420 ? Math.max(-d, Math.min(d, cy - m.y)) : 0;
     pezzi.push({ ...bugNome(R, i, q, tocca && !fine, poco), o: folla && t.w < 420 ? 0 : 1 });
     if (fine || !R.dadi[i].length) return;
     pezzi.push({
