@@ -55,6 +55,8 @@ const L = require('./lib');
               }
               if (buchi.length > 1 || resta.length !== buchi.length || !resta.every(w)) continue;
               if (n === buchi.length) continue;
+              // l’asso sotto o sopra, mai tutti e due
+              if (n === 14 && !buchi.includes(1) && !buchi.includes(14)) continue;
               // con le sole matte (due e jolly) non è un gioco
               if (C.every(w)) continue;
               const sp = buchi.length;
