@@ -55,7 +55,7 @@ const soloSuo = html => {
   }
   let primo;
   for (const e of suoi) {
-    const riga = e.closest('.lista,.row,.scacchi,.mari,.quiz,.provini,.risp,.trisboard') || e;
+    const riga = e.closest('.lista,.row,.ovv-tab,.scacchi,.mari,.quiz,.provini,.risp,.trisboard') || e;
     if (!primo) {
       primo = document.createElement('button');
       primo.className = 'mid mu daltel';

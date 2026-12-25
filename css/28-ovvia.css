@@ -68,6 +68,13 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+/* «Fai da qui» sta sotto, vicino a chi risponde: il tabellone non si sposta */
+.ovv > .daltel {
+  order: 1;
+}
+.ovv > .ovv-sq {
+  order: 2;
+}
 /* il tabellone: due colonne, la più ovvia in alto a sinistra */
 .ovv-tab {
   display: grid;

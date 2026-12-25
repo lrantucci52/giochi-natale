@@ -50,7 +50,6 @@ const T = (n, c, x = '') => {
     segreto = async n => {
       const c = await J(() => ovvQ(S.R).r.filter((_, i) => !S.R.d.tro.includes(i)).map(x => x[0]).filter(x => !ovvQ(S.R).t.includes(x)));
       const dove = [];
-      if (c.some(x => 0)) return;
       const nellaPagina = f => f.evaluate(c => c.filter(x => document.documentElement.innerHTML.includes(`>${x}<`)), c);
       if ((await nellaPagina(p)).length) dove.push('TV');
       const pres = await J(() => name(S.R.pres));

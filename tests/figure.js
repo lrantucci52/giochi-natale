@@ -28,6 +28,10 @@ const F = {
     ['flushed_face', 190, 205, 235, -8],
     ['beer_mug', 365, 235, 275, 8],
   ],
+  ovvia: [
+    ['bar_chart', 235, 205, 300, -8],
+    ['microphone', 395, 255, 230, 14],
+  ],
   tabu: [
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],
