@@ -187,7 +187,7 @@ TESTI.trivia = [
   {"k": 4, "t": "Quale Paese beve più birra a testa nel mondo?", "c": "Repubblica Ceca", "e": ["Germania", "Irlanda", "Belgio"], "l": "s", "f": 3},
   {"k": 4, "t": "A Roma, con che cosa si fa la pajata?", "c": "Intestino di vitello", "e": ["Cervello di agnello", "Lingua di manzo", "Testicoli di toro"], "x": "Dentro c’è ancora il latte.", "l": "s", "f": 3},
   {"k": 4, "t": "Quale distillato brasiliano c’è nella caipirinha?", "c": "Cachaça", "e": ["Rum", "Pisco", "Mezcal"], "l": "s", "f": 3},
-  {"k": 5, "t": "Come si chiama la fantasia sessuale di fare sesso in tre?", "c": "Ménage à trois", "e": ["Sessantanove", "Petting", "Tantra"], "l": "h", "f": 1},
+  {"k": 5, "t": "Come si chiama la fantasia di fare sesso in tre?", "c": "Ménage à trois", "e": ["Sessantanove", "Petting", "Tantra"], "l": "h", "f": 1},
   {"k": 5, "t": "Che cosa vuol dire MILF, in breve?", "c": "Una mamma attraente", "e": ["Una donna single", "Una donna più giovane", "Una suocera"], "l": "h", "f": 1},
   {"k": 5, "t": "Quale di questi non protegge dalle malattie?", "c": "La pillola", "e": ["Il preservativo maschile", "Il preservativo femminile", "L’astinenza"], "l": "h", "f": 1},
   {"k": 5, "t": "Che cosa si vende in un sexy shop per legare qualcuno al letto?", "c": "Le manette", "e": ["Il plug", "Il lubrificante", "L’anello vibrante"], "l": "h", "f": 1},
