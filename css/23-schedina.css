@@ -273,12 +273,15 @@
     0 0 0.04em #000;
   pointer-events: none;
 }
-.schdice {
-  font-size: clamp(20px, 2.3rem, 110px);
+/* la telecronaca: sempre due righe di posto, così il campo sotto non si sposta e i nomi lunghi si leggono interi */
+.schsx #cronaca {
+  display: flex;
+  align-items: end;
+  height: 2.3em;
+  font-size: clamp(18px, 1.9rem, 90px);
+  line-height: 1.12;
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .schcassa {
   display: flex;
@@ -301,9 +304,9 @@
   .schcampo {
     height: 33vh;
   }
-  .schdice {
-    white-space: normal;
-    min-height: 2.2em;
+  .schsx #cronaca {
+    height: auto;
+    min-height: 3.4em;
   }
   .schgol {
     font-size: 4rem;

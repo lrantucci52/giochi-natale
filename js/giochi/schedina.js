@@ -290,7 +290,7 @@ G.schedina = {
       }${btn('chiudiV', n ? `Si gioca: ${n} di ${w.length}` : 'Si gioca', !voce && n === w.length ? 'pri' : '')}</div></div></div>`;
     }
     if (R.s === 'gioca')
-      return `<div class="schedina gioca"><div class="schsx"><p class="big l schdice" id="cronaca" role="status"></p><div class="schcampo" id="schCampo"></div>${schCassa(R)}</div><div class="schdx n${R.m.length}">${schede}</div></div>`;
+      return `<div class="schedina gioca"><div class="schsx"><p class="big" id="cronaca" role="status"></p><div class="schcampo" id="schCampo"></div>${schCassa(R)}</div><div class="schdx n${R.m.length}">${schede}</div></div>`;
     const v = schVincenti(R),
       b = schBeve(R),
       tutti = b.chi.length === schGioca(R).length,

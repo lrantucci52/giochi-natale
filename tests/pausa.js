@@ -163,6 +163,7 @@ const T = (n, c, x = '') => {
       start('disegna');
       S.R.ps = [id[3]];
       S.R.s = 'disegna';
+      S.R.w = 'albero'; // si disegna sempre qualcosa
       Tel.live[P(id[3]).tel].last = Date.now() - 61000;
       allontana(Date.now());
       return !P(id[3]).off;

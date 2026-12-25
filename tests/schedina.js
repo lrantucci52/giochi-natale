@@ -352,6 +352,21 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
           chiudiVoto();
           render({});
           alta('gioca');
+          // la telecronaca più lunga che può capitare sta intera, e non sposta il campo
+          const su = $('#schCampo').getBoundingClientRect().top;
+          for (const t of [
+            'Segna Pier Alessandro 10! Polisportiva Carboidrati in vantaggio',
+            'Gol anche per Polisportiva Carboidrati: 2-1 con Sporting Pier Alessandro 10',
+            'Fuori di poco, che occasione per Pier Alessandro 10',
+          ]) {
+            Campo.dici(t);
+            const e = $('#cronaca'),
+              q = document.createRange();
+            q.selectNodeContents(e);
+            const [a, c] = [q.getBoundingClientRect(), e.getBoundingClientRect()];
+            if (a.top < c.top - 3 || a.bottom > c.bottom + 3 || a.right > c.right + 1) r.push(`telecronaca tagliata: ${t}`);
+            if ($('#schCampo').getBoundingClientRect().top !== su) r.push('il campo si sposta');
+          }
           schFinale(S.R);
           for (const v of [1, 2, 3, 0]) {
             // uno, due, tre vincitori o nessuno: i nomi lunghi non devono spingere fuori il pulsante
