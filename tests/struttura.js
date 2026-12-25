@@ -114,6 +114,8 @@ for (const k in TESTI) {
     if (/[<>]|undefined/.test(JSON.stringify(x))) no.push(`${k} ${i}: caratteri strani`);
   });
 }
+// ogni domanda con un numero dice che cosa si conta: metri, anni, milioni di euro
+for (const x of TESTI.numero) if (!x.u) no.push(`numero: manca l'unità in «${x.t}»`);
 // ogni gioco ha la sua figura (tests/figure.js)
 const tipi = leggi('js/tv/elenco-giochi.js').split('const FRASI_G')[0];
 for (const [, k] of tipi.matchAll(/'([a-z]+)'/g))
