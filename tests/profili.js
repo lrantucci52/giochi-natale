@@ -101,7 +101,7 @@ const T = (n, c, x = '') => {
   T('Luca vota col suo nome', await fino(() => S.R.b?.v.p2 != null || S.R.s > 2));
 
   // Impostore: la parola di uno non si vede nella pagina dell’altro, e si chiude da sola
-  await apri('impostore', () => document.querySelector('#app .btn.pri')?.click());
+  await apri('impostore');
   await fino(() => S.R.s === 'parole' || G.impostore.segreto);
   const segreto = k => fino(() => schermo.v === 'segreto', null, pag(k));
   T('Luca ha la sua carta', await segreto('1'));
@@ -198,12 +198,38 @@ const T = (n, c, x = '') => {
   await sono('Luca').click();
   T('e ognuno è ancora al suo posto', await fino(() => schermo?.me?.n === 'Luca', null, pag('1')));
 
-  // il telefono di Luca torna carico: si riprende il posto da solo
+  // il telefono di Luca torna carico a metà di un gioco con i segreti: serve un sì, e intanto non riceve niente
+  await apri('impostore');
+  await fino(() => schermo?.v === 'segreto', null, pag('1'));
+  const parola = await J(() => JSON.stringify(G.impostore.segreto(S.R, 'p2').w));
   await V.context().setOffline(false);
   await V.goto(vUrl);
   await V.waitForSelector('.o.g button');
   await V.locator('.o.g button', { hasText: 'Luca' }).click();
   await V.locator('.o.g button', { hasText: 'Sì, sono Luca' }).click();
+  T('con dei segreti il suo telefono aspetta un sì', await fino(() => /^Sei Luca/.test(schermo?.t || ''), null, V));
+  T('intanto non riceve la parola', !(await V.evaluate(() => JSON.stringify(schermo))).includes(parola));
+  T(
+    'e il posto è ancora sul telefono di Ada',
+    await J(
+      () =>
+        S.phones[S.people[1].tel].era == null && S.people[1].tel && !Object.values(S.phones).some(x => x.pid === 'p2' && x.vuole),
+    ),
+  );
+  // un altro telefono ancora, che non è mai stato il suo, non può nemmeno chiederlo
+  const altro = await J(() => {
+    const t = 'ALTR00000000';
+    S.phones[t] = { pub: 'y', pid: null, q: 0 };
+    Tel.live[t] = { last: Date.now(), seq: 0, ack: 0, da: 0, js: '' };
+    Tel.fai(t, S.phones[t], { t: 'sono', v: 'p2' });
+    const s = Tel.schermo(t);
+    const r = [S.phones[t].pid, S.phones[t].vuole, s.libere.some(x => x[0] === 'p2')].map(x => !x).join();
+    delete S.phones[t];
+    delete Tel.live[t];
+    return r;
+  });
+  T('un telefono che non è mai stato di Luca non può chiederlo', altro === 'true,true,true', altro);
+  await p.locator('[data-a=telSi]').click();
   T('Luca riprende il posto dal suo', await fino(() => schermo?.me?.n === 'Luca', null, V));
   T(
     'e sul telefono di Ada resta solo Ada',

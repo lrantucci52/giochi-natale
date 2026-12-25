@@ -60,6 +60,9 @@ setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySe
  const o=[...m.querySelectorAll('.o:not(.ruolo):not(.f) button')].filter(b=>!b.disabled); if(o.length&&m.querySelector('h1')&&!m.querySelector('#nome')&&!m.querySelector('form')){ if(m.querySelector('.o button[aria-pressed=true]')&&!m.querySelector('.btn.pri:not(.hold)'))return; if(m.querySelector('.btn.pri:not(.hold)')&&Math.random()<.5){m.querySelector('.btn.pri:not(.hold)').click();return;} o[r(o.length)].click(); return;}
  if(m.querySelector('.parola')&&window.__agisci!==0){const b=[...m.querySelectorAll('.btn')].filter(b=>!b.disabled);if(b.length&&Math.random()<.4)b[r(b.length)].click()}
 },250)`;
+// chi si passa il telefono: ogni tanto si tocca un’altra linguetta e si dice chi si è
+const PASSA = `;if(self===top)setInterval(()=>{const L=[...document.querySelectorAll('#profcopri:not([hidden]) .profsono .btn')],T=[...document.querySelectorAll('#proftab button')],t=document.querySelector('#proftab .tocca');
+if(Math.random()<.4)return;if(L.length)L[Math.random()<.8?0:Math.floor(Math.random()*L.length)].click();else if(t)t.click();else if(Math.random()<.1)T[Math.floor(Math.random()*T.length)]?.click()},500);`;
 const NOMI = [
   'Marco',
   'Giulia',
@@ -93,7 +96,9 @@ const NOMI = [
   'Sofia',
 ].map(x => (CATTIVI ? `<q>${x.slice(0, 10)}"'&` : x));
 // le foto di Imgflip non si scaricano a ogni prova: al loro posto quelle in FOTO=cartella, se no un disegno della stessa forma
+// (solo se servono: con le foto finte il browser non tiene in memoria nessuna immagine, e 30 telefoni le richiedono tutte a ogni pagina)
 const finte = c =>
+  (!process.env.G || /meme/.test(process.env.G)) &&
   c.route('https://i.imgflip.com/**', r => {
     const f = process.env.FOTO && require('path').join(process.env.FOTO, new URL(r.request().url()).pathname.slice(1));
     if (f && require('fs').existsSync(f)) return r.fulfill({ path: f });
@@ -185,7 +190,12 @@ const phone = async (b, cod, nome, o = {}) => {
       },
       [cod, nome, o.due],
     );
-  await p.addInitScript(`window.__nome=${JSON.stringify(nome)};` + (o.bot === false ? '' : BOT));
+  // o.nomi: più persone su questo telefono (js/telefono/profili.js). Ognuna ha la sua pagina e il suo programma che gioca
+  // (si legge ogni volta: un riquadro appena nato non sa ancora di chi è)
+  const chi = o.nomi
+    ? `Object.defineProperty(window,'__nome',{get:()=>${JSON.stringify(o.nomi)}[+new URLSearchParams(location.search).get('p')]});`
+    : `window.__nome=${JSON.stringify(nome)};`;
+  await p.addInitScript(chi + (o.bot === false ? '' : BOT) + (o.nomi ? PASSA : ''));
   await p.goto(B + 't.html' + Q + '#' + cod);
   return p;
 };
