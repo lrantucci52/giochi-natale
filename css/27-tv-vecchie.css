@@ -1,0 +1,53 @@
+/* I browser delle TV fino al 2024 non sanno mescolare i colori e deformano le figure: qui c'è quello che le sostituisce.
+   Su telefoni e computer aggiornati queste regole non valgono. */
+@supports not (color: color-mix(in srgb, red, red)) {
+  :root {
+    --mix1: rgba(28, 28, 30, 0.54);
+    --mix2: rgba(28, 28, 30, 0.86);
+  }
+  :root[data-theme="light"] {
+    --mix1: rgba(255, 255, 255, 0.54);
+    --mix2: rgba(255, 255, 255, 0.86);
+  }
+  .vis {
+    background: radial-gradient(circle at 50% 12%, #ffffff8c, #fff0 62%), linear-gradient(#ffffff38, #ffffff38), var(--s);
+  }
+  .grandi .tile {
+    background: linear-gradient(180deg, var(--mix1), var(--mix2) 62%), var(--g);
+  }
+  .grandi .vetrina {
+    background: linear-gradient(100deg, var(--mix2) 20%, var(--mix1)), var(--g);
+  }
+  .grandi .tile .note,
+  .indice .note {
+    color: var(--tx);
+    opacity: 0.7;
+  }
+  /* la figura riempie lo spazio che resta senza deformarsi */
+  @media (min-width: 1000px) and (min-height: 501px) {
+    .grandi .tile .disegno,
+    .prima > div > img {
+      contain: none;
+      height: 0;
+      min-height: 100%;
+    }
+  }
+  .sipario {
+    background: linear-gradient(160deg, #ffffff24, #fff0 45%, #00000047), var(--g);
+  }
+  .mimsq.su {
+    background: linear-gradient(var(--mix2), var(--mix2)), var(--h);
+  }
+}
+/* se il codice non parte la pagina resta com’è scritta in index.html: dopo qualche secondo lo dice */
+.lenta {
+  max-width: 34em;
+  margin: 1rem auto;
+  font-size: 1.4rem;
+  animation: lenta 0.5s 9s both;
+}
+@keyframes lenta {
+  from {
+    opacity: 0;
+  }
+}

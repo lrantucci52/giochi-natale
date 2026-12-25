@@ -83,6 +83,8 @@ Il nostro punto di collegamento è `server/worker.js` (Cloudflare Workers): ogni
 e non li legge né li salva. Dorme quando nessuno parla, quindi resta nel piano gratuito. Se non risponde ci sono sempre i server pubblici.
 Prova in locale: `npx wrangler dev --port 8426`, poi le solite prove con `SERVER=ws://127.0.0.1:8426/mqtt/`.
 Lo stesso progetto serve anche il sito; quello che non va pubblicato è in `.assetsignore`.
+L’indirizzo corto, https://giocate.pages.dev, è un secondo progetto (Cloudflare Pages) che pubblica solo la cartella `corto/`:
+un rimando a quello vero, così persone e punti restano sempre nello stesso posto.
 
 La riserva: TV e telefoni si scambiano gli stessi messaggi su server MQTT pubblici e gratuiti, usati tutti insieme:
 ne basta uno acceso. I messaggi sono cifrati con il codice del QR; in più ogni telefono ha una chiave sua, quindi ruoli e voti
@@ -110,6 +112,8 @@ G=meme node tests/guida.js                   rifà le foto della guida di un gio
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota
 node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna
+node tests/sulla-tv.js                       «Mettilo sulla TV» per chi apre l’indirizzo dal telefono
+node tests/libretto.js                       il regolamento sul telefono: si apre, si torna al gioco, la frase a metà resta
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
 node tests/squadre.js                        «Solo i capitani»: chi risponde, chi lo sostituisce, i punti
 node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, cose e città

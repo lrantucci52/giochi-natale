@@ -78,14 +78,14 @@ const sideView = () =>
 const consiglio = () =>
   S.consiglio
     ? ''
-    : `<div class="fascia consiglio"><span><span class="dritto">Giratelo di lato: si vede tutto più grande e si scorre meno.</span><span class="girato">Va bene anche così. Se avete un computer o un tablet, da lì si vede meglio, soprattutto con la TV.</span></span>${btn('consiglio', 'Va bene', 'sm')}</div>`;
+    : `<div class="fascia consiglio"><span>Questo è lo schermo della TV. <span class="dritto">Si può usare anche da qui: meglio girato di lato.</span><span class="girato">Va bene anche da qui.</span></span><span class="row">${btn('sullaTv', 'Mettilo sulla TV', 'pri sm')}${btn('consiglio', 'Resto qui', 'sm')}</span></div>`;
 let nuovaV = false; // c'è una versione nuova del sito: js/tv/avvio.js
 Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
   entra: () => {
     const n = presenti().length;
     if (primaVolta())
-      return `${consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="lista soft">${seraRiga()}</div><div class="opts scelte"><button class="opt" data-a="aggiungi" data-v="">${figura('gruppo')}<b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home">${figura('guarda')}<b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div>${guidaTasto('come', 'Come funziona')}</div>`;
+      return `${tvVecchia() || consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="lista soft">${seraRiga()}</div><div class="opts scelte"><button class="opt" data-a="aggiungi" data-v="">${figura('gruppo')}<b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home">${figura('guarda')}<b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div><div class="row">${guidaTasto('come', 'Come funziona')}${btn('sullaTv', ico('tv') + 'Mettilo sulla TV', 'sm solopiccolo')}</div></div>`;
     return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}${interoBtn() && `<div class="row l">${interoBtn()}</div>`}</div></div>
     <div class="row many" style="max-width:80rem">${presenti()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
@@ -98,7 +98,7 @@ Object.assign(VIEW, {
     }</div>`;
   },
   home: () =>
-    `${consiglio()}${nuovaV ? `<div class="fascia"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}${giochiView()}`,
+    `${tvVecchia() || consiglio()}${nuovaV ? `<div class="fascia"><span>C’è una versione nuova dei giochi. Punti e persone restano.</span>${btn('ricarica', ico('rotate-cw') + 'Aggiorna', 'pri sm')}</div>` : ''}${giochiView()}`,
   libero: () => {
     const L = S.libero;
     return !presenti().length

@@ -4,6 +4,7 @@
 /server
 /js
 /css
+/corto
 /node_modules
 *.md
 package*.json

@@ -23,9 +23,11 @@
       "css/25-burraco.css",
       "css/25-mimi.css",
       "css/26-guida.css",
-      "css/15-schermi.css"
+      "css/15-schermi.css",
+      "css/27-tv-vecchie.css"
     ],
     "js": [
+      "js/comune/browser-vecchi.js",
       "lib/qrcode.js",
       "js/comune/icone.js",
       "js/comune/versione.js",
@@ -93,6 +95,7 @@
       "js/tv/stato.js",
       "js/tv/suoni.js",
       "js/tv/schermo.js",
+      "js/tv/sulla-tv.js",
       "js/tv/festa.js",
       "js/tv/sipario.js",
       "js/tv/tempo.js",
