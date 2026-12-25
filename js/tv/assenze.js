@@ -19,6 +19,13 @@ const assentiView = () => {
     chi = L.length > 4 ? `${L.length} persone` : NN(L.map(p => p.id));
   return `<div class="assenti" role="status">${ico('smartphone')}<p>${Tel.su ? `Aspettiamo <b>${chi}</b>: ${uno ? 'il telefono è scollegato. Può rientrare' : 'i telefoni sono scollegati. Possono rientrare'} dal codice, anche con un altro telefono.` : 'Il computer non è collegato a internet: i telefoni sono fermi.'}</p>${btn('daTv', 'Vai avanti sulla TV', 'sm')}${Tel.su ? btn('pausaA', uno ? 'Metti in pausa' : 'Mettili in pausa', 'sm') : ''}</div>`;
 };
+// un telefono nuovo dice di essere uno che sta giocando con un segreto: si chiede, uno alla volta
+const nuoviView = () => {
+  const [x] = Tel.aspettano();
+  return x
+    ? `<div class="assenti" role="status">${ico('smartphone')}<p>Un telefono nuovo dice di essere <b>${N(x[1].id)}</b>. È vero?</p>${btn('telSi', `Sì, è ${N(x[1].id)}`, 'pri sm', x[0])}${btn('telNo', 'No', 'sm', x[0])}</div>`
+    : '';
+};
 /* PAUSA DA SOLA. Chi ha il telefono spento da un minuto non viene più estratto né aspettato; i punti e la squadra restano.
    Non succede a chi è dentro la partita in corso (ha il turno, un ruolo, una pedina): per lui decide l'admin dall'avviso qui sopra. */
 const PAUSA_DA = 60000;
@@ -71,9 +78,22 @@ setInterval(() => {
     aggiorna();
   }
   allontana(ora);
+  // il segreto non c'è più (partita finita, o si è usciti): il telefono entra da solo
+  for (const [t, p] of Tel.aspettano())
+    if (!custodito(p.id) && (!p.tel || Tel.perso(p))) {
+      Tel.prende(t, p);
+      aggiorna();
+    }
   const L = attesi(),
     R = S.view === 'game' && S.R,
-    m = L.map(p => p.id).join() + '|' + S.people.filter(Tel.perso).length;
+    m =
+      L.map(p => p.id).join() +
+      '|' +
+      S.people.filter(Tel.perso).length +
+      '|' +
+      Tel.aspettano()
+        .map(x => x[0])
+        .join();
   if (R && L.length && R.end) {
     stop();
     R.att = 1;
@@ -90,6 +110,14 @@ setInterval(() => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  telSi: t => {
+    const q = P(S.phones[t]?.vuole);
+    if (q && !S.phones[t].pid) Tel.prende(t, q);
+  },
+  telNo: t => {
+    const ph = S.phones[t];
+    if (ph) Object.assign(ph, { vuole: null, err: 'Dalla TV hanno detto di no: scrivi il tuo nome.' });
+  },
   daTv: () => {
     for (const p of attesi()) vero(p).senza = true;
     if (S.R) G[S.R.g].senza?.(S.R);

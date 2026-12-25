@@ -3,7 +3,8 @@ body {
   display: flex;
   flex-direction: column;
   font-size: 17px;
-  padding: max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
 }
 header {
   display: flex;
@@ -125,7 +126,7 @@ h1 {
 .o .av {
   font-size: 14px;
 }
-.o button[aria-pressed="true"] {
+.o button[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -142,11 +143,11 @@ h1 {
 .o.x button:last-child {
   background: #d3303a;
 }
-.o.x button[aria-pressed="true"] {
+.o.x button[aria-pressed='true'] {
   outline: 4px solid var(--tx);
   outline-offset: 3px;
 }
-.o.x.f button[aria-pressed="false"] {
+.o.x.f button[aria-pressed='false'] {
   opacity: 0.45;
 }
 .seg2 {
@@ -297,11 +298,11 @@ h1 {
   font-weight: 500;
   font-size: 14px;
 }
-.sqd[aria-pressed="true"] {
+.sqd[aria-pressed='true'] {
   background: var(--h) !important;
 }
-.sqd[aria-pressed="true"] b,
-.sqd[aria-pressed="true"] small {
+.sqd[aria-pressed='true'] b,
+.sqd[aria-pressed='true'] small {
   color: #fff;
 }
 .spunto {
@@ -393,7 +394,7 @@ h1 {
   color: var(--mu);
 }
 /* personaggi abbassati */
-.o.via button[aria-pressed="true"] {
+.o.via button[aria-pressed='true'] {
   background: var(--card);
   color: var(--mu);
   opacity: 0.45;
@@ -476,7 +477,7 @@ h1 {
 }
 /* il dito prende la nave anche se tocca appena fuori */
 .porto .nave::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -4px;
 }
@@ -581,7 +582,7 @@ body:has(.boom) {
   border-left: 5px solid #6c78ff;
   border-radius: 6px 16px 16px 6px;
   padding: 13px 16px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Georgia, 'Times New Roman', serif;
   font-size: 20px;
   line-height: 1.32;
 }
@@ -674,7 +675,7 @@ body:has(.boom) {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-[aria-pressed="true"] > .voti {
+[aria-pressed='true'] > .voti {
   background: #ffffff38;
 }
 .ruoli {
@@ -715,7 +716,7 @@ body:has(.boom) {
   color: var(--mu);
   transition: transform 0.2s;
 }
-[aria-expanded="true"] > .freccia {
+[aria-expanded='true'] > .freccia {
   transform: rotate(90deg);
 }
 .ruoli .lista .carta {
@@ -740,7 +741,7 @@ body:has(.boom) {
   color: var(--tx);
   font:
     italic 700 1em Georgia,
-    "Times New Roman",
+    'Times New Roman',
     serif;
 }
 /* Trivia: quattro risposte colorate */
@@ -835,14 +836,14 @@ main.dis {
   place-items: center;
 }
 .colori button::after {
-  content: "";
+  content: '';
   width: min(100%, 32px);
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--h);
   box-shadow: inset 0 0 0 1px #8886;
 }
-.colori [aria-pressed="true"]::after {
+.colori [aria-pressed='true']::after {
   box-shadow:
     0 0 0 3px var(--bg),
     0 0 0 6px var(--tx);
@@ -859,7 +860,7 @@ main.dis {
   border-radius: var(--r-m);
   background: var(--fill);
 }
-.attrezzi button[aria-pressed="true"] {
+.attrezzi button[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -1102,7 +1103,7 @@ h1.corto {
   font-size: 15px;
   font-weight: 600;
 }
-.salta[aria-pressed="true"] {
+.salta[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -1171,7 +1172,7 @@ h1.corto {
   font-weight: 600;
   white-space: nowrap;
 }
-.schede button[aria-pressed="true"] {
+.schede button[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -1207,7 +1208,7 @@ h1.corto {
   aspect-ratio: 4/3;
   object-fit: cover;
 }
-.provini button[aria-pressed="true"] {
+.provini button[aria-pressed='true'] {
   box-shadow: 0 0 0 4px var(--acf);
 }
 /* telefoni piccoli: l'immagine scelta accanto al titolo non serve grande, si vede subito l'elenco */
@@ -1337,10 +1338,10 @@ h1.corto {
   color: var(--mu);
   font-size: 14px;
 }
-.nmno [aria-pressed="true"] b {
+.nmno [aria-pressed='true'] b {
   opacity: 0.45;
 }
-.nmno [aria-pressed="true"] span {
+.nmno [aria-pressed='true'] span {
   background: var(--acf);
   color: #fff;
 }
@@ -1362,7 +1363,7 @@ header .apricm {
 header .apricm + .p {
   margin-left: 0;
 }
-header .apricm[aria-pressed="true"] {
+header .apricm[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -1376,7 +1377,7 @@ header .libro .i {
   width: 24px;
   height: 24px;
 }
-header .libro[aria-pressed="true"] {
+header .libro[aria-pressed='true'] {
   color: var(--ac);
 }
 header .apricm + .libro,
@@ -1447,7 +1448,7 @@ main.c .cm {
 .k.ora {
   opacity: 0.55;
 }
-.k[aria-pressed="true"] {
+.k[aria-pressed='true'] {
   background: var(--tx);
   color: var(--bg);
 }
@@ -1516,7 +1517,7 @@ main.c .cm {
   text-align: center;
 }
 /* scelte giuste, non solo toccate */
-.verdi button[aria-pressed="true"] {
+.verdi button[aria-pressed='true'] {
   background: var(--gnf);
   color: #fff;
 }
@@ -1611,7 +1612,7 @@ img {
   font-size: 15px;
   font-weight: 600;
 }
-.tema .seg [aria-pressed="true"] {
+.tema .seg [aria-pressed='true'] {
   background: var(--bg);
 }
 /* le righe delle preferenze: il titolo e sotto la spiegazione, piccola */
@@ -1748,6 +1749,30 @@ main.largo {
   }
   .tabq .lungo {
     font-size: 14px;
+  }
+}
+/* telefono sdraiato: domanda e risposte tutte in vista, su due colonne */
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(.q4) {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  main:has(.q4) {
+    gap: 8px;
+    padding-top: 0;
+  }
+  main:has(.q4) h1.dom {
+    font-size: 19px;
+  }
+  .o.q4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .o.q4 button:not(.btn) {
+    min-height: 52px;
+    padding-block: 6px;
+    font-size: 17px;
   }
 }
 /* telefono sdraiato: tutto lo spazio al tabellone */

@@ -166,6 +166,13 @@ const T = (n, v, x = '') => {
   });
   const visti = new Set();
   for (let i = 0; i < 8; i++) {
+    // dal secondo in poi il segreto parte solo quando la persona giusta ha detto «Sono io»
+    if (i) {
+      await f0.waitForSelector('button:text-matches("^Sono ")');
+      if (await f0.evaluate(() => /Sei l’impostore|parola è/i.test(JSON.stringify(schermo))))
+        note('prestito', 'il segreto è partito prima');
+      await f0.click('button:text-matches("^Sono ")');
+    }
     await f0.waitForSelector('button:text-is("Ho visto")');
     visti.add(await f0.innerText('h1'));
     const chiuso = await f0.isDisabled('button:text-is("Ho visto")');

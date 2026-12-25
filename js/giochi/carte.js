@@ -22,6 +22,15 @@ const carPesca = (R, id) => {
 };
 // con il giudice (S.car.g) a ogni frase uno non gioca: legge e sceglie lui la più bella
 const carGioca = R => here().filter(p => (tel(p.id) || p.f) && p.id !== R.giu);
+// con pochi telefoni le carte lascerebbero fuori quasi tutti: allora si gioca a voce, tutti. Nei gruppi misti si sceglie prima (S.car.v)
+const carMisto = () => {
+  const t = carGioca({}).length;
+  return t > 1 && t < here().length && [t, here().length];
+};
+const carAVoce = () => {
+  const [t, n] = carMisto() || [];
+  return t ? (S.car.v ?? (t * 2 < n ? 1 : 0)) : carGioca({}).length < 2;
+};
 const carFrase = R => {
   R.q++;
   if (R.q >= S.car.f) return premia(R);
@@ -60,12 +69,12 @@ const carMette = (R, id, v) => {
   R.gio[id] = v.map(x => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, 45) : RISPOSTE[x].t));
   beep(520, 0.09, 'sine', 0.2);
   if (carGioca(R).every(p => p.id in R.gio || (!p.f && Tel.perso(p))))
-    setTimeout(() => {
-      if (S.R === R && R.s === 'gioca' && R.usate[id] === v && !side && !shotOn) {
-        carLeggi(R);
-        render({});
-      }
-    }, 900);
+    traPoco(
+      R,
+      900,
+      () => R.s === 'gioca' && R.usate[id] === v,
+      () => carLeggi(R),
+    );
   aggiorna();
 };
 const LETTE = 8; // in tanti se ne leggono solo alcune; chi resta fuori ha la precedenza la volta dopo
@@ -93,7 +102,7 @@ const carFine = R => {
   R.fila = Object.keys(R.gio)
     .filter(P)
     .sort((a, b) => (R.ct?.[b] || 0) - (R.ct?.[a] || 0) || R.let.includes(b) - R.let.includes(a));
-  R.storia.push({ parti: R.parti, L: R.fila.map(i => [i, R.gio[i], R.ct?.[i] || 0]) });
+  R.storia.push({ i: R.i, parti: R.parti, L: R.fila.map(i => [i, R.gio[i], R.ct?.[i] || 0]) });
   R.s = 'ris';
   if (m) festa();
 };
@@ -134,6 +143,24 @@ G.carte = {
   crediti:
     'Alcune carte sono adattate da <a href="https://www.cardsagainsthumanity.com" target="_blank" rel="noopener">Cards Against Humanity</a>, licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Gioco non ufficiale e senza scopo di lucro.',
   opz: () => [
+    ...(carMisto()
+      ? [
+          [
+            'Come si gioca',
+            carAVoce()
+              ? 'La TV mostra la frase e sei carte: ognuno la completa ad alta voce'
+              : `Le carte le hanno solo i ${carMisto()[0]} con il telefono. Gli altri votano`,
+            seg(
+              'carV1',
+              [
+                [1, 'A voce, tutti'],
+                [0, 'Con il telefono'],
+              ],
+              carAVoce(),
+            ),
+          ],
+        ]
+      : []),
     [
       'Quante frasi',
       'Una a giro, giocano tutti',
@@ -185,7 +212,7 @@ G.carte = {
   ],
   init: R => {
     Object.assign(R, { q: -1, pt: {}, mani: {}, lib: {}, dette: {}, storia: [], cambio: {}, mazzo: mix(carBuone()) });
-    if (carGioca(R).length > 1) carFrase(R);
+    if (!carAVoce()) carFrase(R);
     else {
       R.q = 0;
       carVoce(R);
@@ -193,7 +220,11 @@ G.carte = {
   },
   view: R => {
     if (R.s === 'fine')
-      return `${garaFine(R, 'Altra partita', btn('carR', ico('scroll-text') + 'Rileggi tutte le frasi', 'sm', 0))}`;
+      return garaFine(
+        R,
+        'Altra partita',
+        R.storia.length ? btn('carR', ico('scroll-text') + 'Rileggi tutte le frasi', 'sm', 0) : '',
+      );
     if (R.s === 'riep') {
       const x = R.storia[R.pag];
       return `${mid(`Frase ${R.pag + 1} di ${R.storia.length}`, 'mu')}<div class="card nera"><p class="big l">${carHtml(x.parti)}</p></div>${carLista(x.L.slice(0, 16))}${row(R.pag ? btn('carR', 'Indietro', '', R.pag - 1) : '', R.pag < R.storia.length - 1 ? btn('carR', 'Avanti', 'pri', R.pag + 1) : btn('carZ', 'Torna alla classifica', 'pri'))}`;
@@ -201,7 +232,7 @@ G.carte = {
     const testa = mid(`Frase ${R.q + 1} di ${S.car.f}${R.giu ? `. Giudica <b>${N(R.giu)}</b>` : ''}`, 'mu'),
       f = c => `<div class="card nera"><p class="big ${R.parti.join('').length > 70 ? 'l' : ''}">${c}</p></div>`;
     if (R.s === 'voce')
-      return `${f(carHtml(R.parti))}${mid('Senza telefoni: ognuno riempie il buco a voce, con una di queste o con quello che vuole. Poi scegliete il peggiore.')}<div class="row many">${R.sei.map(i => `<span class="chip nudo">${esc(RISPOSTE[i].t)}</span>`).join('')}</div>${mid('Chi vince?')}${pick(here(), 'uno', [])}${btn('carS', ico('shuffle') + 'Un’altra frase', 'sm')}`;
+      return `${f(carHtml(R.parti))}${mid('Ognuno riempie il buco a voce, con una di queste o con quello che vuole. Poi scegliete il peggiore.')}<div class="row many">${R.sei.map(i => `<span class="chip nudo">${esc(RISPOSTE[i].t)}</span>`).join('')}</div>${mid('Chi vince?')}${pick(here(), 'uno', [])}${btn('carS', ico('shuffle') + 'Un’altra frase', 'sm')}`;
     if (R.s === 3) return `${f(carHtml(R.parti))}${again()}`;
     if (R.s === 'gioca') {
       const L = carGioca(R),
@@ -288,13 +319,31 @@ G.carte = {
   },
   // le carte non adatte spariscono dal mazzo e dalle mani, e se ne pescano altre
   pulisci: R => {
-    const ok = i => adatta(RISPOSTE[i]);
+    const ok = i => adatta(RISPOSTE[i]),
+      no = new Set(RISPOSTE.filter(x => !adatta(x)).map(x => x.t)),
+      brutta = c => c.some(t => no.has(t));
     R.mazzo = R.mazzo.filter(ok);
     for (const id in R.mani) {
-      if (R.s === 'gioca' && id in R.usate) continue; // le ha già giocate
+      // aveva giocato una carta che adesso non va: sceglie di nuovo
+      if (R.s === 'gioca' && R.gio?.[id] && brutta(R.gio[id])) {
+        delete R.usate[id];
+        delete R.gio[id];
+      }
       R.mani[id] = R.mani[id].filter(ok);
       if (P(id)) carPesca(R, id);
     }
+    // le frasi già composte che non vanno più non si leggono, e non tornano nel riepilogo
+    if (R.s === 'leggi') {
+      const ora = R.let[R.n];
+      R.let = R.let.filter(i => !brutta(R.gio[i]));
+      R.n = Math.max(0, Math.min(R.let.length - 1, R.let.includes(ora) ? R.let.indexOf(ora) : R.n));
+      if (!R.let.length) carFine(R);
+    }
+    R.storia = (R.storia || [])
+      .filter(x => adatta(TESTI.carte[x.i]))
+      .map(x => ({ ...x, L: x.L.filter(([, c]) => !brutta(c)) }))
+      .filter(x => x.L.length);
+    if (R.s === 'riep') R.s = 'fine';
   },
   end: R => {
     if (R.s === 'gioca') {
@@ -319,6 +368,7 @@ const carImposta = k => v => {
 };
 Object.assign(ACT, {
   carF: carImposta('f'),
+  carV1: carImposta('v'),
   carN: carImposta('n'),
   carL: carImposta('l'),
   carT: carImposta('t'),

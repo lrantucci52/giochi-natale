@@ -15,6 +15,7 @@ TESTI.impostore.forEach(x => (x.k = TEMI_IMPOSTORE.findIndex(c => c.includes(x.c
 G.impostore = {
   categorie: { nomi: TEMI_IMPOSTORE.map(x => x[0]), nota: '. Le sa anche l’impostore' },
   n: 'L’impostore',
+  parola: 'ruolo',
   sub: 'Uno non sa la parola',
   ic: 'hat-glasses',
   c: '#6b6b75',

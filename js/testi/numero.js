@@ -166,7 +166,7 @@ TESTI.numero = [
   {"t": "Quanti shottini pieni da 4 centilitri escono da una bottiglia da 70?", "c": 17, "l": "s", "f": 2},
   {"t": "Siete in 10 e ognuno brinda una volta con tutti gli altri: quanti cin cin?", "c": 45, "l": "s", "f": 2},
   {"t": "Quanti comuni ha l’Italia, circa?", "c": 7900, "l": "s", "f": 3},
-  {"t": "Quante volte si dice «fuck» in The Wolf of Wall Street, secondo il Guinness dei primati?", "c": 506, "l": "s", "f": 3},
+  {"t": "Quanti minuti dura «The Wolf of Wall Street»?", "c": 180, "l": "s", "f": 2},
   {"t": "Una sestina del SuperEnalotto: una probabilità su quanti milioni di fare 6?", "c": 622, "l": "s", "f": 3},
   {"t": "Quanti chili di pasta mangia in media un italiano in un anno, circa?", "c": 23, "l": "s", "f": 2},
   {"t": "In che anno è uscita «Last Christmas» degli Wham!?", "c": 1984, "l": "s", "f": 2},

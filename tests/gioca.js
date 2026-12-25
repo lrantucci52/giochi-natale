@@ -140,7 +140,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             const pid = S.phones[t].pid;
             const x = Tel.schermo(t);
             // il suo telefono può essere quello prestato a chi non ce l'ha: lì la parola è di chi lo sta tenendo
-            if (R.imp.includes(pid) && !/^Passa il telefono/.test(x.t) && JSON.stringify(x).includes('"' + w + '"'))
+            if (
+              R.imp.includes(pid) &&
+              !/^Passa il telefono|questo è solo per te/.test(x.t) &&
+              JSON.stringify(x).includes('"' + w + '"')
+            )
               e.push('impostore vede la parola: ' + JSON.stringify(x).slice(0, 300));
           }
         }
