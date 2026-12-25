@@ -53,9 +53,9 @@ const bugdPunta = (R, n, f) => {
   beep(330 + Math.min(n, 12) * 25, 0.08, 'sine', 0.2);
   beep(500 + Math.min(n, 12) * 25, 0.1, 'sine', 0.16, 0.08);
   R.t = bugDopo(R, R.t);
-  toccaT(R, (R.re.du ? 3.5 : 1.8) + Math.random() * 1.6);
+  toccaT(R, 1.8 + Math.random() * 1.6);
 };
-const bugdPuo = (R, k) => R.p === 'tira' && !!R.pu && bugVivo(R, k) && bugContro(R, k, R.pu.k) && (k === R.t || !!R.re.du);
+const bugdPuo = (R, k) => R.p === 'tira' && !!R.pu && k === R.t && bugVivo(R, k) && bugContro(R, k, R.pu.k);
 const bugdChiama = (R, k, es = 0) => {
   if (R.g !== 'bugiad' || R.s !== 'gioco' || !bugdPuo(R, k) || (es && !R.re.va)) return;
   const n = bugdConta(R, R.pu.f);
@@ -212,7 +212,7 @@ const bugdLato = R => {
       b = N(R.po[R.sv.chi]);
     return `${big(R.sv.es ? (R.sv.ok ? `${b} ha ragione` : `${b} ha torto`) : R.sv.ok ? `${a} mentiva` : `${a} aveva ragione`, 'l')}${mid(`${Bugia.dadi(R.sv.n)} su ${bugdTot(R)}${R.re.va && R.pu.f !== 1 ? ', con gli uno' : ''}`, 'mu')}`;
   }
-  return `${turnoT(R)}<p class="mid evento">${bugdTot(R)} dadi in gioco${R.re.va ? '. Gli uno valgono sempre' : ''}</p>${bugdCima(R) ? mid('Più di così non si può dire: deve dubitare', 'mu') : ''}${bugdTasti(R)}${bugVoci(R, k => bugdPuo(R, k))}`;
+  return `${turnoT(R)}<p class="mid evento">${bugdTot(R)} dadi in gioco${R.re.va ? '. Gli uno valgono sempre' : ''}</p>${bugdCima(R) ? mid('Più di così non si può dire: deve dubitare', 'mu') : ''}${bugdTasti(R)}`;
 };
 /* il telefono (js/telefono/bugiad.js) */
 const bugdTel = (R, id) => {
@@ -282,7 +282,7 @@ G.bugiad = {
   tempi: { s: 'Per parlare o dubitare', L: [15, 30, 60], base: 30 },
   parola: 'carte',
   dadi: 1, // in mano non ha carte ma dadi: cambia le frasi di js/tv/tavolo.js e js/tv/segreti.js
-  base: { n: bugMax, sq: 0, pe: 2, va: 0, du: 0 },
+  base: { n: bugMax, sq: 0, pe: 2, va: 0 },
   // le squadre si preparano solo se si è scelto di giocare così
   get teams() {
     return bugSq('bugiad');
@@ -317,7 +317,6 @@ G.bugiad = {
         [1, 'Tradizionali'],
       ]),
     ],
-    bugOpzDu('bugiad'),
     sorsoOpz('bugiad', 'Chi perde', 'Un sorso a chi perde una vita, se ha scelto di bere'),
   ],
   init: bugSiede,

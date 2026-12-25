@@ -575,7 +575,7 @@ REGOLE.bugia = {
       'Il turno',
       [
         'Si mettono da una a tre carte coperte, e per tutti sono della carta della mano. Si può mentire.',
-        'Chi viene dopo sceglie: ci crede e mette le sue, oppure tocca «Bugiardo!». Il primo della mano può solo mettere carte.',
+        'Chi viene dopo sceglie: ci crede e mette le sue, oppure tocca «Bugiardo!». Nessun altro può dubitare. Il primo della mano può solo mettere carte.',
         'Per decidere ci sono {tempo}. Se finiscono, gioca il computer.',
       ],
     ],
@@ -642,13 +642,6 @@ REGOLE.bugia = {
         ],
       ],
     },
-    {
-      t: 'Chi può dubitare',
-      o: [
-        ['Chi viene dopo', 'Solo chi deve giocare subito dopo.'],
-        ['Chiunque', 'Tutti gli avversari ancora in gioco: vale il primo che tocca «Bugiardo!».'],
-      ],
-    },
     { t: 'Tempo', s: 'Quanto c’è per giocare o dubitare. Se scade, gioca il computer.' },
     {
       t: 'Chi beve',
@@ -679,7 +672,7 @@ REGOLE.bugiad = {
       [
         'Si dice quanti dadi con lo stesso numero ci sono in tutto, contando quelli di tutti. «4 cinque» vuol dire almeno quattro dadi con il cinque.',
         'Chi viene dopo deve dire di più: più dadi, di qualunque numero, oppure gli stessi dadi con un numero più alto.',
-        'Al posto di parlare può toccare «Bugiardo!». Il primo della mano può solo parlare.',
+        'Al posto di parlare può toccare «Bugiardo!». Nessun altro può dubitare. Il primo della mano può solo parlare.',
         'Più dei dadi in gioco non si può dire. Per decidere ci sono {tempo}. Se finiscono, gioca il computer.',
       ],
     ],
@@ -731,13 +724,6 @@ REGOLE.bugiad = {
           'Tradizionali',
           'Gli uno valgono come qualsiasi numero. Se si dicono gli uno, contano solo loro. Si può anche dire «Esatto!»: se i dadi sono proprio quelli perdono tutti gli avversari, altrimenti perde chi l’ha detto.',
         ],
-      ],
-    },
-    {
-      t: 'Chi può dubitare',
-      o: [
-        ['Chi viene dopo', 'Solo chi deve parlare subito dopo.'],
-        ['Chiunque', 'Tutti gli avversari ancora in gioco: vale il primo che tocca il pulsante.'],
       ],
     },
     { t: 'Tempo', s: 'Quanto c’è per parlare o dubitare. Se scade, gioca il computer.' },

@@ -30,7 +30,7 @@ const T = (n, c, x = '') => {
     window.via = (dadi, re = {}, extra = {}) => {
       S.sound = false;
       S.R = { g: 'bugiad', id: ++S.bn, s: 'gioco', po: dadi.map((_, i) => 'x' + i), tifo: {} };
-      S.tav = { bugiad: { n: dadi.length, pe: 2, va: 0, du: 0, sq: 0, ...re } };
+      S.tav = { bugiad: { n: dadi.length, pe: 2, va: 0, sq: 0, ...re } };
       G.bugiad.via(S.R);
       return Object.assign(S.R, { dadi: dadi.map(h => [...h]), t: 0, ...extra });
     };
@@ -99,15 +99,6 @@ const T = (n, c, x = '') => {
       return [0, 1, 2].map(k => bugdPuo(r, k));
     },
     'false,true,false',
-  );
-  await prova(
-    'o chiunque',
-    () => {
-      const r = via(D, { du: 1 });
-      bugdPunta(r, 1, 2);
-      return [0, 1, 2].map(k => bugdPuo(r, k));
-    },
-    'false,true,true',
   );
   const chiama = (n, f, es, re) =>
     J(
@@ -201,9 +192,9 @@ const T = (n, c, x = '') => {
     0,
   );
   await prova(
-    'a squadre: non si dubita di un compagno, «Esatto!» fa perdere solo gli avversari',
+    'a squadre: dubita solo l’avversario che viene dopo, «Esatto!» fa perdere solo gli avversari',
     () => {
-      const r = via([...D, [1, 1, 1, 1, 1]], { va: 1, du: 1 }, { lt: [0, 1, 0, 1] });
+      const r = via([...D, [1, 1, 1, 1, 1]], { va: 1 }, { lt: [0, 1, 0, 1] });
       bugdPunta(r, 7, 6);
       const p = [1, 2, 3].map(k => +bugdPuo(r, k)).join('');
       r.pu.n = bugdConta(r, 6);
@@ -211,7 +202,7 @@ const T = (n, c, x = '') => {
       poi(r, 2);
       return [p, r.vite.join('')];
     },
-    '101,1212',
+    '100,1212',
   );
   const pr = await J(() => {
     // il conto del computer contro diecimila lanci
@@ -241,29 +232,28 @@ const T = (n, c, x = '') => {
       lunga = 0;
     for (const pe of [2, 3, 'd'])
       for (const va of [0, 1])
-        for (const du of [0, 1])
-          for (const sq of [0, 2, 3])
-            for (let n = Math.max(2, sq * 2); n <= 10; n++) {
-              const r = via(Array(n).fill([]), { pe, va, du }, sq ? { lt: Array.from({ length: n }, (_, i) => i % sq) } : {});
-              bugdMano(r, 0);
-              let i = 0;
-              for (; r.s === 'gioco' && i < 6000; i++) {
-                if (r.p === 'tira' && !bugVivo(r, r.t)) male.push('tocca a chi è fuori');
-                if (r.pu && r.p === 'tira' && !bugContro(r, r.t, r.pu.k)) male.push('tocca a un compagno');
-                if (r.dadi.some((d, k) => d.length !== (bugVivo(r, k) ? (r.re.meno ? r.vite[k] : 5) : 0)) && r.p === 'tira')
-                  male.push('dadi sbagliati');
-                if (r.p === 'svela') (dubbi++, (giusti += r.sv.ok));
-                const nr = r.nr,
-                  pu = r.pu;
-                G.bugiad.end(r);
-                if (r.pu !== pu && r.pu) detti++;
-                mani += r.nr !== nr;
-              }
-              lunga = Math.max(lunga, i);
-              if (r.s !== 'fine') male.push(`non finisce: ${[pe, va, du, sq, n]}`);
-              else if (r.vince == null || new Set(bugVivi(r).map(k => latoT(r, k))).size !== 1) male.push('vince chi è fuori');
-              partite++;
+        for (const sq of [0, 2, 3])
+          for (let n = Math.max(2, sq * 2); n <= 10; n++) {
+            const r = via(Array(n).fill([]), { pe, va }, sq ? { lt: Array.from({ length: n }, (_, i) => i % sq) } : {});
+            bugdMano(r, 0);
+            let i = 0;
+            for (; r.s === 'gioco' && i < 6000; i++) {
+              if (r.p === 'tira' && !bugVivo(r, r.t)) male.push('tocca a chi è fuori');
+              if (r.pu && r.p === 'tira' && !bugContro(r, r.t, r.pu.k)) male.push('tocca a un compagno');
+              if (r.dadi.some((d, k) => d.length !== (bugVivo(r, k) ? (r.re.meno ? r.vite[k] : 5) : 0)) && r.p === 'tira')
+                male.push('dadi sbagliati');
+              if (r.p === 'svela') (dubbi++, (giusti += r.sv.ok));
+              const nr = r.nr,
+                pu = r.pu;
+              G.bugiad.end(r);
+              if (r.pu !== pu && r.pu) detti++;
+              mani += r.nr !== nr;
             }
+            lunga = Math.max(lunga, i);
+            if (r.s !== 'fine') male.push(`non finisce: ${[pe, va, sq, n]}`);
+            else if (r.vince == null || new Set(bugVivi(r).map(k => latoT(r, k))).size !== 1) male.push('vince chi è fuori');
+            partite++;
+          }
     return { male: [...new Set(male)], mani, partite, dubbi, giusti, detti, lunga };
   });
   T(

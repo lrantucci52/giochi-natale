@@ -1,6 +1,6 @@
 // Quello che hanno in comune il Bugiardo con le carte (bugia.js) e con i dadi (bugiad.js): le squadre, i turni, che cosa rischia chi perde
 // la mano, chi è fuori, la fine. Il resto del tavolo è in js/tv/tavolo.js.
-// R.re le regole scelte prima: pe che cosa si rischia ('t' il tamburo, oppure quante vite), du 1 se può dubitare chiunque.
+// R.re le regole scelte prima: pe che cosa si rischia ('t' il tamburo, oppure quante vite).
 // R.lt con le squadre, il lato di ogni posto. R.morti chi è fuori, in ordine. R.tam { n colpi già partiti a vuoto, b dov'è quello buono }, R.vite.
 // R.ult l'ultimo di ogni lato che ha giocato: le squadre si alternano sempre, e dentro una squadra si gioca uno alla volta.
 // R.p, oltre ai momenti di ogni gioco: 'pena' chi rischia preme (o sceglie a chi sparare), 'gira' il tamburo gira, 'colpo' com'è andata.
@@ -57,7 +57,7 @@ const bugInizia = R => {
     morti: [],
     ult: {},
     // con i dadi le vite possono essere i dadi stessi
-    re: { pe: pe === 'd' ? 5 : pe, meno: pe === 'd' ? 1 : 0, du: sceltaT(R.g, 'du'), va: sceltaT(R.g, 'va') },
+    re: { pe: pe === 'd' ? 5 : pe, meno: pe === 'd' ? 1 : 0, va: sceltaT(R.g, 'va') },
     tam: Array.from({ length: n }, bugTam),
     vite: Array(n).fill({ t: 1, d: 5 }[pe] || pe),
     vince: null,
@@ -347,19 +347,6 @@ const bugOpzSq = g => {
           ]),
         ],
   );
-};
-const bugOpzDu = g => [
-  'Chi può dubitare',
-  sceltaT(g, 'du') ? 'Qualunque avversario, il primo che tocca «Bugiardo!»' : 'Solo chi gioca subito dopo, come nelle regole',
-  segT(g, 'du', [
-    [0, 'Chi viene dopo'],
-    [1, 'Chiunque'],
-  ]),
-];
-// un dubbio di chi non ha il telefono, quando può dubitare chiunque: lo dice a voce e si tocca qui
-const bugVoci = (R, puo) => {
-  const L = R.re.du ? bugVivi(R).filter(k => k !== R.t && sullaTv(R.po[k]) && puo(k)) : [];
-  return L.length ? row(...L.map(k => btn('bugD', `${N(R.po[k])}: bugiardo!`, 'sm', k))) : '';
 };
 // correggere la partita: le vite, e chi è fuori può rientrare dalla mano dopo
 const bugCorr = R =>

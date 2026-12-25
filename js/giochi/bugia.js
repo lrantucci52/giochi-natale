@@ -60,11 +60,9 @@ const bugGioca = (R, L) => {
   L.forEach((_, i) => fruscio(0.1 + i * 0.09, 0.6, 0.06, 1900));
   beep(130, 0.07, 'sine', 0.22, 0.15);
   R.t = bugDopo(R, k, j => R.mani[j].length);
-  // se può dubitare chiunque, il computer lascia il tempo di farlo
-  toccaT(R, (R.re.du ? 3.5 : 1.6) + Math.random() * 1.6);
+  toccaT(R, 1.6 + Math.random() * 1.6);
 };
-const bugPuoDubitare = (R, k) =>
-  R.p === 'tira' && !!R.last && bugVivo(R, k) && bugContro(R, k, R.last.k) && (k === R.t || !!R.re.du);
+const bugPuoDubitare = (R, k) => R.p === 'tira' && !!R.last && k === R.t && bugVivo(R, k) && bugContro(R, k, R.last.k);
 const bugDubita = (R, k) => {
   if (R.g !== 'bugia' || R.s !== 'gioco' || !bugPuoDubitare(R, k)) return;
   const { k: da, c } = R.last,
@@ -287,7 +285,7 @@ const bugLatoV = R => {
         ? ''
         : `<p class="mid evento">${N(R.po[R.last.k])} ha finito le carte</p>`
       : `<p class="mid evento">${R.va === 1 ? 'Nel mazzo c’è un Diavolo' : R.va === 2 ? 'Una carta alla volta' : 'Comincia la mano'}</p>`
-  }${obb ? mid('Gli altri non hanno più carte: deve dubitare', 'mu') : ''}${bugManoTv(R)}${bugVoci(R, k => bugPuoDubitare(R, k))}`;
+  }${obb ? mid('Gli altri non hanno più carte: deve dubitare', 'mu') : ''}${bugManoTv(R)}`;
 };
 /* il telefono (js/telefono/bugia.js) */
 const bugTel = (R, id) => {
@@ -360,7 +358,7 @@ G.bugia = {
   tv: 'Metti le carte coperte, di’ che cosa sono e non farti beccare.',
   tempi: { s: 'Per giocare o dubitare', L: [15, 30, 60], base: 30 },
   parola: 'carte',
-  base: { n: bugMax, sq: 0, pe: 't', va: 0, du: 0 },
+  base: { n: bugMax, sq: 0, pe: 't', va: 0 },
   // le squadre si preparano solo se si è scelto di giocare così
   get teams() {
     return bugSq('bugia');
@@ -400,7 +398,6 @@ G.bugia = {
         [2, 'Caos'],
       ]),
     ],
-    bugOpzDu('bugia'),
     sorsoOpz('bugia', 'Chi rischia', 'Un sorso a chi rischia, se ha scelto di bere'),
   ],
   init: bugSiede,
