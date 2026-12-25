@@ -1,5 +1,5 @@
 // Quanto è veloce il sito, in numeri. Un computer lento è questo rallentato 4 volte, un telefono vecchio 6 volte.
-// node velocita.js [apre|schermate|muove|memoria]   senza niente: tutto. Da lanciare con il computer libero, se no i tempi non valgono.
+// node velocita.js [apre|schermate|telefono|muove|memoria]   senza niente: tutto. Da lanciare con il computer libero, se no i tempi non valgono.
 const L = require('./lib'),
   { att, NOMI } = L,
   solo = process.argv[2],
@@ -101,7 +101,48 @@ const schermate = async b => {
   );
   await p.context().close();
 };
-// 3. quanto lavoro fa il codice in ogni fotogramma delle scene che si muovono (16 ms sono 60 al secondo)
+// 3. la stessa cosa sul telefono: da quando arriva la schermata a quando la pagina è di nuovo libera
+const telefono = async b => {
+  const p = await piena(b),
+    f = await L.phone(b, await p.evaluate(() => S.net.codice), 'Zoe', { bot: false });
+  await f.fill('#nome', 'Zoe');
+  await f.click('form .btn');
+  await f.click('.edav .pri');
+  await cdp(f, VECCHIO);
+  const T = {};
+  for (const g of await p.evaluate(() => TILES.filter(k => G[k]))) {
+    await p.evaluate(g => {
+      try {
+        start(g);
+        render();
+      } catch {}
+    }, g);
+    await att(500);
+    T[g] = await f.evaluate(async () => {
+      const L = [];
+      for (let i = 0; i < 5; i++) {
+        const t = performance.now();
+        disegna();
+        document.body.offsetHeight;
+        await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
+        L.push(performance.now() - t);
+      }
+      return L.sort((a, b) => a - b)[2];
+    });
+  }
+  const K = Object.entries(T).sort((a, b) => b[1] - a[1]);
+  console.log(
+    `telefono: ${K.length} giochi, processore ${VECCHIO} volte più lento: di solito ${ms(med(K.map(x => x[1])))}; i più lenti: ${K.slice(
+      0,
+      5,
+    )
+      .map(([n, x]) => `${n} ${ms(x)}`)
+      .join(', ')}`,
+  );
+  await f.context().close();
+  await p.context().close();
+};
+// 4. quanto lavoro fa il codice in ogni fotogramma delle scene che si muovono (16 ms sono 60 al secondo)
 const muove = async b => {
   const p = await piena(b, { vp: { width: 1366, height: 768 } });
   await p.evaluate(() => {
@@ -116,8 +157,15 @@ const muove = async b => {
   });
   await cdp(p, LENTO);
   for (const [g, via] of [
-    ['oca', () => window.eval('ACT').ocaTira?.()],
-    ['cavalli', () => window.eval('ACT').cavVia?.()],
+    ['oca', () => document.querySelector('#app .btn.pri').click()],
+    [
+      'cavalli',
+      () => {
+        G.cavalli.chiuso(S.R, { v: {} });
+        S.R.b = null;
+        render();
+      },
+    ],
   ]) {
     await p.evaluate(g => {
       ACT.go('home');
@@ -127,11 +175,7 @@ const muove = async b => {
     }, g);
     await att(1500);
     await p.evaluate(via);
-    await p.evaluate(() => {
-      const e = document.querySelector('#app .btn.pri');
-      e?.click();
-      __f.length = 0;
-    });
+    await p.evaluate(() => (__f.length = 0));
     await att(6000);
     const F = await p.evaluate(() => __f);
     console.log(
@@ -142,7 +186,7 @@ const muove = async b => {
   }
   await p.context().close();
 };
-// 4. la memoria dopo una serata lunga: tutti i giochi uno dopo l'altro, tre volte
+// 5. la memoria dopo una serata lunga: tutti i giochi uno dopo l'altro, tre volte
 const memoria = async b => {
   const p = await piena(b),
     c = await cdp(p);
@@ -180,7 +224,7 @@ const memoria = async b => {
 };
 (async () => {
   const b = await L.chromium.launch();
-  for (const [n, f] of Object.entries({ apre, schermate, muove, memoria })) if (!solo || solo === n) await f(b);
+  for (const [n, f] of Object.entries({ apre, schermate, telefono, muove, memoria })) if (!solo || solo === n) await f(b);
   await b.close();
   console.log('ERRORI', L.err.length);
   process.exit(L.err.length ? 1 : 0);

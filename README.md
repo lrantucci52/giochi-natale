@@ -145,6 +145,7 @@ node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti 
 node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
+node tests/velocita.js                       tempi di apertura e di disegno su computer e telefoni lenti, animazioni, memoria
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out

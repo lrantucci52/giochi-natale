@@ -58,6 +58,12 @@ const GELO = `{
   let ms = await vede(F[0], await domanda(), 20000);
   T('telefono che cambia rete, avvisato dal sistema', ms && ms < 8000, ms + ' ms');
 
+  // si vota proprio mentre il collegamento è morto: il voto deve arrivare lo stesso
+  await vede(F[3], await domanda(), 9000);
+  await F[3].evaluate(() => (gela(), document.querySelector('.o button').click()));
+  ms = await fino(p, () => Object.keys(S.R.b.v).length > 0, 20000);
+  T('voto dato con il collegamento morto', ms && ms < 7000, ms + ' ms');
+
   await F[1].evaluate(() => gela());
   ms = await vede(F[1], await domanda(), 40000);
   T('telefono con il collegamento morto senza avviso', ms && ms < 22000, ms + ' ms');

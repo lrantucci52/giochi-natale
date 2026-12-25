@@ -8,7 +8,8 @@ const Posta = (() => {
     ATTESA = 9000, // oltre, il tentativo è fallito
     PAUSA = 2500, // prima di riprovare: ogni volta un po’ di più, fino a PAUSA_MAX
     PAUSA_MAX = 6000,
-    PROVA = 4000; // un collegamento che non risponde entro questo tempo è morto
+    PROVA = 4000, // un collegamento che non si apre entro questo tempo si rifà
+    SEGNO = 2500; // al segno di vita si risponde in meno di mezzo secondo: oltre questo tempo è morto
   const testo = s => {
     const b = te.encode(s);
     return [b.length >> 8, b.length & 255, ...b];
@@ -136,7 +137,7 @@ const Posta = (() => {
           if (ws !== w || sentito >= t) return;
           cade();
           apri();
-        }, PROVA);
+        }, SEGNO);
       },
       chiudi: () => {
         finito = true;
