@@ -175,8 +175,13 @@ const lupAttende = (R, id) => {
       ? `Hai votato ${nomeV(l.v[id])}. Guarda la TV.`
       : prossimo
         ? 'Poi tocca a te: pensa a un nome.'
-        : 'Tra poco tocca a te. Guarda la TV.',
+        : 'La discussione è chiusa. Tra poco tocca a te.',
   };
+};
+// se racconta il sito, di giorno fa partire il voto (e le difese) l'admin, anche se è fuori dal gioco. Se c'è un narratore ci pensa lui
+const lupAdmin = (R, id) => {
+  if (!lupTel() || !R.L || Comando.admin() !== id || !Comando.puo(id)) return null;
+  return R.s === 'giorno' ? [['lupV1', '', 'Si vota', 'pri']] : R.s === 'dif' ? guida(R).b : null;
 };
 // la schermata di ognuno, momento per momento
 const lupSchermo = (R, id) => {
@@ -266,7 +271,7 @@ const lupSchermo = (R, id) => {
       segna: { t: 'È mattina', s: 'Il narratore dice chi non si sveglia.' },
       gufo: { t: 'Si vota', s: 'Il voto è chiuso. Adesso si dice chi ha scelto il gufo.' },
       alba: { t: 'Sei ancora in gioco', s: 'Se stanotte è cambiato qualcosa per te, lo leggi sulla carta.' },
-      giorno: { t: 'Si discute', s: 'Ascolta, accusa, difenditi. Tra poco si vota.' },
+      giorno: { t: 'Si discute', s: 'Ascolta, accusa, difenditi. Il voto parte per tutti insieme.' },
       dif: sos
         ? {
             t: sospetti[R.d] === id && R.end ? 'Tocca a te: difenditi!' : 'Sei al ballottaggio',
@@ -312,7 +317,9 @@ Object.assign(G.lupus, {
   // di notte anche i telefoni sono scuri, tutti uguali
   tel: (R, id) => {
     const s = lupSchermo(R, id);
-    return ['ruoli', 'notte', 'strega'].includes(R.s) ? { ...s, notte: 1 } : s;
+    if (['ruoli', 'notte', 'strega'].includes(R.s)) return { ...s, notte: 1 };
+    const b = s.v === 'attesa' && lupAdmin(R, id);
+    return b ? { ...s, b, k: `ad${R.id}.${R.L.notte}.${R.s}.${R.d || 0}${lupTempo(R) ? 'p' : ''}` } : s;
   },
   voto: (R, id, k, v) => {
     const L = R.L;
