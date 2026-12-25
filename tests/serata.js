@@ -13,7 +13,8 @@ const T = (t, x) => {
     p = await c.newPage(),
     J = f => p.evaluate(f);
   p.on('pageerror', e => T('errore ' + e, false));
-  const U = 'http://localhost:8123/?server=ws://localhost:8124';
+  const PORTA = +process.env.PORTA || 8123,
+    U = `http://localhost:${PORTA}/?server=ws://localhost:${PORTA + 1}`;
   await p.goto(U);
   await p.waitForFunction(() => S.net);
   await J(() => {
@@ -93,7 +94,7 @@ const T = (t, x) => {
   // un telefono collegato, dopo il reset, chiede di nuovo il nome senza inquadrare niente
   const t = await (await b.newContext({ viewport: { width: 390, height: 780 } })).newPage();
   t.on('pageerror', e => T('errore telefono ' + e, false));
-  await t.goto('http://localhost:8123/t.html?server=ws://localhost:8124#' + (await J(() => S.net.codice)));
+  await t.goto(`http://localhost:${PORTA}/t.html?server=ws://localhost:${PORTA + 1}#` + (await J(() => S.net.codice)));
   await t.waitForFunction(() => visto);
   await t.fill('#nome', 'Zoe');
   await t.click('form .pri');
