@@ -1,0 +1,9 @@
+{
+  // Il sito e il punto di collegamento dei telefoni, in un solo progetto Cloudflare. Il nome deve essere uguale a quello nel pannello.
+  "name": "giochidinatale",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./", "binding": "SITO", "html_handling": "none", "run_worker_first": ["/", "/mqtt/*"] },
+  "durable_objects": { "bindings": [{ "name": "STANZE", "class_name": "Stanza" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Stanza"] }],
+}
