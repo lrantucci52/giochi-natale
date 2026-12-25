@@ -272,7 +272,9 @@ const burLatoTv = R => {
       if (R.voci) return '';
       const x = R.li[l],
         b = R.giu[x].filter(g => g.L.length > 6).length;
-      return [R.pz[x] == null ? 'Senza pozzetto' : 'Pozzetto preso', b ? (b > 1 ? `${b} burrachi` : 'un burraco') : ''].filter(Boolean).join(', ');
+      return [R.pz[x] == null ? 'Senza pozzetto' : 'Pozzetto preso', b ? (b > 1 ? `${b} burrachi` : 'un burraco') : '']
+        .filter(Boolean)
+        .join(', ');
     },
     partita = `<div class="tavvinte tre"><small>${
       R.serve > 9
@@ -318,10 +320,7 @@ const burManoTv = R => {
           'mu',
         )
       : ''
-  }<div class="tvcarte burmano">${H.map(
-    c =>
-      `<button data-a="burT" data-v="${c}" aria-pressed="${sel.includes(c)}" aria-label="${Mazzo.nome(c, 'f')}">${Mazzo.faccia(c, 'f')}</button>`,
-  ).join('')}</div>${
+  }${
     R.pe
       ? row(
           cala ? btn('burC', 'Cala', 'pri', sel.join()) : '',
@@ -330,7 +329,10 @@ const burManoTv = R => {
           R.snap && R.snap.mano.length > H.length ? btn('burU', ico('undo-2') + 'Indietro') : '',
         )
       : row(btn('burP', 'Pesca', 'pri', 't'), R.monte.length ? btn('burP', `Prendi il monte, ${R.monte.length}`, '', 'm') : '')
-  }</div>`;
+  }<div class="tvcarte burmano ${H.length > 12 ? 'fitta' : ''}">${H.map(
+    c =>
+      `<button data-a="burT" data-v="${c}" aria-pressed="${sel.includes(c)}" aria-label="${Mazzo.nome(c, 'f')}">${Mazzo.faccia(c, 'f')}</button>`,
+  ).join('')}</div></div>`;
 };
 /* i telefoni */
 const burTel = (R, id) => {
@@ -456,7 +458,7 @@ G.burraco = {
           ? `Più smazzate: vince chi arriva a ${m} punti`
           : m > 1
             ? 'Due smazzate, poi si sommano i punti'
-            : 'Una smazzata: dieci o quindici minuti',
+            : 'Una smazzata, 10 o 15 minuti',
         segT('burraco', 'm', [
           [1, 'Una smazzata'],
           [2, 'Due'],

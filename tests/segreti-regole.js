@@ -363,7 +363,9 @@ module.exports = () => {
                 : [],
             ),
             ...(R.mz.length > 1 ? [{ che: 'il tallone', vede: [], fa: r => (r.mz = [...r.mz].reverse()) }] : []),
-            ...(R.poz.length ? [{ che: 'i pozzetti', vede: [], fa: r => ([r.poz[0][0], r.mz[0]] = [r.mz[0], r.poz[0][0]]) }] : []),
+            ...(R.poz.length
+              ? [{ che: 'i pozzetti', vede: [], fa: r => ([r.poz[0][0], r.mz[0]] = [r.mz[0], r.poz[0][0]]) }]
+              : []),
           ]
         : [],
     // due carte in mano a due persone si scambiano. Quella appena pescata si mostra a tutti, quindi non si tocca. Le scambiate

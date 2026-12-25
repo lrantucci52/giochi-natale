@@ -59,6 +59,10 @@
 .burmano {
   grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr));
 }
+.burmano.fitta {
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: 0.35rem;
+}
 .burmano button[aria-pressed="true"] {
   transform: translateY(-0.5rem);
   box-shadow: 0 0 0 0.2rem var(--ac);
