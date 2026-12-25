@@ -1558,6 +1558,17 @@ dialog .carta {
   grid-template-columns: auto auto;
   font-size: clamp(17px, 1.45rem, 80px);
 }
+@media (max-width: 620px) {
+  .nomdue:not(.piccola) {
+    flex-direction: column;
+  }
+  .nomcat.due2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1.2rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
 .vota small {
   color: var(--mu);
   font-variant-numeric: tabular-nums;
