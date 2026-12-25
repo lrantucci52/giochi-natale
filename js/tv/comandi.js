@@ -4,7 +4,7 @@ const hold = on => {
     e = $('#role'),
     h = $('#hold');
   if (on) {
-    if (!e || !h) return;
+    if (!e || !h || !daSoli()) return;
     const x = G[R.g].segreto(R, h.dataset.chi);
     e.innerHTML = `<p class="mid mu" style="white-space:pre-line">${esc(x.l)}</p>${big(esc(x.w), 'l')}${x.d ? `<p class="rule" style="white-space:pre-line">${esc(x.d)}</p>` : ''}${x.i ? `<p class="rule"><b>i</b>&ensp;${esc(x.i)}</p>` : ''}${x.p ? `<div class="carta">${x.p.map(([t, y]) => `<p><b>${esc(t)}</b>${esc(y)}</p>`).join('')}</div>` : ''}`;
     R.seen = 1;

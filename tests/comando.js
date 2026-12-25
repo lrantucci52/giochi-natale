@@ -182,13 +182,58 @@ const T = (n, c, x = '') => {
   await B.screenshot({ path: OUT + 'cmd_esci.png' });
   await tocca(B, 'Tocca ancora');
   await fino(() => S.view === 'home');
+  // persone e impostazioni dal telefono: una persona alla volta, un nome nuovo, niente cancellazioni
+  await tocca(B, 'Persone');
+  await tocca(B, await J(i => name(i), id[2]));
+  await tocca(B, 'Metti in pausa');
+  T('dal telefono si mette in pausa una persona', await fino(i => P(i).off, id[2]));
+  await B.screenshot({ path: OUT + 'cmd_persona.png' });
+  await tocca(B, 'Rientra');
+  await fino(i => !P(i).off, id[2]);
+  await tocca(B, 'Torna alle persone');
+  await B.fill('#cmc', 'Zia Pina');
+  await B.screenshot({ path: OUT + 'cmd_persone_tel.png' });
+  await B.press('#cmc', 'Enter');
+  T('e si aggiunge chi non ha il telefono', await fino(() => S.people.some(x => x.name === 'Zia Pina')));
+  await tocca(B, 'Chiudi');
+  await fino(() => !side);
+  await tocca(B, 'Impostazioni');
+  await B.waitForFunction(() => /Serata soft/.test(document.querySelector('.cm')?.textContent));
+  await B.screenshot({ path: OUT + 'cmd_impo.png' });
+  T(
+    'le impostazioni, senza punti e salvataggio',
+    await B.evaluate(() => !/Azzera|Ricomincia|salvataggio/.test(document.querySelector('.cm').textContent)),
+  );
+  await tocca(B, 'Chiudi');
+  await fino(() => !side);
+  // la cifra di chi gioca a voce la scrive chi comanda
+  await J(() => {
+    start('numero');
+    render();
+  });
+  await B.waitForSelector('.cm,.apricm');
+  if (!(await B.locator('.cm').count())) await B.click('.apricm');
+  await tocca(B, 'Tutti rispondono');
+  await B.waitForSelector('#num,.cm .kc');
+  if (!(await B.locator('.cm').count())) await B.click('.apricm');
+  await tocca(B, 'Zia Pina');
+  await B.fill('#cmc', '42');
+  await B.screenshot({ path: OUT + 'cmd_voce.png' });
+  await B.press('#cmc', 'Enter');
+  T('dal telefono si segna il numero di chi gioca a voce', await fino(() => Object.values(S.R.b?.v || {}).includes(42)));
+  await J(() => {
+    ACT.go('home');
+    S.people = S.people.filter(x => x.name !== 'Zia Pina');
+    render();
+  });
+  await B.evaluate(() => ((modifica = false), disegna()));
   // dal computer
   await J(() => {
     ACT.side();
     render();
   });
-  await B.waitForFunction(() => /aperto un pannello/.test(document.querySelector('.cm')?.textContent));
-  T('se sul computer è aperto un pannello lo dice', true);
+  await B.waitForFunction(() => /Persone/.test(document.querySelector('.cm .s')?.textContent));
+  T('se sul computer sono aperte le Persone lo dice', true);
   await p.click('[data-a=guidaC]');
   await p.screenshot({ path: OUT + 'cmd_persone.png' });
   await p.click(`[data-a=guida][data-v=${id[2]}]`);

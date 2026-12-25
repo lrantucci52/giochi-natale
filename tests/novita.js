@@ -66,6 +66,12 @@ const T = (n, c, x = '') => {
   await nuovo.screenshot({ path: __dirname + '/out/rientro.png' });
   await nuovo.click('.o.g button');
   await nuovo.click('text=Sì, sono Marco');
+  // la partita ha dei segreti: un telefono nuovo aspetta un sì, e intanto non riceve niente
+  await nuovo.waitForSelector('h1:text-is("Sei Marco?")');
+  T('un telefono nuovo aspetta un sì', await fino(() => document.querySelector('[data-a=telSi]')?.textContent === 'Sì, è Marco'));
+  T('e intanto non riceve il segreto', !/impostore\W/i.test(await nuovo.evaluate(() => JSON.stringify(schermo))));
+  await p.screenshot({ path: __dirname + '/out/nuovo-telefono.png' });
+  await p.click('[data-a=telSi]');
   await nuovo.waitForSelector('.hold:not(.spiega)');
   await nuovo.dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
   T('rientra da un altro telefono con il suo ruolo', (await nuovo.innerText('.seg2 b')) === 'Sei l’impostore');

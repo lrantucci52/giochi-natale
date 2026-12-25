@@ -181,7 +181,7 @@ REGOLE.chi = {
   chi: 'Da 2 a 4, squadre o persone. Per ogni squadra sceglie e risponde il capitano.',
   parti: [
     ['Prima di iniziare', [
-      'La TV mostra 50 personaggi. Ogni capitano ne sceglie uno in segreto, dal telefono.',
+      'La TV mostra 50 personaggi. Ogni capitano ne sceglie uno in segreto, dal telefono. Ne basta uno in tutto: ve lo passate.',
       'Poi sulla scacchiera ne restano meno, uguali per tutti: dentro ci sono anche quelli scelti.',
       'Ognuno deve scoprire il personaggio della squadra che gioca dopo. L’ultima scopre quello della prima.',
     ]],
@@ -441,7 +441,7 @@ REGOLE.impostore = {
   chi: 'Da 4 persone.',
   parti: [
     ['Prima di iniziare', [
-      'Ognuno guarda in segreto il suo telefono. Quasi tutti leggono la stessa parola; l’impostore scopre di essere lui.',
+      'Ognuno guarda in segreto il suo telefono. Quasi tutti leggono la stessa parola; l’impostore scopre di essere lui. Chi non ha il telefono usa quello di un altro: ne basta uno.',
       'Se gli impostori sono più di uno, non si conoscono tra loro.',
     ]],
     ['Il giro di parole', [
@@ -719,7 +719,7 @@ REGOLE.disegna = {
   chi: 'Almeno 3 persone. Disegna uno alla volta.',
   parti: [
     ['Il turno', [
-      'Chi disegna vede tre parole sul telefono e ne sceglie una. Può farsene dare altre tre, una volta sola.',
+      'Chi disegna vede tre parole sul telefono e ne sceglie una. Può farsene dare altre tre, una volta sola. Se non ha il telefono, ne prende uno in prestito.',
       'Disegna con il dito, e tutti lo vedono sulla TV. Gli altri dicono quello che vedono, senza limiti.',
       'Quando qualcuno ci arriva, chi disegna tocca «Hanno indovinato» e sceglie chi l’ha detta per primo.',
       'Per le scenette basta il senso, non le parole esatte.',
@@ -747,7 +747,7 @@ REGOLE.disegna = {
 };
 REGOLE.carte = {
   scopo: 'Riempire i buchi della frase con le carte che fanno più ridere.',
-  chi: 'Almeno 3 persone. Giocano tutti insieme, serve il telefono.',
+  chi: 'Almeno 3 persone, tutte insieme. Le carte stanno sul telefono: se ce l’hanno in pochi si gioca a voce, con sei carte sulla TV.',
   parti: [
     ['Prima di iniziare', [
       'Ognuno riceve le sue carte sul telefono. Nessuno le deve vedere.',

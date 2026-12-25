@@ -49,6 +49,25 @@ const comandi = s => {
     'section',
     { class: 'cm', 'aria-label': 'Comandi della TV' },
     c.t ? el('p', { class: 's' }, c.t) : null,
+    // quello che sul computer si scriverebbe: la risposta di chi gioca a voce, il nome di chi non ha il telefono
+    c.c
+      ? modulo(
+          'cmc',
+          {
+            type: 'text',
+            ...(c.c[1] ? { inputmode: 'decimal' } : {}),
+            maxlength: c.c[2] > 0 ? c.c[2] : 90,
+            placeholder: c.c[0],
+            autocomplete: 'off',
+            'aria-label': c.c[0],
+          },
+          c.c[3],
+          v => {
+            bozza.cmc = '';
+            comando(s, ['i', 'campo', v]);
+          },
+        )
+      : null,
     ...primi.map(tasto),
     ...gruppi.map(g =>
       el(
