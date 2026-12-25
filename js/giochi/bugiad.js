@@ -137,13 +137,17 @@ const bugdScena = (R, t) => {
   R.po.forEach((_, i) => {
     const q = sedia(t, n, i, { alta: d * 2.5, larga: d * 3.4, orario: 1 }),
       tocca = R.p === 'tira' ? R.t === i : colpo ? R.pen.some(x => x.b === i) : R.sv?.chi === i,
-      m = q.mano(0);
+      m = q.mano(0),
+      // in tanti, chi è di lato ha i dadi più verso il centro: così non toccano quelli dell'angolo e si vede di chi sono
+      stacco = q.lat && n > 7 ? Math.max(-d, Math.min(d, cy - m.y)) : 0;
     pezzi.push({ ...bugNome(R, i, q, tocca && !fine, poco), o: folla && t.w < 420 ? 0 : 1 });
     if (fine || !R.dadi[i].length) return;
     pezzi.push({
       id: 'd' + i,
       // di lato i dadi in fila sono più larghi che alti; su un telefono in verticale stanno sotto il nome
-      ...(t.w < 420 && q.lat && !poco ? { x: q.px, y: q.py + 50 + d * 1.4 } : { x: m.x + q.nx * d * 1.1, y: m.y + q.ny * d * 0.2 }),
+      ...(t.w < 420 && q.lat && !poco
+        ? { x: q.px, y: q.py + 50 + d * 1.4 }
+        : { x: m.x + q.nx * d * 1.1, y: m.y + q.ny * d * 0.2 + stacco }),
       o: folla ? 0 : 1,
       k: `bugmano ${esito ? 'conta' : ''}`,
       // coperti: sulla TV non c'è scritto niente di quello che c'è sotto
