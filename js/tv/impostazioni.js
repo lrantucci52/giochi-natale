@@ -35,7 +35,7 @@ const IMPO = {
       const prima = salvata('prima');
       return `<p class="mu sotto">Si salva tutto da solo a ogni mossa. Se la pagina si chiude, riaprite lo stesso indirizzo e siete dove eravate.</p>
   <div class="lista">${prima ? impoRiga('Serata di prima', descrivi(prima), btn('prima', sure === 'prima' ? 'Tocca ancora' : 'Riprendi', 'sm')) : ''}
-  ${impoRiga('Copia su file', 'Per continuare su un altro computer. Tenetela per voi', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
+  ${impoRiga('Copia su file', 'Per cambiare computer. Tenetela per voi', `${btn('copiaS', ico('download') + 'Salva', 'sm')}${btn('copiaA', ico('upload') + 'Apri', 'sm')}`)}
   ${S.net ? impoRiga('Nuovo codice', 'Scollega tutti i telefoni e ne fa entrare di nuovi', btn('codiceN', sure === 'cod' ? 'Tocca ancora' : 'Cambia', 'sm')) : ''}</div>
   <h3>Cancellare</h3><div class="lista">${impoRiga('Azzera i punti', 'Restano persone, squadre e telefoni', btn('zero', sure === 'zero' ? 'Tocca ancora' : 'Azzera', 'sm rosso'))}
   ${impoRiga('Ricomincia da zero', 'Cancella persone, squadre, punti, Secret Santa e partite', btn('reset', 'Ricomincia', 'sm rosso'))}</div>`;
