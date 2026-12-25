@@ -767,6 +767,7 @@ REGOLE.carte = {
     ]],
   ],
   scelte: [
+    { t: 'Come si gioca', s: 'Si sceglie solo se qualcuno non ha il telefono.', o: [['A voce, tutti', 'la TV mostra la frase e sei carte, e ognuno la completa ad alta voce'], ['Con il telefono', 'le carte le ha solo chi ha il telefono, gli altri votano']] },
     { t: 'Quante frasi', s: 'Quanto dura la partita.' },
     { t: 'Chi sceglie la più bella', o: [['Votano tutti', 'mai la propria'], ['Un giudice', 'uno diverso a ogni frase, come nella scatola: quella volta non gioca, legge e decide']] },
     { t: 'Carte in mano', s: 'Più ne avete, più c’è da scegliere.' },

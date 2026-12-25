@@ -64,6 +64,20 @@ G.mai = {
     )}${sorso.length ? mid(`${sorso.length > 1 ? 'Bevono' : 'Beve'} un sorso <b>${NN(sorso)}</b>`, 'mu') : ''}${giroFine('mai', 'Il prossimo')}${S.maiN > 3 ? btn('maiR', ico('trophy') + 'Chi ha vissuto di più', 'sm') : ''}`;
   },
   svela: () => suspense('La verità, adesso'),
+  // il risultato anche sul telefono: a chi tocca raccontare, e chi beve
+  mio: (R, id) => {
+    const L = R.si;
+    if (R.s !== 4 || !L?.includes(id)) return null;
+    return [
+      L.length === 1 ? 'Solo tu!' : R.chi === id ? 'Racconta tu' : 'L’hai fatto anche tu',
+      [
+        L.length === 1 || R.chi === id ? 'Adesso vogliono sapere com’è andata.' : `Racconta ${name(R.chi)}.`,
+        S.maiC && P(id)?.beve ? 'E bevi un sorso.' : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    ];
+  },
   tel: fraseTel,
   voto: fraseScritta,
   chiuso: (R, b) => {

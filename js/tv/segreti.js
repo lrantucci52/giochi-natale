@@ -147,7 +147,8 @@ const guarda = (R, fine, via = 'Si comincia') => {
       .map(i => `<div class="${pronto(i) ? 'si' : ''}">${av(i)}${N(i)}</div>`)
       .join('')}</div>`,
     vai = btn(fine, tutti ? via : 'Comincia lo stesso', tutti ? 'pri' : '');
-  if (fermi) return `${serveTel(R)}${mid(`Manca ancora ${tv.length > 4 ? `la carta di ${tv.length} persone` : NN(tv)}`, 'mu')}`;
+  if (fermi)
+    return `${serveTel(R)}${mid(tv.length > 4 ? `Mancano ancora ${tv.length} persone` : `${tv.length > 1 ? 'Mancano' : 'Manca'} ancora ${NN(tv)}`, 'mu')}`;
   if (!tv.length) {
     const senza = o ? daVedere(R) : [];
     return `${big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}${lista}${senza.length ? mid(`Chi non ha il telefono usa quello di <b>${N(o)}</b>: adesso tocca a <b>${N(senza[0])}</b>`) : ''}${vai}`;
