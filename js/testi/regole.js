@@ -372,9 +372,11 @@ REGOLE.stress = {
     ]],
     ['Punti', [
       '4 o 5 giuste: 2 punti a chi risponde. 3 giuste: 1 punto. 2 o meno: 2 punti a chi disturba.',
+      'Se disturbano tutti, con 2 o meno prendono 1 punto a testa.',
     ]],
   ],
   scelte: [
+    { t: 'Chi disturba', o: [['Uno', 'estratto a caso'], ['Tutti', 'tutti quelli che non rispondono e non leggono le domande. Da quattro persone in su']] },
     { t: 'Tempo', s: 'Quanto c’è per tutte e cinque le domande.' },
   ],
 };
@@ -533,13 +535,18 @@ REGOLE.vero = {
     ['Punti', [
       '1 punto a chi indovina. Se sbaglia più della metà, 2 punti a chi ha raccontato.',
     ]],
+    ['Due verità e una bugia', [
+      'Se lo scegliete prima, chi racconta dice tre frasi: due vere e una inventata. Sul telefono segna in segreto qual è la bugia.',
+      'Dopo le domande gli altri votano la prima, la seconda o la terza. I punti sono gli stessi.',
+    ]],
   ],
   scelte: [
+    { t: 'Quante frasi', o: [['Una', 'vera o inventata, e gli altri votano quale delle due'], ['Due verità e una bugia', 'tre frasi, e gli altri cercano la bugia. Come nel gioco classico']] },
     { t: 'Che cosa raccontare', o: [['Pronte', 'la TV propone uno spunto, e si può cambiare'], ['Inventate da voi', 'decidete tutto voi']] },
     { t: 'Quanti raccontano', s: 'Quante persone, una alla volta.' },
     { t: 'Tempo', s: 'Quanto si possono fare domande a chi racconta.' },
   ],
-  nostre: ['Di solito si dicono due verità e una bugia, e gli altri cercano la bugia. Qui si racconta una cosa sola, vera o inventata.'],
+  nostre: ['Nel gioco classico si dicono due verità e una bugia. Qui di solito si racconta una cosa sola, vera o inventata: si può cambiare.'],
   fonte: ['Due verità e una bugia (Two truths and a lie)', 'https://officialgamerules.org/game-rules/two-truths-and-a-lie/'],
 };
 REGOLE.completa = {
@@ -609,6 +616,7 @@ REGOLE.bevi = {
     { t: 'Categorie', s: 'Da dove si pescano le domande suggerite. Con «Un po’ di tutto» si mescolano tutte.' },
     { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
     { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
+    { t: 'Quanto ci pensa', o: [['Quanto vuole', 'decide con calma se rispondere o bere'], ['10 s', 'se il tempo finisce, beve'], ['20 s', 'un po’ più di calma, poi beve']] },
     { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
     { t: 'Quante domande', s: 'Quanto dura il giro.' },
   ],
@@ -634,6 +642,7 @@ REGOLE.probabile = {
   ],
   scelte: [
     { t: 'Il voto', o: [['Segreto', 'nessuno saprà chi ha votato chi'], ['Alla fine si vede', 'dopo la classifica appare chi ha votato la persona al primo posto. In parità resta segreto']] },
+    { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['Chi è primo', 'un sorso a chi prende più voti, se ha scelto di bere']] },
     { t: 'Tempo', s: 'Quanto ha per difendersi chi è primo.' },
   ],
 };
@@ -676,7 +685,9 @@ REGOLE.lati = {
       'Chi resta completamente da solo prende 3 punti.',
     ]],
   ],
-  scelte: [],
+  scelte: [
+    { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['La minoranza', 'un sorso a chi è in minoranza, se ha scelto di bere. In parità nessuno']] },
+  ],
 };
 REGOLE.soldi = {
   scopo: 'Dire se lo faresti davvero, per quella cifra, e stare con la maggioranza.',
@@ -691,6 +702,7 @@ REGOLE.soldi = {
   ],
   scelte: [
     { t: 'A che cifra cambi idea?', s: 'Se è acceso, dopo il voto chi ha detto no sceglie quanto ci vorrebbe. Non dà punti.' },
+    { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['La minoranza', 'un sorso a chi è in minoranza, se ha scelto di bere. In parità nessuno']] },
   ],
 };
 
@@ -860,7 +872,7 @@ REGOLE.sfide = {
     ['Il turno', [
       'Escono due sfidanti e una prova, uguale per tutti e due. Se manca un oggetto si cambia prova.',
       'Si parte insieme e si hanno {tempo}. Se finite prima, si tocca «Finita».',
-      'Gli altri votano chi ha vinto.',
+      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti.',
     ]],
     ['Punti', ['2 punti a chi vince. Se è parità, 1 a testa.']],
   ],
@@ -949,7 +961,7 @@ REGOLE.cavalli = {
       'Le percentuali sono vere: chi vince esce a caso, con quelle probabilità.',
     ]],
     ['Punti', [
-      'Chi ha il cavallo vincente prende da 1 punto, con il favorito, a 5, con il meno probabile.',
+      'Chi ha il cavallo vincente prende da 1 a 5 punti: meno era probabile, più vale. Quanti sono è scritto accanto a ogni cavallo.',
       'Non si puntano soldi.',
     ]],
     ['Bere', [

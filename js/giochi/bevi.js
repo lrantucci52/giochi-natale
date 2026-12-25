@@ -81,6 +81,19 @@ G.bevi = {
         S.bev.a,
       ),
     ],
+    [
+      'Quanto ci pensa',
+      S.bev.t ? `Ha ${aParole(S.bev.t)} per decidere, poi beve` : 'Chi riceve la domanda decide con calma',
+      seg(
+        'beviT2',
+        [
+          [0, 'Quanto vuole'],
+          [10, '10 s'],
+          [20, '20 s'],
+        ],
+        S.bev.t || 0,
+      ),
+    ],
     okOpz('bevi'),
     quantiOpz('bevi', 'Quante domande', 'Una a testa'),
     ...(S.bevMie.length
@@ -132,7 +145,7 @@ G.bevi = {
         : big(R.s === 1 ? `Ascoltate ${N(a)}` : 'La domanda a voce', 'l'),
       chi = `<div class="mano">${av(b)}<p class="big">${N(b)}</p></div>`;
     if (R.s === 1)
-      return `${f}${chi}${mid(`La verità, oppure <b>${beviPosta(R)}</b>`)}${row(btn('beviR', 'Rispondo', 'pri grande'), btn('beviB', beviBeve(b) ? ico('beer') + 'Bevo' : 'Penitenza', 'grande'), altro(btn('beviU', 'Un’altra domanda', 'sm')))}`;
+      return `${f}${chi}${mid(`La verità, oppure <b>${beviPosta(R)}</b>`)}${S.bev.t ? time('breve') : ''}${row(btn('beviR', 'Rispondo', 'pri grande'), btn('beviB', beviBeve(b) ? ico('beer') + 'Bevo' : 'Penitenza', 'grande'), altro(btn('beviU', 'Un’altra domanda', 'sm')))}`;
     if (R.s === 2)
       return `${f}${chi}${mid(`<b>${N(b)}</b> risponde: ascoltate`)}${R.b ? votoView(R) : `${okDi('bevi') === 'chiede' ? mid(`${N(a)}, la risposta vale?`, 'mu') : mid('La risposta vale?', 'mu')}${row(btn('beviG', 'Vale', 'pri', 1), btn('beviG', 'Non vale', '', 0))}`}`;
     const fine = giroFine('bevi', 'La prossima');
@@ -140,8 +153,8 @@ G.bevi = {
     const rifa = beviRifa(R) && !tel(b) ? btn('beviD', 'Non siete d’accordo? Si vota', 'sm') : '';
     return `${q ? mid(esc(q), 'mu') : ''}${chi}${
       R.m == null
-        ? `<p class="big bevisorso">${ico('beer')}<span>Beve ${beviSorsi(R)}</span></p>${rifa}`
-        : `${mid(R.detta ? 'La risposta non vale: mini penitenza' : 'Non risponde: mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${row(btn('miniN', 'Cambia penitenza', 'sm'), rifa)}`
+        ? `${R.scade ? mid('Tempo scaduto', 'mu') : ''}<p class="big bevisorso">${ico('beer')}<span>Beve ${beviSorsi(R)}</span></p>${rifa}`
+        : `${mid(R.detta ? 'La risposta non vale: mini penitenza' : R.scade ? 'Tempo scaduto: mini penitenza' : 'Non risponde: mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${row(btn('miniN', 'Cambia penitenza', 'sm'), rifa)}`
     }${fine}`;
   },
   chiuso: (R, b) => {
@@ -234,7 +247,7 @@ G.bevi = {
       return {
         v: 'parola',
         k: `bp${R.id}`,
-        t: R.detta ? 'La risposta non vale' : 'Non hai risposto',
+        t: R.detta ? 'La risposta non vale' : R.scade ? 'Tempo scaduto' : 'Non hai risposto',
         w: R.m == null ? `Bevi ${beviSorsi(R)}` : 'Mini penitenza',
         s: R.m == null ? undefined : TESTI.penitenze[R.m].t,
         b: beviRifa(R) ? [['beviD', '', 'Non è giusto: si vota', '']] : [],
@@ -250,8 +263,19 @@ G.bevi = {
     if (!t) return;
     R.i = null;
     R.frase = t[0].toUpperCase() + t.slice(1) + (/[.?!…]$/.test(t) ? '' : '?');
-    R.s = 1;
+    beviFatta(R);
   },
+  // non ha deciso in tempo
+  end: R => {
+    if (R.s !== 1) return;
+    R.scade = 1;
+    beviFine(R, 0);
+  },
+};
+// la domanda è fatta: adesso l'altro decide, con il tempo se lo avete scelto
+const beviFatta = R => {
+  R.s = 1;
+  if (S.bev.t) clock(S.bev.t);
 };
 const beviFine = (R, si) => {
   const b = R.ps[1];
@@ -286,6 +310,9 @@ Object.assign(ACT, {
   beviQ: v => {
     S.bev.q = v === 'su' ? v : +v;
   },
+  beviT2: v => {
+    S.bev.t = +v;
+  },
   beviA2: v => {
     S.bev.a = v;
   },
@@ -302,31 +329,35 @@ Object.assign(ACT, {
   // la domanda è fatta: quella pronta, oppure detta a voce
   beviV: v => {
     const R = S.R;
-    if (R.s === 0 && R.i != null && String(R.i) === String(v)) R.s = 1;
+    if (R.s === 0 && R.i != null && String(R.i) === String(v)) beviFatta(R);
   },
   beviA: () => {
     const R = S.R;
     if (R.s !== 0) return;
     R.i = R.frase = null;
-    R.s = 1;
+    beviFatta(R);
   },
   // si torna alla scelta: quella di prima, scritta o pronta, non c'è più
   beviU: () => {
     const R = S.R;
     if (R.s !== 1) return;
+    basta(R);
     R.i = R.frase = null;
     R.s = 0;
   },
   beviR: () => {
     const R = S.R;
     if (R.s !== 1) return;
+    basta(R);
     R.s = 2;
     R.detta = 1;
     const L = conTel(others(R.ps[1]));
     if (okDi('bevi') === 'tutti' && (L.length || S.prova)) beviVota(R, others(R.ps[1]));
   },
   beviB: () => {
-    if (S.R.s === 1) beviFine(S.R, 0);
+    if (S.R.s !== 1) return;
+    basta(S.R);
+    beviFine(S.R, 0);
   },
   beviG: v => {
     const R = S.R;
