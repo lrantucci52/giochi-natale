@@ -1,10 +1,11 @@
 // Il contatore delle visite: che cosa parte davvero, che non ci sia il codice della partita, e che senza contatore il sito funzioni uguale.
-// Le pagine sono quelle di questa cartella, servite con l'indirizzo del sito vero; verso Cloudflare non parte niente. Serve internet: node visite.js
+// Le pagine sono quelle di questa cartella, servite con l'indirizzo del sito vero; verso Cloudflare non parte niente. Serve internet: node visite.js [cf]
 const L = require('./lib'),
   fs = require('fs'),
   path = require('path');
 const { note, att } = L;
-const SITO = 'https://lrantucci52.github.io/giochi-natale/',
+const CF = process.argv[2] === 'cf', // l'indirizzo su Cloudflare, che ha il suo contatore
+  SITO = CF ? 'https://giochidinatale.lrantucci52.workers.dev/' : 'https://lrantucci52.github.io/giochi-natale/',
   R = path.join(__dirname, '..'),
   CODICE = 'QZXW7K9P',
   TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
@@ -49,7 +50,7 @@ const T = (n, c, x = '') => {
     );
     p.on('response', r => r.url().includes('beacon.min.js') && (script = r.status()));
     await c.route(SITO + '**', r => {
-      const f = path.join(R, new URL(r.request().url()).pathname.replace('/giochi-natale/', '') || 'index.html');
+      const f = path.join(R, new URL(r.request().url()).pathname.replace(/^\/(giochi-natale\/)?/, '') || 'index.html');
       return fs.existsSync(f) && fs.statSync(f).isFile()
         ? r.fulfill({ body: fs.readFileSync(f), contentType: TIPI[path.extname(f)] || 'application/octet-stream' })
         : r.fulfill({ status: 404, body: '' });
@@ -58,7 +59,7 @@ const T = (n, c, x = '') => {
     await p.goto(SITO + pagina);
     await att(9000);
     const vivo = await p.evaluate(() => (document.querySelector('#app,#m')?.innerText || '').length > 20),
-      telaio = p.frames().some(f => f.url().includes('/visite/'));
+      telaio = p.frames().some(f => f.url().includes(CF ? '/visite/cf-' : '/visite/t'));
     await p.goto('about:blank'); // alcuni dati partono quando si chiude
     await att(800);
     await c.close();

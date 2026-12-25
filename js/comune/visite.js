@@ -9,7 +9,7 @@ const Visite = {
       f.hidden = true;
       f.title = 'Contatore delle visite';
       f.referrerPolicy = 'no-referrer';
-      f.src = `visite/${pagina}.html`;
+      f.src = `visite/${location.hostname.endsWith('.workers.dev') ? 'cf-' : ''}${pagina}.html`; // ogni indirizzo ha il suo contatore
       document.body.append(f);
     }, 3000);
   },

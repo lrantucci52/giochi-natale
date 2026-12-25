@@ -41,6 +41,7 @@ jobs:
           SOLO=riserva node dal_vivo.js http://localhost:8123/
           SOLO=nostro node dal_vivo.js http://localhost:8123/ 30
           node visite.js
+          node visite.js cf
       - name: Sito pubblicato
         if: github.event_name != 'push'
         working-directory: tests
