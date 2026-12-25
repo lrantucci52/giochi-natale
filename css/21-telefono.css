@@ -1049,6 +1049,9 @@ body:has(#mis.giu:not([hidden])) main {
   overflow-wrap: anywhere;
   touch-action: manipulation;
 }
+.faccia[hidden] {
+  display: none;
+}
 .faccia .av {
   width: 68px;
   height: 68px;

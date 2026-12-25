@@ -36,6 +36,8 @@ for (const [nome, pagina] of [
       }),
       testo = TESTATA + code;
     scrivi(f, testo);
+    // se un'unione di rami fa sparire la riga dalla pagina, il file non si carica più: meglio accorgersene qui
+    if (!html.includes(`${f}?v=`)) throw Error(`${pagina} non nomina ${f}: rimettere la riga che lo carica`);
     html = html.replace(new RegExp(`${f}\\?v=[^"]*`), `${f}?v=${createHash('sha256').update(testo).digest('hex').slice(0, 8)}`);
   }
   scrivi(pagina, html);

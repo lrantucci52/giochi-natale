@@ -23,6 +23,7 @@ G.intesa = {
     R.rad = S.intRad ? 2 : 0;
   },
   parola: 1,
+  porta: R => intesaPorta(R),
   sqPuo: 1,
   opz: () => [
     [

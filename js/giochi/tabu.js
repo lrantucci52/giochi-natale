@@ -53,6 +53,7 @@ G.tabu = {
   tv: 'Fai indovinare la parola senza dire le cinque vietate.',
   teams: 1,
   parola: 1,
+  porta: R => tabuPorta(R),
   tempi: { s: 'Quanto dura un turno', L: [45, 60, 90], base: 60 },
   how: [
     'Una persona parla e la sua squadra indovina più parole possibili in {tempo}.',

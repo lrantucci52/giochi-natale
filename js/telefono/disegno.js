@@ -1,4 +1,13 @@
 // Telefono: disegno della pagina.
+// la pagina che si vede: quando ne arriva un’altra si riparte dall’alto. Nelle partite a carte e alla lavagna la mossa dopo è la stessa pagina
+let paginaOra = '';
+const pagina = (s, vista) =>
+  [
+    vista,
+    s.g?.[2],
+    ['mano', 'bj', 'poker', 'tela'].includes(vista) ? '' : s.k,
+    ['attesa', 'idea', 'comandi'].includes(vista) ? s.cm?.k.split('|', 9).join('|') : '',
+  ].join();
 const disegna = () => {
   const s = schermo;
   if (!s) return;
@@ -87,6 +96,9 @@ const disegna = () => {
           ),
     );
   m.replaceChildren(...parti);
+  const p = pagina(s, vista);
+  if (p !== paginaOra && !(f && document.getElementById(f))) scrollTo(0, 0);
+  paginaOra = p;
   Coperta.guarda(s);
   document.body.classList.toggle('notte', !!s.notte && !modifica);
   missione();

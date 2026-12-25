@@ -79,7 +79,7 @@ const ricevi = async o => {
     else s.salta = salto.v;
   }
   if (s.k !== prima?.k) {
-    bozza = {};
+    bozza = prima?.me ? {} : Bozze.leggi(s);
     if (s.k && s.k !== 'sq') {
       modifica = false;
       nuovo = false;
@@ -94,6 +94,26 @@ const ricevi = async o => {
   if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
   else disegna();
 };
+// quello che si stava scrivendo resta se la pagina si ricarica da sola (iPhone, passando a un’altra app): vale in questa scheda,
+// per la stessa persona e la stessa domanda
+const Bozze = {
+  posto: () => K() + '-bozza',
+  salva() {
+    if (!schermo?.me || !schermo.k) return;
+    const L = Object.entries(bozza).filter(([, v]) => typeof v === 'string');
+    try {
+      sessionStorage.setItem(Bozze.posto(), JSON.stringify([schermo.me.id, schermo.k, Object.fromEntries(L)]));
+    } catch {}
+  },
+  leggi(s) {
+    try {
+      const [chi, k, b] = JSON.parse(sessionStorage.getItem(Bozze.posto())) || [];
+      if (s.me && chi === s.me.id && k === s.k) return b;
+    } catch {}
+    return {};
+  },
+};
+addEventListener('input', Bozze.salva);
 // punti presi o persi: un segno che sale e sparisce
 const presi = n => {
   const e = el('div', { class: `presi ${n < 0 ? 'meno' : ''}`, role: 'status' }, `${n > 0 ? '+' : '−'}${Math.abs(n)}`);
