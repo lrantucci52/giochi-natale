@@ -74,16 +74,22 @@ const SOLO = process.env.SOLO;
       if (R.via.some(x => x.t < 1 || x.t > 94 || (x.f && x.e !== 'gol'))) no.push('minuto o azione');
       const mostrate = R.via.filter(x => !x.f);
       max = Math.max(max, mostrate.length);
-      dura = Math.max(dura, 94 / MINUTI + mostrate.reduce((a, x) => a + DURA[x.e] + 1.3, 0));
+      dura = Math.max(dura, 94 / MINUTI + mostrate.reduce((a, x) => a + DURA[x.e] + SALE + 1.1 + (x.r ? FALLO : 0), 0));
       for (const x of mostrate.slice(0, 3)) {
         const A = camAzione(x);
-        for (let u = -1; u < 6; u += 0.1) {
+        let prima = null;
+        for (let u = A.da; u < 6; u += 0.1) {
           const g = camGente(A, x, u, u),
             q = camPalla(A, u);
+          // l'azione sale: la palla non salta mai da un punto all'altro (sul rigore sì, dietro allo stacco)
+          if (prima && !(x.r && Math.abs(u - STACCO) < 0.12) && Math.hypot(q[0] - prima[0], q[2] - prima[2]) > 2.6)
+            no.push(`la palla salta ${x.e} a ${u.toFixed(1)}`);
+          prima = q;
           if (g.some(o => !Number.isFinite(o.x + o.z + o.salto + o.tuffo)) || q.some(v => !Number.isFinite(v)))
             no.push('posizioni');
           if (Math.abs(q[2]) > CAMPO_W || q[1] < 0) no.push(`palla fuori dal tavolo ${x.e} ${q.map(v => v.toFixed(1))}`);
         }
+        if (camPalla(A, A.da)[0] > 2) no.push('non parte da centrocampo');
         const fine = camPalla(A, TIRO + 0.3);
         if ((x.e === 'gol' || x.e === 'var') !== (fine[0] > CAMPO_L && Math.abs(fine[2]) < PORTA_W && fine[1] < PORTA_H))
           no.push(`${x.e}: la palla finisce in ${fine.map(v => v.toFixed(1))}`);
