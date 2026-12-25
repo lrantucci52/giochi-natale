@@ -67,9 +67,10 @@ const L = require('./lib');
       const prima = await stato();
       await p.evaluate(come => {
         // il telefono spento non manda più niente
-        if (come === 'spento') window.zitto = setInterval(() => (Tel.live[tAda].last = -1e15), 200);
-        if (come === 'spento') Tel.live[tAda].last = -1e15;
-        else S.people[0].tel = null;
+        if (come === 'spento') {
+          window.perso = Tel.perso;
+          Tel.perso = p => p.tel === tAda;
+        } else S.people[0].tel = null;
         render();
       }, come);
       await passa(100);
@@ -77,7 +78,7 @@ const L = require('./lib');
       ok(dopo.avviso, `${g}, telefono ${come}: la TV chiede un telefono`, JSON.stringify(dopo));
       ok(dopo.m === prima.m, `${g}, telefono ${come}: dopo 100 secondi non ha giocato nessuno`, `${prima.m} → ${dopo.m}`);
       await p.evaluate(() => {
-        clearInterval(window.zitto);
+        if (window.perso) Tel.perso = perso;
         S.people[0].tel = tAda;
         Tel.live[tAda].last = Date.now();
         render();
