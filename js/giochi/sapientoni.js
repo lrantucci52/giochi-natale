@@ -66,6 +66,11 @@ const sapParte = R => {
   if (R.pres) d.prn = R.sq[R.t];
   clock(tempoDi('sapientoni') * (R.pres ? 2 : 1));
 };
+// a turno: chi dice se la risposta era giusta. Il primo degli avversari che ha un telefono, a partire da chi gioca dopo
+const sapGiudice = R => {
+  const a = R.sq[R.t];
+  return (okDi('sapientoni') === 'altri' && R.sq.map((_, k) => dopo(R, a, k)).find(i => i !== a && capoTel(i))) || a;
+};
 const sapEsito = (R, i, giusto) => {
   const d = R.d;
   if (giusto) R.pt[i] += d.val;
@@ -149,7 +154,7 @@ G.sapientoni = {
   },
   how: [
     'Scegliete le categorie, oppure tutte insieme: sul tabellone ci sono domande che valgono da 100 a 500.',
-    'Uno sceglie una casella dal suo telefono e risponde a voce, entro {tempo}. Risponde solo lui: poi guarda la risposta e segna se era giusta.',
+    'Uno sceglie una casella dal suo telefono e risponde a voce, entro {tempo}. Risponde solo lui: poi appare la risposta, e chi gioca dopo dice se era giusta.',
     'Poi tocca al prossimo, tra le caselle rimaste. Alla fine tutti hanno avuto lo stesso numero di domande.',
     'Giusto: si prendono i punti. Sbagliato: si perdono, oppure non succede niente. Lo decidete prima di partire.',
     'Se preferite, vale il primo che si prenota: un presentatore vede la risposta e decide, e se uno sbaglia ci provano gli altri. Anche questo si sceglie prima.',
@@ -163,6 +168,13 @@ G.sapientoni = {
   },
   prep: 1,
   telefoni: 1,
+  ok: {
+    scelte: {
+      altri: ['Gli avversari', 'Quando appare la risposta decide chi gioca dopo'],
+      lui: ['Chi risponde', 'Quando appare la risposta lo dice chi ha risposto'],
+    },
+    base: () => 'altri',
+  },
   opz: () => [
     ...(anyTel()
       ? [
@@ -183,6 +195,7 @@ G.sapientoni = {
               S.sapM,
             ),
           ],
+          ...(S.sapM === 'turni' ? [okOpz('sapientoni')] : []),
         ]
       : []),
     [
@@ -381,16 +394,17 @@ G.sapientoni = {
             };
       x.w = q.c;
       if (R.s === 'risp')
-        return tocca
+        return S.sapM === 'turni' && mio && a === sapGiudice(R)
           ? {
               ...x,
-              s: `${d.scade ? 'Tempo! ' : ''}L’avevi detta giusta?`,
+              lib: undefined,
+              s: `${d.scade ? 'Tempo! ' : ''}${a === sceglie ? 'L’avevi detta giusta?' : `${name(sceglie)} l’ha detta giusta?`}`,
               b: [
                 ['sapS', 1, 'Sì', 'ok'],
                 ['sapS', 0, 'No', 'pri'],
               ],
             }
-          : { ...x, s: `L’aveva detta giusta ${name(sceglie)}?` };
+          : { ...x, lib: 1, s: a === sceglie ? `Decide ${name(sapGiudice(R))}.` : `L’aveva detta giusta ${name(sceglie)}?` };
       x.s = d.vince
         ? `${name(d.vince)} guadagna ${sapPt(d.val)}.`
         : R.mal !== 'niente'

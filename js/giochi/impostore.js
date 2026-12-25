@@ -1,7 +1,19 @@
 // Gioco: L’impostore. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/impostore.js.
 // Se gli impostori sono più di uno si vota più volte (S.imp.voti): 'uno' una volta per impostore, 'fine' finché sono tutti fuori o restano
 // tanti quanti gli altri. R.fuori chi è stato votato, R.nv quanti voti fatti, R.pv i punti presi votando giusto, R.poi com'è andato l'ultimo.
+// le categorie dei testi sono tante e strette: qui si scelgono a gruppi
+const TEMI_IMPOSTORE = [
+  ['Cibo e bevande', 'Cibo', 'Bevande'],
+  ['Luoghi', 'Luogo'],
+  ['Persone', 'Mestiere', 'Personaggio'],
+  ['Animali', 'Animale'],
+  ['Oggetti e tecnologia', 'Oggetto', 'Tecnologia e vita online'],
+  ['Situazioni ed eventi', 'Situazioni', 'Evento', 'Attività'],
+  ['Corpo, idee e fenomeni', 'Corpo e sensazioni', 'Concetti', 'Fenomeni'],
+];
+TESTI.impostore.forEach(x => (x.k = TEMI_IMPOSTORE.findIndex(c => c.includes(x.c, 1))));
 G.impostore = {
+  categorie: { nomi: TEMI_IMPOSTORE.map(x => x[0]), nota: '. Le sa anche l’impostore' },
   n: 'L’impostore',
   sub: 'Uno non sa la parola',
   ic: 'hat-glasses',
@@ -11,7 +23,7 @@ G.impostore = {
   tempi: { s: 'Per discutere prima del voto', L: [60, 120, 180], base: 120 },
   how: [
     'Ognuno vede in segreto la stessa parola sul telefono. Tranne l’impostore, che scopre solo di esserlo.',
-    'A turno ognuno dice una sola parola collegata: due giri, uno solo se siete più di 8.',
+    'A turno ognuno dice una sola parola collegata: di solito due giri, uno solo se siete più di 8.',
     'Non si ripete una parola già detta. Poi discutete per {tempo} e si vota.',
     'Se gli impostori sono più di uno si va avanti: chi è fuori non parla e non vota, gli altri dicono un’altra parola e rivotano.',
     'Con «Infiltrato» nessuno sa di bluffare: quasi tutti hanno la stessa parola, qualcuno ne ha una simile, come panettone e pandoro.',
@@ -98,6 +110,15 @@ G.impostore = {
           ]
         : []),
       [
+        'Giri di parole',
+        'Quante parole dice ognuno prima di discutere',
+        seg(
+          'impG',
+          [1, 2, 3].map(x => [x, x]),
+          impGiri(S.imp, n),
+        ),
+      ],
+      [
         'Se scoperto indovina la parola',
         S.imp.vince ? 'Vince da solo: 3 punti a lui, niente a chi l’ha scoperto' : '1 punto a lui, e 1 a chi l’aveva votato',
         seg(
@@ -139,7 +160,7 @@ G.impostore = {
     return R.s === 0
       ? guarda(R, 'impS')
       : R.s === 1
-        ? `${R.nv ? `${big(R.poi, 'l')}${R.fuori.length ? `<div class="row">${mid('Fuori:', 'mu')}${R.fuori.map(i => tag(i)).join('')}</div>` : ''}${mid('Non è finita. Un’altra parola a testa, nuova. Comincia', 'mu')}` : mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.nv || R.ps.length > 8 ? 'un giro solo' : 'per due giri'}.${R.boh ? ` ${R.reg.inf ? 'Quanti infiltrati ci sono' : 'Quanti impostori ci sono'}, lo scoprite alla fine.` : two ? ` ${R.reg.inf ? 'Gli infiltrati' : 'Gli impostori'} sono ${R.imp.length}${R.fuori.some(i => R.imp.includes(i)) ? `, ne ${impResta(R).length === 1 ? 'resta uno' : `restano ${impResta(R).length}`}` : ''}.` : ''}`)}${btn('timer', `Giri finiti: ${aParole(tempoDi('impostore'))} per discutere`, 'pri', tempoDi('impostore'))}`
+        ? `${R.nv ? `${big(R.poi, 'l')}${R.fuori.length ? `<div class="row">${mid('Fuori:', 'mu')}${R.fuori.map(i => tag(i)).join('')}</div>` : ''}${mid('Non è finita. Un’altra parola a testa, nuova. Comincia', 'mu')}` : mid('Una parola a testa. Comincia', 'mu')}${big(N(R.first))}${mid(`Poi si va in senso orario, ${R.nv ? 'un giro solo' : ['', 'un giro solo', 'per due giri', 'per tre giri'][impGiri(R.reg, R.ps.length)]}.${R.boh ? ` ${R.reg.inf ? 'Quanti infiltrati ci sono' : 'Quanti impostori ci sono'}, lo scoprite alla fine.` : two ? ` ${R.reg.inf ? 'Gli infiltrati' : 'Gli impostori'} sono ${R.imp.length}${R.fuori.some(i => R.imp.includes(i)) ? `, ne ${impResta(R).length === 1 ? 'resta uno' : `restano ${impResta(R).length}`}` : ''}.` : ''}`)}${btn('timer', `Giri finiti: ${aParole(tempoDi('impostore'))} per discutere`, 'pri', tempoDi('impostore'))}`
         : R.s === 1.5
           ? `${mid(`Chi è ${uno}?`)}${time()}${row(btn('impA', 'Si vota', 'pri'))}`
           : R.s === 2
@@ -286,6 +307,7 @@ const IMP_REGOLA_INF =
   'Quasi tutti hanno la stessa parola, qualcuno ne ha una simile e non lo sa: per esempio panettone e pandoro. Ognuno dice una sola parola collegata alla sua, poi si vota chi ha quella diversa.';
 // quanti impostori: li sceglie chi prepara la partita, se no 1 fino a 8 persone, 2 fino a 15, poi 3
 const impMax = n => Math.max(1, Math.min(4, Math.floor((n - 1) / 3))),
+  impGiri = (r, n) => r.g || (n > 8 ? 1 : 2), // se non si è scelto: due giri, uno solo in tanti
   impQuanti = n => Math.min(impMax(n), (S.imp.n > 0 && S.imp.n) || (n > 15 ? 3 : n > 8 ? 2 : 1));
 
 /* azioni dei pulsanti */
@@ -296,6 +318,9 @@ Object.assign(ACT, {
   },
   impN: v => {
     S.imp.n = +v;
+  },
+  impG: v => {
+    S.imp.g = +v;
   },
   impL: v => {
     S.imp.vince = +v;
