@@ -310,7 +310,7 @@ const bjScena = (R, t) => {
     cx = t.w / 2,
     f = Math.max(26, Math.min(c * 0.72, 4.4 * rem)),
     // in tanti, o su uno schermo piccolo, il nome sta sopra le fiches
-    stretti = n > 7 || posto < 8 * rem,
+    stretti = posto < 14 * rem,
     // la cifra accanto alla puntata: a sinistra per l'ultimo a destra, sopra quando i posti sono stretti
     quanto = (v, x, ora) =>
       // in dieci su un telefono le cifre si toccherebbero: si legge solo quella di chi gioca
@@ -393,6 +393,8 @@ const bjScena = (R, t) => {
         x: p.x,
         y,
         k: 'fic',
+        // i mucchietti accanto non si toccano
+        s: Math.min(1, (posto * 0.9) / (f * 2.2)),
         h: Fiches.mucchio(R.fi[i]),
         z: 5,
         da: R.p === 'inizio' ? { x: cx, y: yb } : { x: p.x, y: p.y },

@@ -161,7 +161,7 @@ const tavoloView = (R, lato) =>
   `<div class="tavolo"><div class="panno" id="panno"></div><div class="tavlato">${lato}</div></div>`;
 const turnoT = (R, t = 'Tocca a') => {
   const id = R.po[R.t];
-  return `<div class="tavturno">${av(id)}<p><small>${t}</small><b>${N(id)}</b></p>${robot(id) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
+  return `<div class="tavturno">${av(id)}<p><small>${t}</small><b class="${name(id).length > 9 ? 'lungo' : ''}">${N(id)}</b></p>${robot(id) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
 };
 // le carte di chi gioca senza telefono: coperte finché non le chiede
 const manoTv = (R, a, carte, si = carte) => {

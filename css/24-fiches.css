@@ -84,7 +84,7 @@
 .chi.stretta {
   flex-direction: column;
   gap: 0;
-  max-width: var(--posto);
+  max-width: calc(var(--posto) - 0.6rem);
   padding: 0.3rem 0.6rem;
   border-radius: var(--r-m);
 }

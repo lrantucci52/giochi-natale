@@ -104,6 +104,7 @@ node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del g
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
+node tests/posti.js                          Poker e blackjack a tavolo pieno: nessuno copre il vicino
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
