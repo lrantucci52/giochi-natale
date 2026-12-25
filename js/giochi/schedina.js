@@ -132,9 +132,9 @@ const schBeve = R => {
 const schVoce = R => R.man || chiVota(R.b).find(i => !tel(i) && !(i in R.b.v));
 const schMia = (R, i) => R.boz[i] || R.b.v[i] || R.m.map(() => '');
 const schPalette = () => (S.sch.g ? [Sch.SEGNI, Sch.RETI] : [Sch.SEGNI]);
-const schFacce = (R, k, e) => {
+const schFacce = (R, k, e, una) => {
   const L = schGioca(R).filter(i => R.gio[i][k] === e),
-    max = 2;
+    max = una || (L.length > 2 && R.m[k].q[e] >= 10) ? 1 : 2; // una quota a due cifre prende il posto di una faccia
   return L.length
     ? `<span class="tifosi">${L.slice(0, max).map(av).join('')}${L.length > max ? `<small>+${L.length - max}</small>` : ''}</span>`
     : '';
@@ -151,11 +151,11 @@ const schScheda = (R, k) => {
         ? voce
           ? `<button data-a="schP" data-v="${k}|${e}" aria-pressed="${mia[k] === e}" aria-label="${esc(m.c)} contro ${esc(m.o)}: ${Sch.ESITI[e].n}, quota ${Sch.scrivi(m.q[e])}"><b>${Sch.ESITI[e].n}</b><span>${Sch.scrivi(m.q[e])}</span></button>`
           : `<div><b>${Sch.ESITI[e].n}</b><span>${Sch.scrivi(m.q[e])}</span></div>`
-        : `<div class="${Sch.ESITI[e].ok(...ora) ? 'si' : ''}"><b>${Sch.ESITI[e].n}</b><span>${Sch.scrivi(m.q[e])}</span>${schFacce(R, k, e)}</div>`,
-    righe = schPalette()
-      .map((L, i) => (R.b || !i ? L : L.filter(e => schGioca(R).some(p => R.gio[p][k] === e))))
-      .filter(L => L.length);
-  return `<section class="schpart" data-k="${k}"><p class="sqd2">${Sch.maglia(m.cc[0])}${nome(0)}${ora ? `<b class="ris cifre">${ora[0]}<i>-</i>${ora[1]}</b>` : '<span class="contro">contro</span>'}${nome(1)}${Sch.maglia(m.cc[1])}</p>${righe.map(L => `<div class="schq" style="--n:${L.length}">${L.map(casella).join('')}</div>`).join('')}</section>`;
+        : `<div class="${Sch.ESITI[e].ok(...ora) ? 'si' : ''}"><b>${Sch.ESITI[e].n}</b>${dopo.length ? '' : `<span>${Sch.scrivi(m.q[e])}</span>`}${schFacce(R, k, e, dopo.length ? 1 : 0)}</div>`,
+    // in partita sta tutto su una riga: con più di tre caselle la quota lascia il posto a chi l’ha giocata
+    dopo = Sch.RETI.filter(e => S.sch.g && !R.b && schGioca(R).some(p => R.gio[p][k] === e)),
+    righe = R.b ? schPalette() : [[...Sch.SEGNI, ...dopo]];
+  return `<section class="schpart" data-k="${k}"><p class="sqd2">${Sch.maglia(m.cc[0])}${nome(0)}${ora ? `<b class="ris cifre">${ora[0]}<i>-</i>${ora[1]}</b>` : '<span class="contro">contro</span>'}${nome(1)}${Sch.maglia(m.cc[1])}</p>${righe.map(L => `<div class="schq ${dopo.length ? 'fitta' : ''}" style="--n:${L.length}">${L.map(casella).join('')}</div>`).join('')}</section>`;
 };
 // chi vincerebbe se finisse adesso
 const schCassa = R => {

@@ -349,7 +349,10 @@ const T = (n, v, x = '') => (v ? ok++ : L.err.push(n), console.log(v ? ' ok' : '
                   r.push(`${d}: «${x.innerText.slice(0, 30)}» ${x.scrollWidth}>${x.clientWidth}`);
             };
           alta('punta');
-          for (const i of chiVota(S.R.b)) S.R.b.v[i] = G.schedina.finta(S.R);
+          // il caso peggiore: quote a due cifre, e ogni casella giocata da tanti
+          S.R.m.forEach(m => (m.q[2] = 48.88));
+          const caselle = schPalette().flat();
+          for (const i of chiVota(S.R.b)) S.R.b.v[i] = S.R.m.map(() => caselle[rnd(caselle.length)]);
           chiudiVoto();
           render({});
           alta('gioca');

@@ -202,6 +202,25 @@
 .schdx .schq > .si > b {
   color: #fff;
 }
+.schdx .fitta {
+  gap: 0.3rem;
+}
+.schdx .fitta > * {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+  min-height: 3rem;
+  padding: 0.2rem 0.1rem;
+  font-size: max(11px, 0.85rem);
+  white-space: nowrap;
+}
+.schdx .fitta .tifosi {
+  margin: 0;
+  min-height: 1.5rem;
+}
+.schdx .fitta .tifosi small {
+  margin-left: 0.15rem;
+}
 .schdx.n5 {
   gap: 0.5rem;
 }
