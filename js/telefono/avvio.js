@@ -45,19 +45,19 @@ const avvio = async () => {
   setInterval(() => {
     if (!host || prenota) manda(prenota);
   }, 2000);
-  setTimeout(() => {
-    if (!visto && !scrive()) {
-      m.className = 'c';
-      m.replaceChildren(
-        el('h1', {}, 'Non trovo la TV'),
-        el(
-          'p',
-          { class: 's' },
-          'Controlla che sul computer i giochi siano aperti e che il codice sia quello giusto. Continuo a provare da solo.',
-        ),
-      );
-    }
-  }, 15000);
+  // se si sta scrivendo il nome si aspetta che abbia finito
+  const manca = () => {
+    if (visto) return;
+    if (scrive()) return setTimeout(manca, 2000);
+    m.className = 'c';
+    m.replaceChildren(
+      el('h1', {}, 'Non trovo la TV'),
+      el('p', { class: 's' }, 'Controlla che sul computer i giochi siano aperti. Continuo a provare da solo.'),
+      el('p', { class: 's' }, `Il codice usato è ${codice.slice(0, 4)} ${codice.slice(4)}.`),
+      el('button', { class: 'btn', on: { click: () => chiediCodice('Cambia codice') } }, 'Cambia codice'),
+    );
+  };
+  setTimeout(manca, 15000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       risveglia();

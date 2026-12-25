@@ -25,6 +25,39 @@ const persona = (t, z, c, x) => {
   else f.textContent = t[0];
   return el('button', { class: 'faccia', ...x }, f, el('b', {}, t));
 };
+// un nome tra cinquanta: si scrive e restano solo le facce giuste. Resta su questo telefono, sulla TV non cambia niente
+const cercaFacce = L => {
+  const pulito = t =>
+      t
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, ''),
+    vuoto = el('p', { class: 's' }, 'Nessuno con questo nome.'),
+    filtra = () => {
+      const q = pulito((bozza.cerca || '').trim());
+      let n = 0;
+      for (const f of L) n += !(f.hidden = !pulito(f.lastChild.textContent).includes(q));
+      vuoto.hidden = !!n;
+    },
+    i = el('input', {
+      id: 'cerca',
+      type: 'text',
+      placeholder: 'Cerca un nome',
+      autocomplete: 'off',
+      enterkeyhint: 'done',
+      'aria-label': 'Cerca un nome',
+      on: {
+        input: () => {
+          bozza.cerca = i.value;
+          filtra();
+        },
+        keydown: e => e.key === 'Enter' && i.blur(),
+      },
+    });
+  i.value = bozza.cerca || '';
+  filtra();
+  return [i, vuoto];
+};
 Object.assign(V, {
   // la scelta del personaggio segreto tra i 50 della TV
   personaggio: s => {
@@ -50,24 +83,22 @@ Object.assign(V, {
           'Ne voglio un altro',
         ),
       ];
+    const facce = s.o.map(k =>
+      persona(nome(k), ...dati(k), {
+        on: {
+          click: () => {
+            vibra(15);
+            bozza = {};
+            rispondi(k);
+          },
+        },
+      }),
+    );
     return [
       el('h1', {}, 'Il personaggio segreto'),
       el('p', { class: 's' }, 'Sono gli stessi della TV. Scegline uno senza dirlo.'),
-      el(
-        'div',
-        { class: 'facce' },
-        ...s.o.map(k =>
-          persona(nome(k), ...dati(k), {
-            on: {
-              click: () => {
-                vibra(15);
-                bozza = {};
-                rispondi(k);
-              },
-            },
-          }),
-        ),
-      ),
+      ...cercaFacce(facce),
+      el('div', { class: 'facce' }, ...facce),
     ];
   },
   // la scacchiera della partita: m = se ne toccano quanti si vuole e poi «Fatto», se no uno solo

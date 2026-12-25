@@ -49,6 +49,29 @@ const T = (n, c, x = '') => {
     for (let q = 0; q < 40 && (await J(() => S.people.length)) <= i; q++) await att(100);
   }
   T('sei telefoni dentro', await fino(() => S.people.length === 6));
+  // il libretto delle regole si apre al primo tocco, anche con una risposta scritta a metà, e si torna indietro
+  await J(() => {
+    S.sound = false;
+    window.__v = S.view;
+    start('completa');
+    if (S.R.s === 'prima') ACT.avvia();
+    ACT.voti();
+    render();
+  });
+  await F[0].waitForSelector('#m textarea, #m input');
+  await F[0].fill('#m textarea, #m input', 'La mia bozza');
+  await F[0].click('.libro');
+  T(
+    'le regole si aprono dal telefono',
+    await F[0].waitForSelector('.regolam h2, .regolam h1', { timeout: 6000 }).then(
+      () => true,
+      () => false,
+    ),
+  );
+  await F[0].locator('.btn', { hasText: 'Torna al gioco' }).click();
+  T('e la risposta a metà è ancora lì', (await F[0].inputValue('#m textarea, #m input')) === 'La mia bozza');
+  await J(() => (ACT.go('home'), (S.view = __v), render()));
+  await att(400);
   // nome doppio
   const g = await L.phone(b, cod, 'x', { bot: false });
   await entra(g, 'marco');

@@ -209,6 +209,7 @@ const Tel = {
       if (gioca) G[R.g].letto?.(R, gioca, m.k);
       return;
     }
+    if (['cmd', 'guida'].includes(m.t) && inPrestito(id)) return; // lo ha in mano un altro
     if (m.t === 'cmd') return Comando.fa(id, m);
     if (m.t === 'guida') {
       // i co-admin li sceglie l'admin; ognuno può smettere
@@ -359,13 +360,14 @@ const Tel = {
   foto(tid) {
     const s = Tel.schermo(tid),
       pid = S.phones[tid].pid,
-      mis = pid && misTel(pid);
+      altrui = pid && inPrestito(pid),
+      mis = pid && !altrui && misTel(pid);
     if (mis) s.mis = mis;
     if (pid && inPausa()) s.pa = puoRiprendere(pid) ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
     const orologio = pid && S.view === 'game' && !shotOn && S.R.end && s.v !== 'attesa' && !s.f && $('#clock');
     if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];
-    if (pid && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
+    if (pid && !altrui && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
         ...Comando.schermata(),
         ad: Comando.admin() === pid ? 1 : 0,

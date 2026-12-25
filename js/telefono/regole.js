@@ -4,7 +4,7 @@ const regPronte = () => {
   if (regCarico) return regCarico === 2;
   regCarico = 1;
   const x = document.createElement('script');
-  x.src = $('#pregole').href;
+  x.src = $('#pregole')?.href || 'pronti/regole.js';
   x.onload = () => {
     regCarico = 2;
     disegna();
@@ -27,7 +27,6 @@ const libretto = () => {
       click: () => {
         modifica = modifica === 'regole' ? false : 'regole';
         disegna();
-        scrollTo(0, 0);
       },
     },
   });
