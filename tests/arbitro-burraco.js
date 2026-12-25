@@ -55,6 +55,8 @@ const L = require('./lib');
               }
               if (buchi.length > 1 || resta.length !== buchi.length || !resta.every(w)) continue;
               if (n === buchi.length) continue;
+              // pagat: l'asso sta sotto il due o sopra il re, due assi nella stessa scala no
+              if (C.filter(c => val(c) === 1).length > 1) continue;
               // con le sole matte (due e jolly) non è un gioco
               if (C.every(w)) continue;
               const sp = buchi.length;
