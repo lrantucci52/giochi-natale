@@ -107,6 +107,7 @@ const GUIDA = {
     'A turno si tocca una casella e si spara. Vince chi affonda tutta la flotta.',
   ],
   schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
+  slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
   cavalli: ['Punta su un cavallo. Quello che vince meno spesso vale più punti.', 'TV: Poi si corre, e si fa il tifo.'],
   bomba: [
     'Hai la bomba: di’ una cosa della categoria, poi tocca «Passa».',

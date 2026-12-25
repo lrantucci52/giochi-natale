@@ -35,8 +35,8 @@ const votato = (id, v) => {
   }
   if (b.type === 'meme' && !(v = Scritte.pulisci(v))) return false;
   if (b.type === 'numero' && !Number.isFinite((v = +v))) return false;
-  // una risposta con la forma che vuole il gioco (la schedina): vale(R, risposta) la controlla e la restituisce
-  if (G[S.R.g].vale && (v = G[S.R.g].vale(S.R, v)) === undefined) return false;
+  // una risposta con la forma che vuole il gioco (la schedina, la slot): vale(R, risposta, chi) la controlla e la restituisce
+  if (G[S.R.g].vale && (v = G[S.R.g].vale(S.R, v, id)) === undefined) return false;
   const gia = id in b.v,
     w = chiVota(b);
   b.v[id] = v;
