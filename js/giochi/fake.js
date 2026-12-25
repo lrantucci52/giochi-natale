@@ -127,7 +127,7 @@ const fakQr = u => {
 const fakSpiega = d => (d.x ? d.x : 'L’abbiamo inventata noi.');
 const fakFonte = d =>
   d.u
-    ? `<div class="fonte">${fakQr(d.u)}<span><small>${d.v ? 'Leggi l’articolo' : 'Leggi la smentita'}</small><b>${esc(d.da)}</b></span></div>`
+    ? `<div class="articolo">${fakQr(d.u)}<span><small>${d.v ? 'Leggi l’articolo' : 'Leggi la smentita'}</small><b>${esc(d.da)}</b></span></div>`
     : '';
 const fakTimbro = d => `<b class="timbro ${d.v ? 'vera' : 'falsa'}">${d.v ? 'Vera' : d.u ? 'Bufala famosa' : 'Fake'}</b>`;
 G.fake = {
@@ -192,24 +192,25 @@ G.fake = {
       ris = R.s === 'ris',
       tot = triVotano().length,
       n = Object.keys(R.v).length,
-      quanti = k => (ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''),
-      testa = `<p class="mid mu">${R.q + 1} di ${R.L.length}${tre ? '. Una sola è falsa: quale?' : ''}</p>`,
+      conta = k => Object.values(R.v).filter(v => v === k).length,
+      testa = `<p class="mid mu">${R.q + 1} di ${R.L.length}${tre ? (ris ? '' : '. Una sola è falsa: quale?') : ris && n ? `. Vera ${conta(0)}, Fake ${conta(1)}` : ''}</p>`,
       corpo = tre
         ? `<div class="titoli ${ris ? 'ris' : ''}">${R.o
             .map(
               (x, k) =>
-                `<div class="${ris && !x ? 'giusta' : ''}"><p class="testat"><b>${'ABC'[k]}</b>${ris ? fakTimbro(L[x]) : ''}${quanti(k)}</p><p class="titolo">${esc(L[x].t)}</p>${ris ? `<p class="perche">${esc(fakSpiega(L[x]))}</p>${fakFonte(L[x])}` : ''}</div>`,
+                `<div class="${ris && !x ? 'giusta' : ''}"><p class="testat"><b>${'ABC'[k]}</b>${ris ? fakTimbro(L[x]) : ''}${ris && tot ? `<i>${conta(k) || ''}</i>` : ''}</p><p class="titolo">${esc(L[x].t)}</p>${ris ? `<div class="verita"><p class="perche">${esc(fakSpiega(L[x]))}</p>${fakFonte(L[x])}</div>` : ''}</div>`,
             )
             .join('')}</div>`
-        : `<div class="notizia"><p class="titolo">${esc(L[0].t)}</p>${ris ? `<div class="dietro">${fakTimbro(L[0])}<p class="perche">${esc(fakSpiega(L[0]))}</p>${fakFonte(L[0])}</div>` : ''}</div><div class="quattro verafalsa ${ris ? 'ris' : ''}">${[
-            ['Vera', '#1f7a35'],
-            ['Fake', '#c42b30'],
-          ]
-            .map(
-              ([t, c], k) =>
-                `<div class="${ris && k === R.giu ? 'giusta' : ''}" style="--h:${c}">${ico(k ? 'x' : 'check')}<span>${t}</span>${quanti(k)}</div>`,
-            )
-            .join('')}</div>`;
+        : `<div class="notizia ${ris ? 'ris' : ''}"><p class="titolo">${esc(L[0].t)}</p>${ris ? `<div class="verita">${fakTimbro(L[0])}<p class="perche">${esc(fakSpiega(L[0]))}</p>${fakFonte(L[0])}</div>` : ''}</div>${
+            ris
+              ? ''
+              : `<div class="quattro verafalsa">${[
+                  ['check', 'Vera', '#1f7a35'],
+                  ['x', 'Fake', '#c42b30'],
+                ]
+                  .map(([i, t, c]) => `<div style="--h:${c}">${ico(i)}<span>${t}</span></div>`)
+                  .join('')}</div>`
+          }`;
     return `${testa}${corpo}${
       ris
         ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
@@ -244,7 +245,7 @@ G.fake = {
               : R.v[id] === R.giu
                 ? `Giusta! +${R.presi[id]}, sei a ${R.pt[id]}`
                 : 'Sbagliata',
-            sp: tre ? 'La falsa: ' + fakSpiega(L[0]) : fakSpiega(L[0]),
+            sp: fakSpiega(L[0]),
             link: ordine.flatMap((d, k) =>
               d.u ? [[(d.v ? 'Leggi l’articolo' : 'Leggi la smentita') + (tre ? ' ' + 'ABC'[k] : ''), d.u, d.da]] : [],
             ),

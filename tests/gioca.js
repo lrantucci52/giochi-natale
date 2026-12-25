@@ -459,6 +459,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await att(250);
       return 'attesa';
     }
+    // i quiz: si lascia ai telefoni il tempo di rispondere, prima di toccare «Mostra la risposta»
+    if (['trivia', 'lingua', 'fake'].includes(g) && st.s === 'dom' && NT && Math.random() < 0.85) {
+      await att(250);
+      return 'attesa';
+    }
     // Nomi, cose e città: chi ha il telefono scrive e vota da solo; per gli altri si segnano i punti sulla TV
     if (
       g === 'nomi' &&

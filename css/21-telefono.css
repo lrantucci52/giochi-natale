@@ -843,6 +843,7 @@ h1.dom {
 }
 a.btn {
   gap: 8px;
+  color: var(--tx);
   text-decoration: none;
 }
 a.btn small {
