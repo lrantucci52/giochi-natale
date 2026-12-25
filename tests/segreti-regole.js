@@ -180,6 +180,17 @@ module.exports = () => {
       R.s < 3
         ? parola(R, [...(tabuPorta(R)?.su || []), ...S.people.filter(p => p.team !== R.team).map(p => p.id)], 'tabu', ['t'])
         : [],
+    // le domande ancora da fare, con la risposta, le vede solo chi legge
+    raffica: R =>
+      R.s < 3 && R.cat != null
+        ? R.coda.flatMap(k =>
+            ['t', 'c'].map(c => ({
+              che: c === 't' ? 'la domanda' : 'la risposta',
+              vede: rafPorta(R)?.su || [],
+              fa: () => testo(TESTI.raffica[R.L[k]], c),
+            })),
+          )
+        : [],
     mimi: R =>
       R.s < 3
         ? parola(

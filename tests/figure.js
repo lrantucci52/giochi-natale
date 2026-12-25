@@ -32,6 +32,10 @@ const F = {
     ['megaphone', 180, 190, 235, -10],
     ['zipper-mouth_face', 365, 240, 270, 8],
   ],
+  raffica: [
+    ['stopwatch', 200, 215, 285, -8],
+    ['speech_balloon', 390, 205, 230, 8],
+  ],
   mimi: [
     ['performing_arts', 215, 210, 290, -8],
     ['shushing_face', 395, 255, 220, 8],

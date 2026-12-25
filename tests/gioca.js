@@ -547,6 +547,17 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       const x = R([...has('mimX'), ...has('mimZ')]);
       if (x) return void (await click(x[0], x[1]));
     }
+    // Otto al volo e Tutto sbagliato: chi legge segna dal telefono; ogni tanto lo fa il computer
+    if (['raffica', 'rovescio'].includes(g) && st.s === 2 && Math.random() < 0.95) {
+      const x = R([...has('rafE1'), ...has('rovE')]);
+      if (x && Math.random() < 0.6) await click(x[0], x[1]);
+      else await att(200);
+      return;
+    }
+    if (g === 'raffica' && st.s === 3 && Math.random() < 0.3) {
+      const x = R(has('rafX'));
+      if (x) return void (await click(x[0], x[1]));
+    }
     if (g === 'conosci' && st.s === 3 && Math.random() < 0.6) {
       const x = R(has('conosciT'));
       if (x) await click(x[0], x[1]);
@@ -728,6 +739,10 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           'altroA',
           'ocaC',
           'tabuC',
+          'rafX',
+          'rafAltra',
+          'rafU',
+          'rovU',
           'mimX',
           'mimZ',
           'probN',

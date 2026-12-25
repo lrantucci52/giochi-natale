@@ -113,6 +113,11 @@ const MOMENTI = {
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],
   ],
+  raffica: [
+    [`R.s===0&&R.cat==null`, `!!m.querySelector('.catego')`],
+    [`R.s===2&&R.e.filter(Boolean).length>2`, `!!m.querySelector('.segna')`],
+    [`R.s===3&&rafPunti(R)>4`, null],
+  ],
   mimi: [
     [`R.s===2`, `!!m.querySelector('.parola')`],
     [`R.s===3`, null],

@@ -175,7 +175,7 @@ G.raffica = {
     if (R.s === 0 && R.cat == null)
       return `<div class="rafturno">${chi}${mid(R.sceglie ? `La categoria la sceglie <b>${N(R.ps[0])}</b>` : R.aSq ? 'Scegliete una categoria' : 'Scegli una categoria')}</div>${rafSchede(R)}${Object.values(R.giri).some(Boolean) ? classT(R, 8) : ''}`;
     if (R.s === 0)
-      return `${chi}${nome}${cast(['Legge'])}${portaView(rafPorta(R), '')}${btn('rafVia', R.resto ? 'Si riprende' : `Via, ${aParole(tempoDi('raffica'))}`, 'pri')}${R.resto ? '' : btn('rafAltra', 'Cambia categoria', 'sm')}`;
+      return `${chi}${nome}${cast(['Legge'])}${leggeView(R, rafPorta(R))}${btn('rafVia', R.resto ? 'Si riprende' : `Via, ${aParole(tempoDi('raffica'))}`, 'pri')}${R.resto ? '' : btn('rafAltra', 'Cambia categoria', 'sm')}`;
     if (R.s === 1) return `${chi}${nome}${count()}`;
     if (R.s === 2)
       return `<div class="rafturno">${chi}${nome}</div>${time()}${rafRiga(R)}${R.scorsa == null ? mid(`Legge <b>${N(R.ps[0])}</b>`, 'mu') : rafScritta(R, R.scorsa)}${row(btn('rafE1', 'Giusta', 'ok', 'si'), btn('rafE1', 'Sbagliata', '', 'no'), R.coda.length > 1 ? btn('rafE1', 'Passo', '', 'passo') : '', R.prima ? altro(btn('rafU', ico('undo-2') + 'Annulla l’ultima', 'sm')) : '')}`;
@@ -214,7 +214,7 @@ G.raffica = {
     return {
       v: 'leggi',
       k: `ra${R.id}.${R.q}.${R.mosse}`,
-      n: `${R.e.filter(Boolean).length + 1} di ${R.L.length}`,
+      n: `${k + 1} di ${R.L.length}`,
       t: x.t,
       c: x.c,
       b: [

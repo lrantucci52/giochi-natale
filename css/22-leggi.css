@@ -82,3 +82,7 @@ main.leggo {
   background: color-mix(in srgb, var(--h) 82%, #000);
   color: #fff;
 }
+.catego .icona .i {
+  width: 24px;
+  height: 24px;
+}

@@ -33,6 +33,9 @@ const classTView = (R, nota = '') =>
       ? `<div class="vinceT">${R.aSq || R.w.length > 3 ? '' : `<span class="facce">${R.w.map(av).join('')}</span>`}${mid(R.w.length > 1 ? 'Pareggio tra' : R.aSq ? 'Vince la squadra' : 'Vince', 'mu')}${big(NN(R.w))}${mid(`${punti(R.pt[R.w[0]])}${R.w.length < 2 && pariT(R, R.w[0]) ? ', e meno tempo degli altri' : ''}`, 'mu')}</div>`
       : big('Nessuno ha fatto punti', 'l')
   }${nota}${ordineT(R).length > 1 ? classT(R) : ''}${again('Altra partita')}`;
+// dove sono le domande: sul telefono di chi legge, o su quello che gli hanno prestato
+const leggeView = (R, f) =>
+  f ? avviso(f.presta ? `Domande e risposte arrivano sul telefono di <b>${N(f.presta)}</b>: passalo a ${N(R.ps[0])}` : `Domande e risposte sono solo sul telefono di <b>${N(R.ps[0])}</b>`, 'smartphone') : '';
 const classTMio = (R, id) => {
   if (R.s !== 9) return null;
   const io = T(id) ? id : R.aSq ? P(id)?.team : id;

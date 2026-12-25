@@ -86,6 +86,11 @@ const GUIDA = {
     'Per quella cifra lo faresti? Rispondi in segreto.',
     'TV: 1 punto a chi sta con la maggioranza. Qualcuno dell’altra parte spiega perché.',
   ],
+  raffica: [
+    'Quando tocca a te scegli una categoria: otto domande, un tempo solo.',
+    'Un altro legge ad alta voce. Vede anche la risposta e segna giusta o sbagliata.',
+    'TV: Finito il tempo si vedono tutte le risposte. 1 punto per ogni giusta.',
+  ],
   tabu: [
     'Fai indovinare la parola alla tua squadra senza dire le cinque vietate.',
     'Gli avversari vedono la stessa carta: se te ne scappa una toccano «Taboo!».',
