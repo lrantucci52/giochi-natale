@@ -28,7 +28,12 @@ const pannelloPok = s => {
       'div',
       { class: 'segnali pokpronte' },
       ...s.pr.map(([t, n]) =>
-        el('button', { class: 'btn sm2', 'aria-pressed': Pok.n === n, on: { click: () => metti(n) } }, el('b', {}, t), el('small', {}, n)),
+        el(
+          'button',
+          { class: 'btn sm2', 'aria-pressed': Pok.n === n, on: { click: () => metti(n) } },
+          el('b', {}, t),
+          el('small', {}, n),
+        ),
       ),
     ),
     el(

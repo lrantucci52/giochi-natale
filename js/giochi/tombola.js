@@ -60,6 +60,36 @@ const tomBuone = (R, id, g, k, u) => {
   if (R.liv >= 4) return !gia.includes(k + '.*') && segnati(g, u, 4) >= 15 ? [k + '.*'] : [];
   return [0, 1, 2].filter(x => si(x) >= PASSI[R.liv] && !(S.tomR && gia.includes(`${k}.${x}`))).map(x => `${k}.${x}`);
 };
+// dalla quaterna in poi: i numeri che farebbero vincere una persona al prossimo colpo
+const tomMancano = (R, id) => {
+  if (!R.q || R.liv < 2 || R.s !== 'gioco') return [];
+  const u = new Set(R.u),
+    si = new Set();
+  cartelle(R, id).forEach((g, k) => {
+    for (const n of g) if (n && !u.has(n) && tomBuone(R, id, g, k, new Set(u).add(n)).length) si.add(n);
+  });
+  return [...si].sort((a, b) => a - b);
+};
+const tomIl = n => ([1, 8, 11].includes(n) || (n > 79 && n < 90) ? 'l’' : 'il ') + n;
+const tomTiManca = L =>
+  !L.length
+    ? ''
+    : L.length > 4
+      ? 'Ti manca un numero solo!'
+      : L.length > 1
+        ? `Ti basta uno tra ${L.slice(0, -1).join(', ')} e ${L.at(-1)}`
+        : `Ti manca solo ${tomIl(L[0])}!`;
+// sulla TV si dice quanti sono, mai chi
+const tomQuasi = R => {
+  const n = conTel(here()).filter(p => tomMancano(R, p.id).length).length;
+  return !n
+    ? ''
+    : n === here().length
+      ? 'A tutti manca un numero!'
+      : n > 1
+        ? `A ${n} di voi manca un numero`
+        : 'A uno di voi manca un numero';
+};
 const tomNomi = () => (S.tomB ? [...TOMBOLA, 'Tombolino'] : TOMBOLA);
 const tomVoce = n => {
   if (!S.voce || !S.sound || !self.speechSynthesis) return;
@@ -187,7 +217,7 @@ G.tombola = {
           : ''
       }${mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu')}${pick(L)}${row(n ? btn('tomOk', tomNomi()[R.liv + 1] ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
     }
-    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${tomNomi()[R.liv]} con la cartella di carta`, 'sm')}`;
+    return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${R.q && R.liv > 1 ? `<p class="quasi">${tomQuasi(R) || '&nbsp;'}</p>` : ''}${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${btn('tomC', `${tomNomi()[R.liv]} con la cartella di carta`, 'sm')}`;
   },
   tel: (R, id) => {
     if (!R.q || R.s === 'set')
@@ -200,6 +230,7 @@ G.tombola = {
       t: R.s === 'fine' ? 'Partita finita' : `Si gioca per: ${tomNomi()[R.liv].toLowerCase()}`,
       w: tomNomi().filter((_, i) => R.w[i]?.includes(id)),
       ora: R.s === 'vinto' && R.sel.includes(id) ? tomNomi()[R.liv] : '',
+      m: tomTiManca(tomMancano(R, id)),
     };
   },
   uscito: () => {},

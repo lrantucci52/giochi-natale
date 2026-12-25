@@ -254,5 +254,17 @@ TESTI.mai = [
   {"t": "Non sono mai caduto davanti a tutti in modo ridicolo", "l": "s"},
   {"t": "Non ho mai aperto la porta di un bagno con qualcuno seduto dentro", "l": "s"},
   {"t": "Non mi sono mai fatto leggere le carte o la mano", "l": "s"},
-  {"t": "Non ho mai fatto una seduta spiritica", "l": "s"}
+  {"t": "Non ho mai fatto una seduta spiritica", "l": "s"},
+  {"t": "Non ho mai passato il Capodanno a dormire, dicendo a tutti che ero a una festa", "l": "s"},
+  {"t": "Non mi sono mai ubriacato davanti ai parenti al cenone", "l": "s"},
+  {"t": "Non ho mai baciato qualcuno a mezzanotte di Capodanno solo perché era lì vicino", "l": "h"},
+  {"t": "Non ho mai mandato gli auguri a un ex, sperando in una risposta", "l": "s"},
+  {"t": "Non ho mai ricevuto un regalo da qualcuno e inventato che il suo «deve ancora arrivare»", "l": "s"},
+  {"t": "Non ho mai aperto di nascosto un regalo per poi richiudere il pacco", "l": "s"},
+  {"t": "Non ho mai fatto sesso a casa dei miei con i parenti a tavola di là", "l": "h"},
+  {"t": "Non ho mai fatto la cacca a casa di una persona appena conosciuta, sperando che non si sentisse", "l": "s"},
+  {"t": "Non ho mai riletto una chat vecchia alle due di notte, facendomi male da solo", "l": "s"},
+  {"t": "Non ho mai provato davanti allo specchio il discorso per lasciare qualcuno", "l": "s"},
+  {"t": "Non ho mai comprato i preservativi insieme ad altra roba, per non dare nell’occhio", "l": "h"},
+  {"t": "Non ho mai controllato la posizione di qualcuno per vedere se diceva la verità", "l": "s"}
 ];

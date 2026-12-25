@@ -18,6 +18,7 @@ G.intesa = {
     if (ok.length > 1) R.team = fair('intesaT', ok);
     R.ps = draw('intesa', 3, R.team ? team(R.team) : here());
     R.n = 0;
+    R.usc = [];
     R.skip = passiDi('intesa');
     R.rad = S.intRad ? 2 : 0;
   },
@@ -64,7 +65,7 @@ G.intesa = {
                 ? `${mid(`<b>${N(R.ps[2])}</b>, rispondi!`)}<div class="clock tre" id="tre" role="timer">${intesaTre(R)}</div>${row(btn('hit', 'Giusta', 'ok', 1), btn('hit', 'Sbagliata', '', -1), R.skip ? btn('passo', passoTesto(R.skip)) : '')}${btn('riparti', ico('play') + 'Riprendi con questa parola', 'sm')}`
                 : `${btn('fermaI', 'Stop', 'pri stop')}${R.skip || intesaRad(R) ? row(R.skip ? btn('passo', passoTesto(R.skip), 'sm') : '', intesaRad(R) ? btn('raddoppia', intesaRad(R), 'sm') : '') : ''}<p class="rule">${tel(R.ps[2]) ? 'Per rispondere si preme Stop sul telefono' : 'Per rispondere si preme Stop, anche con la barra spaziatrice'}</p>`
             }${R.prima ? mid(`La parola di prima era <b>${esc(R.prima)}</b>`, 'mu') : ''}${R.x2 ? avviso('Questa parola vale doppio', 'star') : ''}${big(punti(R.n), 'l')}${R.len ? '' : btn('fineT', 'Fine del turno', 'due2')}`
-          : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${tabella('intesa')}${again('Prossimo terzetto')}`;
+          : `${mid('Fine del turno', 'mu')}${big(punti(R.n))}${mid(`per ${NN(R.ps)}`)}${carteUscite(R.usc, TESTI.intesa, INT_ESITI, 'intC', 8)}${tabella('intesa')}${again('Prossimo terzetto')}`;
   },
   tel: (R, id) => {
     if (R.s > 2) return null;
@@ -122,6 +123,14 @@ G.intesa = {
 };
 
 // la parola la vedono i due che suggeriscono; il telefono di chi indovina si usa solo se è l'unico
+// le parole del turno, in ordine: { i: parola, e: 'si' | 'no' | 'passo', x2: valeva doppio }. I punti si contano da qui, mai sotto zero
+const INT_ESITI = { si: ['Giusta', 'check'], no: ['Sbagliata', 'x'], passo: ['Passo', 'chevron-right'] };
+const intesaPunti = R =>
+  R.usc.reduce((n, x) => (x.e === 'passo' ? n : Math.max(0, n + (x.e === 'si' ? 1 : -1) * (x.x2 ? 2 : 1))), 0);
+const intesaSegna = (R, e) => {
+  (R.usc ||= []).push({ i: R.i, e, x2: R.x2 ? 1 : 0 });
+  R.n = intesaPunti(R);
+};
 const intesaPorta = R => porta(R.ps.slice(0, 2), [R.ps[2]]);
 const intesaChi = R =>
   `<div class="chi-fa">${R.ps.map((i, k) => `<div>${av(i)}<span><b>${N(i)}</b><small>${k < 2 ? 'suggerisce' : 'indovina'}</small></span></div>`).join('')}</div>`;
@@ -163,7 +172,7 @@ Object.assign(ACT, {
   hit: v => {
     const R = S.R;
     if (!R.hold) return;
-    R.n = Math.max(0, R.n + v * (R.x2 ? 2 : 1));
+    intesaSegna(R, +v > 0 ? 'si' : 'no');
     +v > 0 ? good() : beep(180, 0.3, 'sawtooth');
     intesaNuova(R);
   },
@@ -172,6 +181,7 @@ Object.assign(ACT, {
     if (R.g !== 'intesa' || R.s !== 2 || !R.skip) return; // anche a tempo che corre: cambia la parola e basta
     if (Date.now() - R.da < 900) return; // l’hanno premuto in due per la stessa parola
     if (R.skip < PASSI_LIBERI) R.skip--;
+    intesaSegna(R, 'passo');
     intesaNuova(R);
   },
   raddoppia: () => {
@@ -179,6 +189,16 @@ Object.assign(ACT, {
     if (R.g !== 'intesa' || R.s !== 2 || R.hold || !intesaRad(R)) return;
     R.dop = R.dop ? 0 : 1;
     R.rad += R.dop ? -1 : 1;
+  },
+  // correggere una parola a fine turno: cambiano anche i punti del terzetto
+  intC: k => {
+    const R = S.R,
+      x = R.g === 'intesa' && R.s === 3 && R.usc?.[+k];
+    if (!x) return 2;
+    x.e = altroEsito(INT_ESITI, x.e);
+    R.n = intesaPunti(R);
+    const t = S.tab.intesa?.at(-1);
+    if (t) t.n = R.n;
   },
   intRad: v => {
     S.intRad = +v;

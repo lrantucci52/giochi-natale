@@ -26,11 +26,13 @@ const triPesca = n => {
   S.used.trivia.push(...L);
   return L;
 };
-const triDomanda = R => TESTI.trivia[R.L[R.q]];
+const triDomanda = R => TESTI.trivia[R.L[R.q]],
+  triVale = R => triDomanda(R).f * (R.per || 1); // l’ultima può valere doppio: R.per
 const triAvanti = R => {
   R.q++;
   if (R.q >= R.L.length) return premia(R);
   R.o = mix([0, 1, 2, 3]); // 0 è la giusta
+  R.per = R.q === R.L.length - 1 ? S.tri.d : 1;
   Object.assign(R, { v: {}, fila: [], sel: [], s: 'dom' });
   clock(S.tri.t);
   // in prova rispondono anche le persone d'esempio
@@ -70,7 +72,7 @@ const triSvela = R => {
   R.bravi = R.fila.filter(i => R.v[i] === R.giu);
   R.s = 'ris';
   here().forEach(p => segnaP(R, p.id, 0));
-  R.bravi.forEach((i, k) => segnaP(R, i, d.f + (k ? 0 : 1)));
+  R.bravi.forEach((i, k) => segnaP(R, i, triVale(R) + (k ? 0 : 1)));
   R.bravi.length ? good() : buzz();
   // chi gioca senza telefono si segna toccando il nome: in quel caso si va avanti a mano
   if (senzaTel().length) basta(R);
@@ -91,7 +93,7 @@ G.trivia = {
     'Appare una domanda con quattro risposte. Ognuno tocca la sua sul telefono: non si può cambiare.',
     'Chi non ha il telefono dice la lettera a voce, e dopo si segna sulla TV.',
     'Facile vale 1 punto, media 2, difficile 3. Chi è il più veloce a rispondere giusto ne prende 1 in più. Chi sbaglia non perde niente.',
-    'Le domande partono facili e diventano più difficili.',
+    'Le domande partono facili e diventano più difficili. L’ultima vale il doppio, se non cambiate la regola.',
     'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
   ],
   opz: () => {
@@ -134,6 +136,18 @@ G.trivia = {
           )
           .join('')}</div>`,
       ],
+      [
+        'L’ultima domanda',
+        S.tri.d === 2 ? 'Vale il doppio: si può ancora ribaltare tutto' : 'Vale come le altre',
+        seg(
+          'triD',
+          [
+            [2, 'Vale doppio'],
+            [1, 'Come le altre'],
+          ],
+          S.tri.d,
+        ),
+      ],
     ];
   },
   init: R => {
@@ -144,12 +158,12 @@ G.trivia = {
     if (R.s === 'via') return `${big('Pronti?')}${count()}`;
     if (R.s === 'fine') return garaFine(R);
     if (R.s === 'gradu')
-      return `${mid(`${R.q + 1} domande su ${R.L.length}`, 'mu')}${graduatoria(R, 16)}${row(btn('triA', 'Avanti', 'pri'))}`;
+      return `${R.q + 2 === R.L.length && S.tri.d === 2 ? big('L’ultima vale doppio', 'l') : mid(`${R.q + 1} domande su ${R.L.length}`, 'mu')}${graduatoria(R, 16)}${row(btn('triA', 'Avanti', 'pri'))}`;
     const d = triDomanda(R),
       ris = R.s === 'ris',
       n = R.fila.length,
       tot = triVotano().length;
-    return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}</p>${big(d.t, 'l domanda')}
+    return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}${R.per === 2 ? ', <b>vale doppio</b>' : ''}</p>${big(d.t, 'l domanda')}
       <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<div class="${ris && !x ? 'giusta' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</div>`).join('')}</div>${
         ris
           ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : mid('Non l’ha presa nessuno')}${
@@ -185,8 +199,8 @@ G.trivia = {
               : k < 0
                 ? 'Sbagliata'
                 : k
-                  ? `Giusta! +${d.f}`
-                  : `Giusta e più veloce di tutti! +${d.f + 1}`,
+                  ? `Giusta! +${triVale(R)}`
+                  : `Giusta e più veloce di tutti! +${triVale(R) + 1}`,
           }
         : {}),
     };
@@ -214,15 +228,19 @@ Object.assign(ACT, {
   triC: v => {
     toggle(S.tri.k, +v);
   },
+  triD: v => {
+    S.tri.d = +v;
+  },
   triK: v => (S.tri.k = v === '' ? [] : [+v]),
   triS: () => triSvela(S.R),
   triX: () => premia(S.R),
   triA: () => {
     const R = S.R;
-    if (R.s === 'ris') R.sel.filter(P).forEach(i => segnaP(R, i, triDomanda(R).f));
+    if (R.s === 'ris') R.sel.filter(P).forEach(i => segnaP(R, i, triVale(R)));
     R.sel = [];
-    // ogni cinque domande un'occhiata alla classifica
-    if (R.s === 'ris' && (R.q + 1) % 5 === 0 && R.q + 1 < R.L.length) {
+    // ogni cinque domande un'occhiata alla classifica, e prima dell’ultima quando vale doppio
+    const fatte = R.q + 1;
+    if (R.s === 'ris' && fatte < R.L.length && (fatte % 5 === 0 || (fatte === R.L.length - 1 && S.tri.d === 2))) {
       R.s = 'gradu';
       return clock(7);
     }

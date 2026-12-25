@@ -289,5 +289,14 @@ TESTI.soldi = [
   {"t": "Gemere a ogni sorso che bevi, per tutta la sera", "c": 100, "l": "h"},
   {"t": "Mandare a tutta la rubrica «Stasera mi sento sexy», senza spiegare", "c": 1000, "l": "h"},
   {"t": "Sentire tuo padre leggere a tavola le recensioni dei tuoi ex", "c": 3000, "l": "h", "es": ["Le hanno scritte loro, con le stelle da una a cinque."]},
-  {"t": "Fare sesso con un cronometro gigante acceso, visibile dalla strada", "c": 10000, "l": "h"}
+  {"t": "Fare sesso con un cronometro gigante acceso, visibile dalla strada", "c": 10000, "l": "h"},
+  {"t": "Fare il brindisi al prossimo cenone dicendo la verità su ogni parente", "c": 1000, "l": "s", "es": ["Uno per uno, guardandolo negli occhi."]},
+  {"t": "Farti venire a prendere dai tuoi a mezzanotte a ogni festa, per un anno", "c": 5000, "l": "s", "es": ["Salgono loro, e salutano tutti."]},
+  {"t": "Mettere per un anno la foto profilo scelta dal gruppo, senza spiegare", "c": 500, "l": "s"},
+  {"t": "Chiamare adesso l’ultima persona con cui hai litigato e chiederle scusa", "c": 100, "l": "s", "es": ["Anche se avevi ragione."]},
+  {"t": "Mangiare solo lenticchie e cotechino fino a Pasqua", "c": 3000, "l": "s"},
+  {"t": "Cantare l’inno nazionale ogni volta che entri in un bar, per un mese", "c": 1000, "l": "s", "es": ["Tutto il ritornello, a voce alta."]},
+  {"t": "Alzarti alle cinque ogni giorno per un anno, anche di domenica", "c": 10000, "l": "s"},
+  {"t": "Partire domani per una vacanza scelta dal gruppo, con la persona scelta dal gruppo", "c": 500, "l": "s", "es": ["Una settimana, tutto pagato."]},
+  {"t": "Dire a tavola, al prossimo pranzo di famiglia, l’ultima volta che hai fatto sesso", "c": 500, "l": "h", "es": ["Quando, dove e con chi."]}
 ];

@@ -81,6 +81,7 @@ const ocaTocca = (R, id) => {
   R.t = id;
   R.chi = T(id) ? fair('oca', team(id)) : id;
   R.s = 'tira';
+  R.cas = 0;
   R.catena = 0;
   R.ris = null;
 };
@@ -186,6 +187,7 @@ const ocaVai = (R, L, poi) => {
     p.fila = p.posto = 0; // chi viene spostato non è più in coda né al posto di blocco
   }
   R.poi = poi;
+  R.cas = 0;
   R.s = 'anda';
   if (m.length) Oca.sposta(R, m, () => ocaPoi(R));
   else ocaPoi(R);

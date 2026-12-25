@@ -109,9 +109,7 @@ G.tabu = {
     }
     if (R.s === 3)
       return `${mid(`Tempo! Squadra ${N(R.team)}`, 'mu')}${big(punti(tabuPunti(R)))}${agli}${
-        R.usc.length
-          ? `<div class="tabufine ${R.usc.length > 15 ? 'fitta' : ''}">${R.usc.map((x, k) => `<button class="${x.e}" data-a="tabuC" data-v="${k}" aria-label="${esc(TESTI.tabu[x.i].t)}: ${TABU_ESITI[x.e][0]}. Tocca per cambiare">${ico(TABU_ESITI[x.e][1])}<b>${esc(TESTI.tabu[x.i].t)}</b><small>${TABU_ESITI[x.e][0]}</small></button>`).join('')}</div>${mid('Non siete d’accordo? Toccate la carta per correggerla', 'mu')}`
-          : mid('Nessuna carta', 'mu')
+        carteUscite(R.usc, TESTI.tabu, TABU_ESITI, 'tabuC') || mid('Nessuna carta', 'mu')
       }${btn('tabuN', R.q + 1 < tabuTurni(R) ? 'Avanti' : 'Chi ha vinto?', 'pri')}${tabuTavola(R)}${turno}`;
     return `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${tabuTavola(R)}${again('Altra partita')}`;
   },
@@ -196,9 +194,8 @@ Object.assign(ACT, {
   },
   // correggere una carta a fine turno: indovinata, taboo, passo
   tabuC: k => {
-    const x = S.R.usc[+k],
-      L = Object.keys(TABU_ESITI);
-    x.e = L[(L.indexOf(x.e) + 1) % L.length];
+    const x = S.R.usc[+k];
+    x.e = altroEsito(TABU_ESITI, x.e);
   },
   tabuN: () => {
     const R = S.R;

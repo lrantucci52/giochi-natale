@@ -619,7 +619,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   // OPZ='S.ril=true;S.imp.inf=1' accende le scelte che di partenza sono spente
   if (process.env.OPZ) await p.evaluate(x => (0, eval)(x), process.env.OPZ);
   const giochi = await p.evaluate(
-    ([L, n]) => (L.length ? L : TILES.filter(k => G[k])).filter(g => n || !G[g].parola), // senza telefoni le parole da indovinare non si vedono
+    ([L, n]) => (L.length ? L : TILES.filter(k => G[k])).filter(g => n || (!G[g].parola && g !== 'lupus')), // senza neanche un telefono le parole e le carte segrete non si vedono
     [GIOCHI, NT],
   );
   for (const g of giochi) {

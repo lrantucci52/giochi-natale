@@ -107,7 +107,7 @@ const T = (n, c, x = '') => {
       () =>
         S.R.s !== 'gioca' ||
         Object.entries(S.R.mani).every(
-          ([i, m]) => i in S.R.usate || (m.length === S.car.n && m.every(c => RISPOSTE[c].l !== 'h')),
+          ([i, m]) => i in S.R.usate || (m.length === S.car.n + (S.R.parti.length > 3) && m.every(c => RISPOSTE[c].l !== 'h')),
         ),
     ),
   );

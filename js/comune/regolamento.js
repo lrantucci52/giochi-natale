@@ -20,7 +20,7 @@ const Regolamento = {
         .map(([t, b]) => {
           const s = x.scelte.find(y => y.t === t),
             o = s?.o?.find(y => y[0] === b);
-          return `<b>${testo(t)}: ${testo(b)}</b>${o || s?.s ? `. ${testo(o ? o[1][0].toUpperCase() + o[1].slice(1) : s.s)}` : ''}`;
+          return `<b>${testo(t)}: ${testo(b)}</b>${o || s?.s ? `. ${testo(o ? o[1][0].toUpperCase() + o[1].slice(1) : s.s).replace(/([^.!?…])$/, '$1.')}` : ''}`;
         }),
       altre = x.scelte
         .filter(s => s.o && !ora.some(y => y[0] === s.t))

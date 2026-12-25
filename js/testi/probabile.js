@@ -282,5 +282,17 @@ TESTI.probabile = [
   {"t": "risponda alla mamma al telefono mentre sta facendo sesso", "l": "h"},
   {"t": "abbia bisogno di una cartina per trovare il clitoride", "l": "h"},
   {"t": "conosca i suoceri in mutande", "l": "h"},
-  {"t": "si addormenti mentre l’altro si spoglia", "l": "h"}
+  {"t": "si addormenti mentre l’altro si spoglia", "l": "h"},
+  {"t": "faccia partire un botto di Capodanno in salotto", "l": "s"},
+  {"t": "si addormenti prima della mezzanotte di Capodanno", "l": "s"},
+  {"t": "paghi la palestra per un anno e ci vada due volte", "l": "s"},
+  {"t": "regali a qualcuno una cosa ricevuta proprio da quella persona", "l": "s"},
+  {"t": "dica «da domani dieta» con il panettone in mano", "l": "s"},
+  {"t": "venga con gli occhi chiusi in ogni foto di gruppo", "l": "s"},
+  {"t": "faccia amicizia con il rider e lo inviti a salire", "l": "s"},
+  {"t": "si svegli domani con un animale che ieri non aveva", "l": "s"},
+  {"t": "venga ricordato per anni per una figuraccia di stasera", "l": "s"},
+  {"t": "chiuda il prossimo anno con un figlio, un divorzio o un processo", "l": "s"},
+  {"t": "limoni con la persona che ha appena giurato di odiare", "l": "h"},
+  {"t": "finisca a letto con il cugino dello sposo", "l": "h"}
 ];

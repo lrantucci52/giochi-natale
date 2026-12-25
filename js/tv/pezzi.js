@@ -48,6 +48,15 @@ const cast = roles => {
     ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p>${btn('cambia', 'Cambia', 'sm', i)}</div>`).join('')}</div>`
     : `<div class="cambia"><p class="mid"><b>${roles[c]}</b>: chi mettete al posto di ${N(R.ps[c])}?</p>${pick(cambiabili(R, c), 'scambia', [])}${row(btn('swap', ico('dices') + 'A caso', 'sm', c), btn('cambia', 'Lascia così', 'sm'))}</div>`;
 };
+// le parole uscite nel turno (Taboo, L’intesa vincente): { i, e: esito }. Si toccano per correggere: esiti { chiave: [testo, icona] }
+const carteUscite = (L, testi, esiti, azione, tante = 15) =>
+  L?.length
+    ? `<div class="tabufine ${L.length > tante ? 'fitta' : ''}">${L.map((x, k) => `<button class="${x.e}" data-a="${azione}" data-v="${k}" aria-label="${esc(testi[x.i].t)}: ${esiti[x.e][0]}. Tocca per cambiare">${ico(esiti[x.e][1])}<b>${esc(testi[x.i].t)}</b><small>${esiti[x.e][0]}${x.x2 ? ', doppio' : ''}</small></button>`).join('')}</div>${mid('Non siete d’accordo? Toccate la parola per correggerla', 'mu')}`
+    : '';
+const altroEsito = (esiti, e) => {
+  const L = Object.keys(esiti);
+  return L[(L.indexOf(e) + 1) % L.length];
+};
 // a fine turno; se si sta andando avanti a caso, il pulsante principale pesca un altro gioco
 const again = (t = 'Avanti') =>
   row(

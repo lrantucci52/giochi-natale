@@ -272,7 +272,9 @@ const bjFermi = R => ['inizio', 'paga', 'via'].includes(R.p),
     (bjFermi(R)
       ? 0
       : (R.regalo?.[i] || 0) +
-        (R.p === 'punta' ? R.bet[i] || 0 : R.mn.reduce((a, h) => a + (h.i === i ? h.b : 0), 0) + (R.as[i] || 0) + (R.asv?.[i] || 0))),
+        (R.p === 'punta'
+          ? R.bet[i] || 0
+          : R.mn.reduce((a, h) => a + (h.i === i ? h.b : 0), 0) + (R.as[i] || 0) + (R.asv?.[i] || 0))),
   bjChiave = R => `fiches.${R.giro}.${bjFermi(R) ? 1 : 0}`;
 const bjAvanti = R => {
   // le fiches date o tolte dallo schermo principale entrano adesso, a conti chiusi
@@ -537,7 +539,8 @@ const bjLato = R => {
     const v = R.vince;
     return `${big(v == null ? 'Vince il banco!' : Array.isArray(v) ? `Pari tra ${names(v.map(i => R.po[i]))}` : `Vince ${N(R.po[v])}!`, 'l')}${bjClassifica(R)}${R.pr.some(x => x) ? mid('Tolte le fiches avute in prestito', 'mu') : ''}${tavFine(R)}`;
   }
-  if (R.p === 'inizio') return `${big(`${R.dote} fiches a testa`, 'l')}${mid('Vince chi ne ha di più dopo l’ultima mano.', 'mu')}`;
+  if (R.p === 'inizio')
+    return `${big(`${R.dote} fiches a testa`, 'l')}${mid('Vince chi ne ha di più dopo l’ultima mano.', 'mu')}`;
   if (R.p === 'punta') {
     const mancano = R.po.filter((_, i) => R.bet[i] === null),
       tv = mancano.find(sullaTv),

@@ -244,7 +244,11 @@ const pokPasso = R => Math.min(0.16, 2.2 / (R.mani.filter(Boolean).length * 2));
 const pokTocca = (R, da) => {
   const V = pokVivi(R),
     conFiches = V.filter(i => R.fi[i] > 0),
-    k = pokDopo(R, da, i => V.includes(i) && R.fi[i] > 0 && (pokDaVedere(R, i) > 0 || (R.vis[i] == null && conFiches.length > 1)));
+    k = pokDopo(
+      R,
+      da,
+      i => V.includes(i) && R.fi[i] > 0 && (pokDaVedere(R, i) > 0 || (R.vis[i] == null && conFiches.length > 1)),
+    );
   if (V.length > 1 && k >= 0) {
     R.p = 'tira';
     R.t = k;
@@ -462,7 +466,8 @@ const pokPensa = (R, k = R.t) => {
       // più di due terzi delle fiches: tanto vale metterle tutte
       pokFai(R, 'r', x > R.bt[k] + R.fi[k] * 0.66 ? r[1] : Math.min(r[1], Math.max(r[0], x)));
     };
-  if (!c) return f > giusta * 1.45 ? (caso < 0.75 ? alza(0.4 + caso * 0.5) : pokFai(R, 'c')) : caso < 0.07 ? alza(0.5) : pokFai(R, 'c');
+  if (!c)
+    return f > giusta * 1.45 ? (caso < 0.75 ? alza(0.4 + caso * 0.5) : pokFai(R, 'c')) : caso < 0.07 ? alza(0.5) : pokFai(R, 'c');
   const prezzo = c / (piatto + c),
     poco = c <= R.gb && !R.bo.length;
   if (f > Math.max(giusta * 1.7, 0.42) && caso < 0.55 && R.vol < 4) return alza(0.6 + caso * 0.6);
@@ -482,7 +487,12 @@ const pokPosti = (n, t, lx) => {
         const u = k > 1 ? (i / (k - 1)) * 2 - 1 : 0, // chi sta di lato è un po' più verso il centro, come a un tavolo ovale
           da = 2 * t.rem + u * u * t.h * 0.025;
         // con qualcuno di lato, chi sta all'angolo punta un po' più verso il centro
-        return { x: ((i + 0.5) * t.w) / k, y: v > 0 ? da : t.h - da, v, dx: lati && Math.abs(u) === 1 ? -u * (t.w / k) * 0.36 : 0 };
+        return {
+          x: ((i + 0.5) * t.w) / k,
+          y: v > 0 ? da : t.h - da,
+          v,
+          dx: lati && Math.abs(u) === 1 ? -u * (t.w / k) * 0.36 : 0,
+        };
       });
   const S = fila(sotto, -1).reverse(),
     N = fila(sopra, 1),
@@ -750,7 +760,8 @@ const pokTel = (R, id) => {
           : 'Guarda la TV';
   if (i < 0) return pubblicoTel(R, id, { ...base, t: chi, s: 'Guarda la TV.' });
   const H = R.mani[i];
-  if (!H) return attendi('Hai finito le fiches', R.fi[i] || pokRientra(R, i) ? 'Rientri alla prossima mano.' : 'Ora guarda chi vince.');
+  if (!H)
+    return attendi('Hai finito le fiches', R.fi[i] || pokRientra(R, i) ? 'Rientri alla prossima mano.' : 'Ora guarda chi vince.');
   const mio = R.p === 'tira' && R.t === i,
     dentro = !R.lascia[i],
     f = {
@@ -781,7 +792,9 @@ const pokTel = (R, id) => {
     k,
     t: 'Tocca a te',
     b: pokTasti(R),
-    ...(r && r[0] < r[1] ? { n: ['pokR', r[0], r[1], POK_U], pr: pokPronte(R, r), pz: Math.min(R.gb, 100), pt: R.alta ? 1 : 0 } : {}),
+    ...(r && r[0] < r[1]
+      ? { n: ['pokR', r[0], r[1], POK_U], pr: pokPronte(R, r), pz: Math.min(R.gb, 100), pt: R.alta ? 1 : 0 }
+      : {}),
     c,
   };
 };
@@ -822,7 +835,9 @@ G.poker = {
       ],
       [
         'Quanto si gioca',
-        g('m') ? `Dopo ${g('m')} mani vince chi ha più fiches` : 'Come nei tornei, finché uno le ha tutte. Può durare più di un’ora',
+        g('m')
+          ? `Dopo ${g('m')} mani vince chi ha più fiches`
+          : 'Come nei tornei, finché uno le ha tutte. Può durare più di un’ora',
         segT('poker', 'm', [
           [10, '10 mani'],
           [20, '20 mani'],
@@ -884,7 +899,9 @@ G.poker = {
       ],
       [
         'Chi perde alla fine',
-        g('mo') ? 'Tutti quelli rimasti mostrano le carte' : 'Può non mostrare le carte, come nei tornei. Con un all in si mostrano sempre',
+        g('mo')
+          ? 'Tutti quelli rimasti mostrano le carte'
+          : 'Può non mostrare le carte, come nei tornei. Con un all in si mostrano sempre',
         segT('poker', 'mo', [
           [0, 'Può coprirle'],
           [1, 'Le mostra'],

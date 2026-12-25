@@ -39,7 +39,14 @@ const T = (n, c, x = '') => {
     window.via = ({ fi, btn = 0, mani, bo, re = {}, giro = -1 }) => {
       S.sound = false;
       const n = fi.length,
-        R = (S.R = { g: 'poker', id: ++S.bn, s: 'gioco', po: S.people.slice(0, n).map(x => x.id), tifo: {}, primo: (btn + n - 1) % n });
+        R = (S.R = {
+          g: 'poker',
+          id: ++S.bn,
+          s: 'gioco',
+          po: S.people.slice(0, n).map(x => x.id),
+          tifo: {},
+          primo: (btn + n - 1) % n,
+        });
       S.tav = { poker: { n, m: 10, fi: 1000, bu: 0, pr: 0, ...re } };
       G.poker.via(R);
       R.fi = [...fi];
@@ -113,7 +120,23 @@ const T = (n, c, x = '') => {
             ruota = n.join() === '14,5,4,3,2',
             sc = f === '11111' && (n[0] - n[4] === 4 || ruota),
             t =
-              sc && col ? 8 : f === '41' ? 7 : f === '32' ? 6 : col ? 5 : sc ? 4 : f === '311' ? 3 : f === '221' ? 2 : f === '2111' ? 1 : 0;
+              sc && col
+                ? 8
+                : f === '41'
+                  ? 7
+                  : f === '32'
+                    ? 6
+                    : col
+                      ? 5
+                      : sc
+                        ? 4
+                        : f === '311'
+                          ? 3
+                          : f === '221'
+                            ? 2
+                            : f === '2111'
+                              ? 1
+                              : 0;
           return [t, ...(ruota ? [5] : g.map(x => x[1]))];
         },
         conf = (a, b) => {
@@ -131,7 +154,8 @@ const T = (n, c, x = '') => {
         };
       for (let g = 0; g < 4000; g++) {
         // spesso poche carte vicine, così escono anche i punti rari
-        const da = g % 2 ? Array.from({ length: 52 }, (_, c) => c) : Array.from({ length: 52 }, (_, c) => c).filter(c => c % 13 < 6),
+        const da =
+            g % 2 ? Array.from({ length: 52 }, (_, c) => c) : Array.from({ length: 52 }, (_, c) => c).filter(c => c % 13 < 6),
           m = mix(da),
           B = m.slice(0, 5),
           x = [...m.slice(5, 7), ...B],
@@ -335,7 +359,9 @@ const T = (n, c, x = '') => {
         x = fa(r, '40 60 80'),
         b = !pokPuo(r).r;
       fa(r, 'c c c c c');
-      return !x && a && b && r.bo.length === 4 && pokPuo(r).r.join() === '40,40' ? true : JSON.stringify([x, a, b, r.bo.length, pokPuo(r)]);
+      return !x && a && b && r.bo.length === 4 && pokPuo(r).r.join() === '40,40'
+        ? true
+        : JSON.stringify([x, a, b, r.bo.length, pokPuo(r)]);
     }).then(x => x === true || (console.log(x), false)),
   );
   T(
@@ -423,7 +449,8 @@ const T = (n, c, x = '') => {
       pokFai(r, 'r', 1000);
       pokFai(r, 'c');
       G.poker.end(r);
-      const a = r.perc[0] > 76 && r.perc[0] < 88 && Math.abs(r.perc[0] + r.perc[1] - 100) < 2 && r.scop.join() === '1,1' && !r.bo.length;
+      const a =
+        r.perc[0] > 76 && r.perc[0] < 88 && Math.abs(r.perc[0] + r.perc[1] - 100) < 2 && r.scop.join() === '1,1' && !r.bo.length;
       G.poker.end(r);
       const b = r.bo.length === 3 && r.perc[0] > 88;
       avanti(r, ['vince']);
@@ -477,7 +504,8 @@ const T = (n, c, x = '') => {
                 if (!dentro.length) return 'strato di nessuno';
                 vince.forEach(i => (giusto[i] += s / vince.length));
               }
-              if (giusto.some((x, i) => Math.abs(x - r.vinti[i]) > 5 * r.vinc.length)) return `piatti ${giusto} e ${r.vinti} su ${r.tt}`;
+              if (giusto.some((x, i) => Math.abs(x - r.vinti[i]) > 5 * r.vinc.length))
+                return `piatti ${giusto} e ${r.vinti} su ${r.tt}`;
             }
             // ogni tanto dallo schermo principale si danno fiches a qualcuno
             if (re.mo && rnd(40) === 0) {
@@ -493,7 +521,12 @@ const T = (n, c, x = '') => {
               const q = Math.random();
               if (q < 0.16) pokFai(r, 'l');
               else if (q < 0.72 || !a) pokFai(r, 'c');
-              else pokFai(r, 'r', q < 0.8 ? a[0] : q < 0.84 ? a[1] : a[0] + Math.floor((Math.random() ** 3 * (a[1] - a[0])) / 5) * 5);
+              else
+                pokFai(
+                  r,
+                  'r',
+                  q < 0.8 ? a[0] : q < 0.84 ? a[1] : a[0] + Math.floor((Math.random() ** 3 * (a[1] - a[0])) / 5) * 5,
+                );
             } else G.poker.end(r);
           }
           if (r.s !== 'fine') return 'non finisce ' + JSON.stringify([r.p, r.giro, r.fi]);
@@ -588,7 +621,10 @@ const T = (n, c, x = '') => {
   T(
     'e nemmeno sugli altri telefoni',
     await F[1].evaluate(
-      L => !L.some(c => JSON.stringify({ ...schermo, me: 0 }).includes(`[${c},`) || document.body.innerHTML.includes(Francese.nome(c))),
+      L =>
+        !L.some(
+          c => JSON.stringify({ ...schermo, me: 0 }).includes(`[${c},`) || document.body.innerHTML.includes(Francese.nome(c)),
+        ),
       await J(() => [...S.R.mani[0], ...S.R.mani[2]]),
     ),
   );
@@ -720,7 +756,8 @@ const T = (n, c, x = '') => {
     await J(
       ([w, n]) => {
         ACT.go('home');
-        for (const x of ['Elio', 'Gaia', 'Massimiliano', 'Ivo', 'Lia', 'Nina']) if (!S.people.some(p => p.name === x)) entra(x, false);
+        for (const x of ['Elio', 'Gaia', 'Massimiliano', 'Ivo', 'Lia', 'Nina'])
+          if (!S.people.some(p => p.name === x)) entra(x, false);
         S.people.forEach(p => delete p.off);
         S.tema = w > 1500 ? 'light' : 'dark';
         S.tav = { poker: { n, li: 0 } };

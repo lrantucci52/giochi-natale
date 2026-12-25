@@ -283,7 +283,7 @@ module.exports = () => {
       R.s === 'segreti'
         ? Object.keys(R.sc).map(a => ({
             che: 'il personaggio scelto',
-            vede: lato(R, a),
+            vede: [...lato(R, a), ...(R.pren?.lato === a ? [R.pren.su] : [])],
             fa: r => (r.sc[a] = R.rosa.find(k => k !== R.sc[a])),
           }))
         : R.s === 'gioco'
