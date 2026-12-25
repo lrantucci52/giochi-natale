@@ -1,0 +1,433 @@
+// Le immagini vere di «Guarda un turno» e di «Come funziona» (js/tv/guida.js; le frasi: js/testi/guida.js).
+// node guida.js [G=tabu,uno]   gioca con sei telefoni e, quando arriva il momento descritto qui sotto, fotografa la TV e il telefono giusto
+// node guida.js salva          prende le foto da out/guida e le salva leggere in guida/. Prima si guardano: sono quelle che vedranno tutti
+const L = require('./lib'),
+  fs = require('fs'),
+  path = require('path'),
+  O = path.join(__dirname, 'out/guida'),
+  CASA = path.join(__dirname, '../guida');
+// una frase scritta sul telefono, come se la stesse scrivendo lui
+const scrive = t =>
+    `const i=m.querySelector('#txt,#num');i.value=${JSON.stringify(t)};i.dispatchEvent(new Event('input',{bubbles:true}))`,
+  tocca = q => `m.querySelector(${JSON.stringify(q)})?.click()`,
+  tieni = `m.querySelector('.hold')?.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,cancelable:true}))`,
+  votano = n => `R.b&&chiVota(R.b).filter(i=>i in R.b.v).length>=${n}`,
+  // chi tocca adesso, con le sue carte in mano
+  tu = '!!schermo.tu';
+// gioco: [[quando (in TV, R è la partita), di chi è il telefono (null: solo la TV), che cosa ci fa sopra]]
+const MOMENTI = {
+  oca: [
+    [`R.s==='tira'&&R.ped.some(x=>x.pos>12)`, tu],
+    [`R.s==='casella'&&R.ped.some(x=>x.pos>12)`, tu],
+  ],
+  meme: [
+    [votano(3), `!!m.querySelector('#txt')`, scrive('Io dopo il terzo pandoro')],
+    [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
+  ],
+  carte: [
+    [
+      `R.s==='gioca'&&R.parti.length===2`,
+      `m.querySelectorAll('.carta1:not(.usata)').length>3`,
+      `const c=m.querySelectorAll('.carta1:not(.usata):not(.libera)')[2];for(const t of ['pointerdown','pointerup'])c.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1}))`,
+    ],
+    [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
+  ],
+  disegna: [
+    [`R.s==='disegna'`, `!!m.querySelector('.foglio')`, 'casa'],
+    [`R.s==='ris'&&R.win`, null],
+  ],
+  mai: [
+    [`R.s===0`, tu],
+    [votano(3), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    [`R.s===4`, null],
+  ],
+  probabile: [
+    [votano(3), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    [`R.s===4`, null],
+  ],
+  completa: [
+    [`R.s===2&&${votano(2)}`, `!!m.querySelector('#txt')`, scrive('l’albero di Natale ancora montato ad agosto')],
+    [`R.s===4&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+  ],
+  lati: [
+    [votano(3), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    [`R.s===3`, null],
+  ],
+  nomi: [
+    [
+      `R.s==='scrive'&&Object.values(R.w).filter(x=>x.w.filter(Boolean).length>2).length>3`,
+      `[...m.querySelectorAll('.nmcampi input')].filter(i=>i.value).length>2`,
+    ],
+    [`R.s==='vota'`, `!!m.querySelector('.nmno')`],
+  ],
+  trivia: [
+    [`R.s==='dom'&&Object.keys(R.v).length>2`, `!m.querySelector('[aria-pressed=true]')`],
+    [`R.s==='ris'`, `!!m.querySelector('.o')`],
+  ],
+  sapientoni: [
+    [`R.s==='tab'&&R.sq.some(i=>R.pt[i])`, `!!m.querySelector('.tabq button:not(:disabled)')`],
+    [`R.s==='risp'`, `/L.ha detta giusta/.test(m.innerText)&&!!m.querySelector('.btn')`],
+  ],
+  lingua: [
+    [`R.s==='dom'&&Object.keys(R.v||{}).length>1`, `!m.querySelector('[aria-pressed=true]')`],
+    [`R.s==='trad'`, null],
+  ],
+  emoji: [
+    [`R.s===0`, `/La so/.test(m.innerText)`],
+    [`R.s===3`, null],
+  ],
+  numero: [
+    [votano(2), `!!m.querySelector('#num')`],
+    [`R.s===3`, null],
+  ],
+  impostore: [
+    [`R.s===0`, `!!m.querySelector('.hold')`, tieni],
+    [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+  ],
+  lupus: [
+    [`R.s==='ruoli'&&lupTel()`, `!!m.querySelector('.copre.grande')`, `m.querySelector('.copre.grande').click()`],
+    [`R.s==='notte'&&lupTel()`, `!!m.querySelector('.o button')`],
+    [
+      `R.s==='v1'&&R.L&&lupTel()&&Object.keys(R.L.sc||{}).length+Object.keys(R.vt||R.b?.v||{}).length>0`,
+      `!!m.querySelector('.o button')`,
+    ],
+  ],
+  vero: [
+    [`R.s===0`, tu],
+    [votano(2), `!!m.querySelector('.o,.coppia')&&!m.querySelector('[aria-pressed=true]')`],
+  ],
+  conosci: [
+    [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    [`R.s===4`, null],
+  ],
+  bevi: [
+    [`R.s===0`, tu],
+    [`R.s===1`, tu],
+  ],
+  soldi: [
+    [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    [`R.s===3`, null],
+  ],
+  tabu: [
+    [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
+    [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],
+  ],
+  mimi: [
+    [`R.s===2`, `!!m.querySelector('.parola')`],
+    [`R.s===3`, null],
+  ],
+  intesa: [
+    [`R.s===2`, `!!m.querySelector('.parola')`],
+    [`R.s===2`, `/La sai/.test(m.innerText)`],
+  ],
+  canta: [
+    [`R.s===2`, `!!m.querySelector('.parola')`],
+    [`R.s===5`, null],
+  ],
+  chi: [
+    [`R.s==='gioco'&&R.f==='chiede'&&Object.values(R.via).flat().length>6`, tu],
+    [`R.s==='gioco'&&R.f==='abbassa'&&Object.values(R.via).flat().length>3`, `!!m.querySelector('.facce')`],
+  ],
+  navale: [
+    [`R.s==='navi'`, `!!m.querySelector('.porto,.mare')`],
+    [`R.s==='gioco'&&R.f==='tira'&&Object.values(R.tiri).every(x=>x.length>5)`, tu],
+  ],
+  cavalli: [
+    [`R.s==='punta'`, `m.querySelectorAll('.puntate button').length>3`],
+    [`R.s==='corsa'`, null],
+  ],
+  bomba: [
+    [`R.s===1`, `/Passa/.test(m.innerText)`],
+    [`R.s===3`, null],
+  ],
+  cinque: [
+    [`R.s===1`, tu],
+    [`R.s===2`, `/Tre su tre/.test(m.innerText)`],
+  ],
+  stress: [
+    [`R.s===1`, tu],
+    [`R.s===3`, null],
+  ],
+  tris: [
+    [`R.s==='gioco'&&R.fila.length===4`, tu],
+    [`R.s==='esito'`, null],
+  ],
+  sfide: [
+    [`R.s===1`, tu],
+    [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+  ],
+  ridere: [
+    [`R.s===1`, `/Un.altra idea/.test(m.innerText)`],
+    [`R.s===1`, `/Ha riso/.test(m.innerText)`],
+  ],
+  briscola: [
+    [`R.p==='tira'&&R.tav.length===2&&R.mani[R.t].length>2`, tu],
+    [`R.s==='fine'`, null],
+  ],
+  uno: [
+    [`R.p==='tira'&&R.sc.length>6`, tu],
+    [`R.p==='tira'&&R.mani[R.t].length===2`, `${tu}&&/Uno!/.test(m.innerText)`],
+  ],
+  blackjack: [
+    [`R.p==='punta'`, `!!schermo.pu||/Punta/.test(m.innerText)`],
+    [`R.p==='tira'`, tu],
+  ],
+  scopa: [
+    [`R.p==='tira'&&R.tav.length>2&&R.prese.some(x=>x.length)`, tu],
+    [`R.p==='conta'||R.s==='fine'`, null],
+  ],
+  tressette: [
+    [`R.p==='tira'&&R.tav.length===2`, tu],
+    [`R.s==='fine'`, null],
+  ],
+  scopone: [
+    [`R.p==='tira'&&R.tav.length>2&&R.prese.some(x=>x.length)`, tu],
+    [`R.p==='conta'||R.s==='fine'`, null],
+  ],
+  poker: [
+    [`R.p==='tira'&&R.bo.length===3`, tu],
+    [`R.p==='vince'&&R.bo.length>2`, null],
+  ],
+  burraco: [
+    [`R.p==='tira'&&R.giu.flat().length>1&&R.giu.flat().some(g=>g.L.length>3)`, tu],
+    [`R.s==='fine'`, null],
+  ],
+  tombola: [
+    [`R.s==='gioco'&&R.u.length>12`, `!!m.querySelector('.cartella,.cartelle')`],
+    [`R.s==='vinto'`, null],
+  ],
+};
+const fatti = {};
+// quando rispondono tutti in un lampo: Giulia aspetta, così si fotografa il suo telefono prima che risponda
+const ASPETTA = {
+  trivia: `R.s==='dom'`,
+  lingua: `R.s==='dom'`,
+  impostore: `R.s===2`,
+  sfide: `R.s===2`,
+  cavalli: `R.s==='punta'`,
+};
+const fermi = (tel, on) =>
+  Promise.all(
+    tel.map(f => f.evaluate(on => ((window.__stop = on), on && ((modifica = nuovo = false), disegna())), on).catch(() => {})),
+  );
+// una casa con il sole, disegnata sul foglio come farebbe un dito
+const casa = async f => {
+  const r = await f.locator('.foglio').boundingBox(),
+    P = (x, y) => [r.x + (r.width * x) / 100, r.y + (r.height * y) / 100],
+    giro = (x, y, d) =>
+      Array.from({ length: 25 }, (_, i) => [x + d * Math.cos((i / 24) * 6.3), y + d * Math.sin((i / 24) * 6.3)]);
+  for (const linea of [
+    [[25, 85], [25, 48], [70, 48], [70, 85], [25, 85]], // prettier-ignore
+    [[18, 50], [47, 22], [78, 50]], // prettier-ignore
+    [[41, 85], [41, 64], [54, 64], [54, 85]], // prettier-ignore
+    [[60, 38], [60, 22], [67, 22], [67, 43]], // prettier-ignore
+    giro(86, 14, 7),
+  ]) {
+    await f.mouse.move(...P(...linea[0]));
+    await f.mouse.down();
+    for (const x of linea.slice(1)) await f.mouse.move(...P(...x), { steps: 6 });
+    await f.mouse.up();
+  }
+  await L.att(1200);
+};
+// da gioca.js, a ogni passo: se è il momento di una foto la fa
+const scatta = async ({ p, tel }) => {
+  await frasi(p, tel);
+  const g = await p.evaluate(() => S.view === 'game' && !shotOn && S.R.g);
+  if (!g) return;
+  if (ASPETTA[g]) {
+    const piano = await p.evaluate(`(()=>{const R=S.R;return !!(${ASPETTA[g]})})()`);
+    await tel[1].evaluate(x => (window.__stop = x), piano && !finito(g) ? 1 : 0);
+  }
+  for (const [i, [quando, chi, fa]] of MOMENTI[g].entries()) {
+    const nome = `${g}${i + 1}`;
+    if (fatti[nome]) continue;
+    // mentre si aspetta la seconda foto si va avanti; le foto di uno stesso momento si fanno insieme
+    if (!(await p.evaluate(`(()=>{try{const R=S.R;return !!(${quando})}catch{return false}})()`))) continue;
+    await fermi(tel, 1);
+    await L.att(1300);
+    let f = null;
+    if (chi)
+      for (const x of [...tel.slice(1), tel[0]]) // per ultimo chi comanda: ha un tasto in più
+        if (
+          await x
+            .evaluate(`(()=>{const m=document.querySelector('#m');try{return !!(${chi})}catch{return false}})()`)
+            .catch(() => false)
+        ) {
+          f = x;
+          break;
+        }
+    const ancora = await p.evaluate(`(()=>{try{const R=S.R;return !!(${quando})}catch{return false}})()`);
+    if (ancora && (f || !chi)) {
+      if (f && fa === 'casa') await casa(f);
+      else if (f && fa) await f.evaluate(`(()=>{const m=document.querySelector('#m');${fa}})()`);
+      await L.att(700);
+      await p.evaluate(() => (document.querySelector('#msg').textContent = ''));
+      await p.screenshot({ path: `${O}/${nome}.png` });
+      if (f) await f.screenshot({ path: `${O}/${nome}t.png` });
+      fatti[nome] = 1;
+      console.log('  foto', nome);
+      if (fa === 'casa') {
+        // qualcuno l'ha indovinata: così la foto dopo ha un vincitore
+        await f.click('text=Hanno indovinato');
+        await L.att(500);
+        await f.evaluate(() => document.querySelector('#m .o button')?.click());
+      }
+      if (fa === tieni)
+        await f.evaluate(() => document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })));
+    }
+    await fermi(tel, 0);
+  }
+};
+// le risposte finte non bastano, qui si vedono: ognuno ha le sue parole
+const BATTUTE = [
+    'Io alle 7 del mattino',
+    'Quando la zia chiede «e il fidanzato?»',
+    'Il gruppo di famiglia a Natale',
+    'Quando dicono «arrivo» e sono in doccia',
+    'Io che dico «solo una fetta»',
+  ],
+  NONNA = [
+    'un’app per incontri sul tablet',
+    'il mio tatuaggio',
+    'il ragù pronto in dispensa',
+    'il cuoco che cercavo da anni: un altro',
+    'la mia pagella delle medie',
+  ],
+  PAROLE = {
+    'Nome di persona': ['Marta', 'Marco', 'Matteo', 'Marco', 'Miriam', 'Monica'],
+    Città: ['Milano', 'Matera', 'Modena', 'Milano', 'Messina', 'Madrid'],
+    Cosa: ['Martello', 'Mestolo', 'Matita', 'Mestolo', 'Moka', 'Mappa'],
+    Animale: ['Mucca', 'Merlo', 'Marmotta', 'Mucca', 'Mosca', 'Maiale'],
+    'Personaggio famoso': ['Mina', 'Mozart', 'Maradona', 'Madonna', 'Mina', 'Mbappé'],
+    'Motivo per lasciare qualcuno': [
+      'Mangia a letto',
+      'Mente sempre',
+      'Mi ruba le patatine',
+      'Mastica forte',
+      'Mai puntuale',
+      'Mamma sua',
+    ],
+  };
+const frasi = async (p, tel) => {
+  const x = await p.evaluate(K => {
+    const R = S.R;
+    if (S.view !== 'game') return null;
+    if (R.g === 'nomi' && R.s === 'scrive') R.let !== 'M' && ((R.let = 'M'), render({}));
+    if (R.g === 'completa' && R.s < 2 && R.i) ((R.i = 0), render({}));
+    if (R.g === 'disegna' && R.s === 'disegna' && R.w !== 'Casa') ((R.w = 'Casa'), render({}));
+    if (R.g === 'nomi' && R.s === 'lettera') R.cat = K;
+    if (R.g === 'lupus' && R.s === 'chi') (ACT.lupM('tel'), render({}));
+    const c = R.g === 'numero' && tx(R)?.c;
+    return { g: R.g, c };
+  }, Object.keys(PAROLE));
+  if (!x) return;
+  await Promise.all(
+    tel.map((f, i) =>
+      f
+        .evaluate(o => Object.assign(window, o), {
+          __frase: x.g === 'meme' ? BATTUTE[i % 5] : x.g === 'completa' ? NONNA[i % 5] : x.g === 'chi' ? 'Zio Pino' : null,
+          __numero: x.c ? Math.round(x.c * [0.97, 1.02, 0.9, 1.05, 1.01, 0.94][i % 6]) : null,
+          __nomi: Object.fromEntries(Object.entries(PAROLE).map(([k, v]) => [k, v[i % 6]])),
+        })
+        .catch(() => {}),
+    ),
+  );
+};
+// prima dei giochi: come si entra e la pagina dei giochi. Il codice si sfoca, così nessuno inquadra quello di una foto
+const inizio = async ({ b, p, tel, cod }) => {
+  for (const f of tel) await f.evaluate(() => (window.__guida = 1));
+  const nuovo = await L.phone(b, cod, 'Anna', { bot: false });
+  await nuovo.waitForSelector('#nome');
+  await nuovo.fill('#nome', 'Anna');
+  await p.addStyleTag({ content: '.qr svg,.qr canvas,.qr img{filter:blur(5px)}.nocod{filter:blur(6px)}' });
+  await p.evaluate(() => {
+    S.view = 'entra';
+    render({});
+    const c = codice();
+    for (const e of app.querySelectorAll('p')) if (e.textContent.startsWith('Codice')) e.innerHTML = '&nbsp;';
+  });
+  await L.att(700);
+  await p.evaluate(() => (document.querySelector('#msg').textContent = ''));
+  await p.screenshot({ path: O + '/come1.png' });
+  await nuovo.screenshot({ path: O + '/come1t.png' });
+  await nuovo.context().close();
+  await p.evaluate(() => {
+    ACT.sera('s');
+    ACT.go('home');
+    render({});
+  });
+  await fermi(tel, 1);
+  await L.att(1500);
+  await p.evaluate(() => (document.querySelector('#msg').textContent = ''));
+  await p.screenshot({ path: O + '/come2.png' });
+  await tel[0].screenshot({ path: O + '/come2t.png' });
+  await fermi(tel, 0);
+};
+// i meme veri non si copiano: nella guida c'è un gatto nostro (Fluent Emoji, licenza MIT) sul suo divano
+const gatto = async () => {
+  const FONTE = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/',
+    dati = async (a, b) =>
+      'data:image/png;base64,' + Buffer.from(await (await fetch(FONTE + a + '/3D/' + b)).arrayBuffer()).toString('base64'),
+    [c, d] = [
+      await dati('Cat%20with%20wry%20smile', 'cat_with_wry_smile_3d.png'),
+      await dati('Couch%20and%20lamp', 'couch_and_lamp_3d.png'),
+    ],
+    f = path.join(__dirname, 'out/gatto.svg');
+  fs.writeFileSync(
+    f,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#e9c9a0"/><rect y="470" width="800" height="130" fill="#b98556"/><image href="${d}" x="-20" y="60" width="520" height="520"/><image href="${c}" x="270" y="170" width="260" height="260"/></svg>`,
+  );
+  return f;
+};
+const finito = g => MOMENTI[g].every((_, i) => fatti[`${g}${i + 1}`]);
+module.exports = { scatta, inizio, finito, MOMENTI };
+const salva = async () => {
+  const b = await L.chromium.launch(),
+    p = await b.newPage();
+  fs.mkdirSync(CASA, { recursive: true });
+  let peso = 0,
+    n = 0;
+  for (const f of fs.readdirSync(O).filter(x => /^[a-z]+\dt?\.png$/.test(x))) {
+    const url = await p.evaluate(
+        async ([src, w, q]) => {
+          const i = new Image();
+          i.src = src;
+          await i.decode();
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = Math.round((i.height * w) / i.width);
+          const x = c.getContext('2d');
+          x.imageSmoothingQuality = 'high';
+          x.drawImage(i, 0, 0, c.width, c.height);
+          return c.toDataURL('image/webp', q);
+        },
+        [
+          'data:image/png;base64,' + fs.readFileSync(`${O}/${f}`).toString('base64'),
+          ...(/t\.png$/.test(f) ? [330, 0.78] : [1200, 0.74]),
+        ],
+      ),
+      dati = Buffer.from(url.split(',')[1], 'base64');
+    fs.writeFileSync(`${CASA}/${f.replace('.png', '.webp')}`, dati);
+    peso += dati.length;
+    n++;
+  }
+  console.log(`guida: ${n} immagini, ${Math.round(peso / 1024)} KB`);
+  await b.close();
+};
+const gioca = async () => {
+  fs.mkdirSync(O, { recursive: true });
+  const e = {
+    FOTO1: await gatto(),
+    TEL: 6,
+    GIRI: 4,
+    G: Object.keys(MOMENTI).join(),
+    ...process.env,
+    GUIDA: 1,
+    OUT: __dirname + '/out/guida-prove',
+  };
+  require('child_process')
+    .spawn('node', [__dirname + '/gioca.js'], { env: e, stdio: 'inherit' })
+    .on('close', c => process.exit(c));
+};
+if (require.main === module) (process.argv[2] === 'salva' ? salva : gioca)();
