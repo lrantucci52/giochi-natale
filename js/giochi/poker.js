@@ -585,7 +585,7 @@ const pokScena = (R, t) => {
           k: mio && capo != null ? (cinque.includes(x) && R.val[i].v === R.val[capo].v ? 'suoi' : 'perde') : '',
         });
       });
-    if (R.p !== 'inizio' && i === R.btn)
+    if (R.p !== 'inizio' && !fine && i === R.btn)
       pezzi.push({
         id: 'btn',
         x: Math.max(1.1 * rem, mx - cm * 1.05 - (stretti ? 0 : 1.5 * rem)),
@@ -632,22 +632,35 @@ const pokScena = (R, t) => {
         id: 'z' + i,
         x: mx,
         y: dy,
-        k: `bjtot pokdice ${R.val && primo ? 'bene' : dice === 'All in' ? 'male' : dice === 'Lascia' ? 'spento' : R.perc && dentro && !R.val ? 'perc' : ''}`,
-        h: `<span>${dice}</span>`,
+        k: `bjtot pokdice ${posto < 130 ? 'corta' : ''} ${R.val && primo ? 'bene' : dice === 'All in' ? 'male' : dice === 'Lascia' ? 'spento' : R.perc && dentro && !R.val ? 'perc' : ''}`,
+        // su un telefono i posti sono stretti: quanto mette è già scritto accanto alle fiches
+        h: `<span style="--posto:${posto}px">${
+          posto < 130
+            ? dice
+                .replace(/^(Rilancia|Punta) .*/, '$1')
+                .replace(/^(Grande|Piccolo) buio/, 'Buio')
+                .replace(/^(Coppia|Due coppie|Tris|Scala(?! reale| a colore)|Full|Poker|Carta alta)\b.*/, '$1')
+            : dice
+        }</span>`,
         z: 40,
       });
     if (R.p === 'inizio' || fine)
-      if (R.fi[i] > 0)
+      if (R.fi[i] > 0) {
+        // i mucchietti: larghi al massimo quanto il posto, e mai sopra o sotto il nome (in alto crescono verso il nome)
+        const f = Math.max(26, Math.min(c * 0.72, 4.4 * rem)), // come in css/24-fiches.css
+          s = Math.min(1, (posto * 0.92) / (f * Fiches.LARGO));
         pezzi.push({
           id: 'm' + i,
           x: mx,
-          y: my,
+          y: py + vy * (hn + 0.3 * rem + f * s * (vy > 0 ? 1.2 : 0.55)),
+          s,
           k: 'fic',
           h: Fiches.mucchio(R.fi[i]),
           z: 5,
           da: R.p === 'inizio' ? { x: cx, y: cy } : { x: px, y: py },
           rit: R.p === 'inizio' ? 0.3 + i * 0.16 : 0,
         });
+      }
   });
   return { c, carte: fine ? [] : carte, pezzi, apre: R.p === 'inizio' || (R.p === 'dai' && !R.mosse) };
 };

@@ -207,7 +207,8 @@ G.tombola = {
         .join('')}</div>${again('Altra partita')}`;
     const ora = R.u.at(-1);
     if (R.s === 'vinto') {
-      const L = here(),
+      // con le cartelle sui telefoni il sito sa già chi ha vinto: si chiede solo di chi il telefono non ce l'ha
+      const L = R.auto.length ? here().filter(p => !tel(p.id)) : here(),
         n = R.sel.length;
       return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${big(n ? `${tomNomi()[R.liv]}!` : `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`)}${
         n
@@ -215,7 +216,7 @@ G.tombola = {
               `<b>${NN(R.sel)}</b>${tomPremio(R, R.liv) ? `: ${euro(cent(tomPremio(R, R.liv) / n))}${n > 1 ? ' a testa' : ''}` : ''}`,
             )
           : ''
-      }${mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu')}${pick(L)}${row(n ? btn('tomOk', tomNomi()[R.liv + 1] ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
+      }${L.length ? mid(R.auto.length ? 'Qualcun altro con la cartella di carta? Toccate il nome.' : 'Controllate la cartella, poi toccate il nome.', 'mu') + pick(L) : ''}${row(n ? btn('tomOk', tomNomi()[R.liv + 1] ? `Avanti, si gioca per ${['', 'il terno', 'la quaterna', 'la cinquina', 'la tombola', 'il tombolino'][R.liv + 1]}` : 'Fine della partita', 'pri') : '', R.auto.length ? '' : R.sacco.length ? btn('tomNo', 'Nessuno, si continua') : btn('tomFine', 'Nessuno, fine'))}</div></div>${tomScala(R)}`;
     }
     return `<div class="tombola"><div class="lato"><div class="numero" aria-live="polite">${ora ?? '–'}</div><p class="mid">${ora ? SMORFIA[ora] : 'Pronti con le cartelle?'}</p><p class="mu">${R.u.length > 1 ? 'Prima: ' + R.u.slice(-5, -1).reverse().join(', ') : '&nbsp;'}</p>${R.q && R.liv > 1 ? `<p class="quasi">${tomQuasi(R) || '&nbsp;'}</p>` : ''}${btn('tomE', ora ? 'Altro numero' : 'Estrai il primo numero', 'pri')}${tomTempi()}</div>${tomTabellone(R)}</div>${tomScala(R)}${!R.q || here().some(p => !tel(p.id)) ? btn('tomC', `${tomNomi()[R.liv]} con la cartella di carta`, 'sm') : ''}`;
   },

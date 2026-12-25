@@ -133,10 +133,10 @@
     min-height: 8rem;
   }
   .podio .p2 {
-    min-height: 6rem;
+    margin-top: 1.2rem;
   }
   .podio .p3 {
-    min-height: 4.6rem;
+    margin-top: 2.2rem;
   }
   .tiles {
     gap: 0.6rem;
@@ -188,7 +188,6 @@
   }
   .big,
   .casella b,
-  .podio b,
   .bar {
     hyphens: auto;
     hyphenate-limit-chars: 10 4 4;
@@ -333,9 +332,6 @@
   }
   .casella b {
     font-size: 12.5px;
-  }
-  .podio b {
-    font-size: 16px;
   }
   .gradu.due2 {
     grid-auto-flow: row;

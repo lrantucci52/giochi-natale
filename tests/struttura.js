@@ -101,8 +101,8 @@ const testi = pagine['index.html']
     .filter(x => x.startsWith('js/testi/'))
     .map(leggi)
     .join('\n'),
-  { TESTI, ESEMPI, RUOLI, CONSIGLIATI } = new Function(
-    'const REGOLE = {};' + testi + ';return {TESTI,ESEMPI,RUOLI,CONSIGLIATI}',
+  { TESTI, ESEMPI, RUOLI, CONSIGLIATI, GUIDA } = new Function(
+    'const REGOLE = {};' + testi + ';return {TESTI,ESEMPI,RUOLI,CONSIGLIATI,GUIDA}',
   )();
 for (const k in TESTI) {
   const s = TESTI[k].map(x => JSON.stringify({ ...x, l: 0, es: 0 }).toLowerCase());
@@ -118,6 +118,29 @@ for (const k in TESTI) {
 const tipi = leggi('js/tv/elenco-giochi.js').split('const FRASI_G')[0];
 for (const [, k] of tipi.matchAll(/'([a-z]+)'/g))
   if (!fs.existsSync(path.join(R, `figure/${k}.webp`))) no.push('manca la figura di ' + k);
+// e la sua guida con le immagini (tests/guida.js)
+for (const k of [
+  'come',
+  ...[...tipi.matchAll(/'([a-z]+)'/g)]
+    .map(x => x[1])
+    .filter(k => k === 'scopone' || fs.existsSync(path.join(R, `js/giochi/${k}.js`))),
+]) {
+  if (!GUIDA[k]) no.push('manca la guida di ' + k);
+  (GUIDA[k] || []).forEach((x, i) => {
+    const t = x.t || x,
+      f = x.foto || k + (i + 1);
+    for (const y of t.startsWith('TV: ') ? [f] : [f, f + 't'])
+      if (!fs.existsSync(path.join(R, `guida/${y}.webp`))) no.push('manca l’immagine guida/' + y);
+  });
+}
+// due pulsanti con lo stesso nome: vincerebbe l'ultimo, e l'altro smetterebbe di funzionare
+const azioni = {};
+for (const f of pagine['index.html'].filter(x => /^js\/(tv|giochi)\//.test(x)))
+  for (const [, dentro] of leggi(f).matchAll(/Object\.assign\(ACT, \{\n([\s\S]*?)\n\}\);/g))
+    for (const [, k] of dentro.matchAll(/^  (?:async )?([a-zA-Z]\w*)(?:: |\()/gm)) {
+      if (azioni[k]) no.push(`il pulsante «${k}» è in ${azioni[k]} e in ${f}`);
+      azioni[k] = f;
+    }
 for (let n = 5; n <= 30; n++) {
   const c = CONSIGLIATI[n];
   if (!c || c.lupi > Math.floor(n / 3)) no.push('ruoli consigliati per ' + n);

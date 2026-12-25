@@ -33,7 +33,8 @@ js/comune/             quello che serve sia alla TV sia al telefono
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus
-js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti
+guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
+js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti; guida le frasi sotto le immagini
 js/tv/                 la TV
   stato.js             stato della serata e salvataggio; elenchi G (giochi), ACT (azioni), VIEW (schermate)
   suoni tempo pezzi    suoni, conto alla rovescia, pezzi di pagina
@@ -54,6 +55,7 @@ js/tv/                 la TV
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
   missione ruota foto  sfida segreta, ruota, foto dei meme
   parole-caso          Parole a caso: una o più parole per i giochi a voce, sulla TV o su un telefono solo
+  guida                «Come funziona» e «Guarda un turno»: la TV e il telefono fianco a fianco, poche immagini, si salta con un tocco
   impostazioni         tutto quello che si cambia durante la serata, copia dei dati, «Ricomincia da zero»
   partita.js           come è fatto un gioco, avvio di una partita, chi esce a metà
   pagine telefoni comandi disegno avvio
@@ -67,7 +69,7 @@ tests/                 le prove
 `f` = difficoltà (1 facile, 2 media, 3 difficile), `es` = 1 o 2 esempi del punto «i».
 
 **Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`,
-il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/figure.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
+il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/figure.js`, due o tre momenti in `tests/guida.js` con le frasi in `js/testi/guida.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
 Se ha dei punti dentro la partita (`R.pt`) si correggono già da «Correggi la partita»; per il resto (pedine, caselle) servono `corr` e `corrFa`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 
@@ -99,8 +101,12 @@ node tests/struttura.js                      pochi secondi: file pronti aggiorna
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;
-                                             VP=820x1180 un tablet o un telefono al posto della TV)
+                                             VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro;
+                                             COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica)
+node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
+node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone
+G=meme node tests/guida.js                   rifà le foto della guida di un gioco (in tests/out/guida); poi `G=meme node tests/guida.js salva`. I cavalli da soli
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota e Prova a non ridere
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
@@ -122,6 +128,8 @@ node tests/regolamenti.js .                  i regolamenti dicono le stesse scel
 node tests/varianti.js                       ogni variante cambia davvero la partita
 node tests/regole.js                         arbitro scritto dai regolamenti, non dal codice: migliaia di partite a caso
 node tests/correggi.js                       correggere la partita dallo schermo principale
+node tests/giudici.js · bevi.js              chi dà l'ok; Rispondi o bevi
+node tests/aggiunte.js                       Taboo, L’oca ubriaca, Quanto mi conosci scritto, chi salta un gioco, Intesa senza tempo
 node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti suoi; frase scelta dal telefono; pause
 node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno

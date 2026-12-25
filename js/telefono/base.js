@@ -35,6 +35,7 @@ let codice = decodeURIComponent(location.hash.slice(1))
   visto = 0,
   scarto = -1e9, // ora della TV meno ora del telefono
   su = 0,
+  davanti = '', // la schermata che si ha davanti: k di quella disegnata, che può essere indietro rispetto a schermo
   premuto = false, // sta guardando un segreto
   dito = false, // sta toccando lo schermo
   rimandato = 0, // c'è da ridisegnare: 1 stessa pagina aggiornata, 2 pagina nuova

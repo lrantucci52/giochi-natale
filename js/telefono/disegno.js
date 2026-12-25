@@ -3,6 +3,7 @@ const disegna = () => {
   const s = schermo;
   if (!s) return;
   rimandato = 0;
+  davanti = s.k;
   if (nuovo && s.me && !s.err && !modifica) {
     modifica = 'avatar';
     // quello dell'ultima volta, oppure quello che ha assegnato la TV

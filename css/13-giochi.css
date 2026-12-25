@@ -68,6 +68,18 @@
   opacity: 0.4;
   transition: opacity 0.25s;
 }
+.vota.stretta {
+  gap: 0.4rem;
+}
+.vota.stretta > * {
+  font-size: max(13px, 0.95rem);
+}
+.stage:has(.stretta) {
+  gap: 0.9rem;
+}
+.memedue.mentre > div:has(.stretta) .meme .istantanea:only-child {
+  --alta: 23vh;
+}
 .vota.folla {
   gap: 0.5rem 0.1rem;
 }
@@ -1006,6 +1018,28 @@ dialog .carta {
   font-size: 0.82em;
   color: var(--mu);
 }
+@media (min-width: 621px) {
+  /* sempre fianco a fianco: un nome lungo si stringe, non manda l'altro sotto */
+  .cast.difese {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-width: 84rem;
+  }
+  .cast.difese > div {
+    container-type: inline-size;
+    justify-items: stretch;
+    min-width: 0;
+    padding: 0.6rem 0;
+  }
+  .difese .av {
+    justify-self: center;
+  }
+  .difese .big {
+    font-size: min(clamp(26px, 4rem, 180px), 11cqi);
+  }
+}
 .difese > div {
   opacity: 0.5;
   transition: opacity 0.3s;
@@ -1188,6 +1222,16 @@ dialog .carta {
 .quadro .gradu {
   margin-top: 0.6rem;
 }
+@media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
+  .quadro {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.3rem;
+  }
+  #foglio {
+    width: min(100%, 52vh);
+  }
+}
 .lettere {
   font-size: clamp(20px, 1.9rem, 90px);
   font-weight: 700;
@@ -1337,6 +1381,47 @@ dialog .carta {
 .stage:has(.vota.folla):has(.dette) .tempo.breve .clock {
   font-size: 2.6rem;
 }
+/* ancora più alta della TV (entraTutto in js/tv/disegno.js) */
+#app.fitto .stage {
+  gap: 0.6rem;
+}
+#app.fitto .quadro .pila {
+  gap: 0.6rem;
+}
+#app.fitto .stage > .nera {
+  padding: 0.8rem 1.6rem;
+}
+#app.fitto .stage > .nera .big {
+  max-width: none;
+  font-size: clamp(20px, 1.75rem, 90px);
+}
+#app.fitto .dette {
+  gap: 0.4rem;
+}
+#app.fitto .dette > div {
+  padding-block: 0.3rem;
+}
+#app.fitto .dette p {
+  font-size: clamp(14px, 1rem, 40px);
+  line-height: 1.2;
+}
+#app.fitto .stage > .mid,
+#app.fitto .vota .mid {
+  font-size: 1.1rem;
+}
+#app.fitto .dette.fitta:has(> :nth-child(7)) {
+  grid-template-columns: repeat(4, 1fr);
+}
+#app.fitto .memedue:not(.mentre) .meme .istantanea {
+  --alta: 27vh;
+}
+#app.fitto .finale .gradu > div {
+  padding-block: 0.2rem;
+  font-size: max(15px, 1.05rem);
+}
+#app.fitto .tempo.breve .clock {
+  font-size: 1.8rem;
+}
 /* cinque risposte: tre sopra e due sotto */
 .cinque.quattro {
   grid-template-columns: repeat(6, 1fr);
@@ -1413,8 +1498,9 @@ dialog .carta {
   justify-items: center;
   gap: 1.4rem;
 }
+/* una foto stretta e alta non deve stringere anche la battuta */
 .memedue .meme:has(figcaption) {
-  min-width: min(24rem, 100%);
+  min-width: min(24rem, 78vw);
 }
 .memedue .dette {
   gap: 0.5rem;
@@ -1506,6 +1592,16 @@ dialog .carta {
 .nomcat.due2 {
   grid-template-columns: auto auto;
   font-size: clamp(17px, 1.45rem, 80px);
+}
+@media (max-width: 620px) {
+  .nomdue:not(.piccola) {
+    flex-direction: column;
+  }
+  .nomcat.due2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1.2rem;
+    overflow-wrap: break-word;
+  }
 }
 .vota small {
   color: var(--mu);
