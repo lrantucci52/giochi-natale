@@ -332,7 +332,7 @@ const T = (n, c, x = '') => {
   T('la bomba passa dal telefono', await fino(() => S.R.mosse === 2));
   await J(() => (S.R.end = Date.now() + 50));
   T(
-    'scoppia in mano a chi ce l’ha, che perde un punto',
+    'scoppia in mano a chi ce l’ha',
     await fino(() => S.R.s === 3 && S.R.top === S.R.ha && !!document.querySelector('.boom')),
   );
   await p.screenshot({ path: __dirname + '/out/boom.png' });

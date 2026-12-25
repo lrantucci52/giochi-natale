@@ -129,7 +129,9 @@ const bomRosa = R => {
           ? `<small>${ico('bomb')}${bomPerse(R, i)}</small>`
           : ''
         : bomFuori(R, i)
-          ? '<small>fuori</small>'
+          ? L.length > 16
+            ? ''
+            : '<small>fuori</small>'
           : R.vite > 1
             ? `<small aria-label="${R.vite - bomPerse(R, i)} vite">${'<i></i>'.repeat(R.vite - bomPerse(R, i))}</small>`
             : '';
@@ -170,7 +172,7 @@ const bomVedi = {
   1: R =>
     `${card(bomTesto(R).t, R.l ? '' : info(R), R.modo === 'tel' ? 'l' : '')}${
       R.modo === 'tel'
-        ? `<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid(R.torna ? 'La parola non valeva: ne dice un’altra' : 'Tocca a te: dilla e passa', 'mu')}${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
+        ? `${mid(R.torna ? 'Non valeva: ne dice un’altra' : 'Tocca a', 'mu')}<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
         : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
     }${bomRosa(R)}`,
   2: R => `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(bomIn(R).map(P), 'bomba')}`,
@@ -189,13 +191,14 @@ const bomVedi = {
     }${sorsoView(R, [R.top])}${row(bomAvanti(R), bomCorreggi(R), R.m == null ? '' : altro(btn('miniN', 'Cambia penitenza', 'sm')))}${bomRosa(R)}`;
   },
   fine: R => {
-    if (R.gara === 'ultimo') return garaFine(R);
+    if (R.gara === 'ultimo')
+      return `<div class="finale">${podioTre(R)}</div>${mid(seGara('In classifica: 3 punti a chi resta, 2 al secondo, 1 al terzo'), 'mu')}${again('Altra partita')}`;
     const L = R.sq.filter(i => P(i)).sort((a, b) => bomPerse(R, a) - bomPerse(R, b)),
       n = bomPerse(R, R.vince[0]);
     return `${big(R.vince.length > 4 ? `Vincono in ${R.vince.length}` : `${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)}${mid(
       n ? `Solo ${n} ${n > 1 ? 'botti' : 'botto'}` : 'Mai scoppiata in mano',
       'mu',
-    )}<div class="gradu ${L.length > 8 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
+    )}<div class="gradu ${L.length > 6 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
       (i, k) =>
         `<div class="${R.vince.includes(i) ? 'primo' : ''}" style="--k:${k}"><b class="posto">${1 + L.filter(j => bomPerse(R, j) < bomPerse(R, i)).length}</b>${av(i)}<span class="g">${N(i)}</span><b>${bomPerse(R, i)}</b></div>`,
     ).join('')}</div>${mid(seGara('In classifica: un punto in meno per ogni botto'), 'mu')}${again('Altra partita')}`;
@@ -435,7 +438,7 @@ G.bomba = {
       avanti = finita ? bomIn(R).length === 1 && bomIn(R)[0] === id : R.parte === id;
     return {
       ...v,
-      tu: mio,
+      mio,
       t: mio ? 'È scoppiata in mano a te!' : `È scoppiata in mano a ${name(R.top)}`,
       s: [
         mio && R.gara === 'ultimo' ? (resta < 1 ? 'Sei fuori.' : resta === 1 ? 'Resti con una vita sola.' : `Resti con ${resta} vite.`) : '',

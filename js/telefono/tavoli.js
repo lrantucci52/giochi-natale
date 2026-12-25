@@ -263,11 +263,11 @@ Object.assign(V, {
     ];
   },
   botto: s => {
-    m.className = `c ${s.tu ? 'boom' : ''}`;
+    m.className = `c ${s.mio ? 'boom' : ''}`;
     // lo scoppio una volta sola, anche se la schermata cambia perché qualcuno contesta
     if (bozza.b !== s.n) {
       bozza.b = s.n;
-      if (s.tu) {
+      if (s.mio) {
         vibra([500, 80, 300, 80, 700]);
         try {
           const ac = (V.ac ||= new AudioContext());

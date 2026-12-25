@@ -520,6 +520,22 @@
 .bomrosa.folla b {
   font-size: 0.85rem;
 }
+/* in tanti il resto si stringe, così stanno tutti in una schermata */
+.partita:has(.bomrosa.folla) .mano .av {
+  font-size: 2.4rem;
+}
+.partita:has(.bomrosa.folla) .mano .big {
+  font-size: 2.8rem;
+}
+.partita:has(.boom) .bomrosa small i {
+  background: #fff;
+}
+.partita:has(.bomrosa.folla) .boom {
+  font-size: 3.6rem;
+}
+.partita:has(.boom):has(.bomrosa.folla) .card .big {
+  font-size: 1.6rem;
+}
 .partita:has(.miccia, .mano.viva)::before {
   content: "";
   position: fixed;

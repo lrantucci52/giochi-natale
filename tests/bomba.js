@@ -389,6 +389,7 @@ const partite = () => {
           window.__boom = () => {
             basta(R);
             G.bomba.end(R);
+            R.m = TESTI.penitenze.reduce((a, x, i, L) => (x.t.length > L[a].t.length ? i : a), 0);
             render();
             return document.scrollingElement.scrollHeight - innerHeight;
           };
@@ -396,6 +397,7 @@ const partite = () => {
         }, luce);
         await p.screenshot({ path: OUT + `bomba_30_${w}_${luce}.png` });
         const dopo = await J(() => __boom());
+        await att(500);
         await p.screenshot({ path: OUT + `bomba_30b_${w}_${luce}.png` });
         if (w > 1000) T(`in 30 a ${w}: tutto in una schermata`, alto < 2 && dopo < 2, [alto, dopo]);
       }

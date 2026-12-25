@@ -277,7 +277,8 @@ const att = ms => new Promise(r => setTimeout(r, ms));
     const primo = Tel.foto('FINTO0000000')[0].es,
       altro = Tel.foto('FINTO0000001')[0].es;
     start('bomba');
-    S.R.s = 1;
+    S.R.modo = 'tel';
+    ACT.bombaV();
     clock(30);
     render();
     return [
