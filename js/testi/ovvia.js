@@ -3,7 +3,7 @@
 // n e u: lo studio da cui viene la classifica e l’articolo che lo racconta; senza, la classifica è nostra.
 // I punti sono le percentuali dello studio, ridotte in proporzione (e arrotondate in giù) se insieme passano 100.
 // o: 1 se lo studio dà soltanto l’ordine e i punti li abbiamo messi noi.
-var OVVIA = [
+TESTI.ovvia = [
   {"t": "La pizza che gli italiani mangiano di più", "l": "s", "r": [["Margherita", 29], ["Diavola", 13, "salame piccante"], ["Bufalina", 12, "bufala"], ["Quattro formaggi", 11], ["Capricciosa", 10], ["Vegetariana", 10, "verdure"], ["Quattro stagioni", 10]], "n": "YouGov, 2024", "u": "https://yougov.com/it-it/articoli/48775-che-cosa-pensano-gli-italiani-della-pizza"},
   {"t": "L’ingrediente che gli italiani vogliono sulla pizza", "l": "s", "r": [["Mozzarella", 20, "fiordilatte"], ["Bufala", 18], ["Funghi", 18], ["Salsiccia", 16], ["Formaggi stagionati", 7, "parmigiano, grana, pecorino"], ["Capperi", 6], ["Bresaola", 5], ["Wurstel", 5]], "n": "YouGov, 2024", "u": "https://yougov.com/it-it/articoli/48775-che-cosa-pensano-gli-italiani-della-pizza"},
   {"t": "Una cosa che si ordina a domicilio", "l": "s", "r": [["Pizza", 40], ["Bibite", 16, "coca cola"], ["Hamburger", 16], ["Panini", 14, "panino, kebab"], ["Sushi", 12, "giapponese"]], "n": "YouGov, 2024", "u": "https://yougov.com/it-it/articoli/48856-cibo-a-domicilio-in-italia-tutti-i-dati"},

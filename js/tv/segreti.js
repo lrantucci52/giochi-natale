@@ -46,6 +46,7 @@ const perche = R =>
     lupus: 'Ognuno vede la sua carta da solo',
     disegna: 'La parola la vede solo chi disegna',
     chi: 'Il personaggio lo sa solo chi lo sceglie',
+    ovvia: 'La lista delle risposte la vede solo chi presenta',
     tabu: 'La carta la vede solo chi parla',
   })[R.g] || (G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : 'La parola la vede solo chi fa indovinare');
 const serveTel = R =>
@@ -138,6 +139,7 @@ const segretoVoto = (R, id, k, base) => {
 const custodito = id => {
   const R = S.view === 'game' && S.R;
   if (!R || ['prima', 'set', 'fine'].includes(R.s) || R.g === 'disegna') return false;
+  if (R.g === 'ovvia') return R.pres === id; // la lista delle risposte
   if (!(G[R.g].segreto || G[R.g].parola === 'carte' || ['chi', 'navale'].includes(R.g))) return false;
   const sq = P(id)?.team;
   return dentro(R, id) || (R.g === 'lupus' && S.lup.narr === id) || (!!T(sq) && capo(sq) === id && dentro(R, sq));

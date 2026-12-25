@@ -35,7 +35,7 @@ const turno = () => {
 };
 const turnoDi = (t, a, v = '') => t.mio.get(a + '|*') || t.mio.get(a + '|' + v);
 // la pagina della TV senza i pulsanti di chi li ha sul telefono. Quello che si guarda (caselle, foto) resta, ma non si tocca
-const TAVOLE = '.casella,.lista .sm,.quiz button,.provini button,.risp button,.mari button,.tris button';
+const TAVOLE = '.casella,.lista .sm,.quiz button,.provini button,.risp button,.mari button,.tris button,.ovv-tab button';
 const soloSuo = html => {
   const t = turno();
   if (!t.mio.size) return html;
