@@ -100,7 +100,7 @@
 .tile:hover {
   background: var(--c2);
 }
-[data-theme="light"] .tile:hover {
+[data-theme='light'] .tile:hover {
   background: #e9e9ee;
 }
 .tile:active {
@@ -138,11 +138,11 @@
 .scelti.grandi .cella .tile {
   padding-bottom: 4.3rem;
 }
-.cella[data-st="r"] .statoG,
-.cella[data-st="x"] .statoG {
+.cella[data-st='r'] .statoG,
+.cella[data-st='x'] .statoG {
   color: var(--tx);
 }
-.cella[data-st="x"] .tile {
+.cella[data-st='x'] .tile {
   opacity: 0.45;
 }
 .scelti .note {
@@ -165,7 +165,7 @@
 .spunte .segno {
   box-shadow: inset 0 0 0 0.12rem var(--mu);
 }
-.spunte [aria-pressed="true"] .segno {
+.spunte [aria-pressed='true'] .segno {
   background: #2fa84f;
   color: #fff;
   box-shadow: none;
@@ -475,7 +475,7 @@
   font-weight: 700;
   font-size: 1.3rem;
 }
-.team .chip:not([aria-pressed="true"]) {
+.team .chip:not([aria-pressed='true']) {
   background: var(--fill);
 }
 .pallino {
@@ -491,7 +491,7 @@
   color: var(--yw);
   display: inline-flex;
 }
-.chip[aria-pressed="true"] .capo {
+.chip[aria-pressed='true'] .capo {
   color: inherit;
 }
 .avb {
@@ -538,7 +538,8 @@
   text-align: center;
   width: min(100%, 54rem);
 }
-.podio div {
+.podio > div {
+  container-type: inline-size;
   flex: 1;
   background: var(--card);
   border-radius: 1.2rem 1.2rem 0 0;
@@ -548,7 +549,7 @@
 }
 .podio b {
   display: block;
-  font-size: clamp(18px, 1.6rem, 70px);
+  font-size: min(clamp(18px, 1.6rem, 70px), 14cqi); /* i nomi lunghi si stringono, non si spezzano */
   color: var(--tx);
   line-height: 1.15;
   letter-spacing: -0.02em;

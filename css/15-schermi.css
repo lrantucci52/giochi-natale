@@ -87,7 +87,7 @@
   nav button span {
     display: none;
   }
-  nav button[aria-current="page"] span {
+  nav button[aria-current='page'] span {
     display: inline;
   }
   .card {
@@ -180,7 +180,7 @@
   .add {
     flex-wrap: wrap;
   }
-  .add input[type="text"] {
+  .add input[type='text'] {
     flex: 1 1 100%;
   }
   .add .pri {
@@ -188,7 +188,6 @@
   }
   .big,
   .casella b,
-  .podio b,
   .bar {
     hyphens: auto;
     hyphenate-limit-chars: 10 4 4;
@@ -333,9 +332,6 @@
   }
   .casella b {
     font-size: 12.5px;
-  }
-  .podio b {
-    font-size: 16px;
   }
   .gradu.due2 {
     grid-auto-flow: row;
