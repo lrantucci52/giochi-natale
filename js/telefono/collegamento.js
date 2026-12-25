@@ -89,6 +89,7 @@ const ricevi = async o => {
   Avvisi.guarda(s);
   schermo = s; // le preferenze restano aperte finché non arriva qualcosa da fare
   stato();
+  tempo(s);
   // mentre si tocca o si scrive la pagina non cambia sotto le dita: si ridisegna appena finito
   const stessa = prima && s.k === prima.k && s.v === prima.v && s.err === prima.err && !s.me === !prima.me;
   if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;

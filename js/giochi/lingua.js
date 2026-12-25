@@ -151,7 +151,10 @@ G.lingua = {
       lib: 1,
       ...(R.s === 'dom'
         ? {}
-        : { giu: R.giu, es: !(id in R.v) ? 'Tempo scaduto' : R.v[id] === R.giu ? `Giusta! +${d.f}` : 'Sbagliata' }),
+        : {
+            giu: R.giu,
+            es: !(id in R.v) ? 'Non hai risposto' : R.v[id] === R.giu ? `Giusta! +${d.f}, sei a ${R.pt[id]}` : 'Sbagliata',
+          }),
     };
   },
   voto: (R, id, k, v) => {

@@ -202,6 +202,7 @@ const Comando = {
     }
     return {
       k: Comando.firma(),
+      pr: S.view === 'game' && S.R?.s === 'prima' && !side && !S.R.chi ? 1 : undefined, // la pagina prima della partita
       c: campo
         ? [campo.i.getAttribute('aria-label'), campo.i.type === 'number' ? 1 : 0, campo.i.maxLength, side ? 'Aggiungi' : 'Segna']
         : undefined,

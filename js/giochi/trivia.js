@@ -133,7 +133,7 @@ G.trivia = {
           'triK',
           [
             ['', 'Tutte insieme'],
-            [cultura, 'Cultura generale'],
+            [cultura, 'Solo cultura generale'],
           ],
           S.tri.k.length > 1 ? null : (S.tri.k[0] ?? ''),
         ),
@@ -203,12 +203,12 @@ G.trivia = {
         ? {
             giu: R.giu,
             es: !(id in R.v)
-              ? 'Tempo scaduto'
+              ? 'Non hai risposto'
               : k < 0
                 ? 'Sbagliata'
                 : k
-                  ? `Giusta! +${triVale(R)}`
-                  : `Giusta e più veloce di tutti! +${triVale(R) + 1}`,
+                  ? `Giusta! +${triVale(R)}, sei a ${R.pt[id]}`
+                  : `Giusta e più veloce! +${triVale(R) + 1}, sei a ${R.pt[id]}`,
           }
         : {}),
     };

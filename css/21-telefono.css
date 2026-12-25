@@ -54,8 +54,34 @@ header .p {
   white-space: nowrap;
 }
 @media (max-width: 360px) {
-  header .apricm ~ .p span {
+  /* un numero da solo non si capisce, e sembrava il punteggio della partita */
+  header .apricm ~ .p {
     display: none;
+  }
+}
+/* il tempo della TV: non occupa posto, così la pagina non salta quando parte */
+#tm {
+  height: 4px;
+  margin: 6px 0 -10px;
+  border-radius: 2px;
+  background: var(--card);
+  overflow: hidden;
+}
+#tm i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--tx);
+  transform-origin: left;
+}
+@keyframes tm {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes tmfine {
+  to {
+    background: var(--ac);
   }
 }
 main {
@@ -755,6 +781,10 @@ h1.dom {
   min-height: 74px;
   font-size: 19px;
 }
+/* con l’esito sopra, le quattro risposte restano in una schermata anche sui telefoni piccoli */
+.verd ~ .o.q4 button:not(.btn) {
+  min-height: 62px;
+}
 .q4 b {
   opacity: 0.7;
   width: 1.1em;
@@ -1427,6 +1457,38 @@ main.c .cm {
 }
 .cmt b {
   color: var(--tx);
+}
+.cmr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 15px;
+  border-radius: var(--r-m);
+  background: var(--card);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.cmr span {
+  flex: 1;
+  min-width: 0;
+}
+.cmr b {
+  max-width: 55%;
+  color: var(--mu);
+  font-weight: 500;
+  text-align: right;
+}
+.cmr::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: solid var(--mu);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
 }
 .k {
   min-height: 46px;

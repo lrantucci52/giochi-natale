@@ -102,6 +102,18 @@ const disegna = () => {
     }
   }
 };
+// il tempo che si vede sulla TV: una riga sotto la testata che si accorcia, e negli ultimi cinque secondi diventa rossa
+const tempo = ({ tm }) => {
+  const e = $('#tm');
+  e.hidden = !tm;
+  if (tm && e.di === tm[0]) return;
+  e.di = tm?.[0];
+  if (!tm) return;
+  const resta = (tm[0] - Date.now() - scarto) / 1000,
+    // !important: vale anche con «Riduci movimento»
+    style = `animation: tm ${tm[1]}s linear ${resta - tm[1]}s both, tmfine .3s ${resta - 5}s both !important`;
+  e.replaceChildren(el('i', { style }));
+};
 const chiediCodice = t => {
   m.className = '';
   m.replaceChildren(
