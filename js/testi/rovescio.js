@@ -175,7 +175,7 @@ TESTI.rovescio = [
   {"t": "Che cosa si solleva in palestra?", "c": "I pesi", "x": "Le obiezioni", "l": "s"},
   {"t": "Che cosa c’è in fondo alla pista da bowling?", "c": "I birilli", "x": "I parenti", "l": "s"},
   {"t": "Che cosa vince chi arriva primo?", "c": "L’oro", "x": "Un rimprovero", "l": "s"},
-  {"t": "Chi canta «Albachiara»?", "c": "Vasco Rossi", "x": "Paolo Rossi", "l": "s"},
+  {"t": "Chi canta «Albachiara»?", "c": "Vasco Rossi", "x": "Valentino Rossi", "l": "s"},
   {"t": "Chi canta «Azzurro»?", "c": "Celentano", "x": "Topo Gigio", "l": "s"},
   {"t": "Chi canta «La solitudine»?", "c": "Laura Pausini", "x": "Tutti insieme", "l": "s"},
   {"t": "Chi canta «Billie Jean»?", "c": "Michael Jackson", "x": "Michael Schumacher", "l": "s"},
