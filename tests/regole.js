@@ -1530,7 +1530,9 @@ const tressette = () => {
           if (R.t !== k || R.p !== 'tira') male('il turno', { ...dove, k, t: R.t, p: R.p });
           if (!uguali(R.mani[k], io[k])) male('le carte in mano', { ...dove, k });
           // chiamarsi fuori: solo chi comincia, dopo la prima presa
-          const mio = tot[lato(k)] + bon[lato(k)] + giu(somma(prese[lato(k)])),
+          // (le accuse automatiche contano già da quando si pesca la carta)
+          const pescata = !perde && re.acc === 1 && pesc[k] != null ? accuse(io[k], pesc[k]) : 0,
+            mio = tot[lato(k)] + bon[lato(k)] + pescata + giu(somma(prese[lato(k)])),
             puo = treFuoriPuo(R, k);
           if (puo && (j || perde || !re.fu || !giri)) male('fuori quando non si può', { ...dove, j, giri });
           if (!j && giri && !perde && re.fu && mio >= m && !puo) male('chi è fuori deve poterlo dire', { ...dove, mio, m });
