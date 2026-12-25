@@ -52,6 +52,8 @@ const dico = (R, t, tutto = t) => {
   if (lupTel() && S.lup.voce) parla(tutto);
 };
 
+// il tempo per discutere o per difendersi corre, o è in pausa. Quando finisce resta tutto fermo finché qualcuno va avanti
+const lupTempo = R => !!R.end || R.rest != null;
 const uccidi = (R, id, come) => {
   const L = R.L;
   if (!id || !vivo(R, id)) return;
@@ -479,6 +481,7 @@ G.lupus = {
         : ['segna', 'alba'].includes(R.s)
           ? 'notte aurora'
           : '',
+  fa: R => R.s === 'giorno' && 'fa partire il voto',
   dopo: R => lupDopo(R),
   view: R => {
     const L = R.L;
@@ -497,7 +500,7 @@ G.lupus = {
     if (R.s === 'alba')
       return `${mid(`Mattina del giorno ${L.notte}`, 'mu')}${big(L.morti.length ? `${NN(L.morti)} non si ${L.morti.length > 1 ? 'svegliano' : 'sveglia'}` : 'Ci siete ancora tutti')}${L.morti.length ? `<div class="alrogo mattina">${L.morti.map(i => `<div class="dorme">${av(i)}${L.r[i] === 'cacciatore' ? '' : lupSvela(R, i)}</div>`).join('')}</div>` : ''}${storia(R)}${cacciatore(R)}${R.ps.length > 14 ? mid(`Restate in <b>${L.vivi.length}</b>`) : vivi(R)}${L.cac ? '' : btn('lupG', lupVince(R) ? 'Scopri chi ha vinto' : `Si discute: ${aParole(tempoDi('lupus'))}`, 'pri')}${lupTel() || !L.foto ? '' : btn('lupCorr', 'Correggi chi è uscito', 'sm')}`;
     if (R.s === 'giorno')
-      return `${big('Chi sono i lupi?', 'l')}${storia(R)}${time()}${vivi(R)}${row(btn('lupV1', 'Si vota', 'pri'), btn('lupSp', 'Dateci una spinta', 'sm'))}`;
+      return `${big('Chi sono i lupi?', 'l')}${storia(R)}${lupTempo(R) ? time() : `<p class="compito">Il tempo è finito.</p>${mid('Tra un attimo si vota.', 'mu')}`}${vivi(R)}${row(btn('lupV1', 'Si vota', 'pri'), btn('lupSp', 'Dateci una spinta', 'sm'))}`;
     if (R.s === 'rogo')
       return `${mid('Il villaggio ha deciso', 'mu')}${big(L.ultimo ? `${N(L.ultimo)} va al rogo` : L.graziato ? `${N(L.graziato)} si salva` : 'Oggi nessuno va al rogo')}${L.pari ? mid('Al ballottaggio è finita in parità.', 'mu') : ''}${L.ultimo ? `<div class="alrogo"><div class="arde">${av(L.ultimo)}</div>${L.r[L.ultimo] === 'cacciatore' ? '' : lupSvela(R, L.ultimo)}</div>` : ''}${storia(R)}${cacciatore(R)}${L.ultimo ? '' : vivi(R)}${L.cac ? '' : btn('lupNotte', lupVince(R) ? 'Scopri chi ha vinto' : 'Cala la notte', 'pri')}`;
     return lupVotoView(R);
@@ -513,10 +516,9 @@ G.lupus = {
     else if (R.s === 'strega') risolvi(R);
     else if (R.s === 'alba') ACT.lupG();
     else if (R.s === 'rogo') ACT.lupNotte();
-    else if (R.s === 'giorno') {
-      buzz();
-      ACT.lupV1();
-    } else if (R.s === 'dif') {
+    else if (R.s === 'giorno')
+      buzz(); // il voto lo fa partire una persona, mai il tempo
+    else if (R.s === 'dif') {
       R.d++;
       buzz();
     } else if (R.s === 'esito') ACT.lupEs();
@@ -705,10 +707,12 @@ Object.assign(ACT, {
   },
   lupG: () => {
     const R = S.R;
-    if (lupCheck(R)) return;
+    if (R.s !== 'alba' || lupCheck(R)) return; // a voto iniziato non si torna a discutere
     R.s = 'giorno';
     dico(R, racconta('discussione'));
     clock(tempoDi('lupus'));
   },
-  lupSp: () => dico(S.R, racconta('spinte')),
+  lupSp: () => {
+    if (S.R.s === 'giorno') dico(S.R, racconta('spinte'));
+  },
 });

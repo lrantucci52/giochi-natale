@@ -273,13 +273,13 @@ const lupVotoView = R => {
     gufo = L.gufo && vivo(R, L.gufo) ? L.gufo : null,
     facce = c =>
       `<div class="cast ${c}">${R.sos.map((i, k) => `<div class="${c === 'difese' ? (k < R.d ? 'fatto' : k === R.d ? 'ora' : '') : ''}">${av(i)}<p class="big">${N(i)}</p><p class="mu mid">${[R.ct?.[i] && R.fase === 'v1' ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : '', i === gufo ? 'scelto dal gufo' : ''].filter(Boolean).join(', ')}</p></div>`).join('')}</div>`;
-  if (R.s === 'v1') return `${big('Chi sospettate?', 'l')}${voto()}`;
+  if (R.s === 'v1') return `${big('Chi sospettate?', 'l')}${mid('La discussione è chiusa.', 'mu')}${voto()}`;
   if (R.s === 'esito') {
     const chi = Object.keys(R.ct).sort((a, b) => R.ct[b] - R.ct[a]);
     return `${big(R.fase === 'v2' ? 'Il voto è chiuso' : 'I voti', 'l')}${chi.length ? urna(R, { L: chi.slice(0, 16), voti: R.lv.v, conta: R.lv.modo === 'segreto' && R.ct }) : mid('Nessuno ha votato')}${btn('lupEs', 'Avanti', 'pri')}`;
   }
   if (R.s === 'dif') {
-    const parla = R.end || R.rest != null,
+    const parla = lupTempo(R),
       chi = R.sos[R.d],
       poi = R.sos[R.d + 1];
     return `${big('Ballottaggio', 'l')}${storia(R)}${facce('difese')}${
@@ -324,12 +324,14 @@ const lupDopo = R => {
 };
 
 Object.assign(ACT, {
+  // parte solo con questo tasto, che c'è solo di giorno: ce l'hanno il narratore, il computer e, se racconta il sito, l'admin
   lupV1: () => {
     const R = S.R;
+    if (R.s !== 'giorno') return;
     basta(R);
     R.sos = [];
     R.ct = null;
-    dico(R, racconta('voto'));
+    dico(R, `La discussione è chiusa. ${racconta('voto')}`);
     lupVota(R, 'v1', elettori(R), [...R.L.vivi, ...(S.lup.obbligo ? [] : [NESSUNO])]);
   },
   lupEs: () => {
@@ -345,7 +347,8 @@ Object.assign(ACT, {
   },
   difVia: () => {
     const R = S.R,
-      parla = R.end || R.rest != null;
+      parla = lupTempo(R);
+    if (R.s !== 'dif') return;
     basta(R);
     if (parla) R.d++;
     if (R.d < R.sos.length) clock(20);
@@ -353,6 +356,7 @@ Object.assign(ACT, {
   },
   lupV2: () => {
     const R = S.R;
+    if (R.s !== 'dif') return;
     basta(R);
     lupVota(
       R,

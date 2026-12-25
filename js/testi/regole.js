@@ -469,6 +469,7 @@ REGOLE.lupus = {
     ]],
     ['Il giorno', [
       'Al mattino si scopre chi non si è svegliato. Poi si discute per {tempo}.',
+      'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
       'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
       'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta. Se può votare una persona sola, decide lei.',
