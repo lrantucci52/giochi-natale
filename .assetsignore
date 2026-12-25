@@ -1,0 +1,10 @@
+# non fanno parte del sito
+.*
+/tests
+/server
+/js
+/css
+/node_modules
+*.md
+package*.json
+wrangler.jsonc
