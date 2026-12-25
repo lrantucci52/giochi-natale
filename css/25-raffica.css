@@ -58,7 +58,7 @@
   text-align: left;
   transition: transform 0.15s;
 }
-.rafcat button:not(.ferma):hover {
+.rafcat button[data-a]:hover {
   transform: translateY(-0.2rem);
 }
 .rafcat .i {

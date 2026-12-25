@@ -141,6 +141,7 @@ node tests/bomba.js                           La bomba: 1500 partite rifatte a p
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
+node tests/quiz-tempo.js                     Otto al volo e Tutto sbagliato: domande, passo, correzioni, parità, chi legge se ne va, 800 partite rifatte a parte
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole
 node tests/varianti.js                       ogni variante cambia davvero la partita
 node tests/regole.js                         arbitro scritto dai regolamenti, non dal codice: migliaia di partite a caso

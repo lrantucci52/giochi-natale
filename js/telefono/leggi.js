@@ -21,7 +21,7 @@ Object.assign(V, {
         const e = el(
           'button',
           { style: `--h:${c}`, on: { click: () => (vibra(15), manda({ t: 'act', k: s.k, a, v })) } },
-          el('span', { class: 'icona' }),
+          el('span', { class: 'segnetto' }),
           el('b', {}, t),
         );
         e.firstChild.innerHTML = ico(i);
