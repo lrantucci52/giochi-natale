@@ -357,7 +357,7 @@ TESTI.impostore = [
   {"t": "Spiare il telefono del partner", "c": "Attività", "a": "Doccia", "s": "Leggere un diario", "l": "s", "f": 2},
   {"t": "Fare la pipì in mare", "c": "Attività", "a": "Calore", "s": "Fare il bagno", "l": "s", "f": 2},
   {"t": "Scambio di coppie", "c": "Attività", "a": "Chiavi", "s": "Doppio appuntamento", "l": "h", "f": 3},
-  {"t": "Farlo in macchina", "c": "Attività", "a": "Cambio", "s": "Farlo in tenda", "l": "h", "f": 3},
+  {"t": "Sesso in macchina", "c": "Attività", "a": "Cambio", "s": "Sesso in tenda", "l": "h", "f": 3},
   {"t": "Capezzolo", "c": "Corpo e sensazioni", "a": "Freddo", "s": "Ombelico", "l": "h", "f": 2},
   {"t": "Peli pubici", "c": "Corpo e sensazioni", "a": "Giardino", "s": "Peli sul petto", "l": "h", "f": 2},
   {"t": "Alito cattivo", "c": "Corpo e sensazioni", "a": "Menta", "s": "Puzza di piedi", "l": "s", "f": 2},
