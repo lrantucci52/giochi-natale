@@ -28,7 +28,10 @@ const metaMio = (R, id) => {
   if (R.s !== 3 || !mio?.includes(id)) return null;
   if (!altri.length) return ['Tutti d’accordo', ''];
   if (mio.length === altri.length) return ['Parità perfetta', ''];
-  return [mio.length > altri.length ? 'Sei con la maggioranza' : mio.length > 1 ? 'Sei in minoranza' : 'La pensi così solo tu!', ''];
+  return [
+    mio.length > altri.length ? 'Sei con la maggioranza' : mio.length > 1 ? 'Sei in minoranza' : 'La pensi così solo tu!',
+    '',
+  ];
 };
 const meta2 = (R, a, b) =>
   `<div class="halves">${[

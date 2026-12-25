@@ -223,6 +223,9 @@
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
+.tavturno p .lungo {
+  font-size: clamp(18px, 1.5rem, 68px);
+}
 .orat {
   font-size: clamp(26px, 2.6rem, 110px);
 }

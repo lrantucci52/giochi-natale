@@ -27,7 +27,7 @@ module.exports = () => {
   const lato = (R, a) => S.people.filter(p => p.id === a || p.team === a || latoDi(R, p.id) === a).map(p => p.id);
 
   // giochi in cui la TV fa vedere i voti mentre arrivano: lì è segreto solo chi ha votato che cosa. In Lupus si vede anche quello
-  const PALESI = ['lupus'];
+  const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
     if (!b || PALESI.includes(R.g)) return [];
@@ -350,7 +350,7 @@ module.exports = () => {
     // le due carte in mano: chi ha lasciato o non le ha mostrate non le fa vedere mai. Si cambiano con altre due del mazzo;
     // a carte scoperte la percentuale di vittoria è già scritta e non cambia
     poker: R =>
-      R.s === 'gioco' && R.mz.length > 9
+      R.s === 'gioco' && R.mz?.length > 9
         ? R.mani.flatMap((L, k) =>
             L?.length && !(R.scop[k] && !R.lascia[k])
               ? [

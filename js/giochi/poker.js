@@ -475,42 +475,31 @@ const pokPensa = (R, k = R.t) => {
   if (f > prezzo + (c / (R.fi[k] + R.bt[k] + 1)) * 0.18 || (poco && f > giusta * 0.72)) return pokFai(R, 'c');
   pokFai(R, 'l');
 };
-/* DOVE CI SI SIEDE: due file, sopra e sotto le carte comuni, in senso orario dal basso a destra; in nove o dieci uno anche per lato.
-   { x, y: il nome, v: 1 se le carte gli stanno sotto e -1 se gli stanno sopra, lato } */
-const pokPosti = (n, t, lx) => {
-  const alto = t.w < t.h,
-    lati = !alto && n > 8 ? 2 : 0,
-    sotto = Math.ceil((n - lati) / 2),
-    sopra = n - lati - sotto,
+/* DOVE CI SI SIEDE: due file, sopra e sotto le carte comuni, in senso orario dal basso a destra.
+   { x, y: il nome, v: 1 se le carte gli stanno sotto e -1 se gli stanno sopra } */
+const pokPosti = (n, t) => {
+  const sotto = Math.ceil(n / 2),
     fila = (k, v) =>
       Array.from({ length: k }, (_, i) => {
         const u = k > 1 ? (i / (k - 1)) * 2 - 1 : 0, // chi sta di lato è un po' più verso il centro, come a un tavolo ovale
           da = 2 * t.rem + u * u * t.h * 0.025;
-        // con qualcuno di lato, chi sta all'angolo punta un po' più verso il centro
-        return {
-          x: ((i + 0.5) * t.w) / k,
-          y: v > 0 ? da : t.h - da,
-          v,
-          dx: lati && Math.abs(u) === 1 ? -u * (t.w / k) * 0.36 : 0,
-        };
+        return { x: ((i + 0.5) * t.w) / k, y: v > 0 ? da : t.h - da, v };
       });
-  const S = fila(sotto, -1).reverse(),
-    N = fila(sopra, 1),
-    lato = x => (lati ? [{ x, y: t.h * 0.47, v: 1, lato: 1, dx: 0 }] : []);
-  return [...S, ...lato(lx), ...N, ...lato(t.w - lx)];
+  return [...fila(sotto, -1).reverse(), ...fila(n - sotto, 1)];
 };
 /* IL TAVOLO: le persone intorno, in senso orario; al centro le carte comuni e il piatto */
 const pokScena = (R, t) => {
   const n = R.po.length,
     { rem } = t,
     alto = t.w < t.h,
-    ch = Math.min(t.h * (alto ? 0.13 : 0.225), t.w * (alto ? 0.21 : 0.16)),
+    tanti = n > 6,
+    ch = Math.min(t.h * (alto ? 0.13 : tanti ? 0.195 : 0.225), t.w * (alto ? 0.21 : 0.16)),
     c = ch * Francese.forma,
-    P = pokPosti(n, t, (t.w - 5.4 * c) / 4),
-    posto = t.w / Math.max(...[-1, 1].map(v => P.filter(q => q.v === v && !q.lato).length)),
+    P = pokPosti(n, t),
+    posto = t.w / Math.ceil(n / 2),
     stretti = posto < 15 * rem,
     // la carta in mano: due scoperte devono starci nel posto
-    cm = Math.min(t.h * (alto ? 0.11 : 0.15) * Francese.forma, posto * 0.44, c * 0.8),
+    cm = Math.min(t.h * (alto ? 0.11 : tanti ? 0.135 : 0.15) * Francese.forma, posto * 0.44, c * 0.8),
     hm = cm / Francese.forma,
     sm = cm / c,
     cx = t.w / 2,
@@ -556,10 +545,10 @@ const pokScena = (R, t) => {
       z: 30,
     });
   R.po.forEach((id, i) => {
-    const { x: px, y: y0, v: vy, lato, dx } = P[i],
+    const { x: px, y: y0, v: vy } = P[i],
       // il nome su due righe è più alto
-      hn = (stretti || lato ? 2.6 : 1.7) * rem,
-      py = lato ? y0 - hm / 2 - hn : y0 + (stretti ? vy * 0.6 * rem : 0),
+      hn = (stretti ? 2.6 : 1.7) * rem,
+      py = y0 + (stretti ? vy * 0.6 * rem : 0),
       ho = R.mani[i],
       dentro = ho && !R.lascia[i],
       tocca = R.p === 'tira' && R.t === i,
@@ -569,13 +558,13 @@ const pokScena = (R, t) => {
       mx = px,
       my = py + vy * (hn + hm / 2),
       dy = my + (vy * hm) / 2,
-      punta = { x: px + dx - fi * 0.5, y: dy + vy * (1.1 * rem + fi * 0.7) };
+      punta = { x: px - fi * 0.5, y: dy + vy * (1.1 * rem + fi * 0.7) };
     pezzi.push({
       id: 's' + i,
       x: px,
       y: py,
       k: `sedia ${tocca || primo ? 'tocca' : ''} ${ho || R.fi[i] ? '' : 'spento'}`,
-      h: `<span class="chi pokchi ${stretti || lato ? 'stretta' : ''}" style="--posto:${lato ? 7.6 * rem : posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? pokNetto(R, i) : R.fi[i] || (ho && dentro && !vince ? 'All in' : 'Fuori')}</i></span>`,
+      h: `<span class="chi pokchi ${stretti ? 'stretta' : ''}" style="--posto:${posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? pokNetto(R, i) : R.fi[i] || (ho && dentro && !vince ? 'All in' : 'Fuori')}</i></span>`,
       z: 60,
     });
     if (ho)
@@ -598,7 +587,7 @@ const pokScena = (R, t) => {
     if (R.p !== 'inizio' && i === R.btn)
       pezzi.push({
         id: 'btn',
-        x: Math.max(1.1 * rem, mx - cm * 1.05 - (stretti || lato ? 0 : 1.5 * rem)),
+        x: Math.max(1.1 * rem, mx - cm * 1.05 - (stretti ? 0 : 1.5 * rem)),
         y: my,
         k: 'pokbtn',
         h: '<span>D</span>',
