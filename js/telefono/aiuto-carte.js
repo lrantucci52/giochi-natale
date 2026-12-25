@@ -113,6 +113,53 @@ AIUTI.tressettep = {
     ],
   ],
 };
+AIUTI.scopa = {
+  b: 'Valori',
+  t: 'Che cosa si prende',
+  m: 'n',
+  r: [
+    [
+      'testo',
+      'Una carta prende una carta uguale, o più carte che sommate fanno il suo valore. Se c’è quella uguale si prende quella.',
+    ],
+    [
+      'carte',
+      [
+        [9, 'Re', 'vale 10'],
+        [8, 'Cavallo', 'vale 9'],
+        [7, 'Fante', 'vale 8'],
+        [6, 'Sette', 'vale 7'],
+        [0, 'Asso', 'vale 1'],
+      ],
+    ],
+    ['testo', 'Le altre carte valgono il loro numero.'],
+    [
+      'elenco',
+      'I punti a fine mano',
+      [
+        ['Carte', '1 punto a chi ne ha di più'],
+        ['Denari', '1 punto a chi ne ha di più'],
+        ['Settebello', '1 punto a chi ha il 7 di denari'],
+        ['Primiera', '1 punto a chi ha il totale più alto'],
+        ['Scope', '1 punto per ognuna'],
+        ['A pari', 'Il punto non lo prende nessuno'],
+      ],
+    ],
+    ['testo', 'La primiera è la tua carta migliore di ogni seme, sommate. Se ti manca un seme non la prendi.'],
+    [
+      'elenco',
+      'Quanto vale una carta per la primiera',
+      [
+        ['7', '21'],
+        ['6', '18'],
+        ['Asso', '16'],
+        ['5, 4, 3, 2', '15, 14, 13, 12'],
+        ['Figure', '10'],
+      ],
+    ],
+    ['testo', 'Se si gioca con asso piglia tutto, napola o re bello, i loro punti sono nel regolamento.'],
+  ],
+};
 AIUTI.uno = {
   b: 'Le carte',
   t: 'Che cosa fanno le carte',
@@ -253,6 +300,8 @@ AIUTI.poker = {
 const Aiuto = {
   apri(k) {
     const a = AIUTI[k],
+      // le carte italiane si vedono con il mazzo scelto per questa partita
+      m = a.m === 'n' ? schermo?.m || 'n' : a.m,
       d = el('dialog', { class: 'aiutoc', 'aria-label': a.t });
     d.append(
       el(
@@ -265,20 +314,24 @@ const Aiuto = {
         tipo === 'testo'
           ? el('p', { class: 's' }, x)
           : tipo === 'carte'
-            ? el('div', { class: 'valori' }, ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('b', {}, n), el('small', {}, v))))
+            ? el(
+                'div',
+                { class: 'valori' },
+                ...x.map(([c, n, v]) => el('div', {}, cartina(c, m), el('b', {}, n), el('small', {}, v))),
+              )
             : tipo === 'mani'
               ? el(
                   'div',
                   { class: 'manip' },
                   ...x.map(([L, n, v]) =>
-                    el('div', {}, el('div', {}, ...L.map(c => cartina(c, a.m))), el('p', {}, el('b', {}, n), el('small', {}, v))),
+                    el('div', {}, el('div', {}, ...L.map(c => cartina(c, m))), el('p', {}, el('b', {}, n), el('small', {}, v))),
                   ),
                 )
               : tipo === 'righe'
                 ? el(
                     'div',
                     { class: 'righec' },
-                    ...x.map(([c, n, v]) => el('div', {}, cartina(c, a.m), el('p', {}, el('b', {}, n), el('small', {}, v)))),
+                    ...x.map(([c, n, v]) => el('div', {}, cartina(c, m), el('p', {}, el('b', {}, n), el('small', {}, v)))),
                   )
                 : el('section', {}, el('h2', {}, x), el('dl', {}, ...y.flatMap(([p, q]) => [el('dt', {}, p), el('dd', {}, q)]))),
       ),

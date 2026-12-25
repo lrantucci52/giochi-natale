@@ -94,6 +94,7 @@ node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del g
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
+node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno

@@ -78,6 +78,52 @@ main.mia {
   justify-content: center;
   gap: 8px;
 }
+/* scopa: le carte che si prendono si accendono; con più modi di prendere si sceglie */
+.giocate.tante {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tante .cartina {
+  width: var(--tw);
+}
+.cartina.presa .faccina {
+  box-shadow: 0 0 0 3px #ffd60a;
+}
+.cartina.spenta {
+  opacity: 0.45;
+}
+.tavolino.modi {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.modi button {
+  display: flex;
+  gap: 3px;
+  padding: 6px;
+  border-radius: var(--r-s);
+  background: #0000003d;
+}
+.modi button[aria-pressed="true"] {
+  background: #ffd60a;
+}
+.modi .cartina {
+  width: 30px;
+}
+.modi.fitti {
+  gap: 6px;
+}
+.fitti button {
+  gap: 2px;
+  padding: 4px;
+}
+.fitti .cartina {
+  width: 23px;
+}
+.avvisom.duer {
+  min-height: 42px;
+  text-wrap: balance;
+}
 .cartina {
   display: grid;
   justify-items: center;

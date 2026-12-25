@@ -14,6 +14,7 @@ const Mano = {
     disegna();
   },
   sbircia: si => Mano.box?.classList.toggle('sbircia', si),
+  modo: null, // quale dei modi di prendere: { k, c, i } (scopa: s.modi { carta: [[carte che prende]] })
   segno: '', // il segnale da dire con la carta (s.sgn: [[lettera, nome]]; in s.o c'è «carta|lettera» se con quella carta si può)
   // le carte divise in righe, senza spezzare un colore se si può; se le righe non bastano per tutte, null
   righe(L, r, gruppo, max) {
@@ -177,6 +178,11 @@ const Mano = {
   },
   buona: c => !!schermo.o?.some(o => o[0] === c),
   conSegno: (c, x) => !!x && !!schermo.o?.some(o => o[0] === `${c}|${x}`),
+  // con più modi di prendere serve la scelta: null finché manca
+  scelto: c => {
+    const L = schermo.modi?.[c];
+    return !L || L.length < 2 ? 0 : Mano.modo?.c === c && Mano.modo.k === schermo.k ? Mano.modo.i : null;
+  },
   tocca(c) {
     // dove le carte non si giocano (il poker) un tocco le copre
     if (schermo.v !== 'mano') return Mano.copri(true);
@@ -190,10 +196,21 @@ const Mano = {
     const e = Mano.carte.get(c),
       s = schermo;
     if (!Mano.buona(c) || (Mano.via?.k === s.k && Date.now() - Mano.via.da < 5000)) return;
+    const i = Mano.scelto(c);
+    if (i == null) {
+      Mano.su = c;
+      vibra(8);
+      return disegna();
+    }
     Mano.via = { c, k: s.k, da: Date.now() };
     Mano.su = null;
     vibra(20);
-    manda({ t: 'act', k: s.k, a: s.na, v: Mano.conSegno(c, Mano.segno) ? `${c}|${Mano.segno}` : c });
+    manda({
+      t: 'act',
+      k: s.k,
+      a: s.na,
+      v: Mano.conSegno(c, Mano.segno) ? `${c}|${Mano.segno}` : s.modi?.[c]?.length > 1 ? `${c}|${i}` : c,
+    });
     Mano.segno = '';
     const r = e.getBoundingClientRect(),
       o = e.cloneNode(true);
@@ -218,7 +235,7 @@ const cartina = (c, m, sotto, classe = '') => {
   return el('div', { class: `cartina ${classe}` }, f, sotto ? el('small', {}, sotto) : null);
 };
 // quello che c'è sul tavolo, in piccolo: per non dover sempre alzare gli occhi
-const tavoloPiccolo = s =>
+const tavoloPiccolo = (s, accese = s.acc) =>
   el(
     'div',
     { class: 'tavolino' },
@@ -233,12 +250,51 @@ const tavoloPiccolo = s =>
       : null,
     el(
       'div',
-      { class: 'giocate' },
+      // tante carte stanno su due righe, più piccole
+      { class: s.tav.length > 5 ? 'giocate tante' : 'giocate', style: `--tw:${s.tav.length > 10 ? 32 : 36}px` },
       ...(s.tav.length
-        ? s.tav.map(([c, n]) => cartina(c, s.m, n))
+        ? s.tav.map(([c, n]) => cartina(c, s.m, n, accese ? (accese.includes(c) ? 'presa' : 'spenta') : ''))
         : [el('p', { class: 's' }, s.tx || 'Nessuna carta sul tavolo')]),
     ),
   );
+// scopa: più modi di prendere con la stessa carta. Stanno al posto della tavola, ognuno con le sue carte
+const modiPresa = (s, c) =>
+  el(
+    'div',
+    { class: `tavolino modi ${modiFitti(s.modi[c]) ? 'fitti' : ''}`, role: 'group', 'aria-label': 'Che cosa prendi' },
+    ...s.modi[c].map((L, i) =>
+      el(
+        'button',
+        {
+          'aria-label': `Prendi ${L.map(x => Mazzo.il(x, s.m)).join(' e ')}`,
+          'aria-pressed': Mano.scelto(c) === i,
+          on: {
+            click: () => {
+              Mano.modo = { k: s.k, c, i };
+              vibra(8);
+              disegna();
+            },
+          },
+        },
+        ...L.map(x => cartina(x, s.m)),
+      ),
+    ),
+  );
+// quante righe servono per tutti i modi, in uno spazio largo W
+const modiFitti = L => innerHeight < 700 && L.length > 3;
+const righeModi = (L, W, carta, bordo) => {
+  let r = 1,
+    x = 0;
+  for (const q of L) {
+    const w = q.length * carta + bordo;
+    if (x && x + w > W) {
+      r++;
+      x = 0;
+    }
+    x += w + bordo;
+  }
+  return r;
+};
 // i segnali al compagno: se ne sceglie uno, o nessuno, e parte insieme alla carta
 const segnali = (s, su) =>
   el(
@@ -298,7 +354,12 @@ Object.assign(V, {
       Mano.alzata = s.k;
       Mano.su = s.alza;
     }
-    const W = Math.min(innerWidth - 32, 560),
+    // un'altra partita: nessuna carta alzata
+    const gara = s.k.split('.')[0];
+    if (Mano.gara !== gara) Mano.su = null;
+    Mano.gara = gara;
+    const modi = !cop && s.modi?.[Mano.su]?.length > 1 ? s.modi[Mano.su] : null,
+      W = Math.min(innerWidth - 32, 560),
       altri = s.b?.length || 0,
       // il pulsante per giocare sta accanto agli altri; i quattro colori sono due righe
       basso = altri > 3 ? 62 * Math.ceil(altri / 2) : altri > 1 || (altri && !s.o) ? 62 : 0,
@@ -308,6 +369,15 @@ Object.assign(V, {
         (s.s && innerHeight < 640 ? 10 : 0) +
         (s.ami ? 74 * s.ami.length : 0) +
         (s.sgn && !cop ? 54 : 0) +
+        (s.modi
+          ? 52 +
+            (modi
+              ? Math.max(
+                  0,
+                  modiFitti(modi) ? righeModi(modi, W - 24, 25, 6) * 52 - 102 : righeModi(modi, W - 24, 33, 9) * 70 - 104,
+                )
+              : 0)
+          : 0) +
         basso,
       su = Mano.su,
       nome = su != null && s.h.includes(su) ? Mazzo.il(su, s.m) : '';
@@ -320,7 +390,7 @@ Object.assign(V, {
         // quello che direbbe che carte ho non si legge a carte coperte
         s.s && !(cop && s.sp) ? el('p', { class: 's' }, s.s) : null,
       ),
-      tavoloPiccolo(s),
+      modi ? modiPresa(s, su) : tavoloPiccolo(s, cop || su == null ? s.acc : s.modi?.[su]?.[0]),
       ...(s.ami || []).map(([n, L]) =>
         // tante carte: si coprono un po’, ma l’angolo si vede sempre
         el(
@@ -334,9 +404,11 @@ Object.assign(V, {
       s.sgn && !cop ? segnali(s, su) : null,
       cop
         ? el('p', { class: 'f avvisom' }, 'Tieni premuto sulle carte per sbirciare')
-        : s.av?.[su]
-          ? el('p', { class: 'f avvisom' }, s.av[su])
-          : null,
+        : s.modi
+          ? el('p', { class: `f avvisom ${modi ? '' : 'duer'}` }, s.av[su] || 'Tocca una carta per vedere che cosa prende')
+          : s.av?.[su]
+            ? el('p', { class: 'f avvisom' }, s.av[su])
+            : null,
       el(
         'div',
         { class: `tastim ${altri > 3 && !cop ? 'due' : ''}` },
@@ -348,10 +420,14 @@ Object.assign(V, {
                 'button',
                 {
                   class: 'btn pri giocam',
-                  disabled: su != null && Mano.buona(su) ? false : '',
+                  disabled: su != null && Mano.buona(su) && Mano.scelto(su) != null ? false : '',
                   on: { click: () => Mano.gioca(Mano.su) },
                 },
-                nome ? `${s.fai || 'Gioca'} ${nome}` : 'Tocca una carta',
+                modi && Mano.scelto(su) == null
+                  ? 'Scegli che cosa prendere'
+                  : nome
+                    ? `${s.fai || 'Gioca'} ${nome}`
+                    : 'Tocca una carta',
               )
             : s.o || altri
               ? null

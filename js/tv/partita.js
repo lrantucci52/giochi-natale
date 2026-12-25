@@ -71,6 +71,8 @@ const LUNGHI = [
   'uno',
   'blackjack',
   'tressette',
+  'scopa',
+  'scopone',
   'poker',
 ];
 // il tavolo per un gioco: persone d'esempio se si è in pochi, squadre se servono

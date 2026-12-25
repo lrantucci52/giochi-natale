@@ -36,7 +36,10 @@ REGOLE.briscola = {
         'Asso: labbra strette sui denti. Tre: bocca storta. Re: occhi al cielo. Cavallo: punta della lingua. Fante: alzata di spalle.',
       ],
     ],
-    ['Punti', ['Asso 11, tre 10, re 4, cavallo 3, fante 2. Le altre carte non valgono niente.', 'I punti dei compagni si sommano.']],
+    [
+      'Punti',
+      ['Asso 11, tre 10, re 4, cavallo 3, fante 2. Le altre carte non valgono niente.', 'I punti dei compagni si sommano.'],
+    ],
     ['Chi vince', ['Con 61 punti si vince la mano. A 60 pari non vince nessuno e si rigioca.', 'In 3 vince chi ha più punti.']],
   ],
   scelte: [
@@ -78,6 +81,155 @@ REGOLE.briscola = {
   ],
   fonte: ['Briscola, pagat.com', 'https://www.pagat.com/it/aceten/briscola.html'],
 };
+{
+  const mazzo = [
+      'Quaranta carte in quattro semi: denari, coppe, spade e bastoni.',
+      'Per prendere, l’asso vale 1, le carte dal 2 al 7 il loro numero, il fante 8, il cavallo 9, il re 10.',
+    ],
+    turno = [
+      'Si gioca una carta sola. Se in tavola ce n’è una uguale si prende quella, mai una somma. Se ce ne sono due uguali se ne sceglie una.',
+      'Se non c’è, si prendono due o più carte che sommate fanno il valore di quella giocata. Se ci sono più modi, si sceglie.',
+      'Se non prende niente, la carta resta in tavola. Una carta che può prendere deve prendere, ma si è liberi di giocarne un’altra.',
+      'Per giocare una carta ci sono {tempo}. Una carta giocata non si ritira.',
+    ],
+    scopa = [
+      'Chi prende tutte le carte in tavola fa scopa e segna 1 punto. La carta resta scoperta, di traverso, nel suo mazzetto.',
+      'Con l’ultima carta di tutta la mano, quella del mazziere, si prende ma non si fa scopa.',
+      'A fine mano le carte rimaste in tavola vanno a chi ha preso per ultimo. Non è una scopa.',
+    ],
+    punti = [
+      'Carte: 1 punto a chi ne ha di più. Denari: 1 punto a chi ne ha di più. Settebello: 1 punto a chi ha il 7 di denari.',
+      'Primiera: 1 punto a chi ha il totale più alto sommando la sua carta migliore di ogni seme. Il 7 vale 21, il 6 18, l’asso 16, il 5 15, il 4 14, il 3 13, il 2 12, le figure 10.',
+      'A chi manca un seme la primiera non spetta, anche se il suo totale è più alto.',
+      'A pari, quel punto non lo prende nessuno. Le scope valgono 1 punto l’una.',
+    ],
+    vince = [
+      'Vince chi arriva al traguardo a fine mano. Se ci arrivano in due vince chi ha di più, e se sono pari si gioca un’altra mano.',
+    ],
+    scelte = [
+      {
+        t: 'Asso piglia tutto',
+        o: [
+          ['No', 'L’asso prende solo un altro asso.'],
+          [
+            'Sì, senza scopa',
+            'L’asso prende tutta la tavola, ma non è mai scopa. Se c’è già un asso prende solo quello; se la tavola è vuota resta lì.',
+          ],
+          [
+            'Sì, ed è scopa',
+            'L’asso prende tutta la tavola e segna la scopa. Se c’è già un asso prende solo quello; se la tavola è vuota resta lì.',
+          ],
+        ],
+      },
+      {
+        t: 'Napola',
+        o: [
+          ['Non vale', 'Asso, 2 e 3 di denari non danno punti in più.'],
+          [
+            'Vale',
+            'Asso, 2 e 3 di denari presi dallo stesso lato valgono 3 punti, più 1 per ogni denaro in fila dopo il 3. Con tutti e dieci si vince subito la partita.',
+          ],
+        ],
+      },
+      {
+        t: 'Re bello',
+        o: [
+          ['Non vale', 'Il re di denari è una carta come le altre.'],
+          ['Vale 1 punto', 'Chi ha il re di denari segna 1 punto, come per il settebello.'],
+        ],
+      },
+    ],
+    mazzi = { t: 'Il mazzo', s: 'Carte napoletane o piacentine. Cambia solo il disegno.' },
+    quanto = {
+      t: 'Quanto si gioca',
+      o: [
+        ['Una mano', 'Si gioca una mano sola e vince chi ha più punti. A pari se ne gioca un’altra.'],
+        ['A 11', 'È il traguardo dei regolamenti.'],
+        ['A 16', 'Una partita più lunga.'],
+        ['A 21', 'La più lunga, usata anche con la napola.'],
+      ],
+    },
+    tempo = { t: 'Tempo', s: 'Quanto c’è per giocare una carta. Se scade, la sceglie il computer.' },
+    nostre = [
+      'Il conto lo fa la TV, una voce alla volta. Fino ad allora nessuno sa quante carte ha preso un lato, come al tavolo.',
+      'Con l’occhio in alto sul telefono si coprono le proprie carte, e tenendo premuto si sbirciano.',
+      'Se il tempo finisce la carta la sceglie il computer, che gioca anche al posto di chi è in pausa.',
+    ];
+  REGOLE.scopa = {
+    scopo: 'Prendere dalla tavola le carte che danno punti, e svuotarla quando si può.',
+    chi: 'In 2 o in 3 ognuno per sé, in 4 a coppie, in 6 in due squadre da tre.',
+    parti: [
+      ['Il mazzo', mazzo],
+      [
+        'Prima di iniziare',
+        [
+          'Tre carte a testa e quattro scoperte in tavola. Finite le tre carte se ne danno altre tre, senza metterne di nuove in tavola.',
+          'Con tre o quattro re in tavola all’inizio si ridanno le carte.',
+          'Si gioca in senso antiorario. Comincia chi sta dopo il mazziere, e a ogni mano il mazziere cambia.',
+          'In 4 i compagni siedono uno di fronte all’altro, in 6 alternati agli avversari.',
+        ],
+      ],
+      ['Il turno', turno],
+      ['La scopa', scopa],
+      ['Punti', punti],
+      ['Chi vince', vince],
+    ],
+    scelte: [
+      { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },
+      quanto,
+      ...scelte,
+      mazzi,
+      tempo,
+    ],
+    nostre,
+    fonte: ['Scopa, pagat.com', 'https://pagat.com/fishing/scopa.html'],
+  };
+  REGOLE.scopone = {
+    scopo: 'A coppie, prendere dalla tavola le carte che danno punti, e svuotarla quando si può.',
+    chi: 'In 4, a due coppie.',
+    parti: [
+      ['Il mazzo', mazzo],
+      [
+        'Prima di iniziare',
+        [
+          'Le carte si danno tutte subito: nove a testa e quattro scoperte in tavola. Nello scientifico sono dieci a testa e la tavola è vuota.',
+          'Con tre o quattro re in tavola all’inizio si ridanno le carte.',
+          'I compagni siedono uno di fronte all’altro. Si gioca in senso antiorario: comincia chi sta dopo il mazziere, che cambia a ogni mano.',
+        ],
+      ],
+      ['Il turno', turno],
+      ['La scopa', scopa],
+      ['Parole e segni', ['Si gioca in silenzio: niente parole sulle carte e niente segni al compagno.']],
+      ['Punti', punti],
+      ['Chi vince', vince],
+    ],
+    scelte: [
+      quanto,
+      {
+        t: 'Le carte',
+        o: [
+          ['9 a testa', 'Quattro carte sono scoperte in tavola fin dall’inizio.'],
+          ['10, scientifico', 'La tavola comincia vuota: chi gioca per primo può solo lasciare una carta.'],
+        ],
+      },
+      ...scelte,
+      {
+        t: 'L’ultima carta',
+        o: [
+          ['Mai scopa', 'Come nel regolamento: prende, ma non segna la scopa.'],
+          ['Può essere scopa', 'Se prende tutta la tavola segna 1 punto. Alcuni lo giocano così nello scientifico.'],
+        ],
+      },
+      mazzi,
+      tempo,
+    ],
+    nostre: [
+      ...nostre,
+      'Nei tornei la mano va a monte anche se le carte in tavola fanno in tutto 10 o meno: qui si gioca lo stesso.',
+    ],
+    fonte: ['Scopone, Federazione Italiana Gioco Scopone', 'https://www.ilfalo.it/Torneo/Regolamento-Tornei-Figs.pdf'],
+  };
+}
 REGOLE.tressette = {
   scopo: 'A vincere si prendono più punti degli altri. A perdere vale il contrario: se ne prendono il meno possibile.',
   chi: 'In 2, in 3 o in 5 ognuno per sé, in 4 a due coppie oppure ognuno per sé a perdere.',
@@ -164,7 +316,10 @@ REGOLE.tressette = {
       t: 'Come si vince',
       o: [
         ['A vincere', 'Il tressette classico: chi prende più punti.'],
-        ['A perdere', 'Si chiama anche traversone o ciapanò, e si gioca ognuno per sé. In 3 si parte da qui, in 5 è l’unico modo.'],
+        [
+          'A perdere',
+          'Si chiama anche traversone o ciapanò, e si gioca ognuno per sé. In 3 si parte da qui, in 5 è l’unico modo.',
+        ],
       ],
     },
     {

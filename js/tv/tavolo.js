@@ -9,6 +9,26 @@ const segT = (g, k, L) =>
     L.map(([v, t]) => [`${g}|${k}|${v}`, t]),
     `${g}|${k}|${sceltaT(g, k)}`,
   );
+// con che mazzo si vedono le carte italiane: si sceglie una volta e vale per tutti i giochi. Cambia solo il disegno
+const MAZZI_IT = [
+    ['n', 'Napoletane'],
+    ['p', 'Piacentine'],
+  ].filter(([m]) => Mazzo.FORMA[m]),
+  mazzoIt = () => (Mazzo.FORMA[S.tav?.it?.m] ? S.tav.it.m : 'n'),
+  rigaMazzo = () =>
+    MAZZI_IT.length > 1
+      ? [
+          [
+            'Il mazzo',
+            'Cambia solo il disegno delle carte, in tutti i giochi con le carte italiane',
+            seg(
+              'tavS',
+              MAZZI_IT.map(([m, t]) => [`it|m|${m}`, t]),
+              `it|m|${mazzoIt()}`,
+            ),
+          ],
+        ]
+      : [];
 // al posto di chi è in pausa, è andato via o è una persona d'esempio gioca il computer
 const robot = id => !P(id) || !!P(id).f || !!P(id).off;
 // non ha un telefono che funziona: le sue carte si vedono sulla TV, solo quando le chiede
