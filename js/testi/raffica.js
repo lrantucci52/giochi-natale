@@ -282,7 +282,7 @@ TESTI.raffica = [
   {"k": 14, "t": "A quanti gradi bolle l’acqua al livello del mare?", "c": "100", "l": "s", "f": 1},
   {"k": 14, "t": "Come si chiama l’acqua quando è solida?", "c": "Ghiaccio", "l": "s", "f": 1},
   {"k": 14, "t": "Quale metallo si attacca alla calamita?", "c": "Il ferro", "l": "s", "f": 1},
-  {"k": 14, "t": "Che cosa respirano le piante di giorno per la fotosintesi?", "c": "Anidride carbonica", "l": "s", "f": 1},
+  {"k": 14, "t": "Quale gas assorbono le piante per la fotosintesi?", "c": "Anidride carbonica", "l": "s", "f": 1},
   {"k": 14, "t": "Quale gas gonfia i palloncini che volano?", "c": "L’elio", "l": "s", "f": 1},
   {"k": 14, "t": "Qual è il simbolo chimico dell’oro?", "c": "Au", "l": "s", "f": 2},
   {"k": 14, "t": "Chi ha scritto la teoria della relatività?", "c": "Einstein", "l": "s", "f": 2},
