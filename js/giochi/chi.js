@@ -280,8 +280,10 @@ G.chi = {
       R.f === 'chiede'
         ? mid(`<b>${N(a)}</b> fa una domanda a <b>${N(b)}</b>${R.q == null ? '' : `: «${CHI_DOMANDE[R.q].t}»`}`)
         : R.f === 'abbassa'
-          ? mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, abbassate i personaggi esclusi`)
-          : mid(`${N(a)}, quale nome dite?${S.chiN === 'perso' ? ' Se sbagliate avete perso' : ''}`);
+          ? mid(`Risposta: <b>${R.risp ? 'sì' : 'no'}</b>. ${N(a)}, ${T(a) ? 'abbassate' : 'abbassa'} i personaggi esclusi`)
+          : mid(
+              `${N(a)}, quale nome ${T(a) ? 'dite' : 'dici'}?${S.chiN === 'perso' ? (T(a) ? ' Se sbagliate avete perso' : ' Se sbagli hai perso') : ''}`,
+            );
     return `${stato}${testa}${chiScacchiera(R, a, R.f === 'tenta' ? 'chiPr' : 'chiT')}${
       R.f === 'chiede'
         ? row(
@@ -355,7 +357,13 @@ G.chi = {
           v: 'facce',
           k: `cp${R.id}.${R.n}`,
           t: 'Chi è?',
-          s: S.chiN === 'perso' ? 'Attenti: se sbagliate avete perso.' : 'Se sbagliate saltate il prossimo turno.',
+          s: T(a)
+            ? S.chiN === 'perso'
+              ? 'Attenti: se sbagliate avete perso.'
+              : 'Se sbagliate saltate il prossimo turno.'
+            : S.chiN === 'perso'
+              ? 'Attenzione: se sbagli hai perso.'
+              : 'Se sbagli salti il prossimo turno.',
           my: null,
           o: caselle().filter(([i]) => !R.via[a].includes(i)),
         };
