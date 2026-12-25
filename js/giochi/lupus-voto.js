@@ -107,7 +107,6 @@ const lupConta = (R, c) => {
   lupSospetti(R);
 };
 // alla pari: posti estratti tra i nomi di fra, tutti con la stessa probabilità
-const SORTE = 5;
 const lupSorte = (R, fra, posti, poi) => {
   R.mon = { fra: [...fra], presi: mix(fra).slice(0, posti), poi };
   R.s = 'moneta';
@@ -250,22 +249,16 @@ const contaView = R =>
     )}</div>${row(btn('contaF', `Conferma: ${R.cv.v.length} ${R.cv.v.length === 1 ? 'voto' : 'voti'} su ${R.cv.max}`, R.cv.v.length ? 'pri' : ''), R.cv.v.length ? btn('contaX', 'Togli l’ultimo', 'sm') : '')}`;
 const nomiCv = R => R.cv.o.filter(i => i === NESSUNO || vivo(R, i));
 const quantiV = (R, i) => R.cv.v.filter(x => x === i).length;
-// la moneta gira e si ferma sul nome estratto. Se la pagina si ridisegna a metà, riprende dal punto giusto
+// la moneta e il sorteggio: js/tv/pari.js
 const monetaView = R => {
   const { fra, presi, poi } = R.mon,
-    passati = Math.max(0, SORTE - ((R.rest ?? R.end - Date.now()) || 0) / 1000),
-    da = `--da:${(-passati).toFixed(1)}s`,
     esito =
       poi === 'rogo'
         ? `Al rogo va ${N(presi[0])}`
         : presi.length > 1
           ? `Al ballottaggio vanno ${NN(presi)}`
           : `Al ballottaggio${R.sos.length ? ` con ${N(R.sos[0])}` : ''} va ${N(presi[0])}`;
-  return `${big('Pari merito', 'l')}${storia(R)}${
-    fra.length === 2
-      ? `<div class="testacroce" style="${da}"><div class="moneta ${presi[0] === fra[0] ? 'testa' : 'croce'}"><span>${av(fra[0])}<b>${N(fra[0])}</b></span><span>${av(fra[1])}<b>${N(fra[1])}</b></span></div></div>`
-      : `<div class="estrai ${fra.length > 8 ? 'tanti' : ''}" style="${da};--n:${fra.length}">${fra.map((i, k) => `<div class="${presi.includes(i) ? 'preso' : ''}" style="--k:${k}">${av(i)}<b>${N(i)}</b></div>`).join('')}</div>`
-  }<p class="big l dopoSorte" style="${da}">${esito}</p>${mid(fra.length === 2 ? 'Metà probabilità a testa' : 'Stessa probabilità per tutti', 'mu')}`;
+  return `${big('Pari merito', 'l')}${storia(R)}${monetaGira(R, fra, presi)}<p class="big l dopoSorte" style="${monetaDa(R)}">${esito}</p>${monetaOdds(fra)}`;
 };
 const lupVotoView = R => {
   const L = R.L,
