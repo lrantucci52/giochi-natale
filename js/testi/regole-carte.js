@@ -805,3 +805,118 @@ REGOLE.poker = {
   ],
   fonte: ['Regole dei direttori di torneo (TDA)', 'https://www.pokertda.com/view-poker-tda-rules/'],
 };
+REGOLE.burraco = {
+  scopo: 'Fare più punti dell’altro lato, calando giochi da sette carte o più e finendo le proprie.',
+  chi: 'In 2 uno contro uno, in 3 ognuno per sé fino al primo pozzetto, in 4 a coppie con il compagno di fronte.',
+  parti: [
+    [
+      'Prima di iniziare',
+      [
+        'Due mazzi di carte francesi con i quattro jolly: 108 carte. Undici a testa, sul telefono.',
+        'Si preparano due pozzetti coperti da undici carte. In 3 sono uno da diciotto e uno da undici.',
+        'Il resto è il tallone, da cui si pesca. La prima carta scoperta comincia il monte degli scarti.',
+        'Il mazziere è a sorte, poi passa a chi siede dopo. Comincia chi viene dopo il mazziere, in senso orario.',
+      ],
+    ],
+    [
+      'Il turno',
+      [
+        'Si pesca una carta dal tallone, oppure si prende tutto il monte.',
+        'Poi si può calare, quanto si vuole: giochi nuovi, o carte da aggiungere ai giochi del proprio lato.',
+        'Alla fine si scarta una carta sola. Si può scartare anche una matta.',
+        'Se il monte era di una carta sola non si può riscartare quella, a meno di averne un’altra uguale.',
+        'Il tempo è {tempo} con più di dieci carte in mano, contando quella pescata, tre quarti da quattro a dieci, metà con meno di quattro.',
+      ],
+    ],
+    [
+      'I giochi',
+      [
+        'Servono almeno tre carte: in fila dello stesso seme, oppure tutte dello stesso numero, di qualunque seme.',
+        'Nella scala l’asso sta sotto il 2 o sopra il re, non tutti e due insieme.',
+        'Lo stesso lato non può avere due giochi dello stesso numero. Due scale dello stesso seme sì, ma non si uniscono.',
+        'Sui giochi degli altri non si mette niente.',
+      ],
+    ],
+    [
+      'Le matte',
+      [
+        'Sono matte i jolly e i 2, che si chiamano pinelle. Prendono il posto di una carta che manca, una sola per gioco.',
+        'Il 2 al suo posto, sotto il 3 del suo seme, è una carta normale: non sporca il burraco, e nel gioco può starci anche una matta.',
+        'Nella scala la matta che non serve sta in fondo, e si sposta se arriva una carta che lascia un buco. Se arriva la carta che sostituisce, torna in fondo.',
+        'Una matta calata resta in quel gioco. Un gioco di sole matte non si può fare.',
+      ],
+    ],
+    [
+      'Il burraco',
+      [
+        'È un gioco di sette carte o più. Pulito se non ha matte, 200 punti. Sporco se ne ha una, 100 punti.',
+        'Quanto vale si guarda alla fine: aggiungendo carte può cambiare.',
+        'In TV si riconosce dalle carte di traverso: le ultime due se è pulito, l’ultima se è sporco.',
+      ],
+    ],
+    [
+      'Il pozzetto',
+      [
+        'Lo prende il primo di ogni lato che finisce le carte in mano. Ogni lato ne ha uno solo.',
+        'Se le finisci senza scartare lo prendi e continui subito il turno. Se le finisci scartando lo usi dal turno dopo.',
+        'Chi ha un compagno e lo prende scartando lo guarda quando ha scartato il compagno.',
+        'In 3 il primo che finisce le carte prende quello da diciotto e gioca da solo. Gli altri due si uniscono e possono prendere quello da undici. I loro giochi si tengono tutti, anche se due sono dello stesso numero.',
+      ],
+    ],
+    [
+      'Chiudere',
+      [
+        'Servono tre cose: il pozzetto preso, almeno un burraco, e un’ultima carta da scartare che non sia una matta.',
+        'Se il burraco manca, prima di scartare bisogna avere almeno due carte.',
+        'Non si può chiudere prima che abbiano giocato tutti almeno una volta.',
+        'La smazzata finisce anche quando nel tallone restano due carte: chi ha pescato la terzultima completa il turno. Se non chiude, il premio di chiusura non lo prende nessuno.',
+      ],
+    ],
+    [
+      'I punti',
+      [
+        'Burraco pulito 200, sporco 100, chiusura 100.',
+        'Ogni carta calata vale: 30 punti il jolly, 20 il due, 15 l’asso, 10 dal re all’otto, 5 dal sette al tre.',
+        'Le carte rimaste in mano si tolgono, con lo stesso valore, anche quelle di un pozzetto non ancora guardato. Chi non ha preso il pozzetto perde 100 punti.',
+        'In 3 i due che hanno giocato insieme si dividono il punteggio a metà.',
+      ],
+    ],
+    [
+      'Chi vince',
+      [
+        'Chi ha più punti alla fine. A parità si gioca un’altra smazzata.',
+        'In 3, se sono pari i due che hanno giocato insieme l’ultima smazzata, vincono tutti e due.',
+      ],
+    ],
+  ],
+  scelte: [
+    { t: 'Al tavolo', s: 'In 2, in 3 o in 4. Gli altri fanno il tifo dal telefono e poi entrano.' },
+    {
+      t: 'Quanto si gioca',
+      o: [
+        ['Una smazzata', 'Si contano i punti e basta: dieci o quindici minuti.'],
+        ['Due', 'Due smazzate, e i punti si sommano.'],
+        ['A 1005', 'Più smazzate: vince chi ci arriva, contando a fine smazzata.'],
+        ['A 2005', 'La partita classica, lunga.'],
+      ],
+    },
+    {
+      t: 'I burrachi',
+      o: [
+        ['Pulito e sporco', '200 e 100 punti.'],
+        [
+          'Come in gara',
+          'Anche semipulito 150, con una matta e almeno sette carte in fila o uguali senza contarla. Super 250, otto carte uguali senza matta. Reale 300, tredici carte in scala senza matta.',
+        ],
+      ],
+    },
+    { t: 'Tempo', s: 'Quanto c’è per un turno. Se scade il computer pesca e scarta, senza calare niente.' },
+  ],
+  nostre: [
+    'Le carte calate si possono riprendere fino allo scarto, se nel frattempo non hai preso il pozzetto.',
+    'Se per quattro turni di fila ci si scambia solo la carta del monte la smazzata finisce, senza premio di chiusura.',
+    'In 5 e in 6 servirebbero tre mazzi: qui si gioca al massimo in 4.',
+    'In 3 la metà si arrotonda ai 5 punti.',
+  ],
+  fonte: ['Codice di gara Fitab/FIBur', 'https://cru.unitn.it/sites/cru.unitn.it/files/6517/fitab_codice_gara_burraco_2017_.pdf'],
+};

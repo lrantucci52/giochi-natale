@@ -1,0 +1,134 @@
+/* Il telefono: il burraco (js/telefono/burraco.js). Il monte e i giochi in piccolo, sopra la mano */
+.mburraco {
+  gap: 8px;
+}
+.mburraco h1 {
+  font-size: 24px;
+}
+.burtav {
+  display: grid;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 12px;
+  align-items: start;
+}
+.burmon {
+  display: flex;
+  height: 57px;
+}
+.burmon small {
+  align-self: center;
+  width: 58px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.burmon .cartina {
+  flex: none;
+  width: 40px;
+}
+.burmon .cartina + .cartina {
+  margin-left: calc(var(--passo) - 40px);
+}
+.burtit {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.burtit small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.burtit button {
+  flex: none;
+  min-height: 32px;
+  margin: -4px -6px -4px 0;
+  padding: 0 12px;
+  border-radius: 16px;
+  background: #0000003d;
+  font-size: 14px;
+  font-weight: 600;
+}
+.burgio {
+  display: grid;
+  grid-template-columns: repeat(var(--col), minmax(0, 1fr));
+  grid-auto-rows: 46px;
+  gap: 6px;
+  margin: 0 -12px;
+  padding: 3px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.burgio.molti {
+  grid-template-columns: none;
+  grid-template-rows: repeat(var(--righe), 46px);
+  grid-auto-flow: column;
+  grid-auto-columns: 82px;
+}
+.burgio .f {
+  grid-column: 1 / -1;
+  color: #ffffffc2;
+}
+.tesbur {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #fff;
+  color: #1c1c1e;
+  text-align: left;
+  line-height: 1.15;
+}
+.tesbur b {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.tesbur i {
+  font-style: normal;
+}
+.tesbur .rosso {
+  color: #c81e2b;
+}
+.tesbur small {
+  font-size: 12px;
+  letter-spacing: -0.03em;
+  color: #55555c;
+}
+.tesbur u {
+  position: absolute;
+  right: 7px;
+  bottom: 6px;
+  font-size: 12px;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  color: #55555c;
+}
+.tesbur.vabene {
+  box-shadow: 0 0 0 3px #ffd60a;
+}
+.tesbur.pulito,
+.tesbur.super,
+.tesbur.reale {
+  background: #ffe37a;
+}
+.tesbur.semipulito,
+.tesbur.sporco {
+  background: #dfe6ee;
+}
+.occhio b {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.fresca:not(.su) {
+  box-shadow:
+    0 0 0 2px #ffd60a,
+    0 3px 10px #0004;
+}
+.burfrase {
+  min-height: 21px;
+}

@@ -1,5 +1,6 @@
 // Un turno tipo, mostrato nelle regole di ogni gioco.
 const ESEMPI = {
+ "burraco": "Anna pesca il 7 di cuori. Sul tavolo la sua coppia ha 3, 4, 5, 6 di cuori: lo aggiunge, e sono 5 carte su 7. Poi scarta il re di fiori.",
  "poker": "Anna ha due re, Luca asso e 9. Sul tavolo escono re, 9, 4, 2 e 9. Anna ha un full di re, Luca solo un tris di 9: se Luca non lascia prima, il piatto è di Anna.",
  "scopa": "In tavola ci sono un 4 e un 3. Anna gioca il 7 di coppe e li prende tutti e due. La tavola è vuota: è scopa, 1 punto.",
  "scopone": "In tavola ci sono un re, un 7 e un 3. Luca gioca un re: prende il re, non il 7 e il 3, che restano in tavola per Sara.",

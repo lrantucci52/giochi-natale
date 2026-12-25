@@ -8,7 +8,7 @@ const TIPI = {
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'canta', 'chi', 'navale']],
   sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide', 'ridere']],
-  carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker']],
+  carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
 const FRASI_G = {
@@ -42,6 +42,7 @@ const FRASI_G = {
   uno: 'Stesso colore o stesso numero: resta senza carte prima degli altri',
   blackjack: 'Vicino a 21 senza sballare: tutti contro il banco, con le fiches',
   poker: 'Texas Hold’em con le fiches: due carte sul telefono, cinque sulla TV',
+  burraco: 'Scale e gruppi da sette carte, matte e pozzetti: in 2, 3 o 4',
   scopa: 'Prendi dalla tavola con la carta giusta: in 2, 3, 4 o 6',
   scopone: 'La scopa a coppie con tutte le carte in mano dall’inizio',
   tressette: 'Si risponde al seme e si contano i terzi: a coppie, in 2, o a perdere',
@@ -95,6 +96,7 @@ const DURATE = {
   scopone: 20,
   tressette: 20,
   poker: 25,
+  burraco: 20,
   navale: 20,
   cavalli: 5,
   bomba: 5,

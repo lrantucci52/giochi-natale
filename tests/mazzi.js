@@ -21,6 +21,7 @@ const L = require('./lib');
     ['tressette', 'n', 'n'],
     ['poker', 'n', 'f'],
     ['scopa', 'p', 'p'],
+    ['burraco', 'p', 'f'],
     ['briscola', 'n', 'n'],
     ['tressette', 'p', 'p'],
     ['uno', 'p', 'u'],
@@ -38,7 +39,7 @@ const L = require('./lib');
     );
     for (const f of F) {
       await f.waitForFunction(
-        m => schermo?.m === m && ['mano', 'poker'].includes(schermo.v) && document.querySelector('.cartam'),
+        m => schermo?.m === m && ['mano', 'poker', 'burraco'].includes(schermo.v) && document.querySelector('.cartam'),
         mazzo,
       );
       await L.att(300);
@@ -70,7 +71,7 @@ const L = require('./lib');
         L.note('FALLITO', `${g} (${mazzo}): ${male.no.join(', ')} ${male.tante ? 'carte in più' : ''}`);
     }
   }
-  console.log(`mazzi: 7 giochi di fila, ${viste} carte guardate, errori ${L.err.length}`);
+  console.log(`mazzi: 8 giochi di fila, ${viste} carte guardate, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);
 })().catch(e => {
