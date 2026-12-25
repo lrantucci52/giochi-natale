@@ -33,9 +33,9 @@ G.numero = {
     R.v = {};
   },
   view: R => {
-    const { t: q, c: a } = tx(R),
-      f = numScritto(q);
-    return `${big(esc(q), 'l')}${
+    const { t: q, c: a, u } = tx(R),
+      f = numScritto(u);
+    return `${big(esc(q), 'l')}${R.s === 3 ? '' : numUnita(u)}${
       R.s === 0
         ? row(btn('numeroV', anyTel() ? 'Tutti rispondono' : 'Segna i numeri', 'pri'), unaltra())
         : R.s === 2
@@ -47,7 +47,7 @@ G.numero = {
                     `<label for="n${u.id}">${esc(u.name)}<input type="number" step="any" id="n${u.id}" data-num="${u.id}" value="${esc(R.v[u.id] ?? '')}"></label>`,
                 )
                 .join('')}</div>${btn('numero', 'Mostra la risposta', 'pri')}`
-          : `${card(f(a))}<div class="row many">${Object.entries(R.v)
+          : `${card(f(a) + numDopo(u))}<div class="row many">${Object.entries(R.v)
               .filter(x => x[1] !== '')
               .sort((x, y) => Math.abs(x[1] - a) - Math.abs(y[1] - a))
               .map(([k, v]) => `<span class="chip" aria-pressed="${R.sel.includes(k)}">${av(k)}${N(k)}&ensp;${f(+v)}</span>`)
@@ -59,8 +59,12 @@ G.numero = {
   svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,
   mio: (R, id) => {
     if (R.s !== 3 || (R.v[id] ?? '') === '') return null;
-    const f = numScritto(tx(R).t);
-    return [R.sel.includes(id) ? 'Nessuno più vicino!' : 'Stavolta no', `Hai detto ${f(+R.v[id])}, la risposta è ${f(tx(R).c)}.`];
+    const { c, u } = tx(R),
+      f = numScritto(u);
+    return [
+      R.sel.includes(id) ? 'Nessuno più vicino!' : 'Stavolta no',
+      `Hai detto ${f(+R.v[id])}, la risposta è ${f(c)}${numDopo(u)}.`,
+    ];
   },
   chiuso: (R, b) => {
     R.v = b.v;
@@ -69,8 +73,12 @@ G.numero = {
   },
 };
 
-// gli anni si scrivono senza il punto
-const numScritto = q => n => (q.includes('anno ') ? n : n.toLocaleString('it-IT'));
+// l’unità (campo u della domanda) si legge ovunque ci sia da scrivere o da leggere un numero.
+// Gli anni si scrivono senza il punto e l’unità va prima: «anno 1994», «330 metri»
+const numScritto = u => n => (u === 'anno' ? n : n.toLocaleString('it-IT'));
+const numDopo = u => (u && u !== 'anno' ? ' ' + u : '');
+const numUnita = u =>
+  u ? `<p class="unita">${u === 'anno' ? 'anno <span class="buco"></span>' : `<span class="buco"></span> ${esc(u)}`}</p>` : '';
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
@@ -80,12 +88,14 @@ Object.assign(ACT, {
   numeroV: () => {
     const R = S.R;
     R.s = 2;
-    if (anyTel()) apriVoto(R, { type: 'numero', t: tx(R).t, who: here() });
+    if (anyTel()) apriVoto(R, { type: 'numero', t: tx(R).t, u: tx(R).u, who: here() });
   },
   numero: () => {
     const R = S.R,
-      a = tx(R).c,
-      tutti = Object.entries(R.v).filter(x => x[1] !== '' && isFinite(x[1])),
+      a = tx(R).c;
+    // «89 sotto zero» si può scrivere anche -89: nessuna risposta è negativa, il meno non conta
+    for (const k in R.v) if (R.v[k] < 0) R.v[k] = Math.abs(R.v[k]);
+    const tutti = Object.entries(R.v).filter(x => x[1] !== '' && isFinite(x[1])),
       sotto = S.numS ? tutti.filter(x => +x[1] <= a) : [],
       e = S.numS ? sotto : tutti,
       m = Math.min(...e.map(x => Math.abs(x[1] - a)));

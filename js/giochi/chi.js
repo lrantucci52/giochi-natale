@@ -70,19 +70,16 @@ const chiAvanti = R => {
   if (vivi.length === 1 && !R.vinti.length) {
     R.vinti = vivi;
     R.solo = 1;
-    R.t = R.sq.length;
+  }
+  // vince subito il primo che indovina: gli altri non hanno un altro turno
+  if (R.vinti.length) {
+    R.s = 'fine';
+    give(R.vinti, 3);
+    vittoria();
+    return;
   }
   for (;;) {
-    if (++R.t >= R.sq.length) {
-      // il giro si completa sempre: chi indovina nello stesso giro vince insieme
-      if (R.vinti.length) {
-        R.s = 'fine';
-        give(R.vinti, 3);
-        vittoria();
-        return;
-      }
-      R.t = 0;
-    }
+    if (++R.t >= R.sq.length) R.t = 0;
     const a = chiTurno(R);
     if (R.out[a]) continue;
     if (!R.salta[a]) break;
@@ -115,8 +112,7 @@ const chiScacchiera = (R, a, tocca) =>
   `<div class="scacchi n${R.c.length}">${R.c
     .map((x, i) => {
       const giu = a && R.via[a].includes(i),
-        fuori = a ? R.sq.filter(s => s !== a && R.via[s].includes(i)) : [],
-        dentro = `${chiFaccia(x)}<b>${esc(x.t)}</b>${fuori.length ? `<span class="segni">${fuori.map(s => `<i style="--h:${col(s)}" title="${N(s)}"></i>`).join('')}</span>` : ''}`;
+        dentro = `${chiFaccia(x)}<b>${esc(x.t)}</b>`;
       return `<button class="casella ${giu ? 'giu' : ''}" data-a="${tocca}" data-v="${i}" ${tocca === 'chiT' ? `aria-pressed="${giu}"` : giu ? 'disabled' : ''}>${dentro}</button>`;
     })
     .join('')}</div>`;
@@ -203,7 +199,7 @@ G.chi = {
     'Poi ne restano 24 sulla scacchiera, uguale per tutti: dentro ci sono anche quelli scelti.',
     'A turno una squadra fa una domanda da sì o no sul personaggio degli altri. Poi il capitano abbassa quelli esclusi.',
     'Invece della domanda si può tentare il nome. Attenti: chi sbaglia ha perso, o salta un turno se lo scegliete prima.',
-    'Il giro si completa sempre. 3 punti a chi indovina per primo.',
+    'Vince subito chi indovina per primo: 3 punti.',
   ],
   opz: () => [
     [
@@ -263,7 +259,7 @@ G.chi = {
       )}`;
     }
     if (R.s === 'fine')
-      return `${mid(R.solo ? 'Gli altri hanno sbagliato il nome: vince' : R.vinti.length > 1 ? 'Hanno indovinato nello stesso giro' : 'Ha indovinato per primo', 'mu')}${big(NN(R.vinti))}<div class="row svelati">${R.sq
+      return `${mid(R.solo ? 'Gli altri hanno sbagliato il nome: vince' : 'Ha indovinato per primo', 'mu')}${big(NN(R.vinti))}<div class="row svelati">${R.sq
         .map(i => {
           const x = R.c[R.seg[i]];
           return `<div style="--h:${col(i)}">${chiFaccia(x)}<p>${N(i)} aveva</p><b>${esc(x.t)}</b></div>`;

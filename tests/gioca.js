@@ -508,8 +508,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await p.clock.runFor(40);
       return 'attesa';
     }
-    // La Slot: i rulli si fermano da soli
-    if (g === 'slot' && ['gira', 'ferma'].includes(st.s)) {
+    // La Slot: i rulli si fermano da soli, e a turno si passa da soli al prossimo
+    if (g === 'slot' && ['gira', 'ferma', 'esito'].includes(st.s) && !st.a.some(x => x[0] === 'slotA')) {
       await p.clock.runFor(400);
       return 'attesa';
     }
@@ -779,6 +779,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           'sapP',
           'sapX',
           'bombaM',
+          'bombaC',
           'disS',
           'carS',
           'memN',

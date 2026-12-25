@@ -115,8 +115,8 @@ const GUIDA = {
   slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
   cavalli: ['Punta su un cavallo. Quello che vince meno spesso vale più punti.', 'TV: Poi si corre, e si fa il tifo.'],
   bomba: [
-    'Hai la bomba: di’ una cosa della categoria, poi tocca «Passa».',
-    'TV: Quando scoppia, chi ce l’ha in mano perde 1 punto.',
+    'La TV mostra a chi tocca. Hai la bomba: di’ una cosa giusta, poi tocca «Detta! Passa».',
+    'TV: Quando scoppia, chi ce l’ha in mano è fuori. Se l’ultima parola non valeva, si corregge.',
   ],
   cinque: [
     'Uno legge la frase ad alta voce. Il tempo parte solo quando tocca «OK, via!».',

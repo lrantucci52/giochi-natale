@@ -333,6 +333,10 @@
   text-align: left;
   font-weight: 600;
 }
+.unita {
+  font-size: clamp(20px, 1.9rem, 100px);
+  font-weight: 600;
+}
 .luna {
   width: min(10rem, 18vh);
   aspect-ratio: 1;
@@ -455,6 +459,86 @@
 .miccia .i,
 .mano .av {
   transition: transform 0.09s;
+}
+/* chi è in gioco, con le vite o i botti; chi è fuori resta, spento */
+.bomrosa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem 0.4rem;
+  max-width: 80rem;
+}
+.bomrosa > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.2rem;
+  width: 6.6rem;
+  padding: 0.45rem 0.2rem;
+  border-radius: var(--r-s);
+  transition: opacity 0.4s;
+}
+.bomrosa .av {
+  font-size: 1.5rem;
+}
+.bomrosa b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.bomrosa small {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--mu);
+  font-size: 0.9rem;
+}
+.bomrosa small i {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--ac);
+}
+.bomrosa .ora {
+  background: var(--fill);
+}
+.bomrosa .bomvia {
+  opacity: 0.4;
+}
+.bomrosa .bomvia .av {
+  filter: grayscale(1);
+}
+.bomrosa.folla {
+  gap: 0.3rem;
+}
+.bomrosa.folla > div {
+  width: 5.2rem;
+  padding: 0.12rem 0.1rem;
+}
+.bomrosa.folla .av {
+  font-size: 1.15rem;
+}
+.bomrosa.folla b {
+  font-size: 0.85rem;
+}
+/* in tanti il resto si stringe, così stanno tutti in una schermata */
+.partita:has(.bomrosa.folla) .mano .av {
+  font-size: 2.4rem;
+}
+.partita:has(.bomrosa.folla) .mano .big {
+  font-size: 2.8rem;
+}
+.partita:has(.boom) .bomrosa small i {
+  background: #fff;
+}
+.partita:has(.bomrosa.folla) .boom {
+  font-size: 3.6rem;
+}
+.partita:has(.boom):has(.bomrosa.folla) .card .big {
+  font-size: 1.6rem;
 }
 .partita:has(.miccia, .mano.viva)::before {
   content: "";
@@ -677,19 +761,6 @@
 .casella.giu {
   opacity: 0.28;
   transform: scale(0.94);
-}
-.segni {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.6rem;
-  display: flex;
-  gap: 0.2rem;
-}
-.segni i {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--h);
 }
 .chip.attivo {
   background: var(--h);

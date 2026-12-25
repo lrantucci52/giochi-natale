@@ -15,9 +15,9 @@ const tabuPassi = R => {
   const n = passiDi('tabu');
   return n === PASSI_LIBERI ? n : Math.max(0, n - tabuConta(R, 'passo'));
 };
-// due modi di contare: ogni Taboo e ogni passo danno un punto agli altri (R.loro, come nella scatola), o il Taboo ne toglie uno
+// come si conta: ogni Taboo dà un punto agli altri (R.loro) e con la regola della scatola anche ogni passo (R.paga), o ne toglie uno
 const tabuPunti = R => tabuConta(R, 'si') - (R.loro ? 0 : tabuConta(R, 'no'));
-const tabuAltri = R => (R.loro ? tabuConta(R, 'no') + tabuConta(R, 'passo') : 0);
+const tabuAltri = R => (R.loro ? tabuConta(R, 'no') + (R.paga ? tabuConta(R, 'passo') : 0) : 0);
 // allo spareggio i punti sono solo delle squadre che lo giocano
 const tabuDel = (R, t) =>
   (R.pt[t.id] || 0) + (R.s !== 3 || !tabuGiro(R).some(x => x.id === t.id) ? 0 : t.id === R.team ? tabuPunti(R) : tabuAltri(R));
@@ -58,7 +58,7 @@ G.tabu = {
   how: [
     'Una persona parla e la sua squadra indovina più parole possibili in {tempo}.',
     'La carta ha la parola e 5 parole vietate. La vede chi parla, e la vedono le altre squadre che controllano: se scappa una vietata premono «Taboo!».',
-    'Indovinata: 1 punto a voi. Taboo o passo: 1 punto agli altri. Prima di iniziare potete scegliere che il Taboo ne tolga uno a voi.',
+    'Indovinata: 1 punto a voi. Taboo: 1 punto agli altri. Il passo non costa niente. Prima di iniziare si può cambiare.',
     'Vietati anche i pezzi delle parole, i loro parenti (sposa, sposarsi), le traduzioni, i gesti, i rumori, le rime e le iniziali.',
     'Alla fine del turno le carte appaiono sulla TV: se non siete d’accordo, toccatene una per correggerla.',
     'Se alla fine siete pari, un turno di spareggio a testa. 3 punti in classifica alla squadra vincente e a ognuno dei suoi.',
@@ -75,11 +75,16 @@ G.tabu = {
     ],
     [
       'Taboo e passo',
-      S.tabP === 'loro' ? 'Ognuno dà 1 punto alle altre squadre' : 'Il Taboo toglie 1 punto a voi, il passo è gratis',
+      {
+        loro: 'Ogni Taboo dà 1 punto alle altre squadre, il passo è gratis',
+        scatola: 'Come nella scatola: Taboo e passo danno 1 punto alle altre squadre',
+        meno: 'Il Taboo toglie 1 punto a voi, il passo è gratis',
+      }[S.tabP],
       seg(
         'tabuP',
         [
           ['loro', 'Punto agli altri'],
+          ['scatola', 'Anche il passo'],
           ['meno', '1 in meno'],
         ],
         S.tabP,
@@ -90,7 +95,8 @@ G.tabu = {
   init: R => {
     R.pt = Object.fromEntries(tabuSquadre().map(t => [t.id, 0]));
     R.q = 0;
-    R.loro = S.tabP === 'loro';
+    R.loro = S.tabP !== 'meno';
+    R.paga = S.tabP === 'scatola';
     R.tot = tabuTurniSq() * tabuSquadre().length;
     tabuTurno(R);
   },

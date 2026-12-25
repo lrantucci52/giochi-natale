@@ -90,7 +90,8 @@ const fresh = () => ({
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
   sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere, chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
-  slot: { n: 10, b: 'secco' }, // Slot: quanti giri, chi beve: chi resta a 'secco', al 'tris' chi non ce l'ha, 'no' nessuno
+  // Slot: ognuno il suo giro ('uno') o uno per tutti ('tutti'), quanti giri in ognuno dei due modi (t, n), chi beve:
+  slot: { m: 'uno', t: 3, n: 10, b: 'secco' }, // chi resta a 'secco', al 'tris' chi non ce l'ha, 'no' nessuno
   tav: {}, // giochi di carte: { gioco: scelte fatte prima di iniziare } (js/tv/tavolo.js)
   oca: { p: '', n: 50, o: '', d: [], a: '', s: 0 }, // L’oca ubriaca: una a testa ('uno') o a squadre ('sq'), caselle, ordine: a caso o con i dadi dal più 'alto' o dal più 'basso', d che cosa c'è da bere, a 'basta' se per vincere basta arrivarci, s 1 se ci si scambia di posto
   dadi: { n: 2, e: [] }, // i dadi: quanti, e l'ultimo lancio
@@ -146,23 +147,24 @@ const fresh = () => ({
   chiN: 'perso', // Indovina chi: chi sbaglia il nome ha 'perso' oppure 'salta' un turno
   kat: {}, // categorie scelte, gioco per gioco (js/tv/estrazioni.js)
   ok: {}, // chi dà l'ok alle risposte a voce, gioco per gioco (js/tv/prima.js)
-  maiC: 0, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
+  maiS: 1, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
   proV: 0, // Chi è più probabile: 1 se dopo il voto si vede chi ha votato la persona al primo posto
   sorso: {}, // gioco: 1 se dopo il voto qualcuno beve un sorso (js/tv/sorso.js)
   verT: 0, // Vero o falso: 1 se si dicono due verità e una bugia
   strT: 0, // Stress quiz: 1 se disturbano tutti
   bev: { q: 1, a: 'caso', n: {}, u: '', t: 0 }, // Rispondi o bevi: t secondi per decidere (0 = quanto vuole), sorsi di chi non risponde (1 | 2 | 'su' uno in più ogni volta, fino a 3), a chi si chiede ('caso' | 'sceglie' chi fa la domanda), quante volte ognuno non ha risposto, chi ha giocato per ultimo
   bevMie: [], // e le domande scritte da voi che avete tenuto: { t, k, l } come in js/testi/bevi.js
-  bomF: 0, // La bomba: 1 se al botto, oltre al punto in meno, c'è una mini penitenza
+  bom: { g: '', v: 0, n: 8, c: 'cat', p: 'caso', q: 0 }, // La bomba: fino all'ultimo o a botti ('' lo decidono le persone), vite (0 = lo decidiamo noi), botti, categorie ('cat') lettere ('let') o tutte e due ('mix'), a chi passa ('caso' | 'giro'), 1 se il tema cambia a ogni passaggio
+  bomF: 0, // La bomba: 1 se al botto c'è anche una mini penitenza
   cinP: 1, // Cinque secondi: 1 se la frase sbagliata passa a un altro
   numS: 0, // Chi va più vicino: 1 se non si può superare la risposta
   tomR: 0, // Tombola: 1 se non si vincono due premi con la stessa riga
   tomB: 0, // Tombola: 1 se c'è anche il tombolino
   intRad: 0, // L'intesa vincente: 1 se si può raddoppiare
-  tabP: 'loro', // Taboo: ogni Taboo e ogni passo danno un punto agli altri, oppure 'meno' (il Taboo ne toglie uno a chi parla)
+  tabP: 'loro', // Taboo: ogni Taboo dà un punto agli altri ('scatola': anche ogni passo), oppure 'meno' (ne toglie uno a chi parla)
   sec: 60,
   bombaM: 'tel',
-  miccia: 'm', // La bomba: corta, media o lunga
+  miccia: 'm', // La bomba: corta, media, lunga, 's' si accorcia
   car: { f: 5, n: 7, l: 1, t: 90, g: 0 }, // Carte: frasi, carte in mano, carte libere, secondi, 1 se sceglie un giudice
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo

@@ -158,8 +158,8 @@ const MOMENTI = {
     [`R.s==='corsa'&&app.querySelector('canvas')&&/comando|testa|davanti/.test(app.innerText)`, null],
   ],
   bomba: [
-    [`R.s===1`, `/Passa/.test(m.innerText)`],
-    [`R.s===3`, null],
+    [`R.s===1&&R.mosse>2&&!!R.da`, `/Detta! Passa/.test(m.innerText)`],
+    [`R.s===3&&R.botti.length>2`, null],
   ],
   cinque: [
     [`R.s===1`, tu],
