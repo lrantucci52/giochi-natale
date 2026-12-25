@@ -30,7 +30,8 @@ for (const [nome, pagina] of [
       { code } = transformSync((nome === 'chi' ? 'self.TESTI = {};\n' : '') + elenco[tipo].map(leggi).join('\n'), {
         loader: tipo,
         minify: true,
-        target: tipo === 'js' ? 'es2022' : undefined,
+        // le TV hanno browser di qualche anno fa: lo stile si scrive anche per loro
+        target: tipo === 'js' ? 'es2022' : ['chrome85', 'safari15'],
         charset: 'utf8',
         legalComments: 'none',
       }),

@@ -207,6 +207,38 @@ body:has(#side:not([hidden])) #msg {
 #regole::backdrop {
   background: #0009;
 }
+/* «Mettilo sulla TV» */
+#regole .modi {
+  padding: 0;
+  list-style: none;
+  counter-reset: modo;
+  gap: 1rem;
+}
+.modi li {
+  counter-increment: modo;
+  display: grid;
+  grid-template-columns: 1.9rem minmax(0, 1fr);
+  gap: 0.15rem 0.7rem;
+}
+.modi li::before {
+  content: counter(modo);
+  grid-row: span 2;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--fill);
+  font-weight: 600;
+}
+.modi li > span {
+  color: var(--mu);
+}
+.indirizzo {
+  color: var(--tx);
+  font-weight: 600;
+  white-space: nowrap;
+}
 #regole ol {
   padding-left: 1.3rem;
   display: grid;

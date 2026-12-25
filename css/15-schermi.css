@@ -1,14 +1,17 @@
 /* TV: adattamento quando lo schermo principale è un tablet o un telefono. */
 /* il consiglio su come tenerlo si vede solo lì */
 .fascia.consiglio,
-.consiglio .girato {
+.consiglio .girato,
+.btn.solopiccolo {
   display: none;
 }
 @media (max-width: 1000px) and (orientation: portrait), (max-height: 500px) {
   .fascia.consiglio {
     display: flex;
-    flex-wrap: nowrap;
     font-weight: 500;
+  }
+  .btn.solopiccolo {
+    display: inline-flex;
   }
 }
 @media (max-height: 500px) {

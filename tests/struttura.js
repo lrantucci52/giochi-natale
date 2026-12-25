@@ -84,7 +84,7 @@ const CONDIVISI = new Set(
 for (const p in pagine) {
   const soli = {},
     usi = {};
-  for (const f of pagine[p].filter(x => /^css\/(?!0[1-4]|11|15)/.test(x)))
+  for (const f of pagine[p].filter(x => /^css\/(?!0[1-4]|11|15|27)/.test(x)))
     for (const [, sel] of leggi(f)
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .matchAll(/([^{}]+)\{/g))

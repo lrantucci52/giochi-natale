@@ -110,6 +110,8 @@ G=meme node tests/guida.js                   rifà le foto della guida di un gio
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota
 node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna
+node tests/sulla-tv.js                       «Mettilo sulla TV» per chi apre l’indirizzo dal telefono
+node tests/libretto.js                       il regolamento sul telefono: si apre, si torna al gioco, la frase a metà resta
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
 node tests/squadre.js                        «Solo i capitani»: chi risponde, chi lo sostituisce, i punti
 node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, cose e città
