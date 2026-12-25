@@ -169,7 +169,12 @@ const Profili = {
   // ha qualcosa da fare adesso. Di notte in Lupus dipenderebbe dal ruolo, e si capirebbe: lì vale per tutti, finché non hanno guardato
   tocca(s) {
     if (!s?.me || s.err || s.me.off || s.pa) return false;
-    if (!s.notte || s.v === 'segreto') return !!s.tu || (s.my === null && s.v !== 'attesa');
+    if (!s.notte || s.v === 'segreto') {
+      if (s.tu) return true;
+      if (s.v === 'attesa' || s.calmo) return false;
+      // una domanda senza risposta, o tasti suoi: la bomba, «Passa il telefono a…», dire se una risposta vale
+      return s.my === null || (s.my === undefined && !s.lib && !!s.b?.length);
+    }
     return !!s.k && (s.v === 'scegli' || s.k.startsWith('st')) && Profili.letta !== s.k;
   },
   letta: '', // l’ultima pagina che questa persona ha avuto davanti

@@ -24,7 +24,7 @@ const spia = (p, w) => {
   );
 };
 const BOT = `window.__veleno=${JSON.stringify(CATTIVI ? VELENO : '')};
-setInterval(()=>{ if(window.__stop)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
+setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
  if(m.querySelector('.tagli')){const g=m.querySelector('.tastim .btn.pri'),c=[...m.querySelectorAll('.tagli button:not([disabled])')];if(!g.disabled&&(r(3)||!c.length))g.click();else c[r(Math.min(3,c.length))]?.click();return}
  if(m.classList.contains('mburraco')){const T=[...m.querySelectorAll('.tastim .btn:not(:disabled)')],V=[...m.querySelectorAll('button.vabene')],H=schermo.h,
    tocca=c=>Mano.carte.get(c)?.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
@@ -116,7 +116,8 @@ const tv = async (b, o = {}) => {
   });
   await finte(c);
   // a schermo intero il browser delle prove non cambia più misura: lo accende solo intero.js
-  if (!o.intero) await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('nelle prove no'))));
+  if (!o.intero)
+    await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('nelle prove no'))));
   // PIATTO=1: un computer senza grafica 3D, si gioca sul tabellone piatto (ed è molto più svelto nelle prove)
   if (process.env.PIATTO)
     await c.addInitScript(() => {
@@ -147,6 +148,43 @@ const phone = async (b, cod, nome, o = {}) => {
   spia(p, 'TEL ' + nome);
   p.setDefaultTimeout(9000);
   p.nome = nome;
+  // due: un'altra persona gioca dallo stesso telefono (js/telefono/profili.js). Se lo passano quando la linguetta dice che tocca all'altro
+  if (o.due)
+    await p.addInitScript(
+      ([cod, nome, due]) => {
+        const k = `giochi-natale-tel-${cod}-chi`;
+        // il nome si chiede quando serve: nel riquadro questo codice parte quando l'indirizzo non c'è ancora
+        const chi = () => (new URLSearchParams(location.search).get('p') === '1' ? due : nome);
+        Object.defineProperty(window, '__nome', { get: chi, set() {}, configurable: true });
+        if (self !== top)
+          return setInterval(() => {
+            const x = typeof schermo === 'undefined' ? null : schermo;
+            if (!x?.me || !self.velata || x.v === 'attesa' || Profili.tocca(x)) return;
+            top.__spenti[
+              [
+                x.g?.[2],
+                x.v,
+                x.my === undefined ? 'niente' : x.my === null ? 'null' : 'risposto',
+                (x.b || []).map(b => b[2]).join('/'),
+              ]
+            ] = 1;
+          }, 300);
+        try {
+          if (!localStorage.getItem(k)) localStorage.setItem(k, '[{"p":""},{"p":"1"}]');
+        } catch {}
+        window.__spenti = {}; // schermate con qualcosa da toccare e la linguetta spenta: gioca.js le scrive alla fine
+        setInterval(() => {
+          const sono = [...document.querySelectorAll('#profcopri:not([hidden]) .profsono .btn')],
+            t = document.querySelector('#proftab .tocca'),
+            nuovo = [...document.querySelectorAll('#proftab button')].find(x => x.textContent.includes('Nuovo nome'));
+          if (sono.length) sono[0].click();
+          else if (t) t.click();
+          else if (nuovo && Math.random() < 0.3) nuovo.click();
+          else if (Math.random() < 0.05) document.querySelector('#proftab [aria-pressed=false]')?.click();
+        }, 700);
+      },
+      [cod, nome, o.due],
+    );
   await p.addInitScript(`window.__nome=${JSON.stringify(nome)};` + (o.bot === false ? '' : BOT));
   await p.goto(B + 't.html' + Q + '#' + cod);
   return p;

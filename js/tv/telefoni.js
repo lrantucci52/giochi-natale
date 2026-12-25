@@ -343,7 +343,7 @@ const Tel = {
       !R.b &&
       !s.calmo && // non è il suo turno: ha solo un tasto che può servirgli
       !(['mano', 'bj', 'poker'].includes(s.v) && s.lib) &&
-      tastiDi(s).length &&
+      (tastiDi(s).length || s.v === 'mira' || (s.v === 'tabellone' && !s.no)) && // queste due si toccano senza tasti
       ((R.ps?.length < 4 && R.ps.includes(id)) || TURNI.includes(s.v) || R.g === 'oca')
     )
       s = { ...s, tu: 1 };
