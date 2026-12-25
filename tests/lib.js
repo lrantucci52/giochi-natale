@@ -61,7 +61,7 @@ setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySe
  if(m.querySelector('.parola')&&window.__agisci!==0){const b=[...m.querySelectorAll('.btn')].filter(b=>!b.disabled);if(b.length&&Math.random()<.4)b[r(b.length)].click()}
 },250)`;
 // chi si passa il telefono: ogni tanto si tocca un’altra linguetta e si dice chi si è
-const PASSA = `;if(self===top)setInterval(()=>{const L=[...document.querySelectorAll('#profcopri:not([hidden]) .profsono .btn')],T=[...document.querySelectorAll('#proftab button')],t=document.querySelector('#proftab .tocca');
+const PASSA = `;if(self===top)setInterval(()=>{const L=[...document.querySelectorAll('#profcopri:not([hidden]) .profsono .btn')],T=[...document.querySelectorAll('#proftab button')],t=document.querySelector('#proftab .tocca')||T.find(x=>x.textContent.includes('Nuovo nome')&&x.ariaPressed==='false');
 if(Math.random()<.4)return;if(L.length)L[Math.random()<.8?0:Math.floor(Math.random()*L.length)].click();else if(t)t.click();else if(Math.random()<.1)T[Math.floor(Math.random()*T.length)]?.click()},500);`;
 const NOMI = [
   'Marco',

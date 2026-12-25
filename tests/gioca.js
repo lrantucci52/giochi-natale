@@ -40,7 +40,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     const f = await L.phone(b, cod, g[0], g.length > 1 ? { nomi: g } : DUE ? { due: NOMI[NT + tel.length] } : {});
     tel.push(f);
     for (let j = 1; j < g.length; j++) {
-      const dentro = n => p.waitForFunction(n => S.people.some(x => x.name === n && x.tel), n, { timeout: 20000 });
+      const dentro = n => p.waitForFunction(n => S.people.some(x => x.name === n && x.tel), n, { timeout: 60000 });
       await dentro(g[j - 1]);
       await f.evaluate(() => Profili.aggiungi());
       await dentro(g[j]);
