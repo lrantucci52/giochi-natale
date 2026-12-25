@@ -334,9 +334,11 @@ const Campo = {
     const vero = Math.min(0.5, (ora - Campo.ora) / 1000 || 0.016),
       ferma = side || shotOn || $('#regole').open; // un pannello copre la partita: la si aspetta
     Campo.ora = ora;
-    // troppo lento per il 3D anche alla risoluzione più bassa: si passa al campo visto dall'alto
-    Campo.piano = Campo.s && !ferma && vero > 0.2 ? Campo.piano + 1 : 0;
-    if (Campo.piano > 7) {
+    // troppo lento per il 3D: meno di 5 immagini al secondo, o meno di 14 anche alla risoluzione più bassa. Si passa al campo visto dall'alto
+    const scatti = vero > 0.2 ? 5 : vero > 0.07 && Campo.s?.nitido < 0.55 ? 1 : -2;
+    Campo.piano = Campo.s && !ferma ? Math.max(0, Campo.piano + scatti) : 0;
+    if (Campo.piano > 35) {
+      Campo.s.chiudi();
       const t = document.createElement('canvas');
       Campo.tela.replaceWith(t);
       Campo.tela = t;

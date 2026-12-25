@@ -24,7 +24,8 @@ const slotGiro = R => {
 };
 // chi tira la leva: uno di quelli che hanno puntato, a turno
 const slotLeva = R => {
-  const L = slotGioca(R).length ? slotGioca(R) : here().map(p => p.id),
+  const w = slotGioca(R).filter(i => !P(i).off),
+    L = w.length ? w : here().map(p => p.id),
     min = Math.min(...L.map(i => R.tiri[i] || 0)),
     chi = mix(L.filter(i => (R.tiri[i] || 0) === min))[0];
   R.tiri[chi] = (R.tiri[chi] || 0) + 1;
@@ -188,7 +189,7 @@ G.slot = {
     'Partite tutti con 100 punti. A ogni giro ognuno punta dal telefono su un simbolo, e si gioca tutti sulla stessa macchina.',
     'Se il tuo simbolo esce una volta riprendi la puntata. Due volte vinci, tre volte vinci tanto: più è raro, più rende.',
     'Dopo due rulli chi ha già il suo simbolo sceglie: incassa subito, o rischia sul terzo.',
-    'Chi scende sotto 20 punti riparte da 20 e beve un sorso, o fa una penitenza da poco se non beve.',
+    'Chi scende sotto 20 punti riparte da 20 e beve un sorso, o fa il rumore della slot se non beve.',
     'Nessun trucco e niente soldi: ogni simbolo rende in media quello che si punta. Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
   ],
   telefoni: 1,
@@ -245,7 +246,7 @@ G.slot = {
         .filter(i => R.vin[i] > R.gio[i][1])
         .map(i => [i, R.vin[i] - R.gio[i][1]]),
     );
-    return `<div class="slotg ${here().every(p => tel(p.id)) ? '' : 'avoce'} ${occhiata() ? 'strettasl' : ''}"><div class="slotsx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${slotTitolo(R)}</p><div id="slotPosto"></div><div class="slotsotto">${slotSotto(R)}</div></div><div class="slotdx">${
+    return `<div class="slotg ${here().every(p => tel(p.id)) ? '' : 'avoce'} ${occhiata() ? 'strettasl' : nuoviView() || assentiView() ? 'attesasl' : ''}"><div class="slotsx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${slotTitolo(R)}</p><div id="slotPosto"></div><div class="slotsotto">${slotSotto(R)}</div></div><div class="slotdx">${
       R.s === 'esito' ? graduatoria(R, 8, vinti) : Slot.SIMBOLI.map((_, s) => slotRiga(R, s)).join('')
     }${R.s === 'esito' ? '' : '<p class="mid mu">Una volta sola: riprendi la puntata</p>'}</div></div>`;
   },
@@ -276,6 +277,7 @@ G.slot = {
     // finché gira niente messaggi in più: la stessa schermata dalla leva al terzo rullo
     return {
       v: 'slotV',
+      lib: 1, // si guarda e basta: se il telefono si scollega non lo si aspetta
       gio: mia,
       preso: R.cash[i],
       ...(R.s === 'esito' && {
@@ -283,11 +285,13 @@ G.slot = {
         vin: R.vin[i],
         ha: R.pt[i],
         pos: posto(R, i),
-        secco: R.secchi.includes(i) ? (S.slot.b === 'secco' ? 2 : 1) : 0,
+        secco: R.secchi.includes(i),
+        beve: slotBeve(R).chi.includes(i),
       }),
     };
   },
-  uscito: () => {},
+  // se va via chi doveva tirare la leva, tocca a un altro
+  uscito: (R, via) => R.s === 'leva' && via(R.ps[0]) && slotLeva(R),
 };
 
 /* azioni dei pulsanti */
