@@ -1,4 +1,4 @@
-// La ruota (persone, sì o no, scelte con probabilità) e Prova a non ridere con i telefoni: node ruota.js
+// La ruota (persone, sì o no, scelte con probabilità): node ruota.js
 const L = require('./lib'),
   OUT = __dirname + '/out/';
 const { note, att, NOMI } = L;
@@ -13,7 +13,6 @@ const T = (n, c, x = '') => {
   const b = await L.chromium.launch(),
     p = await L.tv(b, {}),
     J = (f, a) => p.evaluate(f, a),
-    cod = await J(() => S.net.codice),
     fino = async (f, ms = 8000, a) => {
       for (let i = 0; i < ms / 100; i++) {
         if (await J(f, a)) return true;
@@ -138,51 +137,6 @@ const T = (n, c, x = '') => {
   await p.reload();
   T('scelte e probabilità restano dopo aver riaperto', await fino(() => giraPiene('c').length === 3 && S.gir.e));
 
-  /* Prova a non ridere */
-  const F = {};
-  for (const n of ['Tizio', 'Caio']) {
-    const f = await L.phone(b, cod, n, { bot: false, vp: n === 'Caio' ? { width: 320, height: 568 } : undefined });
-    await f.waitForSelector('#nome');
-    await f.fill('#nome', n);
-    await f.click('form .btn');
-    await f.click('.edav .pri');
-    F[n] = f;
-  }
-  await fino(() => S.people.some(x => x.name === 'Caio'));
-  await J(() => {
-    S.svago.ridere = false;
-    apri('ridere');
-    render();
-  });
-  await p.click('[data-a=avvia]');
-  await J(() => {
-    S.R.ps = ['Tizio', 'Caio'].map(n => S.people.find(x => x.name === n).id);
-    render();
-  });
-  const pti = () => J(() => ['Tizio', 'Caio'].map(n => S.people.find(x => x.name === n).pts).join());
-  await L.premi(p, 'timer');
-  await F.Caio.waitForSelector('.parola');
-  T('l’idea arriva sul telefono di chi fa ridere', (await F.Caio.locator('.parola').innerText()) === (await J(() => tx(S.R).t)));
-  await fino(() => 0, 400);
-  T('chi resiste legge solo di resistere', /Non ridere/.test(await F.Tizio.locator('body').innerText()));
-  const i0 = await J(() => S.R.i);
-  await F.Caio.click('[data-a=hint], button:has-text("Un’altra")');
-  T('dal telefono si cambia idea', await fino(x => S.R.i !== x, 5000, i0));
-  await F.Caio.screenshot({ path: OUT + 'ridere_tel.png' });
-  await p.screenshot({ path: OUT + 'ridere_tv.png' });
-  await L.premi(p, 'riso');
-  T('ha riso: un punto a chi fa ridere, con un tocco solo', (await pti()) === '0,1', await pti());
-  await p.screenshot({ path: OUT + 'ridere_fine.png' });
-  await p.click('[data-a=rivincita]');
-  T(
-    'al contrario: gli stessi due a parti scambiate',
-    await J(() => S.R.s === 0 && name(S.R.ps[0]) === 'Caio' && name(S.R.ps[1]) === 'Tizio'),
-  );
-  await L.premi(p, 'timer');
-  await J(() => (S.R.end = Date.now() + 700));
-  T('tempo finito: un punto a chi ha resistito', (await fino(() => S.R.s === 2, 4000)) && (await pti()) === '0,2', await pti());
-  await p.click('[data-a=next]');
-  T('avanti: si ricomincia con altri due', await J(() => S.R.s === 0 && S.R.ps.length === 2));
   console.log(`ruota: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);

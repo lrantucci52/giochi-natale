@@ -6,8 +6,8 @@ const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz e parole', ['nomi', 'trivia', 'sapientoni', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'vero', 'conosci', 'bevi', 'soldi']],
-  squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'canta', 'chi', 'navale']],
-  sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide', 'ridere']],
+  squadre: ['A squadre', ['tabu', 'mimi', 'intesa', 'chi', 'navale']],
+  sfide: ['Sfide veloci', ['cavalli', 'bomba', 'cinque', 'stress', 'tris', 'sfide']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
@@ -35,7 +35,6 @@ const FRASI_G = {
   tabu: 'Falla indovinare senza dire le cinque parole vietate',
   mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
   intesa: 'In due danno una parola a testa, il terzo indovina',
-  canta: 'Canticchia a bocca chiusa, gli altri trovano la canzone',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
   tris: 'Tre in fila, uno contro uno, al meglio di quante volete',
   briscola: 'Le tue carte sul telefono, il tavolo sulla TV: in 2, 3, 4 o 6',
@@ -52,7 +51,6 @@ const FRASI_G = {
   cinque: 'Tre risposte in cinque secondi',
   stress: 'Cinque domande facili mentre uno ti disturba',
   sfide: 'Uno contro uno, un minuto, oggetti di casa',
-  ridere: 'Uno ha l’acqua in bocca, l’altro lo deve far ridere',
   tombola: 'Cartelle sul telefono o di carta',
   santa: 'Chi scarta, in che ordine, e che voto prende il regalo',
   libero: 'Un gioco che non c’è qui: segnate voi chi vince',
@@ -86,7 +84,6 @@ const DURATE = {
   tabu: 15,
   mimi: 15,
   intesa: 15,
-  canta: 10,
   chi: 15,
   tris: 5,
   briscola: 10,
@@ -103,7 +100,6 @@ const DURATE = {
   cinque: 10,
   stress: 10,
   sfide: 10,
-  ridere: 10,
   tombola: 30,
 };
 // quelli che non sono giochi della TV: aprono la loro pagina
@@ -138,7 +134,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni canta chi stress tris sfide'.split(
+  'oca meme cavalli mai bevi tabu impostore nomi mimi disegna carte trivia probabile bomba vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>
@@ -165,10 +161,10 @@ const scheda = (k, piccola, vetrina) => {
     note = [
       DURATE[k] && `${DURATE[k]} min`,
       G[k] && n > 1 && n < minimo(k) && `Da ${minimo(k)} persone`,
-      G[k] && !S.prova && !inGara(k) && 'Per svago',
+      G[k] && n >= minimo(k) && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}<b>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small>${note.length && !piccola ? `<span class="note">${note.join(', ')}</span>` : ''}</button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<b ${t.n.length > 22 ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));

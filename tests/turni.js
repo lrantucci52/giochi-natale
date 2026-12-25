@@ -487,17 +487,7 @@ const T = (n, c, x = '') => {
     await fino(i => S.R.s === 3 && S.R.vince === i && app.textContent.includes(tx(S.R).t), id[2]),
   );
 
-  /* Prova a non ridere, Stress quiz, Cinque secondi */
-  await J(([a, b]) => {
-    start('ridere');
-    S.R.ps = [a, b];
-    render();
-  }, id);
-  T('Non ridere: chi resiste non ha tasti', (await legge(A, 'Tu non devi ridere')) && !(await A.locator('#m > .btn').count()));
-  await J(c => (S.R.giu = c), id[2]);
-  await tocca(B, 'Pronto');
-  await tocca(C, 'Ha riso!');
-  T('segna il giudice', await fino(() => S.R.s === 2 && S.R.riso === true));
+  /* Stress quiz, Cinque secondi */
   await J(([a, b, c]) => {
     start('stress');
     S.R.ps = [a, b, c];

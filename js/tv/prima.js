@@ -184,6 +184,7 @@ Object.assign(ACT, {
   avvia: () => {
     const R = S.R;
     if (mancaTel(R)) return;
+    Schermo.daSolo();
     if (G[R.g].teams) squadreApri(R, 1);
     else partenza(R.g);
   },

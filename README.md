@@ -108,7 +108,8 @@ node tests/segreti.js                        niente parole, ruoli, carte o indiz
 node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone
 G=meme node tests/guida.js                   rifà le foto della guida di un gioco (in tests/out/guida); poi `G=meme node tests/guida.js salva`. I cavalli da soli
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
-node tests/ruota.js                          la ruota e Prova a non ridere
+node tests/ruota.js                          la ruota
+node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
 node tests/squadre.js                        «Solo i capitani»: chi risponde, chi lo sostituisce, i punti
 node tests/comando.js · nomi.js              chi comanda dal telefono; Nomi, cose e città

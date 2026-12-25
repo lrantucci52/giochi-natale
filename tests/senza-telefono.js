@@ -67,16 +67,10 @@ const L = require('./lib');
       const prima = await stato();
       await p.evaluate(come => {
         // il telefono spento non manda più niente
-<<<<<<< HEAD
-        if (come === 'spento')
-          Object.defineProperty(Tel.live[tAda], 'last', { get: () => -1e15, set: () => {}, configurable: true });
-        else S.people[0].tel = null;
-=======
         if (come === 'spento') {
           window.perso = Tel.perso;
           Tel.perso = p => p.tel === tAda;
         } else S.people[0].tel = null;
->>>>>>> origin/carte-codex
         render();
       }, come);
       await passa(100);
@@ -84,11 +78,7 @@ const L = require('./lib');
       ok(dopo.avviso, `${g}, telefono ${come}: la TV chiede un telefono`, JSON.stringify(dopo));
       ok(dopo.m === prima.m, `${g}, telefono ${come}: dopo 100 secondi non ha giocato nessuno`, `${prima.m} → ${dopo.m}`);
       await p.evaluate(() => {
-<<<<<<< HEAD
-        delete Tel.live[tAda].last;
-=======
         if (window.perso) Tel.perso = perso;
->>>>>>> origin/carte-codex
         S.people[0].tel = tAda;
         Tel.live[tAda].last = Date.now();
         render();

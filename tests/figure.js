@@ -107,10 +107,6 @@ const F = {
     ['speech_balloon', 180, 155, 180, -8],
     ['handshake', 340, 240, 310, 0],
   ],
-  canta: [
-    ['musical_notes', 180, 175, 210, -10],
-    ['microphone', 360, 230, 300, 10],
-  ],
   chi: [
     ['prince', 165, 220, 215, -8],
     ['robot', 460, 200, 185, 8],
@@ -135,10 +131,6 @@ const F = {
   sfide: [
     ['party_popper', 185, 215, 220, -10],
     ['boxing_glove', 360, 230, 295, 6],
-  ],
-  ridere: [
-    ['glass_of_milk', 190, 230, 240, -8],
-    ['face_with_tears_of_joy', 365, 235, 275, 8],
   ],
   cavalli: [
     ['chequered_flag', 180, 200, 230, -10],

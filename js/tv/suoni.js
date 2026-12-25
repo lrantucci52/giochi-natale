@@ -99,7 +99,6 @@ for (const x of ['pointerdown', 'keydown'])
 // volume e prova: all'ingresso, nella Bomba e nelle impostazioni
 const audioView = () =>
   `<div class="volume"><button class="tondo" data-a="sound" data-v="" aria-label="${S.sound ? 'Spegni i suoni' : 'Accendi i suoni'}" aria-pressed="${!S.sound}">${ico(S.sound ? 'volume-2' : 'volume-x')}</button><input type="range" id="vol" min="0" max="100" step="5" value="${S.sound ? S.vol : 0}" aria-label="Volume dei suoni">${btn('provaS', ico('play') + 'Prova il suono', 'sm')}</div>`;
-const interoBtn = () => btn('full', ico('maximize') + 'Schermo intero', 'sm');
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {

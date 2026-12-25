@@ -98,10 +98,6 @@ const GUIDA = {
     'In due vedono la parola e fanno una domanda insieme, una parola a testa.',
     'Il terzo tocca «Stop» appena la sa, e ha 3 secondi per dirla.',
   ],
-  canta: [
-    'Il titolo appare solo a te. Canticchia a bocca chiusa.',
-    'TV: Chi ha indovinato? Se la tua squadra non ci arriva, può rubarla un’altra.',
-  ],
   chi: [
     'Una squadra fa una domanda da sì o no, l’altra risponde dal telefono.',
     'Poi chi ha chiesto abbassa i personaggi che non possono essere.',
@@ -125,10 +121,6 @@ const GUIDA = {
   ],
   tris: ['Tocca una casella, quando è il tuo turno.', 'TV: Vince chi mette tre segni in fila.'],
   sfide: ['In due fanno la stessa prova, davanti a tutti.', 'Gli altri votano chi ha vinto: 2 punti.'],
-  ridere: [
-    'Uno ha l’acqua in bocca. L’altro prova a farlo ridere con l’idea che ha sul telefono.',
-    'Il giudice lo guarda: appena ride tocca «Ha riso!».',
-  ],
   briscola: [
     'Le tue carte sono sul telefono, il tavolo è sulla TV. Tocca una carta e giocala.',
     'TV: Alla fine si contano i punti delle carte prese.',

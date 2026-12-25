@@ -148,6 +148,7 @@
   border-radius: 99px;
   width: max-content;
   max-width: 92vw;
+  line-height: 1.25;
   box-shadow: 0 0.5rem 2rem #0004;
   text-align: center;
 }

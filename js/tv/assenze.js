@@ -88,14 +88,7 @@ setInterval(() => {
     R = S.view === 'game' && S.R,
     // ai tavoli di carte si aspetta anche un telefono da passare a chi tocca
     mano = !!R && R.s === 'gioco' && manoFerma(R),
-    m = [
-      L.map(p => p.id).join(),
-      S.people.filter(Tel.perso).length,
-      Tel.aspettano()
-        .map(x => x[0])
-        .join(),
-      mano,
-    ].join('|');
+    m = [L.map(p => p.id), S.people.filter(Tel.perso).length, Tel.aspettano().map(x => x[0]), mano].join('|');
   if (R && (L.length || mano) && R.end) {
     stop();
     R.att = mano ? 2 : 1;
