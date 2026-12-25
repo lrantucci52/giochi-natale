@@ -282,6 +282,42 @@ AIUTI.bugia = {
     ['testo', 'Nel Caos chi scopre una bugia spara a chi vuole. Se dubita di chi dice la verità, rischia lui.'],
   ],
 };
+AIUTI.bugiad = {
+  b: 'Aiuto',
+  t: 'Che cosa si può dire',
+  m: 'b',
+  r: [
+    [
+      'testo',
+      'Conti tutti i dadi sul tavolo, i tuoi e quelli che non vedi. «4 cinque» vuol dire: ci sono almeno quattro dadi con il cinque.',
+    ],
+    [
+      'elenco',
+      'Dopo «4 cinque»',
+      [
+        ['Più dadi', 'Di qualunque numero: 5 due, 5 cinque, 6 uno'],
+        ['Gli stessi dadi', 'Solo con un numero più alto: 4 sei'],
+        ['Non va bene', '4 tre, 4 cinque, 3 sei'],
+      ],
+    ],
+    [
+      'elenco',
+      'Se non ci credi',
+      [
+        ['Bugiardo!', 'Se ce ne sono almeno quanti ne ha detti perdi tu, se no perde chi ha parlato'],
+        ['Esatto!', 'Solo con le regole tradizionali: se sono proprio quelli perdono tutti gli altri, se no perdi tu'],
+      ],
+    ],
+    [
+      'elenco',
+      'Quanti aspettarsene',
+      [
+        ['Regole base', 'Un dado su sei per ogni numero: con 24 dadi, circa 4'],
+        ['Tradizionali', 'Gli uno valgono sempre: uno su tre, con 24 dadi circa 8'],
+      ],
+    ],
+  ],
+};
 AIUTI.blackjack = {
   b: 'Aiuto',
   t: 'Quanto valgono e che cosa fare',

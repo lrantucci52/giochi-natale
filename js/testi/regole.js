@@ -109,6 +109,74 @@ REGOLE.ovvia = {
   ],
   fonte: ['Regole del programma a cui ci ispiriamo', 'https://en.wikipedia.org/wiki/Family_Feud'],
 };
+REGOLE.sintonia = {
+  scopo: 'Portare la lancetta sul bersaglio nascosto, capendo che cosa aveva in testa chi ha dato l’indizio.',
+  chi: 'A squadre da 4 persone, in 2 o più squadre da almeno 2. Tutti insieme da 2 persone.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si fanno le squadre. Quale comincia lo decide il caso: parte da 0 punti, le altre da 1.',
+      'Serve almeno un telefono: il bersaglio non appare sulla TV finché non si scopre.',
+    ]],
+    ['L’indizio', [
+      'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa.',
+      'Sul suo telefono appaiono due coppie di estremi, per esempio «Sopravvalutato» e «Sottovalutato». Ne sceglie una e la coppia va sulla TV. Se non gli piacciono, una volta può averne altre due.',
+      'Solo dopo vede il bersaglio: uno spicchio largo in un punto qualunque tra i due estremi.',
+      'Dà un indizio che stia proprio lì in mezzo. Può scriverlo, e resta sulla TV, oppure dirlo a voce.',
+      'Dopo l’indizio non dice e non fa capire più niente: né parole, né gesti, né facce.',
+    ]],
+    ['Come deve essere l’indizio', [
+      'Un’idea sola. «La pizza» va bene, «la pizza, ma fredda e di ieri» no.',
+      'Deve parlare di quello che dice la coppia: niente doppi sensi per aggirarla.',
+      'Niente parole della coppia, né loro parenti o sinonimi.',
+      'Niente numeri, percentuali o ore. Vanno bene solo se fanno parte di un nome, come «Blink-182».',
+      'Deve esistere: non si inventa sul momento. Film, libri e personaggi vanno bene.',
+      'Meglio se è corto, al massimo cinque parole, e senza «quasi», «molto» o «un po’».',
+      'Se l’indizio non vale, o scappa qualcosa di troppo, sulla TV si apre «⋯» e si tocca «L’indizio non vale»: stessa persona, coppia e bersaglio nuovi.',
+    ]],
+    ['La lancetta', [
+      'La squadra ne parla ad alta voce, per {tempo}. Vietato indicare il punto con numeri o percentuali: si dice «più in qua», «ancora un po’».',
+      'Tutti i compagni la possono spostare dal telefono, uno alla volta, e sulla TV si muove in diretta.',
+      'Quando siete d’accordo toccate «Fermiamola qui». Avete 3 secondi per ripensarci: basta spostarla di nuovo.',
+      'Se avete scelto un tempo e finisce, la lancetta resta dov’è.',
+    ]],
+    ['Sinistra o destra', [
+      'Ogni altra squadra dice se il centro del bersaglio è più a sinistra o più a destra della lancetta.',
+      'Vale una risposta per squadra, e si può cambiare finché non si scopre.',
+      'Con due squadre la risposta si vede sulla TV. Da tre in su si vede solo chi ha già scelto, così nessuno copia.',
+    ]],
+    ['Punti', [
+      'Chi ha dato l’indizio scopre il bersaglio. La squadra prende i punti dello spicchio dov’è la lancetta: 4 al centro, 3 accanto, 2 ai bordi, 0 fuori.',
+      'Se la lancetta è sul confine tra due spicchi vale il più alto.',
+      'Le altre squadre prendono 1 punto a testa se il lato era giusto. Se la lancetta è nel centro non prendono niente.',
+      '**Rimonta:** se fate 4 punti e siete ancora dietro alla prima, giocate subito un altro turno. L’indizio lo dà un’altra persona.',
+    ]],
+    ['Chi vince', [
+      'La partita finisce appena una squadra arriva a 10 punti, o a quelli che avete scelto. Vince chi ne ha di più.',
+      'Se in testa siete pari, spareggio: un turno a testa solo tra le squadre pari, e si contano anche i punti di sinistra o destra. Se siete ancora pari si ripete.',
+      'In classifica: 3 punti a ognuno della squadra che vince.',
+    ]],
+    ['Tutti insieme', [
+      'Una squadra sola contro il bersaglio: uno dà l’indizio, tutti gli altri spostano la lancetta. In due o tre si gioca sempre così.',
+      'Si giocano 7 coppie, o quante ne avete scelte. Il centro vale 3 punti invece di 4, ma aggiunge una coppia da giocare.',
+      'Non c’è sinistra o destra. Alla fine la TV dice quanto siete in sintonia, e la classifica della serata non cambia.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Come si gioca', o: [['A squadre', 'due o più squadre, una contro l’altra'], ['Tutti insieme', 'una squadra sola che fa più punti possibile']] },
+    { t: 'Si vince a', s: 'Quanti punti servono per finire la partita: 10 è la regola ufficiale, 5 per una partita veloce, 15 per una lunga.' },
+    { t: 'Quante coppie', s: 'Solo giocando tutti insieme: quante coppie si giocano. 7 è la regola ufficiale.' },
+    { t: 'Sinistra o destra', o: [['Sì', 'le altre squadre scelgono da che parte è il centro, per 1 punto'], ['No', 'le altre squadre guardano e basta']] },
+    { t: 'Rimonta', o: [['Sì', 'chi fa centro e resta dietro gioca subito un altro turno'], ['No', 'un turno a testa, sempre']] },
+    { t: 'Bersaglio', o: [['Largo', 'più facile da prendere'], ['Normale', 'la misura di sempre'], ['Stretto', 'per chi si conosce bene']] },
+    { t: 'Tempo', s: 'Quanto può parlarne la squadra prima di fermare la lancetta. Di partenza non c’è limite, come nel gioco ufficiale.' },
+  ],
+  nostre: [
+    'Il gioco ufficiale è per due squadre. Con tre o più ogni squadra dice sinistra o destra per conto suo, e la rimonta vale per chi è dietro alla prima.',
+    'Prima di fermarsi la lancetta aspetta 3 secondi.',
+    'Coppie, nome e disegno sono nostri.',
+  ],
+  fonte: ['Regolamento ufficiale di Wavelength', 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Wavelength%20Instructions.pdf'],
+};
 REGOLE.mimi = {
   scopo: 'Far indovinare le parole alla propria squadra usando solo il corpo.',
   chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',
@@ -444,7 +512,7 @@ REGOLE.cinque = {
       'Chi risponde deve dire tre cose diverse e finire l’ultima prima del suono.',
     ]],
     ['Chi dà l’ok', [
-      'Di solito gli altri votano se le tre risposte valgono, e in parità valgono. Oppure decide uno solo: si sceglie prima di iniziare.',
+      'Di solito gli altri votano se le tre risposte valgono. In parità ci si mette d’accordo o si lancia la moneta. Oppure decide uno solo: si sceglie prima di iniziare.',
       'Chi risponde non giudica mai se stesso. A squadre giudicano gli avversari.',
       'Se ha deciso uno solo e ha detto di no, chi ha risposto può chiedere il voto di tutti, una volta. Vale quello.',
       'Se siete in dubbio su una risposta, si può controllare su internet.',
@@ -476,36 +544,51 @@ REGOLE.impostore = {
   parti: [
     ['Prima di iniziare', [
       'Ognuno guarda in segreto il suo telefono. Quasi tutti leggono la stessa parola; l’impostore scopre di essere lui. Chi non ha il telefono usa quello di un altro: ne basta uno.',
-      'Se gli impostori sono più di uno, non si conoscono tra loro.',
+      'L’impostore legge anche la categoria o l’aiuto, se li avete accesi. Se gli impostori sono più di uno leggono la stessa cosa, e non si conoscono tra loro.',
     ]],
     ['Il giro di parole', [
-      'La TV dice chi comincia, poi si va in senso orario. Ognuno dice **una sola parola** collegata a quella segreta.',
+      'La TV mostra in che ordine si parla e a chi tocca. Ognuno dice **una sola parola** collegata a quella segreta.',
       'Non si ripete una parola già detta. Troppo precisa aiuta l’impostore, troppo vaga vi rende sospetti.',
-      'Si fanno due giri, uno solo se siete più di 8. Si può scegliere diverso.',
+      'Nel primo giro ognuno dice due parole, una sola se siete più di 8. Si può scegliere diverso. Nei giri dopo, sempre una.',
+      'Chi vuole scrive la sua parola dal telefono, così resta sulla TV. Se è sbagliata la correggono solo admin e co-admin, o il computer.',
+      'Due nomi si possono scambiare di posto: dal computer o dai Comandi dell’admin, con i tre puntini.',
     ]],
     ['Il voto', [
       'Si discute per {tempo}, poi si vota in segreto. Non si può votare se stessi.',
-      'Se in testa sono pari si rivota una volta. Se sono ancora pari non viene scoperto nessuno.',
-      'Se gli impostori sono di più si continua: chi viene votato è fuori, anche se non c’entrava niente, e non parla e non vota più. Gli altri dicono un’altra parola a testa e rivotano.',
-      'L’impostore scoperto ha un’ultima possibilità: un tentativo per dire la parola degli altri.',
+      'Il più votato è fuori, e si scopre subito se era un impostore. Chi è fuori non parla e non vota più.',
+      'Se siete pari si va al ballottaggio: votano tutti, ma solo tra chi era in testa.',
+      'Se siete pari anche lì vi mettete d’accordo a voce e toccate il nome. Se non ci riuscite decide la moneta, o un sorteggio se i nomi sono più di due.',
+    ]],
+    ['L’ultima possibilità', [
+      'L’impostore scoperto ha un tentativo per dire la parola degli altri. La dice ad alta voce, poi la legge sul telefono e risponde lui se era giusta. Se la indovina la partita finisce e vincono gli impostori.',
+      'Se sbaglia è fuori, e ha perso anche se poi vince un altro impostore.',
+    ]],
+    ['Come finisce', [
+      'Avete vinto quando tutti gli impostori sono fuori e nessuno ha indovinato la parola.',
+      'Vincono gli impostori quando restano tanti quanti gli altri: uno contro uno, o due contro due.',
+      'Se non è finita scegliete insieme: un’altra parola a testa, oppure votate subito.',
     ]],
     ['Punti', [
-      '1 punto a chi ha votato un impostore. 2 a ogni impostore non scoperto. 1 all’impostore scoperto che indovina la parola, e la partita finisce lì.',
+      'Se vincete voi: 1 punto a tutti quelli che non erano impostori, anche se sono fuori, e 1 in più a chi ha votato almeno un impostore.',
+      'Se vincono gli impostori: 3 punti a chi non è stato scoperto e a chi ha indovinato la parola.',
     ]],
   ],
   scelte: [
     { t: 'Categorie', s: 'Da dove si pescano le parole. Con «Un po’ di tutto» si mescolano tutte. Le categorie scelte le vede anche l’impostore.' },
     { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come pandoro invece di panettone, e non sa di essere lui']] },
-    { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
-    { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
-    { t: 'Quante votazioni', o: [['Finché serve', 'si va avanti finché li trovate tutti, o restano tanti quanti gli altri: allora vincono loro'], ['Una per impostore', 'due impostori, due votazioni, anche se una finisce in parità']] },
-    { t: 'Giri di parole', s: 'Quante parole dice ognuno prima di discutere: 1, 2 o 3. In pochi conviene farne di più.' },
-    { t: 'Se scoperto indovina la parola', o: [['1 punto', 'a lui, e 1 a chi l’aveva votato'], ['Vince lui', '3 punti a lui e niente agli altri']] },
+    { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
+    { t: 'L’impostore ha un aiuto', s: 'Se è acceso riceve una parola che c’entra: per «gelato», «estate». Se è spento deve capire tutto dagli altri.' },
+    { t: 'Le parole', o: [['A voce', 'si dicono a turno, e chi vuole la scrive anche'], ['Scritte a turno', 'ognuno la scrive quando tocca a lui e appare sulla TV. Chi non può la dice a voce'], ['Scritte insieme', 'le scrivete tutti nello stesso momento e appaiono insieme. Serve almeno un telefono']] },
+    { t: 'Chi parla prima', o: [['A caso', 'l’ordine lo sceglie il caso'], ['Scegliete il posto', 'ognuno prende dal telefono il posto che vuole, scambiandosi con chi c’era. Vale anche per le partite dopo']] },
+    { t: 'Parole nel primo giro', s: 'Quante parole dice ognuno prima del primo voto: 1, 2 o 3. In pochi conviene farne di più. Nei giri dopo, sempre una.' },
+    { t: 'Come si vota', o: [['Uno alla volta', 'un nome a testa: esce il più votato, poi decidete se dire un’altra parola o rivotare'], ['Tutti insieme', 'ognuno vota tanti nomi quanti sono gli impostori rimasti, ed escono insieme i più votati']] },
+    { t: 'Se sbagliate', o: [['Si va avanti', 'chi non c’entrava è fuori e la partita continua'], ['Avete perso', 'basta mandare fuori una persona che non c’entrava e vincono gli impostori']] },
+    { t: 'Chi è scoperto indovina la parola', s: 'Se è acceso l’impostore scoperto ha un tentativo, e se la dice giusta vince. Se è spento è fuori e basta.' },
     { t: 'Tempo', s: 'Quanto si discute prima del voto.' },
   ],
-  nostre: ['In Undercover gli infiltrati vincono quando resta un solo altro giocatore. Qui basta che siano tanti quanti gli altri, e i punti sono i nostri.'],
+  nostre: ['In Undercover gli infiltrati vincono quando resta un solo altro giocatore. Qui basta che siano tanti quanti gli altri. Il ballottaggio, la moneta e i punti sono nostri.'],
   fonte: ['Undercover, come si gioca', 'https://yanstarstudio.com/undercover-how-to-play'],
 };
 REGOLE.lupus = {
@@ -528,7 +611,8 @@ REGOLE.lupus = {
       'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
       'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
-      'Se per un posto al ballottaggio sono pari si tira a sorte. Se è pari alla fine, decide la moneta. Se può votare una persona sola, decide lei.',
+      'Se sono pari per un posto al ballottaggio, o alla fine, il villaggio si mette d’accordo a voce. Se non ci riesce si tira a sorte.',
+      'Se al ballottaggio può votare una persona sola, decide lei.',
     ]],
     ['Chi esce', [
       'Non parla più, non fa segni e non dice chi era. Il suo ruolo resta segreto fino alla fine.',
@@ -559,7 +643,7 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità decide la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
     { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno. Se non avete tutti il telefono si scrive su un biglietto']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
@@ -570,7 +654,7 @@ REGOLE.lupus = {
   ],
   nostre: [
     'Nella scatola i lupi colpiscono già la prima notte. Qui di solito no, ma si può scegliere.',
-    'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui decide la sorte.',
+    'Nella scatola la parità la vince chi è seduto più vicino all’ultimo uscito. Qui ci si mette d’accordo, oppure decide la sorte.',
     'Nella scatola al ballottaggio si vota di nascosto. Qui si vede chi vota chi, ma si può scegliere «Segreto».',
     'Nella scatola da 20 giocatori il gufo diventa letale. Qui resta uguale.',
     'Strega, cacciatore e la regola della guardia che cambia persona non sono nella scatola base: sono varianti molto usate.',
@@ -652,7 +736,7 @@ REGOLE.bevi = {
       'Uno fa una domanda a un altro: la scrive dal telefono, la dice a voce, oppure se la fa suggerire.',
       'Se è scritta o suggerita, la domanda appare sulla TV. Chi la riceve sceglie: risponde la verità ad alta voce, oppure beve.',
       'Se risponde, si dice se la risposta vale. Una scusa, un «non mi ricordo» o una bugia evidente non valgono, e si beve.',
-      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, in parità vale, e conta quel voto. In due non si può.',
+      'Se per chi ha chiesto non vale, chi ha risposto può chiedere il voto, una volta. Votano tutti tranne loro due, e conta quel voto. In due non si può.',
     ]],
     ['Bere', [
       'Beve solo chi ha scelto di bere quando è entrato. Gli altri fanno una mini penitenza.',
@@ -671,7 +755,7 @@ REGOLE.bevi = {
     { t: 'Chi non risponde', o: [['Un sorso', 'sempre uno'], ['Due sorsi', 'sempre due'], ['Sempre di più', 'uno la prima volta che uno non risponde, due la seconda, poi sempre tre']] },
     { t: 'A chi si chiede', o: [['A sorteggio', 'chi chiede e chi risponde escono a caso'], ['Sceglie chi chiede', 'esce chi fa la domanda, che sceglie a chi farla. Da quattro in su, mai due volte di fila alla stessa persona']] },
     { t: 'Quanto ci pensa', o: [['Quanto vuole', 'decide con calma se rispondere o bere'], ['10 s', 'se il tempo finisce, beve'], ['20 s', 'un po’ più di calma, poi beve']] },
-    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità vale']] },
+    { t: 'Chi dà l’ok', o: [['Chi ha chiesto', 'dice se la risposta vale'], ['Tutti', 'votano tutti tranne chi ha risposto. In parità ci si mette d’accordo, o moneta']] },
     { t: 'Quante domande', s: 'Quanto dura il giro.' },
   ],
   nostre: [
@@ -956,9 +1040,9 @@ REGOLE.sfide = {
     ['Il turno', [
       'Escono due sfidanti e una prova, uguale per tutti e due. Se manca un oggetto si cambia prova.',
       'Si parte insieme e si hanno {tempo}. Se finite prima, si tocca «Finita».',
-      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti.',
+      'Gli altri votano chi ha vinto, oppure «Parità». Vince chi ha più voti. Se i due sfidanti sono pari ci si mette d’accordo, o si lancia la moneta.',
     ]],
-    ['Punti', ['2 punti a chi vince. Se è parità, 1 a testa.']],
+    ['Punti', ['2 punti a chi vince. Se vince «Parità», 1 a testa.']],
   ],
   scelte: [
     { t: 'Tempo', s: 'Quanto dura la sfida.' },
@@ -1097,6 +1181,52 @@ REGOLE.schedina = {
     'Nelle scommesse vere le quote sono più basse di quelle giuste: la differenza se la tiene il banco, e alla lunga ci perde chi gioca. Qui il banco non c’è.',
   ],
   fonte: ['Quote e probabilità nelle scommesse', 'https://en.wikipedia.org/wiki/Mathematics_of_bookmaking'],
+};
+REGOLE.ruotone = {
+  scopo: 'Avere più punti degli altri all’ultimo giro.',
+  chi: 'Da 2 persone. La ruota è una sola, e gira per tutti.',
+  parti: [
+    ['Si punta', [
+      'Si parte tutti con 200 punti.',
+      'A ogni giro ognuno mette le sue fiches dove vuole, anche su più posti: quattro numeri e tre bonus. Chi non punta salta il giro.',
+      'Si può cambiare finché non si gira. Le puntate degli altri si vedono solo dopo.',
+    ]],
+    ['Si gira', [
+      'La ruota la gira uno di voi, a turno. Quanto forte non conta: gli spicchi sono 48 e hanno tutti la stessa probabilità.',
+      'Se esce un numero, chi ci ha puntato prende la puntata moltiplicata per quel numero. Le altre puntate sono perse.',
+      'Se esce un bonus lo gioca solo chi ci aveva puntato. Se non ci aveva puntato nessuno si passa al giro dopo.',
+    ]],
+    ['Pacchi', [
+      'Quindici pacchi chiusi. Ognuno sceglie il suo, anche lo stesso di un altro, e moltiplica la sua puntata per quello che c’è dentro: da 1 a 25.',
+      'Chi non sceglie prende un pacco a caso.',
+    ]],
+    ['Pallina', [
+      'Uno di voi la lascia cadere tra i chiodi. La casella dove si ferma moltiplica la puntata di tutti quelli nel bonus.',
+      'Due caselle su dodici dicono «Doppio»: tutte le altre raddoppiano e la pallina si rilancia.',
+    ]],
+    ['Slitta', [
+      'Si sale tutti sulla slitta, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
+      'Chi resta: metà delle volte sale a ×18, ×30, ×54, ×102 e ×198, metà delle volte cade e prende ×6. A ×198 scendono tutti.',
+      'Chi non sceglie scende.',
+    ]],
+    ['Punti', [
+      'Chi resta a zero riparte da 50.',
+      'Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['Bere', [
+      'Chi beve lo decidete prima. Chi non beve gira su sé stesso.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti giri', s: 'Un giro dura circa quaranta secondi.' },
+    { t: 'Chi beve un sorso', o: [['Chi resta a zero', 'chi finisce i punti'], ['Al bonus', 'quando esce un bonus, chi non ci aveva puntato'], ['Nessuno', 'si gioca solo per i punti']] },
+  ],
+  nostre: [
+    'La ruota, i bonus e i premi sono nostri. Nelle ruote dei casinò si perde alla lunga; qui ogni posto rende in media quello che si è puntato.',
+    'Gli spicchi: 16 per il 3, 8 per il 6, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 4 per la slitta.',
+  ],
+  fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],
 };
 REGOLE.slot = {
   scopo: 'Avere più punti degli altri all’ultimo giro.',

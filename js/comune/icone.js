@@ -1,5 +1,8 @@
 // Icone: Lucide (licenza ISC, vedi lib/LICENSE-lucide.txt)
 const ICO = {
+  gauge: '<path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" />',
+  'arrow-left': '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />',
+  'arrow-right': '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />',
   cherry:
     '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3" /> <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3" /> <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" /> <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7" />',
   'receipt-text':
@@ -63,6 +66,8 @@ const ICO = {
     '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
   'venetian-mask':
     '<path d="M18 11c-1.5 0-2.5.5-3 2"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M6 11c1.5 0 2.5.5 3 2"/>',
+  'loader-pinwheel':
+    '<path d="M17 3.34A5 5 0 1 1 12 12a5 5 0 1 0-5 8.66"/><path d="M22 12a5 5 0 0 1-10 0 5 5 0 0 0-10 0"/><path d="M7 3.34A5 5 0 1 1 12 12a5 5 0 1 0 5 8.66"/><circle cx="12" cy="12" r="10"/>',
   'ferris-wheel':
     '<circle cx="12" cy="12" r="2"/><path d="M12 2v4"/><path d="m6.8 15-3.5 2"/><path d="m20.7 7-3.5 2"/><path d="M6.8 9 3.3 7"/><path d="m20.7 17-3.5-2"/><path d="m9 22 3-8 3 8"/><path d="M8 22h8"/><path d="M18 18.7a9 9 0 1 0-12 0"/>',
   'file-pen':
@@ -158,6 +163,7 @@ const ICO = {
   blackjack: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><path d="M12 2.5V7M12 17v4.5M2.5 12H7M17 12h4.5"/>',
   // carta con un segno, disegno nostro
   bugia: '<path d="M13.6 5.6A7.5 7.5 0 1 0 15 15.5l-.6-2L21.5 11 14 8.5z"/><path d="M9.5 9.5h.01"/><path d="M7 15.5h4"/>',
+  bicchiere: '<path d="M7.5 3.5h9L19.5 17h-15z"/><path d="M2.5 20.5h19"/><path d="M5.5 13h13"/>',
   uno: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="m10 9.5 2.5-2v9"/>',
   // due carte e il seme di picche, disegno nostro
   poker:

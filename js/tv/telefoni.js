@@ -21,7 +21,7 @@ const telStato = () =>
     : Tel.su
       ? ''
       : 'Mi collego alla rete dei telefoni…';
-const TURNI = ['mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
+const TURNI = ['sintonia', 'mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso
@@ -89,9 +89,10 @@ const Tel = {
         return;
       }
       if (!m || typeof m !== 'object') return;
-      // il disegno è un fiume di messaggi: non passa dal salvataggio e non ridisegna la pagina
+      // il disegno e la lancetta di Sintonia sono un fiume di messaggi: non passano dal salvataggio e non ridisegnano la pagina
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
-      if (m.t === 'rtc') return Quadro.offerta(o.id, m);
+      if (m.t === 'lan') return Lancetta.arriva(o.id, m);
+      if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {
         ph.q = m.q;
         Tel.fai(o.id, ph, m);
@@ -317,7 +318,8 @@ const Tel = {
               nomi: b.nomi,
               li: b.li,
               o: opzioni(b, id),
-              my: b.v[id] ?? null,
+              my: b.par?.[id] ?? b.v[id] ?? null,
+              ...(b.tanti ? { m: b.tanti, lib: id in b.v ? 1 : undefined } : {}),
               es: b.es,
               max: b.max,
               ph: b.ph,
@@ -379,7 +381,7 @@ const Tel = {
     if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];
     if (pid && !altrui && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
-        ...Comando.schermata(),
+        ...Comando.schermata(pid),
         ad: Comando.admin() === pid ? 1 : 0,
         solo: S.guide.length < 2 ? 1 : 0,
         a: S.people

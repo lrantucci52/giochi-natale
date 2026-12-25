@@ -115,7 +115,26 @@ const lupusCasa = () => {
     male = (che, x) => err.add(`${che} ${JSON.stringify(x).slice(0, 320)}`),
     visto = k => (conta[k] = (conta[k] || 0) + 1),
     uguali = (x, y) => [...x].sort().join() === [...y].sort().join(),
-    monete = [0, 0];
+    monete = [0, 0],
+    // alla pari: a volte si mettono d'accordo e toccano i nomi, a volte tirano a sorte
+    decide = () => {
+      const R = S.R,
+        p = R.pari,
+        fra = [...p.fra];
+      let presi;
+      if (Math.random() < 0.4) {
+        presi = [...fra].sort(() => Math.random() - 0.5).slice(0, p.posti);
+        presi.forEach(i => ACT.pariS(i));
+        ACT.pariOk();
+        visto('d’accordo a voce');
+      } else {
+        ACT.pariM();
+        presi = [...p.presi];
+        if (fra.length === 2 && presi.length === 1) monete[+(presi[0] === fra[0])]++;
+        pariFine(R);
+      }
+      return presi;
+    };
   for (let giro = 0; giro < 4000; giro++) {
     start('lupus');
     Object.assign(S.lup, { modo: 'narr', narr: S.people[0].id, cust: true, lupi: 1, on: {}, svela: 'no' });
@@ -181,12 +200,11 @@ const lupusCasa = () => {
     let posti = forse.length ? 2 - certi.length : 0;
     if (forse.length && forse.length <= posti) ((certi = [...certi, ...forse]), (forse = []), (posti = 0));
     if (posti) {
-      if (R.s !== 'moneta' || !uguali(R.mon.fra, forse) || R.mon.presi.length !== posti) male('la sorte per il ballottaggio', x);
+      if (R.s !== 'pari' || !uguali(R.pari.fra, forse) || R.pari.posti !== posti) male('la parità per il ballottaggio', x);
+      const presi = decide();
       visto(forse.length === 2 ? 'moneta per il secondo posto' : 'sorteggio in tre o più');
-      if (forse.length === 2) monete[+(R.mon.presi[0] === R.mon.fra[0])]++;
-      certi = [...certi, ...R.mon.presi];
-      ACT.lupMon();
-    } else if (R.s === 'moneta') male('la sorte quando non serve', x);
+      certi = [...certi, ...presi];
+    } else if (R.s === 'pari') male('la parità quando non serve', x);
     // con un nome solo: se uno deve uscire esce lui, se no si decide rogo o grazia
     if (!subito && certi.length === 1 && S.lup.obbligo) subito = certi[0];
     if (subito || !certi.length) {
@@ -224,12 +242,10 @@ const lupusCasa = () => {
     if (q !== z) {
       if (R.s !== 'rogo' || R.L.ultimo !== certi[q > z ? 0 : 1]) male('va al rogo il più votato', { ...x, v });
     } else if (S.lup.obbligo) {
-      if (R.s !== 'moneta' || !uguali(R.mon.fra, certi)) male('pari al ballottaggio: la moneta', x);
-      monete[+(R.mon.presi[0] === R.mon.fra[0])]++;
-      const e = R.mon.presi[0];
-      ACT.lupMon();
-      if (R.L.ultimo !== e) male('esce chi ha detto la moneta', x);
-      visto('moneta alla fine');
+      if (R.s !== 'pari' || !uguali(R.pari.fra, certi) || R.pari.posti !== 1) male('pari al ballottaggio: si decide', x);
+      const [e] = decide();
+      if (R.L.ultimo !== e) male('esce chi è stato deciso', x);
+      visto('parità alla fine');
     } else {
       if (R.s !== 'rogo' || R.L.ultimo) male('pari al ballottaggio: si salvano', x);
       visto('parità che salva');

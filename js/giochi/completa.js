@@ -81,6 +81,7 @@ Object.assign(ACT, {
     R.s = 5;
   },
   compM: () => {
+    ripensabile(S.R);
     give(S.R.sel, 1);
     S.R.sel = [];
   },

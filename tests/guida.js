@@ -83,7 +83,9 @@ const MOMENTI = {
   ],
   impostore: [
     [`R.s===0`, `!!m.querySelector('.hold')`, tieni],
-    [votano(2), `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
+    // senza le parole inventate dai telefoni di prova
+    [`R.s===1&&R.t===2&&!Object.keys(R.par).length`, tu],
+    [`${votano(2)}&&!Object.keys(R.par).length`, `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
   ],
   lupus: [
     [`R.s==='ruoli'&&lupTel()`, `!!m.querySelector('.copre.grande')`, `m.querySelector('.copre.grande').click()`],
@@ -118,6 +120,15 @@ const MOMENTI = {
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],
   ],
+  sintonia: [
+    [
+      `R.s===2&&R.t===1490`,
+      `schermo.f==='indizio'&&/Rumore/.test(schermo.a)`,
+      `const i=m.querySelector('#ind');i.value='La pioggia sui vetri';i.dispatchEvent(new Event('input',{bubbles:true}))`,
+    ],
+    [`R.s===3&&R.lan===1405&&/pioggia/.test(R.ind)`, `schermo.f==='muove'`],
+    [`R.s===6&&R.esito.v===3&&/pioggia/.test(R.ind)`, null],
+  ],
   mimi: [
     [`R.s===2`, `!!m.querySelector('.parola')`],
     [`R.s===3`, null],
@@ -144,6 +155,17 @@ const MOMENTI = {
   schedina: [
     [`R.s==='punta'`, `m.querySelectorAll('.segnisch [aria-pressed=true]').length>1&&!!m.querySelector('.fondosch b')`],
     [`R.s==='gioca'&&R.e>1&&app.querySelector('canvas')&&Campo.u>0.9&&Campo.u<2&&schVincenti(R).length`, null],
+  ],
+  ruotone: [
+    [
+      `R.s==='punta'&&R.q===2&&${votano(3)}`,
+      `!!m.querySelector('.rnposti:not(.fermi)')&&!m.querySelector('.f')`,
+      `[0,0,4,5].forEach(i=>m.querySelectorAll('.rnposti button')[i].click())`,
+    ],
+    [
+      `R.s==='volo'&&!document.querySelector('.rnsipario')&&R.q>0&&R.b&&rnBordo(R).length>2`,
+      `!!m.querySelector('.rnbivio')&&!m.querySelector('[aria-pressed=true]')`,
+    ],
   ],
   slot: [
     [
@@ -189,6 +211,10 @@ const MOMENTI = {
     [`R.p==='tira'&&R.last&&R.mani[R.t].length>2`, `${tu}&&!!schermo.ca`, `ManoBug.tocca(schermo.h[0])`],
     [`R.p==='pena'&&R.re.pe==='t'`, `${tu}&&/grilletto/.test(m.innerText)`],
   ],
+  bugiad: [
+    [`R.p==='tira'&&R.pu`, `${tu}&&!!schermo.n`],
+    [`R.p==='esito'&&R.sv.n>1`, null],
+  ],
   blackjack: [
     [`R.p==='punta'`, `!!schermo.pu||/Punta/.test(m.innerText)`],
     [`R.p==='tira'`, tu],
@@ -228,6 +254,7 @@ const ASPETTA = {
   cavalli: `R.s==='punta'`,
   schedina: `R.s==='punta'`,
   slot: `R.s==='punta'&&R.q===2`,
+  ruotone: `R.s==='punta'&&R.q===2`,
 };
 const fermi = (tel, on) =>
   Promise.all(
@@ -258,6 +285,11 @@ const scatta = async ({ p, tel }) => {
   await frasi(p, tel);
   const g = await p.evaluate(() => S.view === 'game' && !shotOn && S.R.g);
   if (!g) return;
+  // la Slitta esce 3 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
+  if (g === 'ruotone' && fatti.ruotone1) {
+    ASPETTA.ruotone = `R.s==='volo'`;
+    await p.evaluate(() => S.R.s === 'gira' && (S.R.f = Ruotone.SPICCHI.indexOf(6)));
+  }
   if (ASPETTA[g]) {
     const piano = await p.evaluate(`(()=>{const R=S.R;return !!(${ASPETTA[g]})})()`);
     await tel[1].evaluate(x => (window.__stop = x), piano && !finito(g) ? 1 : 0);
@@ -345,6 +377,18 @@ const frasi = async (p, tel) => {
     if (R.g === 'disegna' && R.s === 'disegna' && R.w !== 'Casa') ((R.w = 'Casa'), render({}));
     if (R.g === 'nomi' && R.s === 'lettera') R.cat = K;
     if (R.g === 'lupus' && R.s === 'chi') (ACT.lupM('tel'), render({}));
+    // Sintonia: la pioggia sui vetri tra «Rumore fastidioso» e «Rumore rilassante», e una squadra che quasi ci prende
+    if (R.g === 'sintonia' && [2, 3, 4, 5].includes(R.s)) {
+      const i = TESTI.sintonia.findIndex(x => x.a === 'Rumore fastidioso'),
+        n = R.s > 2 && (R.lan < 1360 || R.lan > 1450) && Lancetta.presa('x') === false;
+      if (R.i !== i || R.t !== 1490 || n || (R.s > 2 && R.ind !== 'La pioggia sui vetri')) {
+        Object.assign(R, { i, t: 1490 });
+        if (R.s === 2) R.cambi++; // il telefono ridisegna il bersaglio
+        if (R.s > 2) R.ind = 'La pioggia sui vetri';
+        if (n) R.lan = Lancetta.vista = 1405;
+        render({});
+      }
+    }
     const c = R.g === 'numero' && tx(R)?.c;
     return { g: R.g, c };
   }, Object.keys(PAROLE));

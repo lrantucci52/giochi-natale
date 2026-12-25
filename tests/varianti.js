@@ -415,21 +415,24 @@ const T = (n, c, x = '') => {
   /* L'impostore */
   const imp = await J(() => {
     const prova = v => {
-      S.imp = { ...fresh().imp, n: 1, vince: v };
+      S.imp = { ...fresh().imp, n: 1, ind: v };
       start('impostore');
       const R = S.R,
         i = R.imp[0],
         altri = R.ps.filter(x => x !== i);
       S.people.forEach(x => (x.pts = 0));
-      R.vt = Object.fromEntries(altri.map(x => [x, i]));
-      R.top = i;
-      R.s = 3;
-      ACT.impW('1');
+      R.s = 2;
+      R.posti = 1;
+      R.out = [i];
+      for (const x of altri) R.pv[x] = 1;
+      impFuori(R);
+      ACT.impE();
+      if (R.s === 3) ACT.impW('1');
       return [P(i).pts, P(altri[0]).pts];
     };
     return [prova(0), prova(1)];
   });
-  T('Impostore: scoperto che indovina, 1 punto oppure vince lui', imp.join('|') === '1,1|3,0', imp);
+  T('Impostore: scoperto, è fuori e basta oppure indovina e vince lui', imp.join('|') === '0,2|3,0', imp);
 
   /* Carte e meme con il giudice */
   const giu = await J(() => {

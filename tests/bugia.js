@@ -42,7 +42,7 @@ const T = (n, c, x = '') => {
     window.via = (mani, ty, re = {}, extra = {}) => {
       S.sound = false;
       S.R = { g: 'bugia', id: ++S.bn, s: 'gioco', po: mani.map((_, i) => 'x' + i), tifo: {} };
-      S.tav = { bugia: { n: mani.length, pe: 't', va: 0, du: 0, sq: 0, ...re } };
+      S.tav = { bugia: { n: mani.length, pe: 't', va: 0, sq: 0, ...re } };
       G.bugia.via(S.R);
       // il colpo buono è l'ultimo, se non si dice altro
       S.R.tam.forEach(t => (t.b = 5));
@@ -84,15 +84,6 @@ const T = (n, c, x = '') => {
       return [r.t, bugPuoDubitare(r, 1), bugPuoDubitare(r, 2), bugPuoDubitare(r, 0)];
     },
     '1,true,false,false',
-  );
-  await prova(
-    'o chiunque, se si è scelto così',
-    () => {
-      const r = via([[0, 1], [12, 14], [13]], 2, { du: 1 });
-      bugGioca(r, [0]);
-      return [bugPuoDubitare(r, 1), bugPuoDubitare(r, 2), bugPuoDubitare(r, 0)];
-    },
-    'true,true,false',
   );
   await prova(
     'una carta sbagliata su tre: rischia chi mentiva',
@@ -269,16 +260,6 @@ const T = (n, c, x = '') => {
     '20,1>1,3>3',
   );
   await prova(
-    'rischia chi ha dubitato anche se ha finito le carte',
-    () => {
-      const r = via([[20, 1], [6], [], [7]], 2, { va: 1, du: 1 });
-      bugGioca(r, [20]);
-      bugDubita(r, 2);
-      return rischia(r);
-    },
-    '2>2,1>1,3>3',
-  );
-  await prova(
     'in due si torna alla classica',
     () => {
       const r = via([[], [], []], 2, { va: 2 });
@@ -396,7 +377,7 @@ const T = (n, c, x = '') => {
     '01230421',
   );
   await prova(
-    'non si dubita di un compagno',
+    'a squadre: dubita solo l’avversario che viene dopo',
     () => {
       const r = via(
         [
@@ -406,13 +387,13 @@ const T = (n, c, x = '') => {
           [8, 9],
         ],
         2,
-        { du: 1 },
+        {},
         { lt: [0, 1, 0, 1] },
       );
       bugGioca(r, [0]);
       return [1, 2, 3].map(k => bugPuoDubitare(r, k));
     },
-    'true,false,true',
+    'true,false,false',
   );
   await prova(
     'carte rimaste a una squadra sola: deve dubitare',
@@ -445,28 +426,27 @@ const T = (n, c, x = '') => {
       giusti = 0;
     for (const pe of ['t', 2, 3])
       for (const va of [0, 1, 2])
-        for (const du of [0, 1])
-          for (const sq of [0, 2, 3])
-            for (let n = Math.max(2, sq * 2); n <= 10; n++) {
-              const r = via(Array(n).fill([]), 0, { pe, va, du }, sq ? { lt: Array.from({ length: n }, (_, i) => i % sq) } : {});
-              r.tam.forEach(t => (t.b = rnd(6)));
-              bugMano(r, 0);
-              let i = 0;
-              for (; r.s === 'gioco' && i < 4000; i++) {
-                const tutte = [...r.mani.flat(), ...r.mu.flatMap(x => x.c)];
-                if (new Set(tutte).size !== tutte.length) male.push('carta doppia');
-                if (r.p === 'tira' && !bugVivo(r, r.t)) male.push('tocca a chi è fuori');
-                if (r.p === 'tira' && !r.mani[r.t].length) male.push('tocca a chi non ha carte');
-                if (r.last && r.p === 'tira' && !bugContro(r, r.t, r.last.k)) male.push('tocca a un compagno');
-                if (r.p === 'svela') (dubbi++, (giusti += r.sv.e === 'bugia'));
-                const nr = r.nr;
-                G.bugia.end(r);
-                mani += r.nr !== nr;
-              }
-              if (r.s !== 'fine') male.push(`non finisce: ${[pe, va, du, sq, n]}`);
-              else if (r.vince != null && new Set(bugVivi(r).map(k => latoT(r, k))).size !== 1) male.push('vince chi è fuori');
-              partite++;
+        for (const sq of [0, 2, 3])
+          for (let n = Math.max(2, sq * 2); n <= 10; n++) {
+            const r = via(Array(n).fill([]), 0, { pe, va }, sq ? { lt: Array.from({ length: n }, (_, i) => i % sq) } : {});
+            r.tam.forEach(t => (t.b = rnd(6)));
+            bugMano(r, 0);
+            let i = 0;
+            for (; r.s === 'gioco' && i < 4000; i++) {
+              const tutte = [...r.mani.flat(), ...r.mu.flatMap(x => x.c)];
+              if (new Set(tutte).size !== tutte.length) male.push('carta doppia');
+              if (r.p === 'tira' && !bugVivo(r, r.t)) male.push('tocca a chi è fuori');
+              if (r.p === 'tira' && !r.mani[r.t].length) male.push('tocca a chi non ha carte');
+              if (r.last && r.p === 'tira' && !bugContro(r, r.t, r.last.k)) male.push('tocca a un compagno');
+              if (r.p === 'svela') (dubbi++, (giusti += r.sv.e === 'bugia'));
+              const nr = r.nr;
+              G.bugia.end(r);
+              mani += r.nr !== nr;
             }
+            if (r.s !== 'fine') male.push(`non finisce: ${[pe, va, sq, n]}`);
+            else if (r.vince != null && new Set(bugVivi(r).map(k => latoT(r, k))).size !== 1) male.push('vince chi è fuori');
+            partite++;
+          }
     return { male: [...new Set(male)], mani, partite, dubbi, giusti };
   });
   T(

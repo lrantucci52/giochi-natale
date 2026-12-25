@@ -575,7 +575,7 @@ REGOLE.bugia = {
       'Il turno',
       [
         'Si mettono da una a tre carte coperte, e per tutti sono della carta della mano. Si può mentire.',
-        'Chi viene dopo sceglie: ci crede e mette le sue, oppure tocca «Bugiardo!». Il primo della mano può solo mettere carte.',
+        'Chi viene dopo sceglie: ci crede e mette le sue, oppure tocca «Bugiardo!». Nessun altro può dubitare. Il primo della mano può solo mettere carte.',
         'Per decidere ci sono {tempo}. Se finiscono, gioca il computer.',
       ],
     ],
@@ -642,13 +642,6 @@ REGOLE.bugia = {
         ],
       ],
     },
-    {
-      t: 'Chi può dubitare',
-      o: [
-        ['Chi viene dopo', 'Solo chi deve giocare subito dopo.'],
-        ['Chiunque', 'Tutti gli avversari ancora in gioco: vale il primo che tocca «Bugiardo!».'],
-      ],
-    },
     { t: 'Tempo', s: 'Quanto c’è per giocare o dubitare. Se scade, gioca il computer.' },
     {
       t: 'Chi beve',
@@ -662,6 +655,87 @@ REGOLE.bugia = {
     'Bugiardo con il tamburo, le regole (in inglese)',
     'https://www.debigare.com/how-to-play-liars-deck-from-liars-bar-full-rules-and-variants/',
   ],
+};
+REGOLE.bugiad = {
+  scopo: 'Dire quanti dadi ci sono senza farsi scoprire, e restare l’ultimo in piedi.',
+  chi: 'Da 2 a 10 persone, ognuno per sé o a squadre.',
+  parti: [
+    [
+      'Prima di iniziare',
+      [
+        'Ognuno ha 2 vite e cinque dadi, che si tirano a ogni mano. I tuoi li vedi solo tu, sul telefono.',
+        'La prima mano comincia una persona a caso.',
+      ],
+    ],
+    [
+      'Il turno',
+      [
+        'Si dice quanti dadi con lo stesso numero ci sono in tutto, contando quelli di tutti. «4 cinque» vuol dire almeno quattro dadi con il cinque.',
+        'Chi viene dopo deve dire di più: più dadi, di qualunque numero, oppure gli stessi dadi con un numero più alto.',
+        'Al posto di parlare può toccare «Bugiardo!». Nessun altro può dubitare. Il primo della mano può solo parlare.',
+        'Più dei dadi in gioco non si può dire. Per decidere ci sono {tempo}. Se finiscono, gioca il computer.',
+      ],
+    ],
+    [
+      'Bugiardo!',
+      [
+        'Si alzano i bicchieri e si contano i dadi con quel numero.',
+        'Se ce ne sono almeno quanti ne ha detti, perde una vita chi ha dubitato. Se sono di meno, la perde chi ha parlato.',
+        'Poi si tirano di nuovo tutti i dadi. Comincia chi ha perso la vita, o chi viene dopo di lui se è fuori.',
+      ],
+    ],
+    [
+      'A squadre',
+      [
+        'Le squadre si alternano: parla uno di una squadra, poi uno di quella dopo. Si dubita solo degli avversari.',
+        'Ognuno ha i suoi dadi e le sue vite. Se siete più di dieci, si siede lo stesso numero di persone per squadra.',
+      ],
+    ],
+    [
+      'Chi vince',
+      [
+        'Chi perde tutte le vite è fuori. Vince l’ultimo in piedi, o l’ultima squadra con qualcuno ancora in gioco: 3 punti a testa.',
+      ],
+    ],
+  ],
+  scelte: [
+    {
+      t: 'Che cosa si perde',
+      o: [
+        ['2 vite', 'Alla seconda persa si è fuori. I dadi restano sempre cinque.'],
+        ['3 vite', 'Come sopra, con una vita in più.'],
+        ['Un dado', 'Niente vite: chi perde gioca con un dado in meno, e senza dadi è fuori.'],
+      ],
+    },
+    {
+      t: 'Come si gioca',
+      s: 'Si può scegliere da quattro persone in su.',
+      o: [
+        ['Ognuno per sé', 'Tutti contro tutti.'],
+        ['A squadre', 'Due squadre o più, che si alternano.'],
+      ],
+    },
+    { t: 'Al tavolo', s: 'Quanti giocano, fino a dieci. Gli altri fanno il tifo dal telefono e poi entrano.' },
+    {
+      t: 'Le regole',
+      o: [
+        ['Base', 'Ogni dado vale solo per il suo numero.'],
+        [
+          'Tradizionali',
+          'Gli uno valgono come qualsiasi numero. Se si dicono gli uno, contano solo loro. Si può anche dire «Esatto!»: se i dadi sono proprio quelli perdono tutti gli avversari, altrimenti perde chi l’ha detto.',
+        ],
+      ],
+    },
+    { t: 'Tempo', s: 'Quanto c’è per parlare o dubitare. Se scade, gioca il computer.' },
+    {
+      t: 'Chi beve',
+      o: [
+        ['Nessuno', 'Si gioca e basta.'],
+        ['Chi perde', 'Un sorso a chi perde una vita, solo se ha scelto di bere.'],
+      ],
+    },
+  ],
+  fonte: ['Dadi del bugiardo, Wikipedia (in inglese)', 'https://en.wikipedia.org/wiki/Liar%27s_dice'],
 };
 REGOLE.blackjack = {
   scopo: 'Avvicinarsi a 21 più del banco, senza superarlo, e finire con più fiches degli altri.',

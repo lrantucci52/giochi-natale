@@ -43,7 +43,7 @@ G.bevi = {
   ok: {
     scelte: {
       chiede: ['Chi ha chiesto', 'Chi ha fatto la domanda dice se la risposta vale'],
-      tutti: ['Tutti', 'Gli altri votano se la risposta vale. La parità vale come sì'],
+      tutti: ['Tutti', 'Gli altri votano se la risposta vale. Se siete pari vi mettete d’accordo, o moneta'],
     },
     base: () => 'chiede',
   },
@@ -114,6 +114,9 @@ G.bevi = {
         ]
       : []),
   ],
+  ripreso: R => {
+    if (R.s === 1 && S.bev.t) clock(S.bev.t);
+  },
   init: R => {
     if (S.bev.a === 'sceglie' && here().length > 2) {
       R.ps = [fair('beviC', here())];
@@ -146,6 +149,7 @@ G.bevi = {
       chi = `<div class="mano">${av(b)}<p class="big">${N(b)}</p></div>`;
     if (R.s === 1)
       return `${f}${chi}${mid(`La verità, oppure <b>${beviPosta(R)}</b>`)}${S.bev.t ? time('breve') : ''}${row(btn('beviR', 'Rispondo', 'pri grande'), btn('beviB', beviBeve(b) ? ico('beer') + 'Bevo' : 'Penitenza', 'grande'), altro(btn('beviU', 'Un’altra domanda', 'sm')))}`;
+    if (R.s === 'pari') return f + pariView(R);
     if (R.s === 2)
       return `${f}${chi}${mid(`<b>${N(b)}</b> risponde: ascoltate`)}${R.b ? votoView(R) : `${okDi('bevi') === 'chiede' ? mid(`${N(a)}, la risposta vale?`, 'mu') : mid('La risposta vale?', 'mu')}${row(btn('beviG', 'Vale', 'pri', 1), btn('beviG', 'Non vale', '', 0))}`}`;
     const fine = giroFine('bevi', 'La prossima');
@@ -160,11 +164,19 @@ G.bevi = {
   chiuso: (R, b) => {
     const c = conta(b);
     R.solo = 0;
-    beviFine(R, (c.si || 0) >= (c.no || 0));
+    if (!c.si && !c.no) return; // nessun voto: si tocca «Vale» o «Non vale»
+    if (c.si !== c.no) return beviFine(R, (c.si || 0) > (c.no || 0));
+    pariApri(R, {
+      fra: ['si', 'no'],
+      nomi: { si: 'Vale', no: 'Non vale' },
+      poi: 'beviPari',
+      chi: `La risposta di ${name(R.ps[1])} vale?`,
+    });
   },
   tel: (R, id) => {
     const [a, b] = R.ps,
       q = beviDi(R);
+    if (R.s === 'pari') return pariTel(R);
     if (R.s === 'chi')
       return id === a
         ? {
@@ -279,6 +291,7 @@ const beviFatta = R => {
 };
 const beviFine = (R, si) => {
   const b = R.ps[1];
+  ripensabile(R);
   R.si = si ? 1 : 0;
   R.s = 4;
   S.bev.u = b;
@@ -364,6 +377,10 @@ Object.assign(ACT, {
     if (R.s !== 2 || R.b) return;
     R.solo = okDi('bevi') === 'chiede' ? 1 : 0;
     beviFine(R, +v);
+  },
+  beviPari: ([v]) => {
+    S.R.s = 2;
+    beviFine(S.R, v === 'si');
   },
   beviD: () => {
     const R = S.R,

@@ -7,7 +7,7 @@ const manda = o => {
   spedisci(o);
 };
 // voto, missione e disegno hanno già il loro modo di ripetersi; gli altri comandi restano qui finché la TV non li conferma
-const RIPETUTI_ALTROVE = ['voto', 'mis', 'dis', 'rtc'];
+const RIPETUTI_ALTROVE = ['lan', 'voto', 'mis', 'dis', 'rtc'];
 let sospesi = [];
 const spedisci = async o => {
   if (!rete) return;
@@ -53,7 +53,8 @@ const ricevi = async o => {
   visto = Date.now();
   if (x.f) sospesi = sospesi.filter(y => y.o.q > x.f);
   if (x.d != null) return Foglio.conferma(x);
-  if (x.r) return F?.filo?.accetta(x.r);
+  if (x.l) return Manopola.arriva(x.l);
+  if (x.r) return (F?.filo || Manopola.filo)?.accetta(x.r);
   if (x.q > seq) scarto = Math.max(scarto, x.q - visto);
   if (x.q < seq) return;
   const uguale = x.q === seq;
