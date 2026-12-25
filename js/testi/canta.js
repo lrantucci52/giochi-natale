@@ -389,5 +389,9 @@ TESTI.canta = [
   {"t": "Pollon, Pollon combinaguai", "c": "Cristina D’Avena", "k": 5, "l": "s", "f": 2},
   {"t": "Holly e Benji, due fuoriclasse", "c": "Sigla italiana del cartone", "k": 5, "l": "s", "f": 2},
   {"t": "Jeeg robot d’acciaio", "c": "Sigla italiana del cartone", "k": 5, "l": "s", "f": 3},
-  {"t": "La famiglia Addams, sigla", "c": "Vic Mizzy", "k": 5, "l": "s", "f": 1}
+  {"t": "La famiglia Addams, sigla", "c": "Vic Mizzy", "k": 5, "l": "s", "f": 1},
+  {"t": "Per sempre sì", "c": "Sal Da Vinci", "k": 1, "l": "s", "f": 1},
+  {"t": "Ossessione", "c": "Samurai Jay", "k": 1, "l": "s", "f": 1},
+  {"t": "Tu mi piaci tanto", "c": "Sayf", "k": 1, "l": "s", "f": 2},
+  {"t": "DtMF", "c": "Bad Bunny", "k": 3, "l": "s", "f": 2}
 ];

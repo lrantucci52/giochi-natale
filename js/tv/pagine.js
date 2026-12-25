@@ -33,6 +33,7 @@ const TIT = {
   premi: 'Premi',
   ruota: 'La ruota',
   dadi: 'I dadi',
+  parole: 'Parole a caso',
   fine: 'Fine della serata',
 };
 // la primissima pagina, quando non c’è ancora nessuno: il titolo è grande al centro

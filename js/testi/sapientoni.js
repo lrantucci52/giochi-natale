@@ -37,7 +37,8 @@ const CATEGORIE = [
   "Slogan e spot",
   "Di che hai paura?",
   "Sanremo",
-  "Che vuol dire?"
+  "Che vuol dire?",
+  "Successo nel 2026"
 ];
 TESTI.sapientoni = [
   {"k": 0, "v": 100, "t": "In Friends, come si chiama il locale dove passano le giornate?", "c": "Central Perk", "l": "s"},
@@ -586,7 +587,17 @@ TESTI.sapientoni = [
   {"k": 37, "v": 400, "t": "«Orchidea»: quale parte del corpo voleva dire in greco?", "c": "Il testicolo", "l": "h"},
   {"k": 37, "v": 400, "t": "«Robot»: da quale lingua viene?", "c": "Dal ceco", "l": "s"},
   {"k": 37, "v": 500, "t": "«Muscolo»: quale animaletto voleva dire in latino?", "c": "Topolino", "l": "s"},
-  {"k": 37, "v": 500, "t": "«Tsundoku»: che cosa fa chi ha questa mania giapponese?", "c": "Compra libri e non li legge", "l": "s"}
+  {"k": 37, "v": 500, "t": "«Tsundoku»: che cosa fa chi ha questa mania giapponese?", "c": "Compra libri e non li legge", "l": "s"},
+  {"k": 38, "v": 100, "t": "Chi ha vinto Sanremo con «Per sempre sì»?", "c": "Sal Da Vinci", "l": "s"},
+  {"k": 38, "v": 100, "t": "Quale nazionale ha vinto i Mondiali di calcio del 2026?", "c": "La Spagna", "l": "s"},
+  {"k": 38, "v": 200, "t": "Quale videogioco è uscito a novembre, dopo tredici anni di attesa?", "c": "GTA VI", "l": "s"},
+  {"k": 38, "v": 200, "t": "Quale italiano ha vinto il Mondiale di Formula 1 a vent’anni?", "c": "Kimi Antonelli", "l": "s"},
+  {"k": 38, "v": 300, "t": "Quale animale che se ne va da solo tra i ghiacci è diventato un meme a gennaio?", "c": "Un pinguino", "l": "s"},
+  {"k": 38, "v": 300, "t": "Quale nazionale ha eliminato l’Italia ai rigori, lasciandola fuori dai Mondiali?", "c": "La Bosnia", "l": "s"},
+  {"k": 38, "v": 400, "t": "Quale cantante non dormiva, a Sanremo, per colpa dei «festini bilaterali»?", "c": "Elettra Lamborghini", "l": "s"},
+  {"k": 38, "v": 400, "t": "Con quale animale Andrea Bocelli è arrivato davanti all’Ariston?", "c": "Un cavallo bianco", "l": "s"},
+  {"k": 38, "v": 500, "t": "Quale Paese ha vinto l’Eurovision con «Bangaranga»?", "c": "La Bulgaria", "l": "s"},
+  {"k": 38, "v": 500, "t": "Quante medaglie d’oro ha vinto l’Italia alle Olimpiadi di Milano Cortina 2026?", "c": "10", "l": "s"}
 ];
 // domanda finale
 const FINALI = [

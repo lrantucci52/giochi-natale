@@ -213,6 +213,26 @@ fs.mkdirSync(O, { recursive: true });
     ['.vietate', '.vietate'],
   );
   await f(
+    '17mimi',
+    () => {
+      stop();
+      start('mimi');
+      Object.assign(S.R, { team: 't0', ps: ['p1'] });
+      render();
+    },
+    ['.btn.pri', 'h1'],
+  );
+  await f(
+    '17mimiparola',
+    () => {
+      S.R.i = TESTI.mimi.reduce((a, x, i) => (x.t.length > TESTI.mimi[a].t.length ? i : a), 0);
+      S.R.s = 2;
+      clock(60);
+      render();
+    },
+    ['.parola', '.parola'],
+  );
+  await f(
     '18conoscidom',
     () => {
       stop();

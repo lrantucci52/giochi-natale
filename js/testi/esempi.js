@@ -33,6 +33,7 @@ const ESEMPI = {
  "bevi": "Anna chiede a Luca: “Quanto hai sul conto?” Luca risponde e Anna dice che vale: 1 punto a Luca. Se non vuole dirlo, beve un sorso.",
  "disegna": "Giulia sceglie “Squalo in piscina” e lo disegna. Sara lo dice per prima: 2 punti a Sara e 1 a Giulia.",
  "tabu": "La parola è Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini.” Indovinata: 1 punto a voi. Se dici “moglie” è Taboo: 1 punto agli altri.",
+ "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "cavalli": "Marco punta sul favorito, Giulia su Zio Pino, che vince 4 volte su 100. Arriva primo Zio Pino: 5 punti a Giulia. Gli altri bevono un sorso.",
  "oca": "Marta fa 4 e arriva su Batteria scarica: beve un sorso chi ha il telefono sotto il 50%. Chi non beve presta il caricatore. Poi tocca al prossimo.",
  "nomi": "Lettera B. Animale: Marco scrive “Balena”, Sara e Luca “Bue”: 10 punti a Marco, 5 a testa agli altri. Giulia scrive “Bestia”: sei no su dieci, zero.",

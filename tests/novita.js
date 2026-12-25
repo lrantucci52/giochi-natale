@@ -361,7 +361,7 @@ const T = (n, c, x = '') => {
   T(
     'chi guarda ha sempre in vista «Giocate davvero», una volta sola',
     await K(() =>
-      ['home', 'teams', 'santa', 'score', 'libero', 'premi', 'ruota', 'dadi', 'game'].every(v => {
+      ['home', 'teams', 'santa', 'score', 'libero', 'premi', 'ruota', 'dadi', 'parole', 'game'].every(v => {
         v === 'game' ? ACT.play('trivia') : ACT.go(v);
         render();
         const e = document.querySelectorAll('[data-a=inizia]'),

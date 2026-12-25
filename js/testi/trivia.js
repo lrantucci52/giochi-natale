@@ -512,5 +512,11 @@ TESTI.trivia = [
   {"k": 16, "t": "In tedesco, che cosa vuol dire «Gift»?", "c": "Veleno", "e": ["Regalo", "Festa", "Sposa"], "l": "s", "f": 2},
   {"k": 16, "t": "In francese, che cosa vuol dire «posare un coniglio» a qualcuno?", "c": "Dargli buca", "e": ["Fargli un regalo", "Tradirlo", "Prestargli soldi"], "l": "s", "f": 3},
   {"k": 16, "t": "In rumeno, che cosa vuol dire «curva»?", "c": "Puttana", "e": ["Strada", "Pancia", "Curva"], "l": "h", "f": 2},
-  {"k": 16, "t": "In portoghese, che cosa si prende in Brasile chi prende una «propina»?", "c": "Una tangente", "e": ["Una medicina", "Una multa", "Una mancia"], "l": "s", "f": 2}
+  {"k": 16, "t": "In portoghese, che cosa si prende in Brasile chi prende una «propina»?", "c": "Una tangente", "e": ["Una medicina", "Una multa", "Una mancia"], "l": "s", "f": 2},
+  {"k": 1, "t": "Con quale film Checco Zalone ha battuto il record d’incassi in Italia, a gennaio 2026?", "c": "Buen Camino", "e": ["Quo vado?", "Tolo Tolo", "Sole a catinelle"], "l": "s", "f": 1},
+  {"k": 3, "t": "Chi ha perso contro Sinner la finale di Wimbledon del 2026?", "c": "Alexander Zverev", "e": ["Carlos Alcaraz", "Novak Djokovic", "Flavio Cobolli"], "l": "s", "f": 2},
+  {"k": 3, "t": "Chi era l’ultimo italiano campione di Formula 1, prima di Kimi Antonelli?", "c": "Alberto Ascari", "e": ["Giancarlo Fisichella", "Riccardo Patrese", "Michele Alboreto"], "x": "Era il 1953: settantatré anni prima.", "l": "s", "f": 3},
+  {"k": 10, "t": "In quale città inventata è ambientato GTA VI?", "c": "Vice City", "e": ["Los Santos", "Liberty City", "San Fierro"], "l": "s", "f": 1},
+  {"k": 13, "t": "Quale frase detta a Sanremo 2026 Elettra Lamborghini ha registrato come marchio?", "c": "Festini bilaterali", "e": ["Twerk notturno", "Megafono libero", "Dormo domani"], "x": "Si lamentava della musica alta: non riusciva a dormire.", "l": "s", "f": 2},
+  {"k": 2, "t": "Quale cantante mascherato da Elvis ha vinto la serata delle cover di Sanremo 2026 con Ditonellapiaga?", "c": "TonyPitony", "e": ["Myss Keta", "Liberato", "Junior Cally"], "l": "s", "f": 2}
 ];
