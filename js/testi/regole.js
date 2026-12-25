@@ -348,7 +348,8 @@ REGOLE.numero = {
   chi: 'Da 2 persone. Giocano tutti insieme.',
   parti: [
     ['Come si gioca', [
-      'La risposta alla domanda è sempre un numero. Ognuno scrive il suo sul telefono, in segreto.',
+      'La risposta alla domanda è sempre un numero. L’unità è scritta sotto la domanda e accanto al campo: metri, anni, milioni di euro.',
+      'Ognuno scrive il suo sul telefono, in segreto.',
       'Poi appaiono tutti insieme, dal più vicino al più lontano.',
     ]],
     ['Punti', [

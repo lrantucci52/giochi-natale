@@ -321,6 +321,7 @@ const Tel = {
               es: b.es,
               max: b.max,
               ph: b.ph,
+              u: b.u, // l’unità del numero da scrivere
               foto: b.foto && fotoDi(R.foto, 1),
               salta: G[R.g].salta?.(R, id),
               ...b.tel, // una schermata sua invece di quella del tipo di voto

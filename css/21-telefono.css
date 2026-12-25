@@ -131,6 +131,19 @@ h1 {
   display: grid;
   gap: 9px;
 }
+.misura {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.misura.prima {
+  flex-direction: row-reverse;
+}
+.misura input {
+  flex: 1;
+  min-width: 0;
+}
 .o.g {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
