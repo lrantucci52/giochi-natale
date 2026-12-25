@@ -75,7 +75,9 @@ const votoView = R => {
     manca = w.filter(i => !(i in b.v)),
     n = w.length - manca.length,
     m = R.man;
-  return `${b.corre ? time('breve') : ''}<div class="vota ${w.length > 11 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, w.length > 11)}
+  // dove lo schermo è già pieno di risposte, in tanti restano le facce senza nomi
+  const file = b.barre === 3 && w.length > 14 && w.every(tel);
+  return `${b.corre ? time('breve') : ''}<div class="vota ${file ? 'folla file' : w.length > 11 ? 'folla' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${file ? '' : N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, w.length > 11)}
   ${
     m
       ? `<div class="card">${mid(`${N(m)} ${b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${
