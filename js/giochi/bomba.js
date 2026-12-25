@@ -1,113 +1,508 @@
-// Gioco: La bomba. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/bomba.js.
-// Con i telefoni la bomba passa da uno schermo all'altro (R.sq chi gioca, R.ha chi ce l'ha); senza, si passa un mandarino.
-const bombaOra = R => {
-  // il più lontano possibile dall'ultima volta: tocca a tutti, ma non si sa a chi
-  const L = R.sq.filter(i => P(i) && !P(i).off && tel(i) && i !== R.ha),
-    n = R.giri || (R.giri = {}),
-    m = Math.min(...L.map(i => n[i] || 0)),
-    x = L.filter(i => (n[i] || 0) === m);
-  R.ha = x.length ? x[rnd(x.length)] : R.ha;
-  n[R.ha] = (n[R.ha] || 0) + 1;
-  R.mosse = (R.mosse || 0) + 1;
+// Gioco: La bomba. Come è fatto un gioco: vedi js/tv/partita.js. I testi: js/testi/bomba.js (TESTI.bomba categorie, TESTI.bombaS lettere).
+// R.modo 'tel': la TV e i telefoni dicono a chi tocca; 'mano': la TV dà il tema e il tempo, e passa un oggetto.
+// R.gara 'ultimo': chi finisce le vite (R.vite) esce; 'botti': si gioca fino a R.tot botti e non esce nessuno.
+// R.sq chi gioca, nell'ordine del giro; R.botti a chi è scoppiata, dalla prima: chi è fuori e chi resta si ricava sempre da qui,
+// così correggere l'ultimo botto rimette a posto tutto. R.piu { chi è arrivato dopo: botti con cui parte }.
+// R.ha chi ha la bomba, R.da chi ha appena parlato (la sua parola si può contestare), R.torna a chi torna la bomba dopo una contestazione,
+// R.cont chi contesta, R.parte chi accende la prossima. Al botto: R.top a chi, R.alt l'altro possibile, R.di di chi è l'ultima parola.
+const bomGara = () => S.bom.g || (here().length > 14 ? 'botti' : 'ultimo'),
+  bomVite = () => S.bom.v || (here().length < 5 ? 2 : 1),
+  bomTel = () => conTel(here()).length > (S.prova ? 0 : 2);
+const bomTesto = R => (R.l ? TESTI.bombaS : TESTI.bomba)[R.i],
+  bomPerse = (R, id) => R.botti.filter(i => i === id).length + (R.piu[id] || 0),
+  bomFuori = (R, id) => R.gara === 'ultimo' && bomPerse(R, id) >= R.vite,
+  bomVivi = R => R.sq.filter(i => P(i) && !bomFuori(R, i)),
+  bomIn = R => bomVivi(R).filter(i => !P(i).off),
+  bomFinita = R => bomIn(R).length < 2 || (R.gara === 'botti' && R.botti.length >= R.tot);
+// un tema nuovo: una categoria o delle lettere
+const bomPesca = () => {
+  const l = +(S.bom.c === 'mix' ? rnd(2) : S.bom.c === 'let');
+  return [l, deal(l ? 'bombaS' : 'bomba')];
 };
-const bombaPaga = R => {
-  if (S.bomF) R.m = TESTI.penitenze.indexOf(unoDi(TESTI.penitenze));
+const bomTema = (R, [l, i]) => Object.assign(R, { l, i });
+// a chi va la bomba: a caso, più spesso a chi l'ha avuta meno, e in più di tre mai a chi l'ha appena data; oppure il prossimo del giro
+const bomProssimo = (R, da) => {
+  const L = bomIn(R).filter(i => i !== da);
+  if (!L.length) return da;
+  if (R.ordine === 'giro') {
+    const n = R.sq.length,
+      k = R.sq.indexOf(da);
+    for (let j = 1; j <= n; j++) if (L.includes(R.sq[(k + j) % n])) return R.sq[(k + j) % n];
+  }
+  const c = L.length > 2 ? L.filter(i => i !== R.da) : L,
+    m = Math.min(...c.map(i => R.giri[i] || 0)),
+    x = c.filter(i => (R.giri[i] || 0) <= m + 1);
+  return x[rnd(x.length)];
 };
-const bombaTel = () => conTel(here()).length > 2;
+const bomDai = (R, id) => {
+  R.ha = id;
+  R.giri[id] = (R.giri[id] || 0) + 1;
+  R.cont = [];
+  R.mosse++;
+};
+// comincia chi l'ha fatta scoppiare; se è fuori, il prossimo. Con l'oggetto in mano lo sapete voi chi sta accanto
+const bomParte = R => {
+  const u = R.botti.at(-1),
+    L = bomIn(R);
+  R.parte = u && L.includes(u) ? u : u && R.modo === 'mano' ? null : bomProssimo(R, u);
+};
+/* contestare l'ultima parola */
+const bomContesta = R => (R.s === 1 ? !!R.da && P(R.da) && !P(R.da).off && !bomFuori(R, R.da) : R.s === 3 && !!R.alt && !!P(R.alt)),
+  bomDi = R => (R.s === 1 ? R.da : R.di),
+  bomGiudici = R => R.sq.filter(i => i !== bomDi(R) && attivo(P(i))),
+  bomServono = R => {
+    const n = bomGiudici(R).length;
+    return okDi('bomba') === 'riceve' || n < 2 ? 1 : Math.min(4, Math.max(2, Math.ceil(n / 3)));
+  };
+// chi può farlo dal suo telefono: al botto vale solo per dire che la parola non andava, il contrario si fa dalla TV
+const bomPuo = (R, id) => {
+  if (R.modo !== 'tel' || !bomContesta(R) || id === bomDi(R) || (R.s === 3 && R.alt !== R.di)) return false;
+  const come = okDi('bomba');
+  return come === 'tutti' || (come === 'riceve' && R.s === 1 && id === R.ha && !R.rif);
+};
+const bomTasto = (R, id) => {
+  if (!bomPuo(R, id)) return undefined;
+  const n = R.cont.length,
+    di = name(bomDi(R)),
+    quanti = n ? ` (${n} di ${bomServono(R)})` : '';
+  return [['bombaN', `${R.mosse}|${id}`, R.cont.includes(id) ? `Contestata${quanti}. Ci ripenso` : `La parola di ${di} non vale${quanti}`, '']];
+};
+// la bomba torna a chi ha detto la parola; se è già scoppiata, il botto passa da uno all'altro
+const bomIndietro = R => {
+  if (!bomContesta(R)) return;
+  if (R.s === 1) {
+    const da = R.da;
+    R.torna = R.ha;
+    R.da = null;
+    R.rif = 1;
+    if (R.prima) bomTema(R, R.prima);
+    R.ha = da;
+    R.cont = [];
+    R.mosse++;
+    beep(240, 0.3, 'square', 0.2);
+    return say(`Non vale: la bomba torna a ${name(da)}`);
+  }
+  R.botti.pop();
+  R.botti.push(R.alt);
+  [R.top, R.alt] = [R.alt, R.top];
+  R.cont = [];
+  R.mosse++;
+  bomParte(R);
+  say(`Corretto: è scoppiata in mano a ${name(R.top)}`);
+};
+const bomBotto = (R, id) => {
+  R.top = id;
+  R.botti.push(id);
+  R.m = S.bomF ? TESTI.penitenze.indexOf(unoDi(TESTI.penitenze)) : null;
+  R.s = 3;
+  R.cont = [];
+  bomParte(R);
+};
+// fine partita. Fino all'ultimo: 3, 2 e 1 punto agli ultimi tre rimasti (mai a chi esce per primo). A botti: un punto in meno a botto
+const bomFine = R => {
+  if (R.s === 'fine') return;
+  basta(R);
+  const L = R.sq.filter(i => P(i));
+  if (R.gara === 'botti') {
+    const m = Math.min(...L.map(i => bomPerse(R, i)));
+    R.vince = L.filter(i => bomPerse(R, i) === m);
+    award(L.filter(i => bomPerse(R, i)).map(i => [i, -R.botti.filter(x => x === i).length]));
+  } else {
+    const usciti = L.filter(i => bomFuori(R, i)).sort((a, b) => R.botti.lastIndexOf(b) - R.botti.lastIndexOf(a)),
+      dentro = bomIn(R),
+      livelli = [dentro.length ? dentro : bomVivi(R), ...usciti.map(i => [i])];
+    R.vince = livelli[0];
+    R.posti = Object.fromEntries(livelli.flatMap((x, k) => x.map(i => [i, k + 1])));
+    R.pt = Object.fromEntries(livelli.slice(0, 3).flatMap((x, k) => (k && k === livelli.length - 1 ? [] : x.map(i => [i, 3 - k]))));
+    award(Object.entries(R.pt));
+  }
+  R.s = 'fine';
+  vittoria();
+};
+/* pezzi di pagina */
+// chi è in gioco e chi è fuori, sempre in vista
+const bomRosa = R => {
+  const L = R.sq.filter(i => P(i)),
+    vita = i =>
+      R.gara === 'botti'
+        ? bomPerse(R, i)
+          ? `<small>${ico('bomb')}${bomPerse(R, i)}</small>`
+          : ''
+        : bomFuori(R, i)
+          ? '<small>fuori</small>'
+          : R.vite > 1
+            ? `<small aria-label="${R.vite - bomPerse(R, i)} vite">${'<i></i>'.repeat(R.vite - bomPerse(R, i))}</small>`
+            : '';
+  return `<div class="bomrosa ${L.length > 16 ? 'folla' : ''}">${L.map(
+    i =>
+      `<div class="${bomFuori(R, i) ? 'bomvia' : P(i).off ? 'bomvia' : R.s === 1 && R.modo === 'tel' && i === R.ha ? 'ora' : ''}">${av(i)}<b>${N(i)}</b>${vita(i)}</div>`,
+  ).join('')}</div>`;
+};
+const bomStato = R => {
+  const n = bomIn(R).length;
+  return R.gara === 'botti' ? `Botto ${Math.min(R.tot, R.botti.length + 1)} di ${R.tot}` : `In gioco in ${n}`;
+};
+const bomAvanti = R =>
+  bomFinita(R) ? btn('bombaZ', 'Vedi chi ha vinto', 'pri') : btn('bombaV', R.botti.length ? 'Accendi la prossima' : 'Accendi la miccia', 'pri');
+const bomComincia = R => (R.parte ? `Comincia <b>${N(R.parte)}</b>` : 'Comincia chi sta accanto a chi è fuori');
+// il tasto della TV per dire che l'ultima parola non valeva, o che invece valeva
+const bomCorreggi = R =>
+  R.modo === 'mano'
+    ? R.s === 3
+      ? btn('bombaX', 'Era un’altra persona', 'sm', R.mosse)
+      : ''
+    : bomContesta(R)
+      ? btn(
+          'bombaX',
+          R.s === 1 || R.alt === R.di
+            ? `La parola di ${N(bomDi(R))} non vale${R.cont.length ? ` (${R.cont.length} di ${bomServono(R)})` : ''}`
+            : `La parola di ${N(R.di)} valeva`,
+          'sm',
+          R.mosse,
+        )
+      : '';
+const bomVedi = {
+  0: R =>
+    `${mid(bomStato(R), 'mu')}<div class="mano">${R.parte ? av(R.parte) : ''}<p class="big">${bomComincia(R)}</p></div>${mid(
+      R.modo === 'tel' ? 'Il tema appare quando si accende la miccia' : 'Prendete un mandarino: è la bomba, e passa di mano in mano',
+      'mu',
+    )}${bomAvanti(R)}${bomRosa(R)}`,
+  1: R =>
+    `${card(bomTesto(R).t, R.l ? '' : info(R), R.modo === 'tel' ? 'l' : '')}${
+      R.modo === 'tel'
+        ? `<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid(R.torna ? 'La parola non valeva: ne dice un’altra' : 'Tocca a te: dilla e passa', 'mu')}${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
+        : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
+    }${bomRosa(R)}`,
+  2: R => `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(bomIn(R).map(P), 'bomba')}`,
+  3: R => {
+    const v = R.vite - bomPerse(R, R.top),
+      esito =
+        R.gara === 'botti'
+          ? `Botto ${R.botti.length} di ${R.tot}`
+          : v < 1
+            ? 'È fuori'
+            : v === 1
+              ? 'Resta con una vita sola'
+              : `Resta con ${v} vite`;
+    return `<p class="big boom">BOOM!</p><div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${mid(`${esito}${bomFinita(R) ? '' : `. ${bomComincia(R)}`}`)}${
+      R.m == null ? '' : `${mid('Mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}`
+    }${sorsoView(R, [R.top])}${row(bomAvanti(R), bomCorreggi(R), R.m == null ? '' : altro(btn('miniN', 'Cambia penitenza', 'sm')))}${bomRosa(R)}`;
+  },
+  fine: R => {
+    if (R.gara === 'ultimo') return garaFine(R);
+    const L = R.sq.filter(i => P(i)).sort((a, b) => bomPerse(R, a) - bomPerse(R, b)),
+      n = bomPerse(R, R.vince[0]);
+    return `${big(R.vince.length > 4 ? `Vincono in ${R.vince.length}` : `${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)}${mid(
+      n ? `Solo ${n} ${n > 1 ? 'botti' : 'botto'}` : 'Mai scoppiata in mano',
+      'mu',
+    )}<div class="gradu ${L.length > 8 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
+      (i, k) =>
+        `<div class="${R.vince.includes(i) ? 'primo' : ''}" style="--k:${k}"><b class="posto">${1 + L.filter(j => bomPerse(R, j) < bomPerse(R, i)).length}</b>${av(i)}<span class="g">${N(i)}</span><b>${bomPerse(R, i)}</b></div>`,
+    ).join('')}</div>${mid(seGara('In classifica: un punto in meno per ogni botto'), 'mu')}${again('Altra partita')}`;
+  },
+};
+const bomScelta = (k, L, on) =>
+  seg(
+    'bombaS',
+    L.map(([v, t]) => [`${k}|${v}`, t]),
+    `${k}|${on}`,
+  );
 G.bomba = {
   n: 'La bomba',
   min: 2,
   sub: 'Passala prima del botto',
-  cerca: 'parole categoria mandarino',
+  cerca: 'parole categoria mandarino lettere sillabe passa la bomba',
   ic: 'bomb',
   c: '#ff453a',
-  tv: 'Di’ una parola della categoria e passa la bomba.',
+  tv: 'Di’ una cosa giusta e passa la bomba.',
+  ok: {
+    scelte: {
+      tutti: ['Tutti', 'Chiunque contesta dal telefono: se siete abbastanza, la bomba torna indietro'],
+      riceve: ['Chi riceve', 'Chi ha appena ricevuto la bomba la rimanda indietro, una volta sola'],
+      guida: ['Chi comanda', 'Solo dal computer, o dal telefono di admin e co-admin'],
+    },
+    base: () => 'tutti',
+  },
   how: [
-    'La TV dà una categoria. Chi ha la bomba dice una cosa di quella categoria e la passa.',
-    'Con i telefoni la bomba salta da uno schermo all’altro: dilla ad alta voce, poi tocca «Passa». Senza telefoni passatevi un mandarino.',
-    'Non si ripete una parola già detta. Se gli altri non la accettano, ne dici un’altra.',
-    'Il tempo è segreto, ma il ticchettio accelera. Chi ha la bomba in mano al botto perde 1 punto.',
+    'La TV dà una categoria o delle lettere. Chi ha la bomba dice ad alta voce una cosa giusta e la passa.',
+    'Con i telefoni si tocca «Detta! Passa» e la bomba va a un altro, a caso: la TV mostra a chi tocca. Senza, vi passate un mandarino.',
+    'Se la parola è sbagliata o già detta si contesta: la bomba torna a chi l’ha detta, che ne dice un’altra. Vale anche subito dopo il botto.',
+    'Quando scoppia non lo sa nessuno. Chi ce l’ha in mano è fuori, oppure perde una vita. Vince chi resta per ultimo.',
   ],
   telefoni: 1,
-  opz: () => [
-    [
-      'La bomba',
-      bombaTel()
-        ? 'Salta da uno schermo all’altro, oppure passate un oggetto'
-        : 'Con almeno 3 telefoni può saltare da uno schermo all’altro',
-      bombaTel()
-        ? seg(
-            'bombaM',
+  opz: () => {
+    const g = bomGara(),
+      conT = bomTel() && S.bombaM === 'tel';
+    return [
+      [
+        'La bomba',
+        !bomTel()
+          ? 'La TV dà il tema e il tempo. Con almeno 3 telefoni la bomba salta anche dall’uno all’altro'
+          : conT
+            ? 'Salta da un telefono all’altro, e la TV mostra a chi tocca'
+            : 'La TV dà il tema e il tempo, voi vi passate un oggetto',
+        bomTel()
+          ? seg(
+              'bombaM',
+              [
+                ['tel', 'Sui telefoni'],
+                ['mano', 'Solo sulla TV'],
+              ],
+              S.bombaM,
+            )
+          : '<b>Solo sulla TV</b>',
+      ],
+      [
+        'Si gioca',
+        g === 'ultimo' ? 'Chi la fa scoppiare esce. Vince chi resta' : 'Non esce nessuno. Vince chi la fa scoppiare meno volte',
+        bomScelta(
+          'g',
+          [
+            ['ultimo', 'Fino all’ultimo'],
+            ['botti', 'A botti'],
+          ],
+          g,
+        ),
+      ],
+      g === 'ultimo'
+        ? [
+            'Vite',
+            'Quante volte può scoppiarti in mano prima di uscire',
+            bomScelta(
+              'v',
+              [
+                [1, 'Una'],
+                [2, 'Due'],
+                [3, 'Tre'],
+              ],
+              bomVite(),
+            ),
+          ]
+        : [
+            'Quanti botti',
+            'Quanto dura la partita',
+            bomScelta(
+              'n',
+              [
+                [5, '5'],
+                [8, '8'],
+                [13, '13'],
+              ],
+              S.bom.n,
+            ),
+          ],
+      [
+        'Che cosa si dice',
+        {
+          cat: 'Cose di una categoria',
+          let: 'Parole con certe lettere, all’inizio, alla fine o dove volete',
+          mix: 'Una volta una categoria, una volta delle lettere, a caso',
+        }[S.bom.c],
+        bomScelta(
+          'c',
+          [
+            ['cat', 'Categorie'],
+            ['let', 'Lettere'],
+            ['mix', 'Tutte e due'],
+          ],
+          S.bom.c,
+        ),
+      ],
+      [
+        'La miccia',
+        {
+          c: 'Scoppia tra 10 e 30 secondi',
+          m: 'Scoppia tra 10 secondi e un minuto',
+          l: 'Scoppia tra 20 secondi e un minuto e mezzo',
+          s: 'La prima è lunga, le ultime cortissime',
+        }[S.miccia],
+        seg(
+          'bombaL',
+          [
+            ['c', 'Corta'],
+            ['m', 'Media'],
+            ['l', 'Lunga'],
+            ['s', 'Si accorcia'],
+          ],
+          S.miccia,
+        ),
+      ],
+      ...(conT
+        ? [
+            ['Chi contesta', ...okOpz('bomba').slice(1)],
             [
-              ['tel', 'Sui telefoni'],
-              ['mano', 'Un mandarino'],
+              'A chi passa',
+              S.bom.p === 'caso' ? 'Non si sa mai a chi arriva' : 'Sempre nello stesso ordine, quello che si vede sulla TV',
+              bomScelta(
+                'p',
+                [
+                  ['caso', 'A caso'],
+                  ['giro', 'In giro'],
+                ],
+                S.bom.p,
+              ),
             ],
-            S.bombaM,
-          )
-        : '<b>Un mandarino</b>',
-    ],
-    [
-      'La miccia',
-      'Il momento esatto resta segreto',
-      seg(
-        'bombaL',
-        [
-          ['c', 'Corta'],
-          ['m', 'Media'],
-          ['l', 'Lunga'],
-        ],
-        S.miccia,
-      ),
-    ],
-    [
-      'Al botto',
-      S.bomF ? 'Un punto in meno e una mini penitenza' : 'Chi ha la bomba in mano perde un punto',
-      seg(
-        'bombaF',
-        [
-          [0, 'Un punto in meno'],
-          [1, 'Anche penitenza'],
-        ],
-        S.bomF,
-      ),
-    ],
-    ['Volume', 'Si deve sentire il ticchettio', audioView()],
-  ],
+            inFondo([
+              'Il tema',
+              S.bom.q ? 'Ce ne sono quattro: a ogni passaggio ne esce uno a caso' : 'Uno solo, fino al botto',
+              bomScelta(
+                'q',
+                [
+                  [0, 'Uno per bomba'],
+                  [1, 'Cambia sempre'],
+                ],
+                S.bom.q,
+              ),
+            ]),
+          ]
+        : []),
+      inFondo([
+        'Al botto',
+        S.bomF ? 'Chi la fa scoppiare fa anche una mini penitenza' : 'Nessuna penitenza',
+        seg(
+          'bombaF',
+          [
+            [0, 'Niente'],
+            [1, 'Mini penitenza'],
+          ],
+          S.bomF,
+        ),
+      ]),
+      sorsoOpz('bomba', 'Chi la fa scoppiare', 'Un sorso a chi ce l’ha in mano al botto, se ha scelto di bere'),
+      inFondo(['Volume', 'Si deve sentire il ticchettio', audioView()]),
+    ];
+  },
   init: R => {
-    R.i = deal('bomba');
-    R.modo = bombaTel() ? S.bombaM : 'mano';
+    Object.assign(R, {
+      modo: bomTel() ? S.bombaM : 'mano',
+      gara: bomGara(),
+      vite: bomVite(),
+      tot: S.bom.n,
+      ordine: S.bom.p,
+      sq: mix(here()).map(p => p.id),
+      botti: [],
+      piu: {},
+      giri: {},
+      cont: [],
+      mosse: 0,
+    });
+    R.parte = fair('bomba', here());
   },
-  view: R =>
-    R.s === 0
-      ? `${mid('La categoria è', 'mu')}${card(tx(R).t)}${mid(R.modo === 'tel' ? 'La bomba salta da un telefono all’altro: teneteli in mano' : 'Prendete un mandarino: passa di mano in mano', 'mu')}${row(btn('bombaV', 'Accendi la miccia', 'pri'), unaltra())}`
-      : R.s === 1
-        ? `${card(tx(R).t, '', 'l')}${R.modo === 'tel' ? `<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${mid('ha la bomba: dilla e passala', 'mu')}${btn('bombaP', 'Passa', '', R.mosse)}` : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}`}`
-        : R.s === 2
-          ? `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(here(), 'bomba')}`
-          : `<p class="big boom">BOOM!</p>${mid('È scoppiata in mano a')}<div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${R.m == null ? '' : `${mid('Mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza', 'sm')}`}${again()}`,
-  fa: R => R.s === 1 && 'passa la bomba',
+  view: R => bomVedi[R.s](R),
+  fa: R => (R.s === 1 ? 'passa la bomba' : bomFinita(R) ? 'va avanti' : 'accende la miccia'),
   tel: (R, id) => {
+    if (R.s === 'fine')
+      return R.vince.includes(id)
+        ? attendi('Hai vinto!', '')
+        : R.posti?.[id]
+          ? attendi(`${R.posti[id]}° posto`, `Vince ${names(R.vince)}.`)
+          : attendi('Partita finita', 'Guarda la TV.');
+    const gioca = R.sq.includes(id),
+      fuori = gioca && bomFuori(R, id),
+      conTema = R.modo === 'tel' || R.s === 1;
     if (R.s === 0)
-      return R.modo === 'tel'
-        ? { v: 'attesa', t: 'La bomba', s: 'Tieni il telefono in mano: tra poco può arrivare da te.' }
-        : null;
-    if (R.s === 1 && R.modo === 'tel')
-      return id === R.ha
-        ? { v: 'bomba', k: `bo${R.id}.${R.mosse}`, t: tx(R).t, b: [['bombaP', R.mosse, 'Detta! Passa']] }
-        : { v: 'attesa', t: `Ce l’ha ${name(R.ha)}`, s: tx(R).t };
-    if (R.s > 1)
+      return id === R.parte
+        ? pronto(R, 'bombaV', '', 'Cominci tu', conTema ? 'Il tema appare quando accendi la miccia.' : 'Prendi il mandarino, poi accendi.', 'Accendi la miccia')
+        : attendi('La bomba', R.modo === 'tel' ? 'Tieni il telefono in mano: tra poco può arrivare da te.' : 'Guarda la TV.');
+    if (R.s === 1) {
+      if (!gioca) return attendi('Entri dalla prossima bomba', bomTesto(R).t);
+      if (R.modo === 'mano') return attendi(fuori ? 'Sei fuori' : bomTesto(R).t, fuori ? bomTesto(R).t : 'Dilla e passa il mandarino.');
+      if (id === R.ha)
+        return {
+          v: 'bomba',
+          k: `bo${R.id}.${R.mosse}`,
+          tit: R.torna ? 'Non valeva! Dinne un’altra' : undefined,
+          t: bomTesto(R).t,
+          b: [['bombaP', R.mosse, 'Detta! Passa']],
+          b2: bomTasto(R, id),
+        };
       return {
-        v: 'botto',
-        k: `bb${R.id}`,
-        t: R.top === id ? 'È scoppiata in mano a te!' : R.top ? `È scoppiata in mano a ${name(R.top)}` : '',
-        tu: R.top === id,
+        v: 'attesa',
+        k: `ba${R.id}.${R.mosse}`,
+        t: `${fuori ? 'Sei fuori. ' : ''}Tocca a ${name(R.ha)}`,
+        s: bomTesto(R).t,
+        b: bomTasto(R, id),
+        calmo: 1,
+        lib: 1,
       };
-    return null;
+    }
+    const v = { v: 'botto', k: `bb${R.id}.${R.botti.length}.${R.s}.${R.mosse}`, n: `${R.id}.${R.botti.length}.${R.top}`, calmo: 1, lib: 1 };
+    if (R.s === 2)
+      return !gioca || fuori ? v : { ...v, n: `${R.id}.${R.botti.length}`, t: 'Hai tu il mandarino in mano?', b: [['bombaI', id, 'Sì, ce l’ho io', 'pri']] };
+    const mio = R.top === id,
+      resta = R.vite - bomPerse(R, id),
+      finita = bomFinita(R),
+      avanti = finita ? bomIn(R).length === 1 && bomIn(R)[0] === id : R.parte === id;
+    return {
+      ...v,
+      tu: mio,
+      t: mio ? 'È scoppiata in mano a te!' : `È scoppiata in mano a ${name(R.top)}`,
+      s: [
+        mio && R.gara === 'ultimo' ? (resta < 1 ? 'Sei fuori.' : resta === 1 ? 'Resti con una vita sola.' : `Resti con ${resta} vite.`) : '',
+        mio && R.m != null ? `Mini penitenza: ${TESTI.penitenze[R.m].t}` : '',
+        mio ? sorsoTel(R, [id], id) : '',
+        avanti && !finita ? 'La prossima la cominci tu.' : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      b: avanti ? [finita ? ['bombaZ', '', 'Vedi chi ha vinto', 'pri'] : ['bombaV', '', 'Accendi la prossima', 'pri']] : undefined,
+      b2: bomTasto(R, id),
+    };
   },
-  // chi ha la bomba perde il telefono o va via: la bomba salta da sola
-  senza: R => R.s === 1 && R.modo === 'tel' && bombaOra(R),
+  corrNota: 'Il numero sono le volte che è scoppiata in mano a ognuno.',
+  corr: R =>
+    R.sq
+      .filter(i => P(i))
+      .map(id => ({
+        k: 'botti',
+        id,
+        v: bomPerse(R, id),
+        min: R.piu[id] || 0,
+        max: R.gara === 'ultimo' ? R.vite : 99,
+        cosa: 'botti',
+        sotto: bomFuori(R, id) ? 'fuori' : '',
+      })),
+  corrFa: (R, k, id, v) => {
+    const prima = bomPerse(R, id),
+      n = v - prima,
+      era = R.botti;
+    if (R.s === 'fine' || R.s === 2 || v < (R.piu[id] || 0)) return;
+    if (n > 0) R.botti = [...era, ...Array(n).fill(id)];
+    else {
+      const via = era.map((x, j) => (x === id ? j : -1)).filter(j => j >= 0).slice(n);
+      R.botti = n ? era.filter((_, j) => !via.includes(j)) : era;
+    }
+    // deve restare qualcuno in gioco, e con la miccia accesa almeno due
+    if (bomIn(R).length < (R.s === 1 ? 2 : 1)) {
+      R.botti = era;
+      return;
+    }
+    R.alt = null; // l'ultimo botto non è più quello di prima
+    if (R.s === 1 && bomFuori(R, R.ha)) bomDai(R, bomProssimo(R, R.ha));
+    if (R.s !== 1) bomParte(R);
+    return prima;
+  },
+  // chi se ne va o va in pausa: la bomba salta a un altro, e se resta uno solo si finisce
   uscito: (R, via) => {
-    if (R.s === 1 && R.modo === 'tel' && via(R.ha)) bombaOra(R);
+    if (R.s === 'fine') return;
+    if (bomIn(R).length < 2) {
+      if (R.botti.length) return bomFine(R);
+      S.view = 'home';
+      S.R = null;
+      return;
+    }
+    if (R.s === 1 && R.modo === 'tel') {
+      if (R.da && via(R.da)) R.da = null;
+      if (R.torna && via(R.torna)) R.torna = null;
+      if (via(R.ha)) {
+        R.da = R.torna = null;
+        bomDai(R, bomProssimo(R, R.ha));
+      }
+    }
+    if (R.s === 0 || R.s === 3) {
+      if (R.alt && !P(R.alt)) R.alt = null;
+      if (R.parte && via(R.parte)) R.parte = bomProssimo(R, R.parte);
+    }
   },
   tic: R => {
     const q = 1 - (R.end - Date.now()) / (R.len * 1000),
@@ -120,12 +515,16 @@ G.bomba = {
   },
   end: R => {
     scoppio();
-    if (R.modo === 'tel') {
-      R.top = R.ha;
-      give([R.ha], -1);
-      bombaPaga(R);
-      R.s = 3;
-    } else R.s = 2;
+    if (R.modo === 'mano') {
+      R.s = 2;
+      return;
+    }
+    // la parola contestabile è quella di chi ha appena passato; se la bomba era tornata indietro, è quella che non valeva
+    R.di = R.da || (R.torna && R.ha);
+    R.alt = R.da || R.torna;
+    R.mosse++;
+    bomBotto(R, R.ha);
+    if (R.alt && (!P(R.alt) || (bomFuori(R, R.alt) && R.alt !== R.top))) R.alt = null;
   },
 };
 
@@ -138,27 +537,78 @@ Object.assign(ACT, {
   bombaL: v => {
     S.miccia = v;
   },
+  bombaS: v => {
+    const [k, x] = v.split('|');
+    S.bom[k] = 'vnq'.includes(k) ? +x : x;
+  },
+  // si accende: il tema appare adesso, come la carta che si gira quando parte il tempo
   bombaV: () => {
     const R = S.R;
-    R.s = 1;
-    if (R.modo === 'tel') {
-      R.sq = conTel(here()).map(p => p.id);
-      bombaOra(R);
-    }
-    {
-      const [a, b] = { c: [12, 25], m: [25, 60], l: [50, 100] }[S.miccia];
-      clock(a + rnd(b - a + 1));
-    }
+    if (R.g !== 'bomba' || (R.s !== 0 && R.s !== 3) || bomFinita(R)) return;
+    // chi è arrivato intanto entra adesso, messo come chi sta peggio
+    const L = bomIn(R),
+      peggio = Math.max(0, ...L.map(i => bomPerse(R, i)));
+    for (const p of here())
+      if (!R.sq.includes(p.id)) {
+        R.sq.push(p.id);
+        R.piu[p.id] = peggio;
+        R.giri[p.id] = Math.min(...L.map(i => R.giri[i] || 0));
+      }
+    R.q4 = S.bom.q && R.modo === 'tel' ? [0, 1, 2, 3].map(bomPesca) : null;
+    bomTema(R, R.q4 ? R.q4[0] : bomPesca());
+    Object.assign(R, { s: 1, da: null, torna: null, alt: null, di: null, rif: 0, prima: null, tic: 0, top: null });
+    if (R.modo === 'tel') bomDai(R, R.parte && bomIn(R).includes(R.parte) ? R.parte : bomProssimo(R));
+    const f = R.gara === 'botti' ? 1 - R.botti.length / R.tot : bomIn(R).length / R.sq.length,
+      [a, b] = { c: [10, 30], m: [10, 60], l: [20, 90], s: [Math.round(8 + 22 * f), Math.round(15 + 75 * f)] }[S.miccia];
+    clock(a + rnd(b - a + 1));
   },
   bombaP: v => {
-    if (S.R.s !== 1 || +v !== S.R.mosse) return; // tocco arrivato tardi
-    bombaOra(S.R);
+    const R = S.R;
+    if (R.g !== 'bomba' || R.s !== 1 || +v !== R.mosse) return; // tocco arrivato tardi
+    const chi = R.ha,
+      a = R.torna && bomIn(R).includes(R.torna) ? R.torna : bomProssimo(R, chi);
+    if (!R.torna) R.rif = 0;
+    R.torna = null;
+    R.da = chi;
+    bomDai(R, a);
+    if (R.q4) {
+      R.prima = [R.l, R.i];
+      bomTema(R, R.q4[rnd(4)]);
+    }
     beep(1200, 0.08, 'sine', 0.3);
   },
+  // un telefono contesta l'ultima parola, o ci ripensa
+  bombaN: v => {
+    const R = S.R,
+      [m, id] = v.split('|');
+    if (R.g !== 'bomba' || +m !== R.mosse || !bomPuo(R, id)) return;
+    toggle(R.cont, id);
+    if (R.cont.length >= bomServono(R)) bomIndietro(R);
+  },
+  bombaX: v => {
+    const R = S.R;
+    if (R.g !== 'bomba' || +v !== R.mosse) return;
+    if (R.modo === 'tel') return void bomIndietro(R);
+    if (R.s !== 3) return;
+    R.botti.pop();
+    R.s = 2;
+  },
+  bombaC: () => {
+    const R = S.R;
+    if (R.g !== 'bomba' || R.s !== 1) return;
+    bomTema(R, bomPesca());
+    if (R.q4) R.q4 = [0, 1, 2].map(bomPesca).concat([[R.l, R.i]]);
+    R.prima = null;
+  },
+  // senza telefoni che passano la bomba: si dice a chi è scoppiata, dalla TV o dal suo telefono
   bomba: v => {
-    S.R.top = v;
-    give([v], -1);
-    bombaPaga(S.R);
-    S.R.s = 3;
+    const R = S.R;
+    if (R.g !== 'bomba' || R.s !== 2 || !bomIn(R).includes(v)) return;
+    R.mosse++;
+    bomBotto(R, v);
+  },
+  bombaI: v => ACT.bomba(v),
+  bombaZ: () => {
+    if (S.R.g === 'bomba' && S.R.s === 3 && bomFinita(S.R)) bomFine(S.R);
   },
 });
