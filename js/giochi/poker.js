@@ -991,6 +991,7 @@ G.poker = {
     return prima;
   },
   uscito: tavUscito,
+  decide: ['tira'],
   senza: R => R.p === 'tira' && toccaT(R),
   end: R => {
     if (R.p === 'inizio') return pokMani(R);

@@ -592,9 +592,9 @@ REGOLE.blackjack = {
     [
       'L’assicurazione',
       [
-        'Se il banco mostra un asso si può puntare in più, fino a metà della puntata, che abbia blackjack.',
+        'Se il banco mostra un asso si può puntare in più, metà della puntata, che abbia blackjack.',
         'Se ce l’ha l’assicurazione paga 2 a 1, se no è persa. Poi la mano continua.',
-        'Se il blackjack paga 3 a 2, chi ne ha già uno può prendere subito una vincita pari alla puntata, invece di rischiare un pareggio.',
+        'Se il blackjack paga 3 a 2, chi ne ha già uno può scegliere una vincita sicura pari alla puntata, invece di rischiare un pareggio.',
       ],
     ],
     [
@@ -605,7 +605,12 @@ REGOLE.blackjack = {
         'Se anche il banco ha blackjack è pari.',
       ],
     ],
-    ['Chi vince', ['Dopo l’ultima mano vince chi ha più fiches. Quelle ricevute in prestito si tolgono.']],
+    [
+      'Chi vince',
+      [
+        'Dopo l’ultima mano vince chi ha più fiches. Quelle ricevute in prestito si tolgono. Se non resta niente a nessuno, vince il banco.',
+      ],
+    ],
   ],
   scelte: [
     { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },

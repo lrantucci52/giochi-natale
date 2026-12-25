@@ -367,7 +367,9 @@ const unoPensa = R => {
 /* il tavolo */
 const unoScena = (R, t) => {
   const n = R.po.length,
-    ch = Math.min(t.h * (n > 6 ? 0.2 : 0.23), t.w * (t.w < 420 ? 0.125 : 0.17)),
+    // su un telefono in verticale, tra i due ai lati ci stanno solo il mazzo e gli scarti: di loro resta il numero di carte
+    stretto = t.w < 420 && t.w < t.h && n < 5,
+    ch = Math.min(t.h * (n > 6 ? 0.2 : 0.23), t.w * (t.w < 420 && !stretto ? 0.125 : 0.17)),
     c = ch * Mazzo.FORMA.u,
     sm = n > 6 ? 0.52 : 0.62,
     cx = t.w / 2,
@@ -405,6 +407,7 @@ const unoScena = (R, t) => {
         ...(fine ? { c: x } : {}),
         ...q.mano(j),
         s: sm,
+        ...(stretto && q.lat && !fine ? { x: q.px, y: q.py, o: 0 } : {}),
         giu: fine ? 0 : 1,
         z: 10 + j,
         da: mazzo,
@@ -482,7 +485,7 @@ const unoLato = R => {
           )}</div>${mid(R.re.pu ? `Quando uno arriva a ${R.serve} vince chi ne ha meno` : `Vince chi arriva a ${R.serve}`, 'mu')}`
       : '';
   if (R.s === 'fine')
-    return `${big(Array.isArray(R.vince) ? `Pari tra ${names(R.vince.map(i => R.po[i]))}` : `Vince ${N(R.po[R.vince])}!`, 'l')}${classifica}${tavFine(R)}`;
+    return `${big(Array.isArray(R.vince) ? `Pari tra ${NN(R.vince.map(i => R.po[i]))}` : `Vince ${N(R.po[R.vince])}!`, 'l')}${classifica}${tavFine(R)}`;
   if (fine)
     return `${big(`${N(R.po[R.vinta])} ha finito le carte`, 'l')}${R.serve ? mid(R.re.pu ? 'Gli altri segnano le carte rimaste' : `Prende ${R.presi} punti: le carte rimaste agli altri`, 'mu') : ''}${R.p === 'dopo' ? classifica + btn('unoA', 'Prossima mano', 'pri') : ''}`;
   return `${R.p === 'svela' ? big(R.sfida.vero ? 'Era un bluff!' : 'Era in regola!', 'l') : turnoT(R, { colore: 'Sceglie il colore', scambia: 'Sceglie con chi scambiare', deb: `Un +${R.deb?.n} per`, pescata: 'Ha pescato' }[R.p] || 'Tocca a')}${
@@ -761,7 +764,8 @@ G.uno = {
     if (R.s === 'gioco' && !['conta', 'dopo', 'svela'].includes(R.p) && !R.po.every(robot) && robot(R.po[R.t]) && left() > 2)
       toccaT(R);
   },
-  senza: R => ['tira', 'pescata', 'colore', 'deb', 'scambia'].includes(R.p) && toccaT(R),
+  decide: ['tira', 'pescata', 'colore', 'deb', 'scambia'],
+  senza: R => G.uno.decide.includes(R.p) && toccaT(R),
   end: R => {
     if (R.p === 'conta') return unoContati(R);
     if (R.p === 'dopo') return unoMano(R);

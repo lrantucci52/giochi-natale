@@ -303,7 +303,7 @@ const burLatoTv = R => {
         `<p><span>${esc(chiLato(R, l))}${tifoView(R, l)}<small>${dice(l)}</small></span>${R.p === 'dopo' ? `<em class="cifre">${burSegno(R.punti[l])}</em>` : ''}<b class="cifre">${String(R.tot[l]).replace('-', '−')}</b></p>`,
     ).join('')}</div>`;
   if (R.s === 'fine')
-    return `${big(`${R.cop || vince.length > 1 ? 'Vincono' : 'Vince'} ${vince.length > 1 ? names(vince.map(l => R.po[l])) : esc(chiLato(R, vince[0]))}!`, 'l')}${partita}${tavFine(R)}`;
+    return `${big(`${R.cop || vince.length > 1 ? 'Vincono' : 'Vince'} ${vince.length > 1 ? NN(vince.map(l => R.po[l])) : esc(chiLato(R, vince[0]))}!`, 'l')}${partita}${tavFine(R)}`;
   if (R.p === 'conta') return `${big('Contiamo i punti', 'l')}${partita}`;
   if (R.p === 'dopo') {
     const pari = R.serve < 10 ? R.nr + 1 >= R.serve : R.serve <= Math.max(...R.tot);
@@ -516,6 +516,7 @@ G.burraco = {
   dopo: R => Panno.monta(R),
   tel: (R, id) => prestito(R, id, i => burTel(R, i)),
   uscito: tavUscito,
+  decide: ['tira'],
   senza: R => R.p === 'tira' && burTempo(R),
   end: R => {
     if (R.p === 'conta') return burContati(R);

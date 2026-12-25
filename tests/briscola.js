@@ -209,8 +209,11 @@ const T = (n, c, x = '') => {
     ACT.pausa();
     render();
   });
-  // tempo scaduto (su un telefono prestato ci sono 15 secondi in più)
-  await p.clock.runFor(50000);
+  // tempo scaduto (su un telefono prestato ci sono 15 secondi in più). Con il salto dell'orologio i telefoni sembrerebbero spariti
+  for (let i = 0; i < 25; i++) {
+    await J(() => Object.values(Tel.live).forEach(l => (l.last = Date.now())));
+    await p.clock.runFor(2000);
+  }
   T('tempo scaduto: gioca il computer', await fino(n => S.R.mosse > n, prima));
   // chi va in pausa
   await J(i => {
