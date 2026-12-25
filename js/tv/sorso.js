@@ -2,7 +2,7 @@
 const sorsoOpz = (g, chi, spiega) =>
   inFondo([
     'Chi beve',
-    S.sorso[g] ? spiega : 'Si gioca solo per i punti',
+    S.sorso[g] ? spiega : 'Non beve nessuno',
     seg(
       'sorsoG',
       [

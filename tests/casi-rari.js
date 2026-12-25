@@ -446,13 +446,17 @@ const att = ms => new Promise(r => setTimeout(r, ms));
     const chi = v => S.people.map(p => Tel.schermo(p.tel)).filter(s => s.v === v && s.tu).length;
     start('navale');
     if (S.R.s === 'prima') ACT.avvia();
-    const R = S.R;
-    R.sq.forEach(i => (R.vis[i] = 1));
-    Object.assign(R, { s: 'gioco', f: 'tira' });
+    S.R.sel = S.people.slice(0, 2).map(x => x.id);
+    ACT.navM();
+    ACT.navV();
     const nav = chi('mira');
     ACT.go('home');
     start('sapientoni');
     if (S.R.s === 'prima') ACT.avvia();
+    if (S.R.s === 'set') {
+      S.R.sel = S.people.map(x => x.id);
+      ACT.sapV();
+    }
     const altri = S.people.map(p => Tel.schermo(p.tel)).filter(s => s.v === 'tabellone').length;
     return [nav, S.R.s, chi('tabellone'), altri];
   });
