@@ -501,10 +501,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     }
     // La Schedina: come la corsa, si guarda a salti; chi è senza telefono la fa sulla TV
     if (g === 'schedina' && st.s === 'gioca') {
-      await p.evaluate(n => {
-        for (let i = 0; i < n && S.R?.s === 'gioca'; i++) Campo.avanti(S.R, 0.05);
-        Campo.muovi();
-      }, process.env.GUIDA ? 14 : 40);
+      await p.evaluate(
+        n => {
+          for (let i = 0; i < n && S.R?.s === 'gioca'; i++) Campo.avanti(S.R, 0.05);
+          Campo.muovi();
+        },
+        process.env.GUIDA ? 14 : 40,
+      );
       await p.clock.runFor(40);
       return 'attesa';
     }
