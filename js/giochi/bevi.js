@@ -114,6 +114,9 @@ G.bevi = {
         ]
       : []),
   ],
+  ripreso: R => {
+    if (R.s === 1 && S.bev.t) clock(S.bev.t);
+  },
   init: R => {
     if (S.bev.a === 'sceglie' && here().length > 2) {
       R.ps = [fair('beviC', here())];
@@ -279,6 +282,7 @@ const beviFatta = R => {
 };
 const beviFine = (R, si) => {
   const b = R.ps[1];
+  ripensabile(R);
   R.si = si ? 1 : 0;
   R.s = 4;
   S.bev.u = b;

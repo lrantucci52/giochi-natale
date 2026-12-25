@@ -123,6 +123,7 @@ node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del g
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/casi-rari.js                      premi doppi, pausa, segreti senza telefoni, telefono nuovo, «Serata soft» a metà
+node tests/ripensa.js                        «Ho sbagliato a toccare»: la scelta torna e i punti si sistemano, gioco per gioco
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
 node tests/burraco.js                        Burraco: giochi validi, pozzetti, chiusura, conto, 600 partite con un arbitro a parte, telefoni, misure
 node tests/mazzi.js                          Giochi di carte uno dopo l'altro sullo stesso telefono: ogni carta è del mazzo giusto

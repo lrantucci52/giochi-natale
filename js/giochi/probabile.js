@@ -188,6 +188,7 @@ Object.assign(ACT, {
   },
   dita2: () => {
     const R = S.R;
+    ripensabile(R);
     award(R.sel.map(i => [i, R.top.includes(i) ? 2 : 1]));
     R.s = 4;
   },

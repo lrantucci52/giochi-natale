@@ -63,6 +63,7 @@ const again = (t = 'Avanti') =>
     S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : '',
     btn('next', t, S.casuale ? '' : 'pri'),
     S.casuale ? '' : btn('go', 'Tutti i giochi', '', 'home'),
+    ripTasto(),
   );
 // giochi dove tocca a uno alla volta: in tanti non si fanno passare tutti, si sceglie quanti all'inizio.
 // Chi esce si estrae, con la precedenza a chi non è ancora uscito.
@@ -99,7 +100,7 @@ const giroView = g => (quanti(g) > 1 ? mid(`${S.giro} di ${quanti(g)}`, 'mu') : 
 const giroFine = (g, t) =>
   S.giro < quanti(g)
     ? again(`${t}, ${S.giro + 1} di ${quanti(g)}`)
-    : `${mid('Giro finito!', 'mu')}${row(S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : btn('go', 'Tutti i giochi', 'pri', 'home'), btn('next', 'Un altro giro'))}`;
+    : `${mid('Giro finito!', 'mu')}${row(S.casuale ? btn('caso', ico('dices') + 'Altro gioco a caso', 'pri') : btn('go', 'Tutti i giochi', 'pri', 'home'), btn('next', 'Un altro giro'), ripTasto())}`;
 const vuoto = (t, b = veri().length > 1 ? btn('side', 'Aggiungi persone', 'pri') : '') =>
   `<div class="stage"><h2>${t}</h2>${b}</div>`;
 /* azioni */

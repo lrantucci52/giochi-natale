@@ -141,6 +141,7 @@ Object.assign(ACT, {
   },
   veroS: v => {
     const R = S.R;
+    if (R.ver == null) ripensabile(R);
     R.ver = R.tre ? +v : !!+v;
     svela(R, 'veroF', 1.8);
   },
@@ -151,6 +152,7 @@ Object.assign(ACT, {
     ACT.veroP();
   },
   veroM: () => {
+    ripensabile(S.R);
     S.R.nv = others(S.R.ps[0]).length;
     ACT.veroP();
   },

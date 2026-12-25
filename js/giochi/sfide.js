@@ -88,6 +88,7 @@ Object.assign(ACT, {
     G.sfide.end(R);
   },
   sfide: v => {
+    ripensabile(S.R);
     if (v === 'x') give(S.R.ps, 1);
     else {
       give([v], 2);
