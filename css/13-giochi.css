@@ -309,7 +309,7 @@
   font-weight: 600;
 }
 .luna {
-  width: min(12rem, 22vh);
+  width: min(10rem, 18vh);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 34% 32%, #fffdf0, #f3e9c4 58%, #d9c994);

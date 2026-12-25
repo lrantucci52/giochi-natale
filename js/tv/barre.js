@@ -3,7 +3,7 @@
    si vede che gara è, chi c'è dietro si scopre alla fine; 3 = come 2, ma sottili, dove lo schermo è già pieno. */
 let barrePrima = { k: '', w: [] }; // quanto erano lunghe nell'ultimo disegno: da lì continuano a crescere
 const barreView = (b, folla) => {
-  if (!b.barre) return '';
+  if (!b.barre || (b.barre === 3 && chiVota(b).length > 14)) return ''; // in tanti lo schermo è già pieno di risposte e facce
   const c = conta(b),
     voti = Object.values(c).sort((x, y) => y - x),
     righe = b.barre === 1 ? b.o.map(([v, t]) => [t, c[v] || 0]) : null,
