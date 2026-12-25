@@ -13,6 +13,8 @@ const Comando = {
     'fotoX',
     'full',
     'consiglio',
+    'sullaTv',
+    'mandaLink',
     'ricarica',
     'aggiungi',
     'statoG',

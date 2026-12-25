@@ -781,8 +781,9 @@ h1.dom {
   min-height: 74px;
   font-size: 19px;
 }
-/* con l’esito sopra, le quattro risposte restano in una schermata anche sui telefoni piccoli */
-.verd ~ .o.q4 button:not(.btn) {
+/* con l’esito sopra, o con cinque risposte, tutte restano in una schermata anche sui telefoni piccoli */
+.verd ~ .o.q4 button:not(.btn),
+.o.q4:has(> :nth-child(5)) button:not(.btn) {
   min-height: 62px;
 }
 .q4 b {

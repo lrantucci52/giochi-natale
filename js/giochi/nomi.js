@@ -78,11 +78,11 @@ const nomTuttiFinito = R => {
 };
 // Si consegna quando si vuole, anche con qualche casella vuota. Il tempo per gli altri parte quando hanno scritto tutto i primi 1, 2 o 3,
 // oppure quando ha consegnato almeno metà: così uno che consegna subito non mette fretta a nessuno.
-const nomPrimi = R => Math.max(1, Math.min(S.nom.n, nomTel().length - 1)),
+const nomPrimi = () => Math.max(1, Math.min(S.nom.n, nomTel().length - 1)),
   nomPieni = R => Object.keys(R.w).filter(i => P(i) && R.w[i].f && nomPieno(R, R.w[i].w)).length,
   nomDati = R => Object.keys(R.w).filter(i => P(i) && R.w[i].f).length;
 const nomConsegna = (R, id) => {
-  if (nomPieni(R) >= nomPrimi(R) || nomDati(R) >= Math.max(2, nomTel().length / 2)) nomPrimo(R, id);
+  if (nomPieni(R) >= nomPrimi() || nomDati(R) >= Math.max(2, nomTel().length / 2)) nomPrimo(R, id);
 };
 // i secondi per chi sta ancora scrivendo
 const nomPrimo = (R, chi) => {
@@ -273,8 +273,8 @@ const nomScriveView = R => {
       : R.stop
         ? `<b>${R.stop === 'tv' ? 'Qualcuno' : N(R.stop)}</b> ha finito! Gli altri si sbrighino`
         : nomPieni(R)
-          ? `${nomPieni(R) === 1 ? 'Uno ha' : `${nomPieni(R)} hanno`} finito. Al ${nomPrimi(R)}º partono ${S.nom.p} secondi`
-          : `${nomPrimi(R) === 1 ? 'Il primo che scrive tutto fa' : `I primi ${nomPrimi(R)} che scrivono tutto fanno`} partire ${S.nom.p} secondi per gli altri`,
+          ? `${nomPieni(R) === 1 ? 'Uno ha' : `${nomPieni(R)} hanno`} finito. Al ${nomPrimi()}º partono ${S.nom.p} secondi`
+          : `${nomPrimi() === 1 ? 'Il primo che scrive tutto fa' : `I primi ${nomPrimi()} che scrivono tutto fanno`} partire ${S.nom.p} secondi per gli altri`,
     R.stop ? '' : 'mu',
   )}
   ${L.length ? `<div class="vota ${L.length > 10 ? 'folla' : ''}">${L.map(p => `<div class="${R.w[p.id]?.f ? 'si' : n(p) ? 'vivo' : ''}">${av(p.id)}${N(p.id)}<small>${n(p)} di ${R.cat.length}</small></div>`).join('')}</div>` : ''}
@@ -326,12 +326,13 @@ G.nomi = {
     'Senza telefono si scrive su un foglio e i punti si segnano toccando il nome sulla TV.',
     'In classifica: 3 punti al primo della partita, 2 al secondo, 1 al terzo.',
   ],
+  // con due o tre telefoni non si possono aspettare i primi tre: si vedono solo le scelte che cambiano qualcosa
   opz: () => [
     [
       'Il tempo',
       S.nom.m === 'subito'
         ? 'Un tempo massimo dalla lettera: si può usare tutto, nessuno mette fretta'
-        : `Parte quando ${S.nom.n === 1 ? 'il primo ha scritto tutto' : `i primi ${S.nom.n} hanno scritto tutto`}`,
+        : `Parte quando ${nomPrimi() === 1 ? 'il primo ha scritto tutto' : `i primi ${nomPrimi()} hanno scritto tutto`}`,
       seg(
         'nomM',
         [
@@ -339,8 +340,8 @@ G.nomi = {
           [2, 'Dopo 2'],
           [3, 'Dopo 3'],
           ['subito', 'Tempo massimo'],
-        ],
-        S.nom.m === 'subito' ? 'subito' : S.nom.n,
+        ].filter(([n]) => !(n > 1) || n < nomTel().length),
+        S.nom.m === 'subito' ? 'subito' : nomPrimi(),
       ),
     ],
     S.nom.m === 'primo'
@@ -452,7 +453,7 @@ G.nomi = {
         ferma: R.rest != null ? 1 : 0,
         stop: R.stop && (R.stop === 'tv' ? 'Qualcuno' : name(R.stop)),
         primo: S.nom.m === 'primo' ? S.nom.p : 0,
-        n: nomPrimi(R),
+        n: nomPrimi(),
         fin: R.s === 'raccoglie' ? 1 : 0,
       };
     if (R.s === 'vota') {

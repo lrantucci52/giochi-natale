@@ -816,8 +816,8 @@ REGOLE.nomi = {
   scelte: [
     { t: 'Il tempo', o: [
       ['Dopo il primo', 'parte quando uno ha scritto tutto: gli altri hanno solo quello che resta. Parte comunque quando ha consegnato almeno metà di voi'],
-      ['Dopo 2', 'parte quando hanno scritto tutto in due, o quando ha consegnato almeno metà di voi'],
-      ['Dopo 3', 'parte quando hanno scritto tutto in tre, o quando ha consegnato almeno metà di voi'],
+      ['Dopo 2', 'parte quando hanno scritto tutto in due, o quando ha consegnato almeno metà di voi. Servono almeno tre telefoni'],
+      ['Dopo 3', 'parte quando hanno scritto tutto in tre, o quando ha consegnato almeno metà di voi. Servono almeno quattro telefoni'],
       ['Tempo massimo', 'uguale per tutti dalla lettera, e si può usare tutto anche se qualcuno ha già finito'],
     ] },
     { t: 'Quanto tempo', s: 'Quanto resta da quando il tempo parte.' },
