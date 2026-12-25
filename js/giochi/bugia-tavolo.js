@@ -56,9 +56,10 @@ const bugInizia = R => {
     nr: -1,
     morti: [],
     ult: {},
-    re: { pe, du: sceltaT(R.g, 'du'), va: sceltaT(R.g, 'va') },
+    // con i dadi le vite possono essere i dadi stessi
+    re: { pe: pe === 'd' ? 5 : pe, meno: pe === 'd' ? 1 : 0, du: sceltaT(R.g, 'du'), va: sceltaT(R.g, 'va') },
     tam: Array.from({ length: n }, bugTam),
-    vite: Array(n).fill(pe === 't' ? 1 : pe),
+    vite: Array(n).fill({ t: 1, d: 5 }[pe] || pe),
     vince: null,
     tifaOk: 1,
     pen: [],
@@ -134,7 +135,7 @@ const bugColpo = R => {
   R.mosse++;
   R.tifaOk = 0;
   const via = R.pen.some(x => x.via);
-  clock(calm ? 0.5 : (via ? 3.6 : 2.6) + (R.pen.length > 1 ? 1 : 0));
+  clock(calm ? 1.6 : (via ? 3.6 : 2.6) + (R.pen.length > 1 ? 1 : 0));
   if (via) scoppio(tam ? 1 : 0.5);
   else if (tam) beep(1250, 0.05, 'square', 0.3);
   else buzz();
@@ -147,7 +148,10 @@ const bugAvanti = (R, da, mano) => {
   mano(R, bugVivo(R, da) ? da : bugDopo(R, da));
 };
 /* quello che si vede */
-const bugVita = (R, k) => (R.re.pe === 't' ? Bugia.tamburo(R.tam[k].n) : Bugia.cuori(R.vite[k], R.re.pe));
+const bugVita = (R, k) =>
+  R.re.pe === 't' ? Bugia.tamburo(R.tam[k].n) : R.re.meno ? Bugia.resta(R.vite[k]) : Bugia.cuori(R.vite[k], R.re.pe);
+// che cosa si perde
+const bugUna = R => (R.re.meno ? 'un dado' : 'una vita');
 // il nome al tavolo, con quello che gli resta
 const bugNome = (R, i, q, tocca, poco) => ({
   id: 's' + i,
@@ -205,7 +209,7 @@ const bugPenaPezzo = (R, t, cx, cy) => {
             : Bugia.tamburo(d.n, { gira: d.n - 1, k: R.p === 'gira' ? 'tamruota' : 'tamprima' })
           : x.b == null || (R.p === 'pena' && x.k !== x.b)
             ? av(R.po[x.k])
-            : Bugia.cuori(R.vite[x.b], R.re.pe, R.p === 'colpo')
+            : Bugia.cuori(R.vite[x.b], R.re.pe, R.p === 'colpo', R.re.meno)
       }<b>${chi}</b><small>${cosa}</small></div>`;
     };
   return {
@@ -213,7 +217,7 @@ const bugPenaPezzo = (R, t, cx, cy) => {
     x: cx,
     y: cy,
     k: 'bugpena',
-    h: `<div class="n${Math.min(n, 5)}" style="--l:${lato.toFixed(0)}px;--largo:${largo.toFixed(0)}px;--col:${col}">${R.pen.map(una).join('')}</div>`,
+    h: `<div class="n${Math.min(n, 5)}" style="--l:${lato.toFixed(0)}px;--largo:${largo.toFixed(0)}px;--col:${col};--v:${(lato * Math.min(0.36, 1.25 / R.re.pe || 1)).toFixed(0)}px">${R.pen.map(una).join('')}</div>`,
     z: 70,
   };
 };
@@ -225,7 +229,7 @@ const bugPenaLato = R => {
   if (R.p === 'colpo') {
     const via = [...new Set(R.pen.filter(x => x.via).map(x => R.po[x.b]))],
       salvi = R.pen.filter(x => !x.via).map(x => R.po[x.k]);
-    return `${big(via.length ? `${NN(via)} ${via.length > 1 ? 'sono' : 'è'} fuori` : R.re.pe === 't' ? (sparano ? 'Nessun colpo a segno' : `${NN(salvi)} ${salvi.length > 1 ? 'si salvano' : 'si salva'}`) : `${NN([...new Set(R.pen.map(x => R.po[x.b]))])} perd${new Set(R.pen.map(x => x.b)).size > 1 ? 'ono' : 'e'} una vita`, 'l')}${sorsoView(R, R.beve)}`;
+    return `${big(via.length ? `${NN(via)} ${via.length > 1 ? 'sono' : 'è'} fuori` : R.re.pe === 't' ? (sparano ? 'Nessun colpo a segno' : `${NN(salvi)} ${salvi.length > 1 ? 'si salvano' : 'si salva'}`) : `${new Set(R.pen.map(x => x.b)).size > 3 ? 'In ' + new Set(R.pen.map(x => x.b)).size : NN([...new Set(R.pen.map(x => R.po[x.b]))])} perd${new Set(R.pen.map(x => x.b)).size > 1 ? 'ono' : 'e'} ${bugUna(R)}`, 'l')}${sorsoView(R, R.beve)}`;
   }
   return `${big(sparano ? `${chi.length > 2 ? 'Sparano in ' + chi.length : chi.length > 1 ? NN(chi) + ' sparano' : N(chi[0]) + ' spara'}` : chi.length > 1 ? 'Rischiano in ' + chi.length : `${N(chi[0])} preme il grilletto`, 'l')}${mid(sparano ? (R.re.pe === 't' ? 'Se il colpo parte, chi è preso è fuori' : 'Chi viene preso perde una vita') : R.pen.length > 1 ? 'Ognuno con il suo tamburo' : Bugia.rischio(R.tam[R.pen[0].k].n), 'mu')}${
     R.p === 'pena' && mancano.length ? `<b class="cifre orat" id="clock" role="timer">${left()}</b>` : ''
@@ -271,7 +275,7 @@ const bugPenaTel = (R, k) => {
   if (subisce?.length)
     return {
       ...base,
-      t: !bugVivo(R, k) ? 'Sei fuori' : tam ? 'Ti è andata bene' : 'Hai perso una vita',
+      t: !bugVivo(R, k) ? 'Sei fuori' : tam ? 'Ti è andata bene' : `Hai perso ${bugUna(R)}`,
       s: [
         !bugVivo(R, k)
           ? 'Da qui guardi gli altri.'
@@ -282,7 +286,11 @@ const bugPenaTel = (R, k) => {
       ]
         .filter(Boolean)
         .join(' '),
-      ...(tam && x ? { d: [x.bum ? x.n : x.n + 1, x.n, x.bum ? 1 : 0, 'tamfermo'] } : tam ? {} : { cu: [R.vite[k], R.re.pe] }),
+      ...(tam && x
+        ? { d: [x.bum ? x.n : x.n + 1, x.n, x.bum ? 1 : 0, 'tamfermo'] }
+        : tam
+          ? {}
+          : { cu: [R.vite[k], R.re.pe, 1, R.re.meno] }),
     };
   if (!x) return null;
   if (R.p === 'colpo')
@@ -362,7 +370,7 @@ const bugCorr = R =>
           ? [{ k: 'bugin', id, nome: name(id), sotto: 'È fuori', tasto: [1, 'Rimetti in gioco'] }]
           : R.re.pe === 't'
             ? []
-            : [{ k: 'bugvi', id, v: R.vite[k], min: 1, max: 9, cosa: 'vite' }],
+            : [{ k: 'bugvi', id, v: R.vite[k], min: 1, max: R.re.meno ? 5 : 9, cosa: R.re.meno ? 'dadi' : 'vite' }],
       );
 const bugCorrFa = (R, c, id, v) => {
   const k = seduto(R, id);

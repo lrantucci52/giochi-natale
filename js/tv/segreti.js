@@ -47,7 +47,7 @@ const perche = R =>
     disegna: 'La parola la vede solo chi disegna',
     chi: 'Il personaggio lo sa solo chi lo sceglie',
     tabu: 'La carta la vede solo chi parla',
-  })[R.g] || (G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : 'La parola la vede solo chi fa indovinare');
+  })[R.g] || (G[R.g].dadi ? 'I dadi sotto il bicchiere non vanno sulla TV' : G[R.g].parola === 'carte' ? 'Le carte in mano non vanno sulla TV' : 'La parola la vede solo chi fa indovinare');
 const serveTel = R =>
   `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');

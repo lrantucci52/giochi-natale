@@ -158,6 +158,7 @@ const ICO = {
   blackjack: '<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><path d="M12 2.5V7M12 17v4.5M2.5 12H7M17 12h4.5"/>',
   // carta con un segno, disegno nostro
   bugia: '<path d="M13.6 5.6A7.5 7.5 0 1 0 15 15.5l-.6-2L21.5 11 14 8.5z"/><path d="M9.5 9.5h.01"/><path d="M7 15.5h4"/>',
+  bicchiere: '<path d="M7.5 3.5h9L19.5 17h-15z"/><path d="M2.5 20.5h19"/><path d="M5.5 13h13"/>',
   uno: '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="m10 9.5 2.5-2v9"/>',
   // due carte e il seme di picche, disegno nostro
   poker:

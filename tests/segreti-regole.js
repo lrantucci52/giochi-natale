@@ -449,6 +449,15 @@ module.exports = () => {
             { che: 'dov’è il colpo buono', vede: [], fa: r => r.tam.forEach(t => (t.b = 5 - t.b)) },
           ]
         : [],
+    // un dado sotto il bicchiere cambia numero: lo sa solo chi lo ha
+    bugiad: R =>
+      R.s === 'gioco' && R.p === 'tira' && !R.guarda
+        ? bugVivi(R).map(k => ({
+            che: 'i dadi',
+            vede: [R.po[k], ...inMano(R, k)],
+            fa: r => (r.dadi[k][0] = 7 - r.dadi[k][0]),
+          }))
+        : [],
     // la carta scambiata è una del mazzo: la TV non deve cambiare. Chi ha contestato un +4 vede le carte di chi l'ha giocato
     uno: R =>
       R.s === 'gioco' && !['conta', 'dopo'].includes(R.p) && !R.guarda && R.mz.length

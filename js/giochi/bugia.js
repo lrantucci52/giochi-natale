@@ -82,7 +82,7 @@ const bugEsito = R => {
   const { e } = R.sv;
   R.p = 'esito';
   R.mosse++;
-  clock(calm ? 0.4 : 2.8);
+  clock(calm ? 1.6 : 2.8);
   if (e === 'bugia') good();
   else buzz();
 };
