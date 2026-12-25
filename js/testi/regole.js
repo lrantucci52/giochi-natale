@@ -170,7 +170,7 @@ REGOLE.chi = {
       'Invece della domanda si può tentare il nome. Attenti: chi sbaglia ha perso, se non avete scelto diverso. Se resta in gioco una squadra sola, vince lei.',
     ]],
     ['Chi vince', [
-      'Chi indovina il nome per primo. Il giro però si completa: se nello stesso giro ci riesce anche un altro, si vince insieme.',
+      'Chi indovina il nome per primo. La partita finisce lì: gli altri non hanno un altro turno.',
       'In classifica: 3 punti a chi vince.',
     ]],
   ],
