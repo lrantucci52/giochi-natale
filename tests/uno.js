@@ -289,6 +289,16 @@ const T = (n, c, x = '') => {
       return r.p + quante();
     })) === 'pescata4,2',
   );
+  T(
+    'e non si ferma prima, nemmeno con 59 carte in mano',
+    (await R(() => {
+      const tante = Array.from({ length: 75 }, (_, i) => 25 + i).filter(c => Uno.tipo(c) !== Uno.tipo(9) && c !== 25 && c !== 26),
+        r = via([tante.slice(0, 59), [2, 3]], 9, 0, { re: { fi: 1 } });
+      r.mz.push(5, 25);
+      unoPrendi(r);
+      return r.p + quante();
+    })) === 'pescata61,2',
+  );
   // le regole di casa
   const lec = (re, mano, cima, col) =>
     R(

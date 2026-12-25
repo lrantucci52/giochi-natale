@@ -19,6 +19,11 @@ const play = () => {
     R.rest = null;
   }
 };
+// una serata salvata si riapre: il tempo va avanti da dov’era, se non era in pausa
+const tempoRipreso = () => {
+  stop();
+  if (S.R?.rest != null && !S.R.man2) play();
+};
 const basta = R => {
   R.end = 0;
   R.rest = null;
