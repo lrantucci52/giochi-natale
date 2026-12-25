@@ -118,6 +118,11 @@ const MOMENTI = {
     [`R.s===2&&R.e.filter(Boolean).length>2`, `!!m.querySelector('.segna')`],
     [`R.s===3&&rafPunti(R)>4`, null],
   ],
+  rovescio: [
+    [`R.s===2&&R.k>4&&R.ult?.e==='no'`, null],
+    [`R.s===2&&R.k>5`, `!!m.querySelector('.segna')`],
+    [`R.s===3&&R.top>7&&R.giu.length>0`, null],
+  ],
   mimi: [
     [`R.s===2`, `!!m.querySelector('.parola')`],
     [`R.s===3`, null],

@@ -7,7 +7,7 @@ const fissa = () => {
 // Vale in ogni gioco e nel Secret Santa, ma solo nel passaggio tra un turno e l'altro (dopo uno di questi pulsanti):
 // mai mentre si vota, si guarda un segreto o cammina una pedina. Se il turno nuovo ha già il tempo avviato, il tempo si ferma e riparte dopo.
 const CONFINI =
-  'avvia next libera conosciN tabuN mimN rafN compN compF sapA nomA chiN navA carA disA linA memA triA trisA ocaF tomOk tomNo lupNotte santaNext santaOpen'.split(
+  'avvia next libera conosciN tabuN mimN rafN rovA compN compF sapA nomA chiN navA carA disA linA memA triA trisA ocaF tomOk tomNo lupNotte santaNext santaOpen'.split(
     ' ',
   );
 const maybeShot = () => {

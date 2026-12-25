@@ -85,6 +85,7 @@ const fresh = () => ({
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
   raf: { m: '', g: 0, c: 0, e: 0, via: [] }, // Otto al volo: 'soli' o 'sq' (vuoto = lo decide quanti siete), turni a testa (0 = consigliati), 1 se la categoria la sceglie chi legge, 1 se l'errore toglie un punto, categorie già giocate
+  rov: { n: 21 }, // Tutto sbagliato: quante domande di fila (21, 15 o 10)
   mim: { m: 'timer', g: 0, r: 0 }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni

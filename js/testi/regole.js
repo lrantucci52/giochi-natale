@@ -55,6 +55,40 @@ REGOLE.raffica = {
   ],
   nostre: ['È un gioco nostro: le regole le abbiamo scritte noi.'],
 };
+REGOLE.rovescio = {
+  scopo: 'Dare la risposta sbagliata a più domande di fila degli altri.',
+  chi: 'Da 2 persone, una alla volta.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si sceglie quanti rispondono: la TV li estrae a caso. Ognuno gioca una volta, con domande nuove.',
+      'Serve almeno un telefono: domande e risposte le vede solo chi legge.',
+    ]],
+    ['Le domande', [
+      'Legge un altro, estratto a caso. Dice la domanda e le due risposte: una è giusta, l’altra no.',
+      'Chi risponde deve dire quella sbagliata.',
+      'Chi legge tocca la risposta che sente. Verde va avanti, rossa si riparte.',
+      'Vale la prima che si dice. Chi legge non aspetta: appena sente la risposta passa alla prossima.',
+      'Se chi legge sbaglia tasto tocca «Annulla l’ultima».',
+    ]],
+    ['Se dici quella giusta', [
+      'Riparti dalla prima domanda, e il tempo continua a scorrere.',
+      'Le domande sono le stesse, nello stesso ordine.',
+    ]],
+    ['Fine del turno', [
+      'Il turno finisce quando sbagliate tutte le domande di fila, o quando scade il tempo: 21 domande in 150 secondi.',
+    ]],
+    ['Chi vince', [
+      'Chi ha la fila più lunga. Se è uguale, sta davanti chi ci è arrivato in meno tempo.',
+      'In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti rispondono', s: 'Quante persone fanno il loro turno. Gli altri leggono e guardano.' },
+    { t: 'Domande di fila', o: [['21', 'in 150 secondi, come in TV'], ['15', 'in 110 secondi'], ['10', 'in 70 secondi']] },
+  ],
+  nostre: ['È come il gioco finale di «Avanti un altro!». In TV gioca una persona sola e finito il tempo il premio scende: qui si gioca tutti, e conta la fila più lunga.'],
+  fonte: ['Avanti un altro!, Wikipedia', 'https://en.wikipedia.org/wiki/Avanti_un_altro!'],
+};
 REGOLE.tabu = {
   scopo: 'Far indovinare alla propria squadra più parole degli altri, senza mai dire quelle vietate.',
   chi: 'Da 4 persone, in 2 o più squadre da almeno 2.',

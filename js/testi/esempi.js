@@ -33,6 +33,7 @@ const ESEMPI = {
  "bevi": "Anna chiede a Luca: “Quanto hai sul conto?” Luca risponde e Anna dice che vale: 1 punto a Luca. Se non vuole dirlo, beve un sorso.",
  "disegna": "Giulia sceglie “Squalo in piscina” e lo disegna. Sara lo dice per prima: 2 punti a Sara e 1 a Giulia.",
  "raffica": "Anna sceglie «Capitali». Luca legge: “Capitale della Grecia?” Anna dice “Atene”: giusta. Alla quarta dice “passo”, e la domanda torna alla fine. Finisce il tempo con 6 giuste: 6 punti ad Anna.",
+ "rovescio": "Marco legge: “Di che colore è il latte? Bianco o nero?” Anna dice “Nero”: va avanti. Alla nona, “Quante ruote ha una bici?”, dice “Due”: è giusta, e riparte dalla prima. La sua fila più lunga è 8.",
  "tabu": "La parola è Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini.” Indovinata: 1 punto a voi. Se dici “moglie” è Taboo: 1 punto agli altri.",
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "schedina": "Marta gioca 1 a quota 2,10 e X a quota 3,40: la schedina è a 7,14. Le azzecca tutte e due: 71 punti. Luca ne ha messe quattro e ne sbaglia una: zero.",

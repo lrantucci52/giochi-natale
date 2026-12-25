@@ -36,6 +36,10 @@ const F = {
     ['stopwatch', 200, 215, 285, -8],
     ['speech_balloon', 390, 205, 230, 8],
   ],
+  rovescio: [
+    ['upside-down_face', 205, 215, 285, -8],
+    ['cross_mark', 400, 235, 190, 8],
+  ],
   mimi: [
     ['performing_arts', 215, 210, 290, -8],
     ['shushing_face', 395, 255, 220, 8],

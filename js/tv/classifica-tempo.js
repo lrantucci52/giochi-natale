@@ -1,5 +1,6 @@
 // La classifica di una partita dove, a pari punti, sta davanti chi ha usato meno tempo (Otto al volo, Tutto sbagliato).
 // R.pt i punti e R.tm i decimi di secondo di ogni persona o squadra; R.aSq se si gioca a squadre.
+const puntiT = (R, n) => (G[R.g].conta || punti)(n); // «7 punti», o come li conta quel gioco
 const oreT = d => (d >= 600 ? `${Math.floor(d / 600)}:${String(Math.floor(d / 10) % 60).padStart(2, '0')}` : `${Math.floor(d / 10)},${d % 10} s`);
 const primaT = (R, a, b) => R.pt[b] - R.pt[a] || (R.tm[a] || 0) - (R.tm[b] || 0);
 const ordineT = R =>
@@ -30,9 +31,17 @@ const classTFine = R => {
 const classTView = (R, nota = '') =>
   `${
     R.w.length
-      ? `<div class="vinceT">${R.aSq || R.w.length > 3 ? '' : `<span class="facce">${R.w.map(av).join('')}</span>`}${mid(R.w.length > 1 ? 'Pareggio tra' : R.aSq ? 'Vince la squadra' : 'Vince', 'mu')}${big(NN(R.w))}${mid(`${punti(R.pt[R.w[0]])}${R.w.length < 2 && pariT(R, R.w[0]) ? ', e meno tempo degli altri' : ''}`, 'mu')}</div>`
-      : big('Nessuno ha fatto punti', 'l')
+      ? `<div class="vinceT">${R.aSq || R.w.length > 3 ? '' : `<span class="facce">${R.w.map(av).join('')}</span>`}${mid(R.w.length > 1 ? 'Pareggio tra' : R.aSq ? 'Vince la squadra' : 'Vince', 'mu')}${big(NN(R.w))}${mid(`${puntiT(R, R.pt[R.w[0]])}${R.w.length < 2 && pariT(R, R.w[0]) ? ', e meno tempo degli altri' : ''}`, 'mu')}</div>`
+      : big('Non ha vinto nessuno', 'l')
   }${nota}${ordineT(R).length > 1 ? classT(R) : ''}${again('Altra partita')}`;
+// chi legge le domande: uno degli altri, meglio se con il telefono acceso
+const chiLegge = (R, no) => {
+  const L = here().filter(p => !no.includes(p.id)),
+    con = L.filter(p => tel(p.id) && !Tel.perso(p));
+  return fair(R.g, con.length ? con : L);
+};
+// chi legge segna dal computer: non ha il telefono, oppure hanno toccato «Fai da qui»
+const segnaQui = (R, f) => R.qui === R.quiK || !attivo(P(f?.su[0]));
 // dove sono le domande: sul telefono di chi legge, o su quello che gli hanno prestato
 const leggeView = (R, f) =>
   f ? avviso(f.presta ? `Domande e risposte arrivano sul telefono di <b>${N(f.presta)}</b>: passalo a ${N(R.ps[0])}` : `Domande e risposte sono solo sul telefono di <b>${N(R.ps[0])}</b>`, 'smartphone') : '';
@@ -40,5 +49,5 @@ const classTMio = (R, id) => {
   if (R.s !== 9) return null;
   const io = T(id) ? id : R.aSq ? P(id)?.team : id;
   if (R.w.includes(io) || !(io in R.pt)) return finita(R.w, io);
-  return [`${postoT(R, io)}° con ${punti(R.pt[io])}`, R.w.length ? `Vince ${names(R.w)}.` : ''];
+  return [`${postoT(R, io)}° con ${puntiT(R, R.pt[io])}`, R.w.length ? `Vince ${names(R.w)}.` : ''];
 };

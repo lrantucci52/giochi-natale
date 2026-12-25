@@ -48,12 +48,6 @@ const rafPesca = k => {
   S.used.raffica.push(...L);
   return L;
 };
-const rafLegge = R => {
-  const no = rafPersone(R),
-    L = here().filter(p => !no.includes(p.id)),
-    con = L.filter(p => tel(p.id) && !Tel.perso(p));
-  return fair('raffica', con.length ? con : L);
-};
 // a chi tocca adesso: chi ha giocato meno turni, nell’ordine estratto all’inizio
 const rafDopo = R => {
   const L = rafLati(R);
@@ -63,7 +57,7 @@ const rafDopo = R => {
 const rafNuovo = R => {
   Object.assign(R, { chi: rafDopo(R), s: 0, cat: null, L: [], e: [], coda: [], prima: null, scorsa: null, spin: 1, pre: null, resto: 0, cam: null });
   R.q++;
-  R.ps = [rafLegge(R)];
+  R.ps = [chiLegge(R, rafPersone(R))];
   rafTavola(R);
 };
 const rafPunti = R => R.e.filter(x => x === 'si').length - (R.meno ? R.e.filter(x => x === 'no').length : 0);
@@ -178,7 +172,7 @@ G.raffica = {
       return `${chi}${nome}${cast(['Legge'])}${leggeView(R, rafPorta(R))}${btn('rafVia', R.resto ? 'Si riprende' : `Via, ${aParole(tempoDi('raffica'))}`, 'pri')}${R.resto ? '' : btn('rafAltra', 'Cambia categoria', 'sm')}`;
     if (R.s === 1) return `${chi}${nome}${count()}`;
     if (R.s === 2)
-      return `<div class="rafturno">${chi}${nome}</div>${time()}${rafRiga(R)}${R.scorsa == null ? mid(`Legge <b>${N(R.ps[0])}</b>`, 'mu') : rafScritta(R, R.scorsa)}${row(btn('rafE1', 'Giusta', 'ok', 'si'), btn('rafE1', 'Sbagliata', '', 'no'), R.coda.length > 1 ? btn('rafE1', 'Passo', '', 'passo') : '', R.prima ? altro(btn('rafU', ico('undo-2') + 'Annulla l’ultima', 'sm')) : '')}`;
+      return `<div class="rafturno">${chi}${nome}</div>${time()}${rafRiga(R)}${R.scorsa == null ? mid(`Legge <b>${N(R.ps[0])}</b>`, 'mu') : rafScritta(R, R.scorsa)}${row(btn('rafE1', 'Giusta', 'ok', 'si'), btn('rafE1', 'Sbagliata', '', 'no'), R.coda.length > 1 ? btn('rafE1', 'Passo', '', 'passo') : '', R.prima && segnaQui(R, rafPorta(R)) ? altro(btn('rafU', ico('undo-2') + 'Annulla l’ultima', 'sm')) : '')}`;
     const restano = rafRestano(R);
     return `<div class="rafturno">${chi}<p class="rafvoto"><b>${rafPunti(R)}</b> ${R.meno ? (rafPunti(R) === 1 ? 'punto' : 'punti') : `su ${R.L.length}`}</p></div><div class="raflista">${R.L.map((i, k) => {
       const x = TESTI.raffica[i];
@@ -262,7 +256,7 @@ G.raffica = {
       if (R.s > 0) basta(R);
       R.s = 0;
       R.pre = R.cam = null;
-      R.ps = [rafLegge(R)];
+      R.ps = [chiLegge(R, rafPersone(R))];
     }
   },
 };

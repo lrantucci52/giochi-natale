@@ -191,6 +191,17 @@ module.exports = () => {
             })),
           )
         : [],
+    // le domande non ancora sentite le vede solo chi legge
+    rovescio: R =>
+      R.s < 3
+        ? R.L.slice(R.top + (R.giu.includes(R.top) ? 1 : 0)).flatMap(i =>
+            ['t', 'c', 'x'].map(c => ({
+              che: { t: 'la domanda', c: 'la risposta giusta', x: 'la risposta sbagliata' }[c],
+              vede: rovPorta(R)?.su || [],
+              fa: () => testo(TESTI.rovescio[i], c),
+            })),
+          )
+        : [],
     mimi: R =>
       R.s < 3
         ? parola(
