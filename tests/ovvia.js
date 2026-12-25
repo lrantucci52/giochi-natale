@@ -205,7 +205,7 @@ const T = (n, c, x = '') => {
   R = await giu();
   T('sfida a vuoto: provano quelli dopo', R.s === 'sfida' && R.d.giro === 1 && R.d.tur === a);
   await dice(-1);
-  await dice(4);
+  await dice(1);
   T('e vince il primo che ne trova una', (await giu()).d.vin === z);
   await J(z => {
     S.R.pt[z] = 290;

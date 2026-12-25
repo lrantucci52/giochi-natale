@@ -129,7 +129,7 @@ TESTI.sintonia = [
   {"a": "Difetto adorabile", "b": "Difetto insopportabile", "l": "s"},
   {"a": "Innocente", "b": "Sconcio", "l": "h"},
   {"a": "Spegne la voglia", "b": "Accende la voglia", "l": "h"},
-  {"a": "Posto romantico per farlo", "b": "Posto assurdo per farlo", "l": "h"},
+  {"a": "Posto romantico per fare sesso", "b": "Posto assurdo per fare sesso", "l": "h"},
   {"a": "Poco sexy", "b": "Molto sexy", "l": "h"},
   {"a": "Da santi", "b": "Da peccatori", "l": "h"},
   {"a": "Si fa da sobri", "b": "Si fa solo da ubriachi", "l": "h"},
