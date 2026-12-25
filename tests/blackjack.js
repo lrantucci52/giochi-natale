@@ -256,6 +256,13 @@ const T = (n, c, x = '') => {
     (await assic({ mani: ['A K'], banco: 'A K' }, 1)) === '100 1100' &&
       (await assic({ mani: ['A K'], banco: 'A 8' }, 1)) === '100 1100',
   );
+  T(
+    'blackjack con tutte le fiches puntate: la vincita sicura si può prendere lo stesso',
+    (await assic({ mani: ['A K'], banco: 'A K', bet: [1000] }, 1)) === '1000 2000' &&
+      (await assic({ mani: ['A K'], banco: 'A 8', bet: [1000] }, 1)) === '1000 2000' &&
+      (await assic({ mani: ['A K'], banco: 'A 8', bet: [1000] }, 0)) === '1500 2500' &&
+      (await assic({ mani: ['K 9'], banco: 'A 8', bet: [1000] }, 1)) === 'niente assicurazione',
+  );
   T('l’assicurazione c’è solo con un asso', (await assic({ mani: ['K 9'], banco: 'K A' }, 1)) === 'niente assicurazione');
   // resa e regole di gioco
   T('la resa non c’è se non si sceglie', await R(() => !bjPuo(ora(via({ mani: ['K 6'], banco: '10 7' }))).resa));
@@ -417,12 +424,13 @@ const T = (n, c, x = '') => {
   // Dora non ha il telefono: punta sulla TV, dove non c'è niente di segreto
   T('chi è senza telefono punta sulla TV', await fino(() => document.querySelectorAll('[data-a=bjF]').length === 4));
   await p.click('[data-a=bjF][data-v="50"]');
-  await p.click('[data-a=bjM]');
+  // il mazzo si prepara prima della conferma, che fa partire le carte
   await J(() => {
     const R = S.R,
       seq = [...carte('8 A K 7'), ...carte('10'), ...carte('8 K 9 6'), ...carte('5'), ...carte('3 K 9 8 K 9')];
     R.mz = [...R.mz.slice(0, 100), ...seq.reverse()];
   });
+  await p.click('[data-a=bjM]');
   await p.clock.runFor(1500);
   await fino(() => S.R.p === 'dai');
   await p.clock.runFor(4500);
@@ -468,9 +476,13 @@ const T = (n, c, x = '') => {
   T('chi è senza telefono gioca dalla TV', await fino(() => S.R.t === 3 && !!document.querySelector('[data-a=bjC]')));
   await p.screenshot({ path: OUT + 'blackjack_tv.png' });
   await p.click('[data-a=bjC]');
-  await p.clock.runFor(1500);
+  // a piccoli passi: il pagamento nelle prove dura mezzo secondo
+  const passi = async f => {
+    for (let i = 0; i < 90 && !(await J(f)); i++) await p.clock.runFor(100);
+  };
+  await passi(() => S.R.scop);
   T('il banco scopre la carta', await fino(() => S.R.scop && ['banco', 'paga'].includes(S.R.p)));
-  for (let i = 0; i < 6 && (await J(() => S.R.p === 'banco')); i++) await p.clock.runFor(1500);
+  await passi(() => S.R.p === 'paga');
   T('si paga', await fino(() => S.R.p === 'paga'), await J(() => S.R.p));
   await F[1].waitForFunction(() => /Hai vinto|Pari|Hai perso/.test(m.innerText));
   T(

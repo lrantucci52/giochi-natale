@@ -1133,9 +1133,10 @@ const blackjack = () => {
       if (io.map(h => h.i).join() !== punta.flatMap((x, i) => (x ? [i] : [])).join()) male('chi gioca la mano', dove);
       const su = R.bn[0],
         bjb = re.cop && ventuno(R.bn),
-        ass = Array(n).fill(0);
+        ass = Array(n).fill(0),
+        pari = new Set();
       G.blackjack.end(R);
-      if ((R.p === 'assic') !== (num(su) === 0 && io.some(h => fi[h.i] >= h.b / 2)))
+      if ((R.p === 'assic') !== (num(su) === 0 && io.some(h => fi[h.i] >= h.b / 2 || (!re.pg && ventuno(h.c)))))
         male('assicurazione solo con un asso', { su: num(su), p: R.p });
       if (R.p === 'assic') {
         io.forEach(h => {
@@ -1144,6 +1145,9 @@ const blackjack = () => {
             ass[h.i] = h.b / 2;
             fi[h.i] -= h.b / 2;
             visto('assicurazione');
+          } else if (si && !re.pg && ventuno(h.c)) {
+            pari.add(h.i);
+            visto('blackjack sicuro senza altre fiches');
           }
           bjAssicura(R, h.i, si);
         });
@@ -1241,6 +1245,9 @@ const blackjack = () => {
         else if (h.fine === 'resa') {
           che = 'resa';
           torna = h.b / 2;
+        } else if (pari.has(h.i) && nat(h)) {
+          che = 'blackjack';
+          torna = h.b * 2;
         } else if (ventuno(B)) {
           if (nat(h)) {
             che = 'pari';

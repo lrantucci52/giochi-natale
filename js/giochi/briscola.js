@@ -429,6 +429,7 @@ G.briscola = {
   },
   tel: (R, id) => prestito(R, id, i => briTel(R, i)),
   uscito: tavUscito,
+  decide: ['tira'],
   senza: R => R.p === 'tira' && toccaT(R),
   end: R => {
     if (R.p === 'tira') {

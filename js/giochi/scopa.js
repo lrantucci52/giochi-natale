@@ -619,6 +619,7 @@ const scoGioco = {
   dopo: R => Panno.monta(R),
   tel: (R, id) => prestito(R, id, i => scoTel(R, i)),
   uscito: tavUscito,
+  decide: ['tira'],
   senza: R => R.p === 'tira' && toccaT(R),
   end: R => {
     if (R.p === 'presa') return scoRaccogli(R);

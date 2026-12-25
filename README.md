@@ -79,7 +79,12 @@ i passo si scelgono (`passiOpz`), i giochi a risposte singole possono far rispon
 
 ## Come si parlano TV e telefoni
 
-Non c'è un server nostro. TV e telefoni si scambiano messaggi su server MQTT pubblici e gratuiti, usati tutti insieme:
+Il nostro punto di collegamento è `server/worker.js` (Cloudflare Workers): ogni serata ha una stanza, che passa i messaggi
+e non li legge né li salva. Dorme quando nessuno parla, quindi resta nel piano gratuito. Se non risponde ci sono sempre i server pubblici.
+Prova in locale: `npx wrangler dev --port 8426`, poi le solite prove con `SERVER=ws://127.0.0.1:8426/mqtt/`.
+Lo stesso progetto serve anche il sito; quello che non va pubblicato è in `.assetsignore`.
+
+La riserva: TV e telefoni si scambiano gli stessi messaggi su server MQTT pubblici e gratuiti, usati tutti insieme:
 ne basta uno acceso. I messaggi sono cifrati con il codice del QR; in più ogni telefono ha una chiave sua, quindi ruoli e voti
 non li può leggere nessun altro telefono. La TV comanda: tiene lo stato, manda a ogni telefono solo quello che deve vedere,
 e ripete finché il telefono non conferma. Se i server non rispondono si gioca comunque dalla TV.
@@ -115,6 +120,7 @@ node tests/blackjack.js                      Blackjack: ogni regola e variante, 
 node tests/burraco.js                        Burraco: giochi validi, pozzetti, chiusura, conto, 600 partite con un arbitro a parte, telefoni, misure
 node tests/mazzi.js                          Giochi di carte uno dopo l'altro sullo stesso telefono: ogni carta è del mazzo giusto
 node tests/posti.js                          Poker e blackjack a tavolo pieno: nessuno copre il vicino
+node tests/senza-telefono.js                 Carte in mano e nessun telefono da passare: la partita aspetta, e riprende dal turno di prima
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/arbitro-poker.js 40 · arbitro-scopa.js 200 · arbitro-burraco.js 200    un arbitro a parte rifà ogni conto e lo confronta con il sito
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure

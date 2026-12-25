@@ -86,18 +86,22 @@ setInterval(() => {
     }
   const L = attesi(),
     R = S.view === 'game' && S.R,
-    m =
-      L.map(p => p.id).join() +
-      '|' +
-      S.people.filter(Tel.perso).length +
-      '|' +
+    // ai tavoli di carte si aspetta anche un telefono da passare a chi tocca
+    mano = !!R && R.s === 'gioco' && manoFerma(R),
+    m = [
+      L.map(p => p.id).join(),
+      S.people.filter(Tel.perso).length,
       Tel.aspettano()
         .map(x => x[0])
-        .join();
-  if (R && L.length && R.end) {
+        .join(),
+      mano,
+    ].join('|');
+  if (R && (L.length || mano) && R.end) {
     stop();
-    R.att = 1;
-  } else if (R?.att && !L.length) {
+    R.att = mano ? 2 : 1;
+  } else if (R?.att && !L.length && !mano) {
+    // il telefono è appena arrivato: il tempo di passarlo
+    if (R.att > 1 && R.rest != null) R.rest = Math.max(R.rest, 15000);
     R.att = 0;
     if (!side && !shotOn && !R.man2) play();
     aggiorna();

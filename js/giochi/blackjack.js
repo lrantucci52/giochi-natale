@@ -46,6 +46,7 @@ const bjPunta = R => {
   R.k = -1;
   R.as = R.po.map(() => 0);
   R.asv = null;
+  R.pari = {};
   R.bet = R.po.map(() => null);
   R.presta = [];
   R.tvp = 0;
@@ -97,8 +98,11 @@ const bjDai = R => {
   clock(calm ? 0.2 : n * bjPasso(R) + 0.9);
 };
 const bjPasso = R => Math.min(0.24, 2.6 / (R.mn.length * 2 + 2));
+const bjSicura = (R, i) => !R.re.pg && R.mn.some(h => h.i === i && bjNat(h));
 const bjAssic = R => {
-  R.as = R.po.map((id, i) => (R.bet[i] && !robot(id) && R.fi[i] >= R.bet[i] / 2 ? null : 0));
+  // con un blackjack pagato 3 a 2 la vincita sicura si può prendere anche senza altre fiches: R.pari la segna
+  R.pari = {};
+  R.as = R.po.map((id, i) => (R.bet[i] && !robot(id) && (R.fi[i] >= R.bet[i] / 2 || bjSicura(R, i)) ? null : 0));
   if (Francese.num(R.bn[0]) !== 1 || !R.as.includes(null)) return bjGuarda(R);
   R.p = 'assic';
   R.mosse++;
@@ -106,7 +110,11 @@ const bjAssic = R => {
 };
 const bjAssicura = (R, i, si) => {
   if (R.p !== 'assic' || R.as[i] !== null) return;
-  R.as[i] = si ? R.bet[i] / 2 : 0;
+  if (si && R.fi[i] < R.bet[i] / 2) {
+    if (!bjSicura(R, i)) return;
+    R.pari[i] = 1;
+  }
+  R.as[i] = si && !R.pari[i] ? R.bet[i] / 2 : 0;
   R.fi[i] -= R.as[i];
   R.mosse++;
   if (si) tintin(1);
@@ -232,6 +240,7 @@ const bjEsito = (R, h) => {
     n = bjTot(h.c).n;
   if (n > 21) return ['sballa', 0];
   if (h.st === 'resa') return ['resa', h.b / 2];
+  if (R.pari?.[h.i] && bjNat(h)) return ['blackjack', h.b * 2];
   if (bjBanco21(R)) return bjNat(h) ? ['pari', h.b] : ['persa', 0];
   if (bjNat(h)) return ['blackjack', h.b + bjPremio(R, h.b)];
   if (b > 21 || n > b) return ['vinta', h.b * 2];
@@ -539,7 +548,7 @@ const bjLato = R => {
     mano = mid(`Mano ${R.giro + 1} di ${R.giri}`, 'mu');
   if (R.s === 'fine') {
     const v = R.vince;
-    return `${big(v == null ? 'Vince il banco!' : Array.isArray(v) ? `Pari tra ${names(v.map(i => R.po[i]))}` : `Vince ${N(R.po[v])}!`, 'l')}${bjClassifica(R)}${R.pr.some(x => x) ? mid('Tolte le fiches avute in prestito', 'mu') : ''}${tavFine(R)}`;
+    return `${big(v == null ? 'Vince il banco!' : Array.isArray(v) ? `Pari tra ${NN(v.map(i => R.po[i]))}` : `Vince ${N(R.po[v])}!`, 'l')}${bjClassifica(R)}${R.pr.some(x => x) ? mid('Tolte le fiches avute in prestito', 'mu') : ''}${tavFine(R)}`;
   }
   if (R.p === 'inizio')
     return `${big(`${R.dote} fiches a testa`, 'l')}${mid('Vince chi ne ha di più dopo l’ultima mano.', 'mu')}`;
@@ -570,7 +579,7 @@ const bjLato = R => {
       i = R.po.indexOf(tv);
     return `<div class="tavturno"><p><small>Il banco ha un asso</small><b>Assicurazione?</b></p>${orologio}</div>${mid('Metà puntata: se il banco ha blackjack rende il doppio.', 'mu')}${
       tv
-        ? `${mid(`<b>${N(tv)}</b>`)}${row(btn('bjA', `Sì, ${R.bet[i] / 2}`, '', `${i}|1`), btn('bjA', 'No', 'pri', `${i}|0`))}`
+        ? `${mid(`<b>${N(tv)}</b>`)}${row(btn('bjA', bjSicura(R, i) ? `${R.bet[i]} sicuri` : `Sì, ${R.bet[i] / 2}`, '', `${i}|1`), btn('bjA', bjSicura(R, i) ? 'Rischio' : 'No', 'pri', `${i}|0`))}`
         : L.length
           ? chi(L)
           : ''
@@ -812,7 +821,7 @@ G.blackjack = {
     if (!M.length) return attendi('Hai finito le fiches', 'Guarda la TV.');
     if (R.p === 'assic' && R.as[i] === null) {
       // chi ha blackjack e si assicura vince la puntata comunque vada: al casinò si chiama pagamento alla pari
-      const ho = bjNat(M[0]) && !R.re.pg;
+      const ho = bjSicura(R, i);
       return {
         ...base,
         k: `ba${R.id}.${R.nr}`,
