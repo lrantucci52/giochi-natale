@@ -220,6 +220,11 @@
 .grandi .tile b {
   font-size: 1.5rem;
 }
+/* un nome lungo resta su una riga, come gli altri */
+.grandi .tile b.lungo {
+  font-size: 1.32rem;
+  letter-spacing: -0.035em;
+}
 .grandi.n3 .tile small,
 .grandi.n4 .tile small,
 .grandi.n5 .tile small,

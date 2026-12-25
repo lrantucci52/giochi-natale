@@ -19,8 +19,36 @@ const names = ids => lista(ids.map(name)),
 const punti = n => n + (Math.abs(n) === 1 ? ' punto' : ' punti');
 const say = m => {
   $('#msg').textContent = conD(m);
+  msgPosto();
   clearTimeout(msgT);
-  msgT = setTimeout(() => ($('#msg').textContent = ''), 3600);
+  msgT = setTimeout(() => {
+    $('#msg').textContent = '';
+    msgPosto();
+  }, 3600);
+};
+// l’avviso sta tra il titolo e i pulsanti in alto, senza coprirli. Se lo spazio non basta lascia il posto la riga sotto il titolo, e poi va su due righe
+const msgPosto = () => {
+  const m = $('#msg'),
+    top = $('#top'),
+    h = top.querySelector('h1'),
+    tasto = top.querySelector('button');
+  m.style.left = m.style.maxWidth = '';
+  top.classList.remove('zitta');
+  if (!m.textContent || side || !h || !tasto || innerWidth < 1000) return;
+  const destra = n => {
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      return r.getBoundingClientRect().right + 14;
+    },
+    fine = tasto.getBoundingClientRect().left - 14;
+  let da = destra(h);
+  if (da + m.offsetWidth > fine) {
+    da = destra(h.firstChild);
+    top.classList.add('zitta');
+    m.style.maxWidth = `${fine - da}px`;
+  }
+  const mezzo = m.offsetWidth / 2;
+  m.style.left = `${Math.min(fine - mezzo, Math.max(da + mezzo, innerWidth / 2))}px`;
 };
 // un'immagine che non ha ancora nessuno
 const avLibero = () => Avatar.caso(S.people.map(p => p.av));

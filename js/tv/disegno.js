@@ -147,6 +147,7 @@ const ridisegna = (from, leggero) => {
   metti($('#nav'), S.view === 'game' ? sottoView() : nav, leggero);
   R = S.R;
   metti($('#top'), topView(), leggero);
+  msgPosto();
   metti($('#occhio'), occhioView(), leggero);
   entraTutto(R, leggero);
   const ferma = pausaView();

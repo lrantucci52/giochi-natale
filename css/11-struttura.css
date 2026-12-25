@@ -39,6 +39,9 @@ body {
 .top h1.muto {
   visibility: hidden;
 }
+.top.zitta h1 small {
+  visibility: hidden;
+}
 .top h1 small {
   display: block;
   font-size: 1rem;
