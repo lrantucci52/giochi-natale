@@ -25,7 +25,7 @@ G.bomba = {
   how: [
     'La TV dà una categoria. Chi ha la bomba dice una cosa di quella categoria e la passa.',
     'Con i telefoni la bomba salta da uno schermo all’altro: dilla ad alta voce, poi tocca «Passa». Senza telefoni passatevi un mandarino.',
-    'Non si ripete una parola già detta. Se gli altri non la accettano, te la ripassano.',
+    'Non si ripete una parola già detta. Se gli altri non la accettano, ne dici un’altra.',
     'Il tempo è segreto, ma il ticchettio accelera. Chi ha la bomba in mano al botto perde 1 punto.',
   ],
   telefoni: 1,

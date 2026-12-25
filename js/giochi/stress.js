@@ -1,4 +1,13 @@
 // Gioco: Stress quiz. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/stress.js.
+// R.ps chi risponde, chi disturba e, se c'è un altro telefono, chi fa le domande. Con R.tutti (S.strT) disturbano tutti gli altri: R.ps ha solo
+// chi risponde e chi fa le domande.
+const strGiu = R => R.ps[R.tutti ? 1 : 2],
+  strContro = R =>
+    R.tutti
+      ? here()
+          .map(p => p.id)
+          .filter(i => !R.ps.includes(i))
+      : [R.ps[1]];
 G.stress = {
   n: 'Stress quiz',
   min: 2,
@@ -10,10 +19,28 @@ G.stress = {
   how: [
     '5 domande facili in {tempo}. Se c’è un giudice con il telefono, le legge e segna lui le risposte.',
     'Chi disturba può parlare, cantare, fare domande. Non può toccare né urlare nelle orecchie.',
-    '4 o 5 giuste: 2 punti. 3 giuste: 1 punto. 2 o meno: 2 punti a chi disturba.',
+    '4 o 5 giuste: 2 punti. 3 giuste: 1 punto. 2 o meno: 2 punti a chi disturba. Se disturbano tutti, 1 a testa.',
   ],
+  opz: () =>
+    here().length > 3
+      ? [
+          inFondo([
+            'Chi disturba',
+            S.strT ? 'Tutti insieme. Con 2 giuste o meno, 1 punto a testa a chi disturba' : 'Uno solo, estratto a caso',
+            seg(
+              'strT',
+              [
+                [0, 'Uno'],
+                [1, 'Tutti'],
+              ],
+              S.strT,
+            ),
+          ]),
+        ]
+      : [],
   init: R => {
-    R.ps = draw('stress', 2);
+    R.tutti = S.strT && here().length > 3 ? 1 : 0;
+    R.ps = draw('stress', R.tutti ? 1 : 2);
     const j = conTel(here()).filter(p => !R.ps.includes(p.id));
     if (j.length) R.ps.push(fair('stressG', j));
     R.qs = Array.from({ length: 5 }, () => deal('stress'));
@@ -23,15 +50,17 @@ G.stress = {
   view: R => {
     const q = i => TESTI.stress[R.qs[i]];
     return R.s === 0
-      ? `${cast(['Risponde', 'Disturba', ...(R.ps[2] ? ['Fa le domande'] : [])])}${btn('timer', `Via, ${aParole(tempoDi('stress'))}`, 'pri', tempoDi('stress'))}`
+      ? `${cast(['Risponde', ...(R.tutti ? [] : ['Disturba']), ...(strGiu(R) ? ['Fa le domande'] : [])])}${R.tutti ? mid('Tutti gli altri disturbano') : ''}${btn('timer', `Via, ${aParole(tempoDi('stress'))}`, 'pri', tempoDi('stress'))}`
       : R.s === 1
         ? `${time()}${card(esc(q(R.k).t))}${row(btn('stress', 'Giusta', 'ok', 1), btn('stress', 'Sbagliata', '', 0))}<p class="rule">Domanda ${R.k + 1} di 5${R.k ? `. La risposta di prima era: ${esc(q(R.k - 1).c)}` : ''}</p>`
-        : `${mid(R.s === 2 ? (tel(R.ps[2]) ? `Controllate: se una è sbagliata la corregge ${N(R.ps[2])}` : 'Controllate: toccate per correggere') : `${R.ok.length} ${R.ok.length === 1 ? 'giusta' : 'giuste'} su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
+        : `${mid(R.s === 2 ? (tel(strGiu(R)) ? `Controllate: se una è sbagliata la corregge ${N(strGiu(R))}` : 'Controllate: toccate per correggere') : `${R.ok.length} ${R.ok.length === 1 ? 'giusta' : 'giuste'} su 5`)}<div class="lista" style="max-width:60rem">${R.qs.map((_, i) => `<div><span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
   },
   tel: (R, id) => {
-    const [a, b, g] = R.ps,
+    const a = R.ps[0],
+      b = strContro(R),
+      g = strGiu(R),
       q = i => TESTI.stress[R.qs[i]];
-    if (R.s > 2 || !R.ps.includes(id)) return null;
+    if (R.s > 2 || (!R.ps.includes(id) && !b.includes(id))) return null;
     if (id !== g) {
       if (R.s === 2) return null;
       return id === a
@@ -44,7 +73,7 @@ G.stress = {
         'timer',
         tempoDi('stress'),
         'Fai le domande tu',
-        `Leggi, ${name(a)} risponde e tu segni. ${name(b)} disturba.`,
+        `Leggi, ${name(a)} risponde e tu segni. ${R.tutti ? 'Gli altri disturbano' : `${names(b)} disturba`}.`,
       );
     if (R.s === 2)
       return {
@@ -78,6 +107,9 @@ G.stress = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  strT: v => {
+    S.strT = +v;
+  },
   stress: v => {
     const R = S.R;
     if (+v) {
@@ -93,7 +125,7 @@ Object.assign(ACT, {
   stressP: () => {
     const R = S.R,
       n = R.ok.length;
-    award([n > 2 ? [R.ps[0], n > 3 ? 2 : 1] : [R.ps[1], 2]]);
+    award(n > 2 ? [[R.ps[0], n > 3 ? 2 : 1]] : strContro(R).map(i => [i, R.tutti ? 1 : 2]));
     R.s = 3;
   },
 });

@@ -3,12 +3,14 @@
 // STACCA=1: ogni tanto un telefono si scollega davvero a metà partita e poi rientra; a volte si va avanti sulla TV, a volte lo si aspetta.
 // COMANDI=1: il computer non si tocca mai. Il gioco si apre, si imposta (tutte le scelte), si avvia e si finisce dai comandi sul telefono
 // dell'admin e del co-admin; un pulsante che si può premere solo dal computer è un errore.
+// DUE=1: da ogni telefono giocano in due, e se lo passano (in tutto TEL × 2 + VOCE persone).
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
   fs = require('fs');
 const { err, note, NOMI, att } = L;
 const NT = +process.env.TEL || 0,
   NV = +process.env.VOCE || 0,
+  DUE = !!process.env.DUE,
   GIOCHI = (process.env.G || '').split(',').filter(Boolean),
   GIRI = +process.env.GIRI || 3,
   OUT = process.env.OUT || __dirname + '/out/foto';
@@ -27,7 +29,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   const cod = await p.evaluate(() => S.net.codice);
   const tel = [];
   for (let i = 0; i < NT; i++) {
-    tel.push(await L.phone(b, cod, NOMI[i]));
+    tel.push(await L.phone(b, cod, NOMI[i], DUE ? { due: NOMI[NT + i] } : {}));
   }
   for (let i = 0; i < NV; i++) {
     await p.evaluate(
@@ -35,10 +37,10 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         entra(n, false);
         render();
       },
-      NOMI[NT + i],
+      NOMI[NT * (DUE ? 2 : 1) + i],
     );
   }
-  for (let k = 0; k < 80 && (await p.evaluate(() => S.people.length)) < NT + NV; k++) await att(300);
+  for (let k = 0; k < 80 && (await p.evaluate(() => S.people.length)) < NT * (DUE ? 2 : 1) + NV; k++) await att(300);
   console.log('dentro', await p.evaluate(() => [S.people.length, conTel(here()).length, Tel.su]));
   await p.screenshot({ path: OUT + '/entra.png' });
   if (process.env.GUIDA) await require('./guida').inizio({ b, p, tel, cod });
@@ -798,7 +800,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
         if (seq.at(-1) !== s) seq.push(s);
         if (x === 'attesa') {
-          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200, schedina: 200 }[g] || 60)) {
+          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200, schedina: 200 }[g] || 60) * (DUE ? 5 : 1)) {
             for (const [i, f] of tel.entries())
               if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(await f.innerText('#m')))
                 await f.screenshot({ path: `${OUT}/fermo${i}.png` });
@@ -874,6 +876,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         .map(x => `${x[0]} ${x[1]}`)
         .join(', '),
     );
+  if (DUE) {
+    const spenti = new Set();
+    for (const f of tel) Object.keys(await f.evaluate(() => window.__spenti)).forEach(x => spenti.add(x));
+    console.log('linguetta spenta:\n  ' + [...spenti].sort().join('\n  '));
+  }
   console.log('ERRORI', err.length);
   await b.close();
 })().catch(e => {

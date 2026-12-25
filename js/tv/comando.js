@@ -157,6 +157,12 @@ const Comando = {
       if (e.matches(c)) return k;
     return 'c';
   },
+  // la domanda scritta sulla TV sopra ai pulsanti («Chi l’ha detto per primo?»): senza, sul telefono si leggerebbero solo i nomi
+  domanda(casa) {
+    const e = casa.previousElementSibling,
+      t = e && !e.querySelector('[data-a]') && e.textContent.trim();
+    return t && t.endsWith('?') && t.length < 60 ? t : undefined;
+  },
   // { k la schermata, t che cosa c'è sulla TV, v i gruppi: { t, s, q, L: [[tipo, a, v, testo, acceso, sotto]] } }
   schermata() {
     const L = [],
@@ -185,7 +191,7 @@ const Comando = {
         L.push({
           t: chi
             ? persA && name(persA)
-            : (tit && (tit.querySelector?.('b')?.textContent || tit.firstChild?.textContent)) || undefined,
+            : (tit && (tit.querySelector?.('b')?.textContent || tit.firstChild?.textContent)) || Comando.domanda(casa),
           q: riga?.querySelector('.quanti')?.textContent,
           L: [],
         });
@@ -214,7 +220,7 @@ const Comando = {
           ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sul computer è aperto un pannello.'
           : S.view === 'game' && S.R?.sqv
             ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
-            : undefined,
+            : app.querySelector('.scambi')?.textContent,
       // le griglie grandi (battaglia navale) si toccano sulla TV o hanno già la loro schermata
       v: fi ? [{ L: [['p', 'chiudiF', '', 'Chiudi la finestra', 0, 0]] }] : L.filter(x => x.L.length <= 45),
     };

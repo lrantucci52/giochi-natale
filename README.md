@@ -129,8 +129,10 @@ node tests/posti.js                          Poker e blackjack a tavolo pieno: n
 node tests/senza-telefono.js                 Carte in mano e nessun telefono da passare: la partita aspetta, e riprende dal turno di prima
 node tests/prestito.js                       Telefono dell’admin in mano a un altro: niente Comandi. Pagina dall’alto, testo a metà, codice sbagliato
 node tests/ripresa.js                        «Serata di prima» e copia su file: telefoni ai loro posti, il tempo va avanti
+node tests/profili.js                        Due persone sullo stesso telefono: voti, carte, segreti divisi, il telefono scarico che torna
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/arbitro-poker.js 40 · arbitro-scopa.js 200 · arbitro-burraco.js 200    un arbitro a parte rifà ogni conto e lo confronta con il sito
+node tests/arbitro-voti.js 100                i giochi a voto e a punti: 20 giochi, voti a caso, conti rifatti dal regolamento; estrazioni, sorsi e tempo per decidere
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
@@ -145,6 +147,7 @@ node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti 
 node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
+node tests/velocita.js                       tempi di apertura e di disegno su computer e telefoni lenti, animazioni, memoria
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out

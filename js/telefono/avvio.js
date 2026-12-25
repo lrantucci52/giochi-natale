@@ -33,6 +33,8 @@ const avvio = async () => {
     if (visto && !document.hidden && Date.now() - Math.max(visto, provato) > 12000) risveglia();
     if (attesa && Date.now() - attesa.da > 1800) {
       attesa.da = Date.now();
+      // una risposta che la TV non conferma: forse il collegamento è morto, non si aspetta il prossimo segno di vita
+      if (Date.now() - provato > 6000) risveglia();
       manda({ t: attesa.t, k: attesa.k, v: attesa.v });
     }
     if (salto && Date.now() - salto.da > 1800) mandaSalto();
@@ -82,5 +84,5 @@ addEventListener('pointerdown', () => {
   if (!blocco || blocco.released) luce();
 });
 addEventListener('hashchange', () => location.reload());
-avvio();
-Visite.conta('telefono');
+if (!Profili.avvia()) avvio();
+if (!dentro) Visite.conta('telefono');

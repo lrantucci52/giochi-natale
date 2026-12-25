@@ -119,7 +119,7 @@ module.exports = () => {
             {
               che: 'se la frase è vera',
               vede: R.ps,
-              fa: r => (r.ver = !r.ver),
+              fa: r => (r.ver = r.tre ? (r.ver % 3) + 1 : !r.ver),
             },
           ]
         : [],
@@ -186,7 +186,7 @@ module.exports = () => {
       R.s < 2
         ? R.qs.slice(R.s ? R.k : 0).map(i => ({
             che: 'la risposta',
-            vede: R.ps.slice(2),
+            vede: R.ps.slice(R.tutti ? 1 : 2),
             fa: () => testo(TESTI.stress[i], 'c'),
           }))
         : [],

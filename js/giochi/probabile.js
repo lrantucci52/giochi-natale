@@ -17,8 +17,8 @@ G.probabile = {
     'Chi è primo ha {tempo} per difendersi.',
     '1 punto a chi ha votato la persona più votata, 2 se quella persona si è votata da sola.',
   ],
-  opz: () =>
-    anyTel()
+  opz: () => [
+    ...(anyTel()
       ? [
           [
             'Il voto',
@@ -33,7 +33,9 @@ G.probabile = {
             ),
           ],
         ]
-      : [],
+      : []),
+    sorsoOpz('probabile', 'Chi è primo', 'Un sorso a chi prende più voti, se ha scelto di bere'),
+  ],
   frasi: {
     inizio: 'Chi è più probabile che',
     togli: /^(chi è più probabile\s+)?(che\s+)?/i,
@@ -68,11 +70,16 @@ G.probabile = {
     const fine = `${again()}${S.frasi.length > 2 ? btn('probR', ico('trophy') + 'Il riepilogo', 'sm') : ''}`;
     if (!R.top.length) return `${testa}${big('Nessun voto')}${fine}`;
     return R.ct
-      ? `${testa}<div class="verdetto"><div class="eletto"><div class="facce f${Math.min(R.top.length, 3)}">${R.top.slice(0, 3).map(av).join('')}</div><p class="big ${R.top.length > 1 ? 'l' : ''}">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${probChi(R)}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
-      : `${testa}${big(NN(R.top))}${difesa(R)}${fine}`;
+      ? `${testa}<div class="verdetto"><div class="eletto"><div class="facce f${Math.min(R.top.length, 3)}">${R.top.slice(0, 3).map(av).join('')}</div><p class="big ${R.top.length > 1 ? 'l' : ''}">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${probChi(R)}${sorsoView(R, R.top)}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
+      : `${testa}${big(NN(R.top))}${sorsoView(R, R.top)}${difesa(R)}${fine}`;
   },
   mio: (R, id) =>
-    R.s === 4 && R.top.includes(id) ? ['Hanno scelto te!', R.end || R.rest != null ? 'Difenditi ad alta voce.' : ''] : null,
+    R.s === 4 && R.top.includes(id)
+      ? [
+          'Hanno scelto te!',
+          [R.end || R.rest != null ? 'Difenditi ad alta voce.' : '', sorsoTel(R, R.top, id)].filter(Boolean).join('\n'),
+        ]
+      : null,
   chiuso: (R, b) => {
     R.ct = conta(b);
     R.vt = b.v;

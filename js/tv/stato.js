@@ -146,7 +146,10 @@ const fresh = () => ({
   ok: {}, // chi dà l'ok alle risposte a voce, gioco per gioco (js/tv/prima.js)
   maiC: 0, // Non ho mai: 1 se chi l'ha fatto, e ha scelto di bere, beve anche un sorso
   proV: 0, // Chi è più probabile: 1 se dopo il voto si vede chi ha votato la persona al primo posto
-  bev: { q: 1, a: 'caso', n: {}, u: '' }, // Rispondi o bevi: sorsi di chi non risponde (1 | 2 | 'su' uno in più ogni volta, fino a 3), a chi si chiede ('caso' | 'sceglie' chi fa la domanda), quante volte ognuno non ha risposto, chi ha giocato per ultimo
+  sorso: {}, // gioco: 1 se dopo il voto qualcuno beve un sorso (js/tv/sorso.js)
+  verT: 0, // Vero o falso: 1 se si dicono due verità e una bugia
+  strT: 0, // Stress quiz: 1 se disturbano tutti
+  bev: { q: 1, a: 'caso', n: {}, u: '', t: 0 }, // Rispondi o bevi: t secondi per decidere (0 = quanto vuole), sorsi di chi non risponde (1 | 2 | 'su' uno in più ogni volta, fino a 3), a chi si chiede ('caso' | 'sceglie' chi fa la domanda), quante volte ognuno non ha risposto, chi ha giocato per ultimo
   bevMie: [], // e le domande scritte da voi che avete tenuto: { t, k, l } come in js/testi/bevi.js
   bomF: 0, // La bomba: 1 se al botto, oltre al punto in meno, c'è una mini penitenza
   cinP: 1, // Cinque secondi: 1 se la frase sbagliata passa a un altro

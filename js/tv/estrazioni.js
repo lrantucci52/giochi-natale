@@ -1,6 +1,12 @@
 // Estrazioni di persone e testi, con l’animazione dei nomi.
-const fair = (key, L) => {
-  // estrae tra chi è uscito meno volte; chi arriva dopo parte alla pari
+// chi è uscito in un'estrazione, dal meno al più recente: serve a non far toccare due volte di fila alla stessa persona
+const uscito = (key, id) => {
+  const c = (S.turns[key] ||= {});
+  c.fila = [...(c.fila || []).filter(i => i !== id), id].slice(-60);
+};
+const usciti = (key, L, n = 1) => (S.turns[key]?.fila || []).filter(i => L.some(x => x.id === i)).slice(-n);
+const fair = (key, L, prima = usciti(key, L)) => {
+  // estrae tra chi è uscito meno volte, ma non chi è appena uscito se c'è un altro; chi arriva dopo parte alla pari
   const c = (S.turns[key] ||= {}),
     v = Object.keys(c)
       .filter(i => P(i) || T(i))
@@ -8,18 +14,23 @@ const fair = (key, L) => {
     base = v.length ? Math.min(...v) : 0;
   L.forEach(x => (c[x.id] ??= base));
   const m = Math.min(...L.map(x => c[x.id])),
-    x = L.filter(x => c[x.id] === m),
+    pari = L.filter(x => c[x.id] === m),
+    altri = pari.filter(x => !prima.includes(x.id)),
+    x = altri.length ? altri : pari,
     y = x[rnd(x.length)];
   c[y.id]++;
+  uscito(key, y.id);
   return y.id;
 };
 const draw = (key, k, L = here()) => {
-  const r = [];
+  const r = [],
+    prima = usciti(key, L, k);
   while (r.length < k)
     r.push(
       fair(
         key,
         L.filter(x => !r.includes(x.id)),
+        prima,
       ),
     );
   return r;

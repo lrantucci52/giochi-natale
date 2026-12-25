@@ -123,6 +123,7 @@
       "js/tv/regole.js",
       "js/tv/guida.js",
       "js/tv/shottino.js",
+      "js/tv/sorso.js",
       "js/tv/santa.js",
       "js/tv/missione.js",
       "js/tv/premi.js",
@@ -211,7 +212,8 @@
       "css/22-mano.css",
       "css/23-uno.css",
       "css/24-fiches.css",
-      "css/25-burraco-telefono.css"
+      "css/25-burraco-telefono.css",
+      "css/26-profili.css"
     ],
     "js": [
       "js/comune/icone.js",
@@ -261,6 +263,7 @@
       "js/telefono/personaggi.js",
       "js/telefono/regole.js",
       "js/telefono/disegno.js",
+      "js/telefono/profili.js",
       "js/telefono/avvio.js"
     ]
   },

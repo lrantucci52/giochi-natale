@@ -7,6 +7,8 @@ const apri = g => {
   S.R = { g, id: ++S.bn, s: 'prima', sel: [], ps: [] };
   S.view = 'game';
 };
+// una variante in più: sta dopo tutte le altre, dentro «Altre scelte»
+const inFondo = x => Object.assign(x, { dopo: 1 });
 const sw = (a, on, t, v = '') =>
   `<button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}" data-v="${v}" aria-label="${t}"></button>`;
 // le categorie dei testi: «Un po’ di tutto», oppure quelle toccate
@@ -100,7 +102,13 @@ const primaOpz = g => {
   const altre = o.opz?.() || [];
   if (o.tempi) poi.unshift(tempoRiga(g));
   // quelle che si aprono in una seconda riga (categorie, foto vostre) stanno in fondo
-  return [...r, ...altre.filter(x => !x[3]), ...poi, ...altre.filter(x => x[3]), ...(kat && !o.categorie.su ? [kat] : [])];
+  return [
+    ...r,
+    ...altre.filter(x => !x[3] && !x.dopo),
+    ...poi,
+    ...altre.filter(x => x[3] || x.dopo),
+    ...(kat && !o.categorie.su ? [kat] : []),
+  ];
 };
 // una pagina leggera: i primi tre punti delle regole e, se le scelte sono più di tre, le prime due. Il resto è a un tocco
 // chi gioca questa volta: un tocco lascia fuori una persona solo per questo gioco

@@ -23,6 +23,8 @@ const meta1 = (R, v, solo) => {
           : seGara(`Un punto alla maggioranza, ${x.length} a ${y.length}`, `Maggioranza: ${x.length} a ${y.length}`);
   if (a.length !== b.length && !uguali) award([...x.map(i => [i, 1]), ...(solo && y.length === 1 ? [[y[0], solo]] : [])]);
 };
+// chi è in minoranza: niente se è parità o se siete tutti d’accordo
+const metaPochi = R => (R.A.length === R.B.length ? [] : R.A.length < R.B.length ? R.A : R.B);
 const metaMio = (R, id) => {
   const [mio, altri] = R.A?.includes(id) ? [R.A, R.B] : [R.B, R.A];
   if (R.s !== 3 || !mio?.includes(id)) return null;
@@ -30,7 +32,7 @@ const metaMio = (R, id) => {
   if (mio.length === altri.length) return ['Parità perfetta', ''];
   return [
     mio.length > altri.length ? 'Sei con la maggioranza' : mio.length > 1 ? 'Sei in minoranza' : 'La pensi così solo tu!',
-    '',
+    sorsoTel(R, metaPochi(R), id),
   ];
 };
 const meta2 = (R, a, b) =>
@@ -42,7 +44,7 @@ const meta2 = (R, a, b) =>
       ([t, L]) =>
         `<div>${big(t)}<p class="n" data-conta="${L.length}">${L.length}</p><div class="row ${L.length > 6 ? 'many' : ''}">${arrivano(L)}</div></div>`,
     )
-    .join('')}</div>${mid(R.txt, 'dopo')}`;
+    .join('')}</div>${mid(R.txt, 'dopo')}${sorsoView(R, metaPochi(R))}`;
 const tabella = g => {
   const t = S.tab[g];
   if (!t?.length) return '';
@@ -56,11 +58,12 @@ const tabella = g => {
 };
 /* cambiare chi gioca */
 const cambiabili = (R, c) =>
-  (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !(R.g === 'stress' && c === 2 && !tel(p.id)));
+  (R.team ? team(R.team) : here()).filter(p => p.id !== R.ps[c] && !(R.g === 'stress' && R.ps[c] === strGiu(R) && !tel(p.id)));
 const contaTurno = (R, esce, entra) => {
   const c = (S.turns[R.g] ||= {});
   c[esce] = Math.max(0, (c[esce] || 1) - 1);
   c[entra] = (c[entra] || 0) + 1;
+  uscito(R.g, entra);
 };
 const cambiato = R => {
   R.cam = R.ver = R.pre = null;
@@ -118,7 +121,7 @@ const fixup = () => {
   }
   if (G[R.g].uscito) return G[R.g].uscito(R, via);
   if ($('#app [data-a=next].pri')) return;
-  if (R.g === 'stress' && R.ps[2] && via(R.ps[2])) R.ps.pop();
+  if (R.g === 'stress' && strGiu(R) && via(strGiu(R))) R.ps.pop();
   if (R.ps.some(via)) {
     say('È cambiato chi gioca: nuova estrazione');
     start(R.g);
