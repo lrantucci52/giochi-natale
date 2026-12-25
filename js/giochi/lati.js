@@ -11,6 +11,7 @@ G.lati = {
     '1 punto a chi sta in maggioranza, niente se è parità. Chi resta completamente solo prende 3 punti.',
   ],
   telefoni: 1,
+  opz: () => [sorsoOpz('lati', 'La minoranza', 'Un sorso a chi è in minoranza, se ha scelto di bere')],
   init: R => (R.i = deal('lati')),
   view: R => {
     const x = tx(R),

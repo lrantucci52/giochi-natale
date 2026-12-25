@@ -20,6 +20,7 @@ G.soldi = {
         : 'Un’altra domanda a chi ha detto no',
       sw('solR', S.ril, 'Chiedi la cifra a chi ha detto no'),
     ],
+    sorsoOpz('soldi', 'La minoranza', 'Un sorso a chi è in minoranza, se ha scelto di bere'),
   ],
   init: R => (R.i = deal('soldi')),
   view: R => {
