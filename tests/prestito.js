@@ -193,8 +193,7 @@ const T = (n, c, x = '') => {
   await A.waitForSelector('#txt');
   T('con un’altra domanda no', (await A.inputValue('#txt')) === '');
   // codice sbagliato: si corregge senza inquadrare di nuovo
-  const K = await A.context().newPage();
-  await K.goto(A.url().replace(/#.*/, '#ZZZZ9999'));
+  const K = await L.phone(b, 'ZZZZ9999', 'x', { bot: false, vp: { width: 320, height: 568 } });
   await K.waitForSelector('text=Non trovo la TV', { timeout: 40000 }).catch(() =>
     note('FALLITO', 'nessun avviso per il codice sbagliato'),
   );
@@ -204,7 +203,9 @@ const T = (n, c, x = '') => {
   await K.click('form .btn');
   T(
     'con il codice giusto si entra',
-    await K.waitForFunction(() => schermo?.me || schermo?.libere?.length, null, { timeout: 30000 }).then(
+    await K.waitForFunction(() => typeof schermo === 'object' && visto && !!schermo.libere?.length, null, {
+      timeout: 30000,
+    }).then(
       () => true,
       () => false,
     ),
