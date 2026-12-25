@@ -77,7 +77,7 @@ const prova = async (b, vp) => {
         if (r.h > vp.height + 1 || r.w > vp.width)
           note(dove, `${g} ${s} ${quale} in ${quanti}: ${r.w}×${r.h} (stretta ${r.st}, fitto ${r.fitto})`);
         if (process.env.FOTO && (await p.waitForTimeout(1500), 1))
-          await p.screenshot({ path: `out/altezza_${vp.width}_${g}_${s}${quale}_${quanti}.png` });
+          await p.screenshot({ path: `${__dirname}/out/altezza_${vp.width}_${g}_${s}${quale}_${quanti}.png` });
       }
   // Lupus, il ballottaggio: due nomi lunghi restano fianco a fianco e il tempo si vede
   for (const parla of [0, 1]) {
