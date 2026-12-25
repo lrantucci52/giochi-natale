@@ -28,7 +28,7 @@
   grid-template-rows: auto minmax(0, 1fr) auto minmax(7.4rem, auto);
   gap: 1rem;
   width: 100%;
-  height: calc(100vh - 9rem);
+  height: calc(100vh - 9rem - var(--fascia, 0rem));
   min-height: 30rem;
 }
 .cronaca {

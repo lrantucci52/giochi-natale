@@ -100,7 +100,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(19rem, 27%);
   gap: 1.6rem;
   width: 100%;
-  height: calc(100vh - 9rem);
+  height: calc(100vh - 9rem - var(--fascia, 0rem));
   min-height: 26rem;
 }
 .ocacampo,

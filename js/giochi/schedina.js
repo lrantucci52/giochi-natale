@@ -268,7 +268,7 @@ G.schedina = {
             R.m.map(m => m.q),
             mia,
           );
-      return `<div class="schedina punta ${occhiata() ? 'strettasch' : ''}">${giornata ? mid(giornata, 'mu') : ''}<p class="big l" role="status">${
+      return `<div class="schedina punta ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}">${giornata ? mid(giornata, 'mu') : ''}<p class="big l" role="status">${
         voce
           ? `<b>${N(voce)}</b>, che cosa giochi?`
           : n
@@ -287,13 +287,13 @@ G.schedina = {
       }${btn('chiudiV', n ? `Si gioca: ${n} di ${w.length}` : 'Si gioca', !voce && n === w.length ? 'pri' : '')}</div></div></div>`;
     }
     if (R.s === 'gioca')
-      return `<div class="schedina gioca ${occhiata() ? 'strettasch' : ''}"><div class="schsx"><p class="big" id="cronaca" role="status"></p><div class="schcampo" id="schCampo"></div>${schCassa(R)}</div><div class="schdx n${R.m.length}">${schede}</div></div>`;
+      return `<div class="schedina gioca ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}"><div class="schsx"><p class="big" id="cronaca" role="status"></p><div class="schcampo" id="schCampo"></div>${schCassa(R)}</div><div class="schdx n${R.m.length}">${schede}</div></div>`;
     const v = schVincenti(R),
       b = schBeve(R),
       tutti = b.chi.length === schGioca(R).length,
       corti = (L, max) => L.map(name).join(', ').length < max, // i nomi stanno su una o due righe
       ultima = R.q + 1 >= R.di;
-    return `<div class="schedina gioca finitasch ${occhiata() ? 'strettasch' : ''}"><div class="schsx">${giornata ? mid(giornata, 'mu') : ''}${
+    return `<div class="schedina gioca finitasch ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}"><div class="schsx">${giornata ? mid(giornata, 'mu') : ''}${
       v.length
         ? `${big(v.length > 3 || (v.length > 1 && !corti(v, 25)) ? `Schedina vincente per ${v.length}` : `${v.length > 1 ? 'Vincono' : 'Vince'} <b>${NN(v)}</b>`, 'l')}`
         : big(schGioca(R).length ? 'Questa volta non vince nessuno' : 'Nessuno ha giocato', 'l')

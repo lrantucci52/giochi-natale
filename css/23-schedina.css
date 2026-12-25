@@ -247,7 +247,7 @@
   padding: 0.55rem 0.9rem;
   gap: 0.35rem;
 }
-/* con la fascia «State solo guardando» c’è meno posto */
+/* con una fascia in alto (chi sta solo guardando, un telefono scollegato) c’è meno posto */
 .schedina.strettasch {
   gap: 0.6rem;
 }
