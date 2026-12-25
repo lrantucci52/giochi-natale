@@ -416,6 +416,39 @@ module.exports = () => {
                 ];
           })
         : [],
+    // due carte in mano si scambiano di posto, il colpo buono si sposta, le carte coperte sul tavolo cambiano: se ne accorge solo chi le ha
+    bugia: R =>
+      R.s === 'gioco' && R.p === 'tira' && !R.guarda
+        ? [
+            ...bugVivi(R).flatMap(k => {
+              const j = bugVivi(R).find(j => j !== k && R.mani[j].length);
+              return R.mani[k].length && j != null
+                ? [
+                    {
+                      che: 'le carte in mano',
+                      vede: [R.po[k], R.po[j], ...inMano(R, k), ...inMano(R, j)],
+                      fa: r => ([r.mani[k][0], r.mani[j][0]] = [r.mani[j][0], r.mani[k][0]]),
+                    },
+                  ]
+                : [];
+            }),
+            // una carta messa coperta si scambia con una ancora in mano a un altro
+            ...bugVivi(R)
+              .filter(j => R.last && j !== R.last.k && R.mani[j].length)
+              .slice(0, 1)
+              .map(j => ({
+                che: 'le carte messe coperte',
+                vede: [R.po[j], ...inMano(R, j)],
+                fa: r => {
+                  const c = r.mani[j][0],
+                    L = r.last.c;
+                  r.mani[j][0] = L[0];
+                  r.last = r.mu[r.mu.length - 1] = { k: r.last.k, c: [c, ...L.slice(1)] };
+                },
+              })),
+            { che: 'dov’è il colpo buono', vede: [], fa: r => r.tam.forEach(t => (t.b = 5 - t.b)) },
+          ]
+        : [],
     // la carta scambiata è una del mazzo: la TV non deve cambiare. Chi ha contestato un +4 vede le carte di chi l'ha giocato
     uno: R =>
       R.s === 'gioco' && !['conta', 'dopo'].includes(R.p) && !R.guarda && R.mz.length

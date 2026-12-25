@@ -252,6 +252,36 @@ AIUTI.uno = {
     ],
   ],
 };
+AIUTI.bugia = {
+  b: 'Aiuto',
+  t: 'Le carte e chi rischia',
+  m: 'b',
+  r: [
+    [
+      'testo',
+      'La carta della mano la dice la TV: re, donne o assi. I jolly valgono sempre. Le tue carte buone hanno il bordo giallo.',
+    ],
+    [
+      'elenco',
+      'Se qualcuno dice «Bugiardo!»',
+      [
+        ['Era una bugia', 'Rischia chi ha messo le carte. Ne basta una sbagliata'],
+        ['Era la verità', 'Rischia chi ha dubitato'],
+        ['Il tamburo', 'Sei colpi, uno solo è buono, e non si rimischia mai'],
+      ],
+    ],
+    [
+      'righe',
+      [
+        [18, 'Jolly', 'Vale come la carta della mano'],
+        [20, 'Diavolo', 'Si mette da solo. Se lo scoprono rischiano gli altri che hanno carte, e chi ha dubitato'],
+        [21, 'Boss, nel Caos', 'Se lo scoprono, chi l’ha messo spara a chi vuole'],
+        [22, 'Caos', 'Se lo scoprono, tutti sparano a qualcuno'],
+      ],
+    ],
+    ['testo', 'Nel Caos chi scopre una bugia spara a chi vuole. Se dubita di chi dice la verità, rischia lui.'],
+  ],
+};
 AIUTI.blackjack = {
   b: 'Aiuto',
   t: 'Quanto valgono e che cosa fare',

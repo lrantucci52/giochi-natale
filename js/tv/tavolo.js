@@ -1,7 +1,8 @@
 // Quello che hanno in comune i giochi di carte: chi si siede, chi resta fuori e tifa, il computer al posto di chi manca,
 // le carte di chi non ha il telefono, la fine della partita. Il disegno del tavolo è in js/tv/panno.js.
 // R.po chi è seduto, in ordine di gioco (id delle persone); R.t il posto di chi tocca; R.p il momento della mano;
-// R.mosse cresce a ogni passo; R.tifo { chi guarda: lato }. Se si gioca a coppie il lato è il posto pari o dispari.
+// R.mosse cresce a ogni passo; R.tifo { chi guarda: lato }. Se si gioca a coppie il lato è il posto pari o dispari;
+// con squadre di ogni grandezza R.lt dice il lato di ogni posto (Bugiardo).
 const sceltaT = (g, k) => S.tav?.[g]?.[k] ?? (typeof G[g].base[k] === 'function' ? G[g].base[k]() : G[g].base[k]);
 const segT = (g, k, L) =>
   seg(
@@ -35,16 +36,16 @@ const robot = id => !P(id) || !!P(id).f || !!P(id).off;
 const sullaTv = id => !robot(id) && !attivo(P(id));
 // da soli davanti alla TV non c'è niente da nascondere
 const daSolo = R => R.po.filter(i => !robot(i)).length < 2;
-const lati = R => (R.cop ? 2 : R.po.length),
-  latoT = (R, k) => (R.cop ? k % 2 : k),
+const lati = R => (R.lt ? Math.max(...R.lt) + 1 : R.cop ? 2 : R.po.length),
+  latoT = (R, k) => (R.lt ? R.lt[k] : R.cop ? k % 2 : k),
   delLato = (R, l) => R.po.filter((_, k) => latoT(R, k) === l),
   nomeLato = (R, l) => {
     const L = delLato(R, l),
-      t = L.length > 1 && L.every(i => P(i)?.team && P(i).team === P(L[0]).team) && T(P(L[0]).team);
+      t = (L.length > 1 || R.lt) && L.every(i => P(i)?.team && P(i).team === P(L[0]).team) && T(P(L[0]).team);
     return t ? t.name : names(L);
   };
 // il nome di un lato: la persona, o la coppia
-const chiLato = (R, l) => (R.cop ? nomeLato(R, l) : name(delLato(R, l)[0]));
+const chiLato = (R, l) => (R.cop || R.lt ? nomeLato(R, l) : name(delLato(R, l)[0]));
 const seduto = (R, id) => R.po.indexOf(id);
 // chi si siede: prima chi c'è davvero, poi chi ha il telefono, poi chi ha giocato meno. A coppie si rispettano le squadre
 const siede = (g, n, cop, resta = []) => {
@@ -118,6 +119,18 @@ const manoPresta = R => {
 // tocca a chi non ha un telefono e nessuno può prestarlo: la partita aspetta, non gioca nessuno al suo posto (js/tv/assenze.js).
 // G[g].decide dice in quali momenti chi tocca deve guardare la sua mano
 const manoFerma = R => !!G[R.g].decide?.includes(R.p) && manoSegreta(R) && !manoPresta(R);
+// finito il turno il telefono prestato torna al suo padrone, prima di far vedere le carte sue
+const ridai = (R, id) =>
+  R.passa?.su === id && R.passa.ok && R.s === 'gioco'
+    ? {
+        v: 'parola',
+        k: `rd${R.id}.${R.nr}.${R.passa.t}`,
+        t: 'Ridai il telefono a',
+        w: name(id),
+        s: 'Così non vedi le sue carte.',
+        b: [['tavQ', 0, `Sono ${name(id)}`, 'pri']],
+      }
+    : null;
 // la schermata di chi presta il telefono: prima lo passa, poi ci sono le carte dell'altro, alla fine se lo riprende
 const prestito = (R, id, f) => {
   const chi = manoPresta(R) === id && R.t;
@@ -135,16 +148,7 @@ const prestito = (R, id, f) => {
       tu: 1,
     };
   }
-  if (R.passa?.su === id && R.passa.ok && R.s === 'gioco')
-    return {
-      v: 'parola',
-      k: `rd${R.id}.${R.nr}.${R.passa.t}`,
-      t: 'Ridai il telefono a',
-      w: name(id),
-      s: 'Così non vedi le sue carte.',
-      b: [['tavQ', 0, `Sono ${name(id)}`, 'pri']],
-    };
-  return f(id);
+  return ridai(R, id) || f(id);
 };
 // chi è uscito lo sostituisce il computer; chi rientra riprende le sue carte
 const tavUscito = R => {
@@ -160,8 +164,8 @@ const tavUscito = R => {
   if (robot(R.po[R.t]) && left() > 2) toccaT(R);
 };
 /* la pagina: il tavolo a sinistra, a destra chi tocca, i punti e i pulsanti */
-const tavoloView = (R, lato) =>
-  `<div class="tavolo"><div class="panno" id="panno"></div><div class="tavlato">${lato}</div></div>`;
+const tavoloView = (R, lato, k = '') =>
+  `<div class="tavolo"><div class="panno ${k}" id="panno"></div><div class="tavlato">${lato}</div></div>`;
 const turnoT = (R, t = 'Tocca a') => {
   const id = R.po[R.t];
   return `<div class="tavturno">${av(id)}<p><small>${t}</small><b class="${name(id).length > 7 ? 'lungo' : ''}">${N(id)}</b></p>${robot(id) || manoFerma(R) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;

@@ -1,0 +1,367 @@
+/* Il Bugiardo, sulla TV e sul telefono: il tavolo da bar, la scritta accesa, il tamburo, le vite (js/comune/bugiardo.js, js/giochi/bugia*.js) */
+.bugbar {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 50% 44%, #7a2430, #4b151e 56%, #290a10);
+  box-shadow:
+    inset 0 0 0 0.75rem #5b3620,
+    inset 0 0 0 0.86rem #d9a44166,
+    inset 0 0.6rem 4rem #000a;
+}
+.panno-bugia .davanti,
+.panno-bugia .dietro {
+  border-radius: calc(var(--cw) * 0.07);
+}
+/* a che carta si gioca: un'insegna accesa */
+.bugneon span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.28em 0.6em 0.36em;
+  border: 0.05em solid #ffc9a3;
+  border-radius: 0.35em;
+  background: #1a0508b3;
+  box-shadow:
+    0 0 0.5em #ff6a3d,
+    inset 0 0 0.45em #ff6a3d8c;
+  font-size: calc(var(--ch) * 0.3);
+  line-height: 1;
+}
+.bugneon small {
+  font-size: max(13px, 0.32em);
+  color: #ffe2cf;
+}
+.bugneon b {
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff1e6;
+  text-shadow:
+    0 0 0.12em #ff8a4f,
+    0 0 0.45em #ff5a2e;
+}
+.bugneon.accende span {
+  animation: bugaccende 1.1s steps(1) backwards;
+}
+@keyframes bugaccende {
+  0%,
+  22%,
+  38% {
+    opacity: 0.12;
+  }
+  16%,
+  30%,
+  60% {
+    opacity: 1;
+  }
+}
+.bugdice span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.35rem 1.1rem 0.4rem;
+  border-radius: 3rem;
+  background: #fff;
+  color: #1c1c1e;
+  font-size: max(16px, 1.5rem);
+  box-shadow: 0 0.4rem 1.4rem #0007;
+}
+.bugdice small {
+  margin-right: 0.35em;
+  font-size: 0.8em;
+}
+.bugdice.no span {
+  background: #ff453a;
+  color: #fff;
+}
+.bugdice.si span {
+  background: #30d158;
+  color: #04250f;
+}
+.bugdice.no span,
+.bugdice.si span {
+  font-size: max(20px, 2.1rem);
+  animation: bugarriva 0.4s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+@keyframes bugarriva {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+.buggiusta .davanti {
+  box-shadow:
+    0 0 0 0.25rem #30d158,
+    0 0.5rem 1.6rem #0008;
+}
+.bugfalsa .davanti {
+  box-shadow:
+    0 0 0 0.25rem #ff453a,
+    0 0.5rem 1.6rem #0008;
+}
+.bugspeciale .davanti {
+  box-shadow:
+    0 0 0 0.25rem #ffd60a,
+    0 0 3rem 0.4rem #ffb02e;
+}
+/* quello che resta a ognuno */
+.tamburo {
+  display: block;
+  overflow: visible;
+}
+.tamgira {
+  transform: rotate(var(--b));
+}
+.tamprima .tamgira,
+.tamfermo .tamgira {
+  transform: rotate(var(--a));
+}
+.tamruota .tamgira {
+  animation: buggira 1.5s cubic-bezier(0.2, 0.6, 0.15, 1) backwards;
+}
+@keyframes buggira {
+  from {
+    transform: rotate(calc(var(--a) + 1080deg));
+  }
+}
+.bugcuori {
+  display: inline-flex;
+  gap: 0.18em;
+}
+.bugcuori svg {
+  width: 1em;
+  fill: var(--vuoto, #ffffff45);
+}
+.bugcuori .si {
+  fill: #ff453a;
+}
+.bugcuori .persa {
+  fill: #ff453a;
+  animation: bugpersa 0.9s 0.3s ease-in forwards;
+}
+@keyframes bugpersa {
+  30% {
+    transform: scale(1.35);
+  }
+  to {
+    transform: translateY(0.5em) rotate(16deg) scale(0.7);
+    fill: var(--vuoto, #ffffff45);
+  }
+}
+.bugvita {
+  display: flex;
+  font-size: max(14px, 1.15rem);
+}
+.bugvita .tamburo {
+  width: max(24px, 2.1rem);
+}
+.lat .bugvita {
+  margin-top: 0.1rem;
+}
+.tocca .bugcuori svg:not(.si) {
+  fill: #0003;
+}
+.bugfuori {
+  filter: grayscale(1);
+}
+.bugfuori .chi {
+  opacity: 0.6;
+}
+.bugfuori .chi small {
+  font-size: max(13px, 0.9rem);
+}
+.bugsq {
+  box-shadow: 0 0 0 0.2rem var(--h);
+}
+.tocca .bugsq {
+  box-shadow:
+    0 0 0 0.2rem var(--h),
+    0 0 0 0.45rem #ffd60a;
+}
+/* tanti intorno a uno schermo stretto: solo la faccia e quello che gli resta */
+.bugpoco .chi,
+.bugpoco.lat .chi {
+  flex-direction: column;
+  gap: 2px;
+  width: auto;
+  padding: 4px 5px;
+  border-radius: 14px;
+}
+.bugpoco .chi b {
+  display: none;
+}
+.bugpoco .bugcuori svg {
+  width: 11px;
+}
+.bugvince div {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+  width: max-content;
+  max-width: calc(var(--l) * 3.4);
+}
+.bugvince .av {
+  width: var(--l);
+  height: var(--l);
+  box-shadow:
+    0 0 0 0.35rem #ffd60a,
+    0 0 4rem #ffb02e80;
+}
+.bugpoco .chi .av {
+  width: 28px;
+  height: 28px;
+}
+.bugpoco .bugvita .tamburo {
+  width: 18px;
+}
+.bugchi::before {
+  content: attr(data-chi);
+  flex-basis: 100%;
+  font-size: max(15px, 1.2rem);
+  text-align: left;
+}
+/* al centro, quando qualcuno rischia */
+.bugpena > div {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem 0;
+  width: var(--largo);
+  white-space: normal;
+}
+/* .n1 … .n5: quanti rischiano */
+.bugpena > div > div {
+  width: calc(100% / var(--col));
+  padding: 0 0.3rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  font-size: max(15px, 1.4rem);
+  line-height: 1.15;
+}
+.bugpena .tamburo {
+  width: var(--l);
+  filter: drop-shadow(0 0.5rem 1.2rem #000a);
+}
+.bugpena .bugcuori {
+  font-size: calc(var(--l) * 0.36);
+  padding: 0.2em 0;
+}
+.bugpena .av {
+  width: calc(var(--l) * 0.7);
+  height: calc(var(--l) * 0.7);
+}
+.bugpena b {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin-top: 0.3rem;
+}
+.bugpena .n1 {
+  font-size: 1.25em;
+}
+.bugpena .n5 > div {
+  font-size: max(13px, 1.05rem);
+}
+.bugpena .bum .tamburo {
+  animation: bugbum 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.bugpena .bum small {
+  color: #ff9f97;
+  font-weight: 700;
+}
+.bugpena .clic .tamburo {
+  animation: bugclic 0.25s;
+}
+@keyframes bugbum {
+  30% {
+    transform: scale(1.3) rotate(-7deg);
+  }
+}
+@keyframes bugclic {
+  40% {
+    transform: translateY(0.35rem);
+  }
+}
+.bugscelte button {
+  border: 0.2rem solid transparent;
+}
+.bugscelte [aria-pressed="true"] {
+  border-color: #ffd60a;
+  transform: translateY(-0.5rem);
+}
+
+/* telefono */
+.bugtav {
+  min-height: 92px;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at 50% 40%, #7a2430, #3b1017);
+}
+.bugtav .s {
+  flex: 1;
+}
+.bugsegna {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 12px 9px;
+  border: 1.5px solid #ffc9a3;
+  border-radius: 12px;
+  background: #1a0508b3;
+  box-shadow: 0 0 10px #ff6a3d99;
+}
+.bugsegna small,
+.bugresta small {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.bugsegna b {
+  font-size: 21px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.bugresta {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 58px;
+  font-size: 19px;
+}
+.bugresta .tamburo {
+  width: 48px;
+}
+.bugfrase {
+  min-height: 21px;
+}
+.bugrischia {
+  --vuoto: var(--fill);
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+  font-size: 64px;
+}
+.bugrischia .tamburo {
+  width: min(62vw, 34vh);
+}
+.bugrischia .bugcuori .si,
+.bugrischia .bugcuori .persa {
+  fill: #ff453a;
+}
+.bugmira {
+  display: grid;
+  gap: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tamgira,
+  .bugneon span,
+  .bugpena .tamburo {
+    animation: none !important;
+  }
+}

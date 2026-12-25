@@ -180,6 +180,10 @@ const MOMENTI = {
     [`R.p==='tira'&&R.sc.length>6`, tu],
     [`R.p==='tira'&&R.mani[R.t].length===2`, `${tu}&&/Uno!/.test(m.innerText)`],
   ],
+  bugia: [
+    [`R.p==='tira'&&R.last&&R.mani[R.t].length>2`, `${tu}&&!!schermo.ca`, `ManoBug.tocca(schermo.h[0])`],
+    [`R.p==='pena'&&R.re.pe==='t'`, `${tu}&&/grilletto/.test(m.innerText)`],
+  ],
   blackjack: [
     [`R.p==='punta'`, `!!schermo.pu||/Punta/.test(m.innerText)`],
     [`R.p==='tira'`, tu],

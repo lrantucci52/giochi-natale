@@ -131,6 +131,10 @@ const GUIDA = {
     'Quelle che puoi giocare sono accese: stesso colore, stesso numero o stesso simbolo.',
     'Ti restano due carte? Tocca «Uno!» prima di giocare la penultima.',
   ],
+  bugia: [
+    'La TV dice a che carta si gioca. Metti da una a tre carte coperte: possono essere quelle, o una bugia.',
+    'Non credi a chi ha giocato prima di te? Tocca «Bugiardo!». Chi ha torto preme il grilletto.',
+  ],
   blackjack: [
     'Punta con le fiches. Sono finte, e tutti partono con le stesse.',
     'Avvicinati a 21 senza superarlo: «Carta» ne chiede un’altra, «Stai» ti ferma.',

@@ -201,6 +201,7 @@ const Mano = {
   },
   tocca(c) {
     if (schermo.v === 'burraco') return ManoBur.tocca(c);
+    if (schermo.v === 'bugia') return ManoBug.tocca(c);
     // dove le carte non si giocano (il poker) un tocco le copre
     if (schermo.v !== 'mano') return Mano.copri(true);
     if (Mano.su === c && Mano.buona(c)) return Mano.gioca(c);
@@ -463,7 +464,7 @@ Object.assign(V, {
 // girato il telefono o cambiata la barra del browser, le carte si rimettono a posto
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => Mano.sbircia(false));
 // (due volte: subito dopo la rotazione l'altezza può essere ancora quella di prima)
-const rimisura = () => ['mano', 'poker', 'burraco'].includes(schermo?.v) && !dito && disegna();
+const rimisura = () => ['mano', 'poker', 'burraco', 'bugia'].includes(schermo?.v) && !dito && disegna();
 addEventListener('resize', () => {
   rimisura();
   setTimeout(rimisura, 350);

@@ -23,6 +23,7 @@ const L = require('./lib');
     ['scopa', 'p', 'p'],
     ['burraco', 'p', 'f'],
     ['briscola', 'n', 'n'],
+    ['bugia', 'n', 'b'],
     ['tressette', 'p', 'p'],
     ['uno', 'p', 'u'],
   ]) {
@@ -39,7 +40,7 @@ const L = require('./lib');
     );
     for (const f of F) {
       await f.waitForFunction(
-        m => schermo?.m === m && ['mano', 'poker', 'burraco'].includes(schermo.v) && document.querySelector('.cartam'),
+        m => schermo?.m === m && ['mano', 'poker', 'burraco', 'bugia'].includes(schermo.v) && document.querySelector('.cartam'),
         mazzo,
       );
       await L.att(300);

@@ -88,6 +88,7 @@ const LUNGHI = [
   'scopone',
   'poker',
   'burraco',
+  'bugia',
 ];
 // il tavolo per un gioco: persone d'esempio se si è in pochi, squadre se servono
 const preparaGente = g => {

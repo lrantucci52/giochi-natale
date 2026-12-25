@@ -25,6 +25,7 @@
       "css/25-burraco.css",
       "css/25-mimi.css",
       "css/26-guida.css",
+      "css/26-bugia.css",
       "css/15-schermi.css",
       "css/27-tv-vecchie.css"
     ],
@@ -50,6 +51,7 @@
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
       "js/comune/mazzo-francese.js",
+      "js/comune/bugiardo.js",
       "js/comune/burraco.js",
       "js/comune/fiches.js",
       "js/comune/schedina.js",
@@ -165,6 +167,8 @@
       "js/giochi/burraco.js",
       "js/giochi/burraco-tavolo.js",
       "js/giochi/uno.js",
+      "js/giochi/bugia-tavolo.js",
+      "js/giochi/bugia.js",
       "js/giochi/sapientoni.js",
       "js/giochi/trivia.js",
       "js/giochi/disegna-foglio.js",
@@ -219,6 +223,7 @@
       "css/23-uno.css",
       "css/24-fiches.css",
       "css/25-burraco-telefono.css",
+      "css/26-bugia.css",
       "css/26-profili.css"
     ],
     "js": [
@@ -239,6 +244,7 @@
       "js/comune/mazzo.js",
       "js/comune/mazzo-uno.js",
       "js/comune/mazzo-francese.js",
+      "js/comune/bugiardo.js",
       "js/comune/burraco.js",
       "js/comune/fiches.js",
       "js/comune/schedina.js",
@@ -260,6 +266,7 @@
       "js/telefono/banco.js",
       "js/telefono/poker.js",
       "js/telefono/burraco.js",
+      "js/telefono/bugia.js",
       "js/telefono/aiuto-carte.js",
       "js/telefono/sapientoni.js",
       "js/telefono/foglio.js",
