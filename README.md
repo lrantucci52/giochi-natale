@@ -23,7 +23,7 @@ css/                   stile, caricato in ordine numerico
   19 23 24             solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
-carte/                 le carte da gioco (napoletane: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
+carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
@@ -104,6 +104,9 @@ node tests/prima.js · tono.js · serata.js · versione.js    pagina prima del g
 node tests/briscola.js                       giochi di carte: regole, mani sui telefoni, segreti, tifo
 node tests/uno.js                            Uno: ogni regola del foglio ufficiale, 540 partite, telefoni, misure
 node tests/blackjack.js                      Blackjack: ogni regola e variante, 600 partite, le fiches tornano sempre, telefoni, misure
+node tests/mazzi.js                          Giochi di carte uno dopo l'altro sullo stesso telefono: ogni carta è del mazzo giusto
+node tests/posti.js                          Poker e blackjack a tavolo pieno: nessuno copre il vicino
+node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole

@@ -19,6 +19,7 @@
       "css/19-panno.css",
       "css/23-uno.css",
       "css/24-fiches.css",
+      "css/24-scopa.css",
       "css/15-schermi.css"
     ],
     "js": [
@@ -143,6 +144,7 @@
       "js/giochi/tris.js",
       "js/giochi/briscola.js",
       "js/giochi/tressette.js",
+      "js/giochi/scopa.js",
       "js/giochi/blackjack.js",
       "js/giochi/poker.js",
       "js/giochi/uno.js",

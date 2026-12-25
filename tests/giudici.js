@@ -53,7 +53,11 @@ const T = (n, c, x = '') => {
     return r;
   });
   for (const g of ['cinque', 'canta', 'impostore'])
-    T(`${g}: ogni testo ha la sua categoria, e se ne scelgo una esce solo quella, senza ripetere fino alla fine`, kat[g].every(Boolean), kat[g]);
+    T(
+      `${g}: ogni testo ha la sua categoria, e se ne scelgo una esce solo quella, senza ripetere fino alla fine`,
+      kat[g].every(Boolean),
+      kat[g],
+    );
   T('serata soft: «Sesso» non si vede e non esce, neanche se era scelta', !kat.soft[0] && kat.soft[1] === 's', kat.soft);
   await J(() => {
     apri('cinque');
@@ -85,10 +89,12 @@ const T = (n, c, x = '') => {
   const id = await J(() => S.people.map(x => x.id)),
     di = i => F[id.indexOf(i)],
     legge = (f, t) =>
-      f.waitForFunction(t => document.querySelector('#m').textContent.includes(t), t, { timeout: 8000 }).then(
-        () => true,
-        () => false,
-      ),
+      f
+        .waitForFunction(t => document.querySelector('#m').textContent.includes(t), t, { timeout: 8000 })
+        .then(
+          () => true,
+          () => false,
+        ),
     tocca = (f, t) => f.locator('#m button', { hasText: t }).first().click({ timeout: 5000 }),
     parte = modo =>
       J(m => {
@@ -114,7 +120,10 @@ const T = (n, c, x = '') => {
   await tocca(di(l), 'OK, via!');
   T('finito il tempo decide chi ha letto', await legge(di(l), 'ce l’ha fatta?'), await stato());
   await di(l).screenshot({ path: OUT + 'ok_decide.png' });
-  T('la TV dice che i tasti sono sul suo telefono', await J(() => !document.querySelector('#app [data-a=cinque]') && !!document.querySelector('#app [data-a=qui]')));
+  T(
+    'la TV dice che i tasti sono sul suo telefono',
+    await J(() => !document.querySelector('#app [data-a=cinque]') && !!document.querySelector('#app [data-a=qui]')),
+  );
   const altro = id.find(i => i !== a && i !== l);
   T('gli altri non hanno tasti', !(await di(altro).locator('#m .btn').count()));
   await tocca(di(l), 'Non valido');
@@ -122,7 +131,10 @@ const T = (n, c, x = '') => {
   await di(a).screenshot({ path: OUT + 'ok_rifa.png' });
   await p.screenshot({ path: OUT + 'ok_no_tv.png' });
   await tocca(di(a), 'si vota');
-  T('votano gli altri, non chi ha deciso e non chi ha risposto', await fino(([a, l]) => S.R.b?.who.length === 3 && ![a, l].some(i => S.R.b.who.includes(i)), [a, l]));
+  T(
+    'votano gli altri, non chi ha deciso e non chi ha risposto',
+    await fino(([a, l]) => S.R.b?.who.length === 3 && ![a, l].some(i => S.R.b.who.includes(i)), [a, l]),
+  );
   for (const i of id) if (i !== a && i !== l) await tocca(di(i), 'Valido');
   T('il voto vale e corregge', await fino(a => S.R.s === 4 && S.R.good && S.gara[a] === 1, a), await stato());
 
@@ -190,9 +202,17 @@ const T = (n, c, x = '') => {
         r.at(-1).push(P(R.ps[0]).team !== P(R.ps[1]).team && P(R.ps[0]).team !== t[0]);
       }
     }
-    return { contro: r.every(x => x[1]), passa: r.every(x => x[2] !== false), turni: Math.abs(r.filter(x => x[0] === r[0][0]).length - 20) <= 1 };
+    return {
+      contro: r.every(x => x[1]),
+      passa: r.every(x => x[2] !== false),
+      turni: Math.abs(r.filter(x => x[0] === r[0][0]).length - 20) <= 1,
+    };
   });
-  T('a squadre legge sempre un avversario, la frase passa agli avversari e le squadre si alternano', sq.contro && sq.passa && sq.turni, sq);
+  T(
+    'a squadre legge sempre un avversario, la frase passa agli avversari e le squadre si alternano',
+    sq.contro && sq.passa && sq.turni,
+    sq,
+  );
   await J(() => {
     S.gara = {};
     start('cinque');
@@ -217,7 +237,10 @@ const T = (n, c, x = '') => {
   });
   const r = await J(() => ({ ps: S.R.ps, g: S.R.giu }));
   T('non ridere: il giudice è uno che guarda', r.g && !r.ps.includes(r.g), r);
-  T('ha il tasto lui e non chi fa ridere', (await legge(di(r.g), 'Ha riso!')) && !(await di(r.ps[1]).locator('#m button', { hasText: 'Ha riso' }).count()));
+  T(
+    'ha il tasto lui e non chi fa ridere',
+    (await legge(di(r.g), 'Ha riso!')) && !(await di(r.ps[1]).locator('#m button', { hasText: 'Ha riso' }).count()),
+  );
   await di(r.g).screenshot({ path: OUT + 'ok_ridere.png' });
   await tocca(di(r.g), 'Ha riso!');
   T('e lo segna', await fino(() => S.R.s === 2 && S.R.riso));
@@ -235,7 +258,12 @@ const T = (n, c, x = '') => {
   const j = await J(() => ({ s: S.R.s, chi: capo(S.R.sq[S.R.t]), giu: capo(sapGiudice(S.R)) }));
   T('Jeopardy: giudica un avversario', j.chi !== j.giu, j);
   await tocca(di(j.chi), 'Mostra la risposta');
-  T('i tasti li ha solo lui', (await legge(di(j.giu), 'l’ha detta giusta?')) && (await legge(di(j.chi), 'Decide')) && !(await di(j.chi).locator('#m .btn').count()));
+  T(
+    'i tasti li ha solo lui',
+    (await legge(di(j.giu), 'l’ha detta giusta?')) &&
+      (await legge(di(j.chi), 'Decide')) &&
+      !(await di(j.chi).locator('#m .btn').count()),
+  );
   await di(j.giu).screenshot({ path: OUT + 'ok_jeo.png' });
   await di(j.chi).screenshot({ path: OUT + 'ok_jeo2.png' });
   await tocca(di(j.giu), 'Sì');

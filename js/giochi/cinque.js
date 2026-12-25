@@ -126,7 +126,8 @@ G.cinque = {
         lib: R.giu.length > 1 ? 1 : undefined,
       };
     if (id !== a) return null;
-    if (R.s < 2) return attendi('Rispondi tu', `Tre cose in ${aParole(tempoDi('cinque'))}, appena ${name(b)} finisce di leggere.`);
+    if (R.s < 2)
+      return attendi('Rispondi tu', `Tre cose in ${aParole(tempoDi('cinque'))}, appena ${name(b)} finisce di leggere.`);
     if (R.s === 2) return { v: 'parola', k: `cq${R.id}.${a}`, t: 'Tre cose, adesso!', w: tx(R).t };
     if (R.s === 3)
       return R.b

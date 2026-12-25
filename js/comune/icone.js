@@ -158,6 +158,11 @@ const ICO = {
   // tre carte a ventaglio, disegno nostro
   tressette:
     '<rect x="7.500" y="3" width="9" height="13.500" rx="1.800"/><path d="M4.800 6.200 3.300 6.800a1.600 1.600 0 0 0-.9 2.100l3.900 9.600a1.600 1.600 0 0 0 2.100.9M19.200 6.200l1.500.6a1.600 1.600 0 0 1 .9 2.100l-3.900 9.600a1.600 1.600 0 0 1-2.100.9"/><path d="M10.500 7h3l-1.600 2.200a1.700 1.700 0 1 1-1.500 2.500"/>',
+  // il sette di denari, e quattro carte: disegni nostri
+  scopa:
+    '<rect x="4.500" y="2.500" width="15" height="19" rx="2.500"/><circle cx="12" cy="12" r="4.200"/><path d="m12 9.600.700 1.700 1.700.7-1.700.7-.7 1.700-.7-1.700-1.700-.7 1.700-.7z"/>',
+  scopone:
+    '<rect x="3" y="3" width="7.500" height="8" rx="1.500"/><rect x="13.500" y="3" width="7.500" height="8" rx="1.500"/><rect x="3" y="13.500" width="7.500" height="8" rx="1.500"/><rect x="13.500" y="13.500" width="7.500" height="8" rx="1.500"/><path d="M6.750 6v2M17.250 6v2M6.750 16.500v2M17.250 16.500v2"/>',
   // due carte a ventaglio, disegno nostro
   briscola:
     '<rect x="8.5" y="4" width="11" height="16" rx="2" transform="rotate(12 14 12)"/><path d="M7.2 6.3 4.1 7.400a2 2 0 0 0-1.2 2.500l3.6 9.900a2 2 0 0 0 2.3 1.3"/><path d="m14 9 2.2 3-2.2 3-2.2-3z"/>',

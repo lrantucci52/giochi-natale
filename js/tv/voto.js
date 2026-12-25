@@ -94,6 +94,7 @@ const votoView = R => {
         ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui la risposta.</p>'
         : ''
   }
+  ${!m && !n && !b.corre && w.some(tel) ? mid({ testo: 'Scrivete dal telefono', meme: 'Scrivete la battuta dal telefono', numero: 'Scrivete il numero dal telefono' }[b.type] || 'Rispondete dal telefono', 'mu') : ''}
   ${!m && n && manca.length && manca.length < 4 ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`) : ''}
   ${m ? '' : btn('chiudiV', `${b.type === 'testo' || b.type === 'meme' ? 'Andiamo avanti' : 'Chiudi il voto'}: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
 };

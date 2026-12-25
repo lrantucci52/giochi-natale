@@ -85,6 +85,7 @@ G.bomba = {
         : R.s === 2
           ? `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(here(), 'bomba')}`
           : `<p class="big boom">BOOM!</p>${mid('È scoppiata in mano a')}<div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${R.m == null ? '' : `${mid('Mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${btn('miniN', 'Cambia penitenza', 'sm')}`}${again()}`,
+  fa: R => R.s === 1 && 'passa la bomba',
   tel: (R, id) => {
     if (R.s === 0)
       return R.modo === 'tel'
