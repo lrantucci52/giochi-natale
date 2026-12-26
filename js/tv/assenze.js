@@ -23,7 +23,7 @@ const assentiView = () => {
 const nuoviView = () => {
   const [x] = Tel.aspettano();
   return x
-    ? `<div class="assenti" role="status">${ico('smartphone')}<p>Un telefono nuovo dice di essere <b>${N(x[1].id)}</b>. È vero?</p>${btn('telSi', `Sì, è ${N(x[1].id)}`, 'pri sm', x[0])}${btn('telNo', 'No', 'sm', x[0])}</div>`
+    ? `<div class="assenti" role="status">${ico('smartphone')}<p>Un altro telefono vuole il posto di <b>${N(x[1].id)}</b>. Va bene?</p>${btn('telSi', `Sì, è ${N(x[1].id)}`, 'pri sm', x[0])}${btn('telNo', 'No', 'sm', x[0])}</div>`
     : '';
 };
 /* PAUSA DA SOLA. Chi ha il telefono spento da un minuto non viene più estratto né aspettato; i punti e la squadra restano.
@@ -65,6 +65,7 @@ let battito = Date.now(),
 setInterval(() => {
   const ora = Date.now();
   if (ora - battito > 5000) {
+    Registro.segna(`TV: la pagina è rimasta ferma ${Registro.durata(ora - battito)}`);
     Tel.da = ora; // il computer si era addormentato: i telefoni hanno il tempo di farsi risentire
     Tel.sveglia();
   }
@@ -80,7 +81,7 @@ setInterval(() => {
   allontana(ora);
   // il segreto non c'è più (partita finita, o si è usciti): il telefono entra da solo
   for (const [t, p] of Tel.aspettano())
-    if (!custodito(p.id) && (!p.tel || Tel.perso(p))) {
+    if (!custodito(p.id) && Tel.libero(p)) {
       Tel.prende(t, p);
       aggiorna();
     }
@@ -113,7 +114,7 @@ Object.assign(ACT, {
   },
   telNo: t => {
     const ph = S.phones[t];
-    if (ph) Object.assign(ph, { vuole: null, err: 'Dalla TV hanno detto di no: scrivi il tuo nome.' });
+    if (ph) Object.assign(ph, { vuole: null, err: 'Hanno detto di no: scrivi il tuo nome.' });
   },
   daTv: () => {
     for (const p of attesi()) vero(p).senza = true;

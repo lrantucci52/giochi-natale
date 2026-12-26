@@ -47,10 +47,13 @@ const Tel = {
     Tel.da = Date.now();
     S.net ||= { codice: Rete.caso(8), ...(await Rete.nuoveChiavi()) };
     save();
-    Tel.r = await Rete.collega(S.net.codice, ['tv'], Tel.arriva, n => {
+    Tel.r = await Rete.collega(S.net.codice, ['tv'], Tel.arriva, (n, perche) => {
       const v = !!n !== !!Tel.su;
       Tel.su = n;
       if (!v) return;
+      if (!n) Registro.segna(`TV: nessun server risponde (${perche})`);
+      else if (Tel.giaSu) Registro.segna(`TV: di nuovo collegata dopo ${Registro.durata(Date.now() - Tel.da)}`);
+      Tel.giaSu = true;
       Tel.da = Date.now();
       if (n) Tel.saluta();
       aggiorna();
@@ -71,7 +74,10 @@ const Tel = {
     Tel.r?.sveglia();
   },
   // vero se il telefono di questa persona non risponde (schermo spento, chiuso, senza rete)
-  perso: p => !!p.tel && Date.now() - Math.max(Tel.su ? Tel.live[p.tel]?.last || 0 : 0, Tel.da) > Tel.pazienza,
+  muto: (p, ms) => Date.now() - Math.max(Tel.su ? Tel.live[p.tel]?.last || 0 : 0, Tel.da) > ms,
+  // il suo posto è libero: non ha il telefono, o quello che ha tace già da due segni di vita
+  libero: p => !p.tel || Tel.muto(p, 11000),
+  perso: p => !!p.tel && Tel.muto(p, Tel.pazienza),
   async arriva(o) {
     if (typeof o.id !== 'string' || !/^[A-Z0-9]{12}$/.test(o.id) || typeof o.pub !== 'string') return;
     let ph = S.phones[o.id];
@@ -144,7 +150,7 @@ const Tel = {
       const [n, e] = nomeOk(m.v, ph.pid);
       if (e) {
         const q = !p && S.people.find(x => !x.f && x.name.toLowerCase() === String(m.v).trim().toLowerCase());
-        ph.err = q && (!q.tel || Tel.perso(q)) ? `${q.name} sta già giocando. Se sei tu, tocca il tuo nome qui sotto.` : e;
+        ph.err = q ? `${q.name} sta già giocando. Se sei tu, tocca il tuo nome qui sotto.` : e;
         return;
       }
       if (p) {
@@ -161,13 +167,21 @@ const Tel = {
     }
     if (m.t === 'sono') {
       const q = P(m.v);
-      // si riprende il proprio posto (punti, squadra, ruolo) anche da un altro telefono, se il primo è scollegato
-      if (!p && q && (!q.tel || Tel.perso(q) || ph.era === q.id)) {
-        if (custodito(q.id)) {
-          ph.vuole = q.id;
-          beep(620, 0.12);
-        } else Tel.prende(tid, q);
-      } else if (!p) ph.err = 'Questo nome è già collegato: scrivi il tuo.';
+      if (p) return;
+      if (!q)
+        ph.vuole = null; // ci ha ripensato
+      // si prende il posto di una persona (punti, squadra, ruolo) anche da un altro telefono. Se il suo è acceso, o c'è un segreto
+      // in gioco, serve un sì: dal suo telefono, dalla TV o da chi comanda
+      else if ((Tel.libero(q) || ph.era === q.id) && !custodito(q.id)) Tel.prende(tid, q);
+      else {
+        ph.vuole = q.id;
+        beep(620, 0.12);
+      }
+      return;
+    }
+    if (m.t === 'perche') {
+      const [s, x] = String(m.v).split('|');
+      if (p && +s) Registro.segna(`${p.name}: ${Registro.durata(s * 1000)} senza collegamento (${String(x).slice(0, 60)})`);
       return;
     }
     if (!p) return;
@@ -195,6 +209,12 @@ const Tel = {
       const t = T(p.team),
         n = String(m.v).replace(/\s+/g, ' ').trim().slice(0, 20);
       if (t && t.cap === id && n) t.name = n;
+      return;
+    }
+    // un altro telefono vuole il suo posto: risponde lui
+    if (m.t === 'posto') {
+      const [t] = Tel.aspettano().find(([, q]) => q.id === id) || [];
+      if (t) ACT[m.v ? 'telSi' : 'telNo'](t);
       return;
     }
     // non gioca più da questo telefono (js/telefono/profili.js): il posto resta, e lo riprende dal suo
@@ -276,19 +296,22 @@ const Tel = {
       return {
         v: 'attesa',
         t: `Sei ${name(ph.vuole)}?`,
-        s: 'La partita ha dei segreti: fai toccare «Sì» sulla TV, o a chi comanda dal telefono.',
+        s: Tel.libero(P(ph.vuole))
+          ? 'La partita ha dei segreti: fai toccare «Sì» sulla TV, o a chi comanda dal telefono.'
+          : 'Il suo telefono è ancora collegato: fai toccare «Sì» lì, o sulla TV. Se è spento, entri da solo tra pochi secondi.',
+        ann: 1,
       };
     if (!p)
       return {
         v: 'nome',
         err: ph.err,
         alt: ph.era ? 1 : undefined,
-        // chi si può riprendere: 1 se aveva un telefono che ora è scollegato
+        // chi si può riprendere: 1 se aveva un telefono che ora tace, 2 se il suo telefono è collegato
         libere: S.people
-          .filter(x => !x.f && (!x.tel || Tel.perso(x) || ph.era === x.id))
-          .map(x => [x.id, x.name, x.av, x.tel ? 1 : 0])
-          .sort((a, b) => b[3] - a[3])
-          .slice(0, 30),
+          .filter(x => !x.f)
+          .map(x => [x.id, x.name, x.av, x.tel ? (Tel.libero(x) || ph.era === x.id ? 1 : 2) : 0])
+          .sort((a, b) => (b[3] % 2) - (a[3] % 2))
+          .slice(0, 40),
       };
     const me = {
         n: p.name,
@@ -402,6 +425,7 @@ const Tel = {
       mis = pid && !altrui && !siPassa(s) && misTel(pid);
     if (mis) s.mis = mis;
     if (Reazioni.puo(s)) s.re = 1;
+    if (pid && Tel.aspettano().some(([, p]) => p.id === pid)) s.ch = 1; // un altro telefono chiede il suo posto
     if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
     const orologio = pid && S.view === 'game' && !shotOn && S.R.end && s.v !== 'attesa' && !s.f && $('#clock');

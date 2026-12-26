@@ -42,6 +42,15 @@ const IMPO = {
     },
   ],
 };
+// le ultime cadute del collegamento, con il motivo (js/comune/registro.js)
+IMPO.reg = [
+  'Collegamento',
+  () => {
+    const L = Registro.righe();
+    return `<p class="mu sotto">Le ultime volte che la TV o un telefono si sono scollegati, e perché. La più recente è in alto.</p>
+  ${L.length ? `<div class="lista registro">${L.map(([o, x]) => `<div><span class="g">${esc(x)}</span><span class="mu">${o}</span></div>`).join('')}</div>` : '<p>Nessuna caduta finora.</p>'}`;
+  },
+];
 const impoView = () => {
   const chiudi = `<button class="tondo" data-a="side" data-v="" aria-label="Chiudi">${ico('x')}</button>`,
     pag = IMPO[impoP],
@@ -61,6 +70,7 @@ const impoView = () => {
   <div><span class="g">Reazioni dai telefoni<small>Chi aspetta manda una faccina in TV</small></span>${sw('noRe', !S.noRe, 'Reazioni dai telefoni')}</div>
   <div><span class="g">Grafica leggera<small>Senza animazioni né 3D: per una TV che va a scatti</small></span>${sw('leggera', leggera, 'Grafica leggera')}</div>
   <button class="altre" data-a="guarda" data-v="come">${ico('eye')}<span class="g"><b>Come funziona</b><small>Tre immagini: si entra, si sceglie, si gioca</small></span>${ico('chevron-right')}</button>
+  ${impoVoce('reg', 'smartphone', 'Collegamento', 'Chi si è scollegato, quando e perché', '')}
   ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
 };
 // Serata soft: un interruttore nella prima pagina e nelle impostazioni. Si cambia anche a metà di un gioco

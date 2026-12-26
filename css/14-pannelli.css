@@ -492,3 +492,9 @@ h3 small {
   flex: 1 0 100%;
   padding: 0.2rem 0 0.3rem;
 }
+/* il registro del collegamento: che cosa è successo e a che ora */
+.registro .mu {
+  flex: none;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}

@@ -51,7 +51,8 @@ const T = (n, c, x = '') => {
       render();
     }, i);
     await att(2500);
-    for (const f of i % 3 ? [F[i % 2]] : F) await f.evaluate(() => document.querySelector('#m .o button:not(:disabled)')?.click());
+    for (const f of i % 3 ? [F[i % 2]] : F)
+      await f.evaluate(() => document.querySelector('#m .o button:not(:disabled)')?.click());
     await att(1500);
   }
   for (const [i, f] of F.entries()) {

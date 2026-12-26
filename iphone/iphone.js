@@ -31,6 +31,7 @@ http.createServer((q, r) => {
   r.end(d);
 }).listen(+PORTA, '127.0.0.1');
 const sim = (...a) => execFileSync('xcrun', ['simctl', ...a], { encoding: 'utf8', timeout: 240000 });
+const prova = f => { for (let k = 0; k < 4; k++) try { return f(); } catch (e) { log('riprovo', String(e.stderr || e.message).slice(0, 150)); } };
 const att = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const U = process.env.UDID.split(','), B = `http://127.0.0.1:${PORTA}/`;
@@ -40,20 +41,21 @@ const att = ms => new Promise(r => setTimeout(r, ms));
   const cod = await p.evaluate(() => S.net.codice), N = ['Ada', 'Bea'];
   await p.evaluate(() => { window.st = {}; setInterval(() => S.people.forEach(x => { const l = Tel.perso(x) + ' off=' + x.off; if (st[x.name] !== l) { st[x.name] = l; console.log('TV vede ' + x.name + ' perso=' + l); } }), 300); });
   p.on('console', m => /TV vede/.test(m.text()) && log(m.text()));
-  U.forEach((u, i) => sim('openurl', u, `${B}t.html?chi=${N[i]}&server=${SERVER}#${cod}`));
-  await p.waitForFunction(() => S.people.filter(x => x.tel).length === 2, null, { timeout: 120000 }).catch(e => log('NON ENTRANO', e.message));
-  U.forEach((u, i) => sim('io', u, 'screenshot', `${NOME}-${N[i]}-1.png`));
+  const apri = async (u, url) => { for (let k = 0; k < 8; k++) { try { return sim('openurl', u, url); } catch (e) { log('openurl', k, String(e.stderr || e.message).slice(0, 200)); await att(8000); } } };
+  for (const [i, u] of U.entries()) { await apri(u, `${B}t.html?chi=${N[i]}&server=${SERVER}#${cod}`); await att(4000); }
+  await p.waitForFunction(() => S.people.filter(x => x.tel).length === 2, null, { timeout: 240000 }).catch(e => log('NON ENTRANO', e.message));
+  U.forEach((u, i) => prova(() => sim('io', u, 'screenshot', `${NOME}-${N[i]}-1.png`)));
   await p.evaluate(() => { start('lati'); ACT.voti(); render(); }).catch(e => log(e.message));
   const attivo = c => stato[c] && Date.now() - stato[c].t < 1500 && !stato[c].hid && stato[c].su > 0 && stato[c].zitta >= 0 && stato[c].zitta < 6000;
   log('=== INSIEME 100 s, fermi'); for (const c of N) stato[c].max = 0; await att(100000); for (const c of N) log('silenzio più lungo', c, stato[c].max);
   const fuori = async (i, s) => {
-    sim('launch', U[i], 'com.apple.Preferences'); log(`=== ${N[i]} esce per ${s} s`); await att(s * 1000);
-    const t = Date.now(); sim('launch', U[i], 'com.apple.mobilesafari'); log(`=== ${N[i]} torna`); await att(700);
+    prova(() => sim('launch', U[i], 'com.apple.Preferences')); log(`=== ${N[i]} esce per ${s} s`); await att(s * 1000);
+    const t = Date.now(); prova(() => sim('launch', U[i], 'com.apple.mobilesafari')); log(`=== ${N[i]} torna`); await att(700);
     for (; Date.now() - t < 60000 && !attivo(N[i]);) await att(100);
     const altro = N[1 - i]; log(`RISULTATO ${N[i]} fuori ${s} s: ${attivo(N[i]) ? 'ripreso in ' + (Date.now() - t) + ' ms' : 'MAI RIPRESO in 60 s'}, giro ${stato[N[i]].giri}; intanto ${altro} ${attivo(altro) ? 'collegato' : 'SCOLLEGATO'}`);
     await att(3000);
   };
   for (const s of (process.env.FUORI || '5,20,45,90').split(',')) for (const i of [0, 1]) await fuori(i, +s);
-  U.forEach((u, i) => sim('io', u, 'screenshot', `${NOME}-${N[i]}-2.png`));
+  U.forEach((u, i) => prova(() => sim('io', u, 'screenshot', `${NOME}-${N[i]}-2.png`)));
   await b.close(); process.exit(0);
 })().catch(e => { log('CRASH', e.stack); process.exit(1); });

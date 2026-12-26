@@ -51,7 +51,17 @@ const ricevi = async o => {
   } catch {
     return; // non era per questo telefono
   }
+  const zitta = visto && Date.now() - visto;
   visto = Date.now();
+  const u = Registro.tutto().at(-1);
+  if (!zitta && u?.[1] === Registro.BLOCCO && visto - u[0] < 60000)
+    manda({ t: 'perche', v: `${Math.round((visto - u[0]) / 1000)}|pagina bloccata, si è ricaricata da sola` });
+  // si era perso per un po': resta scritto qui e, con il motivo, anche sulla TV
+  if (zitta > 15000) {
+    Registro.segna(`La TV non si è sentita per ${Registro.durata(zitta)}`);
+    manda({ t: 'perche', v: `${Math.round(zitta / 1000)}|${motivo || 'il telefono era aperto'}` });
+    motivo = '';
+  }
   if (x.f) sospesi = sospesi.filter(y => y.o.q > x.f);
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);

@@ -34,6 +34,7 @@ let codice = decodeURIComponent(location.hash.slice(1))
   prenota = null, // nome scritto prima di aver trovato la TV: parte appena risponde
   visto = 0,
   tornato = 0, // quando si è riaperta la pagina, dopo lo schermo spento o un'altra app
+  motivo = '', // perché la TV non si sentiva: glielo si dice appena torna
   scarto = -1e9, // ora della TV meno ora del telefono
   su = 0,
   davanti = '', // la schermata che si ha davanti: k di quella disegnata, che può essere indietro rispetto a schermo
