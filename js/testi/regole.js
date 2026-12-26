@@ -509,10 +509,15 @@ REGOLE.fake = {
       'Chi non ha il telefono risponde con il pollice: su se è vera, giù se è fake.',
       'Quando hanno risposto tutti, o finisce il tempo, si scopre che cos’è successo davvero.',
     ]],
+    ['Trova la falsa', [
+      'Con questa scelta le notizie sono tre per volta: due sono vere, una sola è falsa. Ognuno tocca quella falsa.',
+      'Non c’è tempo: si scopre la risposta quando hanno risposto tutti.',
+      'Chi non ha il telefono dice la lettera a voce, tutti insieme.',
+    ]],
     ['Le notizie', [
       'Le vere sono uscite sui giornali: c’è il link all’articolo, sul telefono e nel QR code sulla TV.',
       'Le false sono inventate da noi. Alcune sono bufale famose, a cui hanno creduto in tanti: lì il link porta alla smentita.',
-      'Quante sono vere e quante false cambia a ogni partita.',
+      'Con una notizia per volta, quante sono vere e quante false cambia a ogni partita.',
       'Una notizia già uscita torna solo quando sono finite tutte le altre, anche in un’altra serata.',
     ]],
     ['Punti', [
@@ -523,9 +528,9 @@ REGOLE.fake = {
     ]],
   ],
   scelte: [
-    { t: 'Quante notizie', s: 'Quanto dura la partita.' },
-    { t: 'Tempo per rispondere', s: 'Quanti secondi per ogni titolo. Con tre titoli raddoppia.' },
-    { t: 'Titoli per volta', o: [['Uno', 'dite se è vera o fake'], ['Tre', 'due sono veri e uno è falso: trovate quello falso']] },
+    { t: 'Come giocate', o: [['Vera o fake', 'una notizia per volta: dite se è vera'], ['Trova la falsa', 'tre notizie, una sola è falsa: trovatela, senza tempo']] },
+    { t: 'Quanti giri', s: 'Quanto dura la partita. Ogni giro ha una notizia nuova, oppure tre.' },
+    { t: 'Tempo per rispondere', s: 'Quanti secondi per ogni titolo. Con «Trova la falsa» non c’è tempo.' },
   ],
 };
 REGOLE.lingua = {
