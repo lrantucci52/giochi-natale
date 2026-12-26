@@ -269,7 +269,7 @@
 }
 .indice {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.4rem;
   align-items: start;
 }
@@ -277,7 +277,7 @@
   min-width: 0;
 }
 .indice h2 {
-  font-size: 1.15rem;
+  font-size: max(13px, 0.98rem);
   padding: 0 0.5rem 0.4rem;
   white-space: nowrap;
 }

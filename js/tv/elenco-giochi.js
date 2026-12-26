@@ -7,9 +7,9 @@ const TIPI = {
   quiz: ['Quiz e parole', ['nomi', 'raffica', 'rovescio', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'russa']],
+  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'russa']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli', 'sicbo']],
-  carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
+  carte: ['Carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
 const FRASI_G = {
