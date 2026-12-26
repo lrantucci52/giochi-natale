@@ -39,6 +39,10 @@
     background: linear-gradient(var(--mix2), var(--mix2)), var(--h);
   }
 }
+/* una riga vuota che può andare a capo, con dello spazio tra gli elementi, su qualche browser del 2020 diventa altissima */
+.cavallo .tifosi:empty {
+  gap: 0;
+}
 /* se il codice non parte la pagina resta com’è scritta in index.html: dopo qualche secondo lo dice */
 .lenta {
   max-width: 34em;

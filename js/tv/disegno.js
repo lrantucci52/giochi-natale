@@ -37,7 +37,10 @@ const aggiorna = () => {
   inArrivo ||= setTimeout(() => {
     inArrivo = 0;
     if (hold.on) return Tel.tutti();
-    if (premendo) return aggiorna();
+    if (premendo) {
+      Tel.tutti(); // i telefoni non aspettano chi tiene premuto sulla TV
+      return aggiorna();
+    }
     render(undefined, true);
   }, 40);
 };
@@ -95,6 +98,11 @@ const render = (from, leggero) => {
     ridisegna(from, leggero);
   } finally {
     disegna = false;
+    // anche se qualcosa qui non si è potuto disegnare: la serata si salva e ogni telefono riceve la sua schermata
+    if (!fermo) {
+      save();
+      Tel.tutti();
+    }
   }
 };
 // mentre si vota le risposte possono essere lunghe: se la pagina è più alta della TV si stringe un passo alla volta
@@ -202,13 +210,11 @@ const ridisegna = (from, leggero) => {
       same ||
       (side && !q
         ? $('#nome')
-        : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda],[data-a=bombaX])')) ||
+        : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda]):not([data-a=bombaX])')) ||
       app
     ).focus({
       preventScroll: true,
     });
     if (['go', 'play', 'next'].includes(from.a)) scrollTo(0, 0);
   } else ritrova(f);
-  save();
-  Tel.tutti();
 };
