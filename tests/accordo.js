@@ -16,6 +16,8 @@ const pulito = t =>
     .replace(/\s+/g, ' ')
     .trim();
 const accordo = async ({ p, tel, cod, k, note }) => {
+  // il podio si scopre in quattro secondi: si confronta quello che resta
+  await p.waitForFunction(() => typeof Podio !== 'object' || !Podio.sale(), null, { timeout: 15000 }).catch(() => {});
   const suTV = () =>
       p.evaluate(() => {
         // i secondi che scorrono non contano

@@ -75,7 +75,8 @@ const ricevi = async o => {
   if (attesa) {
     const cambio = attesa.v === 'cambia'; // Carte: non è una risposta, è finita quando non si può più chiedere
     // la TV l'ha già registrata, magari corretta (una puntata più alta del massimo): vale quello che dice lei
-    const presa = x.f >= attesa.q && s.my != null;
+    // e se la risposta giusta è già uscita, la nostra è arrivata tardi
+    const presa = (s.lib && s.giu != null) || (x.f >= attesa.q && s.my != null);
     if (presa || s.k !== attesa.k || (cambio ? !s.cam : JSON.stringify(s.my) === JSON.stringify(attesa.v))) attesa = null;
     else if (!cambio) s.my = attesa.v;
   }
