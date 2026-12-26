@@ -120,9 +120,8 @@ const sinChi = () => {
   // chi può spostarla dal telefono lo dice già la riga accanto
   return R.g === 'sintonia' && conTel(sinGira(R)).some(attivo) ? '' : `<span>Trascinate la lancetta</span>`;
 };
-// quanto resta scoperto il bersaglio, e quanto tempo c'è per girarsi
-const SIN_GIRATI = 4,
-  SIN_VEDI = 8;
+// quanto tempo c'è per girarsi. Quanto resta scoperto il bersaglio è R.vedi, scelto prima: 0 finché chi guarda non lo copre
+const SIN_GIRATI = 4;
 const sinCopri = R => {
   basta(R);
   R.occhi = 3;
@@ -228,13 +227,13 @@ const sinTelTv = (R, id, base) => {
       k: `${k}g${R.cambi}`,
       t: 'Fai girare tutti',
       w: 'Poi guarda la TV',
-      s: `Il bersaglio resta scoperto ${SIN_VEDI} secondi, poi si copre da solo.`,
+      s: R.vedi ? `Il bersaglio resta scoperto ${R.vedi} secondi, poi si copre da solo.` : 'Il bersaglio resta scoperto finché non lo copri tu.',
       b: [['sinMostra', '', 'Mostra il bersaglio', 'pri']],
     };
   if (R.occhi < 3)
     return {
-      ...attendi('Guarda la TV', 'Ricordati dov’è il bersaglio.'),
-      b: R.occhi === 2 ? [['sinCopri', '', 'Visto, copri', 'pri']] : [],
+      ...attendi('Guarda la TV', R.vedi ? 'Ricordati dov’è il bersaglio.' : 'Quando sei pronto, coprilo.'),
+      b: R.occhi === 2 ? [['sinCopri', '', 'Pronto, copri', 'pri']] : [],
     };
   return {
     ...base,
@@ -340,6 +339,24 @@ G.sintonia = {
           sinSullaTv() ? 'tv' : 'tel',
         ),
       ],
+      ...(sinSullaTv()
+        ? [
+            [
+              'Quanto resta scoperto',
+              S.sin.vedi ? 'Poi il bersaglio si copre da solo' : 'Senza tempo: lo copre chi dà l’indizio, quando è pronto',
+              seg(
+                'sinT',
+                [
+                  [5, '5 s'],
+                  [8, '8 s'],
+                  [15, '15 s'],
+                  [0, 'Senza tempo'],
+                ],
+                S.sin.vedi,
+              ),
+            ],
+          ]
+        : []),
       ...(ins
         ? []
         : [
@@ -395,6 +412,7 @@ G.sintonia = {
       max: S.sin.p,
       lato: S.sin.lato,
       rec: S.sin.rec,
+      vedi: S.sin.vedi,
       carte: S.sin.carte,
       fatte: 0,
       tot: 0,
@@ -432,7 +450,7 @@ G.sintonia = {
         dove = f
           ? portaView({ t: f.t.replace(/([Ll])a parola/, (_, l) => (l === 'L' ? 'Il' : 'il') + ' bersaglio') })
           : tv
-            ? avviso(`Il bersaglio appare qui per ${SIN_VEDI} secondi, quando gli altri si girano`)
+            ? avviso(`Il bersaglio appare qui ${R.vedi ? `per ${R.vedi} secondi, ` : ''}quando gli altri si girano`)
             : '';
       if (R.s === 0 || !su)
         return sinCampo(
@@ -464,7 +482,7 @@ G.sintonia = {
               ? btn('sinMostra', 'Siamo girati: mostra il bersaglio', 'pri')
               : R.occhi === 1
                 ? `<p class="mid sinconto">Si scopre tra <b id="clock">${left()}</b></p>`
-                : `<p class="mid sinconto">Si copre tra <b id="clock">${left()}</b></p>${btn('sinCopri', 'Visto, copri', 'pri')}`
+                : `${R.vedi ? `<p class="mid sinconto">Si copre tra <b id="clock">${left()}</b></p>` : ''}${btn('sinCopri', 'Pronto, copri', 'pri')}`
           }</div>`,
         );
       if (tv)
@@ -657,7 +675,7 @@ G.sintonia = {
     if (R.s === 3 || R.s === 4) sinFerma(R);
     else if (R.s === 2 && R.occhi === 1) {
       R.occhi = 2;
-      clock(SIN_VEDI);
+      clock(R.vedi);
     } else if (R.s === 2 && R.occhi === 2) sinCopri(R);
   },
   pulisci: R => {
@@ -706,6 +724,9 @@ Object.assign(ACT, {
   sinV: v => {
     S.sin.dove = v;
     if (v === 'tel' && !anyTel()) say('Prima collegate un telefono');
+  },
+  sinT: v => {
+    S.sin.vedi = +v;
   },
   // «Lo do io»: un compagno si prende il turno, dal suo telefono
   sinIo: v => {
