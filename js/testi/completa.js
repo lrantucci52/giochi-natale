@@ -281,7 +281,7 @@ TESTI.completa = [
   {"t": "Il cenone è finito quando lo zio ha tirato fuori…", "l": "s", "es": ["… la fisarmonica"]},
   {"t": "Ho spento la luce perché…", "l": "h", "es": ["… avevo visto i suoi calzini"]},
   {"t": "A metà del sesso il gatto…", "l": "h", "es": ["… si è seduto a guardare, con aria delusa"]},
-  {"t": "Ho capito che fingeva quando…", "l": "h", "es": ["… ha risposto a una mail sul più bello"]},
+  {"t": "Ho capito che fingeva quando…", "l": "h", "es": ["… ha risposto a una mail durante il sesso"]},
   {"t": "Nella cronologia di mio nonno ho trovato…", "l": "h", "es": ["… «signore gentili in costume da bagno»"]},
   {"t": "Si è rivestito senza dire una parola quando gli ho chiesto…", "l": "h", "es": ["… «mi lasci una recensione?»"]},
   {"t": "Alla mezzanotte di Capodanno, mentre tutti si baciavano, io…", "l": "s", "es": ["Alla mezzanotte di Capodanno, mentre tutti si baciavano, io finivo le tartine."]},

@@ -119,7 +119,7 @@ TESTI.oca = [
   {"k": "scegli", "n": "Massaggio", "t": "Scegli qualcuno: ti massaggia le spalle per un giro intero, o beve due sorsi.", "alt": "Fa il massaggio alla persona che sceglie lui", "l": "h"},
   {"k": "sfida", "n": "Lezione pratica", "t": "Tu e uno sfidante mimate come si mette un preservativo. Il gruppo vota il più esperto, l’altro beve due sorsi.", "alt": "Chi perde legge le istruzioni immaginarie", "l": "h"},
   {"k": "sfida", "n": "Non è come sembra", "t": "Il gruppo ti coglie in una situazione sconcia, a scelta sua. Venti secondi di scuse: se non convinci, due sorsi.", "alt": "Se non convinci, confessa tutto", "l": "h"},
-  {"k": "confessa", "n": "Nome sbagliato", "t": "Hai mai chiamato qualcuno con il nome sbagliato sul più bello? Racconta o bevi due sorsi.", "alt": "Di’ quale nome sarebbe un disastro", "l": "h"},
+  {"k": "confessa", "n": "Nome sbagliato", "t": "Hai mai chiamato qualcuno con il nome sbagliato durante il sesso? Racconta o bevi due sorsi.", "alt": "Di’ quale nome sarebbe un disastro", "l": "h"},
   {"k": "confessa", "n": "Vicini svegli", "t": "Ti hanno mai sentito i vicini, i coinquilini o i genitori? Racconta o bevi due sorsi.", "alt": "Fai la voce del vicino che si lamenta", "l": "h"},
   {"k": "beve", "n": "Mutande", "t": "Un sorso per chi oggi ha le mutande bucate, vecchissime o non le ha.", "alt": "Descrivi le tue in due parole", "l": "h"},
   {"k": "beve", "n": "Nostalgici", "t": "Un sorso per chi è tornato a letto con un ex. Due se è successo quest’anno.", "alt": "Di’ solo il segno zodiacale dell’ex", "l": "h"},
