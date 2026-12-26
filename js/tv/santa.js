@@ -41,18 +41,43 @@ const santaSegna = (id, v) => {
     }, 800);
 };
 const perChi = id => Object.keys(S.santa.from).find(r => S.santa.from[r] === id);
+// a chi fare il regalo si legge come gli altri segreti (js/tv/segreti.js): sul proprio telefono, o su quello di un altro
+const santaR = s => ({
+  id: s.id,
+  ps: s.o,
+  vis: s.vis,
+  passa: s.passa,
+  segreto: (R, id) => ({ l: 'Il tuo regalo è per', w: name(perChi(id)) }),
+});
+// senza nemmeno un telefono il nome sta in TV pochi secondi e si copre da solo. santaVede: chi lo sta leggendo
+const SANTA_SEC = 4;
+let santaVede = null;
+const santaLegge = s => {
+  const R = santaR(s),
+    // in prova le persone d’esempio non leggono niente; se ci sono solo loro, si vede com’è con la prima
+    L = s.o.filter(P),
+    finte = L.filter(i => P(i).f),
+    salta = i => P(i).f && (finte.length < L.length || i !== finte[0]),
+    letto = i => s.vis[i] || salta(i),
+    o = ospite(R),
+    senza = L.filter(i => !tel(i) && !letto(i)),
+    x = senza[0],
+    volti = o || L.some(tel) ? `<div class="vota">${L.map(i => `<div class="${letto(i) ? 'si' : ''}">${av(i)}${N(i)}</div>`).join('')}</div>` : '';
+  if (L.every(letto))
+    return `<h2>Tutti sanno a chi fare il regalo</h2>${mid('Quando i pacchi sono pronti, tornate qui per scartarli.', 'mu')}${btn('santaOpen', 'È il momento: si scarta', 'pri')}`;
+  if (o || !x)
+    return `${big('Guardate il telefono', 'l')}${volti}${x ? mid(`Chi non ha il telefono usa quello di <b>${N(o)}</b>: adesso tocca a <b>${N(x)}</b>`) : ''}`;
+  if (santaVede === x) return `${mid(`${N(x)}, il tuo regalo è per`)}${card(N(perChi(x)))}${mid('Si copre da solo', 'mu')}`;
+  return `${volti}${mid('Tocca a', 'mu')}${volto(x)}${
+    s.show === x
+      ? `${mid('Coperto: potete riaprire gli occhi')}${row(btn('santaRead', senza[1] ? `Letto, tocca a ${N(senza[1])}` : 'Letto', 'pri', x), btn('santaShow', 'Rivedi', '', x))}`
+      : `${mid(`Gli altri chiudono gli occhi: il nome resta in TV ${SANTA_SEC} secondi, poi si copre`)}${btn('santaShow', 'Mostra il nome', 'pri', x)}`
+  }${qrUno()}`;
+};
 const santaTel = id => {
   const s = S.santa;
   if (!s) return null;
-  if (s.ph === 'read' && s.o.includes(id))
-    return {
-      v: 'segreto',
-      k: 'sr' + s.id,
-      t: 'Secret Santa',
-      my: s.vis[id] || null,
-      l: 'Il tuo regalo è per',
-      w: name(perChi(id)),
-    };
+  if (s.ph === 'read') return segretoTel(santaR(s), id, 'sr', 'Secret Santa');
   if (s.ph === 'open' && s.st === 1 && S.santaT)
     return {
       v: 'voto',
@@ -78,7 +103,7 @@ const santaVoto = (id, k, v) => {
   const s = S.santa,
     c = santaTel(id);
   if (!c || c.k !== k) return;
-  if (c.v === 'segreto') s.vis[id] = true;
+  if (c.v === 'segreto') s.vis[k.slice(k.lastIndexOf('.') + 1)] = true;
   else if (Number.isFinite(+v) && S.santaT) santaSegna(id, v);
   else if (Number.isFinite(+v)) {
     s.val = Math.min(100, Math.max(1, Math.round(+v)));
@@ -130,7 +155,7 @@ const santaView = () => {
       [
         'segreto',
         'Abbinamenti segreti',
-        'Prima decide chi fa il regalo a chi, sul telefono o uno alla volta davanti alla TV. Poi, quando i pacchi sono pronti, si scarta.',
+        'Prima decide chi fa il regalo a chi, e ognuno lo legge sul telefono: ne basta uno, ve lo passate. Poi, quando i pacchi sono pronti, si scarta.',
       ],
     ]
       .map(x => `<button class="opt" data-a="santa" data-v="${x[0]}"><b>${x[1]}</b>${x[2]}</button>`)
@@ -138,22 +163,7 @@ const santaView = () => {
         '',
       )}</div>${santaChi()}<p class="rule">Ogni regalo prende un voto da 1 a 100. Alla fine esce la classifica dei regali.</p></div>`;
   const id = s.o[s.k];
-  if (s.ph === 'read') {
-    const senza = s.o.filter(i => P(i) && !tel(i) && !s.vis[i]),
-      tutti = s.o.every(i => !P(i) || s.vis[i]);
-    return `<div class="stage">${
-      tutti
-        ? `<h2>Tutti sanno a chi fare il regalo</h2>${mid('Quando i pacchi sono pronti, tornate qui per scartarli.', 'mu')}${btn('santaOpen', 'È il momento: si scarta', 'pri')}`
-        : `${
-            s.o.some(tel)
-              ? `${senza.length ? '' : big('Guardate il telefono', 'l')}<div class="vota">${s.o
-                  .filter(tel)
-                  .map(i => `<div class="${s.vis[i] ? 'si' : ''}">${av(i)}${N(i)}</div>`)
-                  .join('')}</div>`
-              : ''
-          }${senza.length ? (s.show ? `${mid(`${N(senza[0])}, il tuo regalo è per`)}${card(N(perChi(senza[0])))}${btn('santaRead', 'Ho letto, nascondi', 'pri', senza[0])}` : `${avviso('Tutti girati! Guarda la TV solo')}${big(N(senza[0]))}${btn('santaShow', 'Mostra il mio nome', 'pri')}`) : ''}`
-    }${bye}</div>`;
-  }
+  if (s.ph === 'read') return `<div class="stage">${santaLegge(s)}${bye}</div>`;
   if (s.k < 0)
     return `<div class="stage"><h2>Pronti sotto l’albero?</h2>${btn('santaNext', 'Estrai la prima persona', 'pri')}${santaChi()}${s.m === 'ordine' ? '<p class="rule">Variante con furto: invece di prendere un pacco nuovo si può rubare un regalo già aperto. Chi lo perde sceglie subito un altro pacco. Nello stesso turno un regalo si ruba una volta sola, e dopo tre furti il turno finisce. Alla fine chi ha scartato per primo può fare un ultimo scambio. In questo caso date i voti alla fine.</p>' : ''}${bye}</div>`;
   if (s.k >= s.o.length) {
@@ -211,7 +221,16 @@ Object.assign(ACT, {
       val: 50,
     };
   },
-  santaShow: () => (S.santa.show = 1),
+  santaShow: v => {
+    const s = S.santa;
+    if (ospite(santaR(s))) return; // nel frattempo si è collegato un telefono: si legge lì
+    s.show = santaVede = v;
+    setTimeout(() => {
+      if (santaVede !== v) return;
+      santaVede = null;
+      if (S.santa === s) render({});
+    }, SANTA_SEC * 1000);
+  },
   santaRead: v => {
     S.santa.show = 0;
     S.santa.vis[v] = true;

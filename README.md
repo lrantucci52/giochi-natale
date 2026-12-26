@@ -138,6 +138,7 @@ node tests/mazzi.js                          Giochi di carte uno dopo l'altro su
 node tests/posti.js                          Poker e blackjack a tavolo pieno: nessuno copre il vicino
 node tests/senza-telefono.js                 Carte in mano e nessun telefono da passare: la partita aspetta, e riprende dal turno di prima
 node tests/prestito.js                       Telefono dell’admin in mano a un altro: niente Comandi. Pagina dall’alto, testo a metà, codice sbagliato
+node tests/spalle.js [cartella]               nessuno deve girarsi: Secret Santa con un telefono o senza, risposte coperte, chi risponde per ultimo
 node tests/ripresa.js                        «Serata di prima» e copia su file: telefoni ai loro posti, il tempo va avanti
 node tests/profili.js                        Due persone sullo stesso telefono: voti, carte, segreti divisi, il telefono scarico che torna
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure

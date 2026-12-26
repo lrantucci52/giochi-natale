@@ -901,7 +901,7 @@ REGOLE.conosci = {
       'Quante ne può cambiare, in tutto e tre insieme, si sceglie prima di iniziare. Dal computer si può cambiare sempre.',
     ]],
     ['Se si sceglie', [
-      'Ci sono quattro risposte. Il protagonista tocca la sua in segreto, gli altri provano a toccare la stessa.',
+      'Ci sono quattro risposte. Il protagonista tocca la sua in segreto, gli altri provano a toccare la stessa. Se è senza telefono risponde per ultimo.',
       '1 punto a chi indovina, e 1 al protagonista se indovina almeno metà del gruppo.',
     ]],
     ['Se si scrive', [
@@ -1384,6 +1384,7 @@ REGOLE.santa = {
       'Il sito estrae una persona alla volta, che scarta il suo pacco davanti a tutti.',
       'Poi il regalo prende un voto da 1 a 100, e si scopre chi l’aveva portato, se non lo sapevate già.',
       'Nessuno scarta mai il pacco che ha portato lui.',
+      'Con gli abbinamenti segreti il nome si legge sul telefono: ne basta uno, ve lo passate. Se non ce n’è nessuno, appare in TV per 4 secondi mentre gli altri chiudono gli occhi.',
     ]],
     ['Chi vince', [
       'Chi ha portato il regalo con il voto più alto. Alla fine esce la classifica dei regali.',
