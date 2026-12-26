@@ -117,7 +117,7 @@ const carHtml = (parti, carte = [], anima = '') => {
       c ? `<span class="buco ${t == null ? '' : 'pieno ' + anima}" style="--k:${k++}">${t == null ? '' : esc(t)}</span>` : esc(t),
     )
     .join('')
-    .replace(/(<span class="buco [^>]*><\/span>)([.,;:!?»…)]+)/g, '<span class="attacca">$1$2</span>'); // il punto non va a capo da solo
+    .replace(/([«(]*)(<span class="buco [^>]*><\/span>)([.,;:!?»…)]*)/g, '<span class="attacca">$1$2$3</span>'); // punti e virgolette non vanno a capo da soli
 };
 // sotto la frase, solo quello che ognuno ci ha messo: [[chi, carte, voti], …]; senza nomi durante il voto
 const carMesse = c => c.map(x => x[0].toUpperCase() + x.slice(1)).join(' / ');
