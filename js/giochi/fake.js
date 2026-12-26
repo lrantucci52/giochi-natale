@@ -2,6 +2,7 @@
 // R.L le notizie di ogni giro ([una], oppure [falsa, vera, vera] con S.fak.m 3), R.q quale giro, R.o l'ordine delle risposte (0 è la giusta),
 // R.v chi ha risposto che cosa, R.voce chi in questo giro rispondeva a voce (lo si segna dopo, anche se intanto ha collegato il telefono),
 // R.pt i punti, R.serie quante di fila ne ha prese ognuno, R.presi i punti dell'ultimo giro.
+// Con tre notizie per volta non c'è tempo: si svela quando hanno risposto tutti, oppure con «Mostra la risposta».
 // Quanto è difficile una notizia non si dice mai: tra le facili quasi tutte sono vere, e si capirebbe.
 // Le notizie già uscite si ricordano a parte: «Ricomincia da zero» non le dimentica, così tornano solo quando sono finite tutte le altre.
 const FAK_DOVE = 'giochi-natale-fake';
@@ -65,7 +66,7 @@ const fakAvanti = R => {
     s: 'dom',
   });
   fakSegnaUscite(R.L[R.q]);
-  const sec = S.fak.t * (fakTre(R) ? 2 : 1),
+  const sec = fakTre(R) ? 0 : S.fak.t, // 0 = senza tempo
     q = R.q;
   clock(sec);
   if (S.prova)
@@ -77,23 +78,28 @@ const fakAvanti = R => {
             if (S.R === R && R.q === q && R.s === 'dom')
               fakRisponde(R, p.id, Math.random() < 0.55 ? R.o.indexOf(0) : rnd(R.o.length));
           },
-          2000 + Math.random() * (sec - 4) * 1000,
+          2000 + Math.random() * ((sec || 12) - 4) * 1000,
         ),
       );
 };
-const fakRisponde = (R, id, k) => {
-  if (R.s !== 'dom' || id in R.v || !(k in R.o)) return;
-  R.v[id] = k;
-  const tutti = triVotano();
-  beep(420 + (Object.keys(R.v).length / Math.max(1, tutti.length)) * 480, 0.08, 'sine', 0.2);
+// chi deve ancora rispondere dal telefono: chi lo ha scollegato non si aspetta
+const fakMancano = R => triVotano().filter(p => !(p.id in R.v) && (p.f || !Tel.perso(p)));
+// hanno risposto tutti: si svela subito, a meno che qualcuno risponda a voce
+const fakTutti = R => {
   const q = R.q;
-  if (tutti.every(p => p.id in R.v || (!p.f && Tel.perso(p))) && !senzaTel().length)
+  if (R.s === 'dom' && Object.keys(R.v).length && !fakMancano(R).length && !senzaTel().length)
     traPoco(
       R,
       500,
       () => R.s === 'dom' && R.q === q,
       () => fakSvela(R),
     );
+};
+const fakRisponde = (R, id, k) => {
+  if (R.s !== 'dom' || id in R.v || !(k in R.o)) return;
+  R.v[id] = k;
+  beep(420 + (Object.keys(R.v).length / Math.max(1, triVotano().length)) * 480, 0.08, 'sine', 0.2);
+  fakTutti(R);
   aggiorna();
 };
 // 1 punto se è giusta, 2 dalla terza giusta di fila
@@ -139,49 +145,65 @@ G.fake = {
   cerca: 'notizie giornale bufala vera falsa inventata titolo articolo lercio',
   ic: 'newspaper',
   c: '#b3392f',
-  tv: 'È successo davvero? Vera o fake.',
+  get tv() {
+    return S.fak.m === 3 ? 'Tre notizie: due sono vere, una è falsa. Trova quella falsa.' : 'È successo davvero? Vera o fake.';
+  },
   telefoni: 1,
   squadre: 2,
   stessa: { ris: 'dom' },
-  how: [
-    'Sulla TV appare un titolo di giornale. Ognuno tocca «Vera» o «Fake» sul telefono: non si può cambiare.',
-    'Chi non ha il telefono risponde con il pollice: su se è vera, giù se è fake. Dopo si segna sulla TV chi ha indovinato.',
-    'Poi si scopre che cos’è successo. Le notizie vere hanno il link all’articolo, sul telefono e nel QR code.',
-    'Ogni risposta giusta vale 1 punto. Dalla terza di fila ne vale 2.',
-    'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
-  ],
-  opz: () => [
-    [
-      'Quante notizie',
-      S.fak.m === 3 ? 'Tre titoli per volta' : 'Le già uscite tornano solo quando sono finite le altre',
-      seg(
-        'fakN',
-        [5, 10, 15].map(n => [n, n]),
-        S.fak.n,
-      ),
-    ],
-    inFondo([
-      'Titoli per volta',
-      S.fak.m === 3 ? 'Due sono veri e uno è falso: trovate quello falso' : 'Uno solo: è vera o fake?',
-      seg(
-        'fakM',
-        [
-          [1, 'Uno'],
-          [3, 'Tre'],
-        ],
-        S.fak.m,
-      ),
-    ]),
-    [
-      'Tempo per rispondere',
-      S.fak.m === 3 ? 'Con tre titoli il tempo raddoppia' : '',
-      seg(
-        'fakT',
-        [10, 20, 30].map(n => [n, n + ' s']),
-        S.fak.t,
-      ),
-    ],
-  ],
+  get how() {
+    const tre = S.fak.m === 3;
+    return [
+      tre
+        ? 'Sulla TV ci sono tre notizie: due sono vere, una è falsa. Ognuno tocca quella falsa sul telefono: non si può cambiare.'
+        : 'Sulla TV appare un titolo di giornale. Ognuno tocca «Vera» o «Fake» sul telefono: non si può cambiare.',
+      tre
+        ? 'Non c’è tempo. Chi non ha il telefono dice la lettera a voce, tutti insieme: dopo si segna sulla TV chi ha indovinato.'
+        : 'Chi non ha il telefono risponde con il pollice: su se è vera, giù se è fake. Dopo si segna sulla TV chi ha indovinato.',
+      'Poi si scopre che cos’è successo. Le notizie vere hanno il link all’articolo, sul telefono e nel QR code.',
+      'Ogni risposta giusta vale 1 punto. Dalla terza di fila ne vale 2.',
+      'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
+    ];
+  },
+  opz: () => {
+    const tre = S.fak.m === 3;
+    return [
+      [
+        'Come giocate',
+        tre ? 'Tre notizie, una sola è falsa: trovatela. Senza tempo' : 'Una notizia per volta: è vera o fake?',
+        seg(
+          'fakM',
+          [
+            [1, 'Vera o fake'],
+            [3, 'Trova la falsa'],
+          ],
+          S.fak.m,
+        ),
+      ],
+      [
+        'Quanti giri',
+        tre ? 'Ogni giro tre notizie nuove' : 'Ogni giro una notizia nuova',
+        seg(
+          'fakN',
+          [5, 10, 15].map(n => [n, n]),
+          S.fak.n,
+        ),
+      ],
+      ...(tre
+        ? []
+        : [
+            [
+              'Tempo per rispondere',
+              '',
+              seg(
+                'fakT',
+                [10, 20, 30].map(n => [n, n + ' s']),
+                S.fak.t,
+              ),
+            ],
+          ]),
+    ];
+  },
   init: R => {
     Object.assign(R, { L: fakPrepara(), q: -1, pt: {}, v: {}, serie: {}, presi: {}, s: 'via' });
     clock(3);
@@ -194,6 +216,7 @@ G.fake = {
       ris = R.s === 'ris',
       tot = triVotano().length,
       n = Object.keys(R.v).length,
+      manca = fakMancano(R),
       conta = k => Object.values(R.v).filter(v => v === k).length,
       testa = `<p class="mid mu">${R.q + 1} di ${R.L.length}${tre ? (ris ? '' : '. Una sola è falsa: quale?') : ris && n ? `. Vera ${conta(0)}, Fake ${conta(1)}` : ''}</p>`,
       corpo = tre
@@ -218,14 +241,14 @@ G.fake = {
         ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
             fakVoce(R).length ? `${mid('Chi l’ha indovinata a voce?', 'mu')}${pick(fakVoce(R))}` : ''
           }${row(btn('fakA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri'), altro(btn('fakX', 'Finiamo qui', 'sm')))}`
-        : `${time('breve')}${row(
-            `<span class="mid mu">${tot ? (n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono') : tre ? 'Al tre, tutti dicono la lettera di quella falsa' : 'Al tre, pollice su se è vera, giù se è fake'}</span>`,
-            btn('fakS', 'Mostra la risposta', tot ? 'sm' : 'pri'),
+        : `${tre ? '' : time('breve')}${row(
+            `<span class="mid mu">${tot ? (n ? (tre && manca.length && manca.length < 4 ? `${manca.length > 1 ? 'Mancano' : 'Manca'} <b>${NN(manca.map(p => p.id))}</b>` : `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}`) : 'Rispondete dal telefono') : tre ? 'Al tre, tutti dicono la lettera di quella falsa' : 'Al tre, pollice su se è vera, giù se è fake'}</span>`,
+            btn('fakS', 'Mostra la risposta', manca.length ? 'sm' : 'pri'),
           )}`
     }`;
   },
   tel: (R, id) => {
-    if (R.s === 'via') return { v: 'attesa', t: 'Pronti?', s: 'Il titolo arriva anche qui.' };
+    if (R.s === 'via') return { v: 'attesa', t: 'Pronti?', s: S.fak.m === 3 ? 'Le tre notizie arrivano anche qui.' : 'Il titolo arriva anche qui.' };
     if (R.s === 'fine') return { v: 'attesa', t: miaPosizione(R, id), s: 'Partita finita.' };
     const L = fakNotizie(R),
       tre = fakTre(R),
@@ -263,7 +286,7 @@ G.fake = {
   pulisci: R => {
     R.L = R.L.filter((g, q) => q <= R.q || g.every(i => adatta(TESTI.fake[i])));
   },
-  uscito: () => {},
+  uscito: R => fakTutti(R), // se mancava solo chi è andato via, si svela
   end: R => {
     if (R.s === 'dom') fakSvela(R);
     else fakAvanti(R);

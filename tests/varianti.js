@@ -384,6 +384,43 @@ const T = (n, c, x = '') => {
   }, id);
   T('Chi va più vicino: senza superare la risposta', num.join() === '1,0,', num);
 
+  /* Riconosci la fake news: «Trova la falsa» */
+  const fak = await J(async () => {
+    const aspetta = ms => new Promise(f => setTimeout(f, ms)),
+      r = {};
+    S.fak = { ...S.fak, m: 3, n: 5 };
+    conTelefono(S.people.length);
+    start('fake');
+    const R = S.R;
+    fakAvanti(R);
+    render();
+    r.unaFalsa = R.L.length === 5 && R.L.every(g => g.length === 3 && g.map(i => TESTI.fake[i].v).join() === '0,1,1');
+    r.senzaTempo = !R.end && !document.querySelector('#clock');
+    const tutti = here().map(p => p.id);
+    tutti.slice(1).forEach((i, k) => fakRisponde(R, i, k % 3));
+    await aspetta(800);
+    render();
+    r.aspetta = R.s === 'dom' && app.textContent.includes('Manca ' + P(tutti[0]).name);
+    // l'ultimo se ne va: si svela da solo
+    P(tutti[0]).off = true;
+    fixup();
+    await aspetta(800);
+    r.svela = R.s === 'ris' && R.o[R.giu] === 0 && !TESTI.fake[R.L[0][0]].v;
+    P(tutti[0]).off = false;
+    ACT.fakA();
+    tutti.forEach(i => fakRisponde(R, i, R.o.indexOf(0)));
+    await aspetta(800);
+    r.tutti = R.s === 'ris' && R.bravi.length === tutti.length;
+    // con una notizia per volta il tempo c'è
+    S.fak.m = 1;
+    start('fake');
+    fakAvanti(S.R);
+    r.unaColTempo = !!S.R.end && S.R.L[0].length === 1;
+    conTelefono(0);
+    return r;
+  });
+  T('Fake news: trova la falsa, senza tempo, e si svela quando hanno risposto tutti', Object.values(fak).every(Boolean), fak);
+
   /* L'oca */
   const oca = await J(() => {
     S.oca = { ...S.oca, a: '', s: 0, p: 'uno' };
