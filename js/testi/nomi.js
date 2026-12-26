@@ -53,7 +53,7 @@ TESTI.nomi = [
   { g: 'h', l: 'h', t: 'Posto dove fare sesso' },
   { g: 'h', l: 'h', t: 'Modo di chiamare il pene' },
   { g: 'h', l: 'h', t: 'Mestiere da film porno' },
-  { g: 'h', l: 'h', t: 'Cosa che ti smonta sul più bello' },
+  { g: 'h', l: 'h', t: 'Cosa che ti smonta a letto' },
   { g: 'h', l: 'h', t: 'Scusa per non fare sesso' },
   { g: 'h', l: 'h', t: 'Nome d’arte da pornostar' },
   { g: 'h', l: 'h', t: 'Cosa da scrivere all’ex alle 3' },

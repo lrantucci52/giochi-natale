@@ -97,6 +97,9 @@ const T = (n, v, x = '') => {
   /* con il telefono di chi suggerisce, quello di chi indovina ha solo Stop */
   const f1 = await L.phone(b, cod, NOMI[1], { bot: false });
   await f1.click(`text=${NOMI[1]}`);
+  // la parola è in gioco: serve un sì sulla TV
+  T('chi suggerisce entra solo con un sì sulla TV', await fino(() => Tel.aspettano().length === 1));
+  await J(() => ACT.telSi(Tel.aspettano()[0][0]));
   await f1.waitForSelector('.parola');
   await f0.waitForSelector('.grande');
   T('la parola passa a chi suggerisce', (await f1.innerText('.parola')).toLowerCase() === (await parola()));

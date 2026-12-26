@@ -329,6 +329,11 @@
   gap: 0.8rem;
   width: min(100%, 74rem);
 }
+@media (min-width: 1000px) {
+  .nums:has(> :nth-child(17)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
 .nums label {
   text-align: left;
   font-weight: 600;
@@ -434,6 +439,18 @@
   font-size: 0.95rem;
   min-height: 0;
   padding: 0.2rem 0.8rem 0.2rem 0.2rem;
+}
+/* quasi tutti dalla stessa parte: nomi più fitti, se no «Avanti» finisce sopra */
+.halves:has(.many > :nth-child(19)) > div {
+  padding: 0.7rem;
+  gap: 0.4rem;
+}
+.halves .many:has(> :nth-child(19)) {
+  gap: 0.3rem;
+}
+.halves .many:has(> :nth-child(19)) .chip {
+  font-size: 0.86rem;
+  padding: 0.1rem 0.6rem 0.1rem 0.1rem;
 }
 /* bomba */
 .mano {
@@ -1123,6 +1140,11 @@ dialog .carta {
   box-shadow:
     0 0 0 0.35rem var(--bg),
     0 0 0 0.65rem var(--tx);
+}
+/* in tanti senza telefono: le risposte si abbassano, così i nomi stanno tutti sopra «Avanti» */
+.quattro:has(~ .many button) > div {
+  min-height: 3.5rem;
+  padding-block: 0.5rem;
 }
 /* classifica di una partita */
 .gradu {

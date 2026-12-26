@@ -211,8 +211,9 @@ const rnChi = R => {
     max = 10,
     tanti = L.length > 5, // su due colonne le scritte sono corte
     stato = i => {
-      if (R.s === 'pacchi') return i in R.b.v ? `pacco ${R.b.v[i] + 1}` : tanti ? '' : 'sceglie…';
-      if (R.s === 'apre') return `pacco ${R.sc[i] + 1}`;
+      // in tanti il volto sta già sotto il pacco scelto: qui serve spazio per il nome
+      if (R.s === 'pacchi') return i in R.b.v ? (tanti ? '✓' : `pacco ${R.b.v[i] + 1}`) : tanti ? '' : 'sceglie…';
+      if (R.s === 'apre') return tanti ? '' : `pacco ${R.sc[i] + 1}`;
       if (i in R.cash) return tanti ? `×${R.cash[i]}` : `sceso con ${Ruotone.numero(R.cash[i] * R.gio[i][s])}`;
       if (R.s === 'volo') return i in R.b.v ? (tanti ? '✓' : 'ha deciso') : tanti ? '' : 'decide…';
       return R.s === 'vola' && !tanti ? 'a bordo' : '';

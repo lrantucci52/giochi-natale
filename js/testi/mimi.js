@@ -736,7 +736,7 @@ TESTI.mimi = [
   {"k": 6, "t": "Scoreggia in ascensore", "l": "h", "f": 2},
   {"k": 6, "t": "Visita dall’urologo", "l": "h", "f": 2},
   {"k": 6, "t": "Crampo durante il sesso", "l": "h", "f": 2},
-  {"k": 6, "t": "Letto che si rompe sul più bello", "l": "h", "f": 2},
+  {"k": 6, "t": "Letto che si rompe durante il sesso", "l": "h", "f": 2},
   {"k": 6, "t": "Costume che si sfila dopo il tuffo", "l": "h", "f": 2},
   {"k": 6, "t": "Essere beccati a letto dai genitori", "l": "h", "f": 3},
   {"k": 6, "t": "Camera d’albergo con i vicini rumorosi", "l": "h", "f": 3},

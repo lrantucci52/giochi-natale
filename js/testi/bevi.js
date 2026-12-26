@@ -110,7 +110,7 @@ TESTI.bevi = [
   {"t": "Di quale argomento fai finta di capire, quando ne parliamo noi?", "k": 4, "l": "s"},
   {"t": "Con chi hai provato a fare colpo, e ti è andata malissimo?", "k": 4, "l": "s"},
   {"t": "Che cosa hai detto o fatto di ridicolo la tua prima volta?", "k": 4, "l": "h"},
-  {"t": "Chi ti ha beccato sul più bello, e che cosa ha detto?", "k": 4, "l": "h"},
+  {"t": "Chi ti ha beccato mentre facevi sesso, e che cosa ha detto?", "k": 4, "l": "h"},
   {"t": "Quale battuta sconcia hai fatto davanti alla persona sbagliata?", "k": 4, "l": "h"},
   {"t": "Che cosa hai macchiato, e come l’hai spiegato?", "k": 4, "l": "h"},
   {"t": "In quale momento serio ti è venuta voglia di fare sesso?", "k": 4, "l": "h"},
