@@ -170,6 +170,14 @@ const MOMENTI = {
     [`R.s==='punta'`, `m.querySelectorAll('.segnisch [aria-pressed=true]').length>1&&!!m.querySelector('.fondosch b')`],
     [`R.s==='gioca'&&R.e>1&&app.querySelector('canvas')&&Campo.u>0.9&&Campo.u<2&&schVincenti(R).length`, null],
   ],
+  sicbo: [
+    [
+      `R.s==='punta'&&R.q===1&&${votano(3)}`,
+      `!!m.querySelector('.sbposti')&&!m.querySelector('[role=status]')`,
+      `[1,8,8].forEach(i=>m.querySelectorAll('.sbposti button')[i].click())`,
+    ],
+    [`R.s==='conta'&&!SicBo.tris(R.d)`, null],
+  ],
   ruotone: [
     [
       `R.s==='punta'&&R.q===2&&${votano(3)}`,
@@ -204,6 +212,10 @@ const MOMENTI = {
   bomba: [
     [`R.s===1&&R.mosse>2&&!!R.da`, `/Detta! Passa/.test(m.innerText)`],
     [`R.s===3&&R.botti.length>2`, null],
+  ],
+  russa: [
+    [`R.s===1&&R.c.length>1`, tu],
+    [`R.s===4&&R.botti.length>1`, null],
   ],
   cinque: [
     [`R.s===1`, tu],
@@ -279,6 +291,7 @@ const ASPETTA = {
   slot: `R.s==='punta'&&R.q===2`,
   ruotone: `R.s==='punta'&&R.q===2`,
   roulette: `R.s==='punta'&&R.q===1`,
+  sicbo: `R.s==='punta'&&R.q===1`,
 };
 const fermi = (tel, on) =>
   Promise.all(

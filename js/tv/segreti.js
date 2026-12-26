@@ -2,7 +2,7 @@
 // Se non ha il telefono guarda quello di un compagno; se in squadra non ce n'è, ne prende uno in prestito.
 // Vale anche per i ruoli e le scelte segrete (parola: 'ruolo'): con persone vere non si parte senza un telefono da passarsi.
 // Le parole da far indovinare (parola: 1) e le carte in mano (parola: 'carte') sulla TV non ci vanno mai: senza nemmeno un telefono si aspetta che se ne colleghi uno.
-const vicini = () => conTel(here()).filter(p => !Tel.perso(p)); // telefoni accesi adesso
+const vicini = () => conTel(S.view === 'game' ? here() : presenti()).filter(p => !Tel.perso(p)); // telefoni accesi adesso
 // devono: chi deve vedere la parola, no: chi la deve indovinare.
 // Risponde null (nessun telefono) oppure { su: telefoni che la mostrano, t: che cosa dire sulla TV, presta: telefono prestato }
 const porta = (devono, no = []) => {
@@ -57,8 +57,11 @@ const perche = R =>
     : G[R.g].parola === 'carte'
       ? 'Le carte in mano non vanno sulla TV'
       : 'La parola la vede solo chi fa indovinare');
-const serveTel = R =>
-  `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${S.net ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>` : ''}`;
+const qrUno = () =>
+  S.net
+    ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>`
+    : '';
+const serveTel = R => `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${qrUno()}`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
 // nessun telefono rimasto a metà turno: si torna a «pronti», con il tempo che restava
 const portaSenza = R => {
@@ -94,7 +97,9 @@ const portaPassa = (p, id, devono) =>
 
 // questo telefono adesso è in mano a un altro, che ci guarda le sue carte o la sua parola: niente Comandi né missione del proprietario
 const inPrestito = id => {
-  const R = S.view === 'game' && S.R;
+  const R = S.view === 'game' && S.R,
+    s = S.santa;
+  if (!R && s?.ph === 'read') return !!s.passa && s.passa !== id && !s.vis[s.passa] && ospite(santaR(s)) === id;
   if (!R || R.s === 'prima' || R.s === 'fine') return false;
   if (typeof R.passa === 'string') return ospite(R) === id && R.passa !== id && !R.vis?.[R.passa];
   if (R.passa) return R.s === 'gioco' && R.passa.su === id && !!R.passa.ok; // js/tv/tavolo.js
@@ -135,7 +140,7 @@ const segretoTel = (R, id, base, titolo) => {
     t: x === id ? titolo : `${name(x)}, questo è solo per te`,
     ...(x === id ? {} : { s: 'Tieni premuto per leggere, poi premi «Ho visto» e ridai il telefono.' }),
     my: R.vis[x] || null,
-    ...G[R.g].segreto(R, x),
+    ...(R.segreto || G[R.g].segreto)(R, x),
   };
 };
 const segretoVoto = (R, id, k, base) => {
@@ -179,12 +184,12 @@ const guarda = (R, fine, via = 'Si comincia') => {
     const senza = o ? daVedere(R) : [];
     return `${big(tutti ? 'Tutti pronti' : 'Guardate il telefono', 'l')}${lista}${senza.length ? mid(`Chi non ha il telefono usa quello di <b>${N(o)}</b>: adesso tocca a <b>${N(senza[0])}</b>`) : ''}${vai}`;
   }
-  return `${L.some(i => tel(i)) ? lista : ''}${avviso('Tutti girati! Guarda la TV solo')}${big(N(tv[0]))}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn pri hold" id="hold" data-chi="${tv[0]}">Tieni premuto per vedere</button>${R.seen ? btn('visto', tv[1] ? `Fatto, chiama ${N(tv[1])}` : 'Fatto, giratevi tutti', '', tv[0]) : ''}`;
+  return `${L.some(i => tel(i)) ? lista : ''}${avviso('Da soli si prova anche qui. In gruppo appare sul telefono')}${big(N(tv[0]))}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn pri hold" id="hold" data-chi="${tv[0]}">Tieni premuto per vedere</button>${R.seen ? btn('visto', tv[1] ? `Fatto, chiama ${N(tv[1])}` : 'Fatto', '', tv[0]) : ''}`;
 };
 
 Object.assign(ACT, {
   sonoIo: v => {
-    S.R.passa = v;
+    (S.view === 'game' && S.R ? S.R : S.santa).passa = v;
   },
   visto: v => {
     visto(S.R, v);

@@ -189,11 +189,12 @@ REGOLE.sintonia = {
   parti: [
     ['Prima di iniziare', [
       'Si fanno le squadre. Quale comincia lo decide il caso: parte da 0 punti, le altre da 1.',
-      'Serve almeno un telefono: il bersaglio non appare sulla TV finché non si scopre.',
+      'Il bersaglio lo vede solo chi dà l’indizio, sul suo telefono: nessuno deve stare di spalle alla TV.',
+      'Senza telefoni, o se lo scegliete prima di iniziare, il bersaglio appare sulla TV per 8 secondi mentre gli altri si girano. Poi si copre e tutti tornano a guardare.',
     ]],
     ['L’indizio', [
-      'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa.',
-      'Sul suo telefono appaiono due coppie di estremi, per esempio «Sopravvalutato» e «Sottovalutato». Ne sceglie una e la coppia va sulla TV. Se non gli piacciono, una volta può averne altre due.',
+      'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa. La propone il gioco, ma prima di cominciare un compagno può toccare «Lo do io l’indizio» sul telefono, oppure si cambia dalla TV.',
+      'Appaiono due coppie di estremi, per esempio «Sopravvalutato» e «Sottovalutato». Ne sceglie una e la coppia va sulla TV. Se non gli piacciono, una volta può averne altre due.',
       'Solo dopo vede il bersaglio: uno spicchio largo in un punto qualunque tra i due estremi.',
       'Dà un indizio che stia proprio lì in mezzo. Può scriverlo, e resta sulla TV, oppure dirlo a voce.',
       'Dopo l’indizio non dice e non fa capire più niente: né parole, né gesti, né facce.',
@@ -209,7 +210,7 @@ REGOLE.sintonia = {
     ]],
     ['La lancetta', [
       'La squadra ne parla ad alta voce, per {tempo}. Vietato indicare il punto con numeri o percentuali: si dice «più in qua», «ancora un po’».',
-      'Tutti i compagni la possono spostare dal telefono, uno alla volta, e sulla TV si muove in diretta.',
+      'Tutti i compagni la possono spostare dal telefono, uno alla volta, e sulla TV si muove in diretta. Senza telefoni si trascina sulla TV.',
       'Quando siete d’accordo toccate «Fermiamola qui». Avete 3 secondi per ripensarci: basta spostarla di nuovo.',
       'Se avete scelto un tempo e finisce, la lancetta resta dov’è.',
     ]],
@@ -240,6 +241,7 @@ REGOLE.sintonia = {
     { t: 'Si vince a', s: 'Quanti punti servono per finire la partita: 10 è la regola ufficiale, 5 per una partita veloce, 15 per una lunga.' },
     { t: 'Quante coppie', s: 'Solo giocando tutti insieme: quante coppie si giocano. 7 è la regola ufficiale.' },
     { t: 'Sinistra o destra', o: [['Sì', 'le altre squadre scelgono da che parte è il centro, per 1 punto'], ['No', 'le altre squadre guardano e basta']] },
+    { t: 'Dove si vede il bersaglio', o: [['Sul telefono', 'solo su quello di chi dà l’indizio, e nessuno si gira'], ['Sulla TV', 'per 8 secondi, mentre gli altri si girano, poi si copre']] },
     { t: 'Rimonta', o: [['Sì', 'chi fa centro e resta dietro gioca subito un altro turno'], ['No', 'un turno a testa, sempre']] },
     { t: 'Bersaglio', o: [['Largo', 'più facile da prendere'], ['Normale', 'la misura di sempre'], ['Stretto', 'per chi si conosce bene']] },
     { t: 'Tempo', s: 'Quanto può parlarne la squadra prima di fermare la lancetta. Di partenza non c’è limite, come nel gioco ufficiale.' },
@@ -247,6 +249,7 @@ REGOLE.sintonia = {
   nostre: [
     'Il gioco ufficiale è per due squadre. Con tre o più ogni squadra dice sinistra o destra per conto suo, e la rimonta vale per chi è dietro alla prima.',
     'Prima di fermarsi la lancetta aspetta 3 secondi.',
+    'Nella scatola il bersaglio sta dietro uno sportello: qui sta sul telefono, o appare sulla TV per pochi secondi.',
     'Coppie, nome e disegno sono nostri.',
   ],
   fonte: ['Regolamento ufficiale di Wavelength', 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Wavelength%20Instructions.pdf'],
@@ -716,7 +719,7 @@ REGOLE.lupus = {
     ['Il giorno', [
       'Al mattino si scopre chi non si è svegliato. Poi si discute per {tempo}.',
       'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
-      'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
+      'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi. Se tutti i voti sono per una persona sola, va subito al rogo.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
       'Se sono pari per un posto al ballottaggio, o alla fine, il villaggio si mette d’accordo a voce. Se non ci riesce si tira a sorte.',
       'Se al ballottaggio può votare una persona sola, decide lei.',
@@ -750,7 +753,7 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Se c’è un nome solo, anche quello del gufo, si vota: rogo o grazia']] },
     { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno. Se non avete tutti il telefono si scrive su un biglietto']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
@@ -807,7 +810,7 @@ REGOLE.completa = {
     ['Punti', [
       '1 punto per ogni autore indovinato.',
       '1 punto all’autore se lo scopre meno di metà del gruppo.',
-      '2 punti alla risposta più divertente.',
+      '2 punti alla risposta più divertente. Se sono pari, 2 a ognuna.',
     ]],
   ],
   scelte: [
@@ -901,7 +904,7 @@ REGOLE.conosci = {
       'Quante ne può cambiare, in tutto e tre insieme, si sceglie prima di iniziare. Dal computer si può cambiare sempre.',
     ]],
     ['Se si sceglie', [
-      'Ci sono quattro risposte. Il protagonista tocca la sua in segreto, gli altri provano a toccare la stessa.',
+      'Ci sono quattro risposte. Il protagonista tocca la sua in segreto, gli altri provano a toccare la stessa. Se è senza telefono risponde per ultimo.',
       '1 punto a chi indovina, e 1 al protagonista se indovina almeno metà del gruppo.',
     ]],
     ['Se si scrive', [
@@ -1087,6 +1090,50 @@ REGOLE.nomi = {
   nostre: ['Ogni famiglia ha le sue regole. Queste sono le più comuni; le altre si scelgono prima.'],
   fonte: ['Nomi, cose, città: le regole', 'https://www.nostrofiglio.it/giochi/nomi-cose-citta'],
 };
+REGOLE.russa = {
+  scopo: 'Premere il grilletto quando tocca a te e restare in gioco più a lungo degli altri.',
+  chi: 'Da 2 persone, meglio da 4.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si sceglie il tamburo, da 6, 8 o 10 colpi, e quanti proiettili metterci. Ce n’è sempre almeno uno vuoto.',
+      'Chi comincia gira il tamburo: da quel momento nessuno sa dove sono i proiettili, neanche la TV.',
+    ]],
+    ['Il turno', [
+      'La rivoltella passa di mano in mano, sempre nello stesso ordine: quello che si vede in basso sulla TV.',
+      'Chi è di turno preme il grilletto dal suo telefono. Chi non ha il telefono lo fa dalla TV.',
+      'Se è a vuoto si salva, il tamburo avanza di un colpo e tocca al prossimo.',
+      'Il rischio è scritto: «1 su 5» vuol dire un proiettile nei cinque colpi che restano. Se resta solo quello buono, è «1 su 1».',
+      'C’è {tempo} per decidere. Poi il grilletto scatta da solo.',
+    ]],
+    ['Il passo', [
+      'Invece di premere si può passare: tocca al prossimo, con lo stesso rischio.',
+      'Se ne ha uno a testa per tutta la partita. Non torna quando si ricarica.',
+    ]],
+    ['Quando parte il colpo', [
+      'Chi lo prende perde una vita. Con una vita sola è fuori.',
+      'Se nel tamburo ci sono altri proiettili si continua con quello, senza girarlo. Se sono finiti si ricarica e si rigira.',
+      'Tocca sempre a chi viene dopo.',
+    ]],
+    ['Chi vince', [
+      'Fino all’ultimo: vince chi resta in gioco. 3 punti al primo, 2 al secondo, 1 al terzo; chi esce per primo non ne prende mai.',
+      'A colpi: vince chi ne ha presi meno, anche in più di uno. In classifica ogni colpo preso toglie 1 punto.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Il tamburo', o: [['6', 'come una rivoltella vera'], ['8', 'i turni a vuoto sono di più'], ['10', 'la tensione sale piano']] },
+    { t: 'I proiettili', s: 'Quanti se ne mettono ogni volta che si ricarica.', o: [['1', 'la versione classica'], ['2', 'il doppio del rischio'], ['3', 'con 6 colpi è metà e metà'], ['4', 'si esce in fretta'], ['5', 'con 6 colpi se ne salva solo uno']] },
+    { t: 'Si gioca', s: 'In più di 14 è già scelto A colpi, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A colpi', 'non esce nessuno, vince chi ne prende meno']] },
+    { t: 'Vite', s: 'Quanti colpi puoi prendere prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo colpo sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
+    { t: 'Quanti colpi', s: 'Solo quando si gioca A colpi: quanti devono partirne prima della fine.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['12', 'una partita lunga']] },
+    { t: 'Quando si gira', o: [['Una volta', 'solo quando si ricarica: ogni colpo a vuoto fa salire il rischio'], ['A ogni turno', 'prima di ogni turno si ricarica e si rigira: il rischio è sempre lo stesso']] },
+    { t: 'I passo', s: 'Quante volte a testa si può saltare il turno, in tutta la partita.', o: [['Nessuno', 'si preme sempre'], ['Uno', 'da tenere per il momento peggiore'], ['Due', 'più scelte, partita un po’ più lunga']] },
+    { t: 'Tempo', s: 'Per decidere. Poi il grilletto scatta da solo.', o: [['10 s', 'niente ripensamenti'], ['20 s', 'il giusto'], ['40 s', 'con calma']] },
+    { t: 'Chi prende il colpo', o: [['Niente', 'si perde solo la vita, o il punto'], ['Mini penitenza', 'fa anche una mini penitenza']] },
+    { t: 'Chi beve', o: [['Nessuno', 'non beve nessuno'], ['Chi prende il colpo', 'un sorso, solo se ha scelto di bere']] },
+  ],
+  nostre: ['Il passo, le vite e il gioco A colpi li abbiamo aggiunti noi. La versione più nota è un proiettile in un tamburo da sei, girato una volta.'],
+  fonte: ['Le probabilità con uno o più proiettili, girando una volta o ogni volta', 'https://en.wikipedia.org/wiki/Russian_roulette'],
+};
 REGOLE.bomba = {
   scopo: 'Dire una cosa giusta e liberarsi della bomba prima che scoppi.',
   chi: 'Da 2 persone, meglio da 4.',
@@ -1170,7 +1217,7 @@ REGOLE.tombola = {
       'Uscito un premio, si gioca per quello dopo.',
       'Dalla quaterna in poi il telefono dice a chi manca un numero solo. La TV dice quanti sono, non chi.',
       'Il telefono si accorge da solo di chi vince. Con la carta bisogna dirlo subito, prima del numero dopo.',
-      'Se vincono in più persone con lo stesso numero, il premio si divide.',
+      'Se vincono in più persone con lo stesso numero, i soldi si dividono e i punti li prendono tutti interi.',
     ]],
     ['Punti', [
       'In classifica: 1 punto per ambo, terno, quaterna e cinquina, 3 per la tombola. 1 anche per il tombolino, se lo giocate.',
@@ -1401,6 +1448,57 @@ REGOLE.ruotone = {
   ],
   fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],
 };
+REGOLE.sicbo = {
+  scopo: 'Avere più punti degli altri all’ultimo lancio.',
+  chi: 'Da 2 persone. I tre dadi si lanciano una volta sola, per tutti.',
+  parti: [
+    ['Si punta', [
+      'Si parte tutti con 200 punti.',
+      'Prima di ogni lancio ognuno mette le sue fiches dove vuole, anche su più posti. Ogni puntata vale per conto suo. Chi non punta salta il lancio.',
+      'Si può cambiare finché non si lancia. Le puntate degli altri si vedono solo dopo.',
+      '«6:1» vuol dire che per ogni punto messo se ne vincono 6, e la puntata torna. Chi sbaglia perde la puntata.',
+    ]],
+    ['Si lancia', [
+      'I dadi li lancia uno di voi, a turno. Come si scuote il bicchiere non conta: ogni faccia ha la stessa probabilità.',
+    ]],
+    ['Piccolo, Grande, Pari, Dispari', [
+      'Piccolo: la somma dei tre dadi va da 4 a 10. Grande: da 11 a 17. Pari e Dispari: com’è la somma. Pagano 1:1.',
+      'Se esce un tris perdono tutti e quattro.',
+    ]],
+    ['Un numero', [
+      'Vince se il numero esce almeno su un dado. Paga 1:1 se esce una volta, 2:1 se esce due volte, 12:1 se esce tre volte.',
+    ]],
+    ['La somma', [
+      'Si indovina la somma esatta. 4 e 17 pagano 62:1, 5 e 16 pagano 31:1, 6 e 15 pagano 18:1, 7 e 14 pagano 12:1, 8 e 13 pagano 8:1, 9 e 12 pagano 7:1, 10 e 11 pagano 6:1.',
+      'La somma vale anche con un tris.',
+    ]],
+    ['Coppie e doppi', [
+      'Coppia: due numeri diversi, devono uscire tutti e due. Paga 6:1.',
+      'Doppio: lo stesso numero su almeno due dadi, quindi vince anche con il tris. Paga 11:1.',
+    ]],
+    ['Tris', [
+      'Un tris preciso, per esempio tre 4: paga 180:1.',
+      'Un tris qualsiasi: basta che i tre dadi siano uguali. Paga 31:1.',
+    ]],
+    ['Punti', [
+      'Chi resta a zero riparte da 50.',
+      'Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['Bere', [
+      'Chi beve lo decidete prima. Chi non beve gira su sé stesso.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti lanci', s: 'Un lancio dura circa mezzo minuto.' },
+    { t: 'Chi beve un sorso', o: [['Chi resta a zero', 'chi finisce i punti'], ['Chi perde di più', 'a ogni lancio, chi ha perso più punti di tutti'], ['Nessuno', 'si gioca solo per i punti']] },
+  ],
+  nostre: [
+    'I posti e le vincite sono quelli del casinò di Singapore. In altri casinò alcune cifre cambiano: il doppio paga spesso 10:1 e il tris qualsiasi 30:1.',
+    'Mancano solo le combinazioni di tre o quattro numeri scelti, che non ci sono in tutti i casinò.',
+  ],
+  fonte: ['Regolamento del Sic Bo di Marina Bay Sands, Singapore', 'https://gra.gov.sg/docs/default-source/game-rules/mbs/dice-games/mbs-sic-bo-game-rules---ver.-6.pdf'],
+};
 REGOLE.slot = {
   scopo: 'Avere più punti degli altri all’ultimo giro.',
   chi: 'Da 2 persone. La macchina è una sola, sulla TV.',
@@ -1450,6 +1548,7 @@ REGOLE.santa = {
       'Il sito estrae una persona alla volta, che scarta il suo pacco davanti a tutti.',
       'Poi il regalo prende un voto da 1 a 100, e si scopre chi l’aveva portato, se non lo sapevate già.',
       'Nessuno scarta mai il pacco che ha portato lui.',
+      'Con gli abbinamenti segreti il nome si legge sul telefono: ne basta uno, ve lo passate. Se non ce n’è nessuno, appare in TV per 4 secondi mentre gli altri chiudono gli occhi.',
     ]],
     ['Chi vince', [
       'Chi ha portato il regalo con il voto più alto. Alla fine esce la classifica dei regali.',

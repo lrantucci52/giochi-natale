@@ -1,6 +1,6 @@
 // Gioco: Disegna e indovina. Le parole: js/testi/disegna.js. Il disegno: js/giochi/disegna-foglio.js.
 // R.turno a che punto si è, R.w la parola, R.tre le tre tra cui scegliere, R.pt i punti. S.dis le scelte fatte prima.
-// Senza telefoni si disegna su carta: la parola appare sulla TV solo a chi disegna.
+// Chi prova da solo e senza telefono disegna su carta e legge la parola qui. In gruppo serve un telefono.
 const disK = R => `ds${R.id}.${R.turno}`,
   disRound = R => Math.floor(R.turno / R.per) + 1,
   disTempo = r => Math.max(30, S.dis.t - 15 * (r - 1)); // ogni round 15 secondi in meno, mai sotto i 30
@@ -112,12 +112,12 @@ G.disegna = {
         return `${giro}${cast(['Disegna'])}${p.presta ? portaView(p) : mid('Sceglie una parola sul telefono')}${row(btn('disS', 'Salta il turno', 'sm'), altro(btn('disX', 'Finiamo qui', 'sm')))}`;
       if (!daSoli())
         return `${giro}${serveTel(R)}${row(btn('disS', 'Salta il turno', 'sm'), altro(btn('disX', 'Finiamo qui', 'sm')))}`;
-      return `${giro}${cast(['Disegna su un foglio'])}${avviso(`Tutti girati! Guarda la TV solo ${N(a)}`)}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn hold" id="hold" data-chi="${a}">Tieni premuto per vedere la parola</button>${row(btn('disV', 'Via al tempo', 'pri'), btn('disC', ico('shuffle') + 'Un’altra', 'sm'), btn('disS', 'Salta il turno', 'sm'))}`;
+      return `${giro}${cast(['Disegna su un foglio'])}${avviso('Da soli si prova anche qui. In gruppo appare sul telefono')}<div class="card" id="role">${mid('Nascosto', 'mu')}</div><button class="btn hold" id="hold" data-chi="${a}">Tieni premuto per vedere la parola</button>${row(btn('disV', 'Via al tempo', 'pri'), btn('disC', ico('shuffle') + 'Un’altra', 'sm'), btn('disS', 'Salta il turno', 'sm'))}`;
     }
     const carta = R.carta,
       lato =
         R.s === 'disegna'
-          ? `${mid(`Disegna <b>${N(a)}</b>`)}${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(btn('disN', 'Mostra la parola', 'sm'))}`
+          ? `<div class="row"><span class="mid mu">Disegna</span>${tag(a)}</div>${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(btn('disN', 'Mostra la parola', 'sm'))}`
           : R.s === 'chi'
             ? `${mid('Chi l’ha detta per primo?')}${pick(others(a), 'disChi', [])}${btn('disNo', R.rest == null ? 'Nessuno' : 'Nessuno, si continua', 'sm')}`
             : `${mid('Era', 'mu')}${big(esc(R.w), R.w.length > 14 ? 'l' : '')}${R.win ? `<div class="row">${tag(R.win, '<b>+2</b>')}${tag(a, '<b>+1</b>')}</div>` : mid('Non l’ha presa nessuno')}${row(btn('disA', R.turno + 1 < R.tot ? 'Avanti' : 'Chi ha vinto?', 'pri'), ripTasto(R.win ? 'È un’altra persona' : 'L’avevano indovinata'))}${graduatoria(R, 5)}`;

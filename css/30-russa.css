@@ -1,0 +1,187 @@
+/* La Roulette russa: la rivoltella (js/comune/revolver.js) sulla TV e sul telefono */
+.rulsala {
+  color-scheme: dark;
+  --bg: #120d0c;
+  --card: #241b19;
+  --c2: #332724;
+  --c3: #57443f;
+  --fill: #ffffff24;
+  --sep: #ffffff2b;
+  --tx: #fff;
+  --mu: #c9b8b2;
+  --ac: #ff8a7d;
+  --acf: #d92d2a;
+  --glass: #2a1f1dd9;
+  --gb: #ffffff1f;
+  --yw: #ffd60a;
+}
+.rulsala::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 52% 62% at 32% 42%, #7a4a31, #3a2119 48%, transparent);
+  transition: opacity 0.5s;
+}
+.rulsala.rulrossa {
+  --bg: #6d0f14;
+  --mu: #ffd9d4;
+}
+.rulsala.rulrossa::before {
+  background: radial-gradient(ellipse 60% 70% at 32% 42%, #ff6a3d, #a3171b 50%, transparent);
+}
+.revolver svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.8rem 1.4rem #0009);
+}
+.rulg {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 3rem;
+  width: 100%;
+}
+#rulPosto {
+  display: grid;
+  justify-items: center;
+}
+#rulPosto .revolver {
+  height: min(56vh, 44vw);
+  aspect-ratio: 224 / 268;
+}
+/* chi gioca, il rischio, i tasti: l'altezza non cambia da un momento all'altro */
+.ruldx {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+  min-height: 25rem;
+  text-align: left;
+}
+.ruldx .rulchi,
+.ruldx .row {
+  justify-content: flex-start;
+}
+.ruldx .rulchi {
+  flex-wrap: nowrap;
+}
+.rulrischio {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-size: max(18px, 1.6rem);
+}
+.rulrischio span {
+  color: var(--mu);
+}
+.rulrischio b {
+  font-size: max(34px, 4.2rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ffd60a;
+}
+.ruldx #clock {
+  font-size: max(20px, 1.8rem);
+  color: var(--mu);
+}
+.rulsalvo {
+  color: #6fe58a;
+}
+.ruldx:has(.rulpen) {
+  gap: 0.7rem;
+}
+.ruldx:has(.rulpen) .rulchi .av {
+  font-size: 2.2rem;
+}
+.ruldx:has(.rulpen) .rulchi .big {
+  font-size: max(26px, 2.8rem);
+}
+.rulpen {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.rulg:has(~ .folla) .ruldx {
+  min-height: 19rem;
+}
+.rulg:has(~ .folla) #rulPosto .revolver {
+  height: min(44vh, 40vw);
+}
+.rulrosa {
+  max-width: 96rem;
+}
+.rulrosa.folla:has(> :nth-child(25)) > div {
+  width: 4.6rem; /* in 30 su due righe */
+}
+@media (max-width: 1000px) and (orientation: portrait), (max-width: 640px) {
+  .rulg {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .rulsala::before {
+    background: radial-gradient(ellipse 90% 45% at 50% 32%, #7a4a31, #3a2119 48%, transparent);
+  }
+  .ruldx {
+    align-items: center;
+    text-align: center;
+    min-height: 19rem;
+  }
+  .ruldx .rulchi,
+  .ruldx .row {
+    justify-content: center;
+  }
+  #rulPosto .revolver {
+    height: 34vh;
+  }
+  .ruldx .rulchi .av {
+    font-size: 2.2rem;
+  }
+  .ruldx .rulchi .big {
+    font-size: 30px;
+  }
+  .rulg:has(~ .folla) #rulPosto .revolver {
+    height: 26vh;
+  }
+  .rulg:has(.rulpen) #rulPosto .revolver {
+    height: 22vh;
+  }
+}
+@media (max-height: 500px) {
+  .rulg {
+    gap: 1rem;
+  }
+  .ruldx {
+    min-height: 0;
+    gap: 0.5rem;
+  }
+}
+
+/* telefono */
+.rulposto .revolver {
+  height: min(44vh, 100vw);
+  aspect-ratio: 224 / 268;
+  margin: 0 auto;
+}
+.mrul .s {
+  min-height: 24px;
+}
+.rultasti {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-height: 146px;
+  align-content: start;
+  position: relative; /* sopra l'ombra della rivoltella */
+}
+.rultasti .pri {
+  min-height: 82px;
+  font-size: 23px;
+}
+body:has(.mrul.bum) {
+  --bg: #8f1319;
+  --mu: #ffe1e1;
+  color: #fff;
+}

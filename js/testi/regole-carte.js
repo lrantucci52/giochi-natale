@@ -41,7 +41,7 @@ REGOLE.briscola = {
       'Punti',
       ['Asso 11, tre 10, re 4, cavallo 3, fante 2. Le altre carte non valgono niente.', 'I punti dei compagni si sommano.'],
     ],
-    ['Chi vince', ['Con 61 punti si vince la mano. A 60 pari non vince nessuno e si rigioca.', 'In 3 vince chi ha più punti.']],
+    ['Chi vince', ['Con 61 punti si vince la mano. A 60 pari non vince nessuno e si rigioca.', 'In 3 vince chi ha più punti. Se i primi sono pari si rigioca.']],
   ],
   scelte: [
     { t: 'Al tavolo', s: 'Quanti giocano. Gli altri fanno il tifo dal telefono e poi entrano.' },

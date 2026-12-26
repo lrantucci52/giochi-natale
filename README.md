@@ -22,6 +22,7 @@ css/                   stile, caricato in ordine numerico
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
   19 23 24 25          solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches, Mimi e Parole a caso; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   28 29                solo TV: La più ovvia; reazioni ed errori grandi
+  30                   Roulette russa, TV e telefono
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
@@ -38,7 +39,9 @@ js/comune/             quello che serve sia alla TV sia al telefono
   schedina             segni, quote e maglie: gli stessi conti sulla TV e sul telefono
   roulette             le 157 puntate del tavolo, quelle della ruota, e il disegno di tutti e due
   ruotone              spicchi, bonus e vincite del Ruotone, e il disegno della ruota
+  sicbo                i 52 posti del tavolo, quando vincono e quanto pagano
   slot                 simboli, rulli e vincite: gli stessi conti sulla TV e sul telefono
+  revolver             la rivoltella della Roulette russa: lo stesso disegno sulla TV e sul telefono
 guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
 js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti; guida le frasi sotto le immagini
 js/tv/                 la TV
@@ -139,6 +142,7 @@ node tests/mazzi.js                          Giochi di carte uno dopo l'altro su
 node tests/posti.js                          Poker e blackjack a tavolo pieno: nessuno copre il vicino
 node tests/senza-telefono.js                 Carte in mano e nessun telefono da passare: la partita aspetta, e riprende dal turno di prima
 node tests/prestito.js                       Telefono dell’admin in mano a un altro: niente Comandi. Pagina dall’alto, testo a metà, codice sbagliato
+node tests/spalle.js [cartella]               nessuno deve girarsi: Secret Santa con un telefono o senza, risposte coperte, chi risponde per ultimo
 node tests/ripresa.js                        «Serata di prima» e copia su file: telefoni ai loro posti, il tempo va avanti
 node tests/profili.js                        Due persone sullo stesso telefono: voti, carte, segreti divisi, il telefono scarico che torna
 node tests/scopa.js                          Scopa e scopone: ogni regola e variante, 900 partite con un arbitro a parte, telefoni, misure
@@ -150,11 +154,13 @@ node tests/tressette.js                      Tressette: ogni regola e variante, 
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
 node tests/reazioni.js                       reazioni dai telefoni e podio: chi può mandarle, quante, niente vincitore in anticipo sul telefono, misure
 node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
+node tests/russa.js                           Roulette russa: 3000 partite rifatte a parte, il rischio vero contro quello scritto, telefoni, misure (SOLO=conti,telefoni)
 node tests/bomba.js                           La bomba: 1500 partite rifatte a parte, contestazioni, vite, telefoni, solo TV, misure (SOLO=conti,telefoni)
 node tests/roulette.js                       Roulette: ogni puntata su ogni numero contro conti rifatti a parte, zero e prigione, alcolica, telefono, misure
+node tests/sicbo.js                           Sic Bo: tutti i 216 lanci per 52 posti contro conti rifatti a parte, telefono, voce, misure (SOLO=gioco,misure)
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
-node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,telefoni,misure)
+node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,coperto,telefoni,misure)
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/quiz-tempo.js                     Otto al volo e Tutto sbagliato: domande, passo, correzioni, parità, chi legge se ne va, 800 partite rifatte a parte
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole

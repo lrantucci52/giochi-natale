@@ -38,7 +38,7 @@ G.emoji = {
       p = emoChi(R);
     return `${S.emo === 't' ? mid(x.s ? 'Serie TV' : 'Film', 'mu') : ''}<div class="card frase"><p style="font-size:clamp(56px,${here().length > 20 ? 5.5 : 8}rem,320px);line-height:1.15">${x.c}</p></div>${
       R.s === 0 && p
-        ? `${mid(`<b>${N(p)}</b>, dillo ad alta voce!`)}${row(btn('emoR', 'Giusto', 'ok', 1), btn('emoR', 'Sbagliato', '', 0))}`
+        ? `${volto(p)}${mid('Dillo ad alta voce!')}${row(btn('emoR', 'Giusto', 'ok', 1), btn('emoR', 'Sbagliato', '', 0))}`
         : R.s === 0
           ? `${
               R.h
@@ -50,7 +50,7 @@ G.emoji = {
                   )
                 : ''
             }${row(btn('step', 'Mostra il titolo', 'pri', 2), R.h ? '' : btn('help', 'Un aiuto'))}`
-          : `${big(esc(x.t))}${R.vince ? mid(`L’ha detto <b>${N(R.vince)}</b>`) : ''}${R.s === 2 ? mid('Chi l’ha detto per primo?') + pick(here(), 'uno') + btn('step', 'Nessuno', '', 3) : again()}`
+          : `${big(esc(x.t))}${R.vince ? `<div class="row"><span class="mid mu">L’ha detto</span>${tag(R.vince)}</div>` : ''}${R.s === 2 ? mid('Chi l’ha detto per primo?') + pick(here(), 'uno') + btn('step', 'Nessuno', '', 3) : again()}`
     }`;
   },
   // chi tocca per primo «La so!» risponde a voce; il titolo lo vede solo lui, così se sbaglia gli altri vanno avanti

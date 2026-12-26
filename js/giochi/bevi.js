@@ -131,7 +131,7 @@ G.bevi = {
     const [a, b] = R.ps,
       q = beviDi(R);
     if (R.s === 'chi')
-      return `<div class="mano">${av(a)}<p class="big">${N(a)}</p></div>${mid('A chi fai la domanda?')}${pick(beviScelgono(R), 'beviC', [])}${row(btn('beviK', ico('dices') + 'A caso', 'sm'))}${giroView('bevi')}`;
+      return `${volto(a)}${mid('A chi fai la domanda?')}${pick(beviScelgono(R), 'beviC', [])}${row(btn('beviK', ico('dices') + 'A caso', 'sm'))}${giroView('bevi')}`;
     if (R.s === 0) {
       const qui = beviQui(R),
         testa = cast(['Fa la domanda', 'Risponde']);
@@ -146,7 +146,7 @@ G.bevi = {
     const f = q
         ? `<div class="bevidom">${card(esc(q), '', q.length > 60 ? 'l' : '')}</div>`
         : big(R.s === 1 ? `Ascoltate ${N(a)}` : 'La domanda a voce', 'l'),
-      chi = `<div class="mano">${av(b)}<p class="big">${N(b)}</p></div>`;
+      chi = volto(b);
     if (R.s === 1)
       return `${f}${chi}${mid(`La verità, oppure <b>${beviPosta(R)}</b>`)}${S.bev.t ? time('breve') : ''}${row(btn('beviR', 'Rispondo', 'pri grande'), btn('beviB', beviBeve(b) ? ico('beer') + 'Bevo' : 'Penitenza', 'grande'), altro(btn('beviU', 'Un’altra domanda', 'sm')))}`;
     if (R.s === 'pari') return f + pariView(R);

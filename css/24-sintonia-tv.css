@@ -144,6 +144,32 @@
 .sinpie .sinno {
   opacity: 0.55;
 }
+/* le due coppie tra cui scegliere, quando si fa dalla TV */
+.sincoppie {
+  display: grid;
+  gap: 1.2rem;
+  width: min(100%, 46rem);
+}
+.sincoppie button {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: var(--r-l);
+  background: var(--card);
+  color: var(--tx);
+  font-size: 1.7rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-align: left;
+}
+.sincoppie b + i + b {
+  text-align: right;
+}
+.sincoppie i {
+  height: 0.4rem;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #3aa0ff, #8f7bff, #ff7a45);
+}
 @keyframes sindopo {
   from {
     opacity: 0;

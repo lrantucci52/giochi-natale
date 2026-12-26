@@ -46,6 +46,10 @@
 .add input {
   flex: 1;
 }
+/* scritto al computer davanti a tutti: in TV si vedono solo pallini, così nessuno si deve girare */
+.pallini {
+  -webkit-text-security: disc;
+}
 /* un meme con più scritte: due campi per riga */
 .add.piu {
   display: grid;

@@ -237,7 +237,7 @@ const Tel = {
       if (S.view === 'santa' || S.santa?.ph === 'read') santaVoto(id, m.k, m.v);
       return;
     }
-    if (m.t === 'act' && R) {
+    if (m.t === 'act' && (R || S.santa?.ph === 'read')) {
       const s = Tel.schermo(tid);
       // si accettano solo i comandi che quel telefono sta mostrando in questo momento
       if (s.k === m.k && tastiDi(s).some(b => b[0] === m.a && b[1] === m.v)) {

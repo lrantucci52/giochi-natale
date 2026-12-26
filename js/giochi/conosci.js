@@ -161,6 +161,7 @@ G.conosci = {
             s: `${name(a)} dice la verità, gli altri indovinano.`,
             sLoro: { [a]: 'Rispondi la verità: gli altri provano a indovinarla.' },
             who: here(),
+            ultimo: a,
             o: x.o.map((t, i) => [i, t.replaceAll('{nome}', name(a))]),
           },
     );

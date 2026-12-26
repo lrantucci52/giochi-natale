@@ -113,6 +113,8 @@ module.exports = () => {
             },
           ]
         : [],
+    // i dadi sono già estratti mentre rotolano
+    sicbo: R => (R.s === 'lancia' ? [{ che: 'che dadi escono', vede: [], fa: r => (r.d = r.d.map(x => 7 - x)) }] : []),
     // dove si ferma la ruota, dove cade la pallina e se la slitta regge sono già estratti mentre si guarda l'animazione
     ruotone: R =>
       R.s === 'gira'
@@ -257,14 +259,16 @@ module.exports = () => {
     // dov'è il bersaglio lo sa solo chi dà l'indizio; da che parte hanno detto le altre squadre, in tre o più, si vede quando si scopre
     sintonia: R => {
       if (R.s < 1 || R.s > 5) return [];
+      // sulla TV per qualche secondo, con gli altri girati: lì si deve vedere, prima e dopo no, e sui telefoni mai
+      if (R.tv && R.s === 2 && R.occhi === 2) return [];
       const r = [
         {
           che: 'dov’è il bersaglio',
-          vede: R.s < 3 ? sinPorta(R)?.su || [] : [R.ps[0]],
+          vede: R.s > 2 ? [R.ps[0]] : R.tv ? [] : sinPorta(R)?.su || [],
           fa: r => (r.t = (r.t + 700) % 1801),
         },
       ];
-      if (R.s === 1)
+      if (R.s === 1 && !R.tv)
         r.push({
           che: 'le coppie tra cui sceglie',
           vede: sinPorta(R)?.su || [],
@@ -795,7 +799,7 @@ module.exports = () => {
     const vero = S.R,
       err = [];
     if (S.view !== 'game' || !vero || vero.s === 'prima' || !G[vero.g] || shotOn || hold.on) return err;
-    // Senza nemmeno un telefono si può scegliere di leggere sulla TV con gli altri girati: è l'unico caso, e in Taboo mai
+    // Senza nemmeno un telefono chi prova il gioco da solo legge sulla TV: è l'unico caso, e in Taboo mai
     const sullaTvPerScelta = !anyTel() && !G[vero.g].soloTel;
     if (!sullaTvPerScelta && (document.querySelector('#hold') || (vero.g === 'chi' && vero.apre)))
       err.push(`${vero.g}: il segreto si guarda sulla TV (momento ${vero.s})`);

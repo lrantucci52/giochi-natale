@@ -132,6 +132,7 @@ const GUIDA = {
     'Si tocca una casella e si spara: chi colpisce continua. Vince chi affonda tutta la flotta.',
   ],
   schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
+  sicbo: ['Tocca dove vuoi puntare: i posti sono divisi in quattro pagine.', 'TV: I dadi si fermano e si accendono i posti che vincono.'],
   ruotone: ['Tocca dove vuoi puntare, anche su più posti: ogni tocco mette una fiche.', 'Se esce un bonus a cui avevi puntato, si gioca anche dal telefono.'],
   roulette: ['Tocca un numero, un colore o la riga tra due numeri: ogni tocco mette una fiche.', 'TV: A turno uno lancia la pallina con il dito. Meno numeri copri, più vinci.'],
   slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
@@ -139,6 +140,10 @@ const GUIDA = {
   bomba: [
     'La TV mostra a chi tocca. Hai la bomba: di’ una cosa giusta, poi tocca «Detta! Passa».',
     'TV: Quando scoppia, chi ce l’ha in mano è fuori. Se l’ultima parola non valeva, si corregge.',
+  ],
+  russa: [
+    'Quando tocca a te la rivoltella è sul tuo telefono: premi il grilletto, o usa il tuo unico passo.',
+    'TV: Chi trova il proiettile è fuori. Poi si ricarica, si rigira e tocca al prossimo.',
   ],
   cinque: [
     'Uno legge la frase ad alta voce. Il tempo parte solo quando tocca «OK, via!».',
