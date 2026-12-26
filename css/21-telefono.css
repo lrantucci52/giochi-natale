@@ -1720,6 +1720,62 @@ img {
     opacity: 0;
   }
 }
+/* un altro telefono chiede il posto di questa persona: una striscia in alto, sopra a tutto */
+#cedi {
+  position: fixed;
+  z-index: 9;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: 10px;
+  right: 10px;
+  max-width: 460px;
+  margin: 0 auto;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-l, 22px);
+  background: var(--card);
+  box-shadow: 0 10px 40px #0006;
+  animation: scende 0.3s ease-out;
+}
+#cedi p,
+#cedi b {
+  display: block;
+  font-size: 15px;
+  color: var(--mu);
+}
+#cedi b {
+  font-size: 17px;
+  color: var(--tx);
+}
+#cedi div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+}
+#cedi .btn {
+  margin: 0;
+  background: var(--fill);
+}
+@keyframes scende {
+  from {
+    transform: translateY(-120%);
+  }
+}
+/* le ultime cadute del collegamento */
+.registro {
+  width: 100%;
+  color: var(--mu);
+  font-size: 15px;
+}
+.registro summary {
+  padding: 12px 0;
+  text-align: center;
+  cursor: pointer;
+}
+.registro small {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
 /* partita in pausa: la pagina resta sotto, com'era */
 #velo:not([hidden]) {
   position: fixed;

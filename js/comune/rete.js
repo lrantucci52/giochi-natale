@@ -65,7 +65,7 @@ const Rete = (() => {
       t: 'gdn/' + [...b.slice(32)].map(x => x.toString(16).padStart(2, '0')).join(''),
     };
   };
-  // apre i collegamenti; ricevi(oggetto) una volta sola per messaggio, anche se arriva da più server
+  // apre i collegamenti; stato(quanti server rispondono, perché l'ultimo è caduto); ricevi(oggetto) una volta sola per messaggio, anche se arriva da più server
   const collega = async (codice, canale, ricevi, stato) => {
     const st = await stanza(codice),
       visti = new Set(),
@@ -81,8 +81,8 @@ const Rete = (() => {
             su.add(u);
             stato(su.size);
           },
-          giu: () => {
-            if (su.delete(u)) stato(su.size);
+          giu: perche => {
+            if (su.delete(u)) stato(su.size, perche);
           },
           arriva: async p => {
             let o;

@@ -72,6 +72,77 @@ const nessunoAv = () => {
   e.innerHTML = ico('ban');
   return e;
 };
+// le persone già in lista: se ne prende il posto toccando il nome. Quelle con il telefono acceso stanno dietro un tasto
+const posti = L => {
+  const liberi = L.filter(x => x[3] !== 2),
+    presi = L.filter(x => x[3] === 2),
+    nomi = L =>
+      el(
+        'div',
+        { class: 'o g' },
+        ...L.map(([i, n, a, c]) =>
+          el(
+            'button',
+            {
+              'aria-pressed': bozza.sono === i,
+              on: {
+                click: () => {
+                  // chi stava giocando ha già un ruolo o una parola segreta: si chiede conferma
+                  if (c && bozza.sono !== i) {
+                    bozza.sono = i;
+                    return disegna();
+                  }
+                  bozza.sono = null; // se dicono di no si ricomincia da capo
+                  manda({ t: 'sono', v: i });
+                },
+              },
+            },
+            av(n, i, a),
+            bozza.sono === i ? `Sì, sono ${n}` : n,
+          ),
+        ),
+      );
+  return [
+    ...(liberi.length
+      ? [
+          el(
+            'p',
+            { class: 's' },
+            liberi.some(x => x[3])
+              ? 'Stavi già giocando? Tocca il tuo nome: ritrovi punti, squadra e ruolo.'
+              : 'Oppure sei già in lista? Tocca il tuo nome.',
+          ),
+          nomi(liberi),
+        ]
+      : []),
+    ...(presi.length
+      ? bozza.presi
+        ? [
+            el(
+              'p',
+              { class: 's' },
+              'Hanno il telefono collegato: per prendere il loro posto serve il loro sì, o quello della TV.',
+            ),
+            nomi(presi),
+          ]
+        : [
+            el(
+              'button',
+              {
+                class: 'btn',
+                on: {
+                  click: () => {
+                    bozza.presi = 1;
+                    disegna();
+                  },
+                },
+              },
+              'Prendi il posto di qualcuno',
+            ),
+          ]
+      : []),
+  ];
+};
 const V = {
   avatar: s => {
     mioAv ||= Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
@@ -240,41 +311,7 @@ const V = {
             }),
           ),
     ),
-    ...(s.libere?.length
-      ? [
-          el(
-            'p',
-            { class: 's' },
-            s.libere.some(x => x[3])
-              ? 'Stavi già giocando? Tocca il tuo nome: ritrovi punti, squadra e ruolo.'
-              : 'Oppure sei già in lista? Tocca il tuo nome.',
-          ),
-          el(
-            'div',
-            { class: 'o g' },
-            ...s.libere.map(([i, n, a, scollegato]) =>
-              el(
-                'button',
-                {
-                  'aria-pressed': bozza.sono === i,
-                  on: {
-                    click: () => {
-                      // chi stava giocando ha già un ruolo o una parola segreta: si chiede conferma
-                      if (scollegato && bozza.sono !== i) {
-                        bozza.sono = i;
-                        return disegna();
-                      }
-                      manda({ t: 'sono', v: i });
-                    },
-                  },
-                },
-                av(n, i, a),
-                bozza.sono === i ? `Sì, sono ${n}` : n,
-              ),
-            ),
-          ),
-        ]
-      : []),
+    ...posti(s.libere || []),
     ...(s.me
       ? [
           el(
@@ -366,6 +403,18 @@ const V = {
             },
             'Torna al gioco',
           ),
+          Registro.tutto().length
+            ? el(
+                'details',
+                { class: 'registro' },
+                el('summary', {}, 'Collegamento di questo telefono'),
+                el(
+                  'div',
+                  { class: 'lista' },
+                  ...Registro.righe().map(([o, x]) => el('div', {}, el('span', {}, x), el('small', {}, o))),
+                ),
+              )
+            : null,
         ]
       : dentro && parent.profili.L.length > 1
         ? [el('button', { class: 'btn', on: { click: () => parent.profili.togli(prof) } }, 'Annulla')]
@@ -393,6 +442,7 @@ const V = {
         ? el('p', { class: 'posto' }, el('b', {}, `${s.me.pos[0]}°`), ` su ${s.me.pos[1]} in classifica`)
         : null,
       s.rientra ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'pausa', v: false }) } }, s.rientra) : null,
+      s.ann ? el('button', { class: 'btn', on: { click: () => manda({ t: 'sono', v: '' }) } }, 'Annulla') : null,
       ...pulsanti(s),
       s.ruoli ? ruoliView(s.ruoli) : null,
       s.re ? reazioni() : null,

@@ -7,6 +7,31 @@ const Avvisi = {
     if (s.tu && !Avvisi.tu) Avvisi.tocca(s);
     Avvisi.tu = !!s.tu;
     Avvisi.pausa(s.pa || 0);
+    Avvisi.posto(!!s.ch);
+  },
+  // un altro telefono chiede il posto di questa persona: una striscia in alto, e risponde lei
+  posto(si) {
+    const c = $('#cedi');
+    if (!si) return c?.remove();
+    if (c) return;
+    vibra([60, 40, 60]);
+    const di = v => () => {
+      $('#cedi')?.remove();
+      manda({ t: 'posto', v });
+    };
+    document.body.append(
+      el(
+        'div',
+        { id: 'cedi', role: 'alertdialog', 'aria-label': 'Un altro telefono vuole il tuo posto' },
+        el('p', {}, el('b', {}, 'Un altro telefono vuole il tuo posto'), ' Con «Sì» giochi da lì, con gli stessi punti.'),
+        el(
+          'div',
+          {},
+          el('button', { class: 'btn', on: { click: di(false) } }, 'No'),
+          el('button', { class: 'btn', on: { click: di(true) } }, 'Sì, cambio telefono'),
+        ),
+      ),
+    );
   },
   // un lampo del colore del gioco: si legge con la coda dell'occhio e non blocca le dita
   tocca(s) {

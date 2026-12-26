@@ -65,8 +65,9 @@ const T = (n, c, x = '') => {
   await V.goto('about:blank');
   await J(() => {
     const t = S.people[1].tel,
-      perso = Tel.perso;
+      { perso, libero } = Tel;
     Tel.perso = q => q.tel === t || perso(q);
+    Tel.libero = q => q.tel === t || libero(q);
   });
   await A.click('header button');
   await A.locator('.lista button', { hasText: 'Aggiungi' }).click();
@@ -216,19 +217,19 @@ const T = (n, c, x = '') => {
         S.phones[S.people[1].tel].era == null && S.people[1].tel && !Object.values(S.phones).some(x => x.pid === 'p2' && x.vuole),
     ),
   );
-  // un altro telefono ancora, che non è mai stato il suo, non può nemmeno chiederlo
+  // un altro telefono ancora, che non è mai stato il suo, può chiederlo ma aspetta un sì, e non legge niente
   const altro = await J(() => {
     const t = 'ALTR00000000';
     S.phones[t] = { pub: 'y', pid: null, q: 0 };
     Tel.live[t] = { last: Date.now(), seq: 0, ack: 0, da: 0, js: '' };
     Tel.fai(t, S.phones[t], { t: 'sono', v: 'p2' });
     const s = Tel.schermo(t);
-    const r = [S.phones[t].pid, S.phones[t].vuole, s.libere.some(x => x[0] === 'p2')].map(x => !x).join();
+    const r = [!S.phones[t].pid, S.phones[t].vuole === 'p2', s.v === 'attesa' && !s.me].join();
     delete S.phones[t];
     delete Tel.live[t];
     return r;
   });
-  T('un telefono che non è mai stato di Luca non può chiederlo', altro === 'true,true,true', altro);
+  T('un telefono che non è mai stato di Luca aspetta un sì', altro === 'true,true,true', altro);
   await p.locator('[data-a=telSi]').click();
   T('Luca riprende il posto dal suo', await fino(() => schermo?.me?.n === 'Luca', null, V));
   T(

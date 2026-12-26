@@ -43,7 +43,7 @@ const Posta = (() => {
       fretta = 0, // fino a quando si riprova di corsa
       vivoDa = 0; // da quando risponde; 0 se non ha mai risposto
     const spedisci = p => ws?.readyState === 1 && ws.send(p);
-    const cade = () => {
+    const cade = (perche = '') => {
       if (!ws) return;
       const w = ws,
         era = pronto;
@@ -55,7 +55,7 @@ const Posta = (() => {
       try {
         w.close();
       } catch {}
-      if (era) giu();
+      if (era) giu(perche);
       if (finito) return;
       // se cade appena aperto non conta come riuscito: non si bussa di continuo a un server che chiude la porta
       if (era && Date.now() - vivoDa > 5000) falliti = 0;
@@ -76,7 +76,7 @@ const Posta = (() => {
         if (ws !== w || sentito >= t) return;
         // la pagina è rimasta bloccata (una TV lenta): la risposta può essere arrivata e non ancora letta. Si richiede, non si butta
         if (Date.now() - t > entro + 400 && prove < 2) return controlla(entro, prove + 1);
-        cade();
+        cade('nessuna risposta');
         apri();
       }, entro);
     };
@@ -131,14 +131,15 @@ const Posta = (() => {
         return;
       }
       ws.binaryType = 'arraybuffer';
-      scade = setTimeout(cade, ATTESA);
+      scade = setTimeout(() => cade('non si apre'), ATTESA);
       ws.onopen = () => {
         sentito = Date.now();
         spedisci(pacchetto(0x10, [...testo('MQTT'), 4, 2, 0, 50, ...testo(nome())]));
         battito = setInterval(() => pronto && controlla(SEGNO_LENTO), VIVO);
       };
       ws.onmessage = e => ricevi(e.data);
-      ws.onclose = ws.onerror = cade;
+      ws.onerror = () => cade('errore di rete');
+      ws.onclose = e => cade(`chiuso, codice ${e.code}`);
     };
     apri();
     return {

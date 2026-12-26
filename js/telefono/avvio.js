@@ -16,7 +16,12 @@ const avvio = async () => {
       localStorage.setItem(K(), JSON.stringify(D));
     } catch {}
   }
-  rete = await Rete.collega(codice, ['t/' + D.id], ricevi, n => {
+  rete = await Rete.collega(codice, ['t/' + D.id], ricevi, (n, perche) => {
+    if (!n && su) {
+      Registro.segna(`Nessun server risponde: ${perche}${document.hidden ? ', a pagina chiusa' : ''}`);
+      motivo ||= `rete: ${perche}`;
+    }
+    if (n && giuDa) Registro.segna(`Di nuovo collegato dopo ${Registro.durata(Date.now() - giuDa)}`);
     su = n;
     if (n) giuDa = 0;
     else giuDa ||= Date.now();
@@ -69,9 +74,13 @@ const avvio = async () => {
     );
   };
   setTimeout(manca, 15000);
+  let via = 0;
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
+    if (document.hidden) via = Date.now();
+    else {
       tornato = Date.now();
+      if (via) Registro.segna(`Pagina riaperta dopo ${Registro.durata(tornato - via)}: schermo spento o un’altra app`);
+      motivo ||= via ? 'schermo spento o un’altra app' : '';
       risveglia();
       stato();
       luce();
@@ -109,6 +118,7 @@ const riapri = async () => {
     const r = await fetch(location.pathname, { cache: 'no-store', signal: AbortSignal.timeout?.(4000) });
     if (r.ok && !su && !document.hidden) {
       sessionStorage.setItem('riaperta', JSON.stringify({ t: Date.now(), n: n + 1 }));
+      Registro.segna(Registro.BLOCCO);
       return (dentro ? top : self).location.reload();
     }
   } catch {} // manca proprio la rete: ricaricare toglierebbe anche la pagina
