@@ -4,7 +4,7 @@ const tel = id => !!P(id)?.tel && !P(id).senza,
   conTel = L => L.filter(p => tel(p.id)),
   anyTel = () => conTel(here()).length > 0;
 // barre: i voti che crescono sulla TV, js/tv/barre.js
-// b: t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, tanti: quanti nomi dà ognuno (il voto è un elenco; finché non è pieno sta in b.par), mio { chi: l'opzione che non può votare }, type scegli|testo|numero|meme (testo sopra o dentro la foto: js/comune/scritte.js)
+// b: ultimo chi, senza telefono, risponde dopo tutti gli altri, t titolo, s sottotitolo, who chi vota, o opzioni [[valore, scritta]], nomi, noself, tanti: quanti nomi dà ognuno (il voto è un elenco; finché non è pieno sta in b.par), mio { chi: l'opzione che non può votare }, type scegli|testo|numero|meme (testo sopra o dentro la foto: js/comune/scritte.js)
 const apriVoto = (R, b) => {
   R.b = { type: 'scegli', v: {}, k: 'b' + ++S.bn, ...b, who: b.who.map(p => p.id || p) };
   R.man = null;
@@ -74,7 +74,7 @@ const moduloMeme = (x, i) =>
   `<form id="manF" class="add piu">${x.b
     .map(
       (q, k) =>
-        `<input type="text" id="manI${k || ''}" maxlength="${Scritte.lettere(q, x.w / x.h)}" autocomplete="off" placeholder="Scritta ${k + 1}" aria-label="Scritta ${k + 1} di ${N(i)}">`,
+        `<input type="text" id="manI${k || ''}" maxlength="${Scritte.lettere(q, x.w / x.h)}" autocomplete="off" class="pallini" placeholder="Scritta ${k + 1}" aria-label="Scritta ${k + 1} di ${N(i)}">`,
     )
     .join('')}<button class="btn pri">Segna</button></form>`;
 const votoView = R => {
@@ -82,15 +82,16 @@ const votoView = R => {
     w = chiVota(b),
     manca = w.filter(i => !(i in b.v)),
     n = w.length - manca.length,
-    m = R.man;
+    m = R.man,
+    aspetta = !tel(b.ultimo) && manca.length > 1 && b.ultimo; // sceglie qui davanti a tutti: per non svelarla, dopo gli altri
   // dove lo schermo è già pieno di risposte, in tanti restano le facce senza nomi
   const st = b.st || 0, // quanto stringere perché tutto stia in una schermata: lo misura entraTutto (js/tv/disegno.js)
     folla = w.length > 11 || st > 2,
     file = (st > 3 || (b.barre === 3 && w.length > 13)) && w.every(tel);
-  return `${b.corre ? time('breve') : ''}<div class="vota ${file ? 'folla file' : folla ? 'folla' : st ? 'stretta' : ''}">${w.map(i => (tel(i) ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${file ? '' : N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, folla || st > 1)}
+  return `${b.corre ? time('breve') : ''}<div class="vota ${file ? 'folla file' : folla ? 'folla' : st ? 'stretta' : ''}">${w.map(i => (tel(i) || i === aspetta ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${file ? '' : N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, folla || st > 1)}
   ${
     m
-      ? `<div class="card">${mid(`${N(m)} ${b.tanti ? `vota: ${b.tanti} nomi` : b.type === 'scegli' ? 'vota' : 'scrive qui, gli altri si girano'}`)}${
+      ? `<div class="card">${mid(`${N(m)} ${b.tanti ? `vota: ${b.tanti} nomi` : b.type === 'scegli' ? 'vota' : 'scrive qui: in TV si vedono solo pallini'}`)}${
           b.type === 'scegli'
             ? `<div class="row many">${(b.nomi ? opzioni(b, m) : b.o)
                 .map(
@@ -100,14 +101,15 @@ const votoView = R => {
                 .join('')}</div>`
             : b.type === 'meme' && fotoDi(R.foto).b
               ? moduloMeme(fotoDi(R.foto), m)
-              : `<form id="manF" class="add"><input type="${b.type === 'numero' ? 'number' : 'text'}" step="any" id="manI" maxlength="90" autocomplete="off" aria-label="Risposta di ${N(m)}"><button class="btn pri">Segna</button></form>`
+              : `<form id="manF" class="add"><input type="${b.type === 'numero' ? 'number' : 'text'}" step="any" id="manI" class="pallini" maxlength="90" autocomplete="off" aria-label="Risposta di ${N(m)}"><button class="btn pri">Segna</button></form>`
         }</div>`
-      : w.some(i => !tel(i)) && !(folla && n) // in tanti, a voto avviato, il posto serve ai volti
+      : w.some(i => !tel(i) && i !== aspetta) && !(folla && n) // in tanti, a voto avviato, il posto serve ai volti
         ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui la risposta.</p>'
         : ''
   }
   ${!m && !n && !b.corre && w.some(tel) ? mid({ testo: 'Scrivete dal telefono', meme: 'Scrivete la battuta dal telefono', numero: 'Scrivete il numero dal telefono' }[b.type] || 'Rispondete dal telefono', 'mu') : ''}
   ${!m && n && manca.length && manca.length < 4 ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`) : ''}
+  ${!m && aspetta ? mid(`<b>${N(aspetta)}</b> risponde per ultimo, così nessuno copia`, 'mu') : ''}
   ${m ? '' : btn('chiudiV', `${b.type === 'testo' || b.type === 'meme' ? 'Andiamo avanti' : 'Chiudi il voto'}: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;
 };
 const conta = b => {
@@ -124,7 +126,12 @@ const primi = c => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  man: v => (S.R.man = S.R.man === v ? null : v),
+  man: v => {
+    const R = S.R,
+      b = R.b;
+    if (v === b.ultimo && !tel(v) && chiVota(b).some(i => i !== v && !(i in b.v))) return;
+    R.man = R.man === v ? null : v;
+  },
   manV: v => {
     const R = S.R,
       o = opzioni(R.b, R.man).find(x => String(x[0]) === v);

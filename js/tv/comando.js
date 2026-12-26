@@ -78,7 +78,7 @@ const Comando = {
         R.t,
         R.pag,
       ],
-      ...[R.mosse, R.d?.n, R.L?.passo, R.b?.k, R.man, s.ph, s.k, s.st],
+      ...[R.mosse, R.d?.n, R.L?.passo, R.b?.k, R.man, s.ph, s.k, s.st, s.show, santaVede],
     ]
       .map(x => (x == null || typeof x === 'object' ? '' : x))
       .join('|');

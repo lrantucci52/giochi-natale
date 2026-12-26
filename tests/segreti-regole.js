@@ -795,7 +795,7 @@ module.exports = () => {
     const vero = S.R,
       err = [];
     if (S.view !== 'game' || !vero || vero.s === 'prima' || !G[vero.g] || shotOn || hold.on) return err;
-    // Senza nemmeno un telefono si può scegliere di leggere sulla TV con gli altri girati: è l'unico caso, e in Taboo mai
+    // Senza nemmeno un telefono chi prova il gioco da solo legge sulla TV: è l'unico caso, e in Taboo mai
     const sullaTvPerScelta = !anyTel() && !G[vero.g].soloTel;
     if (!sullaTvPerScelta && (document.querySelector('#hold') || (vero.g === 'chi' && vero.apre)))
       err.push(`${vero.g}: il segreto si guarda sulla TV (momento ${vero.s})`);
