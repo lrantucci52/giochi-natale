@@ -166,6 +166,11 @@ const F = {
     ['ferris_wheel', 235, 215, 300, -4],
     ['wrapped_gift', 425, 285, 170, 10],
   ],
+  roulette: [
+    ['roulette:0', 250, 205, 350, 0],
+    ['fiche:50', 415, 285, 130, 10],
+    ['fiche:100', 470, 340, 130, -8],
+  ],
   slot: [
     ['slot_machine', 270, 225, 330, -4],
     ['cherries', 455, 300, 150, 10],
@@ -280,7 +285,7 @@ const prendi = async f => {
   const solo = process.argv[2]?.split(','),
     b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 560, height: 420 } }),
-    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver']
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette']
       .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
       .join('\n');
   await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');
@@ -290,7 +295,9 @@ const prendi = async f => {
     for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
-        const { Mazzo, Fiches, Bugia, Revolver } = new Function(mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver };')();
+        const { Mazzo, Fiches, Bugia, Revolver, Roulette } = new Function(
+          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette };',
+        )();
         document.documentElement.innerHTML = `<head><base href="${base}"><style>
           @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
           body { margin: 0; background: transparent }
@@ -304,19 +311,25 @@ const prendi = async f => {
             const [m, v] = f.startsWith('data:') ? [] : f.split(':'),
               dentro = !m
                 ? `<img src="${f}">`
-                : m === 'fiche'
-                  ? Fiches.svg(+v)
-                  : m === 'dado'
-                    ? Bugia.dado(+v)
-                    : m === 'revolver'
-                      ? Revolver.figura()
-                      : m === 'bicchiere'
-                        ? Bugia.bicchiere('')
-                        : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                : m === 'roulette'
+                  ? '<canvas class="rlegno"></canvas><canvas class="rdisco" style="position:absolute;inset:0"></canvas>'
+                  : m === 'fiche'
+                    ? Fiches.svg(+v)
+                    : m === 'dado'
+                      ? Bugia.dado(+v)
+                      : m === 'revolver'
+                        ? Revolver.figura()
+                        : m === 'bicchiere'
+                          ? Bugia.bicchiere('')
+                          : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;
         await document.fonts.load('800 40px Inter');
+        if (document.querySelector('.rlegno')) {
+          Roulette.cornice(document.querySelector('.rlegno'), 700);
+          Roulette.disco(document.querySelector('.rdisco'), 700);
+        }
         await Promise.all([...document.images].map(i => i.decode()));
       },
       [pezzi, mazzi, 'file://' + QUI + '/'],

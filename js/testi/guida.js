@@ -134,6 +134,7 @@ const GUIDA = {
   schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
   sicbo: ['Tocca dove vuoi puntare: i posti sono divisi in quattro pagine.', 'TV: I dadi si fermano e si accendono i posti che vincono.'],
   ruotone: ['Tocca dove vuoi puntare, anche su più posti: ogni tocco mette una fiche.', 'Se esce un bonus a cui avevi puntato, si gioca anche dal telefono.'],
+  roulette: ['Tocca un numero, un colore o la riga tra due numeri: ogni tocco mette una fiche.', 'TV: A turno uno lancia la pallina con il dito. Meno numeri copri, più vinci.'],
   slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
   cavalli: ['Punta su un cavallo. Quello che vince meno spesso vale più punti.', 'TV: Poi si corre, e si fa il tifo.'],
   bomba: [

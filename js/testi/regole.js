@@ -1338,6 +1338,72 @@ REGOLE.schedina = {
   ],
   fonte: ['Quote e probabilità nelle scommesse', 'https://en.wikipedia.org/wiki/Mathematics_of_bookmaking'],
 };
+REGOLE.roulette = {
+  scopo: 'Nella classica, avere più punti degli altri all’ultimo giro. Nell’alcolica, bere meno degli altri.',
+  chi: 'Da 2 persone. La ruota è una sola, e gira per tutti.',
+  parti: [
+    ['La ruota', [
+      'È quella francese: i numeri da 1 a 36, metà rossi e metà neri, e un solo zero, verde.',
+      'La pallina la lancia uno di voi, a turno. Quanto forte non conta: i 37 numeri hanno tutti la stessa probabilità.',
+    ]],
+    ['Si punta', [
+      'Si parte tutti con 200 punti. A ogni giro ognuno mette le sue fiches dove vuole, anche su più posti. Chi non punta salta il giro.',
+      'Le puntate si vedono sul tavolo, e si possono cambiare finché non si gira.',
+      'Chi vince riprende la puntata e in più la vincita. Le altre puntate sono perse.',
+    ]],
+    ['Puntate sui numeri', [
+      'Un numero solo, zero compreso: paga 35 a 1.',
+      'Coppia, sulla riga tra due numeri vicini: paga 17 a 1. Anche lo zero con l’1, il 2 o il 3.',
+      'Terzina, sul bordo di una fila di tre numeri: paga 11 a 1. Anche 0-1-2 e 0-2-3.',
+      'Carré, sull’incrocio tra quattro numeri: paga 8 a 1. Anche 0-1-2-3.',
+      'Sestina, sul bordo tra due file di tre: sei numeri, paga 5 a 1.',
+    ]],
+    ['Puntate più sicure', [
+      'Dozzina: da 1 a 12, da 13 a 24 o da 25 a 36. Paga 2 a 1.',
+      'Colonna: una delle tre file lunghe del tavolo, dodici numeri. Paga 2 a 1.',
+      'Rosso o nero, pari o dispari, da 1 a 18 o da 19 a 36: pagano 1 a 1. Lo zero non è di nessuno di questi.',
+    ]],
+    ['Puntate della ruota', [
+      'Sono più fiches in un colpo solo, su numeri vicini sulla ruota. Sul telefono stanno sotto «Ruota».',
+      'Un numero e i suoi vicini: cinque numeri di fila sulla ruota, una fiche a testa.',
+      'Vicini dello zero: 9 fiches, due su 0-2-3, due sul carré 25-29, una su 4-7, 12-15, 18-21, 19-22 e 32-35.',
+      'Serie 5/8: 6 fiches, su 5-8, 10-11, 13-16, 23-24, 27-30 e 33-36.',
+      'Orfanelli: 5 fiches, sull’1 e su 6-9, 14-17, 17-20 e 31-34.',
+      'Gioco zero: 4 fiches, sul 26 e su 0-3, 12-15 e 32-35.',
+    ]],
+    ['Se esce lo zero', [
+      'Vince chi ha puntato sullo zero, o su un gruppo che lo comprende. Dozzine e colonne perdono.',
+      'Per rosso, nero, pari, dispari, 1-18 e 19-36 si sceglie prima di giocare che cosa succede.',
+      'In prigione: se al giro dopo escono, si riprende la puntata senza vincita. Con un altro zero restano dentro. A fine partita ne torna metà.',
+    ]],
+    ['Punti', [
+      'Chi resta senza fiches riparte da 50. Chi le ha tutte in prigione aspetta.',
+      'Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['L’alcolica', [
+      'Niente puntate e niente punti. I 36 numeri sono divisi tra voi, metà rossi e metà neri. In certi casi un numero è di due persone.',
+      'Esce un numero rosso: beve chi ce l’ha. Esce un numero nero: chi ce l’ha sceglie chi beve, mai se stesso. Se non sceglie in tempo lo fa il caso.',
+      'Da 1 a 12 è un sorso, da 13 a 24 sono due, da 25 a 36 tre. Con lo zero un sorso a tutti.',
+      'Chi non beve fa tanti squat quanti erano i sorsi. Si beve a sorsi, mai alla goccia, e chi guida non beve.',
+      'Alla fine perde chi ne ha presi di più.',
+    ]],
+    ['Bere nella classica', [
+      'Chi beve lo decidete prima. Chi non beve gira su sé stesso.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Come si gioca', o: [['Classica', 'come al casinò, con le fiches e i punti'], ['Alcolica', 'senza puntate: beve chi ha il numero che esce']] },
+    { t: 'Quanti giri', s: 'Un giro dura circa quarantacinque secondi, venticinque nell’alcolica.' },
+    { t: 'Se esce lo zero', o: [['Torna metà', 'su rosso, nero, pari, dispari, 1-18 e 19-36 si riprende metà della puntata'], ['In prigione', 'le stesse puntate restano lì fino al giro dopo'], ['Tutto perso', 'si perde tutto, tranne quello che era sullo zero']] },
+    { t: 'Chi beve un sorso', o: [['Chi resta senza', 'chi finisce le fiches'], ['Allo zero', 'tutti, quando esce lo zero'], ['Nessuno', 'si gioca solo per i punti']] },
+  ],
+  nostre: [
+    'Le vincite sono quelle vere del casinò: pagano come se i numeri fossero 36, ma sono 37. Per questo alla lunga vince il banco, e qui il banco non è nessuno.',
+    'L’alcolica viene dalla roulette con i bicchierini numerati: beve chi ha il numero che esce. I sorsi per dozzina e il nero che fa bere un altro li abbiamo scelti noi.',
+  ],
+  fonte: ['Roulette', 'https://en.wikipedia.org/wiki/Roulette'],
+};
 REGOLE.ruotone = {
   scopo: 'Avere più punti degli altri all’ultimo giro.',
   chi: 'Da 2 persone. La ruota è una sola, e gira per tutti.',

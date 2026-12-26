@@ -5,6 +5,7 @@
 // COMANDI=1: il computer non si tocca mai. Il gioco si apre, si imposta (tutte le scelte), si avvia e si finisce dai comandi sul telefono
 // dell'admin e del co-admin; un pulsante che si può premere solo dal computer è un errore.
 // DUE=1: da ogni telefono giocano in due, e se lo passano (in tutto TEL × 2 + VOCE persone).
+// ALC=1: la Roulette nel modo «Alcolica».
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
   fs = require('fs');
@@ -20,10 +21,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
 (async () => {
   const b = await L.chromium.launch();
   const p = await L.tv(b, {
-    calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot', 'ruotone', 'sicbo'].includes(process.env.G),
+    calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot', 'ruotone', 'roulette', 'sicbo'].includes(process.env.G),
   });
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
+  if (process.env.ALC) await p.evaluate(() => (S.ro.m = 'alc'));
   if (process.env.LUCE)
     await p.evaluate(() => {
       S.tema = 'light';
@@ -401,6 +403,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await click(a, x[Math.floor(Math.random() * x.length)][1]);
         return;
       }
+    // La Roulette: chi è senza telefono mette le fiches sul tavolo della TV; nell'alcolica sceglie chi beve
+    for (const a of ['roO', 'roP', 'roD'])
+      if (g === 'roulette' && st.a.some(x => x[0] === a) && (a !== 'roO' || Math.random() < 0.5)) {
+        const x = st.a.filter(x => x[0] === a);
+        await click(a, x[Math.floor(Math.random() * x.length)][1]);
+        return;
+      }
     // Il Sic Bo: chi è senza telefono mette le fiches sul tavolo della TV
     for (const a of ['sbO', 'sbP'])
       if (g === 'sicbo' && st.a.some(x => x[0] === a) && (a !== 'sbO' || Math.random() < 0.6)) {
@@ -537,6 +546,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     }
     // Il Ruotone: ruota, pacchi, pallina e slitta vanno da soli
     if (g === 'ruotone' && ['gira', 'esce', 'apre', 'cade', 'vola'].includes(st.s)) {
+      await p.clock.runFor(400);
+      return 'attesa';
+    }
+    // La Roulette: la pallina corre e si ferma da sola
+    if (g === 'roulette' && ['gira', 'esce'].includes(st.s)) {
       await p.clock.runFor(400);
       return 'attesa';
     }
@@ -978,7 +992,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             ? 40
             : g === 'uno'
               ? 6000
-              : ['lupus', 'impostore', 'ruotone', 'sicbo'].includes(g) || GIOCO_CARTE.includes(g)
+              : ['lupus', 'impostore', 'ruotone', 'roulette', 'sicbo'].includes(g) || GIOCO_CARTE.includes(g)
                 ? 1500
                 : 400)
         ) {
