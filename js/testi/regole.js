@@ -1379,6 +1379,57 @@ REGOLE.ruotone = {
   ],
   fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],
 };
+REGOLE.sicbo = {
+  scopo: 'Avere più punti degli altri all’ultimo lancio.',
+  chi: 'Da 2 persone. I tre dadi si lanciano una volta sola, per tutti.',
+  parti: [
+    ['Si punta', [
+      'Si parte tutti con 200 punti.',
+      'Prima di ogni lancio ognuno mette le sue fiches dove vuole, anche su più posti. Ogni puntata vale per conto suo. Chi non punta salta il lancio.',
+      'Si può cambiare finché non si lancia. Le puntate degli altri si vedono solo dopo.',
+      '«6:1» vuol dire che per ogni punto messo se ne vincono 6, e la puntata torna. Chi sbaglia perde la puntata.',
+    ]],
+    ['Si lancia', [
+      'I dadi li lancia uno di voi, a turno. Come si scuote il bicchiere non conta: ogni faccia ha la stessa probabilità.',
+    ]],
+    ['Piccolo, Grande, Pari, Dispari', [
+      'Piccolo: la somma dei tre dadi va da 4 a 10. Grande: da 11 a 17. Pari e Dispari: com’è la somma. Pagano 1:1.',
+      'Se esce un tris perdono tutti e quattro.',
+    ]],
+    ['Un numero', [
+      'Vince se il numero esce almeno su un dado. Paga 1:1 se esce una volta, 2:1 se esce due volte, 12:1 se esce tre volte.',
+    ]],
+    ['La somma', [
+      'Si indovina la somma esatta. 4 e 17 pagano 62:1, 5 e 16 pagano 31:1, 6 e 15 pagano 18:1, 7 e 14 pagano 12:1, 8 e 13 pagano 8:1, 9 e 12 pagano 7:1, 10 e 11 pagano 6:1.',
+      'La somma vale anche con un tris.',
+    ]],
+    ['Coppie e doppi', [
+      'Coppia: due numeri diversi, devono uscire tutti e due. Paga 6:1.',
+      'Doppio: lo stesso numero su almeno due dadi, quindi vince anche con il tris. Paga 11:1.',
+    ]],
+    ['Tris', [
+      'Un tris preciso, per esempio tre 4: paga 180:1.',
+      'Un tris qualsiasi: basta che i tre dadi siano uguali. Paga 31:1.',
+    ]],
+    ['Punti', [
+      'Chi resta a zero riparte da 50.',
+      'Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+      'Non si puntano soldi.',
+    ]],
+    ['Bere', [
+      'Chi beve lo decidete prima. Chi non beve gira su sé stesso.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanti lanci', s: 'Un lancio dura circa mezzo minuto.' },
+    { t: 'Chi beve un sorso', o: [['Chi resta a zero', 'chi finisce i punti'], ['Chi perde di più', 'a ogni lancio, chi ha perso più punti di tutti'], ['Nessuno', 'si gioca solo per i punti']] },
+  ],
+  nostre: [
+    'I posti e le vincite sono quelli del casinò di Singapore. In altri casinò alcune cifre cambiano: il doppio paga spesso 10:1 e il tris qualsiasi 30:1.',
+    'Mancano solo le combinazioni di tre o quattro numeri scelti, che non ci sono in tutti i casinò.',
+  ],
+  fonte: ['Regolamento del Sic Bo di Marina Bay Sands, Singapore', 'https://gra.gov.sg/docs/default-source/game-rules/mbs/dice-games/mbs-sic-bo-game-rules---ver.-6.pdf'],
+};
 REGOLE.slot = {
   scopo: 'Avere più punti degli altri all’ultimo giro.',
   chi: 'Da 2 persone. La macchina è una sola, sulla TV.',

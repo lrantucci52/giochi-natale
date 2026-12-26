@@ -19,7 +19,9 @@ fs.mkdirSync(OUT, { recursive: true });
 const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scopone', 'poker', 'burraco', 'bugia', 'bugiad'];
 (async () => {
   const b = await L.chromium.launch();
-  const p = await L.tv(b, { calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot', 'ruotone'].includes(process.env.G) });
+  const p = await L.tv(b, {
+    calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot', 'ruotone', 'sicbo'].includes(process.env.G),
+  });
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.LUCE)
@@ -399,6 +401,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await click(a, x[Math.floor(Math.random() * x.length)][1]);
         return;
       }
+    // Il Sic Bo: chi è senza telefono mette le fiches sul tavolo della TV
+    for (const a of ['sbO', 'sbP'])
+      if (g === 'sicbo' && st.a.some(x => x[0] === a) && (a !== 'sbO' || Math.random() < 0.6)) {
+        const x = st.a.filter(x => x[0] === a);
+        await click(a, x[Math.floor(Math.random() * x.length)][1]);
+        return;
+      }
     if (g === 'schedina' && st.s === 'punta' && st.a.some(x => x[0] === 'schP')) {
       const ok = st.a.find(x => x[0] === 'schOk'),
         L = st.a.filter(x => x[0] === 'schP'),
@@ -528,6 +537,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     }
     // Il Ruotone: ruota, pacchi, pallina e slitta vanno da soli
     if (g === 'ruotone' && ['gira', 'esce', 'apre', 'cade', 'vola'].includes(st.s)) {
+      await p.clock.runFor(400);
+      return 'attesa';
+    }
+    // Il Sic Bo: i dadi vanno da soli
+    if (g === 'sicbo' && ['lancia', 'conta'].includes(st.s)) {
       await p.clock.runFor(400);
       return 'attesa';
     }
@@ -964,7 +978,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             ? 40
             : g === 'uno'
               ? 6000
-              : ['lupus', 'impostore', 'ruotone'].includes(g) || GIOCO_CARTE.includes(g)
+              : ['lupus', 'impostore', 'ruotone', 'sicbo'].includes(g) || GIOCO_CARTE.includes(g)
                 ? 1500
                 : 400)
         ) {

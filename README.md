@@ -38,6 +38,7 @@ js/comune/             quello che serve sia alla TV sia al telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus
   schedina             segni, quote e maglie: gli stessi conti sulla TV e sul telefono
   ruotone              spicchi, bonus e vincite del Ruotone, e il disegno della ruota
+  sicbo                i 52 posti del tavolo, quando vincono e quanto pagano
   slot                 simboli, rulli e vincite: gli stessi conti sulla TV e sul telefono
   revolver             la rivoltella della Roulette russa: lo stesso disegno sulla TV e sul telefono
 guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
@@ -153,6 +154,7 @@ node tests/reazioni.js                       reazioni dai telefoni e podio: chi 
 node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
 node tests/russa.js                           Roulette russa: 3000 partite rifatte a parte, il rischio vero contro quello scritto, telefoni, misure (SOLO=conti,telefoni)
 node tests/bomba.js                           La bomba: 1500 partite rifatte a parte, contestazioni, vite, telefoni, solo TV, misure (SOLO=conti,telefoni)
+node tests/sicbo.js                           Sic Bo: tutti i 216 lanci per 52 posti contro conti rifatti a parte, telefono, voce, misure (SOLO=gioco,misure)
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,telefoni,misure)
