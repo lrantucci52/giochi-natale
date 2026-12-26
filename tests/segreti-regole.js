@@ -257,14 +257,16 @@ module.exports = () => {
     // dov'è il bersaglio lo sa solo chi dà l'indizio; da che parte hanno detto le altre squadre, in tre o più, si vede quando si scopre
     sintonia: R => {
       if (R.s < 1 || R.s > 5) return [];
+      // sulla TV per qualche secondo, con gli altri girati: lì si deve vedere, prima e dopo no, e sui telefoni mai
+      if (R.tv && R.s === 2 && R.occhi === 2) return [];
       const r = [
         {
           che: 'dov’è il bersaglio',
-          vede: R.s < 3 ? sinPorta(R)?.su || [] : [R.ps[0]],
+          vede: R.s > 2 ? [R.ps[0]] : R.tv ? [] : sinPorta(R)?.su || [],
           fa: r => (r.t = (r.t + 700) % 1801),
         },
       ];
-      if (R.s === 1)
+      if (R.s === 1 && !R.tv)
         r.push({
           che: 'le coppie tra cui sceglie',
           vede: sinPorta(R)?.su || [],

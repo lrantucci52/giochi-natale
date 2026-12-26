@@ -1,10 +1,10 @@
 // Sintonia: ogni regola contro conti rifatti a parte, partite intere in 2, 3 e 5 squadre e tutti insieme, telefoni veri con la lancetta in diretta,
-// chi vede il bersaglio, misure su TV e telefoni. SOLO=regole,telefoni,misure
+// chi vede il bersaglio, misure su TV e telefoni. SOLO=regole,coperto,telefoni,misure
 const L = require('./lib'),
   fs = require('fs');
 const { note, NOMI, att } = L,
   OUT = __dirname + '/out/sintonia',
-  SOLO = (process.env.SOLO || 'regole,telefoni,misure').split(',');
+  SOLO = (process.env.SOLO || 'regole,coperto,telefoni,misure').split(',');
 fs.mkdirSync(OUT, { recursive: true });
 let fatte = 0;
 const T = (che, ok, x = '') => (ok ? fatte++ : note('SINTONIA', `${che} ${typeof x === 'string' ? x : JSON.stringify(x)}`));
@@ -237,6 +237,123 @@ const regole = async b => {
   T('insieme: la classifica non cambia', ins.punti);
   T('in tre si gioca insieme e davvero', ins.min === 2 && ins.tre.join() === 'false,false,false,1,2', ins);
   await p.context().close();
+};
+
+// il bersaglio sulla TV: gli altri si girano, si scopre qualche secondo e si copre. Senza telefoni, e con i telefoni se lo si sceglie
+const coperto = async b => {
+  const p = await serata(b, 6, 2, { vp: { width: 1366, height: 768 } }),
+    J = (f, x) => p.evaluate(f, x),
+    vedo = () => J(() => !!document.querySelector('.qbers') || app.innerHTML.includes('qv4')),
+    foto = k => p.screenshot({ path: `${OUT}/c${k}.png` });
+  await J(() => (apri('sintonia'), render()));
+  T('senza telefoni si può partire', await J(() => !/Serve un telefono/.test(app.innerText) && /si girano/.test(app.innerText)));
+  await J(() => (partenza('sintonia'), render()));
+  await foto(0);
+  await J(() => (ACT.sinVia(), render()));
+  T('le coppie si scelgono dalla TV', (await p.locator('.sincoppie button').count()) === 2);
+  await att(300);
+  await foto(1);
+  await p.locator('.sincoppie button').nth(1).click();
+  T('la coppia scelta è quella', await J(() => S.R.i === S.R.due[1] && S.R.s === 2));
+  T('prima non si vede', !(await vedo()));
+  await att(300);
+  await foto(2);
+  await J(() => (ACT.sinDetta(), render()));
+  T('senza averlo visto non si va avanti', await J(() => S.R.s === 2));
+  await L.premi(p, 'sinMostra');
+  T('mentre ci si gira non si vede', !(await vedo()));
+  await foto(3);
+  const t0 = Date.now();
+  await p.waitForSelector('.qbers', { timeout: 7000 });
+  T('si scopre dopo quattro secondi', Date.now() - t0 > 3000 && Date.now() - t0 < 5500, Date.now() - t0);
+  await att(300);
+  await foto(4);
+  await J(() => (ACT.pausa(), render()));
+  T('in pausa si copre', !(await vedo()));
+  await J(() => (ACT.pausa(), render()));
+  T('poi torna', await vedo());
+  await p.waitForFunction(() => S.R.occhi === 3, null, { timeout: 11000 });
+  await att(100);
+  const dopo = Date.now() - t0;
+  T('si copre da solo dopo otto', dopo > 11000 && dopo < 14500, dopo);
+  T('e non si vede più', !(await vedo()));
+  await foto(5);
+  await J(() => {
+    ACT.sinMostra();
+    G.sintonia.end(S.R);
+    render();
+  });
+  T('si può rivedere', await vedo());
+  await L.premi(p, 'sinCopri');
+  T('e coprire prima', !(await vedo()));
+  await p.reload();
+  await p.waitForFunction(() => typeof S === 'object' && S.view === 'game');
+  T('dopo una ricarica resta coperto', !(await vedo()) && (await J(() => S.R.occhi === 3)));
+  await L.premi(p, 'sinDetta');
+  T('poi si sposta la lancetta', await J(() => S.R.s === 3 && /Trascinate/.test(app.innerText)));
+  await J(() => (ACT.sinNulla(), render()));
+  T('indizio che non vale: si ricomincia coperti', await J(() => S.R.s === 0 && !S.R.tv && !S.R.occhi));
+  await p.context().close();
+  // con i telefoni, scelto prima: dal telefono si fa tutto e si dice agli altri quando girarsi
+  const q = await L.tv(b, { clock: false }),
+    K = (f, x) => q.evaluate(f, x),
+    cod = await K(() => ((S.sound = false), S.net.codice)),
+    tel = await Promise.all(
+      NOMI.slice(0, 4).map(async (n, i) => {
+        const f = await L.phone(b, cod, n, { bot: false, ...(i ? {} : { vp: { width: 320, height: 568 } }) });
+        await f.waitForSelector('#nome');
+        await f.fill('#nome', n);
+        await f.click('form .btn.pri');
+        await f.click('text=Va bene così');
+        return f;
+      }),
+    );
+  await q.waitForFunction(() => S.people.filter(x => x.tel).length === 4);
+  await K(() => (makeTeams(2), (S.sin.dove = 'tel'), partenza('sintonia'), render()));
+  // «Lo do io»: il turno se lo prende un compagno, dal suo telefono
+  const di = async f => tel[NOMI.indexOf(await K(f))];
+  let comp = await di(() => name(sinGira(S.R)[0].id));
+  await comp.click('text=Lo do io');
+  T(
+    'un compagno si prende il turno',
+    await comp
+      .waitForFunction(() => /Dai tu/.test(m.innerText), null, { timeout: 5000 })
+      .then(
+        () => 1,
+        () => 0,
+      ),
+  );
+  T(
+    'e vale una volta sola',
+    await K(() => Object.values(S.turns.sintonia).filter(x => x === 1).length === 1),
+    await K(() => S.turns.sintonia),
+  );
+  await K(() => ((S.sin.dove = 'tv'), start('sintonia'), render()));
+  const da = await di(() => name(S.R.ps[0])),
+    altri = tel.filter(f => f !== da);
+  await da.click('text=Pronto');
+  await da.locator('.coppie button').first().click();
+  await da.waitForFunction(() => /Fai girare tutti/.test(m.innerText));
+  await altri[0].waitForFunction(() => /Girati!/.test(m.innerText));
+  await att(1500);
+  await da.screenshot({ path: `${OUT}/c6_da.png` });
+  await altri[0].screenshot({ path: `${OUT}/c6_altro.png` });
+  await da.click('text=Mostra il bersaglio');
+  await q.waitForSelector('.qbers', { timeout: 7000 });
+  T(
+    'il bersaglio non va su nessun telefono',
+    await K(() => !JSON.stringify(Object.keys(S.phones).map(t => Tel.schermo(t))).includes('"bt"')),
+  );
+  await da.click('text=Visto, copri');
+  await altri[0].waitForFunction(() => /Puoi guardare/.test(m.innerText));
+  T('coperto dal telefono', await K(() => !document.querySelector('.qbers')));
+  await da.waitForFunction(() => schermo.f === 'indizio');
+  await att(700);
+  await da.screenshot({ path: `${OUT}/c7_da.png` });
+  await da.fill('#ind', 'Il pandoro della zia');
+  await da.click('.manda');
+  await q.waitForFunction(() => S.R.s === 3 && /pandoro/.test(S.R.ind));
+  await q.context().close();
 };
 
 const telefoni = async b => {
@@ -526,6 +643,7 @@ const misure = async b => {
 (async () => {
   const b = await L.chromium.launch();
   if (SOLO.includes('regole')) await regole(b);
+  if (SOLO.includes('coperto')) await coperto(b);
   if (SOLO.includes('telefoni')) await telefoni(b);
   if (SOLO.includes('misure')) await misure(b);
   await b.close();

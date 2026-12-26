@@ -189,11 +189,12 @@ REGOLE.sintonia = {
   parti: [
     ['Prima di iniziare', [
       'Si fanno le squadre. Quale comincia lo decide il caso: parte da 0 punti, le altre da 1.',
-      'Serve almeno un telefono: il bersaglio non appare sulla TV finché non si scopre.',
+      'Il bersaglio lo vede solo chi dà l’indizio, sul suo telefono: nessuno deve stare di spalle alla TV.',
+      'Senza telefoni, o se lo scegliete prima di iniziare, il bersaglio appare sulla TV per 8 secondi mentre gli altri si girano. Poi si copre e tutti tornano a guardare.',
     ]],
     ['L’indizio', [
-      'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa.',
-      'Sul suo telefono appaiono due coppie di estremi, per esempio «Sopravvalutato» e «Sottovalutato». Ne sceglie una e la coppia va sulla TV. Se non gli piacciono, una volta può averne altre due.',
+      'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa. La propone il gioco, ma prima di cominciare un compagno può toccare «Lo do io l’indizio» sul telefono, oppure si cambia dalla TV.',
+      'Appaiono due coppie di estremi, per esempio «Sopravvalutato» e «Sottovalutato». Ne sceglie una e la coppia va sulla TV. Se non gli piacciono, una volta può averne altre due.',
       'Solo dopo vede il bersaglio: uno spicchio largo in un punto qualunque tra i due estremi.',
       'Dà un indizio che stia proprio lì in mezzo. Può scriverlo, e resta sulla TV, oppure dirlo a voce.',
       'Dopo l’indizio non dice e non fa capire più niente: né parole, né gesti, né facce.',
@@ -209,7 +210,7 @@ REGOLE.sintonia = {
     ]],
     ['La lancetta', [
       'La squadra ne parla ad alta voce, per {tempo}. Vietato indicare il punto con numeri o percentuali: si dice «più in qua», «ancora un po’».',
-      'Tutti i compagni la possono spostare dal telefono, uno alla volta, e sulla TV si muove in diretta.',
+      'Tutti i compagni la possono spostare dal telefono, uno alla volta, e sulla TV si muove in diretta. Senza telefoni si trascina sulla TV.',
       'Quando siete d’accordo toccate «Fermiamola qui». Avete 3 secondi per ripensarci: basta spostarla di nuovo.',
       'Se avete scelto un tempo e finisce, la lancetta resta dov’è.',
     ]],
@@ -240,6 +241,7 @@ REGOLE.sintonia = {
     { t: 'Si vince a', s: 'Quanti punti servono per finire la partita: 10 è la regola ufficiale, 5 per una partita veloce, 15 per una lunga.' },
     { t: 'Quante coppie', s: 'Solo giocando tutti insieme: quante coppie si giocano. 7 è la regola ufficiale.' },
     { t: 'Sinistra o destra', o: [['Sì', 'le altre squadre scelgono da che parte è il centro, per 1 punto'], ['No', 'le altre squadre guardano e basta']] },
+    { t: 'Dove si vede il bersaglio', o: [['Sul telefono', 'solo su quello di chi dà l’indizio, e nessuno si gira'], ['Sulla TV', 'per 8 secondi, mentre gli altri si girano, poi si copre']] },
     { t: 'Rimonta', o: [['Sì', 'chi fa centro e resta dietro gioca subito un altro turno'], ['No', 'un turno a testa, sempre']] },
     { t: 'Bersaglio', o: [['Largo', 'più facile da prendere'], ['Normale', 'la misura di sempre'], ['Stretto', 'per chi si conosce bene']] },
     { t: 'Tempo', s: 'Quanto può parlarne la squadra prima di fermare la lancetta. Di partenza non c’è limite, come nel gioco ufficiale.' },
@@ -247,6 +249,7 @@ REGOLE.sintonia = {
   nostre: [
     'Il gioco ufficiale è per due squadre. Con tre o più ogni squadra dice sinistra o destra per conto suo, e la rimonta vale per chi è dietro alla prima.',
     'Prima di fermarsi la lancetta aspetta 3 secondi.',
+    'Nella scatola il bersaglio sta dietro uno sportello: qui sta sul telefono, o appare sulla TV per pochi secondi.',
     'Coppie, nome e disegno sono nostri.',
   ],
   fonte: ['Regolamento ufficiale di Wavelength', 'https://www.buffalolib.org/sites/default/files/gaming-unplugged/inst/Wavelength%20Instructions.pdf'],

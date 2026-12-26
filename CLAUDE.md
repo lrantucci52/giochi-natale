@@ -6,7 +6,7 @@ Struttura, prove e pubblicazione: `README.md`.
 - Il repository è **pubblico**: niente dati personali, niente chiavi.
 - Grafica stile Apple, minimal, coerente. Controllare chiaro e scuro, TV 1920×1080 e portatile 1366×768, telefoni 390 e 320 px.
 - Testi in italiano con apostrofo tipografico (’). Una frase poco chiara si riscrive o prende un esempio nel punto «i» (massimo 2).
-- Ogni gioco deve funzionare con i telefoni, senza, e misto, da 3 a 30 persone. Parole, carte e ruoli segreti mai sulla TV o su altri telefoni, neanche come riserva: se serve, un telefono si presta.
+- Ogni gioco deve funzionare con i telefoni, senza, e misto, da 3 a 30 persone. Parole, carte e ruoli segreti mai sulla TV o su altri telefoni, neanche come riserva: se serve, un telefono si presta. Unica eccezione, chiesta da chi usa il sito: in Sintonia, senza telefoni o se lo si sceglie prima, il bersaglio appare sulla TV pochi secondi con gli altri girati.
 - Durante un turno i pulsanti li ha solo chi gioca, sul suo telefono. Dal computer si può sempre fare tutto («Fai da qui»).
 - Regolamenti importanti quasi come il gioco: ogni gioco ha la sua voce `REGOLE`, presa da quello ufficiale. Le varianti si scelgono prima di giocare, di partenza quella ufficiale.
 - Esempi e testi asciutti: niente scenette.
