@@ -102,7 +102,7 @@ const votoView = R => {
               ? moduloMeme(fotoDi(R.foto), m)
               : `<form id="manF" class="add"><input type="${b.type === 'numero' ? 'number' : 'text'}" step="any" id="manI" maxlength="90" autocomplete="off" aria-label="Risposta di ${N(m)}"><button class="btn pri">Segna</button></form>`
         }</div>`
-      : w.some(i => !tel(i))
+      : w.some(i => !tel(i)) && !(folla && n) // in tanti, a voto avviato, il posto serve ai volti
         ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui la risposta.</p>'
         : ''
   }

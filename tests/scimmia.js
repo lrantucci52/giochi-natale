@@ -70,6 +70,8 @@ let seme = +process.env.SEME || 1;
             chi = name(ph.pid),
             a = tastiDi(s),
             fa = m => (scimmia.dice(chi, s.v, JSON.stringify(m).slice(0, 90)), Tel.fai(t, ph, m));
+          // chi aspetta manda una faccina (una su sei è sbagliata apposta)
+          if (typeof Reazioni === 'object' && !r(8) && Reazioni.puo(s)) return Tel.fai(t, ph, { t: 're', v: r(6) });
           if (CATTIVI && !r(12)) {
             const v = [null, {}, [], [null], '__proto__', -1, 1e99, 'x'.repeat(5000), { v: 1 }, [[1]], true, '0', NaN][r(13)];
             return fa({
