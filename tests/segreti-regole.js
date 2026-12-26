@@ -113,6 +113,8 @@ module.exports = () => {
             },
           ]
         : [],
+    // i dadi sono già estratti mentre rotolano
+    sicbo: R => (R.s === 'lancia' ? [{ che: 'che dadi escono', vede: [], fa: r => (r.d = r.d.map(x => 7 - x)) }] : []),
     // dove si ferma la ruota, dove cade la pallina e se la slitta regge sono già estratti mentre si guarda l'animazione
     ruotone: R =>
       R.s === 'gira'
