@@ -68,6 +68,9 @@ const ICO = {
     '<circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/>',
   'venetian-mask':
     '<path d="M18 11c-1.5 0-2.5.5-3 2"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M6 11c1.5 0 2.5.5 3 2"/>',
+  // disegnata da noi
+  roulette:
+    '<circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="5" /> <path d="M12 2v5" /> <path d="M12 17v5" /> <path d="M2 12h5" /> <path d="M17 12h5" /> <path d="m4.9 4.9 3.6 3.6" /> <path d="m15.5 15.5 3.6 3.6" /> <path d="m4.9 19.1 3.6-3.6" /> <path d="m15.5 8.5 3.6-3.6" />',
   'loader-pinwheel':
     '<path d="M17 3.34A5 5 0 1 1 12 12a5 5 0 1 0-5 8.66"/><path d="M22 12a5 5 0 0 1-10 0 5 5 0 0 0-10 0"/><path d="M7 3.34A5 5 0 1 1 12 12a5 5 0 1 0 5 8.66"/><circle cx="12" cy="12" r="10"/>',
   'ferris-wheel':

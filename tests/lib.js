@@ -47,7 +47,8 @@ setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySe
  const cv=[...m.querySelectorAll('.puntate button')];if(cv.length){if(!m.querySelector('.f')||r(20)===0)cv[r(cv.length)].click();return}
  const sl=[...m.querySelectorAll('.simboli button,.puntat button:not(:disabled)')];if(sl.length){const g=m.querySelector('.btn.pri');if(!g.disabled&&r(3)===0)g.click();else if(!m.querySelector('.f')||r(25)===0)sl[r(sl.length)].click();return}
  const rp=[...m.querySelectorAll('.rnposti:not(.fermi) button:not(:disabled)')];if(m.querySelector('.rnposti:not(.fermi)')){const g=m.querySelector('.btn.pri');if(!g.disabled&&(r(3)===0||!rp.length))g.click();else if(rp.length&&(!m.querySelector('.f')||r(25)===0))rp[r(rp.length)].click();return}
- const rg=m.querySelector('.rngira,.rnlascia');if(rg){rg.click();return}
+ if(m.querySelector('.rofondo')){const g=m.querySelector('.btn.pri'),c=[...m.querySelectorAll('.rotav button,.ropezzi button:not(:disabled),.rocerchio:not(:disabled)')];if(!g.disabled&&r(3)===0)g.click();else if(r(12)===0)m.querySelectorAll('.rotesta .seg button')[r(2)].click();else if(c.length&&(!/fatta/.test(g.textContent)||r(25)===0))c[r(c.length)].click();return}
+ const rg=m.querySelector('.rngira,.rnlascia,.rogira');if(rg){rg.click();return}
  const rs=[...m.querySelectorAll('.rnscelta button,.rnbivio')];if(rs.length){if(!m.querySelector('[aria-pressed=true]'))rs[r(rs.length)].click();return}
  const lv=m.querySelector('.pomot');if(lv){lv.click();return}
  const in2=[...m.querySelectorAll('.sceltat')];if(in2.length){if(!m.querySelector('[aria-pressed=true]'))in2[r(in2.length)].click();return}

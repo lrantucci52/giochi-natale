@@ -36,6 +36,7 @@ js/comune/             quello che serve sia alla TV sia al telefono
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus
   schedina             segni, quote e maglie: gli stessi conti sulla TV e sul telefono
+  roulette             le 157 puntate del tavolo, quelle della ruota, e il disegno di tutti e due
   ruotone              spicchi, bonus e vincite del Ruotone, e il disegno della ruota
   slot                 simboli, rulli e vincite: gli stessi conti sulla TV e sul telefono
 guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
@@ -150,6 +151,7 @@ node tests/schedina.js                        Schedina: quote e risultati contro
 node tests/reazioni.js                       reazioni dai telefoni e podio: chi può mandarle, quante, niente vincitore in anticipo sul telefono, misure
 node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
 node tests/bomba.js                           La bomba: 1500 partite rifatte a parte, contestazioni, vite, telefoni, solo TV, misure (SOLO=conti,telefoni)
+node tests/roulette.js                       Roulette: ogni puntata su ogni numero contro conti rifatti a parte, zero e prigione, alcolica, telefono, misure
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,telefoni,misure)

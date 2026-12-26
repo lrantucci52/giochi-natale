@@ -1,0 +1,737 @@
+/* La roulette. Sulla TV: a sinistra la ruota, a destra il tavolo. In fondo il telefono. La sala è sempre verde scuro, anche con il tema chiaro. */
+body.rosala,
+body:has(main.rom) {
+  --bg: #06281b;
+  --card: #0005;
+  --c2: #0007;
+  --tx: #fff;
+  --mu: #ffffffc2;
+  --fill: #0005;
+  --gn: #6ee79a;
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 40% 30%, #14724c, #0a4a31 45%, #042016) fixed;
+  color: #fff;
+}
+.rog {
+  --l: min(80vh, 42vw); /* il lato della ruota */
+  display: grid;
+  grid-template-columns: var(--l) minmax(0, 1fr);
+  align-items: start;
+  gap: 2.6rem;
+  width: 100%;
+  min-height: 81vh; /* uguale in ogni momento: ruota e titolo non si spostano */
+}
+.stage:has(> .rog) {
+  justify-content: flex-start;
+}
+.strettaro {
+  --l: min(70vh, 41vw);
+  min-height: 71vh;
+}
+/* da vicino si vede solo quello che sta nel suo quadrato, con i bordi tondi */
+.rocil {
+  position: relative;
+  width: var(--l);
+  height: var(--l);
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 1.4rem 2.6rem #0009;
+  transition: border-radius 1.4s;
+}
+.roscena {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 12%;
+  transition: transform 2.4s cubic-bezier(0.45, 0, 0.2, 1);
+}
+/* quando la pallina si ferma ci si avvicina */
+.vicina .roscena {
+  transform: scale(1.5) translateY(5%);
+}
+.rocil.vicina {
+  border-radius: var(--r-l);
+}
+.ropiano,
+.ropiano > canvas,
+.roluce,
+.roballo,
+.roballo > i {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rodisco,
+.roballo,
+.roballo > i {
+  will-change: transform;
+}
+/* la luce della sala, che non gira */
+.roluce {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 34% 16%, #ffffff38, #fff0 38%), radial-gradient(ellipse at 62% 88%, #0006, #0000 46%);
+  pointer-events: none;
+}
+.roballo > i::before {
+  content: "";
+  position: absolute;
+  left: 47.75%;
+  top: 47.75%;
+  width: 4.5%;
+  height: 4.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff 18%, #dfe3ea 48%, #8d94a1);
+  box-shadow: 0 0.25rem 0.5rem #000b;
+}
+.rodx {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.rodx > .mid,
+.rodx > .big {
+  margin: 0;
+  line-height: 1.2;
+  text-align: center;
+}
+.rodx > .mid {
+  font-size: max(14px, 1.2rem);
+}
+.rodx > .big {
+  min-height: 1.2em;
+  font-size: max(24px, 2.6rem);
+}
+/* il tavolo */
+.rotav {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 14 / 7.2;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 2px #ffffffb3;
+}
+.avocero .rotav {
+  aspect-ratio: 14 / 6;
+}
+.strettaro .rotav {
+  aspect-ratio: 14 / 5.2;
+}
+.rotav > * {
+  position: absolute;
+  padding: 0;
+  color: #fff;
+}
+.ron,
+.rof {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #ffffff80;
+  border-radius: 0;
+  background: none;
+  font-size: max(13px, 1.55rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  transition: opacity 0.3s;
+}
+.rotav > .rof {
+  font-size: max(13px, 1.3rem);
+}
+.ron.roverde {
+  border-radius: 0.5rem 0 0 0.5rem;
+  background: #0e8a55;
+}
+.rotav .rorosso {
+  background: #c01f2c;
+}
+.rotav .ronero {
+  background: #15161a;
+}
+button.ron:hover,
+button.rof:hover {
+  filter: brightness(1.35);
+}
+.roriga {
+  z-index: 1;
+  border-radius: 1rem;
+  background: none;
+}
+button.roriga:hover {
+  background: #ffffffa6;
+}
+.rotav .rospento {
+  opacity: 0.38;
+}
+.rotav .roesce {
+  z-index: 1;
+  box-shadow: 0 0 0 0.3rem #ffd60a;
+  animation: roaccende 0.7s ease-in-out 3 alternate;
+}
+.rotav .ropreso {
+  box-shadow: inset 0 0 0 0.2rem #ffd60a;
+}
+@keyframes roaccende {
+  to {
+    filter: brightness(1.6);
+  }
+}
+/* una puntata: la faccia di chi c'è, dentro la fiche */
+.romessa {
+  --f: #2f6df6;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  margin: -1.35rem 0 0 -1.35rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -12deg, #fff 0 24deg, var(--f) 24deg 60deg);
+  box-shadow:
+    0 0.2rem 0.4rem #000a,
+    inset 0 0 0 1px #0004;
+  pointer-events: none;
+}
+.romessa.f50,
+.rofic.f50 {
+  --f: #d42a34;
+}
+.romessa.f100,
+.rofic.f100 {
+  --f: #1c1d22;
+}
+.romessa.f500 {
+  --f: #7d3fd1;
+}
+.romessa .av {
+  width: 2.05rem;
+  height: 2.05rem;
+  font-size: 1rem;
+}
+.romessa small {
+  position: absolute;
+  bottom: -0.55rem;
+  left: 50%;
+  padding: 0.05rem 0.35rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: #111;
+  font-size: max(11px, 0.82rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.romessa.mia {
+  z-index: 3;
+}
+.romessa.roperde {
+  opacity: 0;
+  transform: translateY(-3rem);
+  transition:
+    opacity 0.6s 0.7s,
+    transform 0.6s 0.7s;
+}
+.romessa.rovince {
+  z-index: 3;
+  transform: scale(1.18);
+  transition: transform 0.4s 0.7s;
+}
+.nuova .romessa.roperde {
+  animation: rovia 0.7s 0.7s both;
+}
+@keyframes rovia {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* un numero uscito */
+.ronum {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.3em;
+  height: 2.3em;
+  border-radius: 0.55em;
+  background: #15161a;
+  color: #fff;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.ronum.rorosso {
+  background: #c01f2c;
+}
+.ronum.roverde {
+  background: #0e8a55;
+}
+.rousciti {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 2.8rem;
+  font-size: max(13px, 1.05rem);
+}
+.rousciti .ultimo {
+  font-size: 1.25em;
+  box-shadow: 0 0 0 2px #ffd60a;
+}
+.rodice {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 0;
+  font-size: max(18px, 1.8rem);
+}
+.rodice .ronum {
+  font-size: max(28px, 3rem);
+}
+.rosotto {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  align-content: start;
+  min-height: 7rem;
+  text-align: center;
+}
+.rosotto .mid {
+  margin: 0;
+  font-size: max(14px, 1.15rem);
+}
+/* il tempo sta su una riga: il numero piccolo accanto alla barra */
+.rosotto > :has(#clock) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 26rem);
+  margin: 0;
+}
+.rosotto #clock {
+  min-width: 1.6em;
+  font-size: max(20px, 2rem);
+}
+.rosotto > :has(#clock) > :last-child {
+  flex: 1;
+  margin: 0;
+}
+.rosotto .chip > .av {
+  width: 1.7rem;
+  height: 1.7rem;
+}
+.rovetro .g {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* l'alcolica: su ogni numero la faccia di chi ce l'ha */
+.roalc .rotav {
+  aspect-ratio: 14 / 7.6;
+}
+.roalc.strettaro .rotav {
+  aspect-ratio: 14 / 6.4;
+}
+.roalc .ron {
+  align-content: center;
+  gap: 0.3rem;
+  font-size: max(13px, 1.4rem);
+}
+.roalc .ron small {
+  font-size: max(12px, 0.95rem);
+}
+.rosuo {
+  display: flex;
+  justify-content: center;
+}
+.rosuo .av {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 0.9rem;
+}
+.rosuo .av + .av {
+  margin-left: -0.9rem;
+}
+.robevono {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem 2rem;
+  min-height: 24vh;
+}
+.robevono > span {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  max-width: 14rem;
+  font-size: max(16px, 1.6rem);
+}
+.robevono b {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.robevono .av {
+  width: 7rem;
+  height: 7rem;
+  font-size: 3rem;
+}
+.robevono.folla {
+  gap: 0.6rem 1rem;
+}
+.robevono.folla > span {
+  max-width: 7rem;
+  gap: 0.2rem;
+  font-size: max(12px, 0.95rem);
+}
+.robevono.folla .av {
+  width: 3.4rem;
+  height: 3.4rem;
+  font-size: 1.5rem;
+}
+.robevono.tantissimi {
+  gap: 0.4rem 0.6rem;
+}
+.robevono.tantissimi > span {
+  width: 5.2rem;
+  font-size: max(11px, 0.85rem);
+}
+.robevono.tantissimi .av {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.1rem;
+}
+.rochi {
+  align-content: center;
+  min-height: 24vh;
+}
+.rochi .chip {
+  font-size: max(13px, 1rem);
+}
+@media (max-width: 999px) {
+  .rog {
+    --l: min(38vh, 88vw);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1rem;
+  }
+  .rodx {
+    width: 100%;
+  }
+  .romessa {
+    zoom: 0.72;
+  }
+}
+
+/* il telefono */
+main.rom {
+  gap: 10px;
+}
+.rotesta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rotesta p {
+  margin: 0;
+  font-size: 15px;
+}
+.rotesta p b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.rotesta .seg {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 20px;
+  background: #0005;
+}
+.rotesta .seg button {
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  font-size: 15px;
+}
+.rotesta .seg [aria-pressed="true"] {
+  background: #fff;
+  color: #06281b;
+}
+.rodove {
+  min-height: 20px;
+  margin: 0;
+  color: #ffffffd9;
+  font-size: 15px;
+  line-height: 20px;
+  text-align: center;
+}
+.rotav.dritto {
+  width: 100%;
+  height: clamp(322px, calc(100dvh - 318px), 600px);
+  aspect-ratio: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.dritto .ron {
+  font-size: 18px;
+}
+.dritto .ron.roverde {
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.rotav.dritto > .rof {
+  font-size: 15px;
+}
+.dritto .ron.coperto {
+  z-index: 1;
+  box-shadow: inset 0 0 0 3px #ffd60a;
+  filter: brightness(1.4);
+}
+.dritto button.ron:hover,
+.dritto button.rof:hover {
+  filter: none;
+}
+.dritto button.ron.coperto:hover {
+  filter: brightness(1.4);
+}
+.dritto button.roriga:hover {
+  background: none;
+}
+/* con il dito che scorre le righe sono più larghe */
+.scorre .roriga {
+  transform: scale(1.5);
+}
+.finite {
+  opacity: 0.75;
+}
+.dritto .romessa {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+}
+.dritto .romessa small {
+  position: static;
+  min-width: 21px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 10.5px;
+  line-height: 21px;
+  text-align: center;
+  transform: none;
+}
+.dritto .romessa.roperde {
+  opacity: 0.35;
+  transform: none;
+}
+.rofondo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.rofondo .btn {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  margin-left: auto;
+}
+.rofic {
+  --f: #2f6df6;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -12deg, #fff 0 24deg, var(--f) 24deg 60deg);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  box-shadow: 0 2px 5px #0008;
+}
+.rofic::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--f);
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+.rofic[aria-pressed="true"] {
+  outline: 3px solid #ffd60a;
+  outline-offset: 2px;
+}
+.rosettori {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+/* della ruota si vedono solo i numeri e le caselle, senza il legno */
+.rocerchio {
+  position: relative;
+  width: var(--l);
+  height: var(--l);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.rocerchio canvas {
+  position: absolute;
+  inset: -19%;
+  width: 138%;
+  height: 138%;
+}
+.rocerchio:disabled,
+.ropezzi button:disabled {
+  opacity: 0.5;
+}
+.ropezzi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.ropezzi button {
+  display: grid;
+  gap: 1px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border-radius: var(--r-s);
+  background: #0005;
+  color: #fff;
+  font-size: 15px;
+  text-align: center;
+}
+.ropezzi small {
+  color: #ffffffc2;
+  font-size: 12px;
+}
+.romezza {
+  position: relative;
+  height: min(124vw, 62vh);
+  margin: 10px -20px 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 82%, #0000);
+  mask: linear-gradient(#000 82%, #0000);
+}
+.rogira {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 124vw;
+  height: 124vw;
+  max-width: 640px;
+  max-height: 640px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  transform: translateX(-50%);
+  touch-action: none;
+}
+.rogira canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rogira .roballo > i {
+  transform: translateY(-40.5%);
+}
+.romiei {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  font-size: 24px;
+}
+.romiei.tanti {
+  gap: 7px;
+  font-size: 17px;
+}
+.romiei .rospento {
+  opacity: 0.4;
+}
+.romiei .roesce {
+  box-shadow: 0 0 0 4px #ffd60a;
+}
+.rouscito {
+  margin: 0;
+  font-size: 34px;
+  text-align: center;
+}
+.rofic > span {
+  position: relative;
+}
+main.rocentro > h1,
+main.rocentro > .s {
+  text-align: center;
+}
+.rofine {
+  display: grid;
+  width: min(100%, 60rem);
+}
+.rofine > * {
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+}
+@media (max-height: 640px) {
+  main.rom {
+    gap: 7px;
+  }
+  .rotav.dritto {
+    height: clamp(290px, calc(100dvh - 268px), 600px);
+  }
+  .rofondo {
+    min-height: 42px;
+  }
+  .rofondo .rofic {
+    width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+  main.rom > .btn.pri {
+    min-height: 46px;
+  }
+  .ropezzi button {
+    min-height: 46px;
+    padding: 3px;
+  }
+}
+@media (max-width: 350px) {
+  .rotesta p span {
+    display: none;
+  }
+  .dritto .ron,
+  .rotav.dritto > .rof {
+    font-size: 14px;
+  }
+}
+.strettaro .robevono {
+  min-height: 17vh;
+}
+.strettaro .robevono .av {
+  width: 5rem;
+  height: 5rem;
+  font-size: 2.2rem;
+}
+.rochi.folla {
+  gap: 0.4rem;
+}
+.rochi.folla .chip {
+  gap: 0.3rem;
+  min-height: 0;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  font-size: max(12px, 0.85rem);
+}
+.rochi.folla .av {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+/* sul verde il rosso del tasto «Comandi» non si legge */
+body:has(main.rom) header .apricm:not([aria-pressed="true"]) {
+  color: #fff;
+}

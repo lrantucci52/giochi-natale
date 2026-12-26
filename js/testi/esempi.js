@@ -41,6 +41,7 @@ const ESEMPI = {
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "schedina": "Marta gioca 1 a quota 2,10 e X a quota 3,40: la schedina è a 7,14. Le azzecca tutte e due: 71 punti. Luca ne ha messe quattro e ne sbaglia una: zero.",
  "ruotone": "Marta mette 20 sul 6 e 10 sui pacchi. Esce Pacchi: il 6 è perso, ma sceglie il pacco 9 e dentro c’è ×8. Ne aveva puntati 30, gliene tornano 80.",
+ "roulette": "Marta mette 10 sul 17, 10 sulla riga tra 17 e 20 e 20 sul nero. Esce 17, nero: il numero le rende 360, la coppia 180, il nero 40. Ne aveva puntati 40, ne vince 540.",
  "slot": "Marta punta 20 sull’uva. Dopo due rulli l’uva è uscita una volta: può incassare 32 subito. Rischia, esce ancora e ne prende 80.",
  "cavalli": "Marco punta sul favorito, Giulia su Zio Pino, che vince 4 volte su 100. Arriva primo Zio Pino: 5 punti a Giulia. Gli altri bevono un sorso.",
  "oca": "Marta fa 4 e arriva su Batteria scarica: beve un sorso chi ha il telefono sotto il 50%. Chi non beve presta il caricatore. Poi tocca al prossimo.",

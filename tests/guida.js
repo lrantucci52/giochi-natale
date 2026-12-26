@@ -181,6 +181,14 @@ const MOMENTI = {
       `!!m.querySelector('.rnbivio')&&!m.querySelector('[aria-pressed=true]')`,
     ],
   ],
+  roulette: [
+    [
+      `R.s==='punta'&&R.q===1&&${votano(3)}`,
+      `!!m.querySelector('.rotav.dritto')&&!!m.querySelector('.rofondo')&&!/fatta/.test(m.querySelector('.btn.pri').textContent)`,
+      `[17,49,154].forEach(k=>m.querySelector('.rotav [data-v="'+k+'"]').click())`,
+    ],
+    [`R.s==='esce'&&R.f&&Cilindro.box.classList.contains('vicina')&&roGioca(R).some(i=>roNetto(R,i)>0)`, null],
+  ],
   slot: [
     [
       `R.s==='punta'&&R.q===2&&${votano(3)}`,
@@ -270,6 +278,7 @@ const ASPETTA = {
   schedina: `R.s==='punta'`,
   slot: `R.s==='punta'&&R.q===2`,
   ruotone: `R.s==='punta'&&R.q===2`,
+  roulette: `R.s==='punta'&&R.q===1`,
 };
 const fermi = (tel, on) =>
   Promise.all(
