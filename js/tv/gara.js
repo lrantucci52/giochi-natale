@@ -41,9 +41,23 @@ const premia = R => {
   if (R.s === 'fine') return; // i premi si danno una volta sola
   basta(R);
   const lv = livelliP(R).slice(0, 3);
-  award(ordinati(R).flatMap(i => (lv.includes(R.pt[i]) ? [[i, 3 - lv.indexOf(R.pt[i])]] : [])));
+  let detto = '';
+  award(
+    ordinati(R).flatMap(i => (lv.includes(R.pt[i]) ? [[i, 3 - lv.indexOf(R.pt[i])]] : [])),
+    undefined,
+    false,
+    t => (detto = t),
+  );
   R.s = 'fine';
-  lv.length ? vittoria() : buzz();
+  if (!lv.length) return buzz();
+  Podio.parte(
+    lv.length,
+    () => S.R === R && S.view === 'game' && R.s === 'fine',
+    () => {
+      if (detto) say(detto);
+      vittoria();
+    },
+  );
 };
 const garaFine = (R, dopo = 'Altra partita', extra = '') =>
-  `<div class="finale">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 16) : ''}</div>${mid(seGara('In classifica: 3 punti al punteggio più alto, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;
+  `<div class="finale ${Podio.classe()}">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 16) : ''}</div>${mid(seGara('In classifica: 3 punti al punteggio più alto, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;

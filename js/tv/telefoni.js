@@ -91,6 +91,7 @@ const Tel = {
       if (!m || typeof m !== 'object') return;
       // il disegno e la lancetta di Sintonia sono un fiume di messaggi: non passano dal salvataggio e non ridisegnano la pagina
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
+      if (m.t === 're') return Reazioni.arriva(o.id, m);
       if (m.t === 'lan') return Lancetta.arriva(o.id, m);
       if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {
@@ -343,6 +344,13 @@ const Tel = {
       if (r) s = { ...(s || { v: 'attesa', t: G[R.g].n, s: 'Guarda la TV.' }), ruolo: r };
     } else if (S.view === 'parole') s = paroleTel(p.id);
     else if (S.santa && (S.view === 'santa' || S.santa.ph === 'read')) s = santaTel(p.id);
+    // il podio si sta scoprendo in TV: il telefono non dice prima chi ha vinto, neanche con i punti in alto
+    if (Podio.sale()) {
+      s = attendi('Chi c’è sul podio?', 'Guarda la TV.');
+      if (R?.presi?.gara) me.pts -= R.presi.d[p.id] || 0;
+      me.pos = undefined;
+    } else if (S.view === 'fine' && me.pos)
+      s = attendi(me.pos[0] === 1 ? 'Hai vinto la serata!' : `${me.pos[0]}° posto`, `Finisci con ${punti(p.pts)}.`);
     if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l, a]) => [v, l, P(v)?.av ?? a]) };
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
@@ -383,6 +391,7 @@ const Tel = {
       altrui = pid && inPrestito(pid),
       mis = pid && !altrui && !siPassa(s) && misTel(pid);
     if (mis) s.mis = mis;
+    if (Reazioni.puo(s)) s.re = 1;
     if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
     const orologio = pid && S.view === 'game' && !shotOn && S.R.end && s.v !== 'attesa' && !s.f && $('#clock');

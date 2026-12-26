@@ -133,7 +133,7 @@ Object.assign(VIEW, {
           ? `<div class="p${i + 1}">${g.length < 4 ? `<span class="facce">${g.map(p => av(p.id)).join('')}</span>` : ''}<b>${g.length > 4 ? g.length + ' persone' : NN(g.map(p => p.id))}</b>${punti(lv[i])}</div>`
           : '';
       };
-    return `<div class="stage"><h2>${lv.length < 2 ? 'Pareggio generale!' : `Vince ${NN(L.filter(p => p.pts === lv[0]).map(p => p.id))}`}</h2><div class="podio">${c(1)}${c(0)}${c(2)}</div>${v.length ? mid(`Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`) : ''}
+    return `<div class="stage ${Podio.classe()}"><h2>${lv.length < 2 ? 'Pareggio generale!' : `Vince ${NN(L.filter(p => p.pts === lv[0]).map(p => p.id))}`}</h2><div class="podio">${c(1)}${c(0)}${c(2)}</div>${v.length ? mid(`Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`) : ''}
     ${S.teams.length ? `<div class="podioS">${barsS()}</div>` : ''}
     ${F ? `${mid(F.tie ? 'Parità in fondo: ha deciso la sorte. Penitenza per' : 'In fondo alla classifica, penitenza per', 'mu')}<p class="big draw">${N(F.id)}</p>${F.ch != null ? card(TESTI.finale[F.ch].t, '', 'l') + btn('rifiuta', 'Non mi va, cambia') : `<div class="opts">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${row('<span class="mid mu">Scegline una, oppure</span>', btn('altre', 'Pescane altre tre'))}`}` : ''}${btn('go', 'Torna alla classifica', 'sm', 'score')}</div>`;
   },
@@ -222,9 +222,14 @@ Object.assign(ACT, {
       all = z.length === L.length;
     S.fin = L.length && !all ? { id: z[rnd(z.length)].id, tie: z.length > 1, p: mix(numeri(TESTI.finale)).slice(0, 3) } : null;
     S.view = 'fine';
-    festa();
-    S.spinF = z.length > 1 && z.map(p => p.name);
-    jingle();
+    Podio.parte(
+      new Set(S.people.map(p => p.pts)).size,
+      () => S.view === 'fine',
+      () => {
+        S.spinF = z.length > 1 && z.map(p => p.name);
+        vittoria();
+      },
+    );
   },
   pena: v => {
     S.fin.ch = +v;

@@ -7,11 +7,22 @@ const inGara = g => !S.prova && !G[g].senzaPunti && !(S.svago[g] ?? SVAGO.includ
 const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
 const puntiS = t => S.people.filter(p => p.team === t).reduce((a, p) => a + p.pts, 0);
 // segreto: la TV dice solo quante persone hanno preso punti, non chi (i nomi direbbero chi ha votato chi)
-const award = (pairs, label, segreto) => {
+// dillo: la fine di una partita annuncia i punti dopo il podio, non subito
+const award = (
+  pairs,
+  label,
+  segreto,
+  dillo = (t, su) => {
+    if (su) good();
+    if (t) say(t);
+  },
+) => {
   if (!label && S.R) segnaPresi(S.R, pairs);
   if (!label && S.R && !inGara(S.R.g)) {
-    if (pairs.some(x => x[1] > 0)) good();
-    if (S.prova) say('Prova: punti non segnati');
+    dillo(
+      S.prova && 'Prova: punti non segnati',
+      pairs.some(x => x[1] > 0),
+    );
     return;
   }
   label ||= S.R ? G[S.R.g].n : 'A mano';
@@ -41,7 +52,7 @@ const award = (pairs, label, segreto) => {
   S.log = S.log.slice(-80);
   // l'avviso sta in alto tra titolo e pulsanti: corto, per non coprirli
   const [[primo, n]] = w;
-  say(
+  dillo(
     segreto
       ? S.log.at(-1).x
       : w.length > 3
@@ -49,8 +60,8 @@ const award = (pairs, label, segreto) => {
         : w.length > 2
           ? `${name(primo)} ${n > 0 ? '+' : '−'}${Math.abs(n)}, e altri due`
           : S.log.at(-1).x,
+    w[0][1] > 0,
   );
-  if (w[0][1] > 0) good();
 };
 const give = (ids, n) => award(ids.map(i => [i, n]));
 const undo = i => {
