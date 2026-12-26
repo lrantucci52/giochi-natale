@@ -30,7 +30,11 @@ G.completa = {
               ? `${card(esc(R.vt[c]), '', 'l')}${mid('L’ha scritta', 'mu')}${volto(c)}${mid(R.win.length ? `Indovinato da ${NN(R.win)}` : 'Non l’ha scoperto nessuno')}${R.k < R.q.length - 1 ? btn('compN', 'Prossima risposta', 'pri') : R.a.length > 2 ? btn('compF', 'Qual è la più divertente?', 'pri') : again()}`
               : R.s === 6
                 ? `${big('La più divertente?', 'l')}${R.a.length > 9 ? mid('Leggetele sul telefono e votate', 'mu') : `<div class="risp">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('')}</div>`}${votoView(R)}`
-                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${R.w.map(i => card(esc(R.vt[i]), `<div class="row">${tag(i)}</div>`, 'l')).join('') || big('Nessun voto')}${again()}`;
+                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${
+                    R.w.length > 3
+                      ? `<div class="risp">${R.w.map(i => `<p>${esc(R.vt[i])}<small>di ${N(i)}</small></p>`).join('')}</div>`
+                      : R.w.map(i => card(esc(R.vt[i]), `<div class="row">${tag(i)}</div>`, 'l')).join('') || big('Nessun voto')
+                  }${again()}`;
   },
   apri: R =>
     apriVoto(R, {
@@ -51,7 +55,7 @@ G.completa = {
       R.k = -1;
       R.s = 3;
     } else if (R.s === 6) {
-      R.w = primi(conta(b)).slice(0, 3);
+      R.w = primi(conta(b));
       give(R.w, 2);
       R.s = 7;
     } else {

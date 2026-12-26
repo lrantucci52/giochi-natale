@@ -716,7 +716,7 @@ REGOLE.lupus = {
     ['Il giorno', [
       'Al mattino si scopre chi non si è svegliato. Poi si discute per {tempo}.',
       'Il voto lo fa partire il narratore, oppure chi sta al computer. Se racconta il sito può farlo anche l’admin dal telefono. Da quel momento non si discute più.',
-      'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi.',
+      'Si vota chi sembra un lupo. I due più votati vanno al ballottaggio e hanno 20 secondi a testa per difendersi. Se tutti i voti sono per una persona sola, va subito al rogo.',
       'Poi votano gli altri, non i due in ballottaggio: chi prende più voti va al rogo.',
       'Se sono pari per un posto al ballottaggio, o alla fine, il villaggio si mette d’accordo a voce. Se non ci riesce si tira a sorte.',
       'Se al ballottaggio può votare una persona sola, decide lei.',
@@ -750,7 +750,7 @@ REGOLE.lupus = {
   scelte: [
     { t: 'Chi racconta la storia?', o: [['Uno di voi', 'fa il narratore e non gioca. Usa il suo telefono, che gli dice tutto, oppure il PC: lì ci sono solo le frasi da leggere, e al mattino tocca chi non si sveglia'], ['Il sito', 'giocate tutti, e ognuno sceglie dal telefono']] },
     { t: 'Dopo il voto', o: [['Ballottaggio a due', 'i due più votati si difendono, poi si sceglie tra loro'], ['Esce il più votato', 'niente difese, esce subito. Si fa il ballottaggio solo in parità, o se il gufo ha scelto un altro nome']] },
-    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Il nome del gufo va comunque al voto, rogo o grazia']] },
+    { t: 'Ogni giorno', o: [['Esce qualcuno', 'per forza. In parità ci si mette d’accordo o si lancia la moneta'], ['Anche nessuno', 'si può votare «Nessuno», che vince anche se è pari con il primo. Al ballottaggio la parità salva tutti. Se c’è un nome solo, anche quello del gufo, si vota: rogo o grazia']] },
     { t: 'Il voto', o: [['A turno', 'uno alla volta, e si vede chi vota chi'], ['Tutti insieme', 'nello stesso momento, e poi si vede chi ha votato chi'], ['Segreto', 'si vede solo quanti voti ha preso ognuno. Se non avete tutti il telefono si scrive su un biglietto']] },
     { t: 'Quando uno esce', o: [['Non si dice', 'il suo ruolo resta segreto'], ['Se era un lupo', 'si scopre solo questo'], ['Il ruolo', 'si gira la sua carta']] },
     { t: 'Chi è uscito', o: [['Vota i sospettati', 'non parla, ma aiuta a scegliere chi va al ballottaggio'], ['Guarda', 'non parla e non vota'], ['Sa tutto', 'non vota, e sul telefono vede i ruoli di tutti']] },
@@ -807,7 +807,7 @@ REGOLE.completa = {
     ['Punti', [
       '1 punto per ogni autore indovinato.',
       '1 punto all’autore se lo scopre meno di metà del gruppo.',
-      '2 punti alla risposta più divertente.',
+      '2 punti alla risposta più divertente. Se sono pari, 2 a ognuna.',
     ]],
   ],
   scelte: [
@@ -1170,7 +1170,7 @@ REGOLE.tombola = {
       'Uscito un premio, si gioca per quello dopo.',
       'Dalla quaterna in poi il telefono dice a chi manca un numero solo. La TV dice quanti sono, non chi.',
       'Il telefono si accorge da solo di chi vince. Con la carta bisogna dirlo subito, prima del numero dopo.',
-      'Se vincono in più persone con lo stesso numero, il premio si divide.',
+      'Se vincono in più persone con lo stesso numero, i soldi si dividono e i punti li prendono tutti interi.',
     ]],
     ['Punti', [
       'In classifica: 1 punto per ambo, terno, quaterna e cinquina, 3 per la tombola. 1 anche per il tombolino, se lo giocate.',
