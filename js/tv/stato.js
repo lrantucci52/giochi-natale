@@ -87,7 +87,7 @@ const fresh = () => ({
   ovv: { a: 300, d: 'tutte' }, // La più ovvia: a quanti punti si vince, domande 'tutte' o solo quelle di uno 'studio'
   raf: { m: '', g: 0, c: 0, e: 0, via: [] }, // Otto al volo: 'soli' o 'sq' (vuoto = lo decide quanti siete), turni a testa (0 = consigliati), 1 se la categoria la sceglie chi legge, 1 se l'errore toglie un punto, categorie già giocate
   rov: { n: 21 }, // Tutto sbagliato: quante domande di fila (21, 15 o 10)
-  sin: { m: 'squadre', p: 10, carte: 7, lato: 1, rec: 1, w: 'normale' }, // Sintonia: a 'squadre' o tutti 'insieme', punti per vincere, coppie se si gioca insieme, 1 se le altre squadre dicono sinistra o destra, 1 se chi fa centro e resta dietro gioca ancora, bersaglio 'largo' | 'normale' | 'stretto'
+  sin: { m: 'squadre', p: 10, carte: 7, lato: 1, rec: 1, w: 'normale', dove: 'tel' }, // Sintonia: a 'squadre' o tutti 'insieme', punti per vincere, coppie se si gioca insieme, 1 se le altre squadre dicono sinistra o destra, 1 se chi fa centro e resta dietro gioca ancora, bersaglio 'largo' | 'normale' | 'stretto', dove si vede: 'tel' | 'tv' (scoperto un momento, con gli altri girati)
   mim: { m: 'timer', g: 0, r: 0 }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni

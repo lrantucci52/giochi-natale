@@ -12,7 +12,7 @@ const tastiDi = s => [
   ...(s.passi || []).map(x => ['passoA', x[0]]),
 ];
 // passare alla domanda dopo, o a chi parla dopo: lo può fare chi ha appena risposto, ma anche la TV, così non si resta mai fermi
-const DI_TUTTI = ['sapA', 'impD'];
+const DI_TUTTI = ['sapA', 'impD', 'sinIo'];
 // ha il telefono in mano e funziona
 const attivo = p => !!p?.tel && !p.off && !p.senza && !!S.phones[p.tel] && !Tel.perso(p);
 // { mio: 'azione|valore' → di chi è, pc: azioni che restano sul computer }

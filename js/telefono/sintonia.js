@@ -149,7 +149,7 @@ Object.assign(V, {
     if (s.f === 'coppia')
       return [
         el('h1', {}, 'Quale coppia usi?'),
-        el('p', { class: 's' }, 'Quella scelta va sulla TV. Poi vedi il bersaglio.'),
+        el('p', { class: 's' }, s.tv ? 'Poi gli altri si girano e tu vedi il bersaglio sulla TV.' : 'Quella scelta va sulla TV. Poi vedi il bersaglio.'),
         el(
           'div',
           { class: 'coppie' },
@@ -173,7 +173,7 @@ Object.assign(V, {
     if (s.f === 'indizio') {
       const nota = el('p', { class: 'mannota', role: 'alert' });
       return [
-        el('h1', {}, 'Il bersaglio è qui'),
+        el('h1', {}, s.bt == null ? 'Dai il tuo indizio' : 'Il bersaglio è qui'),
         ...quadro,
         riga({ id: 'ind', placeholder: 'Il tuo indizio', 'aria-label': 'Il tuo indizio', maxlength: 50 }, v => {
           const male = indizioStrano(s, v);
