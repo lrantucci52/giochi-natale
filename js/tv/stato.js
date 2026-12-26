@@ -12,27 +12,31 @@ const mix = a => {
   }
   return a;
 };
-// GRAFICA LEGGERA: senza animazioni né 3D, così una TV lenta pensa prima ai telefoni. Si accende da sola nel browser di una TV
-// e dove si vede che la pagina va a scatti (js/tv/avvio.js); nelle impostazioni si cambia. Vale per questo schermo, non per la serata.
+/* DUE MISURE PER LE TV. Valgono per questo schermo, non per la serata.
+   «Senza vetro», da sola: nel browser di una TV, o dove la pagina va a scatti (js/tv/avvio.js), si tolgono le sfocature e il 3D parte
+   meno fitto. Le animazioni dei giochi restano tutte: sono metà del divertimento, e se il 3D non ce la fa la corsa passa da sola alla
+   versione piatta. «Grafica leggera», solo se la si accende nelle impostazioni: niente animazioni né 3D. */
 const Leggera = {
-  posto: 'giochi-natale-leggera', // '1' accesa e '0' spenta da chi gioca, 'auto' accesa da sola
+  posto: 'giochi-natale-leggera', // '1' accesa da chi gioca; 'auto' o '1' in -vetro: la pagina è andata a scatti
   TV: /smart-?tv|smart_tv|tizen|web0s|webos|netcast|hbbtv|bravia|viera|vidaa|philipstv|googletv|google tv|android ?tv|crkey|\baft\w/i,
-  scelta() {
+  leggi(k = '') {
     try {
-      return localStorage.getItem(Leggera.posto);
+      return localStorage.getItem(Leggera.posto + k);
     } catch {
       return null;
     }
   },
-  scrivi(v) {
+  scrivi(v, k = '') {
     try {
-      localStorage.setItem(Leggera.posto, v);
+      localStorage.setItem(Leggera.posto + k, v);
     } catch {}
   },
-  mostra: () => document.documentElement.classList.add('leggera'),
+  mostra: (x = 'senzavetro') => document.documentElement.classList.add(x),
 };
-const leggera = Leggera.scelta() ? Leggera.scelta() !== '0' : Leggera.TV.test(navigator.userAgent);
-if (leggera) Leggera.mostra();
+const leggera = Leggera.leggi() === '1',
+  senzaVetro = leggera || Leggera.TV.test(navigator.userAgent) || Leggera.leggi() === 'auto' || Leggera.leggi('-vetro') === '1';
+if (leggera) Leggera.mostra('leggera');
+if (senzaVetro) Leggera.mostra();
 const calm = leggera || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];
 const COL = [

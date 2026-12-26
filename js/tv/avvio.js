@@ -24,9 +24,9 @@ const guardaV = async libero => {
 guardaV(() => !toccato);
 setInterval(() => guardaV(() => false), 600000);
 
-// la pagina va a scatti anche da ferma: si tolgono subito le animazioni, e dalla prossima apertura anche il 3D
+// la pagina va a scatti anche da ferma: via le sfocature, e dalla prossima apertura il 3D parte meno fitto
 const provaScatti = () => {
-  if (leggera || Leggera.scelta() || document.hidden) return;
+  if (senzaVetro || document.hidden) return;
   const L = [];
   let da = 0;
   const passo = t => {
@@ -34,7 +34,7 @@ const provaScatti = () => {
     da = t;
     if (L.length < 40) return requestAnimationFrame(passo);
     if (L.sort((a, b) => a - b)[20] < 55 || document.hidden) return; // almeno 18 immagini al secondo
-    Leggera.scrivi('auto');
+    Leggera.scrivi('1', '-vetro');
     Leggera.mostra();
   };
   requestAnimationFrame(passo);

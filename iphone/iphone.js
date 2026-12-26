@@ -6,14 +6,14 @@ const SERVER = process.env.SERVER || 'wss://giochidinatale.lrantucci52.workers.d
 const TIPI = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const stato = {}, da = Date.now(), ora = () => ((Date.now() - da) / 1000).toFixed(1).padStart(6);
 const log = (...a) => console.log(NOME, ora(), ...a);
-const AGG = `<script>{
+const AGG = `{
  const chi=new URLSearchParams(location.search).get('chi'),giri=+(sessionStorage.giri||0)+1;sessionStorage.giri=giri;
  const manda1=()=>{let o={giri,hid:document.hidden,ua:navigator.userAgent};try{o.su=su;o.quali=rete?rete.quali().map(x=>x.slice(6,16)):[];o.zitta=visto?Date.now()-visto:-1;o.rete=document.querySelector('#rete')?.textContent;o.v=schermo?.v;o.k=schermo?.k;o.ok=isSecureContext}catch(e){o.e=String(e)}
   fetch('/log?chi='+chi,{method:'POST',body:JSON.stringify(o)}).catch(()=>{})};
  setInterval(manda1,500);addEventListener('error',e=>fetch('/log?chi='+chi,{method:'POST',body:JSON.stringify({err:String(e.message)})}));
  document.addEventListener('visibilitychange',manda1);
  setInterval(()=>{const n=document.querySelector('#nome');if(n&&!n.value){n.value=chi;n.dispatchEvent(new Event('input',{bubbles:true}));n.form.requestSubmit()}document.querySelector('.edav .pri')?.click()},1500);
-}</script>`;
+}`;
 http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x');
   if (u.pathname === '/log') {
@@ -25,10 +25,11 @@ http.createServer((q, r) => {
     return;
   }
   if (/^\/(t\.html|$)/.test(u.pathname)) log('chiede', q.url.slice(0, 40), (q.headers['user-agent'] || '').slice(0, 90));
+  if (u.pathname === '/agg.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(AGG); }
   const f = path.join(CART, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { 'content-type': TIPI[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
-  let d = fs.readFileSync(f); if (f.endsWith('t.html')) d = String(d).replace('</body>', AGG + '</body>') + (String(d).includes('</body>') ? '' : AGG);
+  let d = fs.readFileSync(f); if (f.endsWith('t.html')) d = String(d).replace('</body>', '<script src="agg.js" defer></script></body>').replace("connect-src ", "connect-src 'self' ");
   r.end(d);
 }).listen(+PORTA, '127.0.0.1');
 const cmd = (c, a, ms = 90000) => new Promise((si, no) => execFile(c, a, { timeout: ms, maxBuffer: 1e8 }, (e, o, er) => (e ? no(Object.assign(e, { stderr: er })) : si(o))));
@@ -49,7 +50,7 @@ setTimeout(() => (log('TEMPO FINITO'), process.exit(0)), 20 * 60000);
   const apri = async (u, url) => { for (let k = 0; k < 8; k++) { try { return await sim('openurl', u, url); } catch (e) { log('openurl', k, String(e.stderr || e.message).slice(0, 200)); await att(8000); } } };
   for (const [i, u] of U.entries()) { await apri(u, `${B}t.html?chi=${N[i]}&server=${SERVER}#${cod}`); await att(4000); }
   // la prima apertura di Safari appena acceso può andare persa
-  for (let k = 0; k < 5; k++) { await att(45000); const manca = []; for (const [i, u] of U.entries()) if (!stato[N[i]]) { manca.push(N[i]); if (!k || k === 4) await foto(u, `${NOME}-${N[i]}-0${k}`); await apri(u, `${B}t.html?chi=${N[i]}&server=${SERVER}#${cod}`); } if (!manca.length) break; log('non ancora', manca.join()); }
+  for (let k = 0; k < 5; k++) { await att(25000); const manca = []; for (const [i, u] of U.entries()) if (!stato[N[i]]) { manca.push(N[i]); if (!k || k === 4) await foto(u, `${NOME}-${N[i]}-0${k}`); await apri(u, `${B}t.html?chi=${N[i]}&server=${SERVER}#${cod}`); } if (!manca.length) break; log('non ancora', manca.join()); }
   await p.waitForFunction(() => S.people.filter(x => x.tel).length === 2, null, { timeout: 240000 }).catch(e => log('NON ENTRANO', e.message));
   for (const [i, u] of U.entries()) await foto(u, `${NOME}-${N[i]}-1`);
   await p.evaluate(() => { start('lati'); ACT.voti(); render(); }).catch(e => log(e.message));

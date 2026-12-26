@@ -391,8 +391,9 @@ const Pista = {
       ferma = side || shotOn || $('#regole').open; // un pannello copre la corsa: la si aspetta
     Pista.ora = ora;
     // troppo lento per il 3D anche alla risoluzione più bassa: si passa alle corsie viste dall'alto
-    Pista.piano = Pista.s && Pista.via && !ferma && vero > 0.2 ? Pista.piano + 1 : 0;
-    if (Pista.piano > 7) {
+    const scatti = vero > 0.2 ? 5 : vero > 0.07 && Pista.s?.nitido < 0.55 ? 1 : -2;
+    Pista.piano = Pista.s && Pista.via && !ferma ? Math.max(0, Pista.piano + scatti) : 0;
+    if (Pista.piano > 35) {
       Pista.s = null;
       Pista.box.classList.add('piatta');
       for (const e of Pista.nomi.children) e.style.transform = '';

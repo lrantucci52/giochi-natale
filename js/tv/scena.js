@@ -286,7 +286,7 @@ const Scena = tela => {
   const vero = prog(VERTICI, COLORE),
     buio = prog(VERTICI, BUIO);
   if (!vero || !buio) return null;
-  const LATO = 2048,
+  const LATO = senzaVetro ? 1024 : 2048, // quanto sono fini le ombre
     td = gl.createTexture(),
     fb = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, td);
@@ -407,7 +407,7 @@ const Scena = tela => {
       return V;
     },
     // computer lento: se i fotogrammi arrivano in ritardo si disegna un po' meno fitto, così il movimento resta liscio
-    nitido: 1,
+    nitido: senzaVetro ? 0.8 : 1,
     lenti: 0,
     ritmo: dt => {
       io.lenti = dt > 0.026 ? io.lenti + 1 : Math.max(0, io.lenti - 0.5);
