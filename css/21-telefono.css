@@ -804,6 +804,7 @@ h1.dom {
 .q4 b {
   opacity: 0.7;
   width: 1.1em;
+  flex: none;
 }
 .o.q4 button.spenta {
   opacity: 0.32;

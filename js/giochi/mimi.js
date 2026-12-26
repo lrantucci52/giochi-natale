@@ -202,7 +202,7 @@ G.mimi = {
       return mimCampo(
         R,
         `${mid(`Tempo! L’ultima era <b>${esc(tx(R).t)}</b>`, 'mu')}${big(punti(mimConta(R, 'si')))}${
-          carteUscite(R.usc, TESTI.mimi, MIM_ESITI, 'mimX', 8) || mid('Nessuna parola', 'mu')
+          carteUscite(R.usc, TESTI.mimi, MIM_ESITI, 'mimX', 6) || mid('Nessuna parola', 'mu')
         }${avanti}`,
       );
     }
