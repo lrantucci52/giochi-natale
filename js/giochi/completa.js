@@ -27,10 +27,10 @@ G.completa = {
           : R.s === 4
             ? `${mid(`Chi ha scritto questa? ${R.k + 1} di ${R.q.length}`, 'mu')}${card(esc(R.vt[c]), '', 'l')}${votoView(R)}`
             : R.s === 5
-              ? `${card(esc(R.vt[c]), '', 'l')}${mid('L’ha scritta', 'mu')}${big(N(c))}${mid(R.win.length ? `Indovinato da ${NN(R.win)}` : 'Non l’ha scoperto nessuno')}${R.k < R.q.length - 1 ? btn('compN', 'Prossima risposta', 'pri') : R.a.length > 2 ? btn('compF', 'Qual è la più divertente?', 'pri') : again()}`
+              ? `${card(esc(R.vt[c]), '', 'l')}${mid('L’ha scritta', 'mu')}${volto(c)}${mid(R.win.length ? `Indovinato da ${NN(R.win)}` : 'Non l’ha scoperto nessuno')}${R.k < R.q.length - 1 ? btn('compN', 'Prossima risposta', 'pri') : R.a.length > 2 ? btn('compF', 'Qual è la più divertente?', 'pri') : again()}`
               : R.s === 6
                 ? `${big('La più divertente?', 'l')}${R.a.length > 9 ? mid('Leggetele sul telefono e votate', 'mu') : `<div class="risp">${R.a.map(i => `<p>${esc(R.vt[i])}</p>`).join('')}</div>`}${votoView(R)}`
-                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${R.w.map(i => card(esc(R.vt[i]), mid(`di <b>${N(i)}</b>`), 'l')).join('') || big('Nessun voto')}${again()}`;
+                : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${R.w.map(i => card(esc(R.vt[i]), `<div class="row">${tag(i)}</div>`, 'l')).join('') || big('Nessun voto')}${again()}`;
   },
   apri: R =>
     apriVoto(R, {

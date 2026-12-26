@@ -326,7 +326,7 @@ G.sapientoni = {
     if (R.s === 'finR')
       return `${mid(x.t, 'mu')}${card(x.c)}<div class="lista" style="max-width:56rem">${R.sq.map(i => `<div><span class="g">${N(i)}<small>${R.ris[i] ? `«${esc(R.ris[i])}»` : capoTel(i) ? 'Nessuna risposta' : 'Leggete il foglietto'}, ha puntato ${sapPt(R.pu[i] || 0)}</small></span>${btn('sapO', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', (R.ok.includes(i) ? 'ok' : '') + ' sm', i)}</div>`).join('')}</div>${mid('Toccate per segnare chi l’ha presa', 'mu')}${btn('sapT', 'Conta i punti', 'pri')}`;
     const L = [...R.sq].sort((a, b) => R.pt[b] - R.pt[a]);
-    return `${mid(R.top.length > 1 ? 'Pareggio tra' : 'Vince', 'mu')}${big(NN(R.top))}<div class="lista" style="max-width:44rem">${L.map((i, n) => `<div><b>${n + 1}</b><span class="g">${N(i)}</span><b>${sapPt(R.pt[i])}</b></div>`).join('')}</div>${again('Altra partita')}`;
+    return `${mid(R.top.length > 1 ? 'Pareggio tra' : 'Vince', 'mu')}${big(NN(R.top))}<div class="gradu" style="--r:${Math.ceil(L.length / 2)}">${L.map((i, n) => `<div class="${R.top.includes(i) ? 'primo' : ''}" style="--k:${n}"><b class="posto">${n + 1}</b>${av(i)}<span class="g">${N(i)}</span><b>${sapPt(R.pt[i])}</b></div>`).join('')}</div>${again('Altra partita')}`;
   },
   tel: (R, id) => {
     if (R.s === 'set') return null;

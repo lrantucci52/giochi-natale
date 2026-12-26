@@ -68,6 +68,8 @@ const trisMossa = (R, i) => {
 };
 const TRIS_SEGNI = ['<path d="M24 24 76 76M76 24 24 76"/>', '<circle cx="50" cy="50" r="28"/>'];
 const trisSegno = (k, c = '') => `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${TRIS_SEGNI[k]}</svg>`;
+// tra squadre ogni segno ha il colore della sua squadra; tra persone rosso e blu
+const trisColori = R => (R.sq.every(T) ? R.sq.map(col) : null);
 const trisCampo = R => {
   const vecchio = trisVecchio(R);
   return `<div class="tris">${R.c
@@ -205,7 +207,7 @@ G.tris = {
             : R.m
               ? ''
               : btn('trisB', 'Chiudi la partita', 'sm');
-    return `${sopra}<div class="trisboard">${trisLato(R, 0)}${trisCampo(R)}${trisLato(R, 1)}</div>${mid(
+    return `${sopra}<div class="trisboard"${trisColori(R) ? ` style="--s0:${trisColori(R)[0]};--s1:${trisColori(R)[1]}"` : ''}>${trisLato(R, 0)}${trisCampo(R)}${trisLato(R, 1)}</div>${mid(
       R.m ? `Al meglio di ${R.m}: vince chi arriva a ${serve}` : `Tris numero ${R.nr + 1 - R.pari}, senza fine`,
       'mu',
     )}${sotto}`;
@@ -244,6 +246,7 @@ G.tris = {
       s: `${T(l) ? name(l) : 'Tu'} ${R.pt[k]}, ${name(R.sq[1 - k])} ${R.pt[1 - k]}`,
       io: k,
       c: R.c,
+      cl: trisColori(R) || undefined,
       li: R.linea,
       ve: trisVecchio(R),
       ...(va ? { na: 'trisT', o: R.c.flatMap((x, i) => (x == null ? [[i, '']] : [])) } : { lib: 1 }),
