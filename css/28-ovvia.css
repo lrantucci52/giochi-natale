@@ -130,6 +130,10 @@
 .ovv-tab .persa > * {
   opacity: 0.72;
 }
+/* alla fine quelle che nessuno ha trovato si girano una alla volta */
+.ovv-tab .persa {
+  animation: ovv-gira 0.45s calc(var(--k) * 0.14s + 0.2s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
 .ovv-tab button[data-a]:hover {
   background: var(--c2);
 }

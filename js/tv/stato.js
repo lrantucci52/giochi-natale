@@ -176,6 +176,7 @@ const fresh = () => ({
   // L'impostore: sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), parole nel primo giro (0 = deciso da noi), infiltrato,
   // e le altre scelte, spiegate in js/giochi/impostore.js; L l'ordine scelto l'ultima volta
   imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, par: 'voce', ord: 'caso', voto: 'uno', fine: 'avanti', ind: true, L: [] },
+  noRe: 0, // 1 se le reazioni dai telefoni sono spente (js/tv/reazioni.js)
   mis: { on: false, ogni: 12, poi: 0, cur: null, conta: {}, ultimo: '' }, // Sfida segreta (js/tv/missione.js)
   emo: 't', // Emoji: 'f' solo film, 's' solo serie, 't' tutti e due
   lin: { n: 10, t: 15 }, // Riconosci la lingua: frasi, secondi

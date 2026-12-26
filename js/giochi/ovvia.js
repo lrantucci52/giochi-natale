@@ -98,7 +98,10 @@ const ovvSfida = (R, v) => {
     t = d.tur;
   d.ris[t] = v;
   if (v >= 0) ovvScopri(R, v);
-  else buzz();
+  else {
+    buzz();
+    croci(1);
+  }
   let vince = v >= 0 && (d.giro || !v) ? t : null;
   if (!vince) {
     const altra = R.sq.map((_, k) => ovvSq(R, d.primo, k)).find(x => d.ris[x] == null);
@@ -137,6 +140,7 @@ const ovvGioca = (R, v) => {
     return ovvTocca(R);
   }
   buzz();
+  croci(d.x + 1);
   if (++d.x < 3) return ovvTocca(R);
   d.chi = null;
   d.ladri = R.sq.slice(1).map((_, k) => ovvSq(R, d.sq, k + 1));
@@ -153,6 +157,7 @@ const ovvFurto = (R, v) => {
     return ovvChiude(R, t);
   }
   buzz();
+  croci(1);
   if (!d.ladri.length) return ovvChiude(R, d.sq);
   ovvTempo(R, 2);
 };
@@ -208,7 +213,7 @@ const ovvTavola = R => {
   return `<div class="ovv-tab" style="--n:${mezzo}">${q.r
     .map(([t, n], i) =>
       d.tro.includes(i) || fine
-        ? `<div class="${d.tro.includes(i) ? 'su' : 'persa'} ${d.ult === i && !fine ? 'ora' : ''}"><span>${esc(t)}</span><b>${n}</b></div>`
+        ? `<div class="${d.tro.includes(i) ? 'su' : 'persa'} ${d.ult === i && !fine ? 'ora' : ''}" style="--k:${i}"><span>${esc(t)}</span><b>${n}</b></div>`
         : ['sfida', 'gioca', 'furto'].includes(R.s) && (R.s !== 'sfida' || d.tur)
           ? `<button data-a="ovvS" data-v="${i}" aria-label="Scopri la risposta ${i + 1}"><i>${i + 1}</i>${ovvNuda(R) ? `<span>${esc(t)}</span>` : ''}</button>`
           : `<div class="chiusa"><i>${i + 1}</i></div>`,

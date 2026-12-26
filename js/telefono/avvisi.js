@@ -17,7 +17,7 @@ const Avvisi = {
     if (Date.now() - Avvisi.mio < 6000) return;
     Avvisi.da = Date.now();
     $('.lampo')?.remove();
-    const e = el('div', { class: 'lampo', role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` }, 'Tocca a te!');
+    const e = el('div', { class: `lampo ${s.v === 'sintonia' ? 'sopra' : ''}`, role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` }, 'Tocca a te!');
     document.body.append(e);
     setTimeout(() => e.remove(), 1100);
   },

@@ -46,6 +46,16 @@ const festa = () => {
   };
   requestAnimationFrame(passo);
 };
+// Gli errori della squadra, grandi in mezzo alla TV per un attimo: n croci rosse, sopra a tutto, senza fermare niente
+const croci = n => {
+  $('.croci')?.remove();
+  const e = document.createElement('div');
+  e.className = 'croci';
+  e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = `<i>${ico('x')}</i>`.repeat(n);
+  document.body.append(e);
+  setTimeout(() => e.remove(), calm ? 1700 : 1150);
+};
 const vittoria = () => {
   jingle();
   festa();

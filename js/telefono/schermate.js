@@ -395,6 +395,7 @@ const V = {
       s.rientra ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'pausa', v: false }) } }, s.rientra) : null,
       ...pulsanti(s),
       s.ruoli ? ruoliView(s.ruoli) : null,
+      s.re ? reazioni() : null,
       s.cm ? comandi(s) : null,
     ];
   },

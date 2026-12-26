@@ -8,7 +8,7 @@ const manda = o => {
   spedisci(o);
 };
 // voto, missione e disegno hanno già il loro modo di ripetersi; gli altri comandi restano qui finché la TV non li conferma
-const RIPETUTI_ALTROVE = ['lan', 'voto', 'mis', 'dis', 'rtc'];
+const RIPETUTI_ALTROVE = ['lan', 'voto', 'mis', 'dis', 'rtc', 're']; // una reazione persa è persa
 let sospesi = [];
 const spedisci = async o => {
   if (!rete) return;

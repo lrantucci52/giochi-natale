@@ -1227,6 +1227,42 @@ dialog .carta {
   padding: 0.3rem 0.8rem;
   font-size: max(15px, 1.05rem);
 }
+/* il podio che si scopre (js/tv/podio.js): quello che manca tiene già il suo posto, così niente si sposta */
+.sale .podio > div,
+.sale .gradu,
+.finale.sale ~ *,
+.stage.sale > :not(.podio) {
+  visibility: hidden;
+}
+.da3 .podio .p3,
+.da2 .podio :is(.p2, .p3),
+.da1 .podio > div,
+.da1 .gradu,
+.finale.da1 ~ *,
+.stage.da1 > :not(.podio) {
+  visibility: visible;
+}
+.da3 .podio .p3,
+.da2 .podio .p2,
+.da1 .podio .p1 {
+  animation: sulpodio 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.da1 .gradu,
+.finale.da1 ~ *,
+.stage.da1 > :not(.podio) {
+  animation: dopopodio 0.5s 0.45s ease-out backwards;
+}
+@keyframes sulpodio {
+  from {
+    transform: translateY(5rem);
+    opacity: 0;
+  }
+}
+@keyframes dopopodio {
+  from {
+    opacity: 0;
+  }
+}
 /* Disegna e indovina */
 .quadro {
   display: grid;
