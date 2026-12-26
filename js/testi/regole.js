@@ -1281,8 +1281,8 @@ REGOLE.schedina = {
   ],
   scelte: [
     { t: 'Quante giornate', s: 'I punti si sommano da una giornata all’altra.' },
+    { t: 'Quante partite', s: 'Da quante si può scegliere a ogni giornata. Più sono, più gol si vedono; la schedina resta di quante ne vuoi.' },
     { t: 'Chi beve un sorso', o: [['Chi perde', 'a ogni giornata, chi ha sbagliato la schedina'], ['Decide chi vince', 'chi l’azzecca fa bere chi vuole'], ['Nessuno', 'si gioca solo per i punti']] },
-    { t: 'Quante partite', s: 'Da quante si può scegliere a ogni giornata.' },
   ],
   nostre: [
     'Nelle scommesse vere le quote sono più basse di quelle giuste: la differenza se la tiene il banco, e alla lunga ci perde chi gioca. Qui il banco non c’è.',

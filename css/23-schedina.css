@@ -18,6 +18,9 @@
   width: 100%;
   max-width: 92rem;
 }
+.schparts.n6 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .schparts.n3,
 .schparts.n5 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -47,6 +50,7 @@
   letter-spacing: -0.02em;
 }
 .n3 .sqd2,
+.n6 .sqd2,
 .n5 .sqd2 {
   font-size: max(13px, 1.12rem);
 }
@@ -137,6 +141,55 @@
 }
 .sette > * > b {
   font-size: 0.82em;
+}
+/* otto o dieci partite: una riga per partita, su due colonne */
+.schparts.elenco {
+  gap: 0.6rem 0.9rem;
+}
+.elenco .schpart {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 4.5rem;
+  padding: 0.45rem 1.1rem;
+}
+/* in dieci: righe più basse, e posto per il tempo quando parte */
+.elenco:has(> :nth-child(9)) {
+  gap: 0.4rem 0.9rem;
+}
+.elenco:has(> :nth-child(9)) .schpart {
+  min-height: 3.6rem;
+  padding-block: 0.2rem;
+}
+.elenco:has(> :nth-child(9)) .sqd2 {
+  gap: 0.15rem 0.8rem;
+  font-size: max(13px, 1.15rem);
+}
+.elenco .sqd2 {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.35rem 0.8rem;
+  font-size: max(14px, 1.25rem);
+}
+.elenco .sqd2 .nome {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.elenco .contro {
+  display: none;
+}
+.elenco .sqd2 .maglia:last-child {
+  grid-area: 2 / 1;
+}
+.elenco .schq {
+  grid-template-columns: repeat(3, 5.4rem);
+  gap: 0.35rem;
+}
+.elenco .schq > * {
+  gap: 0.4rem;
+  padding: 0.2rem;
+  font-size: max(13px, 1.15rem);
 }
 /* mentre si gioca: il campo a sinistra, i risultati a destra */
 .schedina.gioca {
@@ -246,6 +299,75 @@
 .schdx.n5 .schpart {
   padding: 0.55rem 0.9rem;
   gap: 0.35rem;
+}
+/* da sei partite in su: nomi su una riga e le giocate sotto, basse */
+.schdx.tante {
+  gap: 0.4rem;
+}
+.schdx.tante .schpart {
+  gap: 0.25rem;
+  padding: 0.4rem 0.8rem;
+}
+.tante .sqd2 {
+  font-size: max(12px, 1rem);
+}
+.tante .sqd2 .nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tante .sqd2 .ris {
+  font-size: 1.35em;
+}
+.tante .schq.righe {
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.7rem;
+}
+.tante .righe > div {
+  flex: 0 1 auto;
+  gap: 0.35rem;
+  min-height: 0;
+  height: 100%;
+  padding: 0 0.55rem;
+  font-size: max(11px, 0.88rem);
+  white-space: nowrap;
+}
+.schdx.tante .righe .tifosi {
+  margin: 0;
+}
+.schdx.tante .righe .tifosi .av {
+  width: 1.25rem;
+  height: 1.25rem;
+  box-shadow: none;
+}
+.righe .tifosi small {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+}
+.righe .tifosi svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+.schdx.tante .schq.righe > small {
+  flex: none;
+  min-height: 0;
+  padding: 0 0.2rem;
+  background: none;
+  color: var(--mu);
+}
+/* in dieci non c’è un pelo di posto in più */
+.schdx.tante.n10 {
+  gap: 0.3rem;
+}
+.schdx.tante.n10 .schpart {
+  gap: 0.1rem;
+  padding-block: 0.22rem;
+}
+.tante.n10 .righe {
+  height: 1.45rem;
 }
 /* con una fascia in alto (chi sta solo guardando, un telefono scollegato) c’è meno posto */
 .schedina.strettasch {
@@ -452,6 +574,18 @@ main.schm {
   color: var(--tx);
   font-size: 17px;
   font-variant-numeric: tabular-nums;
+}
+.segnisch.conaltre {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 46px;
+}
+.segnisch.conaltre button {
+  gap: 5px;
+  font-size: 16px;
+}
+.segnisch button.altresch {
+  background: none;
+  color: var(--mu);
+  font-weight: 600;
 }
 .segnisch button b {
   color: var(--mu);

@@ -34,8 +34,11 @@ const schPartita = (c, o) => {
   // maglie troppo simili: chi gioca fuori casa si cambia
   return { c: c.t, o: o.t, cc: [a, schSimili(a, b) ? (schSimili(a, '#f4f4f6') ? '#25272d' : '#f4f4f6') : b], l, q, ris: null };
 };
+// quante partite a giornata: chi aveva scelto un numero che non c'è più riparte da quattro
+const SCH_QUANTE = [4, 6, 8, 10],
+  schQuante = () => (SCH_QUANTE.includes(S.sch.p) ? S.sch.p : 4);
 const schGiornata = R => {
-  const n = S.sch.p,
+  const n = schQuante(),
     due = mix(here()).slice(0, 2);
   const uscite = [],
     // una squadra gioca una volta sola per giornata, anche quando l'elenco è finito e ricomincia
@@ -56,7 +59,7 @@ const schGiornata = R => {
         { t: `${['Sporting', 'Virtus', 'Olimpia'][rnd(3)]} ${due[1].name}`, c: rnd(8) },
       ),
     );
-  Object.assign(R, { s: 'punta', gio: null, via: null, e: 0, boz: {}, piu: {} });
+  Object.assign(R, { s: 'punta', gio: null, via: null, e: 0, boz: {}, piu: {}, pag: 0 });
   apriVoto(R, {
     t: 'La tua schedina',
     who: here(),
@@ -66,8 +69,11 @@ const schGiornata = R => {
 };
 /* IL COPIONE DELLA GIORNATA: i risultati ci sono già, qui si decide quando si segna e che cosa va storto.
    t il minuto, k la partita, l chi attacca (0 in casa), e che cosa succede, p chi tira, f se non si fa in tempo a mostrarlo */
-const SCH_AZIONI = 8;
+// con tante partite i gol sono tanti: qualche azione in meno, e il tempo corre più piano per farli leggere tutti
+const SCH_AZIONI = 8,
+  schTante = R => R.m.length > 5;
 const schCopione = R => {
+  const mostra = SCH_AZIONI - 2 - schTante(R);
   const chi = here().map(p => p.id),
     L = [];
   R.m.forEach((m, k) => {
@@ -81,9 +87,13 @@ const schCopione = R => {
     }
   });
   // ne restano fuori alcuni dei primi: il finale si vede tutto
-  const troppi = L.length - (SCH_AZIONI - 2);
+  const troppi = L.length - mostra;
   if (troppi > 0)
-    for (const x of mix([...L].sort((a, b) => a.t - b.t).slice(0, Math.max(troppi, L.length >> 1))).slice(0, troppi)) x.f = 1;
+    for (const x of mix([...L].sort((a, b) => a.t - b.t).slice(0, schTante(R) ? -3 : Math.max(troppi, L.length >> 1))).slice(
+      0,
+      troppi,
+    ))
+      x.f = 1;
   const gol = L.length,
     vuoti = Math.max(2, 7 - L.length);
   for (let i = 0; i < vuoti; i++)
@@ -139,7 +149,8 @@ const SCH_GIOCATE = [...Sch.SEGNI, ...Sch.DOPPIE, ...Sch.RETI];
 // le facce di chi ha fatto quella giocata: max quante ce ne stanno
 const schFacce = (L, max) =>
   `<span class="tifosi">${L.slice(0, max).map(av).join('')}${L.length > max ? `<small>${max ? '+' : ico('users')}${L.length - max}</small>` : ''}</span>`;
-const schScheda = (R, k) => {
+// lunga: la partita sta su una riga sola, con 1 X 2 (le altre giocate sono sul telefono)
+const schScheda = (R, k, lunga) => {
   const m = R.m[k],
     voce = R.b && schVoce(R),
     mia = voce && schMia(R, voce),
@@ -152,7 +163,20 @@ const schScheda = (R, k) => {
       voce
         ? `<button data-a="schP" data-v="${k}|${e}" aria-pressed="${mia[k] === e}" aria-label="${esc(m.c)} contro ${esc(m.o)}: ${Sch.nome(e)}, quota ${Sch.scrivi(m.q[e])}">${segno(e)}</button>`
         : `<div>${segno(e)}</div>`;
-    sotto = `<div class="schq">${Sch.SEGNI.map(casella).join('')}</div><div class="schq sette">${[...Sch.DOPPIE, ...Sch.RETI].map(casella).join('')}</div>`;
+    sotto = `<div class="schq">${Sch.SEGNI.map(casella).join('')}</div>${lunga ? '' : `<div class="schq sette">${[...Sch.DOPPIE, ...Sch.RETI].map(casella).join('')}</div>`}`;
+  } else if (schTante(R)) {
+    // tante partite: una riga bassa con le giocate più scelte, e quanti le hanno fatte
+    const fatte = SCH_GIOCATE.map(e => [e, schGioca(R).filter(i => R.gio[i][k] === e)]).filter(x => x[1].length),
+      max = 5,
+      soglia = fatte.map(x => x[1].length).sort((a, b) => b - a)[max - 1] || 0,
+      L = [...fatte.filter(x => x[1].length > soglia), ...fatte.filter(x => x[1].length === soglia)].slice(0, max);
+    sotto = `<div class="schq righe">${fatte
+      .filter(x => L.includes(x))
+      .map(
+        ([e, p]) =>
+          `<div class="${Sch.ESITI[e].ok(...ora) ? 'si' : ''}"><b>${Sch.ESITI[e].n}</b>${schFacce(p, +(p.length < 2))}</div>`,
+      )
+      .join('')}${fatte.length > max ? `<small>+${fatte.length - max}</small>` : ''}</div>`;
   } else {
     // a partite iniziate restano solo le giocate che qualcuno ha fatto; se nessuno ha messo quella partita, 1 X 2
     const fatte = SCH_GIOCATE.map(e => [e, schGioca(R).filter(i => R.gio[i][k] === e)]).filter(x => x[1].length),
@@ -204,6 +228,15 @@ G.schedina = {
       ),
     ],
     [
+      'Quante partite',
+      'Da quante potete scegliere a ogni giornata',
+      seg(
+        'schM',
+        SCH_QUANTE.map(n => [n, n]),
+        schQuante(),
+      ),
+    ],
+    [
       'Chi beve un sorso',
       {
         perde: 'A ogni giornata, chi ha sbagliato la schedina',
@@ -218,15 +251,6 @@ G.schedina = {
           ['no', 'Nessuno'],
         ],
         S.sch.b,
-      ),
-    ],
-    [
-      'Quante partite',
-      'Da quante potete scegliere a ogni giornata',
-      seg(
-        'schM',
-        [3, 4, 5].map(n => [n, n]),
-        S.sch.p,
       ),
     ],
   ],
@@ -253,7 +277,10 @@ G.schedina = {
   },
   view: R => {
     if (R.s === 'fine') return garaFine(R, 'Altra schedina');
-    const schede = R.m.map((_, k) => schScheda(R, k)).join(''),
+    // otto o dieci partite: se qualcuno gioca a voce si toccano metà per volta, se no una riga per partita
+    const molte = R.s === 'punta' && R.m.length > 6,
+      meta = molte && schVoce(R) ? R.m.length / 2 : 0,
+      schede = R.m.map((_, k) => (meta && Math.floor(k / meta) !== R.pag ? '' : schScheda(R, k, molte && !meta))).join(''),
       giornata = R.di > 1 ? `Giornata ${R.q + 1} di ${R.di}` : '';
     if (R.s === 'punta') {
       const w = chiVota(R.b),
@@ -262,13 +289,14 @@ G.schedina = {
         voce = schVoce(R),
         voci = w.filter(i => !tel(i)),
         mia = voce && schMia(R, voce),
+        sopra = [giornata, molte && !meta && 'Doppie, gol, over e under sono sul telefono'].filter(Boolean).join('. '),
         quota =
           voce &&
           Sch.quota(
             R.m.map(m => m.q),
             mia,
           );
-      return `<div class="schedina punta ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}">${giornata ? mid(giornata, 'mu') : ''}<p class="big l" role="status">${
+      return `<div class="schedina punta ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}">${sopra ? mid(sopra, 'mu') : ''}<p class="big l" role="status">${
         voce
           ? `<b>${N(voce)}</b>, che cosa giochi?`
           : n
@@ -278,16 +306,24 @@ G.schedina = {
                 ? `Ha giocato uno su ${w.length}`
                 : `Hanno giocato in ${n} su ${w.length}`
             : 'Fate la schedina dal telefono'
-      }</p><div class="schparts n${R.m.length}">${schede}</div><div class="cavsotto">${
+      }</p><div class="schparts ${molte && !meta ? 'elenco' : `n${meta || R.m.length}`}">${schede}</div><div class="cavsotto">${
         voce && voci.length > 1 && voci.length < 13
           ? `<div class="row ${voci.length > 4 ? 'soloav' : 'many'}">${voci.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === voce}" aria-label="${N(i)}">${av(i)}${voci.length > 4 ? '' : N(i) + (i in R.b.v ? ico('check') : '')}</button>`).join('')}</div>`
           : ''
       }${R.b.corre ? time('breve') : ''}<div class="row">${
+        meta
+          ? seg(
+              'schG',
+              [0, 1].map(n => [n, `Partite ${n * meta + 1}-${(n + 1) * meta}`]),
+              R.pag,
+            )
+          : ''
+      }${
         voce && mia.some(Boolean) ? btn('schOk', `Gioca a ${Sch.scrivi(quota)}: vale ${punti(Sch.vince(quota))}`, 'pri') : ''
       }${btn('chiudiV', n ? `Si gioca: ${n} di ${w.length}` : 'Si gioca', !voce && n === w.length ? 'pri' : '')}</div></div></div>`;
     }
     if (R.s === 'gioca')
-      return `<div class="schedina gioca ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}"><div class="schsx"><p class="big" id="cronaca" role="status"></p><div class="schcampo" id="schCampo"></div>${schCassa(R)}</div><div class="schdx n${R.m.length}">${schede}</div></div>`;
+      return `<div class="schedina gioca ${occhiata() || nuoviView() || assentiView() ? 'strettasch' : ''}"><div class="schsx"><p class="big" id="cronaca" role="status"></p><div class="schcampo" id="schCampo"></div>${schCassa(R)}</div><div class="schdx n${R.m.length} ${schTante(R) ? 'tante' : ''}">${schede}</div></div>`;
     const v = schVincenti(R),
       b = schBeve(R),
       tutti = b.chi.length === schGioca(R).length,
@@ -303,7 +339,7 @@ G.schedina = {
       b.chi.length
         ? `<p class="mid cavfine"><span>${ico('martini')} <b>${b.chi.length < 6 && corti(b.chi, 60) ? NN(b.chi) : tutti ? 'Tutti' : `In ${b.chi.length}`}</b> ${b.t}</span></p>`
         : ''
-    }${row(btn('schA', ultima ? 'La classifica' : 'Prossima giornata', 'pri'), ultima ? '' : altro(btn('schX', 'Finiamo qui', 'sm')))}</div><div class="schdx n${R.m.length}">${schede}</div></div>`;
+    }${row(btn('schA', ultima ? 'La classifica' : 'Prossima giornata', 'pri'), ultima ? '' : altro(btn('schX', 'Finiamo qui', 'sm')))}</div><div class="schdx n${R.m.length} ${schTante(R) ? 'tante' : ''}">${schede}</div></div>`;
   },
   chiuso: (R, b) => {
     R.gio = b.v;
@@ -361,6 +397,9 @@ Object.assign(ACT, {
     S.sch.p = +v;
   },
   schB: v => (S.sch.b = v),
+  schG: v => {
+    S.R.pag = +v;
+  },
   schP: v => {
     const R = S.R,
       i = R.b && schVoce(R),
@@ -375,6 +414,7 @@ Object.assign(ACT, {
     if (!i || !votato(i, schMia(R, i))) return;
     delete R.boz[i];
     R.man = null;
+    R.pag = 0;
   },
   schA: () => {
     const R = S.R;

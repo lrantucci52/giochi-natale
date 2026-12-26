@@ -5,6 +5,8 @@ const magliaT = c => {
   e.innerHTML = Sch.maglia(c);
   return e;
 };
+// con tante partite si vedono 1 X 2, e le altre sette giocate si aprono partita per partita
+let aperteSch = { di: '', L: new Set() };
 V.schedina = s => {
   // la bozza è una scritta, così resta anche se il telefono ricarica la pagina (Bozze, in collegamento.js)
   const mia = bozza.sch?.split(',') || [...(s.my || s.m.map(() => ''))],
@@ -31,17 +33,40 @@ V.schedina = s => {
         el('b', {}, Sch.nome(e)),
         el('span', {}, Sch.scrivi(quote[k][e])),
       );
+  const tante = s.m.length > 5,
+    di = `${s.gi}${s.m[0][0]}${s.m[0][2]}`;
+  if (aperteSch.di !== di) aperteSch = { di, L: new Set() };
+  const scelta = k => !!mia[k] && !Sch.SEGNI.includes(mia[k]), // se la giocata è tra le sette, restano aperte
+    aperta = k => !tante || aperteSch.L.has(k) || scelta(k),
+    altre = k =>
+      el(
+        'button',
+        {
+          class: 'altresch',
+          'aria-expanded': aperta(k),
+          disabled: scelta(k) ? '' : false,
+          'aria-label': 'Altre giocate',
+          on: {
+            click: () => {
+              aperta(k) ? aperteSch.L.delete(k) : aperteSch.L.add(k);
+              disegna();
+            },
+          },
+        },
+        scelta(k) ? '' : aperta(k) ? '−' : '+7',
+      );
   m.className = 'schm';
   return [
     el('h1', {}, s.gi ? `Giornata ${s.gi[0]} di ${s.gi[1]}` : s.t),
+    tante ? el('p', { class: 's' }, 'Con +7 si aprono doppie, gol, over e under.') : null,
     ...s.m.map(([c, cc, o, oc], k) =>
       el(
         'section',
         { class: 'partsch', 'aria-label': `${c} contro ${o}` },
         el('p', {}, magliaT(cc), el('span', {}, c), el('span', {}, o), magliaT(oc)),
-        el('div', { class: 'segnisch' }, ...Sch.SEGNI.map(e => segno(k, e))),
-        el('div', { class: 'segnisch' }, ...Sch.DOPPIE.map(e => segno(k, e))),
-        el('div', { class: 'segnisch quattrom' }, ...Sch.RETI.map(e => segno(k, e))),
+        el('div', { class: `segnisch ${tante ? 'conaltre' : ''}` }, ...Sch.SEGNI.map(e => segno(k, e)), tante ? altre(k) : null),
+        aperta(k) ? el('div', { class: 'segnisch' }, ...Sch.DOPPIE.map(e => segno(k, e))) : null,
+        aperta(k) ? el('div', { class: 'segnisch quattrom' }, ...Sch.RETI.map(e => segno(k, e))) : null,
       ),
     ),
     el('p', { class: 's legendasch' }, 'Gol: segnano tutte e due. Over 2,5: almeno tre gol in tutto. 1X: va bene sia 1 sia X.'),
