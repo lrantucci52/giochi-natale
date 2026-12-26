@@ -40,6 +40,7 @@ const ESEMPI = {
  "sintonia": "La coppia è «Da pigri» e «Da iperattivi», il bersaglio è un po’ a sinistra. Anna dà l’indizio «Ascensore». La squadra ferma la lancetta accanto al centro: 3 punti. Gli altri dicono «a sinistra», ed è giusto: 1 punto.",
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "schedina": "Marta gioca 1 a quota 2,10 e X a quota 3,40: la schedina è a 7,14. Le azzecca tutte e due: 71 punti. Luca ne ha messe quattro e ne sbaglia una: zero.",
+ "sicbo": "Marta mette 20 su Grande e 10 sul doppio 5. Esce 5, 5 e 3: la somma è 13, quindi Grande ne fa vincere 20 e il doppio 110.",
  "ruotone": "Marta mette 20 sul 6 e 10 sui pacchi. Esce Pacchi: il 6 è perso, ma sceglie il pacco 9 e dentro c’è ×8. Ne aveva puntati 30, gliene tornano 80.",
  "slot": "Marta punta 20 sull’uva. Dopo due rulli l’uva è uscita una volta: può incassare 32 subito. Rischia, esce ancora e ne prende 80.",
  "cavalli": "Marco punta sul favorito, Giulia su Zio Pino, che vince 4 volte su 100. Arriva primo Zio Pino: 5 punti a Giulia. Gli altri bevono un sorso.",

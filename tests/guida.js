@@ -170,6 +170,14 @@ const MOMENTI = {
     [`R.s==='punta'`, `m.querySelectorAll('.segnisch [aria-pressed=true]').length>1&&!!m.querySelector('.fondosch b')`],
     [`R.s==='gioca'&&R.e>1&&app.querySelector('canvas')&&Campo.u>0.9&&Campo.u<2&&schVincenti(R).length`, null],
   ],
+  sicbo: [
+    [
+      `R.s==='punta'&&R.q===1&&${votano(3)}`,
+      `!!m.querySelector('.sbposti')&&!m.querySelector('[role=status]')`,
+      `[1,8,8].forEach(i=>m.querySelectorAll('.sbposti button')[i].click())`,
+    ],
+    [`R.s==='conta'&&!SicBo.tris(R.d)`, null],
+  ],
   ruotone: [
     [
       `R.s==='punta'&&R.q===2&&${votano(3)}`,
@@ -270,6 +278,7 @@ const ASPETTA = {
   schedina: `R.s==='punta'`,
   slot: `R.s==='punta'&&R.q===2`,
   ruotone: `R.s==='punta'&&R.q===2`,
+  sicbo: `R.s==='punta'&&R.q===1`,
 };
 const fermi = (tel, on) =>
   Promise.all(

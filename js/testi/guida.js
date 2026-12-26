@@ -132,6 +132,7 @@ const GUIDA = {
     'Si tocca una casella e si spara: chi colpisce continua. Vince chi affonda tutta la flotta.',
   ],
   schedina: ['Metti le partite che vuoi: le quote si moltiplicano, ma devi azzeccarle tutte.', 'TV: Poi si gioca, e si vede chi vincerebbe in quel momento.'],
+  sicbo: ['Tocca dove vuoi puntare: i posti sono divisi in quattro pagine.', 'TV: I dadi si fermano e si accendono i posti che vincono.'],
   ruotone: ['Tocca dove vuoi puntare, anche su più posti: ogni tocco mette una fiche.', 'Se esce un bonus a cui avevi puntato, si gioca anche dal telefono.'],
   slot: ['Tocca un simbolo e quanto ci punti: più è raro, più rende.', 'Dopo due rulli, chi ha già il suo simbolo incassa subito o rischia sul terzo.'],
   cavalli: ['Punta su un cavallo. Quello che vince meno spesso vale più punti.', 'TV: Poi si corre, e si fa il tifo.'],
