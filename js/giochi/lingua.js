@@ -134,7 +134,7 @@ G.lingua = {
       ris
         ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i)).join('')}</div>` : tot ? mid('Non l’ha presa nessuno') : ''}${
             aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
-          }${mid('E che cosa vorrà dire?')}${row(btn('linD', 'Traduci', 'pri'), linAscolta(d), altro(btn('linX', 'Finiamo qui', 'sm')))}`
+          }${aVoce(R).length > 8 ? '' : mid('E che cosa vorrà dire?')}${row(btn('linD', 'Traduci', 'pri'), linAscolta(d), altro(btn('linX', 'Finiamo qui', 'sm')))}`
         : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', linAscolta(d), btn('linS', 'Mostra la risposta', 'sm'))}`
     }`;
   },
