@@ -22,6 +22,27 @@ const dividi = css =>
       senza = L.filter(x => !x.includes(':has('));
     return con.length && senza.length ? `${senza.join()}{${corpo}}\n${con.join()}{${corpo}}` : tutta;
   });
+/* Quello che i browser delle TV e dei telefoni di qualche anno fa non sanno leggere ha accanto una riserva: i colori mescolati
+   diventano il primo dei due, l'altezza «viva» della finestra quella normale. Le proporzioni (aspect-ratio) si ripetono in --ar,
+   che js/comune/browser-vecchi.js legge dove servono */
+const RISERVE = [
+  [
+    'color:color-mix(in srgb,red,red)',
+    /color-mix\(in srgb, *((?:var\([^()]*\)|#\w+|[a-z]+))[^,]*,(?:[^()]|\([^()]*\))*\)/g,
+    '$1',
+  ],
+  ['height:1dvh', /(\d)[ds]vh/g, '$1vh'],
+];
+const riserva = css =>
+  css.replace(/([^{};]+)\{([^{}]*)\}/g, (tutta, sel, corpo) => {
+    const L = corpo.split(';');
+    let dopo = '';
+    for (const [prova, cerca, al] of RISERVE) {
+      const no = L.filter(x => x.search(cerca) >= 0).map(x => x.replace(cerca, al));
+      if (no.length) dopo += `\n@supports not (${prova}){${sel}{${no.join(';')}}}`;
+    }
+    return `${sel}{${corpo.replace(/aspect-ratio:([^;]*)/g, '$&;--ar:$1')}}${dopo}`;
+  });
 const TESTATA = '/* Fatto da tests/costruisci.js: non modificare qui, i sorgenti sono in js/ e css/ */\n';
 fs.mkdirSync(path.join(R, 'pronti'), { recursive: true });
 for (const [nome, pagina] of [
@@ -37,12 +58,12 @@ for (const [nome, pagina] of [
     const f = `pronti/${nome}.${tipo}`,
       { code } = transformSync(
         (nome === 'chi' ? 'self.TESTI = {};\n' : '') +
-          elenco[tipo].map(f => (tipo === 'css' ? dividi(leggi(f)) : leggi(f))).join('\n'),
+          elenco[tipo].map(f => (tipo === 'css' ? riserva(dividi(leggi(f))) : leggi(f))).join('\n'),
         {
           loader: tipo,
           minify: true,
-          // le TV hanno browser di qualche anno fa: lo stile si scrive anche per loro
-          target: tipo === 'js' ? 'es2022' : ['chrome85', 'safari15'],
+          // le TV hanno browser di qualche anno fa: codice e stile si scrivono anche per loro (76 è quello delle Samsung del 2020)
+          target: tipo === 'js' ? 'es2019' : ['chrome76', 'safari14'],
           charset: 'utf8',
           legalComments: 'none',
         },

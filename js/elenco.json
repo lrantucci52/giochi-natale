@@ -277,6 +277,7 @@
       "css/26-profili.css"
     ],
     "js": [
+      "js/comune/browser-vecchi.js",
       "js/comune/icone.js",
       "js/comune/versione.js",
       "js/comune/visite.js",

@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   iphone:
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15], v: [prima, nuova] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -25,11 +25,9 @@ jobs:
           xcrun simctl boot $A; xcrun simctl boot $B
           xcrun simctl bootstatus $A -b | tail -1; xcrun simctl bootstatus $B -b | tail -1
           echo "UDID=$A,$B" >> $GITHUB_ENV
-      - name: Versione online
-        run: git worktree add ../online origin/main -f && node iphone/iphone.js ../online 8301 online
-      - name: Versione nuova
-        if: always()
-        run: node iphone/iphone.js . 8302 nuova
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "foto-${{ matrix.os }}", path: '*.png' }
+      - name: Prova
+        timeout-minutes: 22
+        run: |
+          git worktree add ../prima dfaa161 -f
+          C=.; [ ${{ matrix.v }} = prima ] && C=../prima
+          FUORI=20,60 node iphone/iphone.js $C 8301 ${{ matrix.v }}

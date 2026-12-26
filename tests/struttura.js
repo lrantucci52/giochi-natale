@@ -25,6 +25,17 @@ const giro = d =>
     .readdirSync(path.join(R, d), { withFileTypes: true })
     .flatMap(x => (x.isDirectory() ? giro(d + '/' + x.name) : d + '/' + x.name));
 for (const f of [...giro('js'), ...giro('css')]) if (!usati.has(f) && f !== 'js/elenco.json') no.push('file mai caricato: ' + f);
+// un selettore che il browser di una TV del 2021 non conosce qui non è uno stile perso: è un errore, e i telefoni restano senza risposte
+for (const f of giro('js'))
+  leggi(f)
+    .split('\n')
+    .forEach((x, i) => {
+      if (
+        /(querySelector(All)?|matches|closest|\$\$?)\((['"`]).*(:has\(|:is\(|:where\(|:not\([^()]*,)/.test(x) &&
+        !/^\s*\/\//.test(x)
+      )
+        no.push(`${f}:${i + 1}: selettore troppo nuovo per le TV (:has, :is, :where, :not con la virgola)`);
+    });
 try {
   execFileSync('node', [path.join(__dirname, 'costruisci.js'), 'controlla'], { stdio: 'pipe' });
 } catch (e) {

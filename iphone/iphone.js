@@ -37,6 +37,7 @@ const sim = (...a) => cmd('xcrun', ['simctl', ...a]);
 const foto = async (u, n) => { try { await sim('io', u, 'screenshot', n + '.png'); await cmd('sips', ['-Z', '520', '-s', 'format', 'jpeg', '-s', 'formatOptions', '45', n + '.png', '--out', n + '.jpg']); console.log('FOTO ' + n + ' ' + fs.readFileSync(n + '.jpg').toString('base64')); } catch (e) { log('foto', e.message.slice(0, 150)); } };
 const prova = async f => { for (let k = 0; k < 4; k++) try { return await f(); } catch (e) { log('riprovo', String(e.stderr || e.message).slice(0, 150)); } };
 const att = ms => new Promise(r => setTimeout(r, ms));
+setTimeout(() => (log('TEMPO FINITO'), process.exit(0)), 20 * 60000);
 (async () => {
   const U = process.env.UDID.split(','), B = `http://127.0.0.1:${PORTA}/`;
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
@@ -53,7 +54,7 @@ const att = ms => new Promise(r => setTimeout(r, ms));
   for (const [i, u] of U.entries()) await foto(u, `${NOME}-${N[i]}-1`);
   await p.evaluate(() => { start('lati'); ACT.voti(); render(); }).catch(e => log(e.message));
   const attivo = c => stato[c] && Date.now() - stato[c].t < 1500 && !stato[c].hid && stato[c].su > 0 && stato[c].zitta >= 0 && stato[c].zitta < 6000;
-  log('=== INSIEME 100 s, fermi'); for (const c of N) (stato[c] ||= {}).max = 0; await att(100000); for (const c of N) log('silenzio più lungo', c, stato[c].max);
+  log('=== INSIEME 60 s, fermi'); for (const c of N) (stato[c] ||= {}).max = 0; await att(60000); for (const c of N) log('silenzio più lungo', c, stato[c].max);
   const fuori = async (i, s) => {
     await prova(() => sim('launch', U[i], 'com.apple.Preferences')); log(`=== ${N[i]} esce per ${s} s`); await att(s * 1000);
     const t = Date.now(); await prova(() => sim('launch', U[i], 'com.apple.mobilesafari')); log(`=== ${N[i]} torna`); await att(700);

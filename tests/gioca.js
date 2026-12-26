@@ -937,6 +937,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             for (const [i, f] of tel.entries()) {
               // uno per riquadro, se sul telefono sono in più d’uno
               const T = await Promise.all(f.frames().map(x => x.innerText('#m', { timeout: 500 }).catch(() => '')));
+              console.log(`   telefono ${i}: ${T.join(' ').replace(/\s+/g, ' ').slice(0, 160)}`);
               if (/narratore|Notte|Vota|voti|Ballott|ballott/.test(T.join(' ')))
                 await f.screenshot({ path: `${OUT}/fermo${i}.png` });
             }

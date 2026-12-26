@@ -73,7 +73,7 @@ const nessunoAv = () => {
   return e;
 };
 // le persone già in lista: se ne prende il posto toccando il nome. Quelle con il telefono acceso stanno dietro un tasto
-const posti = L => {
+const posti = (L, err) => {
   const liberi = L.filter(x => x[3] !== 2),
     presi = L.filter(x => x[3] === 2),
     nomi = L =>
@@ -116,7 +116,7 @@ const posti = L => {
         ]
       : []),
     ...(presi.length
-      ? bozza.presi
+      ? bozza.presi || err // «Ada sta già giocando: tocca il tuo nome qui sotto»: il nome si deve vedere
         ? [
             el(
               'p',
@@ -288,7 +288,6 @@ const V = {
           return;
         }
         manda(o);
-        setTimeout(() => manda(o), 1500);
       },
       s.me
         ? null
@@ -311,7 +310,7 @@ const V = {
             }),
           ),
     ),
-    ...posti(s.libere || []),
+    ...posti(s.libere || [], s.err),
     ...(s.me
       ? [
           el(
