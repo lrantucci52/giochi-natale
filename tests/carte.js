@@ -52,9 +52,11 @@ const T = (n, c, x = '') => {
   await p.click('[data-a=avvia]');
   await fino(() => S.R?.s === 'gioca');
   const mani = await J(() => Object.values(S.R.mani));
+  // se la prima frase ha tre buchi se ne pesca una in più
+  const quante = 8 + (await J(() => (S.R.parti.length > 3 ? 1 : 0)));
   T(
     'otto carte a testa, nessuna doppia',
-    mani.length === 3 && mani.every(m => m.length === 8) && new Set(mani.flat()).size === 24,
+    mani.length === 3 && mani.every(m => m.length === quante) && new Set(mani.flat()).size === quante * 3,
   );
   await frase(1);
   await F[0].waitForSelector('.mano');
