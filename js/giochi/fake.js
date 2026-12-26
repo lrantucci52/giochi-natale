@@ -1,6 +1,7 @@
 // Gioco: Riconosci la fake news. Un titolo di giornale: è successo davvero o no? Le notizie: js/testi/fake.js.
 // R.L le notizie di ogni giro ([una], oppure [falsa, vera, vera] con S.fak.m 3), R.q quale giro, R.o l'ordine delle risposte (0 è la giusta),
-// R.v chi ha risposto che cosa, R.pt i punti, R.serie quante di fila ne ha prese ognuno, R.presi i punti dell'ultimo giro.
+// R.v chi ha risposto che cosa, R.voce chi in questo giro rispondeva a voce (lo si segna dopo, anche se intanto ha collegato il telefono),
+// R.pt i punti, R.serie quante di fila ne ha prese ognuno, R.presi i punti dell'ultimo giro.
 // Quanto è difficile una notizia non si dice mai: tra le facili quasi tutte sono vere, e si capirebbe.
 // Le notizie già uscite si ricordano a parte: «Ricomincia da zero» non le dimentica, così tornano solo quando sono finite tutte le altre.
 const FAK_DOVE = 'giochi-natale-fake';
@@ -104,17 +105,18 @@ const fakSvela = R => {
   basta(R);
   R.giu = R.o.indexOf(0);
   R.s = 'ris';
-  const voce = aVoce(R).map(p => p.id); // chi risponde a voce si segna dopo, sulla TV
+  R.voce = aVoce(R).map(p => p.id); // chi risponde a voce si segna dopo, sulla TV
   here().forEach(p => {
     segnaP(R, p.id, 0);
-    if (!voce.includes(p.id)) fakPunti(R, p.id, R.v[p.id] === R.giu);
+    if (!R.voce.includes(p.id)) fakPunti(R, p.id, R.v[p.id] === R.giu);
   });
   R.bravi = Object.keys(R.v).filter(i => P(i) && R.v[i] === R.giu);
   R.bravi.length ? good() : buzz();
 };
+const fakVoce = R => (R.voce || []).filter(P).map(P);
 // chi ha risposto a voce, una volta sola: con «Avanti» e con «Finiamo qui»
 const fakSegna = R => {
-  if (R.s === 'ris') aVoce(R).forEach(p => fakPunti(R, p.id, R.sel.includes(p.id)));
+  if (R.s === 'ris') fakVoce(R).forEach(p => fakPunti(R, p.id, R.sel.includes(p.id)));
   R.sel = [];
 };
 const fakQr = u => {
@@ -214,7 +216,7 @@ G.fake = {
     return `${testa}${corpo}${
       ris
         ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
-            aVoce(R).length ? `${mid('Chi l’ha indovinata a voce?', 'mu')}${pick(aVoce(R))}` : ''
+            fakVoce(R).length ? `${mid('Chi l’ha indovinata a voce?', 'mu')}${pick(fakVoce(R))}` : ''
           }${row(btn('fakA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri'), altro(btn('fakX', 'Finiamo qui', 'sm')))}`
         : `${time('breve')}${row(
             `<span class="mid mu">${tot ? (n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono') : tre ? 'Al tre, tutti dicono la lettera di quella falsa' : 'Al tre, pollice su se è vera, giù se è fake'}</span>`,
@@ -240,11 +242,13 @@ G.fake = {
         ? {}
         : {
             giu: R.giu,
-            es: !(id in R.v)
-              ? 'Non hai risposto'
-              : R.v[id] === R.giu
-                ? `Giusta! +${R.presi[id]}, sei a ${R.pt[id]}`
-                : 'Sbagliata',
+            es: R.voce?.includes(id)
+              ? 'Hai risposto a voce'
+              : !(id in R.v)
+                ? 'Non hai risposto'
+                : R.v[id] === R.giu
+                  ? `Giusta! +${R.presi[id]}, sei a ${R.pt[id]}`
+                  : 'Sbagliata',
             sp: fakSpiega(L[0]),
             link: ordine.flatMap((d, k) =>
               d.u ? [[(d.v ? 'Leggi l’articolo' : 'Leggi la smentita') + (tre ? ' ' + 'ABC'[k] : ''), d.u, d.da]] : [],

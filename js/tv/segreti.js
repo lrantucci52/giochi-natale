@@ -102,6 +102,8 @@ const inPrestito = id => {
   if (R.g === 'disegna') return R.pre === id && !!R.pronto && !tel(R.ps[0]) && R.s !== 'ris';
   return G[R.g].parola === 1 && R.pre === id && (R.s === 1 || R.s === 2) && G[R.g].porta(R)?.presta === id;
 };
+// la schermata che dice di passare o ridare il telefono: da qui in poi può averlo in mano un altro, e la sfida segreta non si apre
+const siPassa = s => /^(Passa|Ridai) il telefono a/.test(s.t || '');
 /* segreti da leggere uno alla volta (parola dell'Impostore, ruolo di Lupus): chi ha il telefono guarda lì.
    Chi non ce l'ha usa quello di un altro, che se lo fa passare: prima arriva solo «Passa il telefono», il segreto parte quando la
    persona giusta tocca «Sono io» (R.passa). Senza telefoni si aspetta; solo chi prova il gioco da solo lo vede sulla TV. */
@@ -143,12 +145,15 @@ const segretoVoto = (R, id, k, base) => {
   return true;
 };
 // ha già qualcosa che gli altri non devono sapere: una carta, un ruolo, la mano, la flotta. Un telefono nuovo che dice
-// di essere questa persona aspetta un sì sulla TV, se no chiunque potrebbe leggere il segreto di un altro
+// di essere questa persona aspetta un sì sulla TV, se no chiunque potrebbe leggere il segreto di un altro.
+// Vale anche per la parola da far indovinare, di chi disegna, mima, parla o legge le domande, finché dura il suo turno
 const custodito = id => {
   const R = S.view === 'game' && S.R;
-  if (!R || ['prima', 'set', 'fine'].includes(R.s) || R.g === 'disegna') return false;
+  if (!R || ['prima', 'set', 'fine'].includes(R.s)) return false;
+  if (R.g === 'disegna') return R.s !== 'ris' && R.ps[0] === id;
   if (R.g === 'ovvia') return R.pres === id; // la lista delle risposte
   if (R.g === 'sintonia') return R.s > 0 && R.s < 6 && R.ps[0] === id; // sa dov’è il bersaglio
+  if (G[R.g].parola === 1) return R.s < 3 && R.ps.slice(0, R.g === 'intesa' ? 2 : 1).includes(id);
   if (!(G[R.g].segreto || G[R.g].parola === 'carte' || ['chi', 'navale'].includes(R.g))) return false;
   const sq = P(id)?.team;
   return dentro(R, id) || (R.g === 'lupus' && S.lup.narr === id) || (!!T(sq) && capo(sq) === id && dentro(R, sq));

@@ -22,7 +22,11 @@ G.probabile = {
       ? [
           [
             'Il voto',
-            S.proV ? 'Alla fine si vede chi ha votato la persona al primo posto' : 'Nessuno saprà chi ha votato chi',
+            S.proV
+              ? 'Alla fine si vede chi ha votato la persona al primo posto'
+              : inGara('probabile')
+                ? 'I nomi non si dicono, ma dai punti qualcosa si può capire'
+                : 'Nessuno saprà chi ha votato chi',
             seg(
               'proV',
               [

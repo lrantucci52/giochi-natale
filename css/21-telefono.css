@@ -1876,6 +1876,10 @@ main.largo {
     padding-block: 6px;
     font-size: 17px;
   }
+  /* tre titoli: il terzo prende tutta la riga */
+  .o.q4 button:nth-child(3):last-child {
+    grid-column: 1 / -1;
+  }
 }
 /* telefono sdraiato: tutto lo spazio al tabellone */
 @media (orientation: landscape) and (max-height: 500px) {
