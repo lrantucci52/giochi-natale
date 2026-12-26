@@ -139,6 +139,10 @@ const GUIDA = {
     'La TV mostra a chi tocca. Hai la bomba: di’ una cosa giusta, poi tocca «Detta! Passa».',
     'TV: Quando scoppia, chi ce l’ha in mano è fuori. Se l’ultima parola non valeva, si corregge.',
   ],
+  russa: [
+    'Quando tocca a te la rivoltella è sul tuo telefono: premi il grilletto, o usa il tuo unico passo.',
+    'TV: Chi trova il proiettile è fuori. Poi si ricarica, si rigira e tocca al prossimo.',
+  ],
   cinque: [
     'Uno legge la frase ad alta voce. Il tempo parte solo quando tocca «OK, via!».',
     'L’altro deve dire tre cose prima che il tempo finisca.',

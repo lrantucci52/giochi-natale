@@ -7,7 +7,7 @@ const fs = require('fs'),
   OGGETTI = path.join(__dirname, 'out/oggetti'),
   FONTE = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/';
 // [oggetto, x, y del centro, grandezza, gradi]; dal fondo a davanti, foglio 560 × 420.
-// Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore, i dadi dado:numero e bicchiere:0
+// Le carte sono mazzo:numero (n napoletane, f francesi, u Uno), le fiches fiche:valore, i dadi dado:numero e bicchiere:0, la rivoltella revolver:0
 const F = {
   // la prima pagina: aggiungere giocatori, dare un’occhiata
   gruppo: [
@@ -135,6 +135,10 @@ const F = {
   navale: [
     ['collision', 185, 160, 180, -10],
     ['ship', 340, 225, 320, 0],
+  ],
+  russa: [
+    ['skull', 420, 270, 190, 10],
+    ['revolver:0', 235, 210, 300, -10],
   ],
   bomba: [
     ['collision', 230, 185, 280, -10],
@@ -270,7 +274,7 @@ const prendi = async f => {
   const solo = process.argv[2]?.split(','),
     b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 560, height: 420 } }),
-    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches']
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver']
       .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
       .join('\n');
   await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');
@@ -280,7 +284,7 @@ const prendi = async f => {
     for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
-        const { Mazzo, Fiches, Bugia } = new Function(mazzi + '\nreturn { Mazzo, Fiches, Bugia };')();
+        const { Mazzo, Fiches, Bugia, Revolver } = new Function(mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver };')();
         document.documentElement.innerHTML = `<head><base href="${base}"><style>
           @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
           body { margin: 0; background: transparent }
@@ -298,7 +302,9 @@ const prendi = async f => {
                   ? Fiches.svg(+v)
                   : m === 'dado'
                     ? Bugia.dado(+v)
-                    : m === 'bicchiere'
+                    : m === 'revolver'
+                      ? Revolver.figura()
+                      : m === 'bicchiere'
                       ? Bugia.bicchiere('')
                       : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;

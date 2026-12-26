@@ -95,7 +95,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           !e.classList.contains('av') &&
           e.scrollWidth > e.clientWidth + 2 &&
           getComputedStyle(e).display !== 'inline' &&
-          e.tagName !== 'INPUT'
+          e.tagName !== 'INPUT' &&
+          !e.ownerSVGElement // le scritte dentro un disegno non hanno una larghezza loro
         )
           r.push('tagliato: ' + e.textContent.slice(0, 40));
       });
