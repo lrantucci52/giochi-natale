@@ -197,6 +197,10 @@ const MOMENTI = {
     [`R.s===1&&R.mosse>2&&!!R.da`, `/Detta! Passa/.test(m.innerText)`],
     [`R.s===3&&R.botti.length>2`, null],
   ],
+  russa: [
+    [`R.s===1&&R.c.length>1`, tu],
+    [`R.s===4&&R.botti.length>1`, null],
+  ],
   cinque: [
     [`R.s===1`, tu],
     [`R.s===2`, `/Tre su tre/.test(m.innerText)`],

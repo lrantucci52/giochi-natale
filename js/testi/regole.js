@@ -1087,6 +1087,50 @@ REGOLE.nomi = {
   nostre: ['Ogni famiglia ha le sue regole. Queste sono le più comuni; le altre si scelgono prima.'],
   fonte: ['Nomi, cose, città: le regole', 'https://www.nostrofiglio.it/giochi/nomi-cose-citta'],
 };
+REGOLE.russa = {
+  scopo: 'Premere il grilletto quando tocca a te e restare in gioco più a lungo degli altri.',
+  chi: 'Da 2 persone, meglio da 4.',
+  parti: [
+    ['Prima di iniziare', [
+      'Si sceglie il tamburo, da 6, 8 o 10 colpi, e quanti proiettili metterci. Ce n’è sempre almeno uno vuoto.',
+      'Chi comincia gira il tamburo: da quel momento nessuno sa dove sono i proiettili, neanche la TV.',
+    ]],
+    ['Il turno', [
+      'La rivoltella passa di mano in mano, sempre nello stesso ordine: quello che si vede in basso sulla TV.',
+      'Chi è di turno preme il grilletto dal suo telefono. Chi non ha il telefono lo fa dalla TV.',
+      'Se è a vuoto si salva, il tamburo avanza di un colpo e tocca al prossimo.',
+      'Il rischio è scritto: «1 su 5» vuol dire un proiettile nei cinque colpi che restano. Se resta solo quello buono, è «1 su 1».',
+      'C’è {tempo} per decidere. Poi il grilletto scatta da solo.',
+    ]],
+    ['Il passo', [
+      'Invece di premere si può passare: tocca al prossimo, con lo stesso rischio.',
+      'Se ne ha uno a testa per tutta la partita. Non torna quando si ricarica.',
+    ]],
+    ['Quando parte il colpo', [
+      'Chi lo prende perde una vita. Con una vita sola è fuori.',
+      'Se nel tamburo ci sono altri proiettili si continua con quello, senza girarlo. Se sono finiti si ricarica e si rigira.',
+      'Tocca sempre a chi viene dopo.',
+    ]],
+    ['Chi vince', [
+      'Fino all’ultimo: vince chi resta in gioco. 3 punti al primo, 2 al secondo, 1 al terzo; chi esce per primo non ne prende mai.',
+      'A colpi: vince chi ne ha presi meno, anche in più di uno. In classifica ogni colpo preso toglie 1 punto.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Il tamburo', o: [['6', 'come una rivoltella vera'], ['8', 'i turni a vuoto sono di più'], ['10', 'la tensione sale piano']] },
+    { t: 'I proiettili', s: 'Quanti se ne mettono ogni volta che si ricarica.', o: [['1', 'la versione classica'], ['2', 'il doppio del rischio'], ['3', 'con 6 colpi è metà e metà'], ['4', 'si esce in fretta'], ['5', 'con 6 colpi se ne salva solo uno']] },
+    { t: 'Si gioca', s: 'In più di 14 è già scelto A colpi, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A colpi', 'non esce nessuno, vince chi ne prende meno']] },
+    { t: 'Vite', s: 'Quanti colpi puoi prendere prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo colpo sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
+    { t: 'Quanti colpi', s: 'Solo quando si gioca A colpi: quanti devono partirne prima della fine.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['12', 'una partita lunga']] },
+    { t: 'Quando si gira', o: [['Una volta', 'solo quando si ricarica: ogni colpo a vuoto fa salire il rischio'], ['A ogni turno', 'prima di ogni turno si ricarica e si rigira: il rischio è sempre lo stesso']] },
+    { t: 'I passo', s: 'Quante volte a testa si può saltare il turno, in tutta la partita.', o: [['Nessuno', 'si preme sempre'], ['Uno', 'da tenere per il momento peggiore'], ['Due', 'più scelte, partita un po’ più lunga']] },
+    { t: 'Tempo', s: 'Per decidere. Poi il grilletto scatta da solo.', o: [['10 s', 'niente ripensamenti'], ['20 s', 'il giusto'], ['40 s', 'con calma']] },
+    { t: 'Chi prende il colpo', o: [['Niente', 'si perde solo la vita, o il punto'], ['Mini penitenza', 'fa anche una mini penitenza']] },
+    { t: 'Chi beve', o: [['Nessuno', 'non beve nessuno'], ['Chi prende il colpo', 'un sorso, solo se ha scelto di bere']] },
+  ],
+  nostre: ['Il passo, le vite e il gioco A colpi li abbiamo aggiunti noi. La versione più nota è un proiettile in un tamburo da sei, girato una volta.'],
+  fonte: ['Le probabilità con uno o più proiettili, girando una volta o ogni volta', 'https://en.wikipedia.org/wiki/Russian_roulette'],
+};
 REGOLE.bomba = {
   scopo: 'Dire una cosa giusta e liberarsi della bomba prima che scoppi.',
   chi: 'Da 2 persone, meglio da 4.',

@@ -7,7 +7,7 @@ const TIPI = {
   quiz: ['Quiz e parole', ['nomi', 'raffica', 'rovescio', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'sfide', 'tris']],
+  sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'russa']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
@@ -58,6 +58,7 @@ const FRASI_G = {
   schedina: 'Pronosticate le partite dal telefono, poi guardatele sulla TV',
   ruotone: 'Una ruota gigante con numeri e bonus: puntate dove volete',
   slot: 'Puntate su un simbolo e tirate la leva: a turno, o un giro per tutti',
+  russa: 'Un tamburo e pochi proiettili: si preme a turno, vince chi resta',
   bomba: 'Di’ una cosa giusta e passala prima che scoppi',
   cinque: 'Tre risposte in cinque secondi',
   stress: 'Cinque domande facili mentre uno ti disturba',
@@ -117,6 +118,7 @@ const DURATE = {
   schedina: 10,
   slot: 8,
   ruotone: 9,
+  russa: 8,
   bomba: 10,
   cinque: 10,
   stress: 10,
@@ -155,7 +157,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot ruotone mai bevi ovvia tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot ruotone russa mai bevi ovvia tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>
