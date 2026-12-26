@@ -66,7 +66,11 @@ const ricevi = async o => {
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);
   if (x.r) return (F?.filo || Manopola.filo)?.accetta(x.r);
-  if (x.q > seq) scarto = Math.max(scarto, x.q - visto);
+  if (x.f > mio) mio = x.f; // l'orologio di questo telefono è tornato indietro: i comandi nuovi vengono comunque dopo quelli già presi
+  if (x.q >= seq) {
+    const s = (x.ora || x.q) - visto;
+    scarto = s < scarto - 60000 ? s : Math.max(scarto, s); // indietro di più di un minuto: è cambiato l'orologio, non è un ritardo
+  }
   if (x.q < seq) return;
   const uguale = x.q === seq;
   seq = x.q;
@@ -156,7 +160,8 @@ for (const x of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'
 addEventListener('focusout', riprendi);
 const stato = () => {
   const r = $('#rete'),
-    ok = su && Date.now() - visto < 26000,
+    // una caduta che si riprende in un attimo non è da raccontare
+    ok = (su || (giuDa && Date.now() - giuDa < 3000)) && Date.now() - visto < 26000,
     torna = visto && Date.now() - tornato < 6000; // appena riaperta la pagina: si sta già ricollegando, niente allarmi
   r.className = ok || torna || (!visto && su) ? '' : 'no';
   r.textContent = ok

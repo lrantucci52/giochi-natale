@@ -96,7 +96,9 @@ const Tel = {
       torna.senza = false; // il telefono è tornato: si ricomincia a usarlo
       aggiorna();
     }
-    l.ack = o.a || 0;
+    l.ack = +o.a || 0;
+    // il telefono è più avanti di noi: la TV si è riaperta con l'orologio indietro. Senza ripartire da lì scarterebbe tutto
+    if (l.ack > l.seq) l.js = '';
     if (o.b) {
       let m;
       try {
@@ -455,14 +457,16 @@ const Tel = {
       }
       l.tu = s.tu;
       l.js = js;
-      l.seq = Math.max(l.seq + 1, Date.now());
+      l.seq = Math.max(l.seq + 1, l.ack + 1, Date.now());
     }
     l.da = Date.now();
     l.conf = false;
     const q = l.seq,
       f = ph.q;
     l.key
-      .then(async k => Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { q, s, f })) }))
+      .then(async k =>
+        Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { q, s, f, ora: Date.now() })) }),
+      )
       .catch(() => {});
   },
   // un messaggio breve, fuori dalle schermate

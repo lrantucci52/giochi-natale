@@ -37,6 +37,20 @@ const T = (n, c, x = '') => {
     () => ((S.people[1].pts = 7), S.people.push({ ...S.people[2], id: 'p99', name: 'Zoe', tel: null, pts: 4 }), save(), render()),
   );
   // un posto senza telefono: subito
+  // chi scrive un nome già preso vede subito i nomi, e la richiesta fatta in fretta arriva a chi c'è e alla TV, anche fuori dai giochi
+  const q = await nuovo(),
+    [A] = NOMI;
+  await q.fill('#nome', A.toLowerCase());
+  await q.click('form .btn');
+  await q.waitForSelector('.o.g button');
+  await q.locator('.o.g button', { hasText: A }).click();
+  await q.locator('.o.g button', { hasText: 'Sì, sono' }).click();
+  await att(2200);
+  T('nome già preso: la richiesta resta', await q.evaluate(() => schermo.v === 'attesa'));
+  T('la TV la mostra anche fuori dai giochi', await J(() => S.view !== 'game' && !!document.querySelector('[data-a=telSi]')));
+  await q.click('text=Annulla');
+  await fino(p, () => !document.querySelector('[data-a=telSi]'));
+  await q.context().close();
   const g = await nuovo({ width: 320, height: 568 });
   await fino(g, () => schermo.libere?.length === 4);
   T('chi ha il telefono collegato non riempie la pagina', (await g.locator('.o.g button').count()) === 1);
