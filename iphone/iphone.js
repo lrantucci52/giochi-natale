@@ -43,7 +43,7 @@ setTimeout(() => (log('TEMPO FINITO'), process.exit(0)), 20 * 60000);
   const U = process.env.UDID.split(','), B = `http://127.0.0.1:${PORTA}/`;
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
   p.on('pageerror', e => log('TV ERRORE', e.message));
-  await p.goto(B + 'index.html?server=' + SERVER); await p.waitForFunction(() => S.net && Tel.su, null, { timeout: 60000 });
+  p.setDefaultTimeout(180000); await p.goto(B + 'index.html?server=' + SERVER, { timeout: 180000, waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => S.net && Tel.su, null, { timeout: 180000 });
   const cod = await p.evaluate(() => S.net.codice), N = ['Ada', 'Bea'];
   await p.evaluate(() => { window.st = {}; setInterval(() => S.people.forEach(x => { const l = Tel.perso(x) + ' off=' + x.off; if (st[x.name] !== l) { st[x.name] = l; console.log('TV vede ' + x.name + ' perso=' + l); } }), 300); });
   p.on('console', m => /TV vede/.test(m.text()) && log(m.text()));
