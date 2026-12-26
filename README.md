@@ -21,8 +21,10 @@ css/                   stile, caricato in ordine numerico
   01 … 05              comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme, regolamento, carte dei ruoli
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
   19 23 24 25          solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches, Mimi e Parole a caso; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
+  28 29                solo TV: La più ovvia; reazioni ed errori grandi
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
+reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
 js/comune/             quello che serve sia alla TV sia al telefono
@@ -57,6 +59,8 @@ js/tv/                 la TV
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
   pari                 la parità in un voto: ci si mette d’accordo, oppure decide la moneta (uguale in tutti i giochi)
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
+  podio                il podio si scopre dal terzo al primo: solo a vedersi, i punti sono già dati
+  reazioni             le faccine di chi aspetta salgono ai lati della TV (telefono/reazioni i pulsanti, comune/faccine i nomi, reazioni/ le immagini)
   missione ruota foto  sfida segreta, ruota, foto dei meme
   parole-caso          Parole a caso: una o più parole per i giochi a voce, sulla TV o su un telefono solo
   guida                «Come funziona» e «Guarda un turno»: la TV e il telefono fianco a fianco, poche immagini, si salta con un tocco
@@ -143,6 +147,7 @@ node tests/pari.js                           la parità: accordo, moneta, sorteg
 node tests/arbitro-voti.js 100                i giochi a voto e a punti: 20 giochi, voti a caso, conti rifatti dal regolamento; estrazioni, sorsi e tempo per decidere
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
+node tests/reazioni.js                       reazioni dai telefoni e podio: chi può mandarle, quante, niente vincitore in anticipo sul telefono, misure
 node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
 node tests/bomba.js                           La bomba: 1500 partite rifatte a parte, contestazioni, vite, telefoni, solo TV, misure (SOLO=conti,telefoni)
 node tests/slot.js                            Slot: tutti gli 8000 risultati possibili contro conti rifatti a parte, incassi, telefono, voce, misure

@@ -1,7 +1,8 @@
 // LE REAZIONI: chi aspetta tocca una faccina sul telefono e quella sale in TV, ai lati, con l'immagine di chi l'ha mandata.
 // Non toccano la partita: niente salvataggio, niente disegno della pagina, e se una si perde non importa.
 const Reazioni = {
-  // si possono mandare solo quando sul telefono non c'è altro da fare. A Lupus mai: chi è fuori non deve farsi capire
+  // si possono mandare durante un gioco e a fine serata, solo quando sul telefono non c'è altro da fare.
+  // A Lupus mai: chi è fuori non deve farsi capire
   puo(s) {
     const R = S.view === 'game' && S.R;
     return (
@@ -13,7 +14,7 @@ const Reazioni = {
       !s.b?.length &&
       !shotOn &&
       !inPausa() &&
-      !(R && (R.g === 'lupus' || R.s === 'prima'))
+      (R ? R.g !== 'lupus' && R.s !== 'prima' : S.view === 'fine')
     );
   },
   ultima: {}, // telefono: quando ha mandato l'ultima
@@ -31,7 +32,7 @@ const Reazioni = {
       q.setAttribute('aria-hidden', 'true');
       document.body.append(q);
     }
-    if (q.children.length > 23) return; // in tanti insieme: bastano queste
+    if (q.children.length > 13) return; // in tanti insieme: bastano queste
     const e = document.createElement('div');
     // un po' a sinistra e un po' a destra: in mezzo c'è il gioco
     const x = 1 + Math.random() * 9;

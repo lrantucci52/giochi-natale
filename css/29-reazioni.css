@@ -13,7 +13,7 @@
 }
 #reazioni img {
   display: block;
-  width: max(44px, 5.4rem);
+  width: max(38px, 4.6rem);
   height: auto;
   transform: rotate(var(--r));
 }
