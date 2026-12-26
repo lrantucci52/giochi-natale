@@ -11,6 +11,8 @@ const av = id =>
 const chip = (id, a, on, t = '') =>
   `<button class="chip" data-a="${a}" data-v="${id}" aria-pressed="${!!on}">${av(id)}${N(id)}${t}</button>`;
 const tag = (id, t = '') => `<span class="chip">${av(id)}${N(id)}${t}</span>`;
+// chi è al centro della scena, in grande: la faccia si riconosce da lontano prima del nome
+const volto = id => `<div class="mano">${av(id)}<p class="big">${N(id)}</p></div>`;
 const pick = (L, a = 'sel', sel = S.R?.sel || []) =>
   `<div class="row ${L.length > 14 ? 'many' : ''}" style="max-width:76rem">${L.map(p => chip(p.id, a, sel.includes(p.id))).join('')}</div>`;
 const seg = (a, L, on) =>

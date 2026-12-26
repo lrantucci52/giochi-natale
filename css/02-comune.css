@@ -318,12 +318,12 @@ input[type="range"] {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: #ff453a;
+  stroke: var(--s0, #ff453a);
   stroke-width: 13;
   stroke-linecap: round;
 }
 .segno.s1 {
-  stroke: #2f8fff;
+  stroke: var(--s1, #2f8fff);
 }
 .segno.via {
   opacity: 0.3;

@@ -78,10 +78,10 @@ G.cinque = {
       : R.s === 1
         ? `${mid(`${N(R.ps[1])} legge, ${a} risponde${R.gia ? '. Le risposte già dette non valgono' : ''}`, 'mu')}${card(tx(R).t, info(R))}<div class="clock">${tempoDi('cinque')}</div>${row(btn('timer', 'OK, via!', 'pri', tempoDi('cinque')), unaltra())}`
         : R.s === 2
-          ? `${mid(a, 'mu')}${card(tx(R).t)}${time()}`
+          ? `<div class="row">${tag(R.ps[0])}</div>${card(tx(R).t)}${time()}`
           : R.s === 3
             ? `${mid(`Tempo! ${a} ce l’ha fatta?`)}${R.b ? votoView(R) : (R.giu?.length ? mid(`${R.giu.length > 1 ? 'Decidono' : 'Decide'} <b>${NN(R.giu)}</b>`, 'mu') : '') + row(btn('cinque', 'Valido', 'ok', 1), btn('cinque', 'Non valido', '', 0))}`
-            : `${R.good ? big(R.vinta ? `${N(cinLato(R.ps[0]))} vince la gara!` : 'Valido!') : `${mid(`Non valido. ${a}, mini penitenza`, 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${row(btn('miniN', 'Cambia penitenza', 'sm'), cinRifa(R) && !tel(R.ps[0]) ? btn('cinqueR', 'Non siete d’accordo? Si vota', 'sm') : '')}`}${R.poi ? row(btn('cinqueP', `Ci prova ${N(R.poi)}`, 'pri'), btn('next', 'Un’altra frase'), ripTasto()) : again()}`;
+            : `${volto(R.ps[0])}${R.good ? `${big(R.vinta ? (cinSq() ? `${N(cinLato(R.ps[0]))} vince la gara!` : 'Vince la gara!') : 'Valido!', 'l')}${mid(tx(R).t, 'mu')}` : `${mid('Non valido: mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}${row(btn('miniN', 'Cambia penitenza', 'sm'), cinRifa(R) && !tel(R.ps[0]) ? btn('cinqueR', 'Non siete d’accordo? Si vota', 'sm') : '')}`}${R.poi ? row(btn('cinqueP', `Ci prova ${N(R.poi)}`, 'pri'), btn('next', 'Un’altra frase'), ripTasto()) : again()}`;
   },
   tel: (R, id) => {
     const [a, b] = R.ps;
