@@ -198,8 +198,7 @@ const QUANTE = +process.argv[2] || 150;
             const v = vota(R);
             if (Object.keys(v).some(i => v[i] === i)) errori.push('completa: si può votare la propria');
             const { L } = primi1(v);
-            if (L.length < 4) L.forEach(i => dai(i, 2));
-            else R.w.forEach(i => dai(i, 2)); // con quattro o più pari ne escono tre
+            L.forEach(i => dai(i, 2)); // alla pari vincono tutte
             log.push(v);
           }
           return log;
@@ -258,9 +257,9 @@ const QUANTE = +process.argv[2] || 150;
           R.gara = 'botti';
           R.tot = 5;
           const chi = [];
-          for (let n = 5; n--;) {
+          for (let n = 5; n--; ) {
             ACT.bombaV();
-            for (let k = R.modo === 'tel' ? caso(9) : 0; k--;) {
+            for (let k = R.modo === 'tel' ? caso(9) : 0; k--; ) {
               const da = R.ha;
               ACT.bombaP(R.mosse);
               if (R.ha === da) errori.push('bomba: resta alla stessa persona');
