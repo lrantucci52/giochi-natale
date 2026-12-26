@@ -236,8 +236,8 @@ button.sbcasella:hover {
   box-shadow: 0 0 0 0.16rem #fff;
 }
 .sbmeta .sbchi {
-  right: 0.7rem;
-  bottom: calc(50% - 1rem);
+  right: 0.3rem;
+  bottom: -0.7rem;
   left: auto;
 }
 .sbchi small {

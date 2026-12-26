@@ -194,6 +194,8 @@ const roTitolo = R => {
       [verbo, quanti] = L.length
         ? [chi.length > 1 ? 'bevono' : 'beve', R.quanti > 1 ? `${R.quanti} sorsi` : 'un sorso']
         : [chi.length > 1 ? 'fanno' : 'fa', roQuantiSquat(R)];
+    // un nome lungo sta già sotto la faccia: nel titolo resta solo quanto
+    if (chi.length === 1 && names(chi).length > 14) return `<b>${quanti[0].toUpperCase() + quanti.slice(1)}</b>`;
     return roTutti(R, chi) ? `${L.length ? 'Bevete' : 'Fate'} tutti <b>${quanti}</b>` : `<b>${roNomi(chi, 16) ? NN(chi) : `In ${chi.length}`}</b> ${verbo} <b>${quanti}</b>`; // prettier-ignore
   }
   const meglio = Math.max(0, ...roGioca(R).map(i => roNetto(R, i))),
@@ -292,7 +294,7 @@ const roSotto = R => {
     non.length && non.length < R.chi.length
       ? mid(`${roNomi(non) ? `<b>${NN(non)}</b> ${non.length > 1 ? 'fanno' : 'fa'}` : 'Chi non beve fa'} ${roQuantiSquat(R)}`, 'mu')
       : ''
-  }${dentro ? mid(`Zero: le puntate su rosso, nero e simili restano in prigione`, 'mu') : ''}${row(btn('roA', ultimo ? (R.alc ? 'Com’è andata' : 'La classifica') : 'Prossimo giro', 'pri'), ultimo ? '' : altro(btn('roX', 'Finiamo qui', 'sm')))}`;
+  }${dentro ? mid(ultimo ? 'Ultimo giro: a chi ha puntate in prigione torna la metà' : 'Zero: le puntate su rosso, nero e simili restano in prigione', 'mu') : ''}${row(btn('roA', ultimo ? (R.alc ? 'Com’è andata' : 'La classifica') : 'Prossimo giro', 'pri'), ultimo ? '' : altro(btn('roX', 'Finiamo qui', 'sm')))}`;
 };
 // la fine dell'alcolica: niente punti, solo chi ha bevuto di più
 const roFinale = R => {
@@ -325,7 +327,7 @@ G.roulette = {
           `Partite tutti con ${Roulette.PARTENZA} punti. A ogni giro mettete le fiches dal telefono: sui numeri, sulle righe tra i numeri, sui colori.`,
           'Uno lancia la pallina. Meno numeri copri, più vinci: un numero solo paga 35 a 1, rosso o nero 1 a 1.',
           `Se esce lo zero perdono tutti quelli che non ci hanno puntato, con una regola a parte per rosso, nero e simili.`,
-          `Chi resta senza fiches riparte da ${Roulette.MINIMO} e beve un sorso, o gira su sé stesso se non beve.`,
+          `Chi resta senza fiches riparte da ${Roulette.MINIMO}.`,
           'Niente soldi. Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
         ];
   },
@@ -483,7 +485,7 @@ G.roulette = {
         vin: roNetto(R, i),
         ha: R.pt[i],
         pos: posto(R, i),
-        ...(!R.f && S.ro.z === 'prig' && { pr: Roulette.somma(R.prig[i] || []) }),
+        ...(!R.f && S.ro.z === 'prig' && { pr: Roulette.somma(R.prig[i] || []), ult: +(R.q + 1 >= R.di) }),
         senza: R.secchi.includes(i) ? 1 : 0,
         beve: roBeve(R).chi.includes(i) ? 1 : 0,
       }),

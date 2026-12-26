@@ -186,10 +186,31 @@ const fa = x => !SOLO || SOLO === x;
       if (Object.keys(visti).length < 9) no.push('momenti visti: ' + Object.keys(visti));
       return no;
     }).catch(e => ['errore ' + e.message.slice(0, 400)]);
+    T(
+      'in prigione all’ultimo giro: si dice che torna la metà',
+      await J(() => {
+        const prima = [S.people, S.R, S.ro];
+        S.people = [];
+        for (const n of ['Uno', 'Due', 'Tre']) entra('Pr' + n, true);
+        S.ro = { m: 'punti', n: 6, z: 'prig', b: 'no' };
+        start('roulette');
+        const R = S.R,
+          i = S.people[0].id,
+          dice = q => (Object.assign(R, { q, s: 'esito', f: 0 }), [G.roulette.view(R).includes('torna la metà'), G.roulette.tel(R, i).ult]);
+        R.gio = { [i]: [[153, 10]] };
+        R.vin = { [i]: 0 };
+        R.prig = { [i]: [[153, 10]] };
+        const ok = JSON.stringify([dice(0), dice(5)]) === '[[false,0],[true,1]]';
+        stop();
+        [S.people, S.R, S.ro] = prima;
+        return ok;
+      }),
+    );
     T('150 partite intere, classiche e alcoliche', !lunghe.length, [...new Set(lunghe)].slice(0, 5).join(' | '));
   }
   /* I TELEFONI: due con, due a voce */
   if (fa('telefoni')) {
+    await J(() => (S.people = [])); // via le persone finte dei conti
     const cod = await J(() => S.net.codice),
       F = [];
     for (const [i, n] of ['Ada', 'Bea'].entries())

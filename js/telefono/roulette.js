@@ -293,7 +293,7 @@ V.roV = s => {
             : 'Vai in pari',
     ),
     el('p', { class: 's' }, s.fine ? `Hai ${Roulette.numero(s.ha)} punti: sei ${s.pos}°.` : 'Guarda la TV.'),
-    s.pr ? el('p', { class: 's' }, `${Roulette.numero(s.pr)} sono in prigione: se escono al prossimo giro li riprendi.`) : null,
+    s.pr ? el('p', { class: 's' }, s.ult ? `${Roulette.numero(s.pr)} sono in prigione: la partita è finita, ne torna la metà.` : `${Roulette.numero(s.pr)} sono in prigione: se escono al prossimo giro li riprendi.`) : null,
     s.senza ? el('p', { class: 's' }, `Eri senza fiches: riparti da ${Roulette.MINIMO}.`) : null,
     s.beve ? el('p', { class: 's' }, 'Un sorso, oppure gira su te stesso.') : null,
     roHtml(Roulette.tavolo({ dritto: 1, sopra: roMieFiches(s.gio, s.f), classe: k => (s.f == null ? '' : Roulette.POSTI[k].n.includes(s.f) ? 'ropreso' : 'rospento') })), // prettier-ignore
