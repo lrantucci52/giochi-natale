@@ -38,7 +38,7 @@ const accordo = async ({ p, tel, cod, k, note }) => {
     sulTel = f =>
       f.evaluate(() => {
         const s = { ...schermo };
-        for (const x of ['mis', 'pa', 'cm', 'tm']) delete s[x];
+        for (const x of ['mis', 'pa', 'cm', 'tm', 're']) delete s[x];
         return {
           s: JSON.stringify(s),
           // il conto dei secondi che scorre da solo non conta
