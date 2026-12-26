@@ -80,13 +80,16 @@ const Vassoio = {
         piano: Vassoio.s.forma(Forma.piano(30)),
       };
   },
-  // i tre dadi cadono in punti lontani tra loro, ognuno sulla sua strada: non si toccano mai
+  // i tre dadi cadono in punti lontani tra loro. Il primo a fermarsi va più lontano e gli altri gli restano dietro: non si toccano mai
   prepara(d) {
-    const giro = Math.random() * 2 * Math.PI;
+    const giro = Math.random() * 2 * Math.PI,
+      Q = [0, 1, 2]
+        .map(i => giro + (i * 2 * Math.PI) / 3)
+        .map(a => [Math.cos(a) * 1.32, Math.sin(a) * 1.32])
+        .sort((a, b) => b[0] - b[1] - a[0] + a[1]);
     Vassoio.L = d.map((v, i) => {
-      const a = giro + (i * 2 * Math.PI) / 3,
-        q = [Math.cos(a) * 1.32, Math.sin(a) * 1.22],
-        [x] = Dado.lancio([v], [q], { da: [q[0] - 6.5, q[1] + 5], dur: 1 });
+      const q = Q[i],
+        [x] = Dado.lancio([v], [q], { da: [q[0] - 5.5, q[1] + 5.5], dur: 1 });
       return Object.assign(x, { ritardo: i * 110, dur: SB_DUR[i] - i * 110, alto: 2.3 + i * 0.25 });
     });
   },
@@ -95,7 +98,7 @@ const Vassoio = {
     const ms = performance.now() - Vassoio.t0,
       { s, f, LATO, L } = Vassoio,
       largo = s.gl.canvas.width / s.gl.canvas.height,
-      d = 17.2 * Math.max(1, 1.12 / largo);
+      d = 24 * Math.max(1, 1.12 / largo);
     s.disegna({
       cose: [
         ...(L || []).map(x => ({ f: f.dado, m: Dado.dove(x, ms, LATO), c: [0.93, 0.91, 0.87], t: 1 })),
@@ -112,7 +115,7 @@ const Vassoio = {
     const p = Vassoio.box.lastChild,
       h = [0, 1, 2]
         .map(i => (n > i ? Bugia.dado(R.d[i]) : '<i></i>'))
-        .concat(n > 2 ? `<b>${SicBo.tot(R.d)}</b>` : [])
+        .concat(n > 2 ? `<b>${SicBo.tot(R.d)}</b>` : '<b class="sbforse">?</b>')
         .join('');
     if (Vassoio.scritto !== h) p.innerHTML = Vassoio.scritto = h;
   },

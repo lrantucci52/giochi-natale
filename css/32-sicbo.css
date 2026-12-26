@@ -1,7 +1,7 @@
 /* Il Sic Bo. Sulla TV: a sinistra il vassoio con i dadi, a destra il tavolo con i 52 posti. In fondo il telefono. */
 .sbg {
-  --l: 29vw;
-  --h: 10.6vh; /* una riga del tavolo */
+  --l: 31vw;
+  --h: 9vh; /* una riga del tavolo */
   display: grid;
   grid-template-columns: var(--l) minmax(0, 1fr);
   align-items: start;
@@ -13,25 +13,33 @@
   justify-content: flex-start;
 }
 .avocesb {
-  --h: 8.6vh;
+  --h: 8vh;
 }
 .strettasb {
-  --h: 8.6vh;
+  --l: 27vw;
+  --h: 7.2vh;
   min-height: 71vh;
 }
 .strettasb.avocesb {
-  --h: 6.7vh;
+  --h: 6.3vh;
 }
 .sbvassoio {
   display: grid;
   gap: 1rem;
-  padding-top: 4vh;
+  padding-top: 7vh;
 }
-.sbpiatto,
-.sbpiatto canvas {
-  display: block;
-  width: 100%;
+.sbpiatto {
+  position: relative;
   height: calc(var(--l) * 0.88);
+}
+/* più larga del suo posto: i dadi arrivano da fuori */
+.sbpiatto canvas {
+  position: absolute;
+  z-index: 1;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  pointer-events: none;
 }
 /* senza 3D: il vassoio visto dall'alto; i dadi si leggono sotto */
 .sbpiatto.piano {
@@ -65,8 +73,12 @@
   animation: sbarriva 0.3s cubic-bezier(0.3, 1.7, 0.6, 1);
 }
 .sbletti b {
-  min-width: 1.4em;
+  min-width: 1.3em;
   text-align: center;
+}
+.sbletti .sbforse {
+  color: var(--mu);
+  opacity: 0.6;
 }
 @keyframes sbarriva {
   from {
@@ -91,11 +103,14 @@
   min-height: 1.2em;
   font-size: max(24px, 2.6rem);
 }
+.sbclass > div {
+  width: 100%;
+}
 /* il panno */
 .sbtavolo {
   display: grid;
-  gap: 0.55rem;
-  padding: 0.9rem;
+  gap: 0.8rem;
+  padding: 0.9rem 0.9rem 1.2rem;
   border: 0.3rem solid #6b3820;
   border-radius: var(--r-l);
   background: radial-gradient(ellipse at 50% 0, #17714a, #0b4a30 75%);
@@ -104,7 +119,7 @@
 }
 .sbriga {
   display: grid;
-  grid-template-columns: 8.6rem minmax(0, 1fr);
+  grid-template-columns: 8.2rem minmax(0, 1fr);
   align-items: center;
   gap: 0.8rem;
   height: var(--h);
@@ -167,17 +182,17 @@
 button.sbcasella:hover {
   background: #ffffff33;
 }
-.sbcasella.meta b {
+.sbcasella.sbmeta b {
   font-size: max(18px, 1.9rem);
 }
-.sbcasella.somma b {
-  font-size: max(18px, 2rem);
+.sbcasella.sbsomma b {
+  font-size: max(17px, 1.75rem);
   font-variant-numeric: tabular-nums;
 }
-.sbcasella.tutti {
+.sbcasella.sbtutti {
   grid-column: span 2;
 }
-.sbcasella.tutti b {
+.sbcasella.sbtutti b {
   font-size: max(14px, 1.3rem);
 }
 .sbcasella small {
@@ -208,26 +223,34 @@ button.sbcasella:hover {
     transform: scale(0.85);
   }
 }
-/* chi ha puntato qui */
+/* chi ha puntato qui: chi ha messo di più, e quanti sono */
 .sbchi {
   position: absolute;
   z-index: 1;
-  right: -0.25rem;
-  bottom: -0.25rem;
-  display: flex;
-  align-items: center;
-  border-radius: 2rem;
-  background: #fff;
-  color: #111;
+  bottom: -1rem;
+  left: calc(50% - 1rem);
 }
 .sbchi .av {
-  width: 2.1rem;
-  height: 2.1rem;
-  box-shadow: 0 0 0 0.12rem #fff;
+  width: 2rem;
+  height: 2rem;
+  box-shadow: 0 0 0 0.16rem #fff;
+}
+.sbmeta .sbchi {
+  right: 0.7rem;
+  bottom: calc(50% - 1rem);
+  left: auto;
 }
 .sbchi small {
-  padding: 0 0.45rem 0 0.25rem;
-  font-weight: 700;
+  position: absolute;
+  left: 1.45rem;
+  bottom: -0.2rem;
+  min-width: 1.5em;
+  padding: 0.05em 0.3em;
+  border-radius: 1em;
+  background: #fff;
+  color: #111;
+  font-weight: 750;
+  text-align: center;
 }
 .sbmio,
 .sbfic {
@@ -260,7 +283,12 @@ button.sbcasella:hover {
   margin: 0;
   font-size: max(14px, 1.15rem);
 }
-.sbsotto .chip > .av {
+.sbsx {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.sbsx .chip > .av {
   width: 1.7rem;
   height: 1.7rem;
 }
@@ -288,6 +316,9 @@ button.sbcasella:hover {
     justify-items: center;
     gap: 0.8rem;
   }
+  .sbsx {
+    justify-items: center;
+  }
   .sbvassoio {
     width: var(--l);
     padding-top: 0;
@@ -314,12 +345,18 @@ button.sbcasella:hover {
   .sbriga > div {
     height: auto;
   }
-  .r13,
   .r14 {
     --n: 7;
   }
   .r13 {
+    --n: 6;
     --d: 15px;
+  }
+  .sbcasella.sbtutti {
+    grid-column: 1 / -1;
+  }
+  .sbcasella.sbmeta b {
+    font-size: 16px;
   }
   .r15 {
     --n: 8;
@@ -360,6 +397,7 @@ button.sbcasella:hover {
 }
 .sbdove {
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 /* sempre alta uguale: cambiando pagina i tasti sotto restano fermi */
@@ -367,7 +405,7 @@ button.sbcasella:hover {
   display: grid;
   gap: 8px;
   align-content: center;
-  min-height: 312px;
+  min-height: 316px;
   padding: 14px 12px;
   border-radius: var(--r-l);
   background: radial-gradient(ellipse at 50% 0, #17714a, #0b4a30 75%);
@@ -383,28 +421,28 @@ button.sbcasella:hover {
   gap: 8px;
   --d: 24px;
 }
-.gmeta {
+.sbgriglia.sbmeta {
   --n: 2;
 }
-.gnumero {
+.sbgriglia.sbnumero {
   --n: 6;
-  --d: 34px;
+  --d: 36px;
 }
-.gsomma {
-  --n: 4;
+.sbgriglia.sbsomma {
+  --n: 5;
 }
-.gdoppio {
+.sbgriglia.sbdoppio {
   --n: 6;
   --d: 21px;
 }
-.gcoppia {
+.sbgriglia.sbcoppia {
   --n: 5;
   --d: 21px;
 }
-.gtutti {
+.sbgriglia.sbtutti {
   --n: 1;
 }
-.gtris {
+.sbgriglia.sbtris {
   --n: 3;
   --d: 24px;
 }
@@ -421,16 +459,21 @@ button.sbcasella:hover {
   color: #fff;
   font-size: 17px;
 }
-.gmeta > button,
-.gsomma > button,
-.gtutti > button {
+.sbgriglia.sbmeta > button,
+.sbgriglia.sbsomma > button {
+  min-height: 76px;
+}
+.sbgriglia.sbnumero > button {
+  min-height: 60px;
+}
+.sbgriglia.sbtutti > button {
   min-height: 62px;
 }
-.gsomma b {
+.sbgriglia.sbsomma b {
   font-size: 20px;
 }
-.gtris > button {
-  min-height: 74px;
+.sbgriglia.sbtris > button {
+  min-height: 70px;
 }
 .sbgriglia small {
   font-size: 12px;
@@ -446,7 +489,7 @@ button.sbcasella:hover {
   width: var(--d);
   height: var(--d);
 }
-.gdoppio .sbdadi {
+.sbgriglia.sbdoppio .sbdadi {
   flex-direction: column;
 }
 .sbgriglia .sbfic {
@@ -464,6 +507,10 @@ button.sbcasella:hover {
   padding: 0;
   background: none;
   touch-action: none;
+}
+/* il segno del Bugiardo qui non c'entra */
+.sbbicch g {
+  display: none;
 }
 .sbbicch.via {
   opacity: 0;
@@ -511,4 +558,34 @@ button.sbcasella:hover {
 }
 .sbmie .sbsi > b:last-child {
   color: var(--gn);
+}
+@media (max-height: 640px) {
+  main:has(.sbposti) {
+    gap: 6px;
+  }
+  .sbposti {
+    gap: 5px;
+    min-height: 248px;
+    padding: 6px 10px;
+  }
+  .sbgriglia {
+    gap: 6px;
+  }
+  .sbgriglia > button {
+    min-height: 40px;
+  }
+  .sbgriglia.sbmeta > button,
+  .sbgriglia.sbsomma > button {
+    min-height: 62px;
+  }
+  .sbgriglia.sbdoppio > button {
+    min-height: 48px;
+  }
+  .sbgriglia.sbdoppio {
+    --d: 19px;
+  }
+  .sbgriglia.sbtutti > button,
+  .sbgriglia.sbtris > button {
+    min-height: 56px;
+  }
 }

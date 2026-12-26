@@ -103,10 +103,10 @@ const sbCasella = (R, k) => {
       mio
         ? `<b class="sbmio">${Ruotone.numero(mio)}</b>`
         : L.length
-          ? `<span class="sbchi">${av(L[0])}${L.length > 1 ? `<small>+${L.length - 1}</small>` : ''}</span>`
+          ? `<span class="sbchi">${av(L[0])}${L.length > 1 ? `<small>${L.length}</small>` : ''}</span>`
           : ''
     }`,
-    c = `sbcasella ${p.g} ${mio ? 'piena' : ''} ${sbFerma(R) ? (si ? 'vince' : 'spenta') : ''}`;
+    c = `sbcasella sb${p.g} ${mio ? 'piena' : ''} ${sbFerma(R) ? (si ? 'vince' : 'spenta') : ''}`;
   return voce
     ? `<button class="${c}" data-a="sbP" data-v="${k}" aria-label="${N(voce)}: ${R.fic} punti ${p.su}, paga ${p.p}">${dentro}</button>`
     : `<div class="${c}">${dentro}</div>`;
@@ -117,19 +117,21 @@ const sbRiga = (R, c, nome, paga, ...gruppi) =>
     .map(k => sbCasella(R, k))
     .join('')}</div></div>`;
 const sbTavolo = R =>
-  `<div class="sbtavolo">${sbRiga(R, 'r4', 'Metà', '1:1, mai con un tris', 'meta')}${sbRiga(R, 'r13', 'Doppi e tris', '11:1 e 180:1', 'doppio', 'tutti', 'tris')}${sbRiga(R, 'r14', 'Somma', 'dei tre dadi', 'somma')}${sbRiga(R, 'r15', 'Coppia', '6:1', 'coppia')}${sbRiga(R, 'r6', 'Un numero', '1:1, due volte 2:1, tre 12:1', 'numero')}</div>`;
+  `<div class="sbtavolo">${sbRiga(R, 'r4', 'Facili', '1:1, mai con un tris', 'meta')}${sbRiga(R, 'r13', 'Doppi e tris', '11:1 e 180:1', 'doppio', 'tutti', 'tris')}${sbRiga(R, 'r14', 'Somma', 'dei tre dadi', 'somma')}${sbRiga(R, 'r15', 'Coppia', '6:1', 'coppia')}${sbRiga(R, 'r6', 'Un numero', '1:1, 2:1 o 12:1', 'numero')}</div>`;
+// chi punta a voce: si può scegliere di chi è il turno. Sta sotto il vassoio, così il tavolo resta grande
+const sbVoci = R => {
+  const L = R.s === 'punta' ? chiVota(R.b).filter(i => !tel(i)) : [];
+  return L.length > 1 && L.length < 13
+    ? `<div class="row soloav">${L.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === sbVoce(R)}" aria-label="${N(i)}">${av(i)}</button>`).join('')}</div>`
+    : '';
+};
 const sbSotto = R => {
   if (R.s === 'punta') {
     const w = chiVota(R.b),
       n = w.filter(i => i in R.b.v).length,
       voce = sbVoce(R),
-      voci = w.filter(i => !tel(i)),
       messi = voce && SicBo.somma(sbMia(R, voce));
-    return `${
-      voce && voci.length > 1 && voci.length < 13
-        ? `<div class="row soloav">${voci.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === voce}" aria-label="${N(i)}">${av(i)}</button>`).join('')}</div>`
-        : ''
-    }${R.b.corre ? time('breve') : ''}<div class="row">${
+    return `${R.b.corre ? time('breve') : ''}<div class="row">${
       voce
         ? `<span class="mu">Ha ${punti(sbHa(R, voce))}. Ogni tocco</span>${seg(
             'sbF',
@@ -218,8 +220,9 @@ G.sicbo = {
         .map(i => [i, R.vin[i] - SicBo.somma(R.gio[i])])
         .filter(x => x[1] > 0),
     );
-    return `<div class="sbg ${here().every(p => tel(p.id)) ? '' : 'avocesb'} ${occhiata() || nuoviView() || assentiView() ? 'strettasb' : ''}"><div id="sbPosto"></div><div class="sbdx"><p class="mid mu">Lancio ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${sbTitolo(R)}</p>${
-      R.s === 'esito' ? graduatoria(R, 8 - !!sbBeve(R).chi.length, netti) : sbTavolo(R)
+    const stretta = !!(occhiata() || nuoviView() || assentiView()); // una fascia in cima toglie posto
+    return `<div class="sbg ${here().every(p => tel(p.id)) ? '' : 'avocesb'} ${stretta ? 'strettasb' : ''}"><div class="sbsx"><div id="sbPosto"></div>${sbVoci(R)}</div><div class="sbdx"><p class="mid mu">Lancio ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${sbTitolo(R)}</p>${
+      R.s === 'esito' ? `<div class="sbclass">${graduatoria(R, 6 - !!sbBeve(R).chi.length - stretta, netti)}</div>` : sbTavolo(R)
     }<div class="sbsotto">${sbSotto(R)}</div></div></div>`;
   },
   chiuso: (R, b) => {

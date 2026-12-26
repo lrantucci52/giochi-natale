@@ -25,7 +25,7 @@ V.sb = s => {
       return el(
         'button',
         {
-          class: `${p.g} ${mia[k] ? 'piena' : ''}`,
+          class: mia[k] ? 'piena' : '',
           disabled: restano < 10 ? '' : false,
           'aria-label': `${p.n}, paga ${p.g === 'numero' ? '1:1, 2:1 o 12:1' : p.p}${mia[k] ? `: ${mia[k]} punti` : ''}`,
           on: { click: () => segna('sb', JSON.stringify({ ...mia, [k]: (mia[k] || 0) + Math.min(fic, restano) })) },
@@ -44,7 +44,7 @@ V.sb = s => {
       'p',
       { class: 's sbdove' },
       messi
-        ? `${dove.slice(0, 2).join(', ')}${dove.length > 2 ? ` e altri ${dove.length - 2}` : ''}. Ti restano ${Ruotone.numero(restano)} punti.`
+        ? `Ti restano ${Ruotone.numero(restano)} punti. ${dove.join(', ')}`
         : `Hai ${Ruotone.numero(s.ha)} punti. Tocca dove vuoi puntare.`,
     ),
     el(
@@ -64,7 +64,7 @@ V.sb = s => {
       { class: 'sbposti' },
       ...SicBo.PAGINE[pag][1].flatMap(g => [
         SOPRA[g] ? el('p', { class: 'f' }, SOPRA[g]) : null,
-        el('div', { class: 'sbgriglia g' + g }, ...SicBo.di(g).map(posto)),
+        el('div', { class: 'sbgriglia sb' + g }, ...SicBo.di(g).map(posto)),
       ]),
     ),
     el(
