@@ -628,3 +628,8 @@
     animation: none !important;
   }
 }
+.leggera .tamgira,
+.leggera .bugneon span,
+.leggera .bugpena .tamburo {
+  animation: none !important;
+}

@@ -22,10 +22,20 @@ const telStato = () =>
       ? ''
       : 'Mi collego alla rete dei telefoni…';
 const TURNI = ['sintonia', 'leggi', 'catego', 'mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
+// un errore con un telefono non deve fermare gli altri: si segna e si va avanti
+const prova = f => {
+  try {
+    return f();
+  } catch (e) {
+    setTimeout(() => {
+      throw e;
+    });
+  }
+};
 const Tel = {
   su: 0,
   da: Date.now(), // da quando il collegamento è nello stato di adesso
-  pazienza: 25000, // un telefono che non si fa sentire per questo tempo è scollegato (dà un segno ogni 8 secondi)
+  pazienza: 25000, // un telefono che non si fa sentire per questo tempo è scollegato (dà un segno ogni 5 secondi)
   live: {},
   r: null,
   prova: '',
@@ -104,7 +114,7 @@ const Tel = {
       l.conf = true;
       setTimeout(() => l.conf && Tel.invia(o.id), 150);
     }
-    Tel.invia(o.id, l.ack < l.seq ? 600 : 6000);
+    Tel.invia(o.id, l.ack < l.seq ? 600 : 3500);
   },
   // questo telefono adesso è di q
   prende(tid, q) {
@@ -398,7 +408,7 @@ const Tel = {
     if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];
     if (pid && !altrui && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
-        ...Comando.schermata(pid),
+        ...prova(() => Comando.schermata(pid)), // se i pulsanti non si leggono, il gioco sul telefono va avanti lo stesso
         ad: Comando.admin() === pid ? 1 : 0,
         solo: S.guide.length < 2 ? 1 : 0,
         a: S.people
@@ -438,7 +448,7 @@ const Tel = {
       .catch(() => {});
   },
   tutti() {
-    for (const t in Tel.live) if (S.phones[t] && Tel.foto(t)[1] !== Tel.live[t].js) Tel.invia(t);
+    for (const t in Tel.live) prova(() => S.phones[t] && Tel.foto(t)[1] !== Tel.live[t].js && Tel.invia(t));
   },
 };
 setInterval(() => {

@@ -59,6 +59,7 @@ const impoView = () => {
   <div class="lista">${impoVoce('shot', 'martini', 'Shottino a sorpresa', 'Solo per chi ha scelto «Beve»', FREQ[S.freq][0])}
   ${impoVoce('mis', 'venetian-mask', 'Sfida segreta', 'Una sorpresa sul telefono di uno a caso', S.mis.on ? 'Accesa' : 'Spenta')}
   <div><span class="g">Reazioni dai telefoni<small>Chi aspetta manda una faccina in TV</small></span>${sw('noRe', !S.noRe, 'Reazioni dai telefoni')}</div>
+  <div><span class="g">Grafica leggera<small>Senza animazioni né 3D: per una TV che va a scatti</small></span>${sw('leggera', leggera, 'Grafica leggera')}</div>
   <button class="altre" data-a="guarda" data-v="come">${ico('eye')}<span class="g"><b>Come funziona</b><small>Tre immagini: si entra, si sceglie, si gioca</small></span>${ico('chevron-right')}</button>
   ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
 };
@@ -96,6 +97,13 @@ Object.assign(ACT, {
     $('#side').scrollTop = 0;
   },
   tema: v => (S.tema = v),
+  // la pagina si riapre da capo, nello stesso punto della serata
+  leggera: () => {
+    Leggera.scrivi(leggera ? '0' : '1');
+    save();
+    location.reload();
+    return 2;
+  },
   sera: v => {
     if (S.sera === v) return;
     S.sera = v;

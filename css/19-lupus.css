@@ -633,3 +633,12 @@ button.scheda:hover {
     animation-delay: 0s;
   }
 }
+.leggera .moneta,
+.leggera .estrai > div,
+.leggera .estrai > .preso,
+.leggera .dopoSorte,
+.leggera .arde .av,
+.leggera .rovescia.on > div {
+  animation-duration: 0.01s;
+  animation-delay: 0s;
+}

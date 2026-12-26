@@ -12,7 +12,28 @@ const mix = a => {
   }
   return a;
 };
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// GRAFICA LEGGERA: senza animazioni né 3D, così una TV lenta pensa prima ai telefoni. Si accende da sola nel browser di una TV
+// e dove si vede che la pagina va a scatti (js/tv/avvio.js); nelle impostazioni si cambia. Vale per questo schermo, non per la serata.
+const Leggera = {
+  posto: 'giochi-natale-leggera', // '1' accesa e '0' spenta da chi gioca, 'auto' accesa da sola
+  TV: /smart-?tv|smart_tv|tizen|web0s|webos|netcast|hbbtv|bravia|viera|vidaa|philipstv|googletv|google tv|android ?tv|crkey|\baft\w/i,
+  scelta() {
+    try {
+      return localStorage.getItem(Leggera.posto);
+    } catch {
+      return null;
+    }
+  },
+  scrivi(v) {
+    try {
+      localStorage.setItem(Leggera.posto, v);
+    } catch {}
+  },
+  mostra: () => document.documentElement.classList.add('leggera'),
+};
+const leggera = Leggera.scelta() ? Leggera.scelta() !== '0' : Leggera.TV.test(navigator.userAgent);
+if (leggera) Leggera.mostra();
+const calm = leggera || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];
 const COL = [
     '#0a84ff',

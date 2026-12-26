@@ -134,7 +134,7 @@ const riprendi = () =>
     if (rimandato && !premuto && !dito && (rimandato > 1 || !scrive())) disegna();
   }, 80);
 addEventListener('pointerdown', () => (dito = true), true);
-for (const x of ['pointerup', 'pointercancel', 'blur'])
+for (const x of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'])
   addEventListener(
     x,
     () => {
@@ -146,7 +146,20 @@ for (const x of ['pointerup', 'pointercancel', 'blur'])
 addEventListener('focusout', riprendi);
 const stato = () => {
   const r = $('#rete'),
-    ok = su && Date.now() - visto < 26000;
-  r.className = ok || (!visto && su) ? '' : 'no';
-  r.textContent = ok ? '' : !visto ? (su ? 'Cerco la TV…' : 'Mi collego…') : 'Collegamento perso, riprovo da solo…';
+    ok = su && Date.now() - visto < 26000,
+    torna = visto && Date.now() - tornato < 6000; // appena riaperta la pagina: si sta già ricollegando, niente allarmi
+  r.className = ok || torna || (!visto && su) ? '' : 'no';
+  r.textContent = ok
+    ? ''
+    : torna
+      ? 'Mi ricollego…'
+      : !visto
+        ? su
+          ? 'Cerco la TV…'
+          : 'Mi collego…'
+        : Date.now() - Math.max(visto, tornato) < 45000
+          ? 'Collegamento perso, riprovo da solo…'
+          : su
+            ? 'Il telefono è collegato ma la TV non risponde: guarda che i giochi siano ancora aperti.'
+            : 'Questo telefono non si collega: ricarica la pagina, o prova con un altro browser.';
 };

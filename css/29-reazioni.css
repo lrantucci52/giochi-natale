@@ -100,3 +100,10 @@
     bottom: 12vh;
   }
 }
+.leggera #reazioni > div,
+.leggera .croci {
+  animation: svanisce 1.6s forwards !important;
+}
+.leggera #reazioni > div {
+  bottom: 12vh;
+}

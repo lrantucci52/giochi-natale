@@ -24,6 +24,23 @@ const guardaV = async libero => {
 guardaV(() => !toccato);
 setInterval(() => guardaV(() => false), 600000);
 
+// la pagina va a scatti anche da ferma: si tolgono subito le animazioni, e dalla prossima apertura anche il 3D
+const provaScatti = () => {
+  if (leggera || Leggera.scelta() || document.hidden) return;
+  const L = [];
+  let da = 0;
+  const passo = t => {
+    if (da) L.push(t - da);
+    da = t;
+    if (L.length < 40) return requestAnimationFrame(passo);
+    if (L.sort((a, b) => a - b)[20] < 55 || document.hidden) return; // almeno 18 immagini al secondo
+    Leggera.scrivi('auto');
+    Leggera.mostra();
+  };
+  requestAnimationFrame(passo);
+};
+setTimeout(provaScatti, 6000);
+
 // il browser non cancella i dati della serata quando gli manca spazio
 navigator.storage?.persist?.().catch(() => {});
 
@@ -42,6 +59,9 @@ document.addEventListener('visibilitychange', () => {
   Tel.sveglia();
   guardaV(() => false);
 });
+
+// la rete del computer è cambiata o è tornata
+addEventListener('online', () => Tel.sveglia());
 
 // due schede aperte si pesterebbero i piedi: comanda l'ultima, l'altra si ferma
 if (self.BroadcastChannel) {
