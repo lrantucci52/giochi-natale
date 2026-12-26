@@ -148,7 +148,9 @@ const Comando = {
     if (e.dataset.a === 'tema') return `TV ${S.tema === 'light' ? 'chiara' : 'scura'}: cambia`;
     if (e.dataset.a === 'off' && !persA && side === true) return `Rientra ${name(e.dataset.v)}`;
     if (e.dataset.a === 'cambia') return e.getAttribute('aria-label') || e.textContent;
-    if (e.matches('.tile,.opt:has(b),.rapido,.altre:has(b)')) return e.querySelector('b').textContent;
+    // niente :has() qui: i browser delle TV fino al 2022 non lo conoscono, si fermerebbero e chi comanda non riceverebbe più niente
+    const b = e.matches('.tile,.opt,.rapido,.altre') && e.querySelector('b');
+    if (b) return b.textContent;
     const c = e.cloneNode(true);
     c.querySelectorAll('[aria-hidden],small').forEach(x => x.remove());
     const t = c.textContent.replace(/\s+/g, ' ').trim();

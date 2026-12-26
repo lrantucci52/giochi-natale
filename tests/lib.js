@@ -131,6 +131,7 @@ const tv = async (b, o = {}) => {
   const c = await b.newContext({
     viewport: o.vp || (VP ? { width: VP[0], height: VP[1] } : { width: 1920, height: 1080 }),
     hasTouch: !!VP,
+    userAgent: o.ua,
     reducedMotion: o.calm ? 'reduce' : 'no-preference',
   });
   await finte(c);

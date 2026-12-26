@@ -22,8 +22,9 @@ const Diretto = (() => {
           } catch {}
         };
       },
+      // il canale resta «aperto» anche quando la rete è caduta: si guarda se le due parti si sentono ancora
       get pronto() {
-        return c?.readyState === 'open';
+        return c?.readyState === 'open' && (pc.connectionState || 'connected') === 'connected';
       },
       manda: o => c.send(JSON.stringify(o)),
       chiudi: () => pc.close(),

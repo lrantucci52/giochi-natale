@@ -259,6 +259,7 @@ void main(){
 const BUIO = `#version 300 es
 precision mediump float;out vec4 o;void main(){o=vec4(1.);}`;
 const Scena = tela => {
+  if (leggera) return null;
   const gl = tela.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
   const prog = (v, f) => {

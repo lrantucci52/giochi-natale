@@ -950,6 +950,9 @@
     visibility: hidden;
   }
 }
+.leggera .forse {
+  visibility: hidden;
+}
 .chip:disabled {
   opacity: 0.35;
   cursor: default;

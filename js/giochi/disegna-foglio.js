@@ -5,11 +5,12 @@ const Quadro = {
   n: 0, // mosse ricevute, in ordine
   tid: '', // da quale telefono
   tela: Tela(),
+  prima: new Map(), // mosse arrivate prima di quelle che le precedono: { posto: mossa }
   coda: [], // punti ancora da tracciare: si distribuiscono sui fotogrammi, così il tratto scorre anche se i messaggi arrivano a gruppi
   filo: null,
   galleria: [], // i disegni della partita, in piccolo, per la fine
   nuovo(k) {
-    Object.assign(Quadro, { k, n: 0, tela: Tela(), coda: [] });
+    Object.assign(Quadro, { k, n: 0, tela: Tela(), prima: new Map(), coda: [] });
   },
   // un gruppo di mosse: m.i il posto della prima, m.o le mosse
   arriva(tid, m) {
@@ -18,12 +19,16 @@ const Quadro = {
       return;
     if (Quadro.k !== m.k) Quadro.nuovo(m.k);
     Quadro.tid = tid;
+    // i messaggi fanno strade diverse e possono scavalcarsi: chi arriva presto aspetta il suo turno
     m.o.forEach((o, j) => {
-      if (m.i + j !== Quadro.n) return; // già presa, oppure ne manca una prima: la si richiede
-      Quadro.n++;
+      const i = m.i + j;
+      if (Number.isInteger(i) && i >= Quadro.n && i < Quadro.n + 600) Quadro.prima.set(i, o);
+    });
+    for (let o; (o = Quadro.prima.get(Quadro.n)); Quadro.n++) {
+      Quadro.prima.delete(Quadro.n);
       if (o[0] === -1) for (let i = 1; i < o.length; i += 2) Quadro.coda.push([-1, o[i], o[i + 1]]);
       else Quadro.coda.push(o);
-    });
+    }
     Quadro.traccia();
     Quadro.conferma();
   },

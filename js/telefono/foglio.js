@@ -6,7 +6,7 @@ const Foglio = {
   spesso: 1,
   apri(s) {
     F?.filo?.chiudi();
-    F = { k: s.k, tela: Tela(), avuti: s.n, mandati: s.n, quando: 0, punti: null, filo: null };
+    F = { k: s.k, tela: Tela(), avuti: s.n, mandati: s.n, quando: 0, punti: null, filo: null }; // quando: l'ultima volta che la TV è andata avanti
     // telefono ricaricato a metà: si riparte da un foglio pulito, anche sulla TV
     for (let i = 0; i < s.n; i++) F.tela.mosse.push(['x']);
     if (s.n) F.tela.fai(['x']);
@@ -73,8 +73,8 @@ const Foglio = {
       F.mandati = x.d; // la TV ne ha meno di quante ne risultavano: si riparte da lì
       if (!x.d) Foglio.chiama(); // ne ha zero: si è ricaricata, il filo è da rifare
     }
+    if (x.d !== F.avuti) F.quando = Date.now();
     F.avuti = x.d;
-    F.quando = Date.now();
   },
   // 60 volte al secondo con il filo diretto, ogni 100 millesimi con i messaggi normali
   giro() {
@@ -84,12 +84,22 @@ const Foglio = {
       F = null;
       return;
     }
-    const via = !!F.filo?.pronto,
-      ora = Date.now();
+    const ora = Date.now();
+    let via = !!F.filo?.pronto;
     if (!via && ora - (F.ultimo || 0) < 95) return;
     Foglio.stacca();
     const M = F.tela.mosse;
-    if (F.avuti < M.length && F.mandati >= M.length && ora - Math.max(F.quando, F.ultimo) > 900) F.mandati = F.avuti; // non confermate: si ripetono
+    if (F.avuti >= F.mandati) F.quando = Math.max(F.quando, ora - 50); // la TV ha tutto quello che si è mandato
+    // la TV è ferma a una mossa che non le è arrivata: si riparte da lì, anche se intanto si continua a disegnare
+    if (F.avuti < F.mandati && ora - F.quando > 900) {
+      F.mandati = F.avuti;
+      F.quando = ora;
+      if (via) {
+        // il filo diretto sembra aperto ma non porta più niente: si va avanti con i messaggi e intanto si rifà
+        via = false;
+        Foglio.chiama();
+      }
+    }
     if (F.mandati >= M.length) return;
     // con i messaggi si ripetono le ultime due mosse: se una si perde, arriva con la prossima
     const i = Math.max(0, via ? F.mandati : Math.max(F.avuti, F.mandati - 2)),

@@ -71,7 +71,7 @@ setInterval(() => {
   battito = ora;
   // tutti i telefoni zitti insieme: forse è il collegamento del computer a essere morto senza dirlo
   const ultimo = Math.max(0, ...Object.values(Tel.live).map(l => l.last));
-  if (ultimo && ora - Math.max(ultimo, Tel.provato) > 12000) Tel.sveglia();
+  if (ultimo && ora - Math.max(ultimo, Tel.provato) > 9000) Tel.sveglia();
   if (fermo) return;
   if (S.view === 'game' && S.R?.end && mancaTel(S.R)) {
     G[S.R.g].senza?.(S.R); // l'ultimo telefono se n'è andato: la parola non deve finire sulla TV

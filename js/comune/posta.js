@@ -4,12 +4,15 @@
 const Posta = (() => {
   const te = new TextEncoder(),
     td = new TextDecoder(),
-    VIVO = 25, // secondi: un segno di vita al server
+    VIVO = 10000, // ogni quanto si controlla che il collegamento sia vivo davvero
     ATTESA = 9000, // oltre, il tentativo è fallito
     PAUSA = 2500, // prima di riprovare: ogni volta un po’ di più, fino a PAUSA_MAX
     PAUSA_MAX = 6000,
+    PAUSA_SPENTO = 30000, // un server che non ha mai risposto: si prova ogni tanto
     PROVA = 4000, // un collegamento che non si apre entro questo tempo si rifà
-    SEGNO = 2500; // al segno di vita si risponde in meno di mezzo secondo: oltre questo tempo è morto
+    FRETTA = 12000, // dopo un risveglio si riprova quasi subito, per questo tempo
+    SEGNO = 1500, // al segno di vita si risponde in meno di mezzo secondo: oltre questo tempo è morto
+    SEGNO_LENTO = 4000; // lo stesso, nei controlli di tutti i giorni: una rete lenta non si butta giù
   const testo = s => {
     const b = te.encode(s);
     return [b.length >> 8, b.length & 255, ...b];
@@ -36,7 +39,9 @@ const Posta = (() => {
       scade = 0,
       battito = 0,
       nato = 0,
-      falliti = 0;
+      falliti = 0,
+      fretta = 0, // fino a quando si riprova di corsa
+      vivoDa = 0; // da quando risponde; 0 se non ha mai risposto
     const spedisci = p => ws?.readyState === 1 && ws.send(p);
     const cade = () => {
       if (!ws) return;
@@ -51,8 +56,29 @@ const Posta = (() => {
         w.close();
       } catch {}
       if (era) giu();
+      if (finito) return;
+      // se cade appena aperto non conta come riuscito: non si bussa di continuo a un server che chiude la porta
+      if (era && Date.now() - vivoDa > 5000) falliti = 0;
+      const n = falliti++,
+        corsa = Date.now() < fretta && n < 5,
+        pausa = corsa ? 250 * 2 ** n : era && !n ? 600 : Math.min(PAUSA * 1.4 ** n, vivoDa || n < 6 ? PAUSA_MAX : PAUSA_SPENTO);
       // un po’ a caso: trenta telefoni non devono bussare tutti nello stesso istante
-      if (!finito) riprova = setTimeout(apri, Math.min(PAUSA * 1.4 ** falliti++, PAUSA_MAX) * (0.8 + Math.random() * 0.4));
+      clearTimeout(riprova);
+      riprova = setTimeout(apri, pausa * (0.8 + Math.random() * 0.4));
+    };
+    // un collegamento può sembrare aperto ed essere morto (succede passando dal Wi-Fi al 4G, o dopo lo schermo spento):
+    // si chiede un segno di vita e, se non arriva, si rifà subito
+    const controlla = (entro, prove = 0) => {
+      const w = ws,
+        t = Date.now();
+      spedisci(new Uint8Array([0xc0, 0]));
+      setTimeout(() => {
+        if (ws !== w || sentito >= t) return;
+        // la pagina è rimasta bloccata (una TV lenta): la risposta può essere arrivata e non ancora letta. Si richiede, non si butta
+        if (Date.now() - t > entro + 400 && prove < 2) return controlla(entro, prove + 1);
+        cade();
+        apri();
+      }, entro);
     };
     const leggi = (tipo, b) => {
       if (tipo === 2) {
@@ -62,7 +88,7 @@ const Posta = (() => {
         if (b[2] > 2) return cade();
         clearTimeout(scade);
         pronto = true;
-        falliti = 0;
+        vivoDa = Date.now();
         su();
       } else if (tipo === 3) {
         const n = (b[0] << 8) | b[1];
@@ -108,11 +134,8 @@ const Posta = (() => {
       scade = setTimeout(cade, ATTESA);
       ws.onopen = () => {
         sentito = Date.now();
-        spedisci(pacchetto(0x10, [...testo('MQTT'), 4, 2, 0, VIVO * 2, ...testo(nome())]));
-        battito = setInterval(() => {
-          if (Date.now() - sentito > VIVO * 2000) return cade();
-          spedisci(new Uint8Array([0xc0, 0]));
-        }, VIVO * 1000);
+        spedisci(pacchetto(0x10, [...testo('MQTT'), 4, 2, 0, 50, ...testo(nome())]));
+        battito = setInterval(() => pronto && controlla(SEGNO_LENTO), VIVO);
       };
       ws.onmessage = e => ricevi(e.data);
       ws.onclose = ws.onerror = cade;
@@ -123,21 +146,15 @@ const Posta = (() => {
         return pronto;
       },
       manda: (canale, corpo) => pronto && spedisci(pacchetto(0x30, testo(canale), corpo)),
-      // schermo riacceso, rete cambiata o silenzio sospetto: niente attese. Un collegamento può sembrare aperto ed essere morto
-      // (succede passando dal Wi-Fi al 4G): si chiede un segno di vita e, se non arriva, si rifà subito
+      // schermo riacceso, rete cambiata o silenzio sospetto: niente attese
       sveglia: () => {
-        falliti = 0;
+        if (vivoDa) {
+          falliti = 0;
+          fretta = Date.now() + FRETTA;
+        }
         if (ws && !pronto && Date.now() - nato > PROVA) cade();
-        if (!ws) return apri();
-        if (!pronto) return;
-        const w = ws,
-          t = Date.now();
-        spedisci(new Uint8Array([0xc0, 0]));
-        setTimeout(() => {
-          if (ws !== w || sentito >= t) return;
-          cade();
-          apri();
-        }, SEGNO);
+        if (!ws) return vivoDa || Date.now() - nato > PROVA ? apri() : undefined;
+        if (pronto) controlla(SEGNO);
       },
       chiudi: () => {
         finito = true;

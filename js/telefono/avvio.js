@@ -1,6 +1,7 @@
 // Telefono: avvio, collegamento e schermo acceso.
 const avvio = async () => {
-  Versione.aggiorna(() => !scrive());
+  // la versione si guarda a collegamento fatto: Safari, se chiede una pagina mentre apre il collegamento allo stesso sito, lo perde
+  let guardata = false;
   if (!Rete.pronta) return chiediCodice('Questo browser non riesce a collegarsi');
   if (codice.length !== 8) return chiediCodice('Entra nei giochi');
   try {
@@ -17,8 +18,13 @@ const avvio = async () => {
   }
   rete = await Rete.collega(codice, ['t/' + D.id], ricevi, n => {
     su = n;
+    if (n) giuDa = 0;
+    else giuDa ||= Date.now();
     stato();
-    if (n) manda();
+    if (!n) return;
+    manda();
+    if (!guardata) Versione.aggiorna(() => !scrive());
+    guardata = true;
   });
   let provato = 0;
   const risveglia = () => {
@@ -29,12 +35,15 @@ const avvio = async () => {
   setInterval(() => {
     stato();
     ripeti();
-    // la TV risponde almeno ogni 8 secondi: se tace, forse il collegamento è morto senza dirlo
-    if (visto && !document.hidden && Date.now() - Math.max(visto, provato) > 12000) risveglia();
+    riapri();
+    const ora = Date.now(),
+      zitta = ora - visto;
+    // la TV risponde almeno ogni 5 secondi: se tace, forse il collegamento è morto senza dirlo. Se tace da un pezzo si insiste meno
+    if (visto && !document.hidden && zitta > 9000 && ora - provato > (zitta > 60000 ? 20000 : 5000)) risveglia();
+    // un comando o un tocco che la TV non conferma: non si aspetta il prossimo segno di vita
+    if ((sospesi.some(x => ora - x.dal > 1800) || (attesa && ora - attesa.da > 1800)) && ora - provato > 5000) risveglia();
     if (attesa && Date.now() - attesa.da > 1800) {
       attesa.da = Date.now();
-      // una risposta che la TV non conferma: forse il collegamento è morto, non si aspetta il prossimo segno di vita
-      if (Date.now() - provato > 6000) risveglia();
       manda({ t: attesa.t, k: attesa.k, v: attesa.v });
     }
     if (salto && Date.now() - salto.da > 1800) mandaSalto();
@@ -43,7 +52,7 @@ const avvio = async () => {
       manda({ t: 'mis', k: misInvio.k, v: misInvio.v });
     }
   }, 1000);
-  setInterval(() => manda(), 8000);
+  setInterval(() => manda(), 5000);
   setInterval(() => {
     if (!host || prenota) manda(prenota);
   }, 2000);
@@ -62,9 +71,11 @@ const avvio = async () => {
   setTimeout(manca, 15000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      tornato = Date.now();
       risveglia();
+      stato();
       luce();
-      Versione.aggiorna(() => !scrive() && schermo?.v === 'attesa');
+      setTimeout(() => su && Versione.aggiorna(() => !scrive() && !dito && schermo?.v === 'attesa'), 2500);
     }
   });
   for (const [x, dove] of [
@@ -74,15 +85,50 @@ const avvio = async () => {
   ])
     dove?.addEventListener?.(x, risveglia);
 };
+/* SAFARI, su iPhone, dopo un po' in secondo piano può non aprire più nessun collegamento finché la pagina non si ricarica
+   (bugs.webkit.org 308073; Chrome sullo stesso iPhone sì). Se nessun server risponde e il sito invece si raggiunge, la si ricarica:
+   nome, carte e quello che si stava scrivendo restano. Le volte dopo si aspetta sempre di più, per non ricaricare a vuoto. */
+let giuDa = 0,
+  riapre = false;
+const riapri = async () => {
+  if (su || riapre || !giuDa || !visto || document.hidden || navigator.onLine === false) return;
+  let u = {};
+  try {
+    u = JSON.parse(sessionStorage.getItem('riaperta')) || {};
+  } catch {
+    return; // senza memoria non si saprebbe quante volte è già successo
+  }
+  const ora = Date.now(),
+    n = ora - (u.t || 0) > 300000 ? 0 : u.n,
+    // appena riaperta la pagina basta poco; se la rete è caduta mentre si guardava, prima si riprova con calma
+    aspetta = ora - tornato < 30000 ? 3500 : 15000;
+  if (ora - Math.max(giuDa, tornato) < aspetta + (scrive() || dito || premuto ? 6000 : 0)) return;
+  if (n && ora - u.t < 10000 * 2 ** n) return;
+  riapre = true;
+  try {
+    const r = await fetch(location.pathname, { cache: 'no-store', signal: AbortSignal.timeout?.(4000) });
+    if (r.ok && !su && !document.hidden) {
+      sessionStorage.setItem('riaperta', JSON.stringify({ t: Date.now(), n: n + 1 }));
+      return (dentro ? top : self).location.reload();
+    }
+  } catch {} // manca proprio la rete: ricaricare toglierebbe anche la pagina
+  riapre = false;
+};
 let blocco;
 const luce = async () => {
   try {
     blocco = await navigator.wakeLock?.request('screen');
   } catch {}
 };
-addEventListener('pointerdown', () => {
-  if (!blocco || blocco.released) luce();
-});
+// con il dito il browser lo permette solo quando si alza (pointerdown vale per il mouse): se no l'iPhone si spegne e si scollega
+for (const x of ['pointerup', 'touchend', 'click'])
+  addEventListener(
+    x,
+    () => {
+      if (!blocco || blocco.released) luce();
+    },
+    true,
+  );
 addEventListener('hashchange', () => location.reload());
 if (!Profili.avvia()) avvio();
-if (!dentro) Visite.conta('telefono');
+if (!dentro) setTimeout(() => Visite.conta('telefono'), 4000); // prima il collegamento: vedi sopra, Safari

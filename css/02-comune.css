@@ -283,6 +283,13 @@ input[type="range"] {
     transition: none !important;
   }
 }
+.leggera *,
+.leggera *::before,
+.leggera *::after {
+  animation-duration: 0.01s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+}
 /* tris: uguale su TV e telefono */
 .tris {
   --r: 0.7rem;

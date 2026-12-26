@@ -72,6 +72,49 @@ const GELO = `{
   ms = await vede(F[2], await domanda(), 40000);
   T('TV con il collegamento morto senza avviso', ms && ms < 26000, ms + ' ms');
 
+  /* Safari su iPhone (bugs.webkit.org 308073): dopo lo sfondo i collegamenti sono morti e quelli nuovi restano appesi finché
+     la pagina non si ricarica. Il telefono se ne accorge, si ricarica da solo e riprende il suo posto */
+  const chi0 = await F[0].evaluate(() => schermo.me.id),
+    sfondo = (f, appesi) =>
+      f.evaluate(async appesi => {
+        let nascosta = true;
+        Object.defineProperty(document, 'hidden', { get: () => nascosta, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        gela();
+        if (appesi)
+          WebSocket = function () {
+            return { readyState: 0, close() {}, send() {} };
+          };
+        window.vecchia = 1;
+        await new Promise(r => setTimeout(r, 1500));
+        nascosta = false;
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, appesi);
+  await sfondo(F[0], true);
+  let k1 = await domanda();
+  ms = await fino(F[0], k => !window.vecchia && typeof schermo !== 'undefined' && schermo?.k === k, 20000, k1).catch(() => 0);
+  T('Safari che non si ricollega: la pagina si ricarica da sola', ms && ms < 9000, ms + ' ms');
+  T('ed è ancora la stessa persona', (await F[0].evaluate(() => schermo.me?.id)) === chi0);
+  // con la rete che funziona non si ricarica niente, e si rientra in fretta
+  await sfondo(F[1], false);
+  k1 = await domanda();
+  ms = await vede(F[1], k1, 20000);
+  T('telefono ripreso dopo un’altra app', ms && ms < 3500, ms + ' ms');
+  T('senza ricaricare e senza allarmi', await F[1].evaluate(() => !!window.vecchia && !/perso/.test($('#rete').textContent)));
+  // chi comanda tocca un pulsante mentre il suo collegamento è morto: il comando arriva lo stesso, e presto
+  await J(() => (ACT.go('home'), render()));
+  const ad = await J(() => name(Comando.admin())),
+    fa = F.find(f => f.nome === ad);
+  await fa.waitForFunction(() => schermo.cm?.v?.length);
+  await fa.evaluate(() => {
+    gela();
+    const c = schermo.cm,
+      x = c.v.flatMap(g => g.L).find(x => x[1] === 'go' && x[2] === 'score');
+    manda({ t: 'cmd', k: c.k, a: x[1], v: x[2] });
+  });
+  ms = await fino(p, () => S.view === 'score', 15000);
+  T('comando di chi comanda con il collegamento morto', ms && ms < 6000, ms + ' ms');
+
   // la TV si ricarica: i telefoni non devono aspettare il loro prossimo segno di vita
   const k = await domanda();
   await vede(F[3], k, 9000);
