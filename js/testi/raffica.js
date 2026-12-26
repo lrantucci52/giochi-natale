@@ -250,7 +250,7 @@ TESTI.raffica = [
   {"k": 12, "t": "Con che cosa sentiamo i sapori?", "c": "La lingua", "l": "s", "f": 1},
   {"k": 12, "t": "Con quale organo si respira?", "c": "I polmoni", "l": "s", "f": 1},
   {"k": 12, "t": "Come si chiamano i muscoli della pancia, a tartaruga?", "c": "Gli addominali", "l": "s", "f": 1},
-  {"k": 12, "t": "Quale osso protegge il cervello?", "c": "Il cranio", "l": "s", "f": 1},
+  {"k": 12, "t": "Quale parte dello scheletro protegge il cervello?", "c": "Il cranio", "l": "s", "f": 1},
   {"k": 12, "t": "Quante dita ha in tutto una persona, mani e piedi?", "c": "20", "l": "s", "f": 1},
   {"k": 12, "t": "Quale organo filtra il sangue e fa la pipì?", "c": "I reni", "l": "s", "f": 2},
   {"k": 12, "t": "Come si chiama l’osso davanti al ginocchio?", "c": "La rotula", "l": "s", "f": 2},

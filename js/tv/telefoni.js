@@ -209,7 +209,7 @@ const Tel = {
       return;
     }
     if (m.t === 'riprendi') {
-      if (inPausa() && puoRiprendere(id)) ACT.pausa();
+      if (inPausa() && puoRiprendere(id) && !inPrestito(id)) ACT.pausa();
       return;
     }
     if (inPausa() && ['visto', 'voto', 'act'].includes(m.t)) return;
@@ -244,7 +244,15 @@ const Tel = {
         passaggio(m.a);
       }
       // una cifra scelta sul telefono: s.n è [azione, minimo, massimo, passo], e l'azione sa di chi è
-      else if (s.k === m.k && s.n?.[0] === m.a && Number.isInteger(m.v) && m.v >= s.n[1] && m.v <= s.n[2] && m.v % s.n[3] === 0)
+      else if (
+        s.n &&
+        s.k === m.k &&
+        s.n[0] === m.a &&
+        Number.isInteger(m.v) &&
+        m.v >= s.n[1] &&
+        m.v <= s.n[2] &&
+        m.v % s.n[3] === 0
+      )
         ACT[m.a](`${gioca}|${m.v}`);
       // più carte scelte dalla mano: s.ca sono le azioni permesse, il gioco controlla le carte. Prima della | c'è dove si mettono
       else if (s.k === m.k && s.ca?.includes(m.a) && /^(\d+\|)?\d+(,\d+)*$/.test(m.v)) ACT[m.a](m.v);
@@ -373,9 +381,9 @@ const Tel = {
     const s = Tel.schermo(tid),
       pid = S.phones[tid].pid,
       altrui = pid && inPrestito(pid),
-      mis = pid && !altrui && misTel(pid);
+      mis = pid && !altrui && !siPassa(s) && misTel(pid);
     if (mis) s.mis = mis;
-    if (pid && inPausa()) s.pa = puoRiprendere(pid) ? 2 : 1;
+    if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
     const orologio = pid && S.view === 'game' && !shotOn && S.R.end && s.v !== 'attesa' && !s.f && $('#clock');
     if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];

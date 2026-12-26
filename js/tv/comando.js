@@ -99,6 +99,15 @@ const Comando = {
     if (shotOn || $('#regole').open || inPausa()) return null;
     const f = side ? side === true && !persA && $('#side #add') : $('#app #manF, #app #sapF, #app #impF'),
       i = f && f.querySelectorAll('input:not([type=checkbox])');
+    // le scritte di un meme: una alla volta, e con l'ultima si segna la battuta
+    if (f && f.matches('.piu')) {
+      // quelle già arrivate si rimettono al loro posto: se intanto risponde un altro la pagina si ridisegna
+      const di = `${S.R.b.k}.${S.R.man}`;
+      if (Comando.scritte.di !== di) Comando.scritte = { di, L: [] };
+      i.forEach((x, k) => (x.value ||= Comando.scritte.L[k] || ''));
+      const k = [...i].findIndex(x => !x.value.trim());
+      return k < 0 ? null : { f, i: i[k], k, altre: [...i].slice(k + 1).some(x => !x.value.trim()) };
+    }
     return i?.length === 1 ? { f, i: i[0] } : null;
   },
   // gli elementi che si possono toccare adesso, nell'ordine della pagina
@@ -125,9 +134,7 @@ const Comando = {
         !e.dataset.pc &&
         !pc.has(e.dataset.a) &&
         e.offsetParent &&
-        !Comando.MAI.includes(e.dataset.a) &&
-        // chi risponde a voce si segna da qui; le battute sui meme, con più scritte sulla foto, solo dal computer
-        !(e.dataset.a === 'man' && S.R?.b?.type === 'meme'),
+        !Comando.MAI.includes(e.dataset.a),
     );
   },
   testo(e) {
@@ -250,7 +257,8 @@ const Comando = {
       if (!c || typeof m.v !== 'string' || !m.v.trim()) return;
       Comando.ultimo = { id, a: m.a, ora };
       c.i.value = c.i.type === 'number' ? parseFloat(m.v.replace(',', '.')) : m.v.trim().slice(0, 90);
-      if (c.i.value) c.f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      if (c.k != null) Comando.scritte.L[c.k] = c.i.value;
+      if (c.i.value && !c.altre) c.f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       return;
     }
     const e = Comando.tasti(id).find(e => e.dataset.a === m.a && (e.dataset.v ?? '') === m.v);
@@ -286,6 +294,7 @@ const Comando = {
   },
   aperto: 0,
   ultimo: null,
+  scritte: {}, // la battuta a metà di chi risponde a voce: { di: voto e persona, L: scritte }
 };
 Object.assign(ACT, {
   guidaC: () => {

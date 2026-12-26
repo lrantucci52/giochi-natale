@@ -90,13 +90,17 @@ const T = (n, c, x = '') => {
       continue;
     }
     await suo(g + ', prima di passarlo');
-    if (g === 'briscola') T('la missione di Ada c’è', await missione());
+    if (g === 'briscola') T('già all’invito la missione di Ada non si apre più', !(await missione()));
     await A.evaluate(() => [...document.querySelectorAll('#mis.su .btn')].find(b => b.textContent === 'Nascondi')?.click());
     await tasto('Sono ');
     await vede(() => /^Le carte di/.test(schermo.s || ''));
     await altrui(g);
     if (g === 'briscola') T('la missione di Ada non la vede un altro', !(await missione()));
   }
+  // tornato ad Ada, senza più niente da passare, la missione c’è di nuovo
+  await J(() => (ACT.go('home'), render()));
+  await att(300);
+  T('la missione di Ada torna con il telefono', await missione());
   // Impostore: le parole di tutti, una alla volta, sullo stesso telefono
   await apri('impostore');
   await vede(() => schermo.v === 'segreto');

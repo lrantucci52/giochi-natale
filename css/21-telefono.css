@@ -804,6 +804,7 @@ h1.dom {
 .q4 b {
   opacity: 0.7;
   width: 1.1em;
+  flex: none;
 }
 .o.q4 button.spenta {
   opacity: 0.32;
@@ -1875,6 +1876,10 @@ main.largo {
     min-height: 52px;
     padding-block: 6px;
     font-size: 17px;
+  }
+  /* tre titoli: il terzo prende tutta la riga */
+  .o.q4 button:nth-child(3):last-child {
+    grid-column: 1 / -1;
   }
 }
 /* telefono sdraiato: tutto lo spazio al tabellone */

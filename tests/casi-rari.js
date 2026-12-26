@@ -202,6 +202,106 @@ const att = ms => new Promise(r => setTimeout(r, ms));
     nuovo.join(),
   );
 
+  /* 5b. lo stesso per la parola di chi disegna, mima o parla senza telefono, e per chi legge le domande */
+  const giusto = L => L.every(x => x === true);
+  await J(() => {
+    // un telefono mai visto, che dice di essere una persona già in partita
+    window.telNuovo = (t, id) => {
+      S.phones[t] = { pub: 'y', pid: null, q: 0 };
+      Tel.live[t] = { last: Date.now() + 1e9, seq: 0, ack: 0, da: 0, js: '' };
+      Tel.fai(t, S.phones[t], { t: 'sono', v: id });
+    };
+  });
+  for (const g of ['disegna', 'mimi', 'tabu', 'raffica', 'rovescio']) {
+    await gruppo(8, 2);
+    const r = await J(g => {
+      makeTeams(2);
+      start(g);
+      if (S.R.s === 'prima') ACT.avvia();
+      const R = S.R,
+        chi = S.people[5],
+        t = 'NUOVO0000001';
+      R.ps = [chi.id];
+      if (g === 'disegna') Object.assign(R, { s: 'disegna', w: 'Hulk', pronto: 1 });
+      else {
+        if (['tabu', 'mimi'].includes(g)) R.team = chi.team;
+        if (g === 'raffica') {
+          R.chi = R.aSq ? S.teams.find(t => t.id !== chi.team).id : S.people[2].id;
+          ACT.rafC(String(R.tav[0]));
+        }
+        if (g === 'rovescio') R.chi = S.people[2].id;
+        R.s = 2;
+      }
+      telNuovo(t, chi.id);
+      const prima = !chi.tel && Tel.schermo(t).v === 'attesa';
+      ACT.telSi(t);
+      return [prima, chi.tel === t];
+    }, g);
+    T(`${g}: chi arriva nel turno di un altro aspetta un sì`, giusto(r), r.join());
+  }
+
+  /* 5c. il telefono dell’admin passato a un altro: la sfida segreta si nasconde già all’invito, e «Riprendi» non vale */
+  await gruppo(6, 1);
+  await via('briscola');
+  const pre = await J(() => {
+    const io = S.people[0],
+      R = S.R;
+    S.guide = [io.id];
+    S.mis.on = 1;
+    S.mis.cur = { id: io.id, s: 'corso', n: 1, i: 0, cambi: 0, da: Date.now(), fine: Date.now() + 9e5 };
+    if (R.s === 'set') app.querySelector('.btn.pri').click();
+    R.s = 'gioco';
+    if (R.po[R.t] === io.id) R.t = (R.t + 1) % R.po.length;
+    const s = Tel.foto(io.tel)[0];
+    ACT.tavQ(1);
+    Object.assign(R, { end: Date.now() + 2e4, len: 20 });
+    ACT.pausa();
+    const f = Tel.foto(io.tel)[0];
+    Tel.fai(io.tel, S.phones[io.tel], { t: 'riprendi' });
+    const ferma = inPausa();
+    ACT.pausa();
+    S.mis.on = false;
+    return [/^Passa il telefono/.test(s.t), !s.mis, !!s.cm, f.pa === 1, ferma];
+  });
+  T('telefono passato: niente sfida segreta e niente «Riprendi»', giusto(pre), pre.join());
+
+  /* 5d. segnato a voce e poi collegato prima di «Avanti»: il punto resta */
+  await gruppo(4, 2);
+  await via('fake', 'S.fak.n = 5; S.fak.m = 1');
+  const pv = await J(() => {
+    G.fake.end(S.R);
+    ACT.fakS();
+    const x = S.people[3],
+      y = S.people[2];
+    toggle(S.R.sel, x.id);
+    telNuovo('NUOVO0000002', x.id);
+    const collegato = !!x.tel;
+    ACT.fakA();
+    return [collegato, S.R.pt[x.id] === 1, S.R.serie[x.id] === 1, S.R.pt[y.id] === 0];
+  });
+  T('fake news: il punto segnato a voce resta anche collegando il telefono', giusto(pv), pv.join());
+
+  /* 5e. la battuta di chi è a voce si scrive anche dal telefono di chi comanda, una scritta alla volta */
+  await gruppo(4, 2);
+  await via('meme');
+  const bat = await J(() => {
+    const R = S.R,
+      io = S.people[0],
+      x = S.people[3],
+      nomi = [],
+      cmd = (a, v = '') => (Tel.fai(io.tel, S.phones[io.tel], { t: 'cmd', k: Comando.firma(), a, v }), render());
+    S.guide = [io.id];
+    R.foto = TESTI.meme.findIndex(f => f.b?.length === 3); // una foto con tre scritte
+    render();
+    cmd('man', x.id);
+    for (const t of ['Uno', 'Due', 'Tre']) {
+      nomi.push(Tel.foto(io.tel)[0].cm.c?.[0]);
+      cmd('campo', t);
+    }
+    return [new Set(nomi).size === 3 && nomi.every(Boolean), !R.man, /Uno.*Due.*Tre/.test(JSON.stringify(R.b.v[x.id]))];
+  });
+  T('meme: la battuta a voce si scrive dal telefono di chi comanda', giusto(bat), bat.join());
+
   /* 6 e 7. «Serata soft» accesa a metà */
   await gruppo(4, 4);
   const jeo = await J(() => {
