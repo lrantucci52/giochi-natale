@@ -14,6 +14,14 @@ const scrivi = (f, testo) => {
   vecchi.push(f);
   if (!controlla) fs.writeFileSync(path.join(R, f), testo);
 };
+/* Un browser che non conosce :has() butta tutta la regola, anche per gli elementi scritti senza: ognuno dei due ha la sua */
+const dividi = css =>
+  css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/([^{};]+)\{([^{}]*)\}/g, (tutta, sel, corpo) => {
+    const L = sel.split(/,(?![^()]*\))/).map(x => x.trim()),
+      con = L.filter(x => x.includes(':has(')),
+      senza = L.filter(x => !x.includes(':has('));
+    return con.length && senza.length ? `${senza.join()}{${corpo}}\n${con.join()}{${corpo}}` : tutta;
+  });
 const TESTATA = '/* Fatto da tests/costruisci.js: non modificare qui, i sorgenti sono in js/ e css/ */\n';
 fs.mkdirSync(path.join(R, 'pronti'), { recursive: true });
 for (const [nome, pagina] of [
@@ -27,14 +35,18 @@ for (const [nome, pagina] of [
   for (const tipo of ['css', 'js']) {
     if (!elenco[tipo].length) continue;
     const f = `pronti/${nome}.${tipo}`,
-      { code } = transformSync((nome === 'chi' ? 'self.TESTI = {};\n' : '') + elenco[tipo].map(leggi).join('\n'), {
-        loader: tipo,
-        minify: true,
-        // le TV hanno browser di qualche anno fa: lo stile si scrive anche per loro
-        target: tipo === 'js' ? 'es2022' : ['chrome85', 'safari15'],
-        charset: 'utf8',
-        legalComments: 'none',
-      }),
+      { code } = transformSync(
+        (nome === 'chi' ? 'self.TESTI = {};\n' : '') +
+          elenco[tipo].map(f => (tipo === 'css' ? dividi(leggi(f)) : leggi(f))).join('\n'),
+        {
+          loader: tipo,
+          minify: true,
+          // le TV hanno browser di qualche anno fa: lo stile si scrive anche per loro
+          target: tipo === 'js' ? 'es2022' : ['chrome85', 'safari15'],
+          charset: 'utf8',
+          legalComments: 'none',
+        },
+      ),
       testo = TESTATA + code;
     scrivi(f, testo);
     // un’unione di rami può perdere la riga nella pagina: senza, il telefono non trova più quel file
