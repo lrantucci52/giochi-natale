@@ -386,6 +386,11 @@
   padding: 0.5rem 0.9rem;
   gap: 0.3rem;
 }
+/* in sei con i nomi su due righe: qualche riga più bassa, se no quando parte il tempo il tasto esce */
+.n6 .schpart {
+  gap: 0.3rem;
+  padding-block: 0.45rem;
+}
 .strettasch.punta .schq > * {
   min-height: max(36px, 2.7rem);
 }

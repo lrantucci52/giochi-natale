@@ -7,9 +7,10 @@ const TIPI = {
   quiz: ['Quiz e parole', ['nomi', 'raffica', 'rovescio', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide veloci', ['schedina', 'ruotone', 'slot', 'cavalli', 'bomba', 'cinque', 'stress', 'sfide']],
+  sfide: ['Sfide veloci', ['bomba', 'cinque', 'stress', 'sfide', 'tris']],
+  scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli']],
   carte: ['Con le carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
-  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'tris', 'libero', 'premi']],
+  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
 const FRASI_G = {
   oca: 'Tirate i dadi, muovete la vostra oca e fate quello che dice la casella',
