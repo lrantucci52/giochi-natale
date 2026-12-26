@@ -226,7 +226,7 @@ Object.assign(V, {
         `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${['<path d="M24 24 76 76M76 24 24 76"/>', '<circle cx="50" cy="50" r="28"/>'][k]}</svg>`,
       campo = el(
         'div',
-        { class: `tris ${s.o ? 'mio' : ''}` },
+        { class: `tris ${s.o ? 'mio' : ''}`, style: s.cl ? `--s0:${s.cl[0]};--s1:${s.cl[1]}` : '' },
         ...s.c.map((x, i) => {
           const e =
             x == null && s.o

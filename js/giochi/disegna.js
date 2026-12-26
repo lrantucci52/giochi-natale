@@ -117,7 +117,7 @@ G.disegna = {
     const carta = R.carta,
       lato =
         R.s === 'disegna'
-          ? `${mid(`Disegna <b>${N(a)}</b>`)}${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(btn('disN', 'Mostra la parola', 'sm'))}`
+          ? `<div class="row"><span class="mid mu">Disegna</span>${tag(a)}</div>${time()}<p class="lettere" aria-hidden="true">${disLettere(R)}</p>${btn('disOk', 'Hanno indovinato', carta ? 'pri' : '')}${row(btn('disN', 'Mostra la parola', 'sm'))}`
           : R.s === 'chi'
             ? `${mid('Chi l’ha detta per primo?')}${pick(others(a), 'disChi', [])}${btn('disNo', R.rest == null ? 'Nessuno' : 'Nessuno, si continua', 'sm')}`
             : `${mid('Era', 'mu')}${big(esc(R.w), R.w.length > 14 ? 'l' : '')}${R.win ? `<div class="row">${tag(R.win, '<b>+2</b>')}${tag(a, '<b>+1</b>')}</div>` : mid('Non l’ha presa nessuno')}${row(btn('disA', R.turno + 1 < R.tot ? 'Avanti' : 'Chi ha vinto?', 'pri'), ripTasto(R.win ? 'È un’altra persona' : 'L’avevano indovinata'))}${graduatoria(R, 5)}`;

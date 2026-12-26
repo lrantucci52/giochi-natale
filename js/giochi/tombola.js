@@ -199,7 +199,7 @@ G.tombola = {
           : `<div class="row">${apriScelte('Altre scelte')}</div>`
       }</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
     if (R.s === 'fine')
-      return `${big('Tombola!')}${mid(R.w[4]?.length ? `Vince <b>${NN(R.w[4])}</b>` : 'Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${tomNomi()
+      return `${big('Tombola!')}${R.w[4]?.length ? `<div class="row many">${R.w[4].map(i => tag(i)).join('')}</div>` : mid('Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${tomNomi()
         .map(
           (t, i) =>
             `<div><b style="min-width:6rem">${t}</b><span class="g">${R.w[i]?.length ? NN(R.w[i]) : 'Nessuno'}</span>${tomPremio(R, i) && R.w[i]?.length ? `<b>${euro(cent(tomPremio(R, i) / R.w[i].length))}${R.w[i].length > 1 ? ' a testa' : ''}</b>` : ''}</div>`,

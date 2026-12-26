@@ -40,14 +40,14 @@ G.vero = {
     return R.s === 0
       ? `${cast(['Tocca a'])}${tel(a) ? mid(R.tre ? (R.ver == null ? 'Pensa a due cose vere su di te e a una inventata. Sul telefono segna in segreto qual è la bugia' : 'Bugia registrata: adesso di’ le tre frasi a tutti') : R.ver == null ? 'Di’ una cosa su di te, vera o inventata. Sul telefono segna in segreto se è vera' : 'Verità registrata: adesso dilla a tutti', 'mu') : R.tre ? mid('Di’ tre frasi su di te: due vere e una inventata', 'mu') : ''}${R.i == null ? '' : card(tx(R).t, tel(a) ? '' : info(R), 'l')}${row(btn('timer', R.tre ? 'Dette, via alle domande' : 'Frase detta, via alle domande', 'pri', tempoDi('vero')), R.tre ? '' : frasePronta(R))}${giroView('vero')}`
       : R.s === 1
-        ? `${mid(`Fate domande a <b>${A}</b>`)}${time()}${row(btn('veroV', 'Si vota', 'pri'))}`
+        ? `${mid('Fate domande a', 'mu')}${volto(a)}${time()}${row(btn('veroV', 'Si vota', 'pri'))}`
         : R.s === 2
           ? R.b
             ? big(R.tre ? 'Qual è la bugia?' : 'Vero o falso?', 'l') + votoView(R)
             : `${big(R.tre ? 'Una, due o tre dita?' : 'Pollice su o giù?')}${mid(`${A}, svela la ${R.tre ? 'bugia' : 'verità'}. Poi toccate chi ha indovinato.`)}${pick(others(a))}${btn('veroM', R.sel.length ? 'Conferma' : 'Non ha indovinato nessuno', 'pri')}`
           : R.s === 3
             ? `${mid(`${A}, è il momento della verità`)}${R.ver == null ? `${R.tre ? mid('Qual era la bugia?') : ''}${row(...veroScelte(R).map(([v, t]) => btn('veroS', R.tre ? t : `Era ${v ? 'vero' : 'falso'}`, 'pri', +v)))}` : btn('veroS', 'Svela', 'pri', +R.ver)}`
-            : `${R.ver != null ? big(R.tre ? `La bugia era ${VERO_TRE[R.ver - 1]}` : R.ver ? 'Era vero' : 'Era falso', R.tre ? 'l' : '') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${arrivano(R.sel)}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;
+            : `${volto(a)}${R.ver != null ? big(R.tre ? `La bugia era ${VERO_TRE[R.ver - 1]}` : R.ver ? 'Era vero' : 'Era falso', R.tre ? 'l' : '') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${arrivano(R.sel)}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;
   },
   tel: (R, id) =>
     id === R.ps[0] && R.s === 3
@@ -99,8 +99,8 @@ G.vero = {
   },
   svela: R =>
     R.tre
-      ? suspense(`La bugia di ${N(R.ps[0])} era`)
-      : `${mid(`La frase di ${N(R.ps[0])} era`, 'mu')}<p class="big forse"><span>Vera</span><span>Falsa</span></p>`,
+      ? volto(R.ps[0]) + suspense('La sua bugia era')
+      : `${volto(R.ps[0])}${mid('La sua frase era', 'mu')}<p class="big forse"><span>Vera</span><span>Falsa</span></p>`,
   end: () => ACT.veroV(),
 };
 // R.ver che cosa ha segnato chi racconta: vera o falsa, oppure con tre frasi (R.tre) qual è la bugia, 1, 2 o 3
