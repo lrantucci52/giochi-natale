@@ -1,7 +1,8 @@
 // Gioco: Taboo. Come è fatto un gioco: vedi js/tv/partita.js. Le carte: js/testi/tabu.js, { t: parola, v: cinque vietate }.
 // Uno parla, la sua squadra indovina, le altre controllano. La carta sta sul telefono di chi parla e su quelli delle altre squadre,
 // mai sulla TV, nemmeno senza telefoni: in quel caso se ne collega uno (parola, js/tv/segreti.js).
-// R.s: 0 chi parla, 1 conto alla rovescia, 2 si gioca, 3 le carte del turno, 9 fine. R.usc: { i: carta, e: 'si' | 'no' | 'passo' }.
+// R.s: 0 chi parla, 1 conto alla rovescia, 2 si gioca, 3 le carte del turno (prima R.ult: com'è andata l'ultima), 9 fine.
+// R.usc: { i: carta, e: 'si' | 'no' | 'passo' | 'tempo' }, u: 1 per l'ultima.
 const tabuSquadre = () => S.teams.filter(t => team(t.id).length > 1);
 const tabuPorta = R =>
   porta(
@@ -29,7 +30,7 @@ const tabuGiro = R => {
 };
 const tabuTurno = R => {
   const L = tabuGiro(R);
-  Object.assign(R, { team: L[(R.q - (R.spa?.q || 0)) % L.length].id, s: 0, usc: [], spin: 1, pre: null });
+  Object.assign(R, { team: L[(R.q - (R.spa?.q || 0)) % L.length].id, s: 0, usc: [], ult: 0, spin: 1, pre: null });
   R.ps = [fair('tabu', team(R.team))];
   R.i = deal('tabu');
 };
@@ -43,7 +44,7 @@ const tabuTavola = R =>
       t => `<span class="chip nudo t" style="--h:${t.col}">${esc(t.name)}&ensp;<b>${tabuDel(R, t)}</b></span>`,
     ),
   );
-const TABU_ESITI = { si: ['Indovinata', 'check'], no: ['Taboo', 'x'], passo: ['Passo', 'chevron-right'] };
+const TABU_ESITI = { si: ['Indovinata', 'check'], no: ['Taboo', 'x'], passo: ['Passo', 'chevron-right'], ...ESITO_TEMPO };
 G.tabu = {
   n: 'Taboo',
   sub: 'Cinque parole vietate',
@@ -60,7 +61,7 @@ G.tabu = {
     'La carta ha la parola e 5 parole vietate. La vede chi parla, e la vedono le altre squadre che controllano: se scappa una vietata premono «Taboo!».',
     'Indovinata: 1 punto a voi. Taboo: 1 punto agli altri. Il passo non costa niente. Prima di iniziare si può cambiare.',
     'Vietati anche i pezzi delle parole, i loro parenti (sposa, sposarsi), le traduzioni, i gesti, i rumori, le rime e le iniziali.',
-    'Alla fine del turno le carte appaiono sulla TV: se non siete d’accordo, toccatene una per correggerla.',
+    'Quando il tempo finisce si chiede dell’ultima carta: indovinata, non indovinata o Taboo. Poi le carte appaiono sulla TV: toccatene una per correggerla.',
     'Se alla fine siete pari, un turno di spareggio a testa. 3 punti in classifica alla squadra vincente e a ognuno dei suoi.',
   ],
   opz: () => [
@@ -100,8 +101,8 @@ G.tabu = {
     R.tot = tabuTurniSq() * tabuSquadre().length;
     tabuTurno(R);
   },
-  fa: R => R.s === 2 && 'segna i punti',
-  inTanti: R => R.s === 2 && 'Le altre squadre controllano',
+  fa: R => (R.s === 2 || R.ult) && 'segna i punti',
+  inTanti: R => (R.ult ? 'Rispondete' : R.s === 2 && 'Le altre squadre controllano'),
   view: R => {
     const f = R.s < 3 && tabuPorta(R),
       a = N(R.ps[0]),
@@ -116,6 +117,8 @@ G.tabu = {
         passi = tabuPassi(R);
       return `${time()}${mid(`<b>${a}</b> parla, indovina la squadra <b>${N(R.team)}</b>`)}${big(punti(tabuPunti(R)))}${agli}${row(btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Taboo!', '', 'no'), passi ? btn('tabuE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.tabu[p.i].t)}</b>`, 'mu') : ''}`;
     }
+    if (R.ult)
+      return `${ultimaView(tx(R).t, btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Non indovinata', '', 'tempo'), btn('tabuE', 'Taboo!', '', 'no'))}${tabuTavola(R)}`;
     if (R.s === 3)
       return `${mid(`Tempo! Squadra ${N(R.team)}`, 'mu')}${big(punti(tabuPunti(R)))}${agli}${
         carteUscite(R.usc, TESTI.tabu, TABU_ESITI, 'tabuC', 11) || mid('Nessuna carta', 'mu')
@@ -123,7 +126,7 @@ G.tabu = {
     return `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${tabuTavola(R)}${again('Altra partita')}`;
   },
   tel: (R, id) => {
-    if (R.s > 2) return null;
+    if (R.s > 2 && !R.ult) return null;
     const f = tabuPorta(R),
       mia = P(id)?.team === R.team;
     if (!f) return null;
@@ -131,9 +134,11 @@ G.tabu = {
     if (!parla && (mia || !T(P(id)?.team)))
       return !mia
         ? null
-        : R.s === 2
-          ? attendi('Indovina!', `Ascolta ${name(R.ps[0])}.`)
-          : attendi('Indovini tu', `Parla ${name(R.ps[0])}: dici tutto quello che ti viene in mente.`);
+        : R.ult
+          ? ultimaAttesa()
+          : R.s === 2
+            ? attendi('Indovina!', `Ascolta ${name(R.ps[0])}.`)
+            : attendi('Indovini tu', `Parla ${name(R.ps[0])}: dici tutto quello che ti viene in mente.`);
     if (R.s < 2)
       return parla
         ? portaPassa(f, id, [R.ps[0]]) ||
@@ -148,11 +153,20 @@ G.tabu = {
     return {
       v: 'parola',
       k: tabuK(R),
-      t: parla ? 'Fai indovinare' : `Controlla ${name(R.ps[0])}`,
+      t: R.ult
+        ? parla
+          ? 'Tempo! L’hanno indovinata?'
+          : 'Tempo! Ha detto una vietata?'
+        : parla
+          ? 'Fai indovinare'
+          : `Controlla ${name(R.ps[0])}`,
       w: x.t,
       no: x.v,
       b: parla
-        ? [['tabuE', 'si', 'Indovinata', 'ok'], ...(passi ? [['tabuE', 'passo', passoTesto(passi, 1), '']] : [])]
+        ? [
+            ['tabuE', 'si', 'Indovinata', 'ok'],
+            ...(R.ult ? [['tabuE', 'tempo', 'Non indovinata', '']] : passi ? [['tabuE', 'passo', passoTesto(passi, 1), '']] : []),
+          ]
         : [['tabuE', 'no', 'Taboo!', 'pri grande']],
       ...(parla ? {} : { lib: 1 }),
     };
@@ -166,6 +180,7 @@ G.tabu = {
       beep(880);
     } else {
       R.s = 3;
+      R.ult = 1;
       buzz();
     }
   },
@@ -197,15 +212,17 @@ Object.assign(ACT, {
   },
   tabuE: e => {
     const R = S.R;
-    if (R.g !== 'tabu' || R.s !== 2 || (e === 'passo' && !tabuPassi(R))) return;
-    R.usc.push({ i: R.i, e });
-    R.i = deal('tabu');
+    if (R.g !== 'tabu' || !(R.ult ? ['si', 'no', 'tempo'] : R.s === 2 ? ['si', 'no', 'passo'] : []).includes(e)) return;
+    if (e === 'passo' && !tabuPassi(R)) return;
+    R.usc.push({ i: R.i, e, u: R.ult });
+    if (R.ult) R.ult = 0;
+    else R.i = deal('tabu');
     e === 'si' ? good() : e === 'no' ? buzz() : beep(420, 0.08);
   },
   // correggere una carta a fine turno: indovinata, taboo, passo
   tabuC: k => {
     const x = S.R.usc[+k];
-    x.e = altroEsito(TABU_ESITI, x.e);
+    x.e = altroEsito(TABU_ESITI, x);
   },
   tabuN: () => {
     const R = S.R;

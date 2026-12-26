@@ -55,10 +55,16 @@ const carteUscite = (L, testi, esiti, azione, tante = 15) =>
   L?.length
     ? `<div class="tabufine ${L.length > tante ? 'fitta' : ''}">${L.map((x, k) => `<button class="${x.e}" data-a="${azione}" data-v="${k}" aria-label="${esc(testi[x.i].t)}: ${esiti[x.e][0]}. Tocca per cambiare">${ico(esiti[x.e][1])}<b>${esc(testi[x.i].t)}</b><small>${esiti[x.e][0]}${x.x2 ? ', doppio' : ''}</small></button>`).join('')}</div>${mid('Non siete d’accordo? Toccate la parola per correggerla', 'mu')}`
     : '';
-const altroEsito = (esiti, e) => {
-  const L = Object.keys(esiti);
-  return L[(L.indexOf(e) + 1) % L.length];
+// l'ultima parola, quella in mano quando finisce il tempo (x.u): può essere stata indovinata allo scadere, quindi si chiede sempre.
+// Finché non si risponde R.ult è 1; poi sta con le altre, e al posto di «Passo» ha «Non indovinata», che non dà e non toglie niente
+const ESITO_TEMPO = { tempo: ['Non indovinata', 'timer'] };
+const altroEsito = (esiti, x) => {
+  const L = Object.keys(esiti).filter(e => e !== (x.u ? 'passo' : 'tempo'));
+  return L[(L.indexOf(x.e) + 1) % L.length];
 };
+const ultimaView = (parola, ...tasti) =>
+  `${mid('Tempo! L’ultima era', 'mu')}${big(esc(parola))}${mid('L’avete indovinata in tempo?')}${row(...tasti)}`;
+const ultimaAttesa = () => attendi('Tempo!', 'Si decide se l’ultima parola è buona.');
 // a fine turno; se si sta andando avanti a caso, il pulsante principale pesca un altro gioco
 const again = (t = 'Avanti') =>
   row(

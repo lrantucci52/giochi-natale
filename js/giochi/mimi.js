@@ -2,7 +2,8 @@
 // Uno mima, la sua squadra indovina, le altre controllano. La parola sta sul telefono di chi mima e su quelli delle altre squadre, mai sulla TV.
 // Due modi di giocare (S.mim.m, in partita R.m): 'timer' più parole possibili prima che finisca il tempo, 1 punto l'una;
 // 'crono' una parola per turno, si somma il tempo che ci mettete e vince chi ne ha usato meno. Chi non indovina prende il tempo massimo.
-// R.s: 0 chi mima, 1 conto alla rovescia, 2 si gioca, 3 come è andato il turno, 9 fine. R.usc: { i: parola, e: 'si' | 'no' | 'passo' }.
+// R.s: 0 chi mima, 1 conto alla rovescia, 2 si gioca, 3 come è andato il turno, 9 fine.
+// R.usc: { i: parola, e: 'si' | 'no' | 'passo' | 'tempo' }, u: 1 per l'ultima. R.ult: con il timer, a tempo finito, si chiede com'è andata l'ultima.
 // R.pt: punti, o decimi di secondo con il cronometro. R.giri: turni già fatti da ogni squadra. R.max: tempo massimo in secondi, R.ms: quanto ci hanno messo.
 const mimSquadre = () => S.teams.filter(t => team(t.id).length > 1);
 const mimCrono = (R = S.R) => (R?.g === 'mimi' && R.m ? R.m : S.mim.m) === 'crono';
@@ -45,7 +46,7 @@ const mimDopo = R => {
     .sort((a, b) => mimFatti(R, a) - mimFatti(R, b) || posto(a) - posto(b))[0];
 };
 const mimNuovo = R => {
-  Object.assign(R, { team: mimDopo(R).id, s: 0, usc: [], spin: 1, pre: null, ms: null, nulla: 0, resto: 0, cam: null });
+  Object.assign(R, { team: mimDopo(R).id, s: 0, usc: [], ult: 0, spin: 1, pre: null, ms: null, nulla: 0, resto: 0, cam: null });
   R.q++;
   R.ps = [fair('mimi', team(R.team))];
   R.i = deal('mimi');
@@ -56,7 +57,7 @@ const mimVince = R => {
     m = mimCrono(R) ? Math.min(...v) : Math.max(...v);
   return L.filter(t => (R.pt[t.id] || 0) === m).map(t => t.id);
 };
-const MIM_ESITI = { si: ['Indovinata', 'check'], no: ['Non vale', 'x'], passo: ['Passo', 'chevron-right'] };
+const MIM_ESITI = { si: ['Indovinata', 'check'], no: ['Non vale', 'x'], passo: ['Passo', 'chevron-right'], ...ESITO_TEMPO };
 // una squadra al lato dello schermo: nome, punti, a che punto è e chi c'è. Accesa quella che gioca
 const mimLato = (R, t, vicini) => {
   const su = R.s < 9 ? t.id === R.team : R.w.includes(t.id),
@@ -116,7 +117,7 @@ G.mimi = {
       `La parola appare sul telefono di chi mima e delle altre squadre, che controllano. ${S.mim.r ? 'I rumori si possono fare, le parole no.' : 'Niente parole, niente rumori, neanche muovere le labbra.'}`,
       mimCrono()
         ? 'I tempi si sommano: vince la squadra che ne ha usato di meno.'
-        : 'Ogni parola indovinata è 1 punto. Vince la squadra che ne ha di più.',
+        : 'Ogni parola indovinata è 1 punto, anche l’ultima se la dite allo scadere: a tempo finito si chiede. Vince chi ne ha di più.',
       'Vietato anche indicare le cose nella stanza e disegnare lettere. Se succede si tocca «Non vale» e si passa a un’altra parola.',
       'Sono permessi i gesti di sempre: quante parole sono, film, canzone, «ci siete quasi».',
       '3 punti in classifica a ognuno della squadra che vince.',
@@ -191,6 +192,16 @@ G.mimi = {
         `${cr ? `<div class="tempo"><div class="clock" id="mimT" role="timer">${mimOra(mimPassato(R))}</div>${mid(`Al massimo ${aParole(R.max)}`, 'mu')}</div>` : time()}${mid(`Mima <b>${a}</b>`)}${cr ? '' : big(mimConta(R, 'si') === 1 ? '1 indovinata' : `${mimConta(R, 'si')} indovinate`)}${row(btn('mimE', 'Indovinata', 'ok', 'si'), btn('mimE', 'Non vale', '', 'no'), passi ? btn('mimE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.mimi[p.i].t)}</b>`, 'mu') : ''}`,
       );
     }
+    if (R.ult)
+      return mimCampo(
+        R,
+        ultimaView(
+          tx(R).t,
+          btn('mimE', 'Indovinata', 'ok', 'si'),
+          btn('mimE', 'Non indovinata', '', 'tempo'),
+          btn('mimE', 'Non vale', '', 'no'),
+        ),
+      );
     if (R.s === 3) {
       const u = R.usc.at(-1),
         avanti = btn('mimN', dopo ? 'Avanti' : 'Chi ha vinto?', 'pri');
@@ -201,7 +212,7 @@ G.mimi = {
         );
       return mimCampo(
         R,
-        `${mid(`Tempo! L’ultima era <b>${esc(tx(R).t)}</b>`, 'mu')}${big(punti(mimConta(R, 'si')))}${
+        `${mid(`Tempo! Squadra <b>${N(R.team)}</b>`, 'mu')}${big(punti(mimConta(R, 'si')))}${
           carteUscite(R.usc, TESTI.mimi, MIM_ESITI, 'mimX', 6) || mid('Nessuna parola', 'mu')
         }${avanti}`,
       );
@@ -214,7 +225,7 @@ G.mimi = {
   tel: (R, id) => {
     if (R.s > 3) return null;
     const mia = P(id)?.team === R.team;
-    if (R.s === 3) return attendi(`${mia ? 'Voi' : name(R.team)}: ${mimScritto(R, mimTurno(R))}`, 'Guarda la TV.');
+    if (R.s === 3 && !R.ult) return attendi(`${mia ? 'Voi' : name(R.team)}: ${mimScritto(R, mimTurno(R))}`, 'Guarda la TV.');
     const f = mimPorta(R),
       cr = mimCrono(R);
     if (!f) return null;
@@ -222,9 +233,11 @@ G.mimi = {
     if (!mima && (mia || !T(P(id)?.team)))
       return !mia
         ? null
-        : R.s === 2
-          ? attendi('Indovina!', `Guarda ${name(R.ps[0])} e di’ tutto quello che ti viene in mente.`)
-          : attendi('Indovini tu', `Mima ${name(R.ps[0])}.`);
+        : R.ult
+          ? ultimaAttesa()
+          : R.s === 2
+            ? attendi('Indovina!', `Guarda ${name(R.ps[0])} e di’ tutto quello che ti viene in mente.`)
+            : attendi('Indovini tu', `Mima ${name(R.ps[0])}.`);
     if (R.s < 2)
       return mima
         ? portaPassa(f, id, [R.ps[0]]) ||
@@ -242,15 +255,21 @@ G.mimi = {
     return {
       v: 'parola',
       k: `mm${R.id}.${R.q}.${R.usc.length}`,
-      t: mima ? 'Mima' : `Controlla ${name(R.ps[0])}`,
+      t: R.ult ? 'Tempo! L’hanno indovinata?' : mima ? 'Mima' : `Controlla ${name(R.ps[0])}`,
       w: x.t,
       s: `${MIMI_K[x.k]}, ${n > 1 ? `${n} parole` : 'una parola'}`,
-      b: mima
-        ? [['mimE', 'si', 'Indovinata', 'ok'], ...(passi ? [['mimE', 'passo', passoTesto(passi, 1), '']] : [])]
-        : [
-            ['mimE', 'si', cr ? 'Indovinata, ferma il tempo' : 'Indovinata', 'ok'],
-            ['mimE', 'no', 'Non vale', ''],
-          ],
+      b: R.ult
+        ? [
+            ['mimE', 'si', 'Indovinata', 'ok'],
+            ['mimE', 'tempo', 'Non indovinata', ''],
+            ...(mima ? [] : [['mimE', 'no', 'Non vale', '']]),
+          ]
+        : mima
+          ? [['mimE', 'si', 'Indovinata', 'ok'], ...(passi ? [['mimE', 'passo', passoTesto(passi, 1), '']] : [])]
+          : [
+              ['mimE', 'si', cr ? 'Indovinata, ferma il tempo' : 'Indovinata', 'ok'],
+              ['mimE', 'no', 'Non vale', ''],
+            ],
       ...(mima ? {} : { lib: 1 }),
     };
   },
@@ -267,6 +286,7 @@ G.mimi = {
       beep(880);
     } else {
       R.s = 3;
+      R.ult = mimCrono(R) ? 0 : 1; // con il cronometro, allo scadere è comunque il tempo massimo
       buzz();
     }
   },
@@ -350,21 +370,23 @@ Object.assign(ACT, {
   },
   mimE: e => {
     const R = S.R;
-    if (R.g !== 'mimi' || R.s !== 2 || !MIM_ESITI[e] || (e === 'passo' && !mimPassi(R))) return;
-    R.usc.push({ i: R.i, e });
+    if (R.g !== 'mimi' || !(R.ult ? ['si', 'no', 'tempo'] : R.s === 2 ? ['si', 'no', 'passo'] : []).includes(e)) return;
+    if (e === 'passo' && !mimPassi(R)) return;
+    R.usc.push({ i: R.i, e, u: R.ult });
     if (e === 'si' && mimCrono(R)) {
       R.ms = Math.min(R.max * 10, Math.round(mimPassato(R) / 100));
       basta(R);
       R.s = 3;
       return good();
     }
-    R.i = deal('mimi');
+    if (R.ult) R.ult = 0;
+    else R.i = deal('mimi');
     e === 'si' ? good() : e === 'no' ? buzz() : beep(420, 0.08);
   },
   // correggere a fine turno
   mimX: k => {
     const x = S.R.usc[+k];
-    x.e = altroEsito(MIM_ESITI, x.e);
+    x.e = altroEsito(MIM_ESITI, x);
   },
   mimZ: () => {
     S.R.nulla = S.R.nulla ? 0 : 1;

@@ -112,7 +112,7 @@ REGOLE.tabu = {
     ]],
     ['Punti', [
       'Parola indovinata: 1 punto a voi. Taboo: 1 punto a ognuna delle altre squadre. Il passo non costa niente, se non avete scelto diverso.',
-      'La carta rimasta a metà quando finisce il tempo non conta.',
+      'Quando il tempo finisce si chiede dell’ultima carta, perché può essere stata indovinata allo scadere. Indovinata: 1 punto a voi. Non indovinata: niente, e non conta come passo. Se è scappata una parola vietata è Taboo.',
       'A fine turno le carte appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
     ]],
     ['Chi vince', [
@@ -275,7 +275,8 @@ REGOLE.mimi = {
     ]],
     ['Con il timer', [
       'Appena una parola è indovinata ne arriva un’altra, finché non finisce il tempo.',
-      'Ogni parola indovinata è 1 punto. Quella rimasta a metà non conta.',
+      'Ogni parola indovinata è 1 punto.',
+      'Quando il tempo finisce si chiede dell’ultima parola: se l’avete detta allo scadere vale 1 punto, se no niente.',
       'A fine turno le parole appaiono sulla TV. Se non siete d’accordo su una, toccatela e si corregge.',
     ]],
     ['Con il cronometro', [
@@ -339,6 +340,7 @@ REGOLE.intesa = {
     ]],
     ['Punti', [
       'Giusta: 1 punto in più. Sbagliata: 1 punto in meno, ma mai sotto zero. Passo: niente.',
+      'Quando il tempo finisce si chiede dell’ultima parola: se è stata detta allo scadere è giusta, se non l’ha indovinata non si toglie niente.',
       'A fine turno sulla TV ci sono tutte le parole uscite: se una è segnata male, toccatela e si corregge.',
     ]],
     ['Chi vince', [

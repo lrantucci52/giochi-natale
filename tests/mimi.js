@@ -187,6 +187,7 @@ const T = (n, c, x = '') => {
       S.R.end = Date.now() - 1;
     });
     await fino(() => S.R.s === 3);
+    await p.click('[data-a=mimE][data-v=tempo]');
     await p.screenshot({ path: OUT + 'mim_fine_turno.png' });
     T('a tempo scaduto le parole si vedono', await J(() => S.R.usc.every(x => app.innerText.includes(TESTI.mimi[x.i].t))));
     await p.locator('.tabufine button.no').click();

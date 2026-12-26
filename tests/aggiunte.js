@@ -69,6 +69,7 @@ const T = (n, c, x = '') => {
   await J(() => {
     basta(S.R);
     G.tabu.end(S.R);
+    ACT.tabuE('tempo');
     render();
   });
   await p.click('.tabufine button.no');

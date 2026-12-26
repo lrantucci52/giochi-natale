@@ -128,6 +128,107 @@ const T = (n, c, x = '') => {
   });
   await A.locator('button', { hasText: 'Pronto, via!' }).click();
   T('tornato il telefono si riparte con il tempo che restava', await fino(() => S.R.s === 2 && left() < 60));
+
+  /* l'ultima parola: può essere stata indovinata allo scadere, quindi a tempo finito si chiede sempre */
+  const squadra = () =>
+      J(() => {
+        const R = S.R;
+        R.team = S.people.at(-1).team;
+        R.ps = [S.people.at(-1).id];
+        render();
+      }),
+    scade = async () => {
+      await fino(() => S.R.s === 2);
+      await att(400);
+      await J(() => (S.R.end = Date.now() - 1));
+      return fino(() => S.R.s === 3 && S.R.ult === 1);
+    },
+    tasti = async f => (await f.locator('#m button').allInnerTexts()).join('|'),
+    tocca = (f, t) => f.locator('button', { hasText: t }).click({ timeout: 5000 });
+  for (const [g, avanti] of [
+    ['tabu', 'tabuN'],
+    ['mimi', 'mimN'],
+  ]) {
+    await J(g => ((S.mim.m = 'timer'), start(g), render()), g);
+    await squadra();
+    await tocca(A, 'Pronto, via!');
+    T(g + ': allo scadere si chiede dell’ultima', await scade());
+    await att(500);
+    T(g + ': la domanda è sulla TV, con la parola', (await inTv()) && /indovinata in tempo/.test(await J(() => app.innerText)));
+    T(g + ': sul telefono di chi parla', /^Indovinata\|Non indovinata/.test(await tasti(A)), await tasti(A));
+    await p.screenshot({ path: OUT + `ult_${g}.png` });
+    await A.screenshot({ path: OUT + `ult_${g}_tel.png` });
+    T(g + ': non si va avanti senza risposta', (await p.locator(`[data-a=${avanti}]`).count()) === 0);
+    await tocca(A, 'Non indovinata');
+    T(
+      g + ': non indovinata non dà e non toglie niente',
+      await fino(
+        g => !S.R.ult && S.R.usc.length === 1 && S.R.usc[0].e === 'tempo' && !(g === 'tabu' ? tabuPunti(S.R) : mimTurno(S.R)),
+        g,
+      ),
+    );
+    await att(400);
+    await p.screenshot({ path: OUT + `ult_${g}_fine.png` });
+    await p.click('.tabufine button');
+    T(g + ': si corregge, e diventa indovinata', await J(() => S.R.usc[0].e === 'si'));
+    await p.click('.tabufine button');
+    await p.click('.tabufine button');
+    T(g + ': mai un passo', await J(() => S.R.usc[0].e === 'tempo'));
+    await p.click(`[data-a=${avanti}]`);
+    T(g + ': poi si va avanti', await J(() => S.R.s === 0 && !S.R.ult && !S.R.usc.length));
+    // dal computer, e con l'altra squadra che controlla senza telefono
+    await squadra();
+    await tocca(A, 'Pronto, via!');
+    await scade();
+    if (g === 'tabu') {
+      T('Taboo: anche allo scadere, dal computer', (await p.locator('[data-a=tabuE][data-v=no]').count()) === 1);
+      await p.click('[data-a=qui]');
+      await p.click('[data-a=tabuE][data-v=no]');
+      T('Taboo: punto agli altri', await J(() => S.R.usc[0].e === 'no' && tabuAltri(S.R) === 1 && !S.R.ult));
+    } else {
+      await p.click('[data-a=mimE][data-v=si]');
+      T('Mimi: dal computer, 1 punto', await J(() => mimTurno(S.R) === 1 && !S.R.ult));
+    }
+  }
+  T(
+    'Mimi con il cronometro non lo chiede: è comunque il tempo massimo',
+    await J(() => {
+      S.mim.m = 'crono';
+      start('mimi');
+      S.R.s = 2;
+      G.mimi.end(S.R);
+      render();
+      const r = S.R.s === 3 && !S.R.ult;
+      S.mim.m = 'timer';
+      return r;
+    }),
+  );
+  await J(() => {
+    S.sec = 45;
+    S.teams = [];
+    S.people.forEach(x => (x.team = null));
+    S.tab.intesa = [];
+    start('intesa');
+    S.R.ps = [S.people.at(-1).id, 'p1', 'p2'];
+    render();
+  });
+  await tocca(A, 'Pronto, via!');
+  T('Intesa: allo scadere si chiede dell’ultima', await scade());
+  await att(500);
+  await p.screenshot({ path: OUT + 'ult_intesa.png' });
+  await A.screenshot({ path: OUT + 'ult_intesa_tel.png' });
+  T('Intesa: la segna chi suggerisce', /^Giusta\|Non indovinata\|Sbagliata/.test(await tasti(A)), await tasti(A));
+  await tocca(A, 'Giusta');
+  T(
+    'Intesa: il punto entra anche nella tabella',
+    await fino(() => !S.R.ult && S.R.n === 1 && S.tab.intesa.at(-1).n === 1 && S.tab.intesa.length === 1),
+  );
+  await p.click('.tabufine button');
+  await p.click('.tabufine button');
+  T(
+    'Intesa: corretta in non indovinata, zero punti',
+    await J(() => S.R.usc[0].e === 'tempo' && S.R.n === 0 && S.tab.intesa.at(-1).n === 0),
+  );
   await b.close();
   console.log(`taboo: ${ok} giuste, errori ${L.err.length}`);
   process.exit(L.err.length ? 1 : 0);

@@ -117,7 +117,7 @@ const GUIDA = {
   ],
   mimi: [
     'Uno mima, senza parlare. La parola sta sul suo telefono e su quello di chi controlla.',
-    'TV: Finito il tempo si contano le parole indovinate. Poi tocca all’altra squadra.',
+    'TV: Finito il tempo si chiede anche dell’ultima parola. Poi tocca all’altra squadra.',
   ],
   intesa: [
     'In due vedono la parola e fanno una domanda insieme, una parola a testa.',
