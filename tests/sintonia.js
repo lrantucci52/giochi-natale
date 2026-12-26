@@ -246,6 +246,7 @@ const coperto = async b => {
     vedo = () => J(() => !!document.querySelector('.qbers') || app.innerHTML.includes('qv4')),
     foto = k => p.screenshot({ path: `${OUT}/c${k}.png` });
   await J(() => (apri('sintonia'), render()));
+  T('il tempo si sceglie prima', await J(() => G.sintonia.opz().some(x => x[0] === 'Quanto resta scoperto')));
   T('senza telefoni si può partire', await J(() => !/Serve un telefono/.test(app.innerText) && /si girano/.test(app.innerText)));
   await J(() => (partenza('sintonia'), render()));
   await foto(0);
@@ -289,6 +290,31 @@ const coperto = async b => {
   await p.reload();
   await p.waitForFunction(() => typeof S === 'object' && S.view === 'game');
   T('dopo una ricarica resta coperto', !(await vedo()) && (await J(() => S.R.occhi === 3)));
+  // senza tempo: resta finché non lo copre chi guarda. E vale il tempo scelto
+  await J(() => {
+    S.sin.vedi = 0;
+    start('sintonia');
+    ACT.sinVia();
+    ACT.sinCop(String(S.R.due[0]));
+    ACT.sinMostra();
+    G.sintonia.end(S.R);
+    render();
+  });
+  await att(2500);
+  T('senza tempo resta scoperto', (await vedo()) && (await J(() => !S.R.end && !document.querySelector('#clock'))));
+  await foto(8);
+  await L.premi(p, 'sinCopri');
+  T('e si copre con «Pronto»', !(await vedo()) && (await J(() => S.R.occhi === 3)));
+  await J(() => {
+    S.sin.vedi = 15;
+    start('sintonia');
+    ACT.sinVia();
+    ACT.sinCop(String(S.R.due[0]));
+    ACT.sinMostra();
+    G.sintonia.end(S.R);
+  });
+  T('quindici secondi', await J(() => left() === 15));
+  await J(() => (ACT.sinCopri(), render()));
   await L.premi(p, 'sinDetta');
   T('poi si sposta la lancetta', await J(() => S.R.s === 3 && /Trascinate/.test(app.innerText)));
   await J(() => (ACT.sinNulla(), render()));
@@ -328,10 +354,11 @@ const coperto = async b => {
     await K(() => Object.values(S.turns.sintonia).filter(x => x === 1).length === 1),
     await K(() => S.turns.sintonia),
   );
-  await K(() => ((S.sin.dove = 'tv'), start('sintonia'), render()));
+  T('con i telefoni quel tempo non si chiede', await K(() => !G.sintonia.opz().some(x => x[0] === 'Quanto resta scoperto')));
+  await K(() => ((S.sin.dove = 'tv'), (S.sin.vedi = 0), start('sintonia'), render()));
   const da = await di(() => name(S.R.ps[0])),
     altri = tel.filter(f => f !== da);
-  await da.click('text=Pronto');
+  await da.click('button:has-text("Pronto")');
   await da.locator('.coppie button').first().click();
   await da.waitForFunction(() => /Fai girare tutti/.test(m.innerText));
   await altri[0].waitForFunction(() => /Girati!/.test(m.innerText));
@@ -344,7 +371,7 @@ const coperto = async b => {
     'il bersaglio non va su nessun telefono',
     await K(() => !JSON.stringify(Object.keys(S.phones).map(t => Tel.schermo(t))).includes('"bt"')),
   );
-  await da.click('text=Visto, copri');
+  await da.click('button:has-text("Pronto, copri")');
   await altri[0].waitForFunction(() => /Puoi guardare/.test(m.innerText));
   T('coperto dal telefono', await K(() => !document.querySelector('.qbers')));
   await da.waitForFunction(() => schermo.f === 'indizio');

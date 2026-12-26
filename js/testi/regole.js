@@ -191,6 +191,7 @@ REGOLE.sintonia = {
       'Si fanno le squadre. Quale comincia lo decide il caso: parte da 0 punti, le altre da 1.',
       'Il bersaglio lo vede solo chi dà l’indizio, sul suo telefono: nessuno deve stare di spalle alla TV.',
       'Senza telefoni, o se lo scegliete prima di iniziare, il bersaglio appare sulla TV per 8 secondi mentre gli altri si girano. Poi si copre e tutti tornano a guardare.',
+      'Quegli 8 secondi si possono cambiare o togliere. Senza tempo il bersaglio lo copre chi dà l’indizio, quando è pronto.',
     ]],
     ['L’indizio', [
       'A ogni turno, in ogni squadra, l’indizio lo dà una persona diversa. La propone il gioco, ma prima di cominciare un compagno può toccare «Lo do io l’indizio» sul telefono, oppure si cambia dalla TV.',
@@ -241,7 +242,8 @@ REGOLE.sintonia = {
     { t: 'Si vince a', s: 'Quanti punti servono per finire la partita: 10 è la regola ufficiale, 5 per una partita veloce, 15 per una lunga.' },
     { t: 'Quante coppie', s: 'Solo giocando tutti insieme: quante coppie si giocano. 7 è la regola ufficiale.' },
     { t: 'Sinistra o destra', o: [['Sì', 'le altre squadre scelgono da che parte è il centro, per 1 punto'], ['No', 'le altre squadre guardano e basta']] },
-    { t: 'Dove si vede il bersaglio', o: [['Sul telefono', 'solo su quello di chi dà l’indizio, e nessuno si gira'], ['Sulla TV', 'per 8 secondi, mentre gli altri si girano, poi si copre']] },
+    { t: 'Dove si vede il bersaglio', o: [['Sul telefono', 'solo su quello di chi dà l’indizio, e nessuno si gira'], ['Sulla TV', 'per qualche secondo, mentre gli altri si girano, poi si copre']] },
+    { t: 'Quanto resta scoperto', s: 'Solo quando il bersaglio si vede sulla TV: 5, 8 o 15 secondi, oppure senza tempo, e lo copre chi dà l’indizio quando è pronto.' },
     { t: 'Rimonta', o: [['Sì', 'chi fa centro e resta dietro gioca subito un altro turno'], ['No', 'un turno a testa, sempre']] },
     { t: 'Bersaglio', o: [['Largo', 'più facile da prendere'], ['Normale', 'la misura di sempre'], ['Stretto', 'per chi si conosce bene']] },
     { t: 'Tempo', s: 'Quanto può parlarne la squadra prima di fermare la lancetta. Di partenza non c’è limite, come nel gioco ufficiale.' },
