@@ -3,6 +3,7 @@
 // Ogni azione è una funzione del tempo: da u secondi si ricava dove sono palla e giocatori, quindi si può riprendere da qualunque punto.
 // Campo.box resta sempre lo stesso anche se la pagina si ridisegna. Senza 3D, o con le animazioni ridotte, lo stesso campo visto dall'alto.
 const MINUTI = 9, // quanti minuti di partita passano in un secondo, tra un'azione e l'altra
+  MINUTI_TANTE = 5, // e con sei partite o più, quando i gol sono tanti
   TIRO = 2.8, // quando la palla arriva: si sa com'è finita
   SALE = 2.8, // quanto dura la salita da centrocampo, prima dell'azione vera (u = 0)
   STACCO = -1, // sul rigore: quando si passa dal fallo al dischetto
@@ -411,21 +412,22 @@ const Campo = {
     if (Campo.att < 0) return;
     // dopo il gol R.e è già avanti, ma l'azione in corso resta la sua finché non finisce l'esultanza
     const x = Campo.u == null ? R.via.slice(R.e).find(x => !x.f) : Campo.x,
+      passo = schTante(R) ? MINUTI_TANTE : MINUTI,
       nome = (e, l) => [R.m[e.k].c, R.m[e.k].o][l ?? e.l];
     if (Campo.u == null || Campo.u < 0) {
       // il tempo corre anche mentre si sale: arriva al minuto giusto quando comincia l'azione
-      Campo.min = Math.min(Campo.min + dt * MINUTI, x && (Campo.u != null || Campo.min < x.t) ? x.t : 99);
+      Campo.min = Math.min(Campo.min + dt * passo, x && (Campo.u != null || Campo.min < x.t) ? x.t : 99);
       const y = R.via[R.e];
       if (y?.f && Campo.min >= y.t) {
         // gol da un altro campo: lo dice la telecronaca e si accende la scheda
         R.e++;
-        Campo.dici(`Gol anche per ${nome(y)}: ${schPunteggio(R, y.k).join('-')} con ${nome(y, 1 - y.l)}`);
+        Campo.dici(`Gol anche per ${nome(y)}: ${schPunteggio(R, y.k).join('\u2060-\u2060')} con ${nome(y, 1 - y.l)}`);
         boato(0.9, 0.12);
         return Campo.segnato(y);
       }
     }
     if (Campo.u == null) {
-      if (x && Campo.min >= x.t - SALE * MINUTI && Campo.att > 0.5) {
+      if (x && Campo.min >= x.t - SALE * passo && Campo.att > 0.5) {
         const A = camAzione(x);
         Object.assign(Campo, { x, A, u: A.da, esito: 0, calcio: 0, fallo: 0, cambio: 0 });
         Campo.dici(`${nome(x)} attacca${x.t > 84 ? ', ultimi minuti' : ''}`);

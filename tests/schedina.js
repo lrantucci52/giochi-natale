@@ -63,7 +63,7 @@ const SOLO = process.env.SOLO;
     S.people = [];
     for (const n of ['A', 'B', 'C']) entra(n, false);
     for (let i = 0; i < 1500; i++) {
-      const R = { m: Array.from({ length: 3 + (i % 3) }, () => schPartita({ t: 'a', c: 0 }, { t: 'b', c: 1 })) };
+      const R = { m: Array.from({ length: [4, 6, 8, 10][i % 4] }, () => schPartita({ t: 'a', c: 0 }, { t: 'b', c: 1 })) };
       R.m.forEach(m => (m.ris = schRisultato(m.l)));
       R.via = schCopione(R);
       R.m.forEach((m, k) => {
@@ -74,7 +74,10 @@ const SOLO = process.env.SOLO;
       if (R.via.some(x => x.t < 1 || x.t > 94 || (x.f && x.e !== 'gol'))) no.push('minuto o azione');
       const mostrate = R.via.filter(x => !x.f);
       max = Math.max(max, mostrate.length);
-      dura = Math.max(dura, 94 / MINUTI + mostrate.reduce((a, x) => a + DURA[x.e] + SALE + 1.1 + (x.r ? FALLO : 0), 0));
+      dura = Math.max(
+        dura,
+        94 / (schTante(R) ? MINUTI_TANTE : MINUTI) + mostrate.reduce((a, x) => a + DURA[x.e] + SALE + 1.1 + (x.r ? FALLO : 0), 0),
+      );
       for (const x of mostrate.slice(0, 3)) {
         const A = camAzione(x);
         let prima = null;
@@ -115,7 +118,7 @@ const SOLO = process.env.SOLO;
       Campo.muovi = () => {};
       for (const n of ['A', 'B', 'C', 'D']) entra(n, false);
       for (let i = 0; i < 40; i++) {
-        S.sch = { n: 1, p: 3 + (i % 3), b: 'perde' };
+        S.sch = { n: 1, p: [4, 6, 8, 10][i % 4], b: 'perde' };
         start('schedina');
         for (const p of chiVota(S.R.b)) S.R.b.v[p] = G.schedina.finta(S.R);
         chiudiVoto();
@@ -319,6 +322,32 @@ const SOLO = process.env.SOLO;
       await J(() => S.R.q === 1 && S.R.s === 'punta' && S.R.b && Object.values(S.R.pt).some(Boolean)),
     );
     T('sul telefono la schedina nuova è vuota', await F[0].waitForSelector('text=Giornata 2 di 3', { timeout: 6000 }).then(async () => !(await F[0].locator('.segnisch [aria-pressed=true]').count()))); // prettier-ignore
+    /* DIECI PARTITE: sul telefono le altre giocate si aprono con +7, a voce si toccano cinque per volta */
+    await J(() => {
+      window.__prima = [S.R, S.sch];
+      S.sch = { n: 1, p: 10, b: 'no' };
+      start('schedina');
+      render({});
+    });
+    await F[1].waitForFunction(() => document.querySelectorAll('.partsch').length === 10);
+    await L.att(600);
+    T('dieci partite, venti squadre diverse', await J(() => new Set(S.R.m.flatMap(m => [m.c, m.o])).size === 20));
+    T('nel telefono stretto ci stanno', await F[1].evaluate(() => document.documentElement.scrollWidth <= 320));
+    const nona = F[1].locator('.partsch').nth(8);
+    T('all’inizio si vedono 1 X 2 e +7', (await nona.locator('button').count()) === 4);
+    await nona.locator('.altresch').click();
+    await nona.locator('button').nth(9).click(); // Over 2,5
+    await F[1].click('.fondosch .btn');
+    T('la giocata sulla nona arriva', await fino(() => S.R.b?.v[S.people[1].id]?.join() === ',,,,,,,,O,'));
+    T('sulla TV cinque partite per volta', (await p.locator('.schpart').count()) === 5);
+    await p.locator('[data-a=schG]').nth(1).click();
+    await p.locator('.schpart').nth(4).locator('[data-a=schP]').nth(0).click();
+    await p.click('[data-a=schOk]');
+    T('a voce si gioca anche la decima', await J(() => S.R.b.v[S.people[2].id]?.join() === ',,,,,,,,,1' && S.R.pag === 0));
+    await J(() => {
+      [S.R, S.sch] = window.__prima;
+      render({});
+    });
     /* NESSUNO GIOCA, poi si finisce prima */
     await J(() => {
       chiudiVoto();
@@ -343,19 +372,27 @@ const SOLO = process.env.SOLO;
       [1920, 1080],
       [1366, 768],
     ])
-      for (const [n, persone] of [
-        [3, 4],
+      for (const [n, persone, telefoni] of [
+        [4, 4],
         [4, 7],
         [4, 8],
         [4, 10],
-        [5, 10],
-        [5, 30],
+        [4, 10, 1],
+        [6, 10],
+        [6, 30, 1],
+        [8, 10],
+        [8, 30, 1],
+        [10, 10],
+        [10, 10, 1],
+        [10, 30],
+        [10, 30, 1],
       ]) {
         await p.setViewportSize({ width: w, height: h });
         const m = await J(
-          ([n, persone]) => {
+          ([n, persone, telefoni]) => {
             while (S.people.length < persone)
               entra(['Massimiliano', 'Pier Alessandro', 'Persona'][S.people.length % 3] + ' ' + S.people.length, false);
+            S.people.forEach(x => (x.tel = telefoni ? 'finto' : null));
             S.sch = { n: 3, p: n, b: 'perde' };
             start('schedina');
             render({});
@@ -364,10 +401,19 @@ const SOLO = process.env.SOLO;
                 const e = document.scrollingElement;
                 if (e.scrollHeight > innerHeight + 1) r.push(`${d} alta ${e.scrollHeight}`);
                 for (const x of app.querySelectorAll('.schq > *,.sqd2 > *,.schsx > *'))
-                  if (x.scrollWidth > x.clientWidth + 2)
+                  if (x.scrollWidth > x.clientWidth + 2 && getComputedStyle(x).textOverflow !== 'ellipsis')
                     r.push(`${d}: «${x.innerText.slice(0, 30)}» ${x.scrollWidth}>${x.clientWidth}`);
               };
             alta('punta');
+            if (telefoni) {
+              // più della metà ha giocato: parte il tempo
+              S.R.b.corre = 1;
+              clock(20);
+              render({});
+              alta('punta, con il tempo');
+              basta(S.R);
+              S.R.b.corre = 0;
+            }
             // il caso peggiore: quote a due cifre, e ogni casella giocata da tanti
             S.R.m.forEach(m => (m.q[2] = 48.88));
 
@@ -402,9 +448,13 @@ const SOLO = process.env.SOLO;
             }
             return [...new Set(r)];
           },
-          [n, persone],
+          [n, persone, telefoni],
         );
-        T(`${w}×${h}, ${n} partite, ${persone} persone: tutto in vista`, !m.length, m.slice(0, 4).join(' | '));
+        T(
+          `${w}×${h}, ${n} partite, ${persone} persone${telefoni ? ' con il telefono' : ''}: tutto in vista`,
+          !m.length,
+          m.slice(0, 4).join(' | '),
+        );
         if (persone > 9) {
           await J(() => {
             S.R.gio = __foto;

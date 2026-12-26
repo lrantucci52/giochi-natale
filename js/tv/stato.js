@@ -92,7 +92,7 @@ const fresh = () => ({
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
-  sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere, chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
+  sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere (4, 6, 8 o 10), chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
   rn: { n: 10, b: 'zero' }, // Ruotone: quanti giri, chi beve: chi resta a 'zero', al 'bonus' chi non ci aveva puntato, 'no' nessuno
   // Slot: ognuno il suo giro ('uno') o uno per tutti ('tutti'), quanti giri in ognuno dei due modi (t, n), chi beve:
   slot: { m: 'uno', t: 3, n: 10, b: 'secco' }, // chi resta a 'secco', al 'tris' chi non ce l'ha, 'no' nessuno
