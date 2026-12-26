@@ -45,6 +45,13 @@ const ovvSana = R => {
   const d = R.d,
     c = (t, i) => (ovvL(R, t).includes(i) ? i : ovvDopo(R, t, i));
   if (d && ['sfida', 'scegli', 'gioca', 'furto'].includes(R.s)) {
+    // era il turno di una squadra che non c’è più: domanda nuova, e questa non conta
+    if ([d.primo, d.tur, d.vin, d.sq, ...(d.ladri || [])].some(t => t && !R.sq.includes(t))) {
+      basta(R);
+      R.n--;
+      ovvNuova(R);
+      return true;
+    }
     for (const t of R.sq) d.sf[t] = c(t, d.sf[t]);
     if (d.sq && d.chi) d.chi = R.ora[d.sq] = c(d.sq, d.chi);
   }
@@ -670,8 +677,10 @@ Object.assign(ACT, {
     const R = S.R;
     if (R.g !== 'ovvia' || !R.ann || !R.d || R.fin) return;
     Object.assign(R, JSON.parse(R.ann), { ann: null });
+    R.d.scade = 0; // il tempo riparte, anche se quando è stata segnata era già scaduto
     R.mosse++;
     basta(R);
+    ovvSana(R);
     if (R.s !== 'esito') ovvTempo(R, R.s === 'furto' ? 2 : 1);
   },
   ovvG: v => {

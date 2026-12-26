@@ -328,6 +328,32 @@ const T = (n, c, x = '') => {
   await dice(1);
   R = await giu();
   T('e prende tutto chi ci riesce', R.d.vince === q1 && R.pt[q1] > 0 && !R.pt[q2]);
+  // annullare una risposta segnata a tempo scaduto: il tempo riparte e si vede
+  await J(() => (ACT.ovvA(), render()));
+  await premi(p, 'ovvP', q2);
+  await J(() => (G.ovvia.end(S.R), render()));
+  await dice(-1);
+  await J(() => (ACT.ovvU(), render()));
+  T(
+    'annullando a tempo scaduto il tempo riparte',
+    await J(() => !S.R.d.scade && !!S.R.end && !document.body.innerText.includes('Tempo! Decide')),
+  );
+  // la squadra di turno sparisce a metà domanda: domanda nuova, i punti restano
+  await J(() => {
+    window.__n = S.R.n;
+    window.__pt = S.R.pt[S.R.sq[1]];
+    const via = S.R.d.tur;
+    ACT.teamX ? ACT.teamX(via) : (S.teams = S.teams.filter(t => t.id !== via));
+    S.people.forEach(q => q.team === via && (q.team = S.teams[0].id));
+    fixup();
+    render();
+  });
+  R = await giu();
+  T(
+    'se sparisce la squadra di turno, domanda nuova',
+    R.g === 'ovvia' && R.sq.length === 2 && !R.d.tur && Object.keys(R.d.sf).length === 2,
+    R.d,
+  );
   // serata soft a metà partita
   await J(() => {
     ACT.ovvA();
