@@ -211,8 +211,9 @@ const rnChi = R => {
     max = 10,
     tanti = L.length > 5, // su due colonne le scritte sono corte
     stato = i => {
-      if (R.s === 'pacchi') return i in R.b.v ? `pacco ${R.b.v[i] + 1}` : tanti ? '' : 'sceglie…';
-      if (R.s === 'apre') return `pacco ${R.sc[i] + 1}`;
+      // in tanti il volto sta già sotto il pacco scelto: qui serve spazio per il nome
+      if (R.s === 'pacchi') return i in R.b.v ? (tanti ? '✓' : `pacco ${R.b.v[i] + 1}`) : tanti ? '' : 'sceglie…';
+      if (R.s === 'apre') return tanti ? '' : `pacco ${R.sc[i] + 1}`;
       if (i in R.cash) return tanti ? `×${R.cash[i]}` : `sceso con ${Ruotone.numero(R.cash[i] * R.gio[i][s])}`;
       if (R.s === 'volo') return i in R.b.v ? (tanti ? '✓' : 'ha deciso') : tanti ? '' : 'decide…';
       return R.s === 'vola' && !tanti ? 'a bordo' : '';
@@ -338,7 +339,7 @@ G.ruotone = {
     if (R.b.type === 'rnP') return rnd(15);
     if (R.b.type === 'rnS') return rnd(2);
     const v = rnVuota();
-    for (let n = 1 + rnd(3); n--;) v[rnd(7)] += 10;
+    for (let n = 1 + rnd(3); n--; ) v[rnd(7)] += 10;
     return Ruotone.somma(v) <= rnHa(R, i) ? v : rnVuota().map((_, k) => (k ? 0 : 10));
   },
   // un bonus è un posto a parte: la sua scena sta dietro a tutta la pagina
