@@ -103,7 +103,9 @@ ne basta uno acceso. I messaggi sono cifrati con il codice del QR; in più ogni 
 non li può leggere nessun altro telefono. La TV comanda: tiene lo stato, manda a ogni telefono solo quello che deve vedere,
 e ripete finché il telefono non conferma. Se i server non rispondono si gioca comunque dalla TV.
 
-Persone, punti e partite restano nel browser del computer: ricaricare la pagina non fa perdere niente.
+Persone, punti e partite restano nel browser che fa da TV: ricaricare la pagina non fa perdere niente. Se si cambia schermo, ogni
+telefono ha una copia di persone, punti e squadre (mai segreti): inquadra il codice nuovo e la riporta (`js/tv/riporta.js`).
+Se la TV resta senza rete lo dice e riparte da sola (`js/tv/fuori-rete.js`).
 
 ## Prove
 
@@ -116,7 +118,8 @@ node tests/server.js                         tenerlo acceso per le prove qui sot
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;
                                              VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro;
-                                             COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica)
+                                             COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica;
+                                             SCOMPIGLIO=1 gente che entra, esce, ricarica e tocca due volte; MEMORIA=1 quanto pesa la serata)
 node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone
@@ -175,6 +178,7 @@ node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.j
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/velocita.js                       tempi di apertura e di disegno su computer e telefoni lenti, animazioni, memoria
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
+node tests/riporta.js · fuori-rete.js        la serata su un altro schermo; la TV senza rete
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono
