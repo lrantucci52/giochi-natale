@@ -1125,7 +1125,7 @@ REGOLE.russa = {
   ],
   scelte: [
     { t: 'Il tamburo', o: [['6', 'come una rivoltella vera'], ['8', 'i turni a vuoto sono di più'], ['10', 'la tensione sale piano']] },
-    { t: 'I proiettili', s: 'Quanti se ne mettono ogni volta che si ricarica.', o: [['1', 'la versione classica'], ['2', 'il doppio del rischio'], ['3', 'con 6 colpi è metà e metà'], ['4', 'si esce in fretta'], ['5', 'con 6 colpi se ne salva solo uno']] },
+    { t: 'I proiettili', s: 'Quanti se ne mettono ogni volta che si ricarica.', o: [['1', 'la versione classica'], ['2', 'il doppio del rischio'], ['3', 'con 6 colpi è metà e metà'], ['4', 'si esce in fretta'], ['5', 'con 6 colpi uno solo è a vuoto']] },
     { t: 'Si gioca', s: 'In più di 14 è già scelto A colpi, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A colpi', 'non esce nessuno, vince chi ne prende meno']] },
     { t: 'Vite', s: 'Quanti colpi puoi prendere prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo colpo sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
     { t: 'Quanti colpi', s: 'Solo quando si gioca A colpi: quanti devono partirne prima della fine.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['12', 'una partita lunga']] },

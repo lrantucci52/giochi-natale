@@ -201,7 +201,7 @@ TESTI.tabu = [
   {"t": "Shrek", "v": ["Orco", "Verde", "Ciuchino", "Fiona", "Palude"], "l": "s", "f": 1},
   {"t": "Batman", "v": ["Pipistrello", "Joker", "Robin", "Supereroe", "Nero"], "l": "s", "f": 1},
   {"t": "Maria De Filippi", "v": ["Uomini e donne", "Amici", "Costanzo", "Canale 5", "Tronisti"], "l": "s", "f": 1},
-  {"t": "Gerry Scotti", "v": ["Milionario", "Conduttore", "Canale 5", "Risposta", "Caduta libera"], "l": "s", "f": 1},
+  {"t": "Gerry Scotti", "v": ["Milionario", "Conduttore", "Canale 5", "Risposta", "Ruota"], "l": "s", "f": 1},
   {"t": "Papa", "v": ["Vaticano", "Roma", "Chiesa", "Bianco", "Fumata"], "l": "s", "f": 1},
   {"t": "Fantozzi", "v": ["Ragioniere", "Villaggio", "Megadirettore", "Ufficio", "Sfortunato"], "l": "s", "f": 1},
   {"t": "Alberto Angela", "v": ["Documentario", "Piero", "Storia", "Figlio", "Rai"], "l": "s", "f": 2},
