@@ -6,10 +6,11 @@ const IPPO_LUCE = {
   giorno: {
     alto: '#5b9bd8',
     basso: '#dcebf7',
-    neve: '#ccd8e6',
+    neve: '#c3d1e2',
     cime: '#b9cbe0',
     luce: { sole: [0.86, 0.79, 0.68], cielo: [0.34, 0.39, 0.47], terra: [0.24, 0.26, 0.31] },
     buio: 0.5,
+    soffio: [1, 1, 1],
   },
   sera: {
     alto: '#0d1430',
@@ -18,6 +19,7 @@ const IPPO_LUCE = {
     cime: '#8597c4',
     luce: { sole: [0.66, 0.62, 0.56], cielo: [0.13, 0.16, 0.26], terra: [0.09, 0.1, 0.16] },
     buio: 0.6,
+    soffio: [0.82, 0.86, 0.97],
   },
 };
 /* IL FOGLIO, 1024 × 1024: la neve battuta, i numeri, il traguardo, i cartelloni */
@@ -28,20 +30,20 @@ const ippoFoglio = () => {
   c.width = c.height = 1024;
   // neve battuta: le strisce della macchina, più chiare e più scure ogni tre metri, e le impronte
   for (let i = 0; i < 4; i++) {
-    x.fillStyle = i % 2 ? '#eef4fb' : '#dfe8f3';
+    x.fillStyle = i % 2 ? '#d3dfec' : '#c2d1e2';
     x.fillRect(i * 256, 0, 257, 512);
   }
   for (let i = 0; i < 128; i++) {
-    x.fillStyle = i % 2 ? '#c3d2e640' : '#ffffff50';
+    x.fillStyle = i % 2 ? '#9fb4cf38' : '#ffffff30';
     x.fillRect(0, i * 4, 1024, 2);
   }
   for (let i = 0; i < 900; i++) {
     const [a, b, r] = [dado() * 1024, dado() * 512, 3 + dado() * 4];
-    x.fillStyle = '#8fa5c238';
+    x.fillStyle = '#6f8bb040';
     x.beginPath();
     x.ellipse(a, b, r * 1.5, r * 0.7, 0, 0, 7);
     x.fill();
-    x.fillStyle = '#ffffff70';
+    x.fillStyle = '#ffffff60';
     x.beginPath();
     x.ellipse(a - r * 1.2, b, r, r * 0.6, 0, 0, 7);
     x.fill();
@@ -238,7 +240,8 @@ const ippoForme = s => {
   s.foglio(ippoFoglio());
   return Object.fromEntries(
     Object.entries({
-      cavallo: cavPelle(),
+      cavallo: cavPelle(senzaVetro ? 0.7 : 1),
+      cavalloOmbra: cavPelle(0.55),
       numero: cavNumeroForma(),
       piano: Forma.piano(0.5),
       disco: Forma.tubo([[-1, 0, 0.01], [-0.9, 0, 0.3], [0, 0, 0.5], [0.9, 0, 0.3], [1, 0, 0.01]], [1, 1, 1, 1], { giri: 14, passi: 8 }), // prettier-ignore
@@ -259,7 +262,7 @@ const ippoForme = s => {
 };
 /* Tutto quello che non è un cavallo, intorno al punto x dove guarda la ripresa. n quanti cavalli, L dov’è il traguardo, t i secondi dal via,
    salta quanto salta il pubblico, vede quanto si vede di largo, poco = TV lenta: solo l’essenziale */
-const ippoFermo = (F, { x, n, L, t, ora, salta, vede, luce, poco }) => {
+const ippoFermo = (F, { x, n, L, t, ora, salta, vede, a, luce, poco }) => {
   const cose = [],
     mezza = (n * CORSIA) / 2,
     bordo = -mezza - 0.45,
@@ -285,6 +288,18 @@ const ippoFermo = (F, { x, n, L, t, ora, salta, vede, luce, poco }) => {
     }
     if (!poco) metti(F.bandiera, [X, 0, bordo - 0.95], [1, 1, 1], CAV_COLORI[((i % 8) + 8) % 8]);
   });
+  // quando la ripresa guarda indietro lungo la pista si vedono il bosco dall’altra parte e le montagne in fondo
+  if (a > 0.36 && !poco) {
+    const gira = (g, p) => Mat.da(Mat.giro([0, 1, 0], g), p);
+    ripeti(
+      IPPO.bosco,
+      58,
+      X => X < x && cose.push({ f: F.bosco, m: gira(Math.PI, [X, -0.03, mezza + 15]), piatto: 1, lucido: 0.05 }),
+    );
+    for (const z of [-0.5, 0.5])
+      cose.push({ f: F.cime, m: gira(Math.PI / 2, [x - 78, -1.5, z * IPPO.cime]), piatto: 1, lucido: 0.05 });
+    if (x < 30) cose.push({ f: F.bosco, m: gira(Math.PI / 2, [-26, -0.03, 6]), piatto: 1, lucido: 0.05 });
+  }
   // le tribune, alla partenza e sul rettilineo d’arrivo
   for (const X of [-1.5, -0.5, 0.5].map(i => i * ST_PEZZO).concat([-3, -2, -1, 0, 1].map(i => L + 4 + i * ST_PEZZO))) {
     if (Math.abs(X - x) > vede + 16) continue;

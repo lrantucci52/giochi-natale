@@ -27,10 +27,10 @@ const CO = { tronco: 0, bacino: 1, collo: 2, gola: 3, testa: 4, coda: 5, codina:
   };
 const CAV_LATO = 0.125; // quanto le zampe stanno lontane dal centro
 /* LA PELLE. I colori: 1 il manto; -1 la casacca, -2 criniera, coda e zampe, -3 le balzane e la stella, -4 le maniche e il berretto */
-const cavPelle = () => {
+// quanto è fitta: 1 da vicino, meno per l’ombra e per le TV; 0 solo i pezzi, per il disegno piatto qui sotto
+const cavPezzi = fitto => {
   const [casacca, crini, bianche, maniche] = [-1, -2, -3, -4].map(n => [1, 1, 1, n]),
     manto = [0.01, 0.006, 0.005, 1],
-    ombra = [0.01, 0.006, 0.005, 0.78], // pancia e interno delle zampe, un po’ più scuri
     muso = [0.03, 0.022, 0.02, 0.35],
     nero = [0.012, 0.011, 0.012, 0],
     cuoio = [0.09, 0.035, 0.015, 0],
@@ -38,9 +38,20 @@ const cavPelle = () => {
     pelle = [0.62, 0.34, 0.22, 0],
     zoccolo = [0.05, 0.04, 0.035, 0],
     L = [],
-    carne = (...a) => L.push(Forma.carne(...a)),
+    meno = (n, minimo) => Math.max(minimo, Math.round(n * fitto)),
+    carne = (anelli, ossa, col, o = {}) =>
+      L.push(
+        !fitto
+          ? { anelli, ossa, col }
+          : Forma.carne(anelli, ossa, col, {
+              ...o,
+              giri: meno(o.giri || 12, 4),
+              passi: meno(o.passi || anelli.length * 2, Math.min(o.passi || 4, anelli.length - 1)),
+            }),
+      ),
     palla = ([x, y, z], r, col, osso, k = 8, [sx, sy, sz] = [1, 1, 1]) => {
-      const f = Forma.palla([0, 0, 0], r, col, k);
+      if (!fitto) return void L.push({ palla: [x, y, z, r], ossa: [osso], col });
+      const f = Forma.palla([0, 0, 0], r, col, meno(k, 4));
       for (let i = 0; i < f.p.length; i += 3) {
         f.p[i] = f.p[i] * sx + x;
         f.p[i + 1] = f.p[i + 1] * sy + y;
@@ -423,8 +434,9 @@ const cavPelle = () => {
     nero,
     { giri: 5, passi: 3 },
   );
-  return Forma.insieme(...L);
+  return L;
 };
+const cavPelle = (fitto = 1) => Forma.insieme(...cavPezzi(fitto));
 // il numero sulla gualdrappa, dal lato di chi guarda: un pezzo di foglio appoggiato sul fianco
 const cavNumeroForma = () =>
   Forma.carne(
@@ -560,4 +572,73 @@ const cavPosa = (o, { f, r, ora = 0, vince = 0, spinge = 0 }) => {
     cavPiega(o, b, [CG.spalla, CG.gomitino, CG.mano], spalla, [tra(mano[0], alta[0], esulta), tra(mano[1], alta[1], esulta)], -1);
   }
   return o;
+};
+/* IL CAVALLO PIATTO, per gli schermi senza 3D: gli stessi pezzi visti di fianco e colorati con una tinta sola. Si disegna una volta sola per
+   ogni momento della falcata, poi si incolla: anche una TV lenta ce la fa. tinte: manto, casacca, criniera e zampe, balzane, maniche */
+const CAV_PASSI = 14; // i momenti della falcata, più quello da fermo
+const cavFigurine = (tinte, alto) => {
+  const k = alto / 2.15, // un cavallo con il fantino è alto due unità
+    largo = Math.ceil(2.75 * k),
+    pezzi = cavPezzi(0)
+      .map(p => ({ ...p, z: p.palla ? p.palla[2] : p.anelli.reduce((a, r) => a + r[2], 0) / p.anelli.length }))
+      .sort((a, b) => a.z - b.z),
+    scuro = (c, q) =>
+      `rgb(${c
+        .slice(0, 3)
+        .map(x => Math.round(255 * Math.min(1, Math.max(0, x)) ** (1 / 2.2) * q))
+        .join()})`,
+    colore = (c, z) => scuro(c[3] === 1 ? lineare(tinte[0]) : c[3] < 0 ? lineare(tinte[-c[3]]) : c, z < -0.04 ? 0.68 : 1),
+    o = new Float32Array(16 * CAV_OSSA);
+  return Array.from({ length: CAV_PASSI + 1 }, (_, i) => {
+    const c = document.createElement('canvas'),
+      x = c.getContext('2d'),
+      va = (p, ossa, s = 0) => {
+        const a = Math.min(ossa.length - 1, Math.floor(s)),
+          b = Math.min(ossa.length - 1, a + 1),
+          [A, B] = [cavVa(o, ossa[a], p), cavVa(o, ossa[b], p)],
+          q = s - a;
+        return [(A[0] + (B[0] - A[0]) * q + 1.5) * k, alto - (A[1] + (B[1] - A[1]) * q) * k];
+      };
+    c.width = largo;
+    c.height = alto;
+    cavPosa(o, { f: i / CAV_PASSI, r: i < CAV_PASSI ? 1 : 0 });
+    x.lineJoin = 'round';
+    for (const p of pezzi) {
+      if (p.palla) {
+        const [px, py, , r] = p.palla,
+          [a, b] = va([px, py], p.ossa);
+        x.fillStyle = colore(p.col, p.z);
+        x.beginPath();
+        x.arc(a, b, r * k, 0, 7);
+        x.fill();
+        continue;
+      }
+      // il contorno: sopra e sotto a ogni anello
+      const bordo = p.anelli.map((r, j) => {
+        const [a, b] = [p.anelli[Math.max(0, j - 1)], p.anelli[Math.min(p.anelli.length - 1, j + 1)]],
+          l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1,
+          [nx, ny] = [(-(b[1] - a[1]) / l) * r[3], ((b[0] - a[0]) / l) * r[3]];
+        return [va([r[0] + nx, r[1] + ny], p.ossa, r[5]), va([r[0] - nx, r[1] - ny], p.ossa, r[5])];
+      });
+      const tinta = j => (Array.isArray(p.col[0]) ? p.col[j] : p.col);
+      for (let j = 1; j < bordo.length; j++) {
+        // i pezzi vicini con lo stesso colore si riempiono insieme
+        const da = j - 1;
+        while (j < bordo.length - 1 && tinta(j + 1) === tinta(j)) j++;
+        const giro = [...bordo.slice(da, j + 1).map(q => q[0]), ...bordo.slice(da, j + 1).map(q => q[1]).reverse()]; // prettier-ignore
+        x.fillStyle = x.strokeStyle = colore(tinta(j), p.z);
+        x.lineWidth = Math.max(0.6, 0.012 * k);
+        x.beginPath();
+        giro.forEach((q, n) => {
+          const w = giro[(n + 1) % giro.length],
+            m = [(q[0] + w[0]) / 2, (q[1] + w[1]) / 2];
+          n ? x.quadraticCurveTo(...q, ...m) : x.moveTo(...m);
+        });
+        x.closePath();
+        x.fill();
+        x.stroke();
+      }
+    }
+    return c;
+  });
 };

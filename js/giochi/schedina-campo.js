@@ -310,7 +310,7 @@ const Campo = {
   att: 0, // da quanto si guarda questa partita
   ora: 0,
   chiesto: 0,
-  piano: 0,
+  poco: false, // TV lenta: niente ombre
   monta(R) {
     const posto = $('#schCampo');
     if (!posto) return;
@@ -389,10 +389,10 @@ const Campo = {
     const vero = Math.min(0.5, (ora - Campo.ora) / 1000 || 0.016),
       ferma = side || shotOn || $('#regole').open; // un pannello copre la partita: la si aspetta
     Campo.ora = ora;
-    // troppo lento per il 3D: meno di 5 immagini al secondo, o meno di 14 anche alla risoluzione più bassa. Si passa al campo visto dall'alto
-    const scatti = vero > 0.2 ? 5 : vero > 0.07 && Campo.s?.nitido < 0.55 ? 1 : -2;
-    Campo.piano = Campo.s && !ferma ? Math.max(0, Campo.piano + scatti) : 0;
-    if (Campo.piano > 35) {
+    // una TV che non ce la fa: prima via le ombre, poi il campo visto dall’alto (js/tv/scena.js)
+    const grado = Campo.s && !ferma ? Campo.s.ritmo(vero) : 0;
+    Campo.poco = grado > 0;
+    if (grado > 1) {
       Campo.s.chiudi();
       const t = document.createElement('canvas');
       Campo.tela.replaceWith(t);
@@ -562,7 +562,6 @@ const Campo = {
     }
     if (!Campo.s) return Campo.piatta(m, x, gente, palla, verso);
     if (!Campo.s.misura()) return;
-    Campo.s.ritmo(dt);
     const F = Campo.f,
       prop = Campo.tela.width / Campo.tela.height,
       dopo = u - TIRO,
@@ -676,6 +675,7 @@ const Campo = {
       raggio: Math.min(17, d * 0.62),
       centro: [c.x, 0, c.z - 1],
       buio: 0.3,
+      ombre: !Campo.poco,
     });
   },
   // senza 3D: il campo visto dall'alto, con le pedine
