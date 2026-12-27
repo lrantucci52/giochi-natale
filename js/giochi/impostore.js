@@ -222,7 +222,7 @@ G.impostore = {
     if (R.s === 1.5)
       return (
         impPagina(R) ||
-        `${big(impDomanda(R), 'l')}${impVoce(R)}${impScritte(R) ? impTavola(R) : ''}${time(impScritte(R) && R.ord.length > 14 ? 'breve' : '')}${row(btn('impA', 'Si vota', 'pri'), altro(impScriviBtn()))}`
+        `${big(impDomanda(R), 'l')}${impVoce(R)}${impScritte(R) ? impTavola(R) : ''}${time(impScritte(R) && R.ord.length > 5 ? 'breve' : '')}${row(btn('impA', 'Si vota', 'pri'), altro(impScriviBtn()))}`
       );
     if (R.s === 2) {
       const chi = R.ri ? `Ballottaggio${R.spa.length < 5 ? `: ${NN(R.spa)}` : ''}` : impDomanda(R),
