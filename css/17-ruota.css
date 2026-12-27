@@ -30,22 +30,32 @@
   font-variant-numeric: tabular-nums;
 }
 .disco {
+  position: relative;
   display: block;
   width: 100%;
-  padding: 0;
+  padding: 0 0 100%;
   border-radius: 50%;
 }
 .disco:disabled {
   opacity: 1;
 }
 .disco svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
+  height: 100%;
   overflow: visible;
 }
+#disco {
+  will-change: transform;
+}
 .disco path {
-  stroke: var(--bg);
-  stroke-width: 0.5;
+  stroke: #0003;
+  stroke-width: 0.4;
+}
+.disco .spento {
+  opacity: 0.32;
 }
 .disco text {
   fill: #fff;
@@ -53,11 +63,21 @@
   text-anchor: end;
   dominant-baseline: central;
 }
+.disco .chiodo {
+  fill: #e9ebf0;
+}
+/* la linguetta gira attorno al suo perno, a destra */
 .disco .freccia {
-  fill: var(--tx);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  paint-order: stroke;
+  transform-origin: 100.5% 50%;
+  will-change: transform;
+}
+.disco .freccia path {
+  fill: #f4f5f8;
+  stroke: #0006;
+  stroke-width: 0.6;
+}
+.disco .freccia circle {
+  fill: #8b909c;
 }
 .girella .chip[aria-pressed="true"] {
   background: var(--card);

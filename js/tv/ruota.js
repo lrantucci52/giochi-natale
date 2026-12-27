@@ -2,9 +2,9 @@
 // S.gir: m che cosa gira (p persone, s sì o no, c scelte vostre), via chi resta fuori, s e c le voci { t, w } (w = peso),
 // p le stesse voci per le persone, { id, w } in ordine sulla ruota (chi non c'è vale 1, in fondo), pr 1 mentre si cambiano le loro
 // probabilità, chi la persona toccata; a l'angolo a cui è ferma, e l'esito. La freccia sta a destra, così il nome uscito si legge dritto.
-const GIRO = { dur: 5200, giri: 6 },
+const GIRO = { dur: 6400, giri: 5 },
   VOCI_MAX = 12;
-let giro = null; // la ruota sta girando: { t0, da, a, L, i }
+let giro = null; // la ruota sta girando: { t0, a, L, i, m il moto (js/tv/slancio.js), el il disco che si sta muovendo }
 const giraModo = () => S.gir.m || (here().length > 1 ? 'p' : 's'),
   // le persone in gioco, nell'ordine della ruota: i nuovi arrivati in fondo
   giraPersone = () => {
@@ -47,19 +47,35 @@ const giraSpicchi = L => {
       return s;
     });
 };
-const giraDisegno = L => {
-  const pt = (g, r) => `${(r * Math.cos((g * Math.PI) / 180)).toFixed(2)} ${(r * Math.sin((g * Math.PI) / 180)).toFixed(2)}`,
+// i chiodini: uno su ogni confine e, dove lo spicchio è largo, altri in mezzo
+const giraChiodi = sp =>
+  sp.flatMap(s => {
+    const n = Math.max(1, Math.round((s.a - s.da) / 12));
+    return Array.from({ length: n }, (_, i) => s.da + ((s.a - s.da) * i) / n);
+  });
+// il disco: spicchi, bordo e chiodini. vinto: l'angolo a cui è ferma, per lasciare acceso solo lo spicchio uscito
+const giraDisegno = (L, vinto = null) => {
+  const xy = (g, r) => [(r * Math.cos((g * Math.PI) / 180)).toFixed(2), (r * Math.sin((g * Math.PI) / 180)).toFixed(2)],
+    pt = (g, r) => xy(g, r).join(' '),
     n = L.length,
+    S0 = giraSpicchi(L),
+    qui = vinto == null ? -1 : (((-vinto % 360) + 360) % 360) + 0.001,
     tinta = i => COLORI[i === n - 1 && n > 1 && i % COLORI.length === 0 ? 5 : i % COLORI.length];
-  return giraSpicchi(L)
-    .map(s => {
-      const t = s.t.length > 18 ? s.t.slice(0, 17) + '…' : s.t,
-        arco = ((s.a - s.da) / 360) * 2 * Math.PI,
-        f = Math.min(10, arco * 52 * 0.85, 64 / (t.length * 0.56));
-      return `<path d="M0 0L${pt(s.da, 98)}A98 98 0 ${s.a - s.da > 180 ? 1 : 0} 1 ${pt(s.a, 98)}Z" fill="${tinta(s.i)}"/><text transform="rotate(${((s.da + s.a) / 2).toFixed(2)})" x="81" font-size="${f.toFixed(2)}">${esc(t)}</text>`;
+  return `<circle r="96" fill="url(#girbordo)"/>${S0.map(s => {
+    const t = s.t.length > 18 ? s.t.slice(0, 17) + '…' : s.t,
+      arco = ((s.a - s.da) / 360) * 2 * Math.PI,
+      f = Math.min(10, arco * 50 * 0.85, 62 / (t.length * 0.56)),
+      spento = qui >= 0 && !(qui > s.da && qui <= s.a);
+    return `<g ${spento ? 'class="spento"' : ''}><path d="M0 0L${pt(s.da, 90)}A90 90 0 ${s.a - s.da > 180 ? 1 : 0} 1 ${pt(s.a, 90)}Z" fill="${tinta(s.i)}"/><text transform="rotate(${((s.da + s.a) / 2).toFixed(2)})" x="83" font-size="${f.toFixed(2)}">${esc(t)}</text></g>`;
+  }).join('')}${giraChiodi(S0)
+    .map(g => {
+      const [x, y] = xy(g, 93);
+      return `<circle cx="${x}" cy="${y}" r="1.5" class="chiodo"/>`;
     })
-    .join('');
+    .join('')}`;
 };
+// quello che non gira: la luce dall'alto, il mozzo e la linguetta
+const GIRA_FERMO = `<svg viewBox="-100 -100 200 200" class="fermo" aria-hidden="true"><defs><linearGradient id="girluce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".2"/></linearGradient><linearGradient id="girmozzo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3c7d0"/></linearGradient><linearGradient id="girbordo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4d57"/><stop offset="1" stop-color="#2b2d34"/></linearGradient></defs><circle r="90" fill="url(#girluce)"/><circle r="15" cy="1.6" fill="#0005"/><circle r="14" fill="url(#girmozzo)"/><circle r="5" fill="#2b2d34"/></svg>`;
 const giraQuota = (m, i, t, pc) =>
   `<button class="tondo" data-a="girQ" data-v="${m}|${i}|-1" aria-label="${esc(t)}: meno probabile" ${pc <= 1 ? 'disabled' : ''}>${ico('minus')}</button><b class="pc">${pc}%</b><button class="tondo" data-a="girQ" data-v="${m}|${i}|1" aria-label="${esc(t)}: più probabile" ${pc >= 95 ? 'disabled' : ''}>${ico('plus')}</button>`;
 const giraMescola = () => btn('girO', ico('shuffle') + 'Mescola', 'sm');
@@ -119,7 +135,7 @@ Object.assign(VIEW, {
       L = giraLista(),
       pronta = L.length > 1,
       e = S.gir.e;
-    return `<div class="girella"><button class="disco" data-a="gira" data-v="disco" aria-label="Gira la ruota" ${pronta && !giro ? '' : 'disabled'}><svg viewBox="-100 -100 200 200" aria-hidden="true"><g id="disco" style="transform:rotate(${S.gir.a}deg)">${pronta ? giraDisegno(L) : '<circle r="98" fill="var(--c3)"/>'}</g><circle r="11" fill="var(--bg)"/><path d="M99 -8V8L84 0Z" class="freccia"/></svg></button>
+    return `<div class="girella"><button class="disco" data-a="gira" data-v="disco" aria-label="Gira la ruota" ${pronta && !giro ? '' : 'disabled'}><svg viewBox="-100 -100 200 200" id="disco" aria-hidden="true" style="transform:rotate(${S.gir.a}deg)">${pronta ? giraDisegno(L, giro || !e ? null : S.gir.a) : '<circle r="96" fill="var(--c3)"/>'}</svg>${GIRA_FERMO}<svg viewBox="-100 -100 200 200" class="freccia" id="girlingua" aria-hidden="true" style="transform:rotate(${giro ? 0 : -(S.gir.l || 0)}deg)"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg></button>
     <div>${
       giro
         ? ''
@@ -139,29 +155,37 @@ Object.assign(VIEW, {
     }</div></div>`;
   },
 });
-// un passo dell'animazione: la ruota rallenta, un tic a ogni spicchio che passa sotto la freccia
+// la ruota la muove la scheda video; se la pagina si ridisegna a metà giro, il disco nuovo riprende da dove era quello di prima
 const giraPasso = () => {
   if (!giro) return;
   if (S.view !== 'ruota') return (giro = null);
-  const k = Math.min(1, (performance.now() - giro.t0) / GIRO.dur),
-    ang = giro.da + (giro.a - giro.da) * (1 - (1 - k) ** 3.4),
-    e = $('#disco'),
-    sotto = (((-ang % 360) + 360) % 360) + 0.001,
-    s = giro.sp.findIndex(x => sotto <= x.a);
-  if (e) e.style.transform = `rotate(${ang}deg)`;
-  if (s !== giro.s) {
-    giro.s = s;
-    if (performance.now() - (giro.tic || 0) > 45) {
-      giro.tic = performance.now();
-      beep(720, 0.03, 'square', 0.12);
-    }
+  const t = performance.now() - giro.t0,
+    e = $('#disco');
+  if (e && giro.el !== e) {
+    giro.el = e;
+    const muovi = (chi, K, segno) => {
+      const x = chi.animate(
+        K.map(g => ({ transform: `rotate(${(segno * g).toFixed(3)}deg)` })),
+        { duration: GIRO.dur, fill: 'forwards' },
+      );
+      x.currentTime = t;
+    };
+    muovi(e, giro.m.R, 1);
+    muovi($('#girlingua'), giro.m.L, -1);
   }
-  if (k < 1) return requestAnimationFrame(giraPasso);
+  // un tic a ogni chiodino, ma non troppo fitti
+  while (giro.m.tic[giro.k] <= t) {
+    if (giro.m.tic[giro.k++] - giro.tic < 45) continue;
+    giro.tic = t;
+    beep(720, 0.03, 'square', 0.12);
+  }
+  if (t < GIRO.dur) return requestAnimationFrame(giraPasso);
   giraFine();
 };
 const giraFine = () => {
   const x = giro.L[giro.i];
   S.gir.a = giro.a % 360;
+  S.gir.l = giro.m.L.at(-1);
   S.gir.e = { id: x.id, t: x.t };
   giro = null;
   good();
@@ -181,7 +205,7 @@ const giraVia = () => {
     da = S.gir.a % 360,
     a = da + GIRO.giri * 360 + ((((-punto - da) % 360) + 360) % 360);
   S.gir.e = null;
-  giro = { t0: performance.now(), da, a, L, i, sp, s: -1 };
+  giro = { t0: performance.now(), a, L, i, k: 0, tic: -99, m: slancio({ da, a, dur: GIRO.dur, chiodi: giraChiodi(sp) }) };
   S.gir.a = da;
   if (calm) return giraFine();
   requestAnimationFrame(giraPasso);

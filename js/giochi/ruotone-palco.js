@@ -19,8 +19,6 @@ const Palco = {
   },
   // l'angolo in cui la ruota si ferma: lo spicchio uscito sotto la freccia
   fermo: R => (((-(R.f + 0.5 + R.o) * 7.5) % 360) + 360) % 360,
-  // quanto si è girato dopo una parte u del tempo, da 0 a 1: parte veloce e rallenta fino a fermarsi
-  corsa: u => 1 - (1 - u) ** 3.1,
   crea() {
     const b = (Palco.box = document.createElement('div'));
     b.className = 'palco';
@@ -158,32 +156,21 @@ const Palco = {
   gira(R) {
     const da = R.ang,
       a = Palco.fermo(R) + 360 * 6 + (Palco.fermo(R) < da ? 360 : 0),
-      giro = a - da,
-      N = 190,
-      disco = Palco.q('.rndisco'),
-      freccia = Palco.q('.rnfreccia'),
-      come = { duration: RN_DUR, fill: 'forwards' };
-    disco.animate(
-      Array.from({ length: N + 1 }, (_, i) => ({ transform: `rotate(${(da + giro * Palco.corsa(i / N)).toFixed(3)}deg)` })),
-      come,
-    );
-    // la freccia scatta a ogni chiodino, e un tic
-    const scatti = [];
-    for (let g = Math.ceil(da / 7.5) * 7.5; g < a; g += 7.5) scatti.push((1 - (1 - (g - da) / giro) ** (1 / 3.1)) * RN_DUR);
-    const pos = [{ transform: 'rotate(0deg)', offset: 0 }];
+      m = slancio({ da, a, dur: RN_DUR, chiodi: Array.from({ length: 48 }, (_, i) => i * 7.5) }),
+      gira = (sel, K) =>
+        Palco.q(sel).animate(
+          K.map(g => ({ transform: `rotate(${g.toFixed(3)}deg)` })),
+          { duration: RN_DUR, fill: 'forwards' },
+        );
+    gira('.rndisco', m.R);
+    gira('.rnfreccia', m.L.map(g => -g)); // prettier-ignore
+    Palco.q('.rnfreccia').style.transform = `rotate(${-m.L.at(-1)}deg)`; // ferma può restare appoggiata a un chiodino
     let prima = -99;
-    for (const t of scatti) {
-      if (t - prima < 45 || t > RN_DUR - 20) continue;
-      pos.push({ transform: 'rotate(-15deg)', offset: t / RN_DUR });
-      pos.push({ transform: 'rotate(0deg)', offset: Math.min(0.9999, (t + 34) / RN_DUR) });
+    for (const t of m.tic) {
+      if (t - prima < 45) continue;
       prima = t;
       Palco.tra(t, () => beep(900, 0.028, 'square', 0.13));
     }
-    // due scatti vicini non si scavalcano
-    freccia.animate(
-      pos.filter((x, i) => !i || x.offset > pos[i - 1].offset),
-      come,
-    );
     Palco.poi(R, RN_DUR + 60, () => rnEsce(R));
   },
   // finita la corsa la ruota resta dov'è, senza animazioni appese
