@@ -1012,6 +1012,10 @@ button.rnriga:hover {
   .strettarn.avocern {
     --h: 1.8rem;
   }
+  .strettarn.avocern .rnbollo {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
 }
 @media (max-width: 999px) {
   .rng {
