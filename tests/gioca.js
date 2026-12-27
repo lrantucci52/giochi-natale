@@ -363,7 +363,12 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         end: R?.end ? Math.max(1, R.end - Date.now()) : 0,
         b: !!R?.b,
         man: R?.man,
-        voce: R?.b ? chiVota(R.b).filter(i => !tel(i) && !(i in R.b.v)) : [],
+        voce: R?.b
+          ? chiVota(R.b).filter(
+              // chi risponde per ultimo aspetta che abbiano votato tutti, anche dai telefoni
+              (i, _, L) => !tel(i) && !(i in R.b.v) && (i !== R.b.ultimo || L.every(j => j === i || j in R.b.v)),
+            )
+          : [],
         b_n: R?.b ? chiVota(R.b).filter(i => i in R.b.v).length : 0,
         b_t: R?.b ? chiVota(R.b).length : 0,
         hold: !!document.querySelector('#hold'),
@@ -997,7 +1002,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
                 ? 1500
                 : 400)
         ) {
-          if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12)); // con i bigliettini si legge finché si vuole
+          if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12) + ' ' + (await p.evaluate(() => JSON.stringify({ ...S.R, fila: 0 }))).slice(0, 1500)); // con i bigliettini si legge finché si vuole
           break;
         }
         if (s === 'score' || s === 'home') {
