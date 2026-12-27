@@ -23,6 +23,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
 (async () => {
   const b = await L.chromium.launch();
   const p = await L.tv(b, {
+    ua: process.env.UA,
     calm: !!process.env.GUIDA && !['cavalli', 'schedina', 'slot', 'ruotone', 'roulette', 'sicbo'].includes(process.env.G),
   });
   const visti = new Set();
@@ -272,14 +273,21 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     if (quale === 'tv') {
       await p.reload();
       await p.waitForFunction(() => typeof S !== 'undefined' && S.net && Tel.su);
-      return void (await p.evaluate(() => (Tel.pazienza = 1e12)));
+      return p.evaluate(() => (Tel.pazienza = 1e12)); // un giro di ruota riparte da capo: si ricomincia a contare
     }
     if (quale === 'telefono') return void (tel.length && (await tel[Math.floor(Math.random() * tel.length)].reload()));
     await p.evaluate(quale => {
       const L = presenti().filter(x => !x.f),
         x = L[rnd(L.length)],
         pochi = L.length <= Math.max(4, minimo(S.R?.g || 'vero')),
-        pannello = f => (ACT.side(), render({}), f(), ACT.side(), render({}));
+        pannello = f => {
+          if (side) ACT.side();
+          ACT.side();
+          render({});
+          f();
+          ACT.side();
+          render({});
+        };
       if (quale === 'entra' && S.people.length < 12) pannello(() => entra('Ospite ' + S.n, false));
       else if (quale === 'pausa' && !pochi) pannello(() => ACT.off(x.id));
       else if (quale === 'rientra') {
@@ -297,7 +305,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       } else if (quale === 'doppio') {
         // due tocchi sullo stesso tasto prima che la pagina cambi: il secondo cade su un tasto già tolto
         const B = [...document.querySelectorAll('#app [data-a]:not([disabled])')].filter(
-            e => !['next', 'go'].includes(e.dataset.a),
+            e => !['next', 'go', 'side', 'impo', 'persone', 'pausa'].includes(e.dataset.a),
           ),
           e = B[rnd(B.length)];
         e?.click();
@@ -970,7 +978,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await foto();
         if (process.env.GUIDA && require('./guida').finito(g)) break;
         if (process.env.STACCA) await stacca();
-        if (process.env.SCOMPIGLIO) await scompiglio();
+        if (process.env.SCOMPIGLIO && (await scompiglio())) fermo = 0;
         await inv(g);
         const x = await passo(g);
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
@@ -1013,6 +1021,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
                       chiVota(S.R.b)
                         .filter(i => !(i in S.R.b.v))
                         .map(name),
+                    [side, inPausa(), !!shotOn, S.R.att, hold.on].join(),
                     S.R.L && S.R.L.vivi.filter(i => !(i in S.R.L.sc)).map(name),
                   ]),
                 )),

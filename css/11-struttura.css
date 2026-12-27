@@ -3,6 +3,10 @@ html {
   /* su una finestra bassa si stringe tutto insieme, come su una TV più piccola */
   font-size: clamp(15px, min(1.2vw, 2.14vh), 50px);
 }
+/* da un divano una TV bassa si legge lo stesso: conta che la pagina ci stia tutta, perché nessuno la scorre */
+html.tv {
+  font-size: clamp(12px, min(1.2vw, 2.14vh), 50px);
+}
 body {
   display: flex;
   flex-direction: column;
