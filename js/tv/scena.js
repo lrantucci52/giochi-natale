@@ -293,7 +293,7 @@ void main(){
 const COLORE = `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vP,vN,vQ,vR;in vec2 vU;in vec4 vC,vL;
-uniform vec3 C,O,S,P[4],E,G,W;uniform vec4 Q,N;uniform float T,F,B,H;uniform sampler2D A;uniform sampler2DShadow D;
+uniform vec3 C,O,S,P[6],E,G,W;uniform vec4 Q,N;uniform float T,F,B,H;uniform sampler2D A;uniform sampler2DShadow D;
 out vec4 o;
 float ombra(){
   vec3 q=vL.xyz/vL.w*.5+.5;
@@ -459,7 +459,7 @@ const Scena = tela => {
         );
     },
     // cose: [{ f forma, m matrice, c colore, q posto sul foglio (su: anche sulle facce in piedi), t 1 dado, 2 solo ombra, piatto: non fa ombra,
-    // z le ossa di chi si muove e tinte i suoi altri quattro colori, lucido quanto brilla, fo una forma più semplice per l’ombra }]; occhio e mira sono punti; raggio quanto è
+    // z le ossa di chi si muove e tinte i suoi altri colori, fino a sei, lucido quanto brilla, fo una forma più semplice per l’ombra }]; occhio e mira sono punti; raggio quanto è
     // grande la scena; soffi è una nube, disegnata per ultima; luce { sole colore, cielo, terra } e nebbia [r, g, b, quanto è fitta]
     disegna: ({
       cose,

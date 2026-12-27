@@ -232,13 +232,17 @@ const Pista = {
       rullo(0.1);
       jingle();
     }
-    if (t >= fine || t - (D.t || 0) < 1.9) return;
+    // sul rettilineo il titolo segue chi è davanti in quel momento, senza aspettare
+    if (t >= fine || t - (D.t || 0) < (D.ult && a !== D.a ? 0.7 : 1.9)) return;
     if (t < 3.4) return void (t > 2 && !D.via && ((D.via = 1), (D.a = a), dici(`${nome(a)} parte forte`)));
     if (t > fine - 4.2) {
       if (!D.ult) {
         D.ult = 1;
         D.a = a;
         dici(x1 - x2 < 1.6 ? `Ultimo rettilineo: ${nome(a)} e ${nome(b)} appaiati` : `Ultimo rettilineo: ${nome(a)} davanti`);
+      } else if (a !== D.a && fine - t > 0.5) {
+        D.a = a;
+        dici(`Ora è davanti ${nome(a)}!`);
       }
       return;
     }

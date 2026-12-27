@@ -5,14 +5,29 @@ const CAMPO_L = 25, // metà della lunghezza del campo
   PORTA_W = 1.83, // metà della porta
   PORTA_H = 1.22,
   UOMO = 0.96; // quanto è alto un giocatore
-/* IL GIOCATORE. Undici ossa, ognuna con il suo pezzo di corpo disegnato attorno all'articolazione:
-   0 bacino, 1 busto, 2 testa, 3 4 cosce, 5 6 gambe con le scarpe, 7 8 braccia, 9 10 avambracci. Guarda verso x. */
-const OSSA = 11,
+/* IL GIOCATORE. Una pelle sola su tredici ossa: 0 bacino, 1 busto, 2 testa, 3 4 cosce, 5 6 gambe, 7 8 braccia, 9 10 avambracci,
+   11 12 piedi. Guarda verso x, a riposo sta in piedi con le braccia lungo i fianchi. */
+const OSSA = 13,
   ANCA = 0.52,
   GINOCCHIO = 0.24,
+  STINCO = 0.215,
   SPALLA = 0.29,
-  GOMITO = 0.155;
-// i colori che cambiano da uno all'altro: 1 la maglia; -1 calzoncini, -2 pelle, -3 capelli, -4 calzettoni
+  GOMITO = 0.155,
+  ST_LARGO = 0.054, // quanto le gambe stanno lontane dal centro
+  ST_SPALLE = 0.128;
+// dove sta ogni giuntura a riposo
+const ST_GIUNTE = (() => {
+  const L = [[0, ANCA, 0], [0, ANCA + 0.03, 0], [0.004, ANCA + 0.36, 0]]; // prettier-ignore
+  for (const [k, l] of [-1, 1].entries()) {
+    L[3 + k] = [0, ANCA - 0.01, l * ST_LARGO];
+    L[5 + k] = [0, ANCA - 0.01 - GINOCCHIO, l * ST_LARGO];
+    L[11 + k] = [0, ANCA - 0.01 - GINOCCHIO - STINCO, l * ST_LARGO];
+    L[7 + k] = [0, ANCA + 0.03 + SPALLA, l * ST_SPALLE];
+    L[9 + k] = [0, ANCA + 0.03 + SPALLA - GOMITO, l * ST_SPALLE];
+  }
+  return L;
+})();
+// i colori che cambiano da uno all'altro: 1 la maglia; -1 calzoncini, -2 pelle, -3 capelli, -4 calzettoni, -5 scarpe, -6 colletto e bordi
 const stTinta = n => [1, 1, 1, n],
   stOsso = (f, k) => {
     for (let i = 0; i < f.u.length; i += 2) f.u[i] = k;
@@ -59,33 +74,168 @@ const stTrave = (x, y, z, w, h, d, c) => {
   }
   return f;
 };
-const stUomo = () => {
-  const tubo = (p, c, o) => Forma.tubo(p, c, { giri: 10, passi: 5, ...o }),
-    [maglia, calzoni, pelle, capelli, calze] = [1, -1, -2, -3, -4].map(stTinta),
+// il busto dal bordo della maglia al collo: [altezza, profondità, larghezza]. Serve anche al numero sulla schiena
+const ST_BUSTO = [
+  [0.488, 0.073, 0.108],
+  [0.53, 0.072, 0.105],
+  [0.62, 0.064, 0.099],
+  [0.72, 0.075, 0.12],
+  [0.8, 0.076, 0.134],
+  [0.85, 0.058, 0.108],
+  [0.876, 0.036, 0.05],
+];
+// taglio: 0 capelli corti, 1 ricci, 2 cresta. fitto: 1 da vicino, meno per l’ombra e per le TV
+const stUomo = (taglio = 0, fitto = 1) => {
+  const [maglia, calzoni, pelle, capelli, calze, scarpe, bordi] = [1, -1, -2, -3, -4, -5, -6].map(stTinta),
     nero = [0.03, 0.03, 0.035, 0],
-    L = [
-      stOsso(tubo([[0, -0.07, 0.07], [0, 0, 0.078], [0, 0.05, 0.068]], calzoni, { schiaccia: 1.3 }), 0), // prettier-ignore
-      stOsso(tubo([[0, -0.02, 0.066], [0, 0.1, 0.07], [0.005, 0.22, 0.083], [0, 0.3, 0.07], [0, 0.335, 0.03]], maglia, { giri: 12, passi: 9, schiaccia: 1.42 }), 1), // prettier-ignore
-      stOsso(tubo([[0, -0.03, 0.03], [0, 0.05, 0.03]], pelle, { giri: 8, passi: 2 }), 2), // prettier-ignore
-      stOsso(tubo([[0.012, 0.02, 0.012], [0.012, 0.045, 0.045], [0.006, 0.1, 0.06], [0, 0.15, 0.05], [0, 0.17, 0.01]], pelle, { passi: 8, schiaccia: 0.88 }), 2), // prettier-ignore
-      stOsso(tubo([[-0.03, 0.07, 0.02], [-0.02, 0.1, 0.055], [-0.006, 0.145, 0.063], [-0.004, 0.18, 0.02]], capelli, { passi: 6, schiaccia: 0.95 }), 2), // prettier-ignore
-    ];
-  [-1, 1].forEach((l, k) =>
-    L.push(
-      // i calzoncini coprono metà coscia, poi si vede la pelle, poi i calzettoni
-      stOsso(tubo([[0, 0.04, 0.062], [0, -0.06, 0.068], [0, -0.14, 0.066]], calzoni, { passi: 4 }), 3 + k), // prettier-ignore
-      stOsso(tubo([[0, -0.1, 0.05], [0, -0.2, 0.04], [0, -0.26, 0.03]], pelle, { giri: 8 }), 3 + k), // prettier-ignore
-      stOsso(tubo([[0, 0.03, 0.03], [0, -0.02, 0.037], [-0.012, -0.08, 0.042], [0, -0.2, 0.026]], calze, { giri: 8, passi: 6 }), 5 + k), // prettier-ignore
-      stOsso(tubo([[-0.035, -0.225, 0.012], [-0.02, -0.225, 0.03], [0.05, -0.235, 0.028], [0.095, -0.24, 0.01]], nero, { giri: 8, passi: 5 }), 5 + k), // prettier-ignore
-      stOsso(tubo([[0, 0.025, 0.02], [0, 0, 0.04], [0, -0.09, 0.037], [0, -0.105, 0.03]], maglia, { giri: 8 }), 7 + k), // prettier-ignore
-      stOsso(tubo([[0, -0.08, 0.025], [0, -0.16, 0.022]], pelle, { giri: 7, passi: 3 }), 7 + k), // prettier-ignore
-      stOsso(tubo([[0, 0.01, 0.022], [0, -0.1, 0.018], [0, -0.14, 0.024], [0, -0.17, 0.01]], pelle, { giri: 7, passi: 5 }), 9 + k), // prettier-ignore
-    ),
+    L = [],
+    meno = (n, minimo) => Math.max(minimo, Math.round(n * fitto)),
+    carne = (anelli, ossa, col, o = {}) =>
+      L.push(Forma.carne(anelli, ossa, col, { ...o, giri: meno(o.giri || 10, 5), passi: meno(o.passi || anelli.length * 2, anelli.length - 1) })), // prettier-ignore
+    palla = ([x, y, z], r, col, osso, k = 8, [sx, sy, sz] = [1, 1, 1]) => {
+      const f = Forma.palla([0, 0, 0], r, col, meno(k, 4));
+      for (let i = 0; i < f.p.length; i += 3) {
+        f.p[i] = f.p[i] * sx + x;
+        f.p[i + 1] = f.p[i + 1] * sy + y;
+        f.p[i + 2] = f.p[i + 2] * sz + z;
+      }
+      L.push(stOsso(f, osso));
+    };
+  // maglia, un po’ larga in vita, e colletto
+  carne(
+    ST_BUSTO.map(([y, a, b], i) => [i > 4 ? 0.003 : 0, y, 0, a, b, y < 0.5 ? 0.1 : y < 0.6 ? 0.45 : 1]),
+    [0, 1],
+    maglia,
+    { giri: 16, passi: 14, uovo: -0.08 },
   );
+  carne([[0.002, 0.862, 0, 0.044, 0.062], [0.004, 0.888, 0, 0.034, 0.04]], [1], bordi, { giri: 12, passi: 2 }); // prettier-ignore
+  // calzoncini: il bacino e due gambe larghe
+  carne([[0, 0.43, 0, 0.03, 0.04], [0, 0.46, 0, 0.072, 0.095], [0, 0.52, 0, 0.07, 0.1], [0, 0.55, 0, 0.06, 0.09]], [0], calzoni, { giri: 14, passi: 6 }); // prettier-ignore
+  // collo e testa: mento, zigomi, fronte
+  carne([[-0.004, 0.85, 0, 0.034, 0.036, 0], [0.002, 0.9, 0, 0.03, 0.031, 0.6], [0.008, 0.935, 0, 0.028, 0.03, 1]], [1, 2], pelle, { giri: 10, passi: 4 }); // prettier-ignore
+  carne(
+    [
+      [0.03, 0.905, 0, 0.004, 0.006],
+      [0.026, 0.918, 0, 0.03, 0.026],
+      [0.014, 0.95, 0, 0.053, 0.043],
+      [0.006, 0.99, 0, 0.062, 0.05],
+      [0, 1.03, 0, 0.056, 0.047],
+      [0, 1.055, 0, 0.004, 0.004],
+    ],
+    [2],
+    pelle,
+    { giri: 14, passi: 12, uovo: -0.1 },
+  );
+  palla([0.07, 0.962, 0], 0.012, pelle, 2, 5, [0.9, 1.2, 0.8]); // il naso
+  for (const l of [-1, 1]) {
+    palla([0.058, 0.985, l * 0.019], 0.0075, nero, 2, 5);
+    palla([0.004, 0.97, l * 0.049], 0.013, pelle, 2, 5, [0.8, 1.2, 0.5]);
+  }
+  // i capelli: una calotta che lascia libera la faccia, poi il taglio
+  const nuca = (gonfio, su) =>
+    carne(
+      [
+        [-0.03, 0.935, 0, 0.012, 0.03],
+        [-0.026, 0.96, 0, 0.042 + gonfio, 0.049 + gonfio],
+        [-0.014, 1, 0, 0.058 + gonfio, 0.054 + gonfio],
+        [-0.004, 1.035, 0, 0.058 + gonfio, 0.052 + gonfio],
+        [0, 1.062 + su, 0, 0.036 + gonfio, 0.034 + gonfio],
+        [0, 1.074 + su, 0, 0.004, 0.004],
+      ],
+      [2],
+      capelli,
+      { giri: 14, passi: 11 },
+    );
+  if (taglio === 1) nuca(0.013, 0.014);
+  else nuca(0.002, 0);
+  if (taglio === 2) carne([[-0.06, 1.0, 0, 0.004, 0.008], [-0.045, 1.05, 0, 0.022, 0.018], [0, 1.085, 0, 0.022, 0.017], [0.045, 1.075, 0, 0.018, 0.014], [0.062, 1.045, 0, 0.003, 0.006]], [2], capelli, { giri: 8, passi: 9 }); // prettier-ignore
+  else carne([[-0.02, 1.06, 0, 0.004, 0.02], [0.02, 1.066, 0, 0.014, 0.04], [0.054, 1.04, 0, 0.013, 0.036], [0.064, 1.02, 0, 0.002, 0.02]], [2], capelli, { giri: 8, passi: 6 }); // prettier-ignore
+  for (const [k, l] of [-1, 1].entries()) {
+    const z = l * ST_LARGO,
+      s = l * ST_SPALLE;
+    // la gamba dei calzoncini, più larga in fondo
+    carne([[0, 0.54, l * 0.04, 0.03, 0.03, 0], [0, 0.5, l * 0.05, 0.07, 0.056, 0.4], [0, 0.42, z, 0.073, 0.06, 1], [0.002, 0.335, z, 0.071, 0.061, 1], [0.002, 0.33, z, 0.05, 0.045, 1]], [0, 3 + k], calzoni, { giri: 12, passi: 9 }); // prettier-ignore
+    // coscia, ginocchio, calzettone fin sotto al ginocchio, polpaccio, caviglia
+    carne(
+      [
+        [0, 0.42, z, 0.052, 0.046, 0],
+        [0.002, 0.35, z, 0.05, 0.043, 0],
+        [0.004, 0.3, z, 0.041, 0.036, 0.15],
+        [0.003, 0.268, z, 0.037, 0.034, 0.5],
+        [0, 0.236, z, 0.033, 0.031, 0.95],
+        [0, 0.226, z, 0.037, 0.034, 1],
+        [-0.007, 0.185, z, 0.041, 0.036, 1],
+        [-0.004, 0.13, z, 0.033, 0.029, 1],
+        [0, 0.075, z, 0.024, 0.022, 1.2],
+        [0.002, 0.045, z, 0.024, 0.022, 2],
+      ],
+      [3 + k, 5 + k, 11 + k],
+      [pelle, pelle, pelle, pelle, pelle, bordi, calze, calze, calze, calze],
+      { giri: 10, passi: 20 },
+    );
+    // lo scarpino e la suola
+    carne([[-0.038, 0.034, z, 0.004, 0.006], [-0.03, 0.034, z, 0.026, 0.024], [0.01, 0.038, z, 0.03, 0.026], [0.055, 0.024, z, 0.02, 0.028], [0.09, 0.016, z, 0.012, 0.02], [0.104, 0.014, z, 0.002, 0.004]], [11 + k], scarpe, { giri: 10, passi: 11 }); // prettier-ignore
+    carne([[-0.036, 0.008, z, 0.003, 0.012], [0.02, 0.006, z, 0.007, 0.024], [0.07, 0.006, z, 0.007, 0.026], [0.1, 0.01, z, 0.002, 0.008]], [11 + k], nero, { giri: 6, passi: 5 }); // prettier-ignore
+    // spalla e manica corta, poi braccio, gomito, polso, mano
+    carne(
+      [
+        [0, 0.86, l * 0.07, 0.022, 0.03, 0],
+        [0, 0.852, l * 0.105, 0.045, 0.04, 0.45],
+        [0, 0.815, l * 0.13, 0.05, 0.043, 1],
+        [0, 0.76, l * 0.133, 0.046, 0.041, 1],
+        [0, 0.722, l * 0.133, 0.046, 0.042, 1],
+        [0, 0.708, l * 0.133, 0.044, 0.04, 1],
+        [0, 0.706, l * 0.133, 0.026, 0.026, 1],
+      ],
+      [1, 7 + k],
+      [maglia, maglia, maglia, maglia, maglia, bordi, bordi],
+      { giri: 10, passi: 13 },
+    );
+    carne(
+      [
+        [0, 0.74, s, 0.03, 0.028, 0],
+        [0, 0.7, s, 0.028, 0.026, 0.25],
+        [0, 0.68, s, 0.026, 0.025, 0.55],
+        [0.002, 0.65, s, 0.027, 0.025, 1],
+        [0.002, 0.59, s, 0.02, 0.018, 1],
+        [0.002, 0.55, s, 0.015, 0.017, 1],
+        [0.004, 0.525, s, 0.021, 0.013, 1],
+        [0.008, 0.495, s, 0.019, 0.011, 1],
+        [0.01, 0.472, s, 0.003, 0.004, 1],
+      ],
+      [7 + k, 9 + k],
+      pelle,
+      { giri: 8, passi: 14 },
+    );
+  }
   return Forma.insieme(...L);
 };
-// mette nell'osso k il figlio di un altro: dove sta l'articolazione, quanto gira in avanti (z) e di lato (x)
-const stFiglio = (o, k, da, x, y, z, avanti, lato = 0) => {
+// il numero sulla schiena: un rettangolo piegato come la maglia, appena staccato
+const stNumero = () => {
+  const f = Forma.nuova(),
+    [alto, basso, giro] = [0.815, 0.64, 0.95],
+    misura = (y, c) => {
+      const i = Math.max(
+          1,
+          ST_BUSTO.findIndex(r => r[0] >= y),
+        ),
+        [a, b] = [ST_BUSTO[i - 1], ST_BUSTO[i]];
+      return tra(a[c], b[c], (y - a[0]) / (b[0] - a[0]));
+    };
+  for (let j = 0; j <= 4; j++)
+    for (let i = 0; i <= 6; i++) {
+      const y = tra(alto, basso, j / 4),
+        w = tra(-giro, giro, i / 6);
+      f.p.push(-(misura(y, 1) + 0.005) * Math.cos(w), y, (misura(y, 2) + 0.004) * Math.sin(w) * (1 + 0.08 * Math.cos(w)));
+      f.n.push(-Math.cos(w), 0.1, Math.sin(w) * 0.6);
+      f.u.push(i / 6, j / 4);
+      f.c.push(1, 1, 1, 1);
+    }
+  Forma.griglia(f, 4, 6);
+  return f;
+};
+// mette nell'osso k il figlio di un altro: dove sta l'articolazione, quanto gira in avanti (z), di lato (x) e su se stesso (y)
+const stFiglio = (o, k, da, x, y, z, avanti, lato = 0, gira = 0) => {
   const d = da * 16,
     e = k * 16,
     c = Math.cos(avanti),
@@ -94,6 +244,10 @@ const stFiglio = (o, k, da, x, y, z, avanti, lato = 0) => {
     q = Math.sin(lato);
   // la rotazione è Rx(lato) · Rz(avanti), scritta per colonne
   const R = [c, p * s, q * s, -s, p * c, q * c, 0, -q, p];
+  if (gira) {
+    const [cg, sg] = [Math.cos(gira), Math.sin(gira)];
+    for (let i = 0; i < 3; i++) [R[i], R[6 + i]] = [R[i] * cg - R[6 + i] * sg, R[i] * sg + R[6 + i] * cg];
+  }
   for (let i = 0; i < 3; i++) {
     const [a, b, g] = da < 0 ? [+(i === 0), +(i === 1), +(i === 2)] : [o[d + i], o[d + 4 + i], o[d + 8 + i]];
     for (let j = 0; j < 3; j++) o[e + j * 4 + i] = a * R[j * 3] + b * R[j * 3 + 1] + g * R[j * 3 + 2];
@@ -102,11 +256,43 @@ const stFiglio = (o, k, da, x, y, z, avanti, lato = 0) => {
   o[e + 3] = o[e + 7] = o[e + 11] = 0;
   o[e + 15] = 1;
 };
+/* LA CORSA. Per ogni gamba q va da 0 a 1: finché è a terra il piede resta fermo sull’erba, poi il tallone sale verso il sedere, il ginocchio
+   passa davanti e la gamba si allunga. r quanto corre. Risponde [coscia, gamba, piede] come angoli, il piede rispetto al terreno. */
+const ST_FALCATA = 1.62, // due passi alla massima velocità
+  stFalcata = r => ST_FALCATA * (0.42 + 0.58 * r),
+  stTerra = r => 0.6 - 0.27 * r; // quanta parte del passo il piede sta giù
+const stGamba = (q, r, giu) => {
+  q -= Math.floor(q);
+  const terra = stTerra(r),
+    lungo = stFalcata(r) * terra,
+    avanti = lungo * 0.46;
+  let x, y, piede;
+  if (q < terra) {
+    const k = q / terra;
+    x = avanti - lungo * k;
+    y = 0.075 * Math.max(0, k - 0.62) ** 1.6 * 4;
+    piede = 0.16 * r * Math.max(0, 1 - k * 5) - 1.15 * Math.max(0, k - 0.6) ** 1.3 * 2.2;
+  } else {
+    const k = (q - terra) / (1 - terra),
+      v = -(lungo / terra) * (1 - terra) * 0.4,
+      [k2, k3] = [k * k, k * k * k];
+    x = (2 * k3 - 3 * k2 + 1) * (avanti - lungo) + (k3 - 2 * k2 + k) * v + (3 * k2 - 2 * k3) * avanti + (k3 - k2) * v;
+    y = 0.07 * (1 - k) ** 3 + (0.05 + 0.27 * r) * Math.sin(Math.PI * k ** 0.72) ** 1.25;
+    piede = tra(-0.75, 0.16, morbida(k, 0.15, 0.95)) * (0.35 + 0.65 * r);
+  }
+  // due ossa: dall’anca alla caviglia, con il ginocchio in avanti
+  const h = ANCA - 0.01 + giu - 0.055 - y,
+    d = Math.max(0.1, Math.min(GINOCCHIO + STINCO - 0.004, Math.hypot(x, h))),
+    a = Math.acos((GINOCCHIO ** 2 + d * d - STINCO ** 2) / (2 * GINOCCHIO * d)),
+    b = Math.acos((GINOCCHIO ** 2 + STINCO ** 2 - d * d) / (2 * GINOCCHIO * STINCO));
+  return [Math.atan2(x, h) + a, b - Math.PI, piede];
+};
 /* LA POSA: f a che punto è il passo, r quanto corre (0 fermo, 1 di scatto), t secondi dal tocco di palla (null se non calcia),
    w quanto esulta, ali braccia larghe, g quanto è portiere pronto, tuffo quanto è steso, testa colpo di testa, ora per respirare */
 const stPosa = (o, { f, r, t = null, w = 0, ali = 0, g = 0, tuffo = 0, testa = 0, giu = 0, ora = 0 }) => {
-  const s = Math.sin(f),
-    c = Math.cos(f),
+  const q = f / (2 * Math.PI),
+    va = Math.min(1, r * 5), // appena si muove le gambe camminano, anche piano
+    s = Math.sin(f),
     fermo = 1 - Math.min(1, r * 3),
     // il calcio: si carica dietro, si colpisce, si accompagna
     carica = t == null ? 0 : morbida(t, -0.3, -0.1) * (1 - morbida(t, -0.1, 0.02)),
@@ -114,42 +300,62 @@ const stPosa = (o, { f, r, t = null, w = 0, ali = 0, g = 0, tuffo = 0, testa = 0
     calcia = Math.max(carica, colpo),
     libero = (1 - calcia) * (1 - tuffo),
     respiro = Math.sin(ora * 2.1 + f) * 0.02,
-    alto = Math.abs(c) * 0.035 * r - 0.03 * r - g * 0.045 * (1 - tuffo),
-    busto = -0.05 - 0.2 * r + 0.1 * colpo - 0.12 * carica - g * 0.3 * (1 - tuffo) - testa * 0.5 - giu * 0.35 + w * 0.12;
-  stFiglio(o, 0, -1, 0, ANCA + alto, 0, 0, 0);
-  stFiglio(o, 1, 0, 0, 0.03, 0, busto, s * 0.06 * r);
-  stFiglio(o, 2, 1, 0.004, 0.33, 0, -busto * 0.7 - giu * 0.5 + testa * 0.2 + respiro);
+    // si abbassa quando un piede prende il peso e vola tra un appoggio e l’altro
+    alto =
+      va * (-0.012 - 0.03 * r + 0.024 * r * Math.cos(2 * (f - 2 * Math.PI * (stTerra(r) / 2 + 0.25)))) - g * 0.05 * (1 - tuffo),
+    busto = -0.03 - 0.24 * r + 0.1 * colpo + 0.16 * carica - g * 0.34 * (1 - tuffo) - testa * 0.5 - giu * 0.35 + w * 0.14,
+    gira = (0.3 * Math.cos(f - 0.6) * (0.35 + 0.65 * r) * va - 0.55 * carica + 0.5 * colpo) * (1 - tuffo);
+  stFiglio(o, 0, -1, 0, ANCA + alto, 0, 0, s * 0.03 * r, -gira * 0.4);
+  stFiglio(o, 1, 0, 0, 0.03, 0, busto, s * 0.05 * r, gira);
+  stFiglio(o, 2, 1, 0.004, 0.33, 0, -busto * 0.75 - giu * 0.5 + testa * 0.2 + respiro, 0, -gira * 0.6);
   for (const k of [0, 1]) {
     const l = k ? 1 : -1,
-      v = l * s, // le gambe vanno al contrario una dell'altra
-      cv = l * c;
-    let coscia = (0.95 * v + 0.12) * r * libero + 0.05 * fermo * l * (1 - g),
-      gamba = -(0.12 + 0.25 * r + 1.55 * r * Math.max(0, cv) ** 1.4) * libero,
-      apre = -l * (0.04 + 0.1 * fermo * (1 - tuffo) + g * 0.18);
+      [c0, g0, p0] = stGamba(q + (k ? 0.5 : 0), r, alto),
+      // le gambe da fermi: una un poco avanti, ginocchia morbide
+      v = Math.cos(f + (k ? 0 : Math.PI) - 0.75); // il braccio va con la gamba opposta
+    let coscia = tra(0.05 * l * (1 - g) + 0.06, c0, va) * libero,
+      gamba = tra(-0.12, g0, va) * libero,
+      apre = -l * (0.035 + 0.09 * fermo * (1 - tuffo) + g * 0.2 - 0.02 * r),
+      terra = tra(0, p0, va) * libero;
     if (g) {
-      coscia += g * 0.55 * (1 - tuffo);
-      gamba -= g * 0.75 * (1 - tuffo);
+      coscia += g * 0.55 * (1 - tuffo) * (1 - va * 0.6);
+      gamba -= g * 0.85 * (1 - tuffo) * (1 - va * 0.6);
     }
     if (k) {
-      coscia += -0.95 * carica + 1.25 * colpo;
-      gamba += -1.35 * carica - 0.08 * colpo;
+      coscia += -0.8 * carica + 1.15 * colpo;
+      gamba += -1.55 * carica - 0.1 * colpo;
+      terra += -1 * carica - 0.35 * colpo;
+      apre -= 0.18 * calcia;
     } else {
-      coscia += 0.12 * calcia;
-      gamba -= 0.3 * calcia;
+      coscia += 0.14 * calcia;
+      gamba -= 0.34 * calcia;
     }
     if (tuffo) {
-      coscia += tuffo * (k ? 0.35 : -0.15);
-      gamba -= tuffo * (k ? 0.7 : 0.2);
+      coscia += tuffo * (k ? 0.55 : -0.15);
+      gamba -= tuffo * (k ? 1 : 0.25);
     }
-    stFiglio(o, 3 + k, 0, 0, -0.01, l * 0.052, coscia, apre);
+    stFiglio(o, 3 + k, 0, 0, -0.01, l * ST_LARGO, coscia, apre);
     stFiglio(o, 5 + k, 3 + k, 0, -GINOCCHIO, 0, gamba);
-    // le braccia fanno il contrario delle gambe
+    // il piede sta piatto a terra qualunque cosa faccia la gamba; in volo segue lo stinco
+    stFiglio(o, 11 + k, 5 + k, 0, -STINCO, 0, tuffo > 0.3 ? -0.5 : terra - coscia - gamba, -apre * 0.8);
+    // le braccia: gomiti piegati ad angolo retto in corsa, larghe quando si calcia
     const su = Math.max(w, tuffo),
-      braccio = tra(-0.95 * v * r * (1 - calcia) + (k ? -0.5 : 0.7) * calcia + g * 0.5, 2.75, su) * (1 - ali),
-      largo = tra(0.12 + 0.55 * calcia + g * 0.5, 0.28, su) * (1 - ali) + ali * 1.45,
-      piega = tra(0.18 + 1.25 * r * (1 - calcia) + g * 0.6, w > tuffo ? 0.35 : 0.05, su) * (1 - ali) + 0.1 * ali;
-    stFiglio(o, 7 + k, 1, 0, SPALLA, l * 0.125, braccio, -l * largo);
+      braccio =
+        tra((0.95 * v * (0.3 + 0.7 * r) - 0.12 * r) * va * (1 - calcia) + (k ? -0.75 : 0.75) * calcia + g * 0.55, 2.75, su) *
+        (1 - ali),
+      largo = tra(0.13 + 0.05 * r + 0.75 * calcia + g * 0.6, 0.28, su) * (1 - ali) + ali * 1.45,
+      piega =
+        tra(0.2 + (1.25 + 0.35 * v) * Math.min(1, r * 1.6) * (1 - calcia * 0.7) + g * 0.7, w > tuffo ? 0.35 : 0.05, su) *
+          (1 - ali) +
+        0.1 * ali;
+    stFiglio(o, 7 + k, 1, 0, SPALLA, l * ST_SPALLE, braccio, -l * largo);
     stFiglio(o, 9 + k, 7 + k, 0, -GOMITO, 0, piega);
+  }
+  // la pelle è disegnata tutta intera nella posa di riposo: ogni osso gira attorno alla sua giuntura
+  for (let k = 0; k < OSSA; k++) {
+    const e = k * 16,
+      [x, y, z] = ST_GIUNTE[k];
+    for (let i = 0; i < 3; i++) o[e + 12 + i] -= o[e + i] * x + o[e + 4 + i] * y + o[e + 8 + i] * z;
   }
 };
 /* IL PUBBLICO E GLI SPALTI */
@@ -374,6 +580,12 @@ const stFoglio = () => {
     x.font = '800 44px Inter, system-ui, sans-serif';
     x.fillText(t, X + 256, Y + 38, 480);
   });
+  // i numeri di maglia: una riga bianca e una nera
+  x.font = '800 118px Inter, system-ui, sans-serif';
+  for (const [r, k] of ['#ffffff', '#15151a'].entries()) {
+    x.fillStyle = k;
+    for (let n = 1; n < 12; n++) x.fillText(n, (n - 1) * 128 + 64, 1792 + r * 128, 122);
+  }
   return c;
 };
 // un cartellone: un rettangolo in piedi, che guarda verso z
@@ -391,7 +603,9 @@ const stForme = s => {
   s.foglio(stFoglio());
   return Object.fromEntries(
     Object.entries({
-      uomo: stUomo(),
+      ...Object.fromEntries([0, 1, 2].map(k => ['uomo' + k, stUomo(k, senzaVetro ? 0.7 : 1)])),
+      uomoOmbra: stUomo(0, 0.5),
+      numero: stNumero(),
       palla: stPalla(0.115),
       pali,
       rete,

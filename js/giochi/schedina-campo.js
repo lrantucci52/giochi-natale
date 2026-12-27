@@ -259,8 +259,9 @@ const camGente = (A, x, u, ora) => {
 // i portieri: due colori che non si confondono con le maglie della partita
 const camPortieri = m =>
   ['#ff9f0a', '#d7f03c', '#ff6fae', '#e9e9ee', '#17b8c4'].filter(c => !m.cc.some(x => schSimili(x, c))).slice(0, 2);
-// pelle, capelli, calzoncini e calzettoni di un giocatore: sempre gli stessi per la stessa maglia e lo stesso numero
+// calzoncini, pelle, capelli, calzettoni, scarpe e bordi di un giocatore: sempre gli stessi per la stessa maglia e lo stesso numero
 const CAM_PELLI = ['#e2ac86', '#c98d63', '#8b5a3a', '#efc3a0', '#5f3b26', '#d79c72'].map(lineare),
+  CAM_SCARPE = ['#17181c', '#f2f2f4', '#ff5a36', '#17181c', '#3df0c0', '#ffe14a'].map(lineare),
   CAM_CAPELLI = ['#1a120c', '#2f1d12', '#5a3a1f', '#b08a4a', '#0e0c0b', '#7a4a24'].map(lineare);
 const camTinte = (maglia, i, squadra) => {
   const chiara = schRgb(maglia).reduce((a, b) => a + b) > 2.1,
@@ -271,6 +272,8 @@ const camTinte = (maglia, i, squadra) => {
     ...CAM_PELLI[(n * 7 + 1) % CAM_PELLI.length],
     ...CAM_CAPELLI[(n * 11 + 2) % CAM_CAPELLI.length],
     ...lineare(i ? maglia : '#22252c'),
+    ...CAM_SCARPE[(n * 13 + 3) % CAM_SCARPE.length],
+    ...sotto,
   ]);
 };
 // il pubblico: un soffio che sale e scende. verso: 1 di gioia, 0 di delusione
@@ -570,13 +573,13 @@ const Campo = {
       chiSegna = gente.find(o => !o.t && o.i === A.tira),
       // la telecamera sta in tribuna e segue la palla; sul tiro stringe, dopo il gol va su chi ha segnato
       meta = festa1
-        ? { x: chiSegna.x * verso, z: chiSegna.z * verso, d: 10.5 }
+        ? { x: chiSegna.x * verso, z: chiSegna.z * verso, d: 6.6 }
         : corre
-          ? { x: palla[0] * verso, z: palla[2] * verso * 0.3, d: 27 }
+          ? { x: palla[0] * verso, z: palla[2] * verso * 0.45, d: 20 }
           : {
               x: Math.min(palla[0] + (vicino ? 3.4 : 1.8), 22) * verso,
               z: palla[2] * verso * 0.72,
-              d: vicino ? 14.5 : u < A.o ? 23 : 19.5,
+              d: vicino ? 11.5 : u < A.o ? 17 : 15,
             },
       c = (Campo.cam = !Campo.cam || (A.rig && !corre && u > STACCO && Campo.taglio !== x) ? { ...meta } : Campo.cam),
       largo = Math.max(1, 1.6 / prop); // schermo stretto: ci si allontana
@@ -641,8 +644,8 @@ const Campo = {
         verPalla = Math.atan2(-(palla[2] * verso - Z), palla[0] * verso - X),
         voglio = o.guarda != null ? o.guarda + (verso < 0 ? Math.PI : 0) : v > 0.7 ? Math.atan2(-k.vz, k.vx) : verPalla;
       k.g += Math.atan2(Math.sin(voglio - k.g), Math.cos(voglio - k.g)) * (1 - Math.exp(-h * 8));
-      k.f += h * v * (7.6 - 1.05 * Math.min(3.6, v));
       const r = o.tuffo || o.i === 0 ? Math.min(0.3, v / 4) : Math.min(1, v / 3.7);
+      k.f += (h * v * 2 * Math.PI) / stFalcata(r); // i piedi vanno con i metri fatti: non scivolano
       stPosa(k.ossa, { f: k.f, r, t: o.calcio, w: o.w, ali: o.ali, g: o.g, tuffo: o.tuffo, testa: o.testa, giu: o.giu, ora: t });
       const mia = o.t ? 1 - x.l : x.l,
         maglia = o.i ? m.cc[mia] : portieri[mia],
@@ -650,13 +653,27 @@ const Campo = {
         // nel tuffo il corpo si stende di lato, verso la palla
         M = o.tuffo ? Mat.per3(base, Mat.giro([1, 0, 0], -o.tuffo * 1.32 * (o.verso || 1))) : base,
         chiave = `${maglia}${o.i}${mia}`;
+      const posto = Mat.da(M, [X, o.salto + (o.tuffo ? o.tuffo * 0.1 : 0), Z], [UOMO, UOMO, UOMO]);
       cose.push({
-        f: F.uomo,
-        m: Mat.da(M, [X, o.salto + (o.tuffo ? o.tuffo * 0.1 : 0), Z], [UOMO, UOMO, UOMO]),
+        f: F['uomo' + ((o.i * 5 + mia) % 7 === 2 ? 2 : (o.i * 5 + mia) % 3 === 1 ? 1 : 0)],
+        fo: F.uomoOmbra,
+        m: posto,
         c: lineare(maglia),
         z: k.ossa,
         tinte: (Campo.tinte[chiave] ||= camTinte(maglia, o.i, mia)),
+        lucido: 0.12,
       });
+      // il numero si disegna solo quando la schiena è girata verso chi guarda
+      if (Math.sin(k.g) > -0.75)
+        cose.push({
+          f: F.numero,
+          m: Mat.per(posto, k.ossa.subarray(16, 32)),
+          c: lineare(maglia),
+          q: [o.i / 16, (schRgb(maglia).reduce((a, b) => a + b) > 1.7 ? 1856 : 1728) / 2048, 1 / 16, 1 / 16],
+          su: 1,
+          piatto: 1,
+          lucido: 0.05,
+        });
     });
     // la palla rotola di quanto si è spostata
     const px = palla[0] * verso,
