@@ -359,8 +359,12 @@ const T = (n, c, x = '') => {
     S.R.ps = [i];
     render();
   }, id[1]);
-  await B.waitForSelector('#fra');
+  // la pagina del turno nuovo, non quella di prima che ha lo stesso campo
+  await B.waitForFunction(k => davanti === k, await J(() => `cq${S.R.id}.${S.R.giro}`));
   await B.fill('#fra', 'Che cosa rubo in albergo?');
+  // mentre scrive, dalla TV cambiano quella proposta: la sua vale lo stesso
+  await J(() => (ACT.hint(), render()));
+  await att(700);
   await B.locator('#fra').press('Enter');
   T(
     'ne scrive una sua e si parte',

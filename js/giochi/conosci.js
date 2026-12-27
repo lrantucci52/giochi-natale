@@ -207,15 +207,16 @@ G.conosci = {
         };
       return {
         v: 'frase',
-        k: `cq${R.id}.${R.giro}.${R.i ?? q}`,
+        // la proposta non è nella chiave: se la cambiano dalla TV, quello che sta scrivendo resta. La dicono i tasti, così un tocco vecchio non vale
+        k: `cq${R.id}.${R.giro}`,
         t: 'Si parla di te',
         s: q ? 'Usa questa domanda, oppure scrivine una tua.' : 'Scrivi una domanda su di te, oppure dilla a voce.',
         ini: 'Una domanda su di te…',
         sp: q || undefined,
         es: pronta ? tx(R).es : undefined,
         b: [
-          ['voti', '', q ? 'Usa questa' : 'Detta a voce', 'pri'],
-          ...(pronta && R.cambi > 0 ? [['conCa', '', R.cambi === 1 ? 'Cambiala' : `Cambiala (${R.cambi})`, '']] : []),
+          ['voti', R.i ?? '', q ? 'Usa questa' : 'Detta a voce', 'pri'],
+          ...(pronta && R.cambi > 0 ? [['conCa', R.i, R.cambi === 1 ? 'Cambiala' : `Cambiala (${R.cambi})`, '']] : []),
         ],
         lib: 1,
       };
@@ -258,8 +259,8 @@ G.conosci = {
       R.dom = String(v).slice(0, 90);
       R.i = null;
     }
-    // la sua: non ci sono risposte pronte, quindi si scrive
-    if (R.s === 0 && id === R.ps[0] && !R.autore && k === `cq${R.id}.${R.giro}.${R.i ?? conDomanda(R)}` && String(v).trim()) {
+    // la sua: non ci sono risposte pronte, quindi si scrive. Vale anche se intanto dalla TV hanno cambiato quella proposta
+    if (R.s === 0 && id === R.ps[0] && !R.autore && k === `cq${R.id}.${R.giro}` && String(v).trim()) {
       Object.assign(R, { dom: String(v).trim().slice(0, 90), i: null, f: 's' });
       ACT.voti();
     }
