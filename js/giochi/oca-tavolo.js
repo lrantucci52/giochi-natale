@@ -559,7 +559,7 @@ const ocaPiatta = R => {
     A = h * PASSO[1],
     dove = q =>
       `left:${((q.x + PASSO[0] / 2 + L / 2 - q.w / 2) / L) * 100}%;top:${((q.z + A / 2 - CASA[1] / 2) / A) * 100}%;width:${(q.w / L) * 100}%;height:${(CASA[1] / A) * 100}%`;
-  Oca.box.innerHTML = `<div class="ocapiatta" style="aspect-ratio:${L}/${A}">${ocaPosti(R.n)
+  Oca.box.innerHTML = `<div class="ocapiatta" style="--l:${(L / A).toFixed(3)}">${ocaPosti(R.n)
     .map((q, k) => {
       const t = k && TESTI.oca[R.tab[k - 1]];
       return `<div style="${dove(q)};background:${t ? ocaColore(t) : '#5a5c66'}"><b>${k || ''}</b>${ico(t ? ocaIcona(t) : 'flag')}<span>${R.ped

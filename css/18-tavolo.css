@@ -284,7 +284,10 @@
 }
 .ocapiatta {
   position: relative;
-  width: 100%;
+  /* tutto il tabellone in vista: su uno schermo basso si stringe, invece di finire sotto il bordo */
+  width: min(100%, calc((100vh - 9rem - var(--fascia, 0rem)) * var(--l)));
+  aspect-ratio: var(--l);
+  margin: 0 auto;
 }
 .ocapiatta > div {
   position: absolute;
