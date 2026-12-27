@@ -88,7 +88,8 @@ const pronto = (R, a, v, t, s, tasto = 'Pronto, via!', ...altri) =>
       }
     : { v: 'attesa', t, s };
 // chi non fa niente in questo momento, ma deve sapere che cosa succede
-const attendi = (t, s) => ({ v: 'attesa', t, s });
+const attendi = (t, s, chi) => ({ v: 'attesa', t, s, chi: chi && volti(chi) }); // chi: di chi mostrare la faccia al posto della figura
+const volti = L => L.filter(P).map(i => [name(i), i, P(i).av]);
 // il telefono prestato, finché non comincia il turno
 const portaPassa = (p, id, devono) =>
   p?.presta === id && !devono.includes(id)

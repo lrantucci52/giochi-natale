@@ -236,7 +236,7 @@ G.mimi = {
         : R.ult
           ? ultimaAttesa()
           : R.s === 2
-            ? attendi('Indovina!', `Guarda ${name(R.ps[0])} e di’ tutto quello che ti viene in mente.`)
+            ? attendi('Indovina!', `Guarda ${name(R.ps[0])} e di’ tutto quello che ti viene in mente.`, [R.ps[0]])
             : attendi('Indovini tu', `Mima ${name(R.ps[0])}.`);
     if (R.s < 2)
       return mima

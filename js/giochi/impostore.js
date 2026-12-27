@@ -222,7 +222,7 @@ G.impostore = {
     if (R.s === 1.5)
       return (
         impPagina(R) ||
-        `${mid(impDomanda(R))}${impVoce(R)}${impScritte(R) ? impTavola(R) : ''}${time(impScritte(R) && R.ord.length > 14 ? 'breve' : '')}${row(btn('impA', 'Si vota', 'pri'), altro(impScriviBtn()))}`
+        `${big(impDomanda(R), 'l')}${impVoce(R)}${impScritte(R) ? impTavola(R) : ''}${time(impScritte(R) && R.ord.length > 14 ? 'breve' : '')}${row(btn('impA', 'Si vota', 'pri'), altro(impScriviBtn()))}`
       );
     if (R.s === 2) {
       const chi = R.ri ? `Ballottaggio${R.spa.length < 5 ? `: ${NN(R.spa)}` : ''}` : impDomanda(R),
@@ -317,7 +317,7 @@ G.impostore = {
   },
   // le parole scritte le corregge chi comanda, co-admin compresi (js/tv/comando.js)
   coadmin: ['altroA', 'impPag', 'impP', 'impX'],
-  svela: R => suspense(`${N(R.top)} era ${impUno(R)}?`),
+  svela: R => `<div class="mano">${av(R.top)}</div>` + suspense(`${N(R.top)} era ${impUno(R)}?`),
   chiuso: (R, b) => {
     // chi ha votato bene almeno una volta prende un punto in più, se poi vincete
     for (const i in b.v) if ([b.v[i]].flat().some(x => R.imp.includes(x))) R.pv[i] = 1;

@@ -137,7 +137,7 @@ G.tabu = {
         : R.ult
           ? ultimaAttesa()
           : R.s === 2
-            ? attendi('Indovina!', `Ascolta ${name(R.ps[0])}.`)
+            ? attendi('Indovina!', `Ascolta ${name(R.ps[0])}.`, [R.ps[0]])
             : attendi('Indovini tu', `Parla ${name(R.ps[0])}: dici tutto quello che ti viene in mente.`);
     if (R.s < 2)
       return parla
