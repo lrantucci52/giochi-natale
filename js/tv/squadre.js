@@ -39,7 +39,7 @@ Object.assign(VIEW, {
           : '';
     if (n < 4) return vuoto('Per le squadre servono almeno quattro persone');
     if (!L.length)
-      return `<div class="stage">${big('Giocate a squadre?')}${mid('Potete spostarvi quando volete. Il capitano è il primo che entra: sceglie il nome e, nei giochi dove serve, risponde per tutti.', 'mu')}${quante ? row(quante) : ''}${row(btn('teams', ico('shuffle') + 'Fai le squadre a caso', 'pri', q), anyTel() ? btn('teamsV', 'Ognuno sceglie dal telefono', '', q) : '')}</div>`;
+      return `<div class="stage">${figura('gruppo')}${big('Giocate a squadre?')}${mid('Potete spostarvi quando volete. Il capitano è il primo che entra: sceglie il nome e, nei giochi dove serve, risponde per tutti.', 'mu')}${quante ? row(quante) : ''}${row(btn('teams', ico('shuffle') + 'Fai le squadre a caso', 'pri', q), anyTel() ? btn('teamsV', 'Ognuno sceglie dal telefono', '', q) : '')}</div>`;
     return `<div class="row l">${quante}${btn('teams', ico('shuffle') + 'Rimescola', '', q)}${btn('teams', 'Senza squadre', '', 0)}</div>
     ${senza.length ? `<div class="team" style="--h:var(--c3);margin-top:1.2rem;align-items:center"><b style="width:100%">Ancora senza squadra</b>${senza.map(p => chip(p.id, 'scelto', scelto === p.id)).join('')}${btn('riempi', 'Mettili a caso', 'pri')}</div>` : ''}
     <div class="row l barra" style="margin-top:1rem">${
@@ -52,7 +52,7 @@ Object.assign(VIEW, {
             .join('')}${T(c.team) && T(c.team).cap !== c.id ? btn('capo', ico('crown') + 'Fai capitano') : ''}`
         : '<p class="mu">Tocca una persona per spostarla o farla capitano. Dal telefono ognuno cambia squadra toccando il suo nome. I punti restano.</p>'
     }</div>
-    <div class="teams">${L.map(
+    <div class="teams ${L.length < 5 && n < 17 ? 'larghe' : ''}">${L.map(
       (t, i) =>
         `<div class="team" style="--h:${t.col}"><input type="text" id="tn${i}" data-team="${t.id}" value="${esc(t.name)}" maxlength="20" aria-label="Nome della squadra">${
           team(t.id)

@@ -263,6 +263,8 @@ const V = {
       : null,
   ],
   nome: s => [
+    // la prima volta, se non c’è una lista di nomi da scorrere
+    !s.me && !s.err && !s.libere?.length && !(dentro && prof) ? icona([0, 0, 'gruppo']) : null,
     el('h1', {}, s.me ? 'Il tuo nome' : dentro && prof ? 'Chi gioca da qui?' : 'Ciao! Come ti chiami?'),
     s.err ? el('p', { class: 's', role: 'alert', style: 'color:var(--ac)' }, s.err) : null,
     modulo(
@@ -422,9 +424,11 @@ const V = {
   // si aspetta: di che gioco si parla, a chi tocca, come sto andando
   attesa: s => {
     m.className = 'c';
-    const g = s.g && icona(s.g);
+    // fuori dai giochi c’è la propria faccia, grande
+    const mia = !s.g && s.me && av(s.me.n, s.me.id, s.me.av);
+    if (mia) mia.classList.add('ciao');
     return [
-      g,
+      s.g ? icona(s.g) : mia,
       el('h1', {}, s.t),
       s.s
         ? el(

@@ -1662,6 +1662,16 @@ main.c .cm {
 img {
   max-width: 100%;
 }
+/* chi è dentro e aspetta vede la sua faccia; chi arriva, che cosa sta per succedere */
+.av.ciao {
+  font-size: 58px;
+  margin-bottom: 6px;
+}
+main:not(.c) > .disegno {
+  width: 150px;
+  height: auto;
+  margin: 0 auto -6px;
+}
 .k .disegno {
   grid-row: 1 / 3;
   width: 68px;
