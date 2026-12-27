@@ -35,6 +35,8 @@ for (const f of giro('js'))
         !/^\s*\/\//.test(x)
       )
         no.push(`${f}:${i + 1}: selettore troppo nuovo per le TV (:has, :is, :where, :not con la virgola)`);
+      // la riserva di js/comune/browser-vecchi.js vale solo per quelle scritte in css/
+      if (/style="[^"]*aspect-ratio/.test(x)) no.push(`${f}:${i + 1}: aspect-ratio va scritto in css/, con una variabile`);
     });
 try {
   execFileSync('node', [path.join(__dirname, 'costruisci.js'), 'controlla'], { stdio: 'pipe' });
