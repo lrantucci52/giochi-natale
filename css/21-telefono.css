@@ -2011,3 +2011,26 @@ main.largo {
     grid-template-rows: repeat(var(--r), minmax(34px, 1fr));
   }
 }
+
+/* durante un gioco lo sfondo prende un velo del suo colore, come in TV */
+.velo::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(150% 60% at 50% 0, var(--g), transparent 75%);
+  opacity: 0.24;
+}
+:root[data-theme="light"] .velo::after {
+  opacity: 0.18;
+}
+/* si aspetta: la faccia di chi sta giocando */
+.chigioca {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.chigioca .av {
+  font-size: 34px;
+}

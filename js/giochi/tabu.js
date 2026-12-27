@@ -115,7 +115,7 @@ G.tabu = {
     if (R.s === 2) {
       const p = R.usc.at(-1),
         passi = tabuPassi(R);
-      return `${time()}${mid(`<b>${a}</b> parla, indovina la squadra <b>${N(R.team)}</b>`)}${big(punti(tabuPunti(R)))}${agli}${row(btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Taboo!', '', 'no'), passi ? btn('tabuE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.tabu[p.i].t)}</b>`, 'mu') : ''}`;
+      return `<div class="difronte">${volto(R.ps[0])}</div>${time()}${mid(`Indovina la squadra <b>${N(R.team)}</b>`)}${big(punti(tabuPunti(R)))}${agli}${row(btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Taboo!', '', 'no'), passi ? btn('tabuE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.tabu[p.i].t)}</b>`, 'mu') : ''}`;
     }
     if (R.ult)
       return `${ultimaView(tx(R).t, btn('tabuE', 'Indovinata', 'ok', 'si'), btn('tabuE', 'Non indovinata', '', 'tempo'), btn('tabuE', 'Taboo!', '', 'no'))}${tabuTavola(R)}`;

@@ -2023,3 +2023,101 @@ dialog .carta {
 .soloav .fatta {
   opacity: 0.4;
 }
+
+/* mentre si gioca lo sfondo prende un velo del colore del gioco, tranne dove il momento ha già i suoi colori (`ambiente`). Fermo, dipinto una volta sola: non pesa neanche su una TV lenta */
+body.velato::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(110% 80% at 50% 0, var(--g), transparent 72%);
+  opacity: 0.2;
+}
+:root[data-theme="light"] body.velato::after {
+  opacity: 0.16;
+}
+/* chi gioca adesso, o due che si sfidano, uno per parte */
+.difronte {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.6rem;
+}
+.difronte .mano {
+  gap: 1rem;
+}
+.difronte .av {
+  font-size: 2.2rem;
+}
+.difronte .big {
+  font-size: 2.6rem;
+}
+/* Chi va più vicino: chi ha detto quanto, su una linea, e la risposta al suo posto */
+.riganum {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.6rem;
+}
+.riganum::before {
+  content: "";
+  position: absolute;
+  top: 2.05rem;
+  left: 2%;
+  right: 2%;
+  height: 0.3rem;
+  border-radius: 1rem;
+  background: var(--c3);
+}
+.riganum > div {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 11rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  text-align: center;
+}
+.riganum .av {
+  font-size: 1.9rem;
+}
+.riganum > div > b {
+  margin-top: 0.4rem;
+}
+.riganum b {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.riganum small {
+  color: var(--mu);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.riganum .si .av {
+  box-shadow: 0 0 0 0.3rem var(--bg), 0 0 0 0.6rem var(--gn);
+}
+.riganum .si b {
+  color: var(--gn);
+}
+.riganum .qui > b {
+  margin-top: 0.75rem;
+  padding: 0.35rem 1rem;
+  border-radius: 99px;
+  background: var(--tx);
+  color: var(--bg);
+}
+.vince .av {
+  font-size: 3rem;
+}
+/* la domanda e la persona di cui si parla */
+.testanome {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+.testanome .av {
+  font-size: 2rem;
+}

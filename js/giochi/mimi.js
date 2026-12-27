@@ -189,7 +189,7 @@ G.mimi = {
         passi = mimPassi(R);
       return mimCampo(
         R,
-        `${cr ? `<div class="tempo"><div class="clock" id="mimT" role="timer">${mimOra(mimPassato(R))}</div>${mid(`Al massimo ${aParole(R.max)}`, 'mu')}</div>` : time()}${mid(`Mima <b>${a}</b>`)}${cr ? '' : big(mimConta(R, 'si') === 1 ? '1 indovinata' : `${mimConta(R, 'si')} indovinate`)}${row(btn('mimE', 'Indovinata', 'ok', 'si'), btn('mimE', 'Non vale', '', 'no'), passi ? btn('mimE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.mimi[p.i].t)}</b>`, 'mu') : ''}`,
+        `${cr ? `<div class="tempo"><div class="clock" id="mimT" role="timer">${mimOra(mimPassato(R))}</div>${mid(`Al massimo ${aParole(R.max)}`, 'mu')}</div>` : time()}${mid('Mima', 'mu')}${volto(R.ps[0])}${cr ? '' : big(mimConta(R, 'si') === 1 ? '1 indovinata' : `${mimConta(R, 'si')} indovinate`)}${row(btn('mimE', 'Indovinata', 'ok', 'si'), btn('mimE', 'Non vale', '', 'no'), passi ? btn('mimE', passoTesto(passi), '', 'passo') : '')}${p ? mid(`Prima era <b>${esc(TESTI.mimi[p.i].t)}</b>`, 'mu') : ''}`,
       );
     }
     if (R.ult)
