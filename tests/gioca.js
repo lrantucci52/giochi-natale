@@ -977,7 +977,10 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await inv(g);
         const x = await passo(g);
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
-        if (seq.at(-1) !== s) seq.push(s);
+        if (seq.at(-1) !== s) {
+          seq.push(s);
+          fermo = 0; // da una fase all'altra si va: slot e roulette passano anche dieci turni di fila da sole
+        }
         if (x === 'attesa') {
           // un voto nuovo (la parità si rivota) riparte da capo; se manca solo chi è scollegato, dopo un po’ qualcuno chiude il voto
           const [voto, soloVia] = await p.evaluate(() => {
