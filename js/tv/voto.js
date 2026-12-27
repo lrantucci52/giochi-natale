@@ -93,7 +93,7 @@ const votoView = R => {
     m
       ? `<div class="card">${mid(`${N(m)} ${b.tanti ? `vota: ${b.tanti} nomi` : b.type === 'scegli' ? 'vota' : 'scrive qui: in TV si vedono solo pallini'}`)}${
           b.type === 'scegli'
-            ? `<div class="row many">${(b.nomi ? opzioni(b, m) : b.o)
+            ? `<div class="row many ${b.nomi ? '' : 'frasi'}">${(b.nomi ? opzioni(b, m) : b.o)
                 .map(
                   ([v, t]) =>
                     `<button class="chip ${b.nomi ? '' : 'nudo'}" ${b.par?.[m]?.includes(v) ? '' : 'style="background:var(--fill)"'} data-a="manV" data-v="${esc(v)}" ${b.tanti ? `aria-pressed="${!!b.par?.[m]?.includes(v)}"` : ''}>${b.nomi ? av(v) : ''}${esc(t)}</button>`,
@@ -107,7 +107,7 @@ const votoView = R => {
         ? '<p class="rule">Chi è senza telefono: tocca il suo nome e segna qui la risposta.</p>'
         : ''
   }
-  ${!m && !n && !b.corre && w.some(tel) ? mid({ testo: 'Scrivete dal telefono', meme: 'Scrivete la battuta dal telefono', numero: 'Scrivete il numero dal telefono' }[b.type] || 'Rispondete dal telefono', 'mu') : ''}
+  ${!m && !n && !b.corre && w.some(tel) && !(st > 3 && !w.every(tel)) ? mid({ testo: 'Scrivete dal telefono', meme: 'Scrivete la battuta dal telefono', numero: 'Scrivete il numero dal telefono' }[b.type] || 'Rispondete dal telefono', 'mu') : ''}
   ${!m && n && manca.length && manca.length < 4 ? mid(`${manca.length > 1 ? 'Mancano' : 'Manca'} solo <b>${NN(manca)}</b>`) : ''}
   ${!m && aspetta ? mid(`<b>${N(aspetta)}</b> risponde per ultimo, così nessuno copia`, 'mu') : ''}
   ${m ? '' : btn('chiudiV', `${b.type === 'testo' || b.type === 'meme' ? 'Andiamo avanti' : 'Chiudi il voto'}: ${n} di ${w.length}`, n === w.length ? 'pri' : '')}`;

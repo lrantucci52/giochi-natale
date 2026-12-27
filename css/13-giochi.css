@@ -1478,11 +1478,11 @@ dialog .carta {
   gap: 0.6rem;
 }
 #app.fitto .stage > .nera {
-  padding: 0.8rem 1.6rem;
+  padding: 0.5rem 1.4rem;
 }
 #app.fitto .stage > .nera .big {
   max-width: none;
-  font-size: clamp(20px, 1.75rem, 90px);
+  font-size: clamp(20px, 1.6rem, 90px);
 }
 #app.fitto .dette {
   gap: 0.4rem;
@@ -1510,6 +1510,24 @@ dialog .carta {
 }
 #app.fitto .tempo.breve .clock {
   font-size: 1.8rem;
+}
+#app.fitto .vota.folla {
+  gap: 0.2rem 0.1rem;
+}
+#app.fitto .vota.folla .av {
+  font-size: 0.8rem;
+}
+#app.fitto .rule {
+  margin: 0;
+}
+/* chi vota sulla TV con risposte lunghissime: due colonne */
+#app.fitto .many.frasi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+#app.fitto .many.frasi .chip {
+  font-size: max(13px, 0.95rem);
 }
 /* cinque risposte: tre sopra e due sotto */
 .cinque.quattro {
