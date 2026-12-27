@@ -458,7 +458,7 @@ const impTavola = (R, modo = '') => {
       modo === 'ord'
         ? R.ord
         : [...R.ord.filter(i => P(i)), ...R.fuori.filter(i => P(i) && !R.ord.includes(i))].filter(
-            i => modo !== 'mini' || (impVisibili(R, i).length && !R.fuori.includes(i)), // mentre si vota solo chi ha una parola scritta
+            i => modo !== 'mini' || (impVisibili(R, i).length && !R.fuori.includes(i)), // mentre si vota solo chi ha una parola scritta (in tanti, le ultime due: se no il voto esce dalla TV)
           ),
     turni = R.s === 1 && R.reg.par !== 'insieme',
     n = fila.length;
@@ -471,7 +471,7 @@ const impTavola = (R, modo = '') => {
         testo =
           modo === 'par'
             ? `${parole.map(([q, w]) => `<button class="chip nudo" data-a="impPag" data-v="${i}|${q}" aria-label="${esc(w)}, di ${N(i)}: correggi">${esc(w)}</button>`).join('')}${ult && !parole.some(x => x[0] === ult) ? `<button class="chip nudo piu" data-a="impPag" data-v="${i}|${ult}" aria-label="Scrivi la parola di ${N(i)}">${ico('plus')}Scrivi</button>` : ''}`
-            : parole.map(([, w]) => `<span>${esc(w)}</span>`).join(''),
+            : (modo === 'mini' && n > 14 ? parole.slice(-2) : parole).map(([, w]) => `<span>${esc(w)}</span>`).join(''),
         dentro = `<i>${fuori ? '' : modo === 'mini' ? '' : k + 1}</i>${av(i)}<b>${N(i)}</b>${modo === 'ord' ? '' : `<p>${testo}</p>`}`,
         cl = `${turni && k === R.t ? 'ora' : ''} ${fatto ? 'fatto' : ''} ${fuori ? 'via' : ''}`;
       return modo === 'ord'
