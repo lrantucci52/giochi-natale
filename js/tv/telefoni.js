@@ -416,7 +416,7 @@ const Tel = {
           : R
             ? 'Guarda la TV.'
             : 'Sei dentro. Guarda la TV.',
-        chi: tocca && !R.ps.includes(id) ? R.ps.filter(P).map(i => [name(i), i, P(i).av]) : undefined, // la faccia di chi gioca
+        chi: tocca && !R.ps.includes(id) ? volti(R.ps) : undefined,
       }),
     };
   },

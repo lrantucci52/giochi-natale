@@ -40,7 +40,7 @@ G.sfide = {
     const [a, b] = R.ps,
       x = tx(R);
     if (R.s === 'pari') return pariTel(R);
-    if (!R.ps.includes(id)) return R.s === 1 ? attendi('Guarda la sfida', 'Alla fine voti chi ha vinto.') : null;
+    if (!R.ps.includes(id)) return R.s === 1 ? attendi('Guarda la sfida', 'Alla fine voti chi ha vinto.', R.ps) : null;
     const contro = `Contro ${name(id === a ? b : a)}`;
     if (R.s < 2)
       return {

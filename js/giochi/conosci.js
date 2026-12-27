@@ -87,7 +87,7 @@ G.conosci = {
     quantiOpz('conosci', 'Persone da indovinare', 'Tre domande su ognuna'),
   ],
   suo: R => (R.s === 0 ? [[R.ps[0], 'voti hint']] : []),
-  svela: R => suspense(`${N(R.ps[0])} ha risposto`),
+  svela: R => volto(R.ps[0]) + suspense('Ha risposto'),
   init: R => {
     R.ps = draw('conosci', 1);
     R.giro = 1;
