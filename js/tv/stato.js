@@ -35,6 +35,9 @@ const Leggera = {
 };
 const leggera = Leggera.leggi() === '1',
   senzaVetro = leggera || Leggera.TV.test(navigator.userAgent) || Leggera.leggi() === 'auto' || Leggera.leggi('-vetro') === '1';
+// le TV con Android dicono di essere larghe 960 punti, come un tablet piccolo: la pagina si disegna larga 1280 e si riduce
+if (Leggera.TV.test(navigator.userAgent) && innerWidth > innerHeight && innerWidth < 1200)
+  document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=1280');
 if (leggera) Leggera.mostra('leggera');
 if (senzaVetro) Leggera.mostra();
 const calm = leggera || matchMedia('(prefers-reduced-motion:reduce)').matches;
