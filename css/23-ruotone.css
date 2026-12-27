@@ -123,6 +123,12 @@ body.rnbonus {
   --gn: #5bf08a;
   color-scheme: dark;
 }
+/* la slitta che cade esce dallo schermo: la pagina, che qui ci sta sempre tutta, non si deve allungare */
+@media (min-width: 1200px) and (min-height: 700px) {
+  body.rnbonus {
+    overflow: hidden;
+  }
+}
 body:not(.rnbonus) > .rnfondo {
   display: none;
 }
