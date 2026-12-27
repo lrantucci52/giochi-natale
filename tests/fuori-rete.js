@@ -48,7 +48,10 @@ const fino = (pag, f, a, ms = 9000) =>
   T('e nelle altre', await fino(p, () => /Wi-Fi/.test(document.querySelector('.assenti')?.innerText)));
   const nata = await J(() => performance.timeOrigin);
   await J(() => (FuoriRete.BLOCCO = 1000));
-  T('poi si ricarica da sola', await fino(p, t => performance.timeOrigin !== t && typeof S !== 'undefined' && S.net && Tel.su > 0, nata, 15000));
+  T(
+    'poi si ricarica da sola',
+    await fino(p, t => performance.timeOrigin !== t && typeof S !== 'undefined' && S.net && Tel.su > 0, nata, 15000),
+  );
   T('stesso codice, persone e punti', await J(c => S.net.codice === c && S.people.length === 3 && S.people[1].pts === 4, cod));
   for (const [i, f] of F.entries())
     T(`telefono ${i + 1} di nuovo collegato`, await fino(f, () => schermo?.me && Date.now() - visto < 3000));
