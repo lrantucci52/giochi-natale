@@ -240,12 +240,14 @@
       "js/tv/turno.js",
       "js/tv/riporta.js",
       "js/tv/telefoni.js",
+      "js/tv/fuori-rete.js",
       "js/tv/assenze.js",
       "js/tv/pausa.js",
       "js/tv/correggi.js",
       "js/tv/comando.js",
       "js/tv/comandi.js",
       "js/tv/disegno.js",
+      "js/tv/veglia.js",
       "js/tv/avvio.js"
     ]
   },

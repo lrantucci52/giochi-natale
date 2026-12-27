@@ -39,10 +39,27 @@ const Comando = {
     'unoG',
     'unoJ',
   ],
+  // nessuno di quelli che comandano si fa sentire da un po'
+  assente: () =>
+    !S.soloPc && Tel.su > 0 && S.guide.length > 0 && S.guide.every(i => !P(i)?.tel || P(i).senza || Tel.muto(P(i), 40000)),
   scegli() {
     if (S.soloPc) return;
     S.guide = S.guide.filter(i => P(i)?.tel && !P(i).f);
-    if (S.guide.some(i => !P(i).off)) return;
+    // chi comandava ha il telefono spento: lo sostituisce uno con il telefono acceso, finché non torna. Se no nessuno potrebbe andare avanti
+    const c = S.guide.some(i => i !== S.supplente && accesoT(P(i)) && !P(i).off);
+    if (S.supplente && (c || !S.guide.includes(S.supplente) || !accesoT(P(S.supplente)))) {
+      S.guide = S.guide.filter(i => i !== S.supplente);
+      S.supplente = '';
+    }
+    if (S.guide.some(i => !P(i).off)) {
+      const altro =
+        !S.supplente && Comando.assente() && S.people.find(x => !x.f && !x.off && accesoT(x) && !S.guide.includes(x.id));
+      if (altro) {
+        S.guide.push((S.supplente = altro.id));
+        say(`${altro.name} comanda dal telefono finché non torna ${name(S.guide[0])}`);
+      }
+      return;
+    }
     const q = S.people.find(x => x.tel && !x.f && !x.off);
     if (!q) return;
     S.guide.push(q.id);
@@ -304,12 +321,14 @@ Object.assign(ACT, {
   },
   // l'admin è uno solo: chi lo era prima lascia il posto
   guida: v => {
+    S.supplente = '';
     S.guide = P(v) ? [v, ...S.guide.slice(1).filter(i => i !== v)] : [];
     S.soloPc = !S.guide.length;
     say(S.soloPc ? 'Adesso si comanda solo dalla TV' : `Adesso l’admin è ${name(v)}`);
   },
   coadmin: v => {
     if (!P(v) || v === S.guide[0]) return;
+    S.supplente = '';
     toggle(S.guide, v);
     say(S.guide.includes(v) ? `${name(v)} è co-admin` : `${name(v)} non è più co-admin`);
   },

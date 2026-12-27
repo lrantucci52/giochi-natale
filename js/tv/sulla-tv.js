@@ -13,7 +13,7 @@ const modiTv = () => {
   return `<h2>Mettilo sulla TV</h2><p class="mu">Poi ognuno inquadra il codice e usa il suo telefono.</p><ol class="modi">${modo(
     'Con un computer, il modo migliore',
     `Collegatelo alla TV con il cavo HDMI e aprite ${link}`,
-  )}${modo('Con il browser della TV', `Se è una smart TV dal 2024 in poi, aprite Internet sulla TV e scrivete ${link}. Il resto si fa dal telefono.`)}${
+  )}${modo('Con il browser della TV', `Se è una smart TV degli ultimi anni, aprite Internet sulla TV e scrivete ${link}. Il resto si fa dal telefono. Se dopo un po’ compare il salvaschermo, spegnetelo dalle impostazioni della TV.`)}${
     DUPLICA ? modo('Duplicando questo schermo', `${DUPLICA} Questo telefono fa da TV: per giocare ne serve un altro.`) : ''
   }</ol><form method="dialog"><div class="row l"><button type="button" class="btn" data-a="mandaLink" data-v="">${ico('link')}Manda il link</button><button class="btn pri" autofocus>Ho capito</button></div></form>`;
 };

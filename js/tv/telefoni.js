@@ -20,7 +20,9 @@ const telStato = () =>
     ? 'I telefoni non sono disponibili qui: si gioca lo stesso, tutto sulla TV.'
     : Tel.su
       ? ''
-      : 'Mi collego alla rete dei telefoni…';
+      : Date.now() - Tel.da < 15000
+        ? 'Mi collego alla rete dei telefoni…'
+        : 'Non riesco a collegarmi: guardate se questo schermo è su internet. Continuo a provare da solo.';
 const TURNI = ['sintonia', 'leggi', 'catego', 'mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
 // un errore con un telefono non deve fermare gli altri: si segna e si va avanti
 const prova = f => {
@@ -83,7 +85,13 @@ const Tel = {
     let ph = S.phones[o.id];
     if (!ph) {
       const L = Object.keys(S.phones);
-      if (L.length > 80) L.filter(t => !S.phones[t].pid && !Tel.live[t]).forEach(t => delete S.phones[t]);
+      // chi ha aperto la pagina e se n'è andato senza entrare non occupa il posto di un altro
+      if (L.length > 80)
+        for (const t of L)
+          if (!S.phones[t].pid && Date.now() - (Tel.live[t]?.last || 0) > 60000) {
+            delete S.phones[t];
+            delete Tel.live[t];
+          }
       if (Object.keys(S.phones).length > 80) return;
       ph = S.phones[o.id] = { pub: o.pub, pid: null, q: 0 };
     }

@@ -300,6 +300,13 @@ const T = (n, c, x = '') => {
   await fino(() => S.R.s === 'ris');
   T('partita guidata dal telefono', true);
   await A.waitForFunction(() => document.querySelector('.kp')?.textContent === 'Avanti');
+  // chi comanda resta con il telefono spento: un altro lo sostituisce, e quando torna finisce lì
+  await J(i => ((S.guide = [i]), (S.supplente = ''), render()), id[0]);
+  await A.evaluate(() => rete.chiudi());
+  await J(t => (Tel.live[t].last = Tel.da = Date.now() - 45000), await J(i => S.people.find(x => x.id === i).tel, id[0]));
+  T('admin spento: comanda un altro', await fino(i => S.guide.length === 2 && Comando.admin() !== i, id[0]));
+  await A.reload();
+  T('quando torna ridà il posto', await fino(i => S.guide.length === 1 && Comando.admin() === i && !S.supplente, id[0]));
   console.log(`comando: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);
