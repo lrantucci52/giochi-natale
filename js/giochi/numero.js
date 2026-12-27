@@ -47,13 +47,7 @@ G.numero = {
                     `<label for="n${u.id}">${esc(u.name)}<input type="number" step="any" id="n${u.id}" data-num="${u.id}" value="${esc(R.v[u.id] ?? '')}"></label>`,
                 )
                 .join('')}</div>${btn('numero', 'Mostra la risposta', 'pri')}`
-          : `${card(f(a) + numDopo(u))}<div class="row many">${Object.entries(R.v)
-              .filter(x => x[1] !== '')
-              .sort((x, y) => Math.abs(x[1] - a) - Math.abs(y[1] - a))
-              .map(([k, v]) => `<span class="chip" aria-pressed="${R.sel.includes(k)}">${av(k)}${N(k)}&ensp;${f(+v)}</span>`)
-              .join(
-                '',
-              )}</div>${S.numS && !R.sel.length && Object.values(R.v).some(v => v !== '') ? mid('L’avete superata tutti: nessun punto.') : ''}${again()}`
+          : `${card(f(a) + numDopo(u))}${numRiga(R, a, f)}${S.numS && !R.sel.length && Object.values(R.v).some(v => v !== '') ? mid('L’avete superata tutti: nessun punto.') : ''}${again()}`
     }`;
   },
   svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,
@@ -73,6 +67,20 @@ G.numero = {
   },
 };
 
+// i numeri detti, in fila dal più piccolo al più grande, con la risposta al suo posto. In tanti non ci stanno: allora dal più vicino
+const numRiga = (R, a, f) => {
+  const L = Object.entries(R.v).filter(x => x[1] !== '' && P(x[0]));
+  if (L.length > 12)
+    return `<div class="row many">${L.sort((x, y) => Math.abs(x[1] - a) - Math.abs(y[1] - a))
+      .map(([k, v]) => `<span class="chip" aria-pressed="${R.sel.includes(k)}">${av(k)}${N(k)}&ensp;${f(+v)}</span>`)
+      .join('')}</div>`;
+  const qui = `<div class="qui"><b>${f(a)}</b></div>`,
+    uno = ([k, v]) => `<div class="${R.sel.includes(k) ? 'si' : ''}">${av(k)}<b>${f(+v)}</b><small>${N(k)}</small></div>`;
+  L.sort((x, y) => x[1] - y[1]);
+  const prima = L.filter(x => +x[1] < a),
+    dopo = L.filter(x => +x[1] >= a);
+  return L.length ? `<div class="riganum">${prima.map(uno).join('')}${qui}${dopo.map(uno).join('')}</div>` : '';
+};
 // l’unità (campo u della domanda) si legge ovunque ci sia da scrivere o da leggere un numero.
 // Gli anni si scrivono senza il punto e l’unità va prima: «anno 1994», «330 metri»
 const numScritto = u => n => (u === 'anno' ? n : n.toLocaleString('it-IT'));

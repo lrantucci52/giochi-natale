@@ -199,7 +199,7 @@ G.tombola = {
           : `<div class="row">${apriScelte('Altre scelte')}</div>`
       }</div>${premi('tombola').on ? `<div class="blocco">${premiView('tombola')}</div>` : ''}</div>${btn('tomVia', 'Avvia partita', 'pri')}`;
     if (R.s === 'fine')
-      return `${big('Tombola!')}${R.w[4]?.length ? `<div class="row many">${R.w[4].map(i => tag(i)).join('')}</div>` : mid('Numeri finiti', 'mu')}<div class="lista" style="max-width:52rem">${tomNomi()
+      return `${big('Tombola!')}${R.w[4]?.length ? `<div class="row many">${R.w[4].map(i => tag(i)).join('')}</div>` : mid('Numeri finiti', 'mu')}<div class="lista daleggere">${tomNomi()
         .map(
           (t, i) =>
             `<div><b style="min-width:6rem">${t}</b><span class="g">${R.w[i]?.length ? NN(R.w[i]) : 'Nessuno'}</span>${tomPremio(R, i) && R.w[i]?.length ? `<b>${euro(cent(tomPremio(R, i) / R.w[i].length))}${R.w[i].length > 1 ? ' a testa' : ''}</b>` : ''}</div>`,
@@ -210,7 +210,7 @@ G.tombola = {
       // con le cartelle sui telefoni il sito sa già chi ha vinto: si chiede solo di chi il telefono non ce l'ha
       const L = R.auto.length ? here().filter(p => !tel(p.id)) : here(),
         n = R.sel.length;
-      return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${big(n ? `${tomNomi()[R.liv]}!` : `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`)}${
+      return `<div class="tombola"><div class="lato"><div class="numero">${ora ?? '–'}</div></div><div class="centro">${n && n < 5 ? `<div class="facce vince">${R.sel.map(av).join('')}</div>` : ''}${big(n ? `${tomNomi()[R.liv]}!` : `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`)}${
         n
           ? mid(
               `<b>${NN(R.sel)}</b>${tomPremio(R, R.liv) ? `: ${euro(cent(tomPremio(R, R.liv) / n))}${n > 1 ? ' a testa' : ''}` : ''}`,

@@ -132,7 +132,7 @@ const ridisegna = (from, leggero) => {
   const ambiente = (S.view === 'game' && G[R.g].ambiente?.(R)) || ''; // colori di un momento: la notte e il rogo di Lupus
   document.documentElement.dataset.theme = S.tema;
   document.documentElement.style.setProperty('--g', (S.view === 'game' && G[R.g].c) || '#e3262e');
-  document.body.className = `${{ game: 'gioco partita', entra: 'gioco' }[S.view] || ''} ${ambiente}`;
+  document.body.className = `${{ game: 'gioco partita', entra: 'gioco' }[S.view] || ''} ${ambiente || (S.view === 'game' ? 'velato' : '')}`;
   const nav = [
     ['home', 'Giochi', 'dices'],
     ['teams', 'Squadre', 'users'],

@@ -29,7 +29,7 @@ G.sfide = {
     return R.s === 0
       ? `${cast(['Sfidante', 'Sfidante'])}${c}${row(btn('timer', `Via, ${aParole(tempoDi('sfide'))}`, 'pri', tempoDi('sfide')), unaltra())}`
       : R.s === 1
-        ? `${c}${time()}${row(btn('sfideF', 'Finita prima'))}`
+        ? `<div class="difronte">${volto(R.ps[0])}<span class="mid mu">contro</span>${volto(R.ps[1])}</div>${c}${time()}${row(btn('sfideF', 'Finita prima'))}`
         : R.s === 2
           ? R.b
             ? `${big('Chi ha vinto?', 'l')}${votoView(R)}`
@@ -58,7 +58,7 @@ G.sfide = {
             ],
       };
     if (R.s === 2) return R.b ? attendi('Tempo!', 'Gli altri votano chi ha vinto.') : null;
-    return R.top ? attendi(R.top === id ? 'Hai vinto!' : `Ha vinto ${name(R.top)}`, contro) : attendi('Parità', contro);
+    return R.top ? attendi(R.top === id ? 'Hai vinto!' : `Ha vinto ${name(R.top)}`, R.top === id ? contro : 'Hai perso la sfida.') : attendi('Parità', contro);
   },
   // lo decidono gli altri dal telefono; se nessuno ce l'ha si tocca sulla TV
   end: R => {

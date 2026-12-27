@@ -428,7 +428,7 @@ const V = {
     const mia = !s.g && s.me && av(s.me.n, s.me.id, s.me.av);
     if (mia) mia.classList.add('ciao');
     return [
-      s.g ? icona(s.g) : mia,
+      s.chi?.length ? el('div', { class: 'chigioca' }, ...s.chi.map(x => av(...x))) : s.g ? icona(s.g) : mia,
       el('h1', {}, s.t),
       s.s
         ? el(
