@@ -173,7 +173,7 @@ const slotTitolo = R => {
       voce = slotVoce(R);
     if (voce) return `Punta <b>${N(voce)}</b>`;
     if (!n) return R.q + 1 === R.di ? 'Ultimo giro: puntate' : 'Puntate dal telefono';
-    return manca.length && slotNomi(manca)
+    return manca.length && slotNomi(manca, 18)
       ? `${manca.length > 1 ? 'Mancano' : 'Manca'} <b>${NN(manca)}</b>`
       : n === 1
         ? `Ha puntato uno su ${w.length}`
