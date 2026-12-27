@@ -2097,7 +2097,9 @@ body.velato::after {
   overflow-wrap: anywhere;
 }
 .riganum .si .av {
-  box-shadow: 0 0 0 0.3rem var(--bg), 0 0 0 0.6rem var(--gn);
+  box-shadow:
+    0 0 0 0.3rem var(--bg),
+    0 0 0 0.6rem var(--gn);
 }
 .riganum .si b {
   color: var(--gn);

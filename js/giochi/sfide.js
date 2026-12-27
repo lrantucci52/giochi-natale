@@ -58,7 +58,9 @@ G.sfide = {
             ],
       };
     if (R.s === 2) return R.b ? attendi('Tempo!', 'Gli altri votano chi ha vinto.') : null;
-    return R.top ? attendi(R.top === id ? 'Hai vinto!' : `Ha vinto ${name(R.top)}`, R.top === id ? contro : 'Hai perso la sfida.') : attendi('Parità', contro);
+    return R.top
+      ? attendi(R.top === id ? 'Hai vinto!' : `Ha vinto ${name(R.top)}`, R.top === id ? contro : 'Hai perso la sfida.')
+      : attendi('Parità', contro);
   },
   // lo decidono gli altri dal telefono; se nessuno ce l'ha si tocca sulla TV
   end: R => {

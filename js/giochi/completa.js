@@ -33,7 +33,15 @@ G.completa = {
                 : `${mid(R.w.length > 1 ? 'Le più divertenti' : 'La più divertente', 'mu')}${
                     R.w.length > 3
                       ? `<div class="risp">${R.w.map(i => `<p>${esc(R.vt[i])}<small>di ${N(i)}</small></p>`).join('')}</div>`
-                      : R.w.map(i => card(esc(R.vt[i]), R.w.length > 1 ? `<div class="row">${tag(i)}</div>` : `<div class="difronte">${volto(i)}</div>`, 'l')).join('') || big('Nessun voto')
+                      : R.w
+                          .map(i =>
+                            card(
+                              esc(R.vt[i]),
+                              R.w.length > 1 ? `<div class="row">${tag(i)}</div>` : `<div class="difronte">${volto(i)}</div>`,
+                              'l',
+                            ),
+                          )
+                          .join('') || big('Nessun voto')
                   }${again()}`;
   },
   apri: R =>

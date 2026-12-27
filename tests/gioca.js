@@ -1002,7 +1002,14 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
                 ? 1500
                 : 400)
         ) {
-          if (g !== 'completa' || NT) note(g, 'non finisce: ' + seq.slice(-12) + ' ' + (await p.evaluate(() => JSON.stringify({ ...S.R, fila: 0 }))).slice(0, 1500)); // con i bigliettini si legge finché si vuole
+          if (g !== 'completa' || NT)
+            note(
+              g,
+              'non finisce: ' +
+                seq.slice(-12) +
+                ' ' +
+                (await p.evaluate(() => JSON.stringify({ ...S.R, fila: 0 }))).slice(0, 1500),
+            ); // con i bigliettini si legge finché si vuole
           break;
         }
         if (s === 'score' || s === 'home') {

@@ -16,7 +16,10 @@ const T = (n, c, x = '') => {
   // nei testi del sito non si chiede più a nessuno di girarsi, tranne in Sintonia: l’ha voluto chi usa il sito (vedi CLAUDE.md)
   for (const c of ['js/tv', 'js/giochi', 'js/telefono'])
     for (const f of fs.readdirSync(`${__dirname}/../${c}`))
-      if (f !== 'sintonia.js' && /tutti girati|altri si girano|giratevi/i.test(fs.readFileSync(`${__dirname}/../${c}/${f}`, 'utf8')))
+      if (
+        f !== 'sintonia.js' &&
+        /tutti girati|altri si girano|giratevi/i.test(fs.readFileSync(`${__dirname}/../${c}/${f}`, 'utf8'))
+      )
         note('FALLITO', `${c}/${f} chiede ancora di girarsi`);
   const b = await L.chromium.launch();
   for (const [nome, vp, light] of [
