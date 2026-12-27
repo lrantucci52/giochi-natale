@@ -21,7 +21,7 @@ const modiTv = () => {
 const TV_VECCHIA = !self.CSS?.supports?.('selector(:has(a))');
 const tvVecchia = () =>
   TV_VECCHIA && !S.consiglio
-    ? `<div class="fascia"><span>Il browser di questo schermo è un po’ vecchio. Se qualcosa si vede male, collegate un computer con il cavo HDMI.</span>${btn('consiglio', 'Va bene', 'sm')}</div>`
+    ? `<div class="fascia"><span>Il browser di questo schermo è un po’ vecchio. Se qualcosa si vede male, collegate un computer con il cavo HDMI: i punti vi seguono, basta inquadrare il codice nuovo.</span>${btn('consiglio', 'Va bene', 'sm')}</div>`
     : '';
 /* azioni dei pulsanti */
 Object.assign(ACT, {

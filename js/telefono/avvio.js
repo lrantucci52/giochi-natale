@@ -68,7 +68,7 @@ const avvio = async () => {
     m.className = 'c';
     m.replaceChildren(
       el('h1', {}, 'Non trovo la TV'),
-      el('p', { class: 's' }, 'Controlla che sul computer i giochi siano aperti. Continuo a provare da solo.'),
+      el('p', { class: 's' }, 'Controlla che sulla TV i giochi siano aperti. Continuo a provare da solo.'),
       el('p', { class: 's' }, `Il codice usato è ${codice.slice(0, 4)} ${codice.slice(4)}.`),
       el('button', { class: 'btn', on: { click: () => chiediCodice('Cambia codice') } }, 'Cambia codice'),
     );

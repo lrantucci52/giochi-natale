@@ -66,6 +66,7 @@ const ricevi = async o => {
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);
   if (x.r) return (F?.filo || Manopola.filo)?.accetta(x.r);
+  if (x.copia) Riporta.tieni(x.copia);
   if (x.f > mio) mio = x.f; // l'orologio di questo telefono è tornato indietro: i comandi nuovi vengono comunque dopo quelli già presi
   if (x.q >= seq) {
     const s = (x.ora || x.q) - visto;
@@ -78,6 +79,7 @@ const ricevi = async o => {
   if (uguale) return stato();
   const s = x.s,
     prima = schermo;
+  if (prenota && Riporta.leggi(s)) prenota = null; // stava già giocando su un altro schermo: prima di entrare da capo glielo si dice
   if (prenota) {
     if (!s.me && !s.err) {
       schermo = s;
@@ -175,6 +177,6 @@ const stato = () => {
         : Date.now() - Math.max(visto, tornato) < 45000
           ? 'Collegamento perso, riprovo da solo…'
           : su
-            ? 'Il telefono è collegato ma la TV non risponde: guarda che i giochi siano ancora aperti.'
+            ? 'La TV non risponde: guarda che i giochi siano ancora aperti. Se ha un codice nuovo, inquadralo: ritrovi i tuoi punti.'
             : 'Questo telefono non si collega: ricarica la pagina, o prova con un altro browser.';
 };
