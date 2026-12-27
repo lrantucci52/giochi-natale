@@ -7,7 +7,7 @@
   align-items: start;
   gap: 3rem;
   width: 100%;
-  min-height: 81vh; /* uguale in ogni momento: ruota e titolo non si spostano */
+  min-height: 78vh; /* uguale in ogni momento: ruota e titolo non si spostano */
 }
 /* sempre alla stessa altezza, qualunque cosa ci sia a destra */
 .stage:has(> .rng) {
@@ -983,21 +983,35 @@ button.rnriga:hover {
   margin: 0;
   font-size: max(14px, 1.15rem);
 }
-/* il tempo sta su una riga: il numero piccolo accanto alla barra */
-.rnsotto > :has(#clock) {
+/* il tempo sta nella prima riga, al posto di «Giro 1 di 10»: niente si sposta e la pagina non si allunga */
+.rnsotto > .breve,
+.rndx > .breve {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-self: center;
   width: min(100%, 26rem);
+  height: max(17px, 1.44rem);
   margin: 0;
 }
-.rnsotto #clock {
-  min-width: 1.6em;
-  font-size: max(20px, 2rem);
+.rnsotto > .breve > :first-child,
+.rndx > .breve > :first-child {
+  min-width: 2.2em;
+  font-size: max(18px, 1.7rem);
+  line-height: 1;
 }
-.rnsotto > :has(#clock) > :last-child {
+.rnsotto > .breve > :last-child,
+.rndx > .breve > :last-child {
   flex: 1;
   margin: 0;
+}
+/* TV con la barra del browser in vista: larga e bassa */
+@media (min-width: 1000px) and (max-height: 640px) {
+  .avocern {
+    --h: 2.4rem;
+  }
+  .strettarn.avocern {
+    --h: 1.8rem;
+  }
 }
 @media (max-width: 999px) {
   .rng {

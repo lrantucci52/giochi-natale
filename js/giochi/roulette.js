@@ -281,7 +281,7 @@ const roSotto = R => {
       voce && voci.length > 1 && voci.length < 13
         ? `<div class="row soloav">${voci.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === voce}" aria-label="${N(i)}">${av(i)}</button>`).join('')}</div>`
         : ''
-    }${R.b.corre ? time('breve') : ''}${
+    }${
       voce
         ? `<div class="row"><span class="mu">Ha ${punti(ha)}. Ogni tocco</span>${seg(
             'roF',
@@ -441,7 +441,7 @@ G.roulette = {
         .filter(x => x[1] > 0),
     );
     const stretta = occhiata() || nuoviView() || assentiView();
-    return `<div class="rog ${R.alc ? 'roalc' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocero'} ${stretta ? 'strettaro' : ''}"><div id="roPosto"></div><div class="rodx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${roTitolo(R)}</p>${
+    return `<div class="rog ${R.alc ? 'roalc' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocero'} ${stretta ? 'strettaro' : ''}"><div id="roPosto"></div><div class="rodx">${R.b?.corre ? time('breve') : `<p class="mid mu">Giro ${R.q + 1} di ${R.di}</p>`}<p class="big l" role="status">${roTitolo(R)}</p>${
       R.s === 'esito' && !R.alc
         ? `<div class="rovetro">${graduatoria(R, 6 - !!roBeve(R).chi.length - roDentro(R) - (stretta ? 1 : 0), netti)}</div>`
         : R.s === 'esito'

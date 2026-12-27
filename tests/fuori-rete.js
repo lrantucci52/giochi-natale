@@ -47,6 +47,10 @@ const fino = (pag, f, a, ms = 9000) =>
   await J(q => ((S.view = 'score'), render()), q);
   T('e nelle altre', await fino(p, () => /Wi-Fi/.test(document.querySelector('.assenti')?.innerText)));
   const nata = await J(() => performance.timeOrigin);
+  // la TV è stata in attesa per minuti, senza rete: al risveglio aspetta, non si ricarica nello stesso istante
+  await J(() => (Tel.da = FuoriRete.battito = Date.now() - 300000));
+  await att(6500);
+  T('al risveglio non si ricarica subito', (await J(() => performance.timeOrigin)) === nata);
   await J(() => (FuoriRete.BLOCCO = 1000));
   T(
     'poi si ricarica da sola',

@@ -19,7 +19,7 @@ body:has(main.rom) {
   align-items: start;
   gap: 2.6rem;
   width: 100%;
-  min-height: 81vh; /* uguale in ogni momento: ruota e titolo non si spostano */
+  min-height: 78vh; /* uguale in ogni momento: ruota e titolo non si spostano */
 }
 .stage:has(> .rog) {
   justify-content: flex-start;
@@ -106,14 +106,17 @@ body:has(main.rom) {
   position: relative;
   width: 100%;
   aspect-ratio: 14 / 7.2;
+  max-height: 46vh; /* con la barra del browser lo schermo è largo e basso */
   border-radius: 0.5rem;
   box-shadow: 0 0 0 2px #ffffffb3;
 }
 .avocero .rotav {
   aspect-ratio: 14 / 6;
+  max-height: 39vh;
 }
 .strettaro .rotav {
   aspect-ratio: 14 / 5.2;
+  max-height: 31vh;
 }
 .rotav > * {
   position: absolute;
@@ -297,19 +300,24 @@ button.roriga:hover {
   margin: 0;
   font-size: max(14px, 1.15rem);
 }
-/* il tempo sta su una riga: il numero piccolo accanto alla barra */
-.rosotto > :has(#clock) {
+/* il tempo sta nella prima riga, al posto di «Giro 1 di 10»: niente si sposta e la pagina non si allunga */
+.rosotto > .breve,
+.rodx > .breve {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-self: center;
   width: min(100%, 26rem);
+  height: max(17px, 1.44rem);
   margin: 0;
 }
-.rosotto #clock {
-  min-width: 1.6em;
-  font-size: max(20px, 2rem);
+.rosotto > .breve > :first-child,
+.rodx > .breve > :first-child {
+  min-width: 2.2em;
+  font-size: max(18px, 1.7rem);
+  line-height: 1;
 }
-.rosotto > :has(#clock) > :last-child {
+.rosotto > .breve > :last-child,
+.rodx > .breve > :last-child {
   flex: 1;
   margin: 0;
 }
@@ -466,6 +474,7 @@ main.rom {
   text-align: center;
 }
 .rotav.dritto {
+  max-height: none;
   width: 100%;
   height: clamp(322px, calc(100dvh - 318px), 600px);
   aspect-ratio: auto;

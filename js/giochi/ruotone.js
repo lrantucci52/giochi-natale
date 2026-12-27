@@ -243,7 +243,7 @@ const rnSotto = R => {
       voce && voci.length > 1 && voci.length < 13
         ? `<div class="row soloav">${voci.map(i => `<button class="chip ${i in R.b.v ? 'fatta' : ''}" data-a="man" data-v="${i}" aria-pressed="${i === voce}" aria-label="${N(i)}">${av(i)}</button>`).join('')}</div>`
         : ''
-    }${R.b.corre ? time('breve') : ''}${
+    }${
       voce
         ? `<div class="row"><span class="mu">Ha ${punti(ha)}. Ogni tocco</span>${seg(
             'rnF',
@@ -351,7 +351,7 @@ G.ruotone = {
         .map(i => [i, R.vin[i] - Ruotone.somma(R.gio[i])])
         .filter(x => x[1] > 0),
     );
-    return `<div class="rng ${R.m ? 'mondo' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocern'} ${occhiata() || nuoviView() || assentiView() ? 'strettarn' : ''}"><div id="rnPosto"></div><div class="rndx"><p class="mid mu">Giro ${R.q + 1} di ${R.di}</p><p class="big l" role="status">${rnTitolo(R)}</p>${
+    return `<div class="rng ${R.m ? 'mondo' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocern'} ${occhiata() || nuoviView() || assentiView() ? 'strettarn' : ''}"><div id="rnPosto"></div><div class="rndx">${R.b?.corre ? time('breve') : `<p class="mid mu">Giro ${R.q + 1} di ${R.di}</p>`}<p class="big l" role="status">${rnTitolo(R)}</p>${
       R.s === 'esito'
         ? `<div class="rnvetro">${graduatoria(R, (R.m ? 5 : 7) - !!rnBeve(R).chi.length, netti)}</div>`
         : R.m

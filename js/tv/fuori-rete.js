@@ -13,8 +13,13 @@ const FuoriRete = {
       ? `<div class="assenti" role="status">${ico('smartphone')}<p>La TV non è collegata a internet: i telefoni sono fermi. Guardate il Wi-Fi, appena torna si riprende da qui.</p>${S.view === 'game' && S.R?.att && FuoriRete.ferma() ? btn('daTv', 'Vai avanti sulla TV', 'sm') : ''}</div>`
       : '',
   ricarica: false,
+  battito: Date.now(),
+  desta: 0, // l'ultima volta che la pagina si è risvegliata
   async ripara() {
     const ora = Date.now();
+    // TV in attesa, pagina ferma: il tempo passato così non conta, al risveglio il collegamento ha un minuto per tornare
+    if (ora - FuoriRete.battito > 15000) FuoriRete.desta = ora;
+    FuoriRete.battito = ora;
     if (FuoriRete.ricarica || fermo || !Tel.giaSu || Tel.su || document.hidden || navigator.onLine === false || premendo) return;
     let u;
     try {
@@ -23,7 +28,7 @@ const FuoriRete = {
       return; // senza memoria non si saprebbe quante volte è già successo
     }
     const n = ora - (u.t || 0) > 1800000 ? 0 : u.n;
-    if (ora - Tel.da < FuoriRete.BLOCCO * 2 ** n || n > 4) return;
+    if (ora - Math.max(Tel.da, FuoriRete.desta) < FuoriRete.BLOCCO * 2 ** n || n > 4) return;
     FuoriRete.ricarica = true;
     try {
       const r = await fetch(location.pathname, { cache: 'no-store' });

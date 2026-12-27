@@ -72,7 +72,7 @@ const provaVota = (R, b) => {
         () => {
           if (S.R?.b !== b || !P(i)?.f || i in b.v) return;
           const o = b.type === 'scegli' && opzioni(b, i),
-            es = tx(R)?.es || [];
+            es = TESTI[R.g]?.[R.i]?.es || []; // non tutti i giochi hanno delle frasi
           const scrive = es[k] || `Risposta d’esempio ${k + 1}`;
           if (G[R.g].finta) votato(i, G[R.g].finta(R, i));
           else if (b.type === 'meme')

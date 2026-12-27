@@ -1,13 +1,13 @@
 /* Il Sic Bo. Sulla TV: a sinistra il vassoio con i dadi, a destra il tavolo con i 52 posti. In fondo il telefono. */
 .sbg {
-  --l: 31vw;
+  --l: min(31vw, 52vh); /* non più di così: con la barra del browser lo schermo è largo e basso */
   --h: 9vh; /* una riga del tavolo */
   display: grid;
   grid-template-columns: var(--l) minmax(0, 1fr);
   align-items: start;
   gap: 2.4rem;
   width: 100%;
-  min-height: 81vh; /* uguale in ogni momento: vassoio e titolo non si spostano */
+  min-height: 78vh; /* uguale in ogni momento: vassoio e titolo non si spostano */
 }
 .stage:has(> .sbg) {
   justify-content: flex-start;
@@ -16,7 +16,7 @@
   --h: 8vh;
 }
 .strettasb {
-  --l: 27vw;
+  --l: min(27vw, 44vh);
   --h: 7.2vh;
   min-height: 71vh;
 }
@@ -292,19 +292,21 @@ button.sbcasella:hover {
   width: 1.7rem;
   height: 1.7rem;
 }
-/* il tempo sta su una riga: il numero piccolo accanto alla barra */
-.sbsotto > :has(#clock) {
+/* il tempo sta nella prima riga, al posto di «Giro 1 di 10»: niente si sposta e la pagina non si allunga */
+.sbdx > .breve {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-self: center;
   width: min(100%, 26rem);
+  height: max(17px, 1.44rem);
   margin: 0;
 }
-.sbsotto #clock {
-  min-width: 1.6em;
-  font-size: max(20px, 2rem);
+.sbdx > .breve > :first-child {
+  min-width: 2.2em;
+  font-size: max(18px, 1.7rem);
+  line-height: 1;
 }
-.sbsotto > :has(#clock) > :last-child {
+.sbdx > .breve > :last-child {
   flex: 1;
   margin: 0;
 }
