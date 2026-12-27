@@ -108,7 +108,7 @@
   width: min(100%, 100rem);
 }
 .posti.tanti > * {
-  width: 11.4rem;
+  width: 12.6rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
