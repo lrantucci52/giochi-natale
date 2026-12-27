@@ -423,14 +423,13 @@ const Campo = {
     if (Campo.u == null || Campo.u < 0) {
       // il tempo corre anche mentre si sale: arriva al minuto giusto quando comincia l'azione
       Campo.min = Math.min(Campo.min + dt * passo, x && (Campo.u != null || Campo.min < x.t) ? x.t : 99);
-      const y = R.via[R.e];
-      if (y?.f && Campo.min >= y.t) {
-        // gol da un altro campo: lo dice la telecronaca e si accende la scheda
-        R.e++;
-        Campo.dici(`Gol anche per ${nome(y)}: ${schPunteggio(R, y.k).join('\u2060-\u2060')} con ${nome(y, 1 - y.l)}`);
-        boato(0.9, 0.12);
-        return Campo.segnato(y);
-      }
+    } else if (x && Campo.esito < 1) Campo.min = Math.max(Campo.min, x.t);
+    // gol da un altro campo: lo dice la telecronaca e si accende la scheda
+    for (let y; (y = R.via[R.e])?.f && Campo.min >= y.t;) {
+      R.e++;
+      Campo.dici(`Gol anche per ${nome(y)}: ${schPunteggio(R, y.k).join('\u2060-\u2060')} con ${nome(y, 1 - y.l)}`);
+      boato(0.9, 0.12);
+      Campo.segnato(y);
     }
     if (Campo.u == null) {
       if (x && Campo.min >= x.t - SALE * passo && Campo.att > 0.5) {

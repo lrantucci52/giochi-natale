@@ -72,7 +72,7 @@ const schGiornata = R => {
 // con tante partite i gol sono tanti: qualche azione in meno, e il tempo corre più piano per farli leggere tutti
 const SCH_AZIONI = 8,
   schTante = R => R.m.length > 5;
-const schCopione = R => {
+const schCopione1 = R => {
   const mostra = SCH_AZIONI - 2 - schTante(R);
   const chi = here().map(p => p.id),
     L = [];
@@ -109,7 +109,32 @@ const schCopione = R => {
   // un rigore dura il doppio di un'azione: uno a giornata
   const rigori = L.filter(x => x.r && !x.f);
   rigori.slice(1).forEach(x => (x.r = 0));
+  return schSposta(L);
+};
+// Nell'attesa la telecamera è già sulla partita dell'azione che viene dopo: lì non si può segnare senza farlo vedere. Un gol raccontato
+// che cadrebbe proprio lì si sposta al minuto più vicino in cui si guarda un'altra partita. Se il posto non c'è, niente copione.
+const schSposta = L => {
+  const V = L.filter(x => !x.f).sort((a, b) => a.t - b.t),
+    presi = L.filter(x => x.f).sort((a, b) => a.t - b.t);
+  for (const y of presi) {
+    let meglio = null;
+    for (let t = 2, i = 0; t < V.at(-1).t; t++) {
+      while (V[i].t <= t) i++;
+      if (V[i].k === y.k || V[i - 1]?.t === t) continue;
+      // due notizie nello stesso momento non si leggono
+      const vicini = presi.filter(x => x !== y && Math.abs(x.t - t) < 2).length,
+        costo = Math.abs(t - y.t) + vicini * 5;
+      if (!meglio || costo < meglio[0]) meglio = [costo, t];
+    }
+    if (!meglio) return null;
+    y.t = meglio[1];
+  }
   return L.sort((a, b) => a.t - b.t);
+};
+const schCopione = R => {
+  let L = null;
+  while (!L) L = schCopione1(R);
+  return L;
 };
 // il punteggio di una partita fin qui
 const schPunteggio = (R, k) => {

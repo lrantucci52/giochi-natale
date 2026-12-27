@@ -73,6 +73,11 @@ const SOLO = process.env.SOLO;
       if (R.via.some((x, j) => j && x.t < R.via[j - 1].t)) no.push('fuori ordine');
       if (R.via.some(x => x.t < 1 || x.t > 94 || (x.f && x.e !== 'gol'))) no.push('minuto o azione');
       const mostrate = R.via.filter(x => !x.f);
+      // la partita inquadrata è quella della prossima azione: lì nessun gol soltanto raccontato
+      R.via.forEach((y, j) => {
+        const poi = R.via.slice(j).find(x => !x.f);
+        if (y.f && (!poi || poi.k === y.k || poi.t <= y.t)) no.push('un gol non visto nella partita inquadrata');
+      });
       max = Math.max(max, mostrate.length);
       dura = Math.max(
         dura,
@@ -128,15 +133,23 @@ const SOLO = process.env.SOLO;
         const R = S.R,
           viste = new Set();
         let t = 0,
-          e = -1;
-        for (; R.s === 'gioca' && t < 200; t += 0.05) {
+          e = -1,
+          quale = null, // la partita sul tabellone e il suo punteggio un attimo fa
+          era = '';
+        const passo = i % 5 === 4 ? 0.5 : 0.05; // anche una TV lentissima
+        for (; R.s === 'gioca' && t < 200; t += passo) {
           const u = Campo.u;
-          Campo.avanti(R, 0.05);
+          Campo.avanti(R, passo);
           if (u == null && Campo.u != null) viste.add(Campo.x);
           if (R.s !== 'gioca') break;
-          Campo.disegna(R, 0.05);
+          Campo.disegna(R, passo);
+          // il tabellone cambia solo mentre si vede il gol
+          const adesso = schPunteggio(R, Campo.x.k).join('-');
+          if (Campo.x.k === quale && adesso !== era && !(Campo.u >= TIRO && Campo.x.e === 'gol'))
+            no.push('gol non visto sul tabellone');
+          [quale, era] = [Campo.x.k, adesso];
           if (R.e !== e) {
-            if (R.e > e + 1 && e >= 0) no.push(`saltate da ${e} a ${R.e}`);
+            if (R.e > e + 1 && e >= 0 && R.via.slice(e, R.e - 1).some(x => !x.f)) no.push(`saltate da ${e} a ${R.e}`);
             e = R.e;
             R.m.forEach((m, k) => {
               const c = app.querySelector(`.schpart[data-k="${k}"] .ris`).textContent;
@@ -149,7 +162,7 @@ const SOLO = process.env.SOLO;
         if (R.s !== 'esito') no.push('mai finita');
         const tutte = R.via.filter(x => !x.f);
         if (tutte.some(x => !viste.has(x))) no.push(`viste ${viste.size} azioni su ${tutte.length}`);
-        dura = Math.max(dura, t);
+        if (passo < 0.1) dura = Math.max(dura, t);
       }
       Campo.muovi = vero;
       Campo.box = null;
