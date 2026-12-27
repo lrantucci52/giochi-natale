@@ -459,7 +459,7 @@ const Scena = tela => {
         );
     },
     // cose: [{ f forma, m matrice, c colore, q posto sul foglio (su: anche sulle facce in piedi), t 1 dado, 2 solo ombra, piatto: non fa ombra,
-    // z le ossa di chi si muove e tinte i suoi altri quattro colori, lucido quanto brilla }]; occhio e mira sono punti; raggio quanto è
+    // z le ossa di chi si muove e tinte i suoi altri quattro colori, lucido quanto brilla, fo una forma più semplice per l’ombra }]; occhio e mira sono punti; raggio quanto è
     // grande la scena; soffi è una nube, disegnata per ultima; luce { sole colore, cielo, terra } e nebbia [r, g, b, quanto è fitta]
     disegna: ({
       cose,
@@ -518,8 +518,9 @@ const Scena = tela => {
             if (x.tinte) gl.uniform3fv(p.u['P[0]'], x.tinte);
             if (x.q) gl.uniform4fv(p.u.Q, x.q);
           }
-          gl.bindVertexArray(x.f.a);
-          gl.drawElements(gl.TRIANGLES, x.f.n, gl.UNSIGNED_INT, 0);
+          const f = (ombre && x.fo) || x.f;
+          gl.bindVertexArray(f.a);
+          gl.drawElements(gl.TRIANGLES, f.n, gl.UNSIGNED_INT, 0);
         }
         if (!ombre && soffi?.n) {
           gl.depthMask(false);
@@ -549,27 +550,46 @@ const Scena = tela => {
       tutte(vero, false);
       return V;
     },
-    /* computer lento: se i fotogrammi arrivano in ritardo si disegna un po’ meno fitto, così il movimento resta liscio. Se dopo due passi
-       non è cambiato niente la colpa non è dei punti da colorare (o lo schermo va a 30 immagini al secondo di suo): si torna nitidi */
+    /* SCHERMI LENTI. Chi disegna qualcosa che corre chiama ritmo a ogni fotogramma con i secondi passati; ogni secondo circa si tirano le somme.
+       Prima si disegna meno fitto, così il movimento resta liscio. Se dopo due passi non è cambiato niente la colpa non è dei punti da
+       colorare (o lo schermo va a 30 immagini al secondo di suo) e si torna nitidi. Se nemmeno così ce la fa sale il grado: 1 togliere
+       ombre e sfondo, 2 passare alla versione piatta. I telefoni hanno bisogno della TV libera. */
     nitido: senzaVetro ? 0.8 : 1,
-    inutile: false,
+    grado: 0,
     ritmo: dt => {
-      const r = (io.r ||= { media: 0.016, conta: 0, passi: 0 });
-      r.media += (Math.min(dt, 0.25) - r.media) * 0.08;
-      if (++r.conta < 26 || io.inutile) return;
-      if (r.passi && r.media > r.prima * 0.9 && r.passi > 1) {
-        io.nitido = r.da;
-        io.inutile = true;
-        return;
+      const r = (io.r ||= { n: 0, t: 0, passi: 0, prima: 0, da: 1, inutile: false, piano: 0 });
+      // un salto isolato (la pagina nascosta, un pannello che si apre) non conta
+      r.t += Math.min(dt, 0.4);
+      if (++r.n < 5 || (r.t < 1.1 && r.n < 40)) return io.grado;
+      const media = r.t / r.n,
+        minimo = io.nitido < 0.55 || r.inutile;
+      if (media > 0.07 && minimo) {
+        r.piano += r.t;
+        if (r.piano > (io.grado ? 3 : 1)) {
+          io.grado = Math.min(2, io.grado + 1);
+          r.piano = 0;
+        }
+      } else {
+        r.piano = Math.max(0, r.piano - r.t);
+        if (media > 0.07) io.nitido = 0.5;
+        else if (r.passi > 1 && media > r.prima * 0.9) {
+          io.nitido = r.da;
+          r.inutile = true;
+        } else if (media > 0.026 && !minimo) {
+          if (!r.passi || media <= r.prima * 0.9) Object.assign(r, { passi: 0, prima: media, da: io.nitido });
+          r.passi++;
+          io.nitido *= 0.8;
+        }
       }
-      if (r.media <= 0.026 || io.nitido < 0.55) return;
-      if (!r.passi || r.media <= r.prima * 0.9) Object.assign(r, { passi: 0, prima: r.media, da: io.nitido });
-      r.passi++;
-      io.nitido *= 0.8;
-      r.conta = 0;
+      r.n = r.t = 0;
+      return io.grado;
     },
-    // meno fitto di così non serve: chi disegna deve togliere qualcosa, o passare alla versione piatta
-    alMinimo: () => io.inutile || io.nitido < 0.55,
+    // una partita nuova: chi era passato alla versione piatta ci riprova, partendo da quella senza ombre
+    riprova: () => {
+      io.r = null;
+      io.grado = Math.min(1, io.grado);
+      return io;
+    },
     // la tela segue la grandezza del suo spazio nella pagina
     misura: () => {
       const d = Math.min(2, devicePixelRatio || 1) * io.nitido,

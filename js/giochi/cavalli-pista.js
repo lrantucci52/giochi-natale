@@ -64,7 +64,6 @@ const Pista = {
   t: 0, // secondi dal via; sotto zero si aspetta la partenza
   ora: 0,
   chiesto: 0,
-  piano: 0, // fotogrammi lenti di fila
   poco: false, // TV lenta: niente ombre e meno sfondo
   via: false, // la corsa è partita o sta per partire
   posti: '',
@@ -73,11 +72,12 @@ const Pista = {
     if (!posto) return;
     if (!Pista.box || Pista.s?.fine()) {
       Pista.box = document.createElement('div');
-      Pista.box.innerHTML = '<canvas></canvas><div class="ocanomi"></div>';
-      [Pista.tela, Pista.nomi] = Pista.box.children;
-      Pista.s = calm ? null : Scena(Pista.tela);
+      Pista.box.innerHTML = '<canvas></canvas><canvas class="cavpiano"></canvas><div class="ocanomi"></div>';
+      [Pista.tela, Pista.carta, Pista.nomi] = Pista.box.children;
+      Pista.scena = Pista.s = calm ? null : Scena(Pista.tela);
+      Pista.cadute = 0;
       Pista.f = Pista.s && ippoForme(Pista.s);
-      Pista.soffi = Pista.s?.nube(140);
+      Pista.soffi = Pista.s?.nube(200);
       Pista.per = null;
     }
     if (Pista.box.parentNode !== posto) posto.append(Pista.box);
@@ -96,7 +96,9 @@ const Pista = {
       Pista.corpi = R.c.map((_, k) => ({ f: k * 0.37, z: new Float32Array(16 * CAV_OSSA), a: 0 }));
       Pista.neve = [];
       Pista.nomi.innerHTML = R.c.map((_, k) => `<span class="corsia">${cavNum(k)}</span>`).join('');
-      Pista.box.classList.toggle('piatta', !Pista.s);
+      // chi era finito alla versione piatta ci riprova a ogni corsa, ma non all’infinito
+      if (!Pista.s && Pista.scena && Pista.cadute++ < 2) Pista.scena.riprova();
+      Pista.piatto(!Pista.scena || (!Pista.s && Pista.cadute > 2));
     }
     // la pagina si è ridisegnata a metà corsa: la telecronaca riprende da dov'era
     if (R.s === 'corsa' && Pista.detto.x) $('#cronaca').textContent = Pista.detto.x;
@@ -106,6 +108,12 @@ const Pista = {
   },
   muovi() {
     Pista.chiesto ||= requestAnimationFrame(Pista.passo);
+  },
+  piatto(si) {
+    Pista.s = si ? null : Pista.scena;
+    Pista.box.classList.toggle('piatta', !Pista.s);
+    Pista.nomi.hidden = !Pista.s;
+    Pista.figure = null;
   },
   // la telecronaca sta nel titolo, sopra la pista
   dici(t) {
@@ -128,19 +136,11 @@ const Pista = {
     const vero = Math.min(0.5, (ora - Pista.ora) / 1000 || 0.016),
       ferma = side || shotOn || $('#regole').open; // un pannello copre la corsa: la si aspetta
     Pista.ora = ora;
-    /* troppo lento anche alla risoluzione più bassa: prima si tolgono le ombre e una parte dello sfondo; se non basta si passa alle corsie
-       viste dall’alto. I telefoni hanno bisogno della TV libera: meglio una corsa più semplice che uno che si scollega */
-    const scatti = vero > 0.25 ? 4 : vero > 0.07 && Pista.s?.alMinimo() ? 1 : -2;
-    Pista.piano = Pista.s && Pista.via && !ferma ? Math.max(0, Pista.piano + scatti) : 0;
-    if (Pista.piano > (Pista.poco ? 30 : 14)) {
-      Pista.piano = 0;
-      if (!Pista.poco) Pista.poco = true;
-      else {
-        Pista.s = null;
-        Pista.box.classList.add('piatta');
-        for (const e of Pista.nomi.children) e.style.transform = '';
-        Pista.nomi.hidden = false;
-      }
+    // una TV che non ce la fa: prima via le ombre e una parte dello sfondo, poi le corsie viste dall’alto (js/tv/scena.js)
+    if (Pista.s && Pista.via && Pista.t > 0 && !ferma) {
+      const grado = Pista.s.ritmo(vero);
+      Pista.poco = grado > 0;
+      if (grado > 1) Pista.piatto(true);
     }
     if (Pista.via && !ferma) {
       const [k] = R.ord,
@@ -154,7 +154,7 @@ const Pista = {
       Pista.racconta(R, prima);
     }
     const X = R.c.map((_, k) => (R.via ? pistaDove(R.via[k], Pista.t) : 0)),
-      ancora = Pista.s ? Pista.disegna(R, X, vero) : Pista.piatta(X);
+      ancora = Pista.s ? Pista.disegna(R, X, vero) : Pista.piatta(R, X);
     if (R.s === 'corsa') {
       Pista.classifica(R, X);
       const e = $('#strada');
@@ -281,14 +281,19 @@ const Pista = {
         a = 0.62 - 0.2 * Math.min(1, Pista.vince) + 0.1 * Math.sin(Pista.ora / 4000);
       return ferma(x + 0.2, 1.25, z, a, 0.13, 1.7, [x - 0.9, x + 1.3, 0, 2.55, z - 0.3, z + 0.3]);
     }
-    if (R.s === 'punta' || t <= 0) return ferma(0.4, 1.05, m * 0.2, 0.62, 0.2, 4, [-1, 1.5, 0.1, 2.3, -m, m]);
+    if (R.s === 'punta' || t <= 0) return ferma(0.9, 1.12, 0, 1.12, 0.13, 4, [0.6, 1.5, 0.1, 2.3, -m, m]);
     // si guardano i primi: chi resta troppo indietro esce dall’inquadratura, come in televisione
-    const coda = Math.max(ord[n - 1], ord[0] - 9),
-      fine = morbida(ord[0] - PISTA_L, -34, -13), // sul traguardo ci si mette esattamente di fianco: chi è davanti si vede davvero
+    const fine = morbida(ord[0] - PISTA_L, -34, -13), // sul traguardo ci si mette esattamente di fianco: chi è davanti si vede davvero
+      coda = Math.max(ord[n - 1], ord[0] - tra(9, 5.5, fine)),
       via = 1 - morbida(t, 0.4, 3.4),
-      a = tra(tra(0.3 + 0.2 * Math.sin(t * 0.55 + 0.6), 0.62, via), 0, fine),
+      a = tra(tra(0.3 + 0.2 * Math.sin(t * 0.55 + 0.6), 0.95, via), 0, fine),
       h = tra(0.11 + n * 0.011 + 0.03 * Math.sin(t * 0.4), 0.1 + n * 0.014, fine),
-      x = Math.min(PISTA_L + 2, (ord[0] + coda) / 2 + 0.7);
+      // e ci si ferma davanti alla riga, che così si vede dritta
+      x = tra(
+        Math.min(PISTA_L + CAV_MUSO, (ord[0] + coda) / 2 + 0.7),
+        PISTA_L + CAV_MUSO - 1.4,
+        morbida(ord[0] - PISTA_L, -9, 0),
+      );
     return ferma(x, 0.95, m * 0.25, a, h, 5, [Math.min(x - 2, coda - 0.4), Math.max(x + 2, ord[0] + 1.6), 0, 2.2, -m, m - 0.25]);
   },
   // la neve che schizza dagli zoccoli: nasce quando una zampa si stacca e svanisce in mezzo secondo
@@ -299,31 +304,30 @@ const Pista = {
       p.x += p.vx * dt;
       p.y = Math.max(0.02, p.y + p.vy * dt);
       p.z += p.vz * dt;
-      p.vy -= (p.r < 0.05 ? 6.5 : 1.6) * dt;
+      p.vy -= (p.r < 0.06 ? 6.5 : 1.6) * dt;
       p.vx *= 1 - 2.2 * dt;
     }
     Pista.neve = L.filter(p => p.e < 1);
-    if (Pista.neve.length > 140) Pista.neve.splice(0, Pista.neve.length - 140);
+    if (Pista.neve.length > 200) Pista.neve.splice(0, Pista.neve.length - 200);
     return Pista.soffi.scrivi(
       Pista.neve.map(p => [
         p.x,
         p.y,
         p.z,
-        p.r < 0.05 ? p.r : p.r * (0.5 + 1.1 * p.e),
+        p.r < 0.06 ? p.r : p.r * (0.5 + 1.1 * p.e),
         Pista.bianco,
-        (p.r < 0.05 ? 0.95 : 0.5) * (1 - p.e) ** 1.3,
+        (p.r < 0.06 ? 1 : 0.8) * (1 - p.e) ** 1.2,
       ]),
     );
   },
   zolla(x, z, v) {
     const a = (p, q) => p + Math.random() * (q - p);
-    for (let i = 0; i < (Pista.poco ? 1 : 4); i++)
-      Pista.neve.push({ x: x + a(-0.1, 0.1), y: 0.05, z: z + a(-0.07, 0.07), vx: v * a(0.05, 0.4), vy: a(0.5, 1.9), vz: a(-0.35, 0.35), r: i > 1 ? a(0.02, 0.04) : a(0.13, 0.24), d: a(0.35, 0.65), e: 0 }); // prettier-ignore
+    for (let i = 0; i < (Pista.poco ? 1 : 5); i++)
+      Pista.neve.push({ x: x + a(-0.1, 0.1), y: 0.05, z: z + a(-0.07, 0.07), vx: v * a(0.05, 0.4), vy: a(0.5, 1.9), vz: a(-0.35, 0.35), r: i > 2 ? a(0.025, 0.055) : a(0.16, 0.32), d: a(0.35, 0.65), e: 0 }); // prettier-ignore
   },
   disegna(R, X, dt) {
     const s = Pista.s;
     if (!s.misura()) return false;
-    if (Pista.via && Pista.t > 0) s.ritmo(dt);
     const luce = IPPO_LUCE[S.tema === 'light' ? 'giorno' : 'sera'],
       n = R.c.length,
       F = Pista.f,
@@ -351,7 +355,18 @@ const Pista = {
     const vede = c.d * 0.5 * prop,
       fine =
         Pista.t > PISTA_T - 3 ? morbida(Pista.t, PISTA_T - 3, PISTA_T - 1) * (1 - morbida(Pista.t, PISTA_T + 5, PISTA_T + 8)) : 0,
-      cose = ippoFermo(F, { x: c.x, n, L: PISTA_L, t: Pista.t, ora, salta: Pista.poco ? 0 : fine, vede, luce, poco: Pista.poco }),
+      cose = ippoFermo(F, {
+        x: c.x,
+        n,
+        L: PISTA_L,
+        t: Pista.t,
+        ora,
+        salta: Pista.poco ? 0 : fine,
+        vede,
+        a: c.a,
+        luce,
+        poco: Pista.poco,
+      }),
       teste = [];
     let corrono = 0;
     R.c.forEach((_, k) => {
@@ -389,6 +404,7 @@ const Pista = {
         colore = CAV_COLORI[k];
       cose.push({
         f: F.cavallo,
+        fo: F.cavalloOmbra,
         m: M,
         c: lineare(manto),
         z: io.z,
@@ -408,7 +424,7 @@ const Pista = {
       teste.push([x + tx, ty, z]);
     });
     Pista.prima = X;
-    Pista.bianco = lineare(luce.neve).map(q => Math.min(1, q * 1.25) ** (1 / 2.2));
+    Pista.bianco = luce.soffio;
     const largo = Math.min(vede * 1.15 + 1, 12),
       V = s.disegna({
         cose,
@@ -438,15 +454,66 @@ const Pista = {
         `translate(${((v[0] / v[2]) * 0.5 + 0.5) * L}px,${(0.5 - (v[1] / v[2]) * 0.5) * A}px) translate(-50%,-100%)`;
     });
   },
-  // senza 3D: le corsie viste dall'alto, con i numeri che corrono
-  piatta(X) {
-    const L = Pista.nomi.clientWidth,
-      fine = PISTA_L + 14;
-    X.forEach((x, k) => {
-      const e = Pista.nomi.children[k].firstChild;
-      e.style.transform = `translateX(${(Math.min(x, fine) / fine) * (L - e.offsetWidth - 16) + 8}px)`;
+  // senza 3D: una corsia sotto l’altra, con i cavalli già disegnati che si spostano
+  piatta(R, X) {
+    const c = Pista.carta,
+      n = X.length,
+      d = Math.min(2, devicePixelRatio || 1) * (senzaVetro ? 0.8 : 1),
+      w = Math.round(c.clientWidth * d),
+      h = Math.round(c.clientHeight * d);
+    if (!w || !h) return false;
+    if (c.width !== w || c.height !== h || !Pista.figure) {
+      c.width = w;
+      c.height = h;
+      const alto = Math.round((h / (n + 0.3)) * 1.28);
+      Pista.figure = X.map((_, k) => cavFigurine([CAV_MANTI[k][0], CAV_COLORI[k], ...CAV_MANTI[k].slice(1)], alto));
+      Pista.fermi = null;
+    }
+    // niente di nuovo da far vedere
+    const js = X.map(x => x.toFixed(2)).join();
+    if (js === Pista.fermi) return false;
+    const x = c.getContext('2d'),
+      sera = S.tema !== 'light',
+      riga = h / (n + 0.3), // in cima resta il posto per la testa del primo fantino
+      su = riga * 0.3,
+      largo = Pista.figure[0][0].width,
+      fine = PISTA_L + 16,
+      dove = m => (m / fine) * (w - largo * 1.4) + largo * 0.85,
+      A = dove(PISTA_L) + largo * 0.42;
+    for (let k = 0; k < n; k++) {
+      x.fillStyle = (sera ? ['#8d9cc0', '#8493b8'] : ['#d6e1ee', '#c8d5e5'])[k % 2];
+      x.fillRect(0, k ? su + k * riga : 0, w, riga * (k ? 1 : 1.3) + 1);
+    }
+    for (let i = 0; i < n * 4 + 2; i++)
+      for (const j of [0, 1]) {
+        x.fillStyle = (i + j) % 2 ? '#17171a' : '#f4f4f6';
+        x.fillRect(A + (j * riga) / 7, (i * riga) / 4, riga / 7 + 1, riga / 4 + 1);
+      }
+    X.forEach((m, k) => {
+      const v = Pista.fermi ? m - Pista.prima[k] : 0,
+        f = Pista.figure[k],
+        q = v > 0.004 ? Math.floor(((m / CAV_FALCATA + k * 0.37) % 1) * CAV_PASSI) : CAV_PASSI,
+        cx = dove(m),
+        cy = su + (k + 0.94) * riga;
+      x.fillStyle = sera ? '#2a355a55' : '#5a718f44';
+      x.beginPath();
+      x.ellipse(cx, cy - riga * 0.02, largo * 0.34, riga * 0.07, 0, 0, 7);
+      x.fill();
+      x.drawImage(f[q], Math.round(cx - largo * 0.545), Math.round(cy - f[q].height));
+      // il numero, dietro al cavallo
+      x.fillStyle = CAV_COLORI[k];
+      x.beginPath();
+      x.arc(cx - largo * 0.62, cy - riga * 0.46, riga * 0.24, 0, 7);
+      x.fill();
+      x.fillStyle = cavScuro(k) ? '#111' : '#fff';
+      x.font = `700 ${Math.round(riga * 0.3)}px Inter, system-ui, sans-serif`;
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText(k + 1, cx - largo * 0.62, cy - riga * 0.44);
     });
-    return false;
+    Pista.fermi = js;
+    Pista.prima = X;
+    return X.some((m, k) => m > 0 && m < PISTA_L + 1) && Pista.via;
   },
 };
 addEventListener('resize', () => S.view === 'game' && S.R?.g === 'cavalli' && Pista.box?.isConnected && Pista.muovi());
