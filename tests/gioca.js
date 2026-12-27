@@ -5,6 +5,8 @@
 // COMANDI=1: il computer non si tocca mai. Il gioco si apre, si imposta (tutte le scelte), si avvia e si finisce dai comandi sul telefono
 // dell'admin e del co-admin; un pulsante che si può premere solo dal computer è un errore.
 // DUE=1: da ogni telefono giocano in due, e se lo passano (in tutto TEL × 2 + VOCE persone).
+// SCOMPIGLIO=1: in ogni momento qualcuno entra, va in pausa, si toglie, cambia squadra, tocca due volte, ricarica la TV o un telefono.
+// MEMORIA=1: dopo ogni gioco scrive la memoria usata dalla TV e da un telefono, e quanto pesa la serata salvata.
 // ALC=1: la Roulette nel modo «Alcolica».
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
@@ -248,6 +250,60 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         render({});
       }
     }, Math.random());
+  };
+  // la serata vera: gente che va e viene, tocchi doppi, pagine ricaricate. La partita deve finire lo stesso, o ricominciare da sola
+  const scompiglio = async () => {
+    if (Math.random() > (+process.env.SCOMPIGLIO < 1 ? +process.env.SCOMPIGLIO : 0.12)) return;
+    const quale = [
+      'entra',
+      'pausa',
+      'pausa',
+      'rientra',
+      'rientra',
+      'togli',
+      'squadra',
+      'doppio',
+      'tv',
+      'telefono',
+      'regole',
+      'nome',
+    ][Math.floor(Math.random() * 12)];
+    if (process.env.V) console.log('   ~', quale);
+    if (quale === 'tv') {
+      await p.reload();
+      await p.waitForFunction(() => typeof S !== 'undefined' && S.net && Tel.su);
+      return void (await p.evaluate(() => (Tel.pazienza = 1e12)));
+    }
+    if (quale === 'telefono') return void (tel.length && (await tel[Math.floor(Math.random() * tel.length)].reload()));
+    await p.evaluate(quale => {
+      const L = presenti().filter(x => !x.f),
+        x = L[rnd(L.length)],
+        pochi = L.length <= Math.max(4, minimo(S.R?.g || 'vero')),
+        pannello = f => (ACT.side(), render({}), f(), ACT.side(), render({}));
+      if (quale === 'entra' && S.people.length < 12) pannello(() => entra('Ospite ' + S.n, false));
+      else if (quale === 'pausa' && !pochi) pannello(() => ACT.off(x.id));
+      else if (quale === 'rientra') {
+        const y = S.people.find(y => y.off && !y.f);
+        if (y) pannello(() => ACT.off(y.id));
+      } else if (quale === 'togli') {
+        const o = L.find(y => /^Ospite/.test(y.name));
+        if (o && !pochi) pannello(() => ((sure = o.id), ACT.del(o.id), (sure = '')));
+      } else if (quale === 'squadra' && S.teams.length > 1) pannello(() => (x.team = S.teams[rnd(S.teams.length)].id));
+      else if (quale === 'nome') pannello(() => (x.name = x.name.replace(/ bis$/, '') + (Math.random() < 0.5 ? ' bis' : '')));
+      else if (quale === 'regole' && S.view === 'game') {
+        ACT.regole();
+        render({});
+        document.querySelector('#regole').close();
+      } else if (quale === 'doppio') {
+        // due tocchi sullo stesso tasto prima che la pagina cambi: il secondo cade su un tasto già tolto
+        const B = [...document.querySelectorAll('#app [data-a]:not([disabled])')].filter(
+            e => !['next', 'go'].includes(e.dataset.a),
+          ),
+          e = B[rnd(B.length)];
+        e?.click();
+        e?.click();
+      }
+    }, quale);
   };
   // i comandi del telefono di chi: 0 l'admin, 1 il co-admin. Vero se il pulsante c'era ed è stato premuto
   const comanda = (chi, a, v) =>
@@ -914,6 +970,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await foto();
         if (process.env.GUIDA && require('./guida').finito(g)) break;
         if (process.env.STACCA) await stacca();
+        if (process.env.SCOMPIGLIO) await scompiglio();
         await inv(g);
         const x = await passo(g);
         const s = await p.evaluate(() => (S.view === 'game' ? S.R.g + ':' + S.R.s : S.view));
@@ -1025,6 +1082,19 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       'punti',
       await p.evaluate(() => S.people.reduce((a, x) => a + x.pts, 0)),
     );
+    if (process.env.MEMORIA) {
+      const m = [];
+      for (const x of [p, tel[0]].filter(Boolean)) {
+        const c = await x.context().newCDPSession(x);
+        await c.send('HeapProfiler.collectGarbage');
+        const d = await c.send('Memory.getDOMCounters');
+        m.push(`${((await c.send('Runtime.getHeapUsage')).usedSize / 1048576).toFixed(1)} MB, ${d.nodes} nodi, ${d.jsEventListeners} ascolti`); // prettier-ignore
+        await c.detach();
+      }
+      console.log(
+        `   memoria: ${m.join(' | ')} | serata ${await p.evaluate(() => (JSON.stringify(S).length / 1024).toFixed(0))} KB`,
+      );
+    }
   }
   if (soloPc.size) note('COMANDI', 'solo dal computer: ' + [...soloPc].join(', '));
   if (process.env.SEGRETI)
