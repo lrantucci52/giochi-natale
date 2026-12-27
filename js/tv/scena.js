@@ -474,11 +474,12 @@ const Scena = tela => {
       nebbia = [0, 0, 0, 0],
       soffi = null,
       ombre: conOmbre = true,
+      vicino = 0.5,
       profondo = 120,
     }) => {
       const w = tela.width,
         h = tela.height,
-        V = Mat.per(Mat.lente(campo, w / h, 0.5, profondo), Mat.guarda(occhio, mira)),
+        V = Mat.per(Mat.lente(campo, w / h, vicino, profondo), Mat.guarda(occhio, mira)),
         L = Mat.per(
           Mat.dritta(raggio, 0.1, raggio * 4),
           Mat.guarda(

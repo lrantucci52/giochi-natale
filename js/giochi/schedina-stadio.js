@@ -76,8 +76,8 @@ const stTrave = (x, y, z, w, h, d, c) => {
 };
 // il busto dal bordo della maglia al collo: [altezza, profondità, larghezza]. Serve anche al numero sulla schiena
 const ST_BUSTO = [
-  [0.488, 0.073, 0.108],
-  [0.53, 0.072, 0.105],
+  [0.482, 0.084, 0.118],
+  [0.53, 0.078, 0.111],
   [0.62, 0.064, 0.099],
   [0.72, 0.075, 0.12],
   [0.8, 0.076, 0.134],
@@ -110,7 +110,7 @@ const stUomo = (taglio = 0, fitto = 1) => {
   );
   carne([[0.002, 0.862, 0, 0.044, 0.062], [0.004, 0.888, 0, 0.034, 0.04]], [1], bordi, { giri: 12, passi: 2 }); // prettier-ignore
   // calzoncini: il bacino e due gambe larghe
-  carne([[0, 0.43, 0, 0.03, 0.04], [0, 0.46, 0, 0.072, 0.095], [0, 0.52, 0, 0.07, 0.1], [0, 0.55, 0, 0.06, 0.09]], [0], calzoni, { giri: 14, passi: 6 }); // prettier-ignore
+  carne([[0, 0.43, 0, 0.03, 0.04], [0, 0.46, 0, 0.07, 0.094], [0, 0.52, 0, 0.062, 0.092], [0, 0.55, 0, 0.06, 0.09]], [0], calzoni, { giri: 14, passi: 6 }); // prettier-ignore
   // collo e testa: mento, zigomi, fronte
   carne([[-0.004, 0.85, 0, 0.034, 0.036, 0], [0.002, 0.9, 0, 0.03, 0.031, 0.6], [0.008, 0.935, 0, 0.028, 0.03, 1]], [1, 2], pelle, { giri: 10, passi: 4 }); // prettier-ignore
   carne(
@@ -456,7 +456,7 @@ const stAnello = (r, w, da = 0, a = 2 * Math.PI) => {
   return f;
 };
 const stRighe = () => {
-  const q = 0.075,
+  const q = 0.1,
     riga = (x, z, w, d) => ({
       p: [x - w / 2, 0, z - d / 2, x + w / 2, 0, z - d / 2, x - w / 2, 0, z + d / 2, x + w / 2, 0, z + d / 2],
       n: [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0],
@@ -606,7 +606,7 @@ const stForme = s => {
       ...Object.fromEntries([0, 1, 2].map(k => ['uomo' + k, stUomo(k, senzaVetro ? 0.7 : 1)])),
       uomoOmbra: stUomo(0, 0.5),
       numero: stNumero(),
-      palla: stPalla(0.115),
+      palla: stPalla(CAM_R),
       pali,
       rete,
       righe: stRighe(),
@@ -626,7 +626,7 @@ const stFermo = (F, lato) => {
     metti = (f, r, p, scala, altro) => L.push({ f, m: Mat.da(r, p, scala), c: [1, 1, 1], piatto: 1, ...altro });
   metti(F.prato, ID, [0, -0.03, 0], [CAMPO_L * 2, 1, CAMPO_W * 2], { c: lineare('#343a44') }); // la pista attorno
   metti(F.prato, ID, [0, 0, 0], [CAMPO_L + 3.4, 1, CAMPO_W + 3.4], { q: [0, 0, 1, 0.75] });
-  metti(F.righe, ID, [0, 0.012, 0], [1, 1, 1], { c: lineare('#eef5ec') });
+  metti(F.righe, ID, [0, 0.016, 0], [1, 1, 1], { c: lineare('#eef5ec') });
   for (const l of [-1, 1]) L.push({ f: F.pali, m: Mat.da(girato(l > 0 ? 0 : Math.PI), [l * CAMPO_L, 0, 0]), c: [1, 1, 1] });
   const sponsor = i => ({ q: [(i % 4) * 0.25, (1552 + Math.floor(i / 4) * 80) / 2048, 0.25, 72 / 2048], su: 1 });
   for (let i = 0; i < 10; i++) metti(F.pannello, ID, [(i - 4.5) * 5.3, 0, -CAMPO_W - 2.2], [1, 1, 1], sponsor((i * 3) % 8));

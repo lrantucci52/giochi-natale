@@ -440,12 +440,13 @@
 }
 .schtab b {
   font-size: 1.4em;
+  white-space: nowrap;
 }
 .schgol {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 5%;
+  top: 4.4rem;
   text-align: center;
   color: #fff;
   font-size: clamp(40px, 7rem, 300px);

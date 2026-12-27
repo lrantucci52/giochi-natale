@@ -18,7 +18,7 @@ const morbida = (u, a, b) => {
   return k * k * (3 - 2 * k);
 };
 const tra = (a, b, k) => a + (b - a) * k;
-const CAM_R = 0.115; // la palla per terra
+const CAM_R = 0.09; // la palla per terra
 /* IL COPIONE DI UN'AZIONE: chi tocca la palla, dove, e quando. x è l'evento.
    Si sale un pezzo alla volta: centrocampo, trequarti, area. u va da A.da (prima di zero) al tiro */
 const camAzione = x => {
@@ -202,13 +202,16 @@ const camGente = (A, x, u, ora) => {
         // chi ha segnato corre verso la bandierina a braccia larghe, gli altri gli vanno dietro
         const io = i === A.tira,
           k = morbida(dopo, io ? 0.3 : 0.45, io ? 2.2 : 2.5),
-          [cx, cz] = A.corsa,
-          q = io ? [cx, cz] : i > 4 ? [cx - 0.7 - (i % 3) * 0.55, cz - A.s * (0.5 + ((i * 5) % 4) * 0.5)] : null;
+          cx = A.corsa[0],
+          casa = x.l ? -1 : 1,
+          cz = casa * Math.abs(A.corsa[1]), // verso chi guarda, così si vedono in faccia
+          q = io ? [cx, cz] : i > 4 ? [cx - 0.7 - (i % 3) * 0.55, cz - casa * (0.35 + ((i * 5) % 4) * 0.45)] : null;
         if (q) {
           px = tra(px, q[0], k);
           pz = tra(pz, q[1], k);
           o.ali = io ? morbida(dopo, 0.3, 0.6) * (1 - morbida(dopo, 1.7, 1.95)) : 0;
           o.w = io ? morbida(dopo, 1.75, 2) : morbida(dopo, 0.3, 0.6);
+          if (k > 0.8) o.guarda = -Math.PI / 2 + (casa < 0 ? Math.PI : 0) + (i - 7) * 0.12;
           if (k > 0.93) o.salto = Math.abs(Math.sin(dopo * 6.5 + i)) * 0.16;
         } else o.w = morbida(dopo, 0.3, 0.6);
       } else if (!t && dopo > 0.25 && i === A.tira) o.giu = morbida(dopo, 0.25, 0.7); // mani nei capelli
@@ -572,19 +575,24 @@ const Campo = {
       festa1 = A.rete && dopo > 0.6 && !corre,
       chiSegna = gente.find(o => !o.t && o.i === A.tira),
       // la telecamera sta in tribuna e segue la palla; sul tiro stringe, dopo il gol va su chi ha segnato
+      dischetto = A.rig && !corre && dopo < 0.3, // si devono vedere chi tira e il portiere
       meta = festa1
-        ? { x: chiSegna.x * verso, z: chiSegna.z * verso, d: 6.6 }
+        ? { x: chiSegna.x * verso, z: chiSegna.z * verso, d: 7, h: 0.14, y: 0.8 }
         : corre
-          ? { x: palla[0] * verso, z: palla[2] * verso * 0.45, d: 20 }
+          ? { x: palla[0] * verso, z: palla[2] * verso * 0.45, d: 20, h: 0.25 }
           : {
-              x: Math.min(palla[0] + (vicino ? 3.4 : 1.8), 22) * verso,
+              x: Math.min(palla[0] + (dischetto ? 1.9 : vicino ? 3.4 : 1.8), 22) * verso,
               z: palla[2] * verso * 0.72,
-              d: vicino ? 11.5 : u < A.o ? 17 : 15,
+              d: dischetto ? 13 : vicino ? 11.5 : u < A.o ? 17 : 15,
+              h: vicino ? 0.17 : 0.22, // quanto guarda dall’alto
             },
       c = (Campo.cam = !Campo.cam || (A.rig && !corre && u > STACCO && Campo.taglio !== x) ? { ...meta } : Campo.cam),
       largo = Math.max(1, 1.6 / prop); // schermo stretto: ci si allontana
+    meta.y ??= 0.75;
+    c.y ??= 0.75;
     if (A.rig && !corre && u > STACCO) Campo.taglio = x; // sul dischetto si arriva con uno stacco
-    for (const k of ['x', 'z', 'd']) c[k] += (meta[k] - c[k]) * (1 - Math.exp(-dt * (k === 'd' ? 1.8 : 3.2)));
+    for (const k of ['x', 'z', 'd', 'h', 'y'])
+      c[k] += (meta[k] - c[k]) * (1 - Math.exp(-dt * (k === 'd' || k === 'h' ? 1.8 : 3.2)));
     if (Campo.lato !== verso) {
       Campo.lato = verso;
       Campo.fermo = stFermo(F, verso);
@@ -687,9 +695,10 @@ const Campo = {
     Campo.s.disegna({
       cose,
       campo: 0.38,
-      occhio: [c.x * 0.96, d * 0.32 + 1.1, c.z + d * 0.94],
-      mira: [c.x, 0.6, c.z - 0.6],
-      raggio: Math.min(17, d * 0.62),
+      occhio: [c.x * 0.96, d * c.h + 0.95, c.z + d * 0.97],
+      mira: [c.x, c.y, c.z - 0.6],
+      vicino: 1.5,
+      raggio: Math.min(17, d * 0.66),
       centro: [c.x, 0, c.z - 1],
       buio: 0.3,
       ombre: !Campo.poco,
