@@ -216,6 +216,8 @@
       "js/giochi/oca-tavolo.js",
       "js/giochi/oca.js",
       "js/giochi/cavalli.js",
+      "js/giochi/cavalli-cavallo.js",
+      "js/giochi/cavalli-ippodromo.js",
       "js/giochi/cavalli-pista.js",
       "js/giochi/schedina.js",
       "js/giochi/schedina-stadio.js",
