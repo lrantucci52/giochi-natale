@@ -24,7 +24,9 @@ const T = (n, c, x = '') => {
       J(() => {
         const t = app.innerText.toLowerCase(),
           x = tx(S.R);
-        return !!x && [x.t, ...(x.v || [])].some(w => t.includes(w.toLowerCase()));
+        // una vietata sola può essere una parola della pagina («Telefono», «Persone», «Renne»): la carta si vede se c’è la parola, o due vietate
+        const c = w => new RegExp(`(^|[^\\p{L}])${w.toLowerCase().replace(/[^\p{L}\d ]/gu, '.')}($|[^\\p{L}])`, 'u').test(t);
+        return !!x && (c(x.t) || (x.v || []).filter(c).length > 1);
       }),
     entra = async (n, vp) => {
       const f = await L.phone(b, cod, n, { bot: false, vp }),
