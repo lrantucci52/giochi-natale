@@ -284,7 +284,7 @@ const Pista = {
     if (R.s === 'punta' || t <= 0) return ferma(0.9, 1.12, 0, 1.12, 0.13, 4, [0.6, 1.5, 0.1, 2.3, -m, m]);
     // si guardano i primi: chi resta troppo indietro esce dall’inquadratura, come in televisione
     const fine = morbida(ord[0] - PISTA_L, -34, -13), // sul traguardo ci si mette esattamente di fianco: chi è davanti si vede davvero
-      coda = Math.max(ord[n - 1], ord[0] - tra(9, 5.5, fine)),
+      coda = Math.max(ord[n - 1], Math.min(ord[0], PISTA_L + 1) - tra(9, 5.5, fine)),
       via = 1 - morbida(t, 0.4, 3.4),
       a = tra(tra(0.3 + 0.2 * Math.sin(t * 0.55 + 0.6), 0.95, via), 0, fine),
       h = tra(0.11 + n * 0.011 + 0.03 * Math.sin(t * 0.4), 0.1 + n * 0.014, fine),
@@ -294,7 +294,14 @@ const Pista = {
         PISTA_L + CAV_MUSO - 1.4,
         morbida(ord[0] - PISTA_L, -9, 0),
       );
-    return ferma(x, 0.95, m * 0.25, a, h, 5, [Math.min(x - 2, coda - 0.4), Math.max(x + 2, ord[0] + 1.6), 0, 2.2, -m, m - 0.25]);
+    return ferma(x, 0.95, m * 0.25, a, h, 5, [
+      Math.min(x - 2, coda - 0.4),
+      Math.max(x + 2, Math.min(ord[0], PISTA_L + 3.5) + 1.6),
+      0,
+      2.2,
+      -m,
+      m - 0.25,
+    ]);
   },
   // la neve che schizza dagli zoccoli: nasce quando una zampa si stacca e svanisce in mezzo secondo
   schizzi(dt) {
