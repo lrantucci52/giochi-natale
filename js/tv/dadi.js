@@ -109,15 +109,15 @@ const Dadi = {
     const ms = performance.now() - Dadi.t0,
       n = Dadi.L.length,
       largo = Dadi.tela.width / Dadi.tela.height,
-      lontano = Math.max(n > 3 ? 9.6 : 7.4, ((n > 3 ? 6.6 : n * 2 + 0.6) / largo) * 2.3);
+      lontano = Math.max(n > 3 ? 8 : 5.6, ((n > 3 ? 6.6 : n * 2 + 0.6) / largo) * 2.3);
     Dadi.s.disegna({
       cose: [
         ...Dadi.L.map(d => ({ f: Dadi.f.dado, m: Dado.dove(d, ms), c: [0.92, 0.9, 0.86], t: 1 })),
         { f: Dadi.f.piano, m: Mat.da([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), t: 2 },
       ],
       occhio: [0, lontano * 0.82, lontano * 0.57],
-      mira: [0, 0.15, 0.25],
-      buio: S.tema === 'light' ? 0.22 : 0.5,
+      mira: [0, 0.3, 0.05],
+      buio: 0.45,
     });
   },
   lancia(poi) {
@@ -143,7 +143,7 @@ Object.assign(VIEW, {
   dadi: () => {
     const { n, e } = S.dadi,
       si = !Dadi.gira && e.length === n;
-    return `<div class="stage dadipag"><button class="tavolino" id="dadi" data-a="lanciaD" data-v="tavolo" aria-label="Lancia i dadi"></button><p class="big ${si ? '' : 'mu l'}" role="status">${si ? e.reduce((a, x) => a + x, 0) : Dadi.gira ? '&nbsp;' : n > 1 ? 'Quanto fanno?' : 'Che numero esce?'}</p>${mid(si && n > 1 ? e.join(' + ') : '&nbsp;', 'mu')}${btn('lanciaD', e.length ? 'Lancia ancora' : 'Lancia', 'pri grande')}<div class="row"><span class="mu">Quanti dadi</span>${seg(
+    return `<div class="stage dadipag"><button class="tavolino" id="dadi" data-a="lanciaD" data-v="tavolo" aria-label="Lancia i dadi"></button><p class="big ${si || Dadi.gira ? '' : 'mu l'}" role="status">${si ? e.reduce((a, x) => a + x, 0) : Dadi.gira ? '&nbsp;' : n > 1 ? 'Quanto fanno?' : 'Che numero esce?'}</p>${mid(si && n > 1 ? e.join(' + ') : '&nbsp;', 'mu')}${btn('lanciaD', e.length ? 'Lancia ancora' : 'Lancia', 'pri grande')}<div class="row"><span class="mu">Quanti dadi</span>${seg(
       'dadiN',
       Array.from({ length: DADI_MAX }, (_, i) => [i + 1, i + 1]),
       n,
