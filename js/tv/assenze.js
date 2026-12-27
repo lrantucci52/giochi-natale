@@ -89,11 +89,21 @@ setInterval(() => {
     R = S.view === 'game' && S.R,
     // ai tavoli di carte si aspetta anche un telefono da passare a chi tocca
     mano = !!R && R.s === 'gioco' && manoFerma(R),
-    m = [L.map(p => p.id), S.people.filter(Tel.perso).length, Tel.aspettano().map(x => x[0]), mano].join('|');
-  if (R && (L.length || mano) && R.end) {
+    giu = !!R && FuoriRete.ferma(),
+    m = [
+      L.map(p => p.id),
+      S.people.filter(Tel.perso).length,
+      Tel.aspettano().map(x => x[0]),
+      mano,
+      giu,
+      Comando.assente(),
+      FuoriRete.si(),
+      !Tel.su && ora - Tel.da > 15000,
+    ].join('|');
+  if (R && (L.length || mano || giu) && R.end) {
     stop();
     R.att = mano ? 2 : 1;
-  } else if (R?.att && !L.length && !mano) {
+  } else if (R?.att && !L.length && !mano && !giu) {
     // il telefono è appena arrivato: il tempo di passarlo
     if (R.att > 1 && R.rest != null) R.rest = Math.max(R.rest, 15000);
     R.att = 0;
@@ -117,7 +127,7 @@ Object.assign(ACT, {
     if (ph) Object.assign(ph, { vuole: null, err: 'Hanno detto di no: scrivi il tuo nome.' });
   },
   daTv: () => {
-    for (const p of attesi()) vero(p).senza = true;
+    for (const p of FuoriRete.ferma() ? conTel(presenti()) : attesi()) vero(p).senza = true;
     if (S.R) G[S.R.g].senza?.(S.R);
   },
   pausaA: () => {

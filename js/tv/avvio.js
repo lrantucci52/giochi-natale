@@ -44,18 +44,8 @@ setTimeout(provaScatti, 6000);
 // il browser non cancella i dati della serata quando gli manca spazio
 navigator.storage?.persist?.().catch(() => {});
 
-// lo schermo del computer resta acceso durante la serata
-let sveglio;
-const tieniAcceso = async () => {
-  if (document.hidden || (sveglio && !sveglio.released)) return;
-  try {
-    sveglio = await navigator.wakeLock?.request('screen');
-  } catch {}
-};
-for (const x of ['pointerdown', 'keydown']) addEventListener(x, tieniAcceso);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  tieniAcceso();
   Tel.sveglia();
   guardaV(() => false);
 });

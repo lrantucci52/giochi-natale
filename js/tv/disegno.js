@@ -79,8 +79,8 @@ const vista = () => {
   try {
     const h = VIEW[S.view]();
     return ['game', 'santa'].includes(S.view)
-      ? `${nuoviView() || assentiView()}${S.view === 'santa' && S.prova && !occhiata() ? `<div class="assenti">${provaView()}</div>` : ''}${S.view === 'game' ? soloSuo(h) : h}`
-      : nuoviView() + h; // chi vuole il posto di un altro aspetta un sì anche fuori dai giochi
+      ? `${nuoviView() || assentiView() || FuoriRete.view()}${S.view === 'santa' && S.prova && !occhiata() ? `<div class="assenti">${provaView()}</div>` : ''}${S.view === 'game' ? soloSuo(h) : h}`
+      : (nuoviView() || FuoriRete.view()) + h; // chi vuole il posto di un altro aspetta un sì anche fuori dai giochi
   } catch (e) {
     console.error(e);
     S.view = 'home';
