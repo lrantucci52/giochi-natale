@@ -66,7 +66,7 @@ const giraDisegno = (L, vinto = null) => {
       arco = ((s.a - s.da) / 360) * 2 * Math.PI,
       f = Math.min(10, arco * 50 * 0.85, 62 / (t.length * 0.56)),
       spento = qui >= 0 && !(qui > s.da && qui <= s.a);
-    return `<g ${spento ? 'class="spento"' : ''}><path d="M0 0L${pt(s.da, 90)}A90 90 0 ${s.a - s.da > 180 ? 1 : 0} 1 ${pt(s.a, 90)}Z" fill="${tinta(s.i)}"/><text transform="rotate(${((s.da + s.a) / 2).toFixed(2)})" x="83" font-size="${f.toFixed(2)}">${esc(t)}</text></g>`;
+    return `<g ${spento ? 'class="girspento"' : ''}><path d="M0 0L${pt(s.da, 90)}A90 90 0 ${s.a - s.da > 180 ? 1 : 0} 1 ${pt(s.a, 90)}Z" fill="${tinta(s.i)}"/><text transform="rotate(${((s.da + s.a) / 2).toFixed(2)})" x="83" font-size="${f.toFixed(2)}">${esc(t)}</text></g>`;
   }).join('')}${giraChiodi(S0)
     .map(g => {
       const [x, y] = xy(g, 93);
