@@ -236,9 +236,9 @@ const Comando = {
       t: solo
         ? 'Tu e l’admin potete scrivere o correggere le parole sulla TV.'
         : fi
-          ? 'Sul computer c’è una finestra aperta.'
+          ? 'Sulla TV c’è una finestra aperta.'
           : side
-            ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sul computer è aperto un pannello.'
+            ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sulla TV è aperto un pannello.'
             : S.view === 'game' && S.R?.sqv
               ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
               : app.querySelector('.scambi')?.textContent,
@@ -274,11 +274,11 @@ const Comando = {
       g = S.guide.filter(P);
     if (!L.length) return '';
     const [a, ...co] = g;
-    return `<div class="lista comanda"><div><span class="g"><b>${a ? `Admin: ${N(a)}` : 'Comanda solo il computer'}</b><small>${
+    return `<div class="lista comanda"><div><span class="g"><b>${a ? `Admin: ${N(a)}` : 'Si comanda solo dalla TV'}</b><small>${
       co.length
         ? `Co-admin: ${NN(co)}`
         : a
-          ? 'Dal telefono sceglie i giochi e va avanti. Il computer funziona sempre'
+          ? 'Dal telefono sceglie i giochi e va avanti. La TV funziona sempre'
           : 'Potete dare i comandi anche a un telefono'
     }</small></span>${btn('guidaC', Comando.aperto ? 'Fatto' : 'Cambia', 'sm')}${
       Comando.aperto
@@ -306,7 +306,7 @@ Object.assign(ACT, {
   guida: v => {
     S.guide = P(v) ? [v, ...S.guide.slice(1).filter(i => i !== v)] : [];
     S.soloPc = !S.guide.length;
-    say(S.soloPc ? 'Adesso si comanda solo dal computer' : `Adesso l’admin è ${name(v)}`);
+    say(S.soloPc ? 'Adesso si comanda solo dalla TV' : `Adesso l’admin è ${name(v)}`);
   },
   coadmin: v => {
     if (!P(v) || v === S.guide[0]) return;

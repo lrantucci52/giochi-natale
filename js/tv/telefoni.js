@@ -152,7 +152,7 @@ const Tel = {
       const [n, e] = nomeOk(m.v, ph.pid);
       if (e) {
         const q = !p && S.people.find(x => !x.f && x.name.toLowerCase() === String(m.v).trim().toLowerCase());
-        ph.err = q ? `${q.name} sta già giocando. Se sei tu, tocca il tuo nome qui sotto.` : e;
+        ph.err = q ? `${q.name} sta già giocando. Se sei tu, tocca il tuo nome qui sotto; se no aggiungi un’iniziale.` : e;
         return;
       }
       if (p) {
@@ -179,6 +179,11 @@ const Tel = {
         ph.vuole = q.id;
         beep(620, 0.12);
       }
+      return;
+    }
+    // la serata di prima, giocata su un altro schermo (js/tv/riporta.js)
+    if (m.t === 'riporta') {
+      if (!p) Riporta.prendi(tid, ph, m.v);
       return;
     }
     if (m.t === 'perche') {
@@ -308,6 +313,8 @@ const Tel = {
         v: 'nome',
         err: ph.err,
         alt: ph.era ? 1 : undefined,
+        nuova: Riporta.vuota() ? 1 : undefined, // si può riportare qui una serata cominciata su un altro schermo
+        da: S.riportata, // o è già stata riportata: chi c'era ritrova il suo posto
         // chi si può riprendere: 1 se aveva un telefono che ora tace, 2 se il suo telefono è collegato
         libere: S.people
           .filter(x => !x.f)
@@ -463,10 +470,15 @@ const Tel = {
     l.da = Date.now();
     l.conf = false;
     const q = l.seq,
-      f = ph.q;
+      f = ph.q,
+      copia = Riporta.per(tid, l);
     l.key
       .then(async k =>
-        Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { q, s, f, ora: Date.now() })) }),
+        Tel.r.manda('t/' + tid, {
+          id: tid,
+          hp: S.net.pub,
+          b: Rete.b64(await Rete.cifra(k, { q, s, f, ora: Date.now(), copia })),
+        }),
       )
       .catch(() => {});
   },

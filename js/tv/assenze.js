@@ -17,7 +17,7 @@ const assentiView = () => {
   if (!L.length) return '';
   const uno = L.length === 1,
     chi = L.length > 4 ? `${L.length} persone` : NN(L.map(p => p.id));
-  return `<div class="assenti" role="status">${ico('smartphone')}<p>${Tel.su ? `Aspettiamo <b>${chi}</b>: ${uno ? 'il telefono è scollegato. Può rientrare' : 'i telefoni sono scollegati. Possono rientrare'} dal codice, anche con un altro telefono.` : 'Il computer non è collegato a internet: i telefoni sono fermi.'}</p>${btn('daTv', 'Vai avanti sulla TV', 'sm')}${Tel.su ? btn('pausaA', uno ? 'Metti in pausa' : 'Mettili in pausa', 'sm') : ''}</div>`;
+  return `<div class="assenti" role="status">${ico('smartphone')}<p>${Tel.su ? `Aspettiamo <b>${chi}</b>: ${uno ? 'il telefono è scollegato. Può rientrare' : 'i telefoni sono scollegati. Possono rientrare'} dal codice, anche con un altro telefono.` : 'La TV non è collegata a internet: i telefoni sono fermi. Appena torna si riprende da qui.'}</p>${btn('daTv', 'Vai avanti sulla TV', 'sm')}${Tel.su ? btn('pausaA', uno ? 'Metti in pausa' : 'Mettili in pausa', 'sm') : ''}</div>`;
 };
 // un telefono nuovo dice di essere uno che sta giocando con un segreto: si chiede, uno alla volta
 const nuoviView = () => {

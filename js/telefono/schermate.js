@@ -262,165 +262,166 @@ const V = {
         )
       : null,
   ],
-  nome: s => [
-    // la prima volta, se non c’è una lista di nomi da scorrere
-    !s.me && !s.err && !s.libere?.length && !(dentro && prof) ? icona([0, 0, 'gruppo']) : null,
-    el('h1', {}, s.me ? 'Il tuo nome' : dentro && prof ? 'Chi gioca da qui?' : 'Ciao! Come ti chiami?'),
-    s.err ? el('p', { class: 's', role: 'alert', style: 'color:var(--ac)' }, s.err) : null,
-    modulo(
-      'nome',
-      {
-        type: 'text',
-        maxlength: 16,
-        placeholder: 'Nome',
-        autocomplete: 'given-name',
-        'aria-label': 'Nome',
-        value: s.me?.n || (s.err ? '' : io?.n) || '',
-      },
-      s.me ? 'Salva' : 'Entra',
-      v => {
-        if (!s.me) nuovo = true;
-        modifica = false;
-        const o = { t: 'nome', v, b: !!bozza.beve };
-        bozza = {};
-        if (!host) {
-          prenota = o;
-          m.className = 'c';
-          m.replaceChildren(el('h1', {}, `Ciao ${v.trim()}!`), el('p', { class: 's' }, 'Ti collego alla TV…'));
-          return;
-        }
-        manda(o);
-      },
-      s.me
-        ? null
-        : el(
-            'label',
-            { class: 'riga2' },
-            el(
-              'span',
-              {},
-              el('b', {}, 'Mini sorpresa alcolica'),
-              el('small', {}, 'Ogni tanto può toccarti uno shottino. Si cambia quando vuoi.'),
+  nome: s =>
+    Riporta.pagina(s) || [
+      // la prima volta, se non c’è una lista di nomi da scorrere
+      !s.me && !s.err && !s.libere?.length && !(dentro && prof) ? icona([0, 0, 'gruppo']) : null,
+      el('h1', {}, s.me ? 'Il tuo nome' : dentro && prof ? 'Chi gioca da qui?' : 'Ciao! Come ti chiami?'),
+      s.err ? el('p', { class: 's', role: 'alert', style: 'color:var(--ac)' }, s.err) : null,
+      modulo(
+        'nome',
+        {
+          type: 'text',
+          maxlength: 16,
+          placeholder: 'Nome',
+          autocomplete: 'given-name',
+          'aria-label': 'Nome',
+          value: s.me?.n || (s.err ? '' : io?.n) || '',
+        },
+        s.me ? 'Salva' : 'Entra',
+        v => {
+          if (!s.me) nuovo = true;
+          modifica = false;
+          const o = { t: 'nome', v, b: !!bozza.beve };
+          bozza = {};
+          if (!host) {
+            prenota = o;
+            m.className = 'c';
+            m.replaceChildren(el('h1', {}, `Ciao ${v.trim()}!`), el('p', { class: 's' }, 'Ti collego alla TV…'));
+            return;
+          }
+          manda(o);
+        },
+        s.me
+          ? null
+          : el(
+              'label',
+              { class: 'riga2' },
+              el(
+                'span',
+                {},
+                el('b', {}, 'Mini sorpresa alcolica'),
+                el('small', {}, 'Ogni tanto può toccarti uno shottino. Si cambia quando vuoi.'),
+              ),
+              el('input', {
+                type: 'checkbox',
+                class: 'sw',
+                role: 'switch',
+                id: 'beve',
+                checked: bozza.beve ? '' : false,
+                on: { change: e => (bozza.beve = e.target.checked) },
+              }),
             ),
-            el('input', {
-              type: 'checkbox',
-              class: 'sw',
-              role: 'switch',
-              id: 'beve',
-              checked: bozza.beve ? '' : false,
-              on: { change: e => (bozza.beve = e.target.checked) },
-            }),
-          ),
-    ),
-    ...posti(s.libere || [], s.err),
-    ...(s.me
-      ? [
-          el(
-            'button',
-            {
-              class: 'btn',
-              on: {
-                click: () => {
-                  modifica = 'avatar';
-                  if (Avatar.ok(s.me.av)) voce = Avatar.gruppo(s.me.av[0]);
-                  disegna();
+      ),
+      ...posti(s.libere || [], s.err),
+      ...(s.me
+        ? [
+            el(
+              'button',
+              {
+                class: 'btn',
+                on: {
+                  click: () => {
+                    modifica = 'avatar';
+                    if (Avatar.ok(s.me.av)) voce = Avatar.gruppo(s.me.av[0]);
+                    disegna();
+                  },
                 },
               },
-            },
-            'Cambia immagine',
-          ),
-          ...(s.me.squadre
-            ? [
-                el(
-                  'button',
-                  {
-                    class: 'btn',
-                    on: {
-                      click: () => {
-                        modifica = 'squadra';
-                        disegna();
+              'Cambia immagine',
+            ),
+            ...(s.me.squadre
+              ? [
+                  el(
+                    'button',
+                    {
+                      class: 'btn',
+                      on: {
+                        click: () => {
+                          modifica = 'squadra';
+                          disegna();
+                        },
                       },
                     },
+                    'Squadra: ' + (s.me.squadre.find(x => x[0] === s.me.sq)?.[1] || 'scegli'),
+                  ),
+                ]
+              : []),
+            el(
+              'div',
+              { class: 'lista' },
+              el(
+                'div',
+                {},
+                'Mini sorpresa alcolica',
+                el('button', {
+                  class: 'sw',
+                  role: 'switch',
+                  'aria-checked': !!s.me.beve,
+                  'aria-label': 'Mini sorpresa alcolica',
+                  on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
+                }),
+              ),
+              s.me.mis == null
+                ? null
+                : el(
+                    'div',
+                    {},
+                    el('span', {}, el('b', {}, 'Sfida segreta'), el('small', {}, 'Ogni tanto può arrivarti una sorpresa')),
+                    el('button', {
+                      class: 'sw',
+                      role: 'switch',
+                      'aria-checked': !!s.me.mis,
+                      'aria-label': 'Sfida segreta',
+                      on: { click: () => manda({ t: 'nomis', v: !!s.me.mis }) },
+                    }),
+                  ),
+              Tema.riga(),
+              el(
+                'div',
+                {},
+                el('span', {}, el('b', {}, 'Sono in pausa'), el('small', {}, 'Non ti estraggono e nessuno ti aspetta')),
+                el('button', {
+                  class: 'sw',
+                  role: 'switch',
+                  'aria-checked': !!s.me.off,
+                  'aria-label': 'Sono in pausa',
+                  on: { click: () => manda({ t: 'pausa', v: !s.me.off }) },
+                }),
+              ),
+              ...Profili.righe(s),
+            ),
+            el(
+              'button',
+              {
+                class: 'btn',
+                on: {
+                  click: () => {
+                    modifica = false;
+                    if (s.err) manda({ t: 'ok' });
+                    disegna();
                   },
-                  'Squadra: ' + (s.me.squadre.find(x => x[0] === s.me.sq)?.[1] || 'scegli'),
-                ),
-              ]
-            : []),
-          el(
-            'div',
-            { class: 'lista' },
-            el(
-              'div',
-              {},
-              'Mini sorpresa alcolica',
-              el('button', {
-                class: 'sw',
-                role: 'switch',
-                'aria-checked': !!s.me.beve,
-                'aria-label': 'Mini sorpresa alcolica',
-                on: { click: () => manda({ t: 'beve', v: !s.me.beve }) },
-              }),
-            ),
-            s.me.mis == null
-              ? null
-              : el(
-                  'div',
-                  {},
-                  el('span', {}, el('b', {}, 'Sfida segreta'), el('small', {}, 'Ogni tanto può arrivarti una sorpresa')),
-                  el('button', {
-                    class: 'sw',
-                    role: 'switch',
-                    'aria-checked': !!s.me.mis,
-                    'aria-label': 'Sfida segreta',
-                    on: { click: () => manda({ t: 'nomis', v: !!s.me.mis }) },
-                  }),
-                ),
-            Tema.riga(),
-            el(
-              'div',
-              {},
-              el('span', {}, el('b', {}, 'Sono in pausa'), el('small', {}, 'Non ti estraggono e nessuno ti aspetta')),
-              el('button', {
-                class: 'sw',
-                role: 'switch',
-                'aria-checked': !!s.me.off,
-                'aria-label': 'Sono in pausa',
-                on: { click: () => manda({ t: 'pausa', v: !s.me.off }) },
-              }),
-            ),
-            ...Profili.righe(s),
-          ),
-          el(
-            'button',
-            {
-              class: 'btn',
-              on: {
-                click: () => {
-                  modifica = false;
-                  if (s.err) manda({ t: 'ok' });
-                  disegna();
                 },
               },
-            },
-            'Torna al gioco',
-          ),
-          Registro.tutto().length
-            ? el(
-                'details',
-                { class: 'registro' },
-                el('summary', {}, 'Collegamento di questo telefono'),
-                el(
-                  'div',
-                  { class: 'lista' },
-                  ...Registro.righe().map(([o, x]) => el('div', {}, el('span', {}, x), el('small', {}, o))),
-                ),
-              )
-            : null,
-        ]
-      : dentro && parent.profili.L.length > 1
-        ? [el('button', { class: 'btn', on: { click: () => parent.profili.togli(prof) } }, 'Annulla')]
-        : []),
-  ],
+              'Torna al gioco',
+            ),
+            Registro.tutto().length
+              ? el(
+                  'details',
+                  { class: 'registro' },
+                  el('summary', {}, 'Collegamento di questo telefono'),
+                  el(
+                    'div',
+                    { class: 'lista' },
+                    ...Registro.righe().map(([o, x]) => el('div', {}, el('span', {}, x), el('small', {}, o))),
+                  ),
+                )
+              : null,
+          ]
+        : dentro && parent.profili.L.length > 1
+          ? [el('button', { class: 'btn', on: { click: () => parent.profili.togli(prof) } }, 'Annulla')]
+          : []),
+    ],
   // si aspetta: di che gioco si parla, a chi tocca, come sto andando
   attesa: s => {
     m.className = 'c';
@@ -436,7 +437,7 @@ const V = {
             { class: 's' },
             s.cm && !s.g
               ? s.cm.ad
-                ? 'Sei l’admin: scegli i giochi e vai avanti da qui, o dal computer.'
+                ? 'Sei l’admin: scegli i giochi e vai avanti da qui, o dalla TV.'
                 : 'Sei co-admin: puoi scegliere e avviare i giochi.'
               : s.s,
           )
