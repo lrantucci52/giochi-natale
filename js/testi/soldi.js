@@ -119,7 +119,7 @@ TESTI.soldi = [
   {"t": "Indossare le stesse mutande per un mese", "c": 2000, "l": "h"},
   {"t": "Girare senza mutande per un anno, anche in palestra", "c": 5000, "l": "h"},
   {"t": "Fare i tuoi bisogni con la porta aperta per un anno", "c": 10000, "l": "h"},
-  {"t": "Farla in un secchio davanti ai tuoi amici", "c": 20000, "l": "h"},
+  {"t": "Fare la cacca in un secchio davanti ai tuoi amici", "c": 20000, "l": "h"},
   {"t": "Non usare mai più la carta igienica", "c": 50000, "l": "h"},
   {"t": "Mostrare in diretta nazionale la tua colonscopia", "c": 100000, "l": "h"},
   {"t": "Lavorare gratis un mese per il tuo ex", "c": 500, "l": "h", "es": ["Lui decide orari e compiti."]},

@@ -378,7 +378,7 @@ G.roulette = {
           [
             'Se esce lo zero',
             {
-              meta: 'Su rosso, nero, pari, dispari e metà torna metà della puntata',
+              meta: 'Su rosso, nero, pari, dispari, 1-18 e 19-36 si riprende metà',
               prig: 'Le stesse puntate restano lì: se vincono al giro dopo si riprendono',
               perse: 'Si perde tutto, tranne quello che era sullo zero',
             }[S.ro.z],

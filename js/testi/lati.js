@@ -129,7 +129,7 @@ TESTI.lati = [
   {"a": "Dire «ti amo» per sbaglio al primo appuntamento", "b": "Sentirtelo dire al primo appuntamento", "l": "h"},
   {"a": "Un partner bravissimo a letto ma cattivo", "b": "Un partner dolcissimo ma negato", "l": "h"},
   {"a": "Essere legato al letto e dimenticato lì", "b": "Legare qualcuno e perdere la chiave", "l": "h"},
-  {"a": "Fare l’amore solo d’estate", "b": "Fare l’amore solo di lunedì", "l": "h"},
+  {"a": "Fare sesso solo d’estate", "b": "Fare sesso solo di lunedì", "l": "h"},
   {"a": "Il nome dell’ex tatuato sul sedere", "b": "Il nome dei tuoi genitori tatuato sul sedere", "l": "h"},
   {"a": "Un amico bellissimo che ti ruba tutti", "b": "Un amico molesto che ti fa cacciare ovunque", "l": "s"},
   {"a": "Sembrare stupido ed essere un genio", "b": "Sembrare un genio ed essere stupido", "l": "s"},
