@@ -1520,6 +1520,17 @@ dialog .carta {
 #app.fitto .rule {
   margin: 0;
 }
+/* i quiz con chi risponde a voce: i nomi da segnare non finiscono sotto «Avanti» */
+#app.fitto .quattro {
+  gap: 0.5rem;
+}
+#app.fitto .quattro > div {
+  min-height: 0;
+  padding-block: 0.7rem;
+}
+#app.fitto .many .chip {
+  padding-block: 0.25rem;
+}
 /* chi vota sulla TV con risposte lunghissime: due colonne */
 #app.fitto .many.frasi {
   display: grid;
