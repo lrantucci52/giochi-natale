@@ -33,6 +33,19 @@ const RISERVE = [
   ],
   ['height:1dvh', /(\d)[ds]vh/g, '$1vh'],
 ];
+// inset, padding-inline, margin-inline, padding-block… (Chrome 87) si scrivono lato per lato: il sito è solo da sinistra a destra
+const LATI = { inline: ['left', 'right'], block: ['top', 'bottom'] };
+const valori = x => x.trim().match(/(?:[^\s()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))+/g);
+const lati = corpo =>
+  corpo
+    .replace(/(padding|margin)-(inline|block):([^;]*)/g, (_, cosa, verso, x) => {
+      const [a, b = a] = valori(x);
+      return `${cosa}-${LATI[verso][0]}:${a};${cosa}-${LATI[verso][1]}:${b}`;
+    })
+    .replace(/(^|[;\s])inset:([^;]*)/g, (_, prima, x) => {
+      const [a, b = a, c = a, d = b] = valori(x);
+      return `${prima}top:${a};right:${b};bottom:${c};left:${d}`;
+    });
 const riserva = css =>
   css.replace(/([^{};]+)\{([^{}]*)\}/g, (tutta, sel, corpo) => {
     const L = corpo.split(';');
@@ -41,7 +54,7 @@ const riserva = css =>
       const no = L.filter(x => x.search(cerca) >= 0).map(x => x.replace(cerca, al));
       if (no.length) dopo += `\n@supports not (${prova}){${sel}{${no.join(';')}}}`;
     }
-    return `${sel}{${corpo.replace(/aspect-ratio:([^;]*)/g, '$&;--ar:$1')}}${dopo}`;
+    return `${sel}{${lati(corpo).replace(/aspect-ratio:([^;]*)/g, '$&;--ar:$1')}}${dopo}`;
   });
 const TESTATA = '/* Fatto da tests/costruisci.js: non modificare qui, i sorgenti sono in js/ e css/ */\n';
 fs.mkdirSync(path.join(R, 'pronti'), { recursive: true });

@@ -82,7 +82,10 @@ const Frecce = {
     const box = Frecce.box(),
       a = document.activeElement;
     if (a && a !== document.body && a !== app && box.contains(a)) return;
-    const e = Frecce.primo(box);
+    Frecce.scegli(Frecce.primo(box));
+  },
+  // un tasto scelto da noi, non da chi preme
+  scegli(e) {
     if (!e) return;
     Frecce.metti(e);
     Frecce.auto = Date.now();

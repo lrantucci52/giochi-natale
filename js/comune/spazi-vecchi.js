@@ -89,6 +89,23 @@ if (Spazi.mancano) {
     if (riga && F.length > 2 && /span [2-9]/.test(`${F[0][1].gridRowStart} ${F[0][1].gridRowEnd}`)) {
       const x = F[0][0],
         largo = x.getBoundingClientRect().width;
+      // il gioco in primo piano: la figura è nella seconda colonna, a destra, e le scritte stanno in basso
+      if (F[0][1].gridColumnStart === '2') {
+        const [a, z] = colonne.map(t => +(/([\d.]+)fr/.exec(t) || [0, 1])[1]),
+          due = lati =>
+            `calc((100% - ${lati ? `${c.paddingLeft} - ${c.paddingRight} - ` : ''}${px(c.columnGap)}px) * ${z / (a + z)})`;
+        da(b, { position: 'relative', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-end' });
+        da(x, {
+          position: 'absolute',
+          right: c.paddingRight,
+          top: c.paddingTop,
+          width: due(1),
+          height: `calc(100% - ${c.paddingTop} - ${c.paddingBottom})`,
+          minHeight: '0px',
+        });
+        F.slice(1).forEach(([y]) => da(y, { marginRight: due(0).replace(/\)$/, ` + ${px(c.columnGap)}px)`), flexShrink: '0' }));
+        return o;
+      }
       da(b, { position: 'relative', flexDirection: 'column', alignItems: verso(c.justifyItems) });
       da(x, { position: 'absolute', left: c.paddingLeft, top: '50%', transform: 'translateY(-50%)' });
       F.slice(1).forEach(([y, s]) =>
@@ -106,7 +123,10 @@ if (Spazi.mancano) {
         n = px(t),
         figura = /^(svg|img|canvas)$/i.test(x.tagName);
       if (suo && !/auto|normal/.test(suo)) da(x, { alignSelf: verso(suo) });
-      if (fr) da(x, riga ? { flex: `${fr[1]} 1 0px`, minWidth: '0px' } : { flex: `${fr[1]} 1 auto` });
+      // una figura che riempie lo spazio che resta: non decide lei quanto è alto il tasto
+      if (fr && !riga && figura)
+        da(x, { flex: `${fr[1]} 1 0px`, height: '0px', minHeight: `${px((/minmax\(([\d.]+px)/.exec(t) || [])[1])}px` });
+      else if (fr) da(x, riga ? { flex: `${fr[1]} 1 0px`, minWidth: '0px' } : { flex: `${fr[1]} 1 auto` });
       else if (!riga) da(x, { flexShrink: '0' });
       else if (n && figura) da(x, { flex: 'none', marginRight: `${Math.max(0, n - x.getBoundingClientRect().width)}px` });
       else if (n) da(x, { flex: `0 0 ${n}px`, minWidth: '0px' });
