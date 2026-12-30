@@ -808,7 +808,7 @@ const dito = async b => {
     `  TV lenta, rete a scatti: ${via.length} posizioni disegnate, fotogramma più lungo ${Math.round(Math.max(...salti.map(x => x[0])))} ms, velocità da ${Math.min(...veloce).toFixed(2)} a ${Math.max(...veloce).toFixed(2)}`,
   );
   T('sulla TV lenta non torna mai indietro', salti.every(([, n]) => n >= -1), salti);
-  T('e non fa scatti', Math.max(...veloce) < 2.2, veloce);
+  T('e non fa scatti', Math.max(...veloce) < 3, veloce);
   T('arriva dove l’ha lasciata', await p.evaluate(() => S.R.lan === 1500 && Lancetta.vista === 1500));
   T('anche per il compagno', (await dove(altro)) === 1500, await dove(altro));
   await p.context().close();

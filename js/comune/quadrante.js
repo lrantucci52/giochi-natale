@@ -38,7 +38,7 @@ const Quadrante = (() => {
           stella = ins && v === 4,
           [x, y] = punto(c, stella ? 388 : 405).split(' '),
           gira = `rotate(${c / 10 - 90} `;
-        return `<g class="qs${preso == null ? '' : preso === k ? ' preso' : ' spento'}">${spicchio(c - w / 2, c + w / 2, 452, `qv${v}`)}${
+        return `<g class="qs${preso == null ? '' : preso === k ? ' preso' : ' qspento'}">${spicchio(c - w / 2, c + w / 2, 452, `qv${v}`)}${
           c < 25 || c > FINE - 25
             ? ''
             : `<text class="qn${v}" x="${x}" y="${y}" transform="${gira}${x} ${y})">${stella ? 3 : v}</text>${
