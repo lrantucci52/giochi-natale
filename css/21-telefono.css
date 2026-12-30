@@ -815,14 +815,19 @@ body:has(.boom) {
 }
 /* Trivia: quattro risposte colorate */
 h1.dom {
-  font-size: 23px;
-  line-height: 1.2;
+  font-size: 26px;
+  line-height: 1.1;
 }
 .o.q4 button:not(.btn) {
   background: var(--h);
+  box-shadow: inset 0 -5px 0 #00000038;
   color: #fff;
-  min-height: 74px;
-  font-size: 19px;
+  min-height: 78px;
+  padding-bottom: 16px;
+  font-family: var(--titoli);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.08;
 }
 /* con l’esito sopra, o con cinque risposte, tutte restano in una schermata anche sui telefoni piccoli */
 .verd ~ .o.q4 button:not(.btn),
@@ -835,11 +840,12 @@ h1.dom {
   flex: none;
 }
 .o.q4 button.spenta {
-  opacity: 0.32;
+  opacity: 0.4;
 }
-.o.q4 .mia,
-.o.q4 .giusta {
+.o.q4 .mia:not(.btn),
+.o.q4 .giusta:not(.btn) {
   box-shadow:
+    inset 0 -5px 0 #00000038,
     0 0 0 3px var(--bg),
     0 0 0 6px var(--tx);
 }
@@ -848,9 +854,10 @@ h1.dom {
   text-decoration: line-through;
 }
 .verd {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--titoli);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.05;
 }
 .verd.si {
   color: var(--gn);
@@ -1475,7 +1482,7 @@ header .apricm {
   padding: 0 14px;
   border-radius: var(--r-m);
   background: var(--card);
-  color: var(--ac);
+  color: inherit;
   font-size: 15px;
 }
 header .apricm + .p {

@@ -1,8 +1,9 @@
 /* TV: pezzi usati dentro i giochi. */
 .clock {
-  font-size: clamp(56px, 7rem, 300px);
-  font-weight: 700;
-  letter-spacing: -0.05em;
+  font-family: var(--titoli);
+  font-size: clamp(56px, 7.4rem, 310px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -1115,16 +1116,17 @@ dialog .carta {
   display: flex;
   align-items: center;
   gap: 1.2rem;
-  min-height: 6.4rem;
-  padding: 0.9rem 1.5rem;
-  border-radius: var(--r-m);
+  min-height: 7.4rem;
+  padding: 0.9rem 1.6rem 1.2rem;
+  border-radius: var(--r-l);
   background: var(--h);
+  box-shadow: inset 0 -0.45rem 0 #00000038;
   color: #fff;
   text-align: left;
-  font-size: clamp(18px, 1.75rem, 80px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-family: var(--titoli);
+  font-size: clamp(20px, 2.15rem, 96px);
+  font-weight: 800;
+  line-height: 1.08;
   transition: opacity 0.4s;
 }
 .quattro b {
@@ -1138,10 +1140,11 @@ dialog .carta {
   font-variant-numeric: tabular-nums;
 }
 .quattro.ris > div:not(.giusta) {
-  opacity: 0.28;
+  opacity: 0.36;
 }
 .quattro .giusta {
   box-shadow:
+    inset 0 -0.45rem 0 #00000038,
     0 0 0 0.35rem var(--bg),
     0 0 0 0.65rem var(--tx);
 }
