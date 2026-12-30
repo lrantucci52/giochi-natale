@@ -217,7 +217,6 @@ const freDopo = R => {
     i = V.indexOf(freLato(R));
   return V.length < 2 ? '' : `<p class="frepoi"><span>Poi</span> ${NN([1, 2, 3].slice(0, V.length - 1).map(k => V[(i + k) % V.length]))}</p>`;
 };
-const FRE_NOMI = { punti: 'Veloce', 301: '301', 501: '501', cricket: 'Cricket' };
 const freFacce = l => (P(l) ? av(l) : `<i class="frepallino" style="--h:${col(l)}"></i>`);
 // i segni del Cricket: una barra, una croce, la croce chiusa nel cerchio
 const freSegno = n =>
@@ -294,7 +293,7 @@ const freFineV = R => {
     // in tanti restano nome e punti, su due o tre colonne da leggere dall'alto in basso
     c = L.length > 18 ? 3 : 2,
     tabella =
-      L.length > 8
+      L.length > 7
         ? `<div class="frefine tanti" style="--c:${c};--r:${Math.ceil(L.length / c)}">${L.map(l => `<div class="${R.vince.includes(l) ? 'primo' : ''}">${faccia(l)}</div>`).join('')}</div>${mid(zero ? 'Il numero sono i punti che mancavano' : 'Il numero sono i punti fatti', 'mu')}`
         : `<div class="frefine" role="table"><div role="row"><span></span><span role="columnheader">${zero ? 'Mancavano' : 'Punti'}</span><span role="columnheader">Media</span><span role="columnheader">Miglior turno</span></div>${L.map(
             l =>

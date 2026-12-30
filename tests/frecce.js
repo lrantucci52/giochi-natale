@@ -594,6 +594,11 @@ const ARBITRO = () => {
       una('TV in 30', { width: 1920, height: 1080 }, 30, { m: 'punti', sq: 0 }),
       una('portatile, squadre', { width: 1366, height: 768 }, 30, { m: '501', sq: 1, al: 5 }),
       una('TV bassa', { width: 1280, height: 620 }, 6, { m: '301', sq: 0 }),
+      una('TV in 7', { width: 1920, height: 1080 }, 7, { m: 'punti', sq: 0 }),
+      una('TV in 8, si beve', { width: 1366, height: 768 }, 8, { m: '301', sq: 0 }, () => {
+        S.sorso.frecce = 1;
+        S.people.forEach(q => (q.beve = true));
+      }),
       una('Cricket in 12', { width: 1920, height: 1080 }, 12, { m: 'cricket', sq: 0 }, cricket),
       una('tablet', { width: 820, height: 1180 }, 5, { m: 'cricket', sq: 0 }, cricket),
     ]);

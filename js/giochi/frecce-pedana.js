@@ -12,7 +12,7 @@ const Pedana = {
     const e = (Pedana.e = document.createElement('div'));
     e.className = 'frepedana';
     e.innerHTML =
-      '<i class="frealone"></i><canvas class="frebers"></canvas><div class="frearia"><canvas class="frevolo"></canvas></div><i class="freriga v" hidden></i><i class="freriga o" hidden></i><i class="fremira"></i><p class="frecolpo" aria-live="polite"></p>';
+      '<i class="frealone"></i><canvas class="frebers"></canvas><div class="frearia"><canvas class="frevolo"></canvas></div><i class="freriga vert" hidden></i><i class="freriga oriz" hidden></i><i class="fremira"></i><p class="frecolpo" aria-live="polite"></p>';
     [Pedana.bers, Pedana.volo] = e.querySelectorAll('canvas');
     [Pedana.v, Pedana.o] = e.querySelectorAll('.freriga');
     Pedana.mirino = e.querySelector('.fremira');
@@ -164,7 +164,7 @@ const Pedana = {
       Pedana.dove = p;
       Pedana.v.hidden = false;
       Pedana.metti(Pedana.v, R.fx ?? p, null);
-      Pedana.v.classList.toggle('ferma', R.fx != null);
+      Pedana.v.classList.toggle('sta', R.fx != null);
       Pedana.o.hidden = R.fx == null;
       if (R.fx != null) Pedana.metti(Pedana.o, null, p);
       Pedana.gira = requestAnimationFrame(passo);

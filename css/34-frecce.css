@@ -115,19 +115,19 @@
 .freriga[hidden] {
   display: none;
 }
-.freriga.v {
+.freriga.vert {
   left: calc(50% - 0.12rem);
   top: 2%;
   width: 0.24rem;
   height: 96%;
 }
-.freriga.o {
+.freriga.oriz {
   top: calc(50% - 0.12rem);
   left: 2%;
   height: 0.24rem;
   width: 96%;
 }
-.freriga.ferma {
+.freriga.sta {
   background: #fff;
 }
 /* che cosa ha preso, vicino al bersaglio appena si pianta */
@@ -262,7 +262,7 @@
   color: #ff8a7d;
   font-weight: 600;
 }
-.frechiudi {
+.fredx .frechiudi {
   display: grid;
   grid-auto-flow: column;
   grid-gap: 0.6rem;
