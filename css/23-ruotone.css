@@ -361,12 +361,10 @@ body:not(.rnbonus) > .rnfondo {
 .rnfinale {
   position: absolute;
   z-index: 3;
-  inset: -1.5rem;
+  inset: -6rem -5rem;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  border-radius: var(--r-l);
-  background: radial-gradient(circle, #000000d9, #000000b8);
+  background: radial-gradient(closest-side, #000000e0 62%, #0000);
   color: #fff;
   pointer-events: none;
 }
@@ -634,7 +632,6 @@ button.rnpacco:not(:disabled):hover .rnscat {
 }
 .rnarrivi {
   display: flex;
-  justify-content: center;
   gap: calc(var(--l) * 0.05);
   margin: 0 0 calc(var(--l) * 0.05);
   padding: 0;
@@ -657,6 +654,7 @@ button.rnpacco:not(:disabled):hover .rnscat {
   background: linear-gradient(90deg, var(--t), #0000 26%), #ffffff2e;
   color: #fff;
   text-align: left;
+  animation: rnarriva 0.55s calc(0.25s + var(--i) * 0.09s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 button.rncorsia:not(:disabled):hover {
   background: linear-gradient(90deg, var(--t), #0000 60%), #ffffff40;
@@ -693,11 +691,11 @@ button.rncorsia:not(:disabled):hover {
   position: absolute;
   inset: 0;
   transform: scaleX(-1);
-  animation: rnarriva 0.7s calc(0.3s + var(--i) * 0.09s) ease-out backwards;
 }
 @keyframes rnarriva {
   from {
-    transform: translateX(-260%) scaleX(-1);
+    opacity: 0;
+    transform: translateX(-100%);
   }
 }
 .rncorpo span {
@@ -753,7 +751,7 @@ button.rncorsia:not(:disabled):hover {
 }
 .rnrenna .num {
   position: absolute;
-  left: 36%;
+  left: 48%;
   top: 40%;
   display: grid;
   place-items: center;
@@ -766,6 +764,7 @@ button.rncorsia:not(:disabled):hover {
   font-style: normal;
   font-weight: 800;
   box-shadow: 0 0 0 0.15rem #fff;
+  transform: scaleX(-1);
 }
 .rnposa {
   position: absolute;
@@ -788,7 +787,7 @@ button.rncorsia:not(:disabled):hover {
 }
 .prima1 .rnposa {
   color: #ffd60a;
-  font-size: calc(var(--l) * 0.13);
+  font-size: calc(var(--l) * 0.115);
   opacity: 1;
 }
 .prima1 {
@@ -811,9 +810,9 @@ button.rncorsia:not(:disabled):hover {
   background: linear-gradient(#ffd9e6, #c9b4e4 30%, #8f86c9);
 }
 .mrenne .rnluna {
-  left: 70vw;
-  top: 9vh;
-  width: 15vh;
+  left: 54vw;
+  top: 11vh;
+  width: 13vh;
 }
 .mrenne .rnfila.lontana {
   bottom: 46vh;

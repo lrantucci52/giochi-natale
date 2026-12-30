@@ -294,14 +294,14 @@ const rnSotto = R => {
     }<div class="row">${voce && messi ? btn('rnO', `Punta ${Ruotone.numero(messi)}`, 'pri') : ''}${btn('chiudiV', n ? `Si gira: ${n} di ${w.length}` : 'Si gira', !voce && n === w.length ? 'pri' : '')}</div>`;
   }
   if (R.s === 'via') return btn('rnG', 'Gira la ruota', 'pri');
-  if (R.s === 'pacchi' || R.s === 'renne') return `${time('breve')}<p class="mid mu">${RN_SPIEGA[R.s]}</p>`;
+  if (R.s === 'pacchi' || R.s === 'renne') return `<p class="mid mu">${RN_SPIEGA[R.s]}</p>`;
   if (R.s === 'lascia') return `<p class="mid mu">${RN_SPIEGA.lascia}</p>${btn('rnL', 'Lascia la pallina', 'pri')}`;
   if (R.s === 'volo') {
     const voci = chiVota(R.b)
         .filter(i => !tel(i) && !(i in R.b.v))
         .slice(0, 2),
       premio = i => Ruotone.numero(R.den[i] * Ruotone.TAPPE[R.k]);
-    return `${time('breve')}${
+    return `${
       voci.length
         ? voci
             .map(

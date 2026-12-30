@@ -5,7 +5,7 @@ const RN_DUR = 7600, // quanto gira la ruota, in millesimi
   RN_PASSO = 250, // da una fila di chiodi alla prossima
   RN_SIPARIO = 3900, // dalla ruota ferma al bonus
   RN_CORSA = 7600, // la corsa delle renne
-  RN_ARRIVO = [52, 44, 33, 22], // dove sono le renne alla fine, in centesimi della corsia, dalla prima alla quarta
+  RN_ARRIVO = [44, 36, 26, 16], // dove sono le renne alla fine, in centesimi della corsia, dalla prima alla quarta
   RN_PIANO = 13; // gli ultimi spicchi, quando la ruota va piano: il mozzo dice qual è quello sotto la freccia
 const Palco = {
   box: null,
@@ -386,10 +386,10 @@ const Palco = {
       const F = Ruotone.figura,
         fila = (f, n, c) => `<div class="rnfila ${c}">${[0, 1].map(() => `<div>${f.repeat(n)}</div>`).join('')}</div>`,
         // la figura è una sola: le zampe sono quattro ritagli che si muovono da soli, dietro al corpo
-        renna = `<div class="rncorpo">${['za', 'zb', 'zc', 'zd', 'tronco'].map(c => `<span class="${c}">${F('renna')}</span>`).join('')}</div>`;
+        renna = `<div class="rncorpo">${['za', 'zb', 'zc', 'zd', 'tronco'].map(c => `<span class="${c}">${F('renna')}</span>`).join('')}<i class="num"></i></div>`;
       Palco.metti(
         'renne',
-        `<div class="rnpista"><ol class="rnarrivi">${Ruotone.ARRIVO.map((x, i) => `<li><small>${i + 1}ª</small> ×${x}</li>`).join('')}</ol>${Ruotone.RENNE.map((x, i) => `<button class="rncorsia" data-v="${i}" aria-label="${x.n}" style="--t:${x.t};--i:${i}"><span class="rnchie"><b>${x.n}</b><span class="rndi"></span></span><span class="rnrenna">${renna}<i class="num">${i + 1}</i></span><span class="rnposa"></span></button>`).join('')}<div class="rntraguardo"></div></div>`,
+        `<div class="rnpista"><ol class="rnarrivi">${Ruotone.ARRIVO.map((x, i) => `<li><small>${i + 1}ª</small> ×${x}</li>`).join('')}</ol>${Ruotone.RENNE.map((x, i) => `<button class="rncorsia" data-v="${i}" aria-label="${x.n}" style="--t:${x.t};--i:${i}"><span class="rnchie"><b>${x.n}</b><span class="rndi"></span></span><span class="rnrenna">${renna.replace('num">', `num">${i + 1}`)}</span><span class="rnposa"></span></button>`).join('')}<div class="rntraguardo"></div></div>`,
         `<div class="rnstelle"></div>${F('luna', 'rnluna')}${fila(F('abete') + F('abete', 'alto') + F('casa') + F('abete'), 4, 'lontana')}<div class="rnneveterra"></div>${Palco.neve}`,
       );
     }
@@ -452,7 +452,7 @@ const Palco = {
     post.animate(
       [
         { transform: `translateX(${largo * 1.06}px)`, opacity: 1 },
-        { transform: `translateX(${largo * (1.06 - (passo * (RN_CORSA - da)) / 1e5)}px)`, opacity: 0.4 },
+        { transform: `translateX(${largo * (1.06 - (passo * (RN_CORSA - da)) / 1e5)}px)`, opacity: 0 },
       ],
       { delay: da, duration: RN_CORSA - da, fill: 'both' },
     );
