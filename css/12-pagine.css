@@ -273,7 +273,7 @@
 }
 .indice {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 0.4rem;
   align-items: start;
 }

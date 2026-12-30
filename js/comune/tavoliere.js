@@ -82,7 +82,8 @@ const Tavoliere = {
     if (i === presa[0]) return { presa: [] };
     return inizia();
   },
-  arrivi: (L, presa) => (presa.length ? [...new Set(L.filter(m => presa.every((x, k) => m.p[k] === x)).map(m => m.p[presa.length]))] : []),
+  arrivi: (L, presa) =>
+    presa.length ? [...new Set(L.filter(m => presa.every((x, k) => m.p[k] === x)).map(m => m.p[presa.length]))] : [],
   // le caselle dopo la mossa, senza sapere le regole: serve al telefono per muovere subito, la TV poi manda quelle vere
   dopo(g, c, m, k) {
     const L = [...c],
@@ -115,11 +116,12 @@ const Tavoliere = {
       presa.forEach(i => r.push(segno(i, 'presa')));
       (o.ob || []).forEach(i => presa.length || r.push(segno(i, 'deve')));
     }
-    if (o.mossa && u) for (const [i, x] of u.via || []) r.push(`<b class="tvlp mangiato" style="${p(i)}">${Tavoliere.img(g, x)}</b>`);
+    if (o.mossa && u)
+      for (const [i, x] of u.via || []) r.push(`<b class="tvlp mangiato" style="${p(i)}">${Tavoliere.img(g, x)}</b>`);
     [...c].forEach((x, i) => {
       if (x !== '.')
         r.push(
-          `<b class="tvlp ${o.li?.includes(i) ? 'vince' : o.li ? 'spento' : ''} ${presa[0] === i ? 'su' : ''}" data-i="${i}" style="${p(i)}">${Tavoliere.img(g, x)}</b>`,
+          `<b class="tvlp ${o.li?.includes(i) ? 'vince' : o.li ? 'tvlspento' : ''} ${presa[0] === i ? 'su' : ''}" data-i="${i}" style="${p(i)}">${Tavoliere.img(g, x)}</b>`,
         );
     });
     (o.al || []).forEach(i => r.push(segno(i, c[i] === '.' ? 'puoi' : 'puoi mangia')));
@@ -229,12 +231,19 @@ const Tavoliere = {
     // chi viene mangiato sparisce quando gli si passa sopra
     [...e.querySelectorAll('.mangiato')].forEach((y, k) => {
       const da = salta ? ((k + 0.5) / salti) * tutto : tutto * 0.6,
-        b = va(y, [{ transform: 'none', opacity: 1 }, { transform: 'scale(0.55)', opacity: 0 }], {
-          duration: 190,
-          delay: da,
-          fill: 'both',
-          easing: 'ease-in',
-        });
+        b = va(
+          y,
+          [
+            { transform: 'none', opacity: 1 },
+            { transform: 'scale(0.55)', opacity: 0 },
+          ],
+          {
+            duration: 190,
+            delay: da,
+            fill: 'both',
+            easing: 'ease-in',
+          },
+        );
       if (b) b.onfinish = () => y.remove();
     });
   },

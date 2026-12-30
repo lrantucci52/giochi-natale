@@ -126,6 +126,7 @@ const fresh = () => ({
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
   lett: { m: 'insieme', n: 5, t: 6, o: 0 }, // Indovina la parola: tutti 'insieme' o 'ognuno' per sé, quante lettere, quanti tentativi, 1 se gli indizi trovati vanno usati
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
+  tvl: { m: 1, chi: 'turno', aiuti: 1, dama: 5, scacchi: 10 }, // Forza 4, dama, scacchi: forza 4 al meglio di, in squadra muove uno alla volta ('turno') o il 'capo', 1 se si vedono le mosse, minuti a testa (0 senza limite)
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
   sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere (4, 6, 8 o 10), chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
   rn: { n: 10, b: 'zero' }, // Ruotone: quanti giri, chi beve: chi resta a 'zero', al 'bonus' chi non ci aveva puntato, 'no' nessuno

@@ -23,7 +23,7 @@ const telStato = () =>
       : Date.now() - Tel.da < 15000
         ? 'Mi collego alla rete dei telefoni…'
         : 'Non riesco a collegarmi: guardate se questo schermo è su internet. Continuo a provare da solo.';
-const TURNI = ['sintonia', 'leggi', 'catego', 'mira', 'tris', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
+const TURNI = ['sintonia', 'leggi', 'catego', 'mira', 'tris', 'tavoliere', 'tabellone', 'mano', 'bj', 'poker']; // schermate che ha solo chi è di turno
 // un errore con un telefono non deve fermare gli altri: si segna e si va avanti
 const prova = f => {
   try {

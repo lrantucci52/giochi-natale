@@ -158,6 +158,18 @@ const GUIDA = {
     'TV: Con almeno 3 giuste i punti sono di chi risponde. Con 2 o meno, di chi disturba.',
   ],
   tris: ['Tocca una casella, quando è il tuo turno.', 'TV: Vince chi mette tre segni in fila.'],
+  forza4: [
+    'Tocca una colonna, e il gettone cade. Puoi anche scorrere con il dito e lasciarlo dove vuoi.',
+    'TV: Vince chi ne mette quattro in fila, anche in diagonale.',
+  ],
+  dama: [
+    'Tocca una pedina e poi dove va. Se ha il bordo giallo può mangiare, e deve farlo.',
+    'TV: In fondo la pedina diventa dama, e va anche indietro. Vince chi mangia tutto.',
+  ],
+  scacchi: [
+    'Tocca un pezzo: i punti verdi dicono dove può andare. Oppure trascinalo.',
+    'TV: Un re attaccato diventa rosso. Se non può salvarsi è scacco matto.',
+  ],
   sfide: ['In due fanno la stessa prova, davanti a tutti.', 'Gli altri votano chi ha vinto: 2 punti.'],
   briscola: [
     'Le tue carte sono sul telefono, il tavolo è sulla TV. Tocca una carta e giocala.',

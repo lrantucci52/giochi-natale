@@ -7,7 +7,8 @@ const Dama = {
   C: 8,
   scura: i => ((i >> 3) + i) % 2 === 0,
   numero: i => (i >> 1) + 1,
-  inizio: () => `${Array.from({ length: 64 }, (_, i) => (!Dama.scura(i) ? '.' : i < 24 ? 'n' : i > 39 ? 'b' : '.')).join('')} 0 0`,
+  inizio: () =>
+    `${Array.from({ length: 64 }, (_, i) => (!Dama.scura(i) ? '.' : i < 24 ? 'n' : i > 39 ? 'b' : '.')).join('')} 0 0`,
   celle: pos => pos.slice(0, 64),
   turno: pos => +pos[65],
   lato: x => (x === '.' ? -1 : 'bB'.includes(x) ? 0 : 1),

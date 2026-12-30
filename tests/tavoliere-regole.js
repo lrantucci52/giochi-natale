@@ -63,7 +63,10 @@ T('terza volta: patta', Scacchi.esito(q, st)?.v === null);
 T('senza arrocco è un’altra posizione', Scacchi.esito(q, st) === null);
 T('en passant segnato solo se si può fare', gioca(Scacchi, Scacchi.inizio(), 'e2e4')[0].split(' ')[3] === '-');
 T('en passant segnato', gioca(Scacchi, Scacchi.inizio(), 'e2e4 a7a6 e4e5 d7d5')[0].split(' ')[3] === 'd6');
-T('50 mosse', Scacchi.esito(daFen('4k3/8/8/8/8/8/8/R3K3 w - - 100'))?.v === null && !Scacchi.esito(daFen('4k3/8/8/8/8/8/8/R3K3 w - - 99')));
+T(
+  '50 mosse',
+  Scacchi.esito(daFen('4k3/8/8/8/8/8/8/R3K3 w - - 100'))?.v === null && !Scacchi.esito(daFen('4k3/8/8/8/8/8/8/R3K3 w - - 99')),
+);
 T('il matto vince anche alla cinquantesima', Scacchi.esito(daFen('R5k1/5ppp/8/8/8/8/8/4K3 b - - 100'))?.v === 0);
 for (const [f, patta] of [
   ['4k3/8/8/8/8/8/8/4K3 w - -', 1],
@@ -97,7 +100,8 @@ const altra = pos => {
         [1, -1],
         [1, 1],
       ].filter(d => re(z) || d[0] === (k ? 1 : -1));
-    for (const [a, b] of dir) if (dentro(y0 + a, x0 + b) && !M.has(`${y0 + a},${x0 + b}`)) passi.push(`${n(y0, x0)}-${n(y0 + a, x0 + b)}`);
+    for (const [a, b] of dir)
+      if (dentro(y0 + a, x0 + b) && !M.has(`${y0 + a},${x0 + b}`)) passi.push(`${n(y0, x0)}-${n(y0 + a, x0 + b)}`);
     const pila = [{ y: y0, x: x0, id: [n(y0, x0)], presi: [] }];
     while (pila.length) {
       const s = pila.pop();
@@ -110,7 +114,13 @@ const altra = pos => {
         if (!dentro(Y, X) || (M.has(`${Y},${X}`) && `${Y},${X}` !== w)) continue;
         const t = { y: Y, x: X, id: [...s.id, n(Y, X)], presi: [...s.presi, [m, v]] };
         pila.push(t);
-        prese.push({ id: t.id.join('-'), n: t.presi.length, d: re(z), q: t.presi.filter(p => re(p[1])).length, i: t.presi.findIndex(p => re(p[1])) });
+        prese.push({
+          id: t.id.join('-'),
+          n: t.presi.length,
+          d: re(z),
+          q: t.presi.filter(p => re(p[1])).length,
+          i: t.presi.findIndex(p => re(p[1])),
+        });
       }
     }
   }
@@ -154,7 +164,11 @@ for (let g = 0; g < 30000; g++) {
     }
   prova(`${c.join('')} ${caso(2)} 0`);
 }
-T(`dama: ${viste} posizioni uguali a un secondo programma (${multiple} con prese da tre in su)`, !diverse && multiple > 500, diverse);
+T(
+  `dama: ${viste} posizioni uguali a un secondo programma (${multiple} con prese da tre in su)`,
+  !diverse && multiple > 500,
+  diverse,
+);
 // i casi del regolamento. d(bianchi, neri): numeri delle caselle, le dame con la D
 const casella = n => {
     const y = (n - 1) >> 2;
@@ -174,13 +188,27 @@ const casella = n => {
       .map(m => m.id)
       .sort()
       .join(' ');
-T('numeri delle caselle', Array.from({ length: 32 }, (_, i) => Dama.numero(casella(i + 1))).join() === Array.from({ length: 32 }, (_, i) => i + 1).join());
+T(
+  'numeri delle caselle',
+  Array.from({ length: 32 }, (_, i) => Dama.numero(casella(i + 1))).join() === Array.from({ length: 32 }, (_, i) => i + 1).join(),
+);
 T('all’inizio 7 mosse', Dama.mosse(Dama.inizio()).length === 7);
-T('mangiare è obbligatorio', ids(d('22 32', '18')).split(' ').length === 1 && /^22-1/.test(ids(d('22 32', '18'))), ids(d('22 32', '18')));
+T(
+  'mangiare è obbligatorio',
+  ids(d('22 32', '18')).split(' ').length === 1 && /^22-1/.test(ids(d('22 32', '18'))),
+  ids(d('22 32', '18')),
+);
 T('la pedina non mangia la dama', !Dama.mosse(d('22 32', '18D')).some(m => m.via.length));
 T('la pedina non mangia indietro', !Dama.mosse(d('14', '18')).some(m => m.via.length));
-T('la dama mangia indietro', Dama.mosse(d('14D', '18')).every(m => m.via.length));
-T('chi non ha mosse perde', Dama.esito(d('', '1'))?.v === 1 && Dama.esito(d('29', '25 26 22'))?.t === 'Bloccati tutti i pezzi', JSON.stringify(Dama.esito(d('29', '25 26 22'))));
+T(
+  'la dama mangia indietro',
+  Dama.mosse(d('14D', '18')).every(m => m.via.length),
+);
+T(
+  'chi non ha mosse perde',
+  Dama.esito(d('', '1'))?.v === 1 && Dama.esito(d('29', '25 26 22'))?.t === 'Bloccati tutti i pezzi',
+  JSON.stringify(Dama.esito(d('29', '25 26 22'))),
+);
 {
   const m = Dama.mosse(d('6', '30')).find(x => x.p[1] < 8);
   T('la pedina in fondo diventa dama', Dama.celle(Dama.fai(d('6', '30'), m))[m.p[1]] === 'B');
@@ -196,7 +224,12 @@ const quattro = (pos, k) => {
         [1, 1],
         [-1, 1],
       ])
-        if ([0, 1, 2, 3].every(i => y + a * i >= 0 && y + a * i < 6 && x + b * i < 7 && pos[(y + a * i) * 7 + x + b * i] === String(k))) return true;
+        if (
+          [0, 1, 2, 3].every(
+            i => y + a * i >= 0 && y + a * i < 6 && x + b * i < 7 && pos[(y + a * i) * 7 + x + b * i] === String(k),
+          )
+        )
+          return true;
   return false;
 };
 let sbagli = 0,
@@ -218,7 +251,12 @@ for (let g = 0; g < 20000; g++) {
 }
 T(`forza 4: 20000 partite, ${pari} pari`, !sbagli && pari > 10, sbagli);
 // quante partite diverse nelle prime mosse: numeri noti (oeis.org/A212693 conta le posizioni, qui le sequenze)
-const conta = (pos, n) => (Forza4.esito(pos) ? 0 : n === 1 ? Forza4.mosse(pos).length : Forza4.mosse(pos).reduce((s, m) => s + conta(Forza4.fai(pos, m), n - 1), 0));
+const conta = (pos, n) =>
+  Forza4.esito(pos)
+    ? 0
+    : n === 1
+      ? Forza4.mosse(pos).length
+      : Forza4.mosse(pos).reduce((s, m) => s + conta(Forza4.fai(pos, m), n - 1), 0);
 T('forza 4: 7 alla sesta', conta(Forza4.inizio(), 6) === 7 ** 6);
 T('forza 4: alla settima una colonna può essere piena', conta(Forza4.inizio(), 7) === 7 ** 7 - 7, conta(Forza4.inizio(), 7));
 console.log(`regole del tavoliere: ${ok} giuste, ${no} sbagliate`);

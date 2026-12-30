@@ -210,6 +210,21 @@ const F = {
     ['1st_place_medal', 420, 200, 200, 8],
     ['money_bag', 310, 235, 270, 0],
   ],
+  // i pezzi del tavoliere (cartella tavoliere/): tvl:nome
+  forza4: [
+    ['tvl:quattro', 265, 205, 400, -7],
+    ['tvl:gettone1', 455, 315, 135, 10],
+  ],
+  dama: [
+    ['tvl:nP-dama', 175, 160, 205, -8],
+    ['tvl:nP-dama', 205, 300, 190, 6],
+    ['tvl:bD-dama', 365, 225, 265, 6],
+  ],
+  scacchi: [
+    ['tvl:nQ', 175, 215, 290, -9],
+    ['tvl:bR', 420, 245, 240, 9],
+    ['tvl:bN', 300, 225, 315, 0],
+  ],
   tris: [
     ['cross_mark', 215, 190, 220, -10],
     ['hollow_red_circle', 385, 250, 215, 0],
@@ -290,7 +305,7 @@ const prendi = async f => {
   const solo = process.argv[2]?.split(','),
     b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 560, height: 420 } }),
-    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette']
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette', 'tavoliere']
       .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
       .join('\n');
   await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');
@@ -300,8 +315,8 @@ const prendi = async f => {
     for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
-        const { Mazzo, Fiches, Bugia, Revolver, Roulette } = new Function(
-          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette };',
+        const { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere } = new Function(
+          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere };',
         )();
         document.documentElement.innerHTML = `<head><base href="${base}"><style>
           @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
@@ -320,15 +335,19 @@ const prendi = async f => {
                   ? '<canvas class="rlegno"></canvas><canvas class="rdisco" style="position:absolute;inset:0"></canvas>'
                   : m === 'fiche'
                     ? Fiches.svg(+v)
-                    : m === 'let'
-                      ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
-                      : m === 'dado'
-                        ? Bugia.dado(+v)
-                        : m === 'revolver'
-                          ? Revolver.figura()
-                          : m === 'bicchiere'
-                            ? Bugia.bicchiere('')
-                            : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                    : m === 'tvl'
+                      ? v === 'quattro'
+                        ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
+                        : `<img src="tavoliere/${v}.webp">`
+                      : m === 'let'
+                        ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
+                        : m === 'dado'
+                          ? Bugia.dado(+v)
+                          : m === 'revolver'
+                            ? Revolver.figura()
+                            : m === 'bicchiere'
+                              ? Bugia.bicchiere('')
+                              : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;

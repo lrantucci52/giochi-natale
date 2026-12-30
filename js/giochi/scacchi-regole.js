@@ -182,7 +182,8 @@ const Scacchi = {
   esito(pos, storia = []) {
     const k = Scacchi.turno(pos);
     if (!Scacchi.mosse(pos).length) return Scacchi.scacco(pos) ? { v: 1 - k, t: 'Scacco matto' } : { v: null, t: 'Stallo' };
-    if (!Scacchi.puoVincere(pos, 0) && !Scacchi.puoVincere(pos, 1)) return { v: null, t: 'Con questi pezzi nessuno può dare matto' };
+    if (!Scacchi.puoVincere(pos, 0) && !Scacchi.puoVincere(pos, 1))
+      return { v: null, t: 'Con questi pezzi nessuno può dare matto' };
     if (+pos.split(' ')[4] >= 100) return { v: null, t: '50 mosse a testa senza prese né pedoni' };
     const q = Scacchi.chiave(pos);
     if (storia.filter(x => Scacchi.chiave(x) === q).length > 1) return { v: null, t: 'Stessa posizione per la terza volta' };

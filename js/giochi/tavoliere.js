@@ -165,7 +165,8 @@ const tvlCampo = R => {
     L = R.s === 'gioco' ? tvlL(R) : [],
     al = Tavoliere.arrivi(L, R.presa),
     k = tvlT(R),
-    chiama = i => `data-a="tvlT" data-v="${i}" aria-label="${Tavoliere.casella(R.g, i)}${o.c[i] === '.' || R.g === 'forza4' ? '' : `, ${Tavoliere.nome(R.g, o.c[i])}`}"`,
+    chiama = i =>
+      `data-a="tvlT" data-v="${i}" aria-label="${Tavoliere.casella(R.g, i)}${o.c[i] === '.' || R.g === 'forza4' ? '' : `, ${Tavoliere.nome(R.g, o.c[i])}`}"`,
     // con gli aiuti si tocca solo dove si può: con il telecomando ci sono meno caselle da attraversare
     si = R.prom
       ? []
@@ -191,7 +192,7 @@ const tvlLato = (R, k) => {
     ora = tvlT(R) === k && R.s === 'gioco',
     chi = tvlChi(R, k),
     poi = T(id) && R.chi !== 'capo' && team(id).length > 1 && tvlChi(R, k, 1);
-  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''} ${R.s === 'fine' && R.vince === 1 - k ? 'dopo' : ''}"><div class="tvlchi"><span class="tvlmio">${Tavoliere.img(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
+  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''} ${R.s === 'fine' && R.vince === 1 - k ? 'dopo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.img(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
     T(id)
       ? `<p class="tvlsq">${av(chi)}<span>${ora ? 'Muove ' : ''}<b>${N(chi)}</b>${poi ? `<small>poi ${N(poi)}</small>` : ''}</span></p>`
       : ''
@@ -205,7 +206,7 @@ const tvlPresi = (R, k) => {
     ora = ha(R.pos);
   if (R.g === 'dama') {
     const n = 12 - ora.length;
-    return `<div class="tvlpresi" aria-label="${n} mangiati">${Tavoliere.img('dama', 'bn'[1 - k]).repeat(n)}</div>`;
+    return `<div class="tvlpresi" aria-label="${n} mangiati">${n ? `<span>${Tavoliere.img('dama', 'bn'[1 - k]).repeat(n)}</span>` : ''}</div>`;
   }
   const L = ha(R.storia[0] || R.pos);
   // un pedone promosso non è stato mangiato: si contano i tipi, e mai meno di zero
@@ -217,7 +218,7 @@ const tvlPresi = (R, k) => {
     vale = Y => [...Y].reduce((s, x) => s + ({ q: 9, r: 5, b: 3, n: 3, p: 1 }[x.toLowerCase()] || 0), 0),
     miei = [...E.celle(R.pos)].filter(x => E.lato(x) === k),
     piu = vale(miei) - vale(ora);
-  return `<div class="tvlpresi">${presi.map(z => Tavoliere.img('scacchi', k ? z.toUpperCase() : z)).join('')}${piu > 0 ? `<b>+${piu}</b>` : ''}</div>`;
+  return `<div class="tvlpresi">${presi.length ? `<span>${presi.map(z => Tavoliere.img('scacchi', k ? z.toUpperCase() : z)).join('')}</span>` : ''}${piu > 0 ? `<b>+${piu}</b>` : ''}</div>`;
 };
 const tvlPromossi = (prima, ora) =>
   [...'qrbn'].reduce((s, z) => {
@@ -259,7 +260,7 @@ const tvlSotto = R => {
   if (tvlVeloce(R)) return '';
   return `<div class="row">${altro(
     btn('tvlD', sure === 'tvlD' ? 'Tocca ancora: patta' : 'Patta, siamo d’accordo', 'sm', 'due'),
-    btn('tvlR', sure === 'tvlR' ? 'Tocca ancora: si arrende' : `${N(R.sq[tvlT(R)])} si arrende`, 'sm', String(tvlT(R))),
+    btn('tvlR', sure === 'tvlR' ? 'Tocca ancora: si arrende' : `${N(R.sq[tvlT(R)])} si arrende`, 'sm', tvlT(R) + '?'),
   )}</div>`;
 };
 const tvlTitolo = R => {
@@ -269,11 +270,11 @@ const tvlTitolo = R => {
     return `<div class="row"><p class="mid">${
       R.g === 'scacchi' && Scacchi.scacco(R.pos) ? '<b class="tvlscacco">Scacco!</b> ' : ''
     }Tocca a <b>${N(tvlChi(R, k))}</b>, ${nomi[k]}${tvlObbligo(R) ? ': deve mangiare' : ''}</p>${tvlVeloce(R) ? `<b class="mid cifre" id="clock" role="timer">${left()}</b>` : ''}</div>`;
-  return `<div class="tvlesito">${big(R.vince == null ? (R.s === 'esito' ? 'Pari: si rigioca' : 'Patta') : `Vince ${N(R.sq[R.vince])}!`, 'l')}${R.come === 'Tavoliere pieno' ? '' : mid(R.come, 'mu')}</div>`;
+  return `<div class="tvlesito">${big(R.vince == null ? (R.s === 'esito' ? 'Pari: si rigioca' : 'Patta') : `Vince ${N(R.sq[R.vince])}!`, 'l')}${tvlVeloce(R) ? '' : mid(R.come, 'mu')}</div>`;
 };
 const tvlView = R => {
   if (R.s === 'set') return `${sfidaView(R)}${R.sel.length > 1 ? btn('tvlV', 'Si gioca', 'pri') : ''}`;
-  return `${tvlTitolo(R)}<div class="tvlscena">${tvlLato(R, 0)}${tvlCampo(R)}${tvlLato(R, 1)}</div>${tvlSotto(R)}`;
+  return `${tvlTitolo(R)}<div class="tvlscena ${tvlVeloce(R) ? 'tvlscena-f' : ''}">${tvlLato(R, 0)}${tvlCampo(R)}${tvlLato(R, 1)}</div>${tvlSotto(R)}`;
 };
 const tvlTel = (R, id) => {
   if (R.s === 'set') return null;
@@ -282,24 +283,29 @@ const tvlTel = (R, id) => {
     t = tvlT(R),
     chi = tvlChi(R, t),
     va = R.s === 'gioco' && tvlMano(R) === id,
-    { nomi } = TVL[R.g];
+    { nomi } = TVL[R.g],
+    scacco = R.g === 'scacchi' && Scacchi.scacco(R.pos);
   if (!l && !va)
     return attendi(
       `${name(R.sq[0])} contro ${name(R.sq[1])}`,
-      R.s === 'gioco' ? `Tocca a ${name(chi)}. Guarda la TV.` : `${R.vince == null ? 'Pari' : `Vince ${name(R.sq[R.vince])}`}. Guarda la TV.`,
+      R.s === 'gioco'
+        ? `Tocca a ${name(chi)}. Guarda la TV.`
+        : `${R.vince == null ? 'Pari' : `Vince ${name(R.sq[R.vince])}`}. Guarda la TV.`,
     );
   const gioca = R.s === 'gioco' && !tvlVeloce(R) && l && (T(l) ? tvlChi(R, k) === id || capo(l) === id : true),
     chiede = gioca && R.patta === 1 - k,
     L = T(l) && R.chi !== 'capo' ? team(l) : [],
     // quando tocca a me, in squadra: quante mosse della mia squadra mancano
-    fra = L.findIndex((_, i) => tvlChi(R, k, i) === id);
+    fra = L.findIndex((_, i) => tvlChi(R, k, i) === id) - (t === k);
   return {
     v: 'tavoliere',
     k: `tv${R.id}.${R.mosse}.${R.s}.${R.patta ?? ''}`,
     tg: R.g,
     n: R.u?.n || 0,
     gi: !tvlVeloce(R) && (l ? k : t) ? 1 : undefined,
-    io: l ? k : t,
+    io: va || !l ? t : k,
+    nm: R.sq.map(name),
+    pt: R.m > 1 ? R.pt : undefined,
     ...tvlDisegno(R),
     t:
       R.s === 'gioco'
@@ -307,7 +313,9 @@ const tvlTel = (R, id) => {
           ? chi === id
             ? tvlObbligo(R)
               ? 'Devi mangiare'
-              : 'Tocca a te'
+              : scacco
+                ? 'Sei sotto scacco'
+                : 'Tocca a te'
             : `Muovi per ${name(chi)}`
           : `Tocca a ${name(chi)}`
         : R.vince == null
@@ -321,16 +329,20 @@ const tvlTel = (R, id) => {
             : `Vince ${name(R.sq[R.vince])}`,
     s:
       R.s !== 'gioco'
-        ? R.come
-        : R.g === 'scacchi' && Scacchi.scacco(R.pos)
-          ? 'Scacco!'
-          : !va && L.length > 1 && fra >= 0
-            ? fra === 0
-              ? 'La prossima mossa della squadra è tua.'
-              : `Prima di te ${fra === 1 ? 'c’è' : 'ci sono'} ${fra} ${fra === 1 ? 'compagno' : 'compagni'}.`
-            : `${va && chi !== id ? '' : 'Hai '}${va && chi !== id ? nomi[t] : TVL[R.g].tuoi[k]}`,
+        ? tvlVeloce(R) && R.vince != null
+          ? undefined
+          : R.come
+        : !va && L.length > 1 && fra >= 0
+          ? fra === 0
+            ? 'La prossima mossa della squadra è tua.'
+            : `Prima di te ${fra === 1 ? 'c’è un compagno' : `ci sono ${fra} compagni`}.`
+          : va && chi !== id
+            ? `Gioca ${nomi[t]}.`
+            : undefined,
     ai: R.aiuti ? 1 : undefined,
-    or: tvlOro(R) ? { t: [tvlOra(R, 0), tvlOra(R, 1)].map(x => Math.ceil(x)), k: R.s === 'gioco' ? t : -1, e: R.end || 0 } : undefined,
+    or: tvlOro(R)
+      ? { t: [tvlOra(R, 0), tvlOra(R, 1)].map(x => Math.ceil(x)), k: R.s === 'gioco' ? t : -1, e: R.end || 0 }
+      : undefined,
     calmo: va && chi === id ? undefined : 1,
     ...(va ? { na: 'tvlM', o: tvlL(R).map(m => [m.id, '', m.p, m.via, ...(m.torre ? [m.torre] : [])]) } : {}),
     ...(chiede
@@ -343,10 +355,7 @@ const tvlTel = (R, id) => {
         }
       : gioca
         ? {
-            b: [
-              ...(R.patta === k ? [] : [['tvlD', String(k), 'Proponi patta']]),
-              ['tvlR', String(k), 'Mi arrendo'],
-            ],
+            b: [...(R.patta === k ? [] : [['tvlD', String(k), 'Proponi patta']]), ['tvlR', String(k), 'Mi arrendo']],
             pa: R.patta === k ? 1 : undefined,
           }
         : {}),
@@ -377,7 +386,15 @@ const tvlGioco = o => ({
     if (R.s !== 'gioco' || !tutte[+v] || !Number.isInteger(+v)) return;
     for (let i = Math.min(n, +v); i < Math.max(n, +v); i++) R.giri[TVL[R.g].E.turno(tutte[i])] += +v > n ? 1 : -1;
     if (tvlOro(R)) R.ore[tvlT(R)] = tvlOra(R, tvlT(R));
-    Object.assign(R, { storia: tutte.slice(0, +v), pos: tutte[+v], rip: tutte.slice(+v + 1), u: null, presa: [], prom: null, patta: null });
+    Object.assign(R, {
+      storia: tutte.slice(0, +v),
+      pos: tutte[+v],
+      rip: tutte.slice(+v + 1),
+      u: null,
+      presa: [],
+      prom: null,
+      patta: null,
+    });
     R.mosse++;
     tvlOrologio(R);
     return n;
@@ -432,7 +449,9 @@ const tvlAvanti = R => {
 // chi gioca in squadra, uguale per tutti e tre: ha senso solo se ci sono le squadre
 const tvlOpzChi = () => [
   'In squadra muove',
-  S.tvl.chi === 'turno' ? 'Una mossa a testa, in ordine. Gli altri possono consigliare' : 'Solo il capitano. Gli altri possono consigliare',
+  S.tvl.chi === 'turno'
+    ? 'Una mossa a testa, in ordine. Gli altri possono consigliare'
+    : 'Solo il capitano. Gli altri possono consigliare',
   seg(
     'tvlS',
     [
@@ -482,7 +501,11 @@ Object.assign(ACT, {
     tvlPartita(R);
   },
   tvlT: v => tvlTocca(S.R, +v),
-  tvlP: v => tvlMossa(S.R, S.R.prom?.find(x => x[4] === v)),
+  tvlP: v =>
+    tvlMossa(
+      S.R,
+      S.R.prom?.find(x => x[4] === v),
+    ),
   tvlM: v => tvlMossa(S.R, v),
   tvlA: () => {
     if (S.R.s === 'esito') tvlAvanti(S.R);
@@ -504,10 +527,42 @@ Object.assign(ACT, {
   tvlR: v => {
     const R = S.R;
     if (R.s !== 'gioco') return;
-    if (sure !== 'tvlR' && !tel(tvlChi(R, +v))) {
+    // dalla TV si chiede conferma; il telefono l'ha già chiesta
+    if (v[1] && sure !== 'tvlR') {
       sure = 'tvlR';
       return 1;
     }
-    tvlFinita(R, 1 - +v, `${name(R.sq[+v])} si arrende`);
+    const k = +v[0];
+    tvlFinita(R, 1 - k, `${name(R.sq[k])} si arrende`);
   },
+});
+
+/* il telecomando e le frecce della tastiera: da una casella si va alla più vicina, in quella direzione, tra quelle che si possono toccare */
+document.addEventListener('keydown', e => {
+  const R = S.view === 'game' && S.R,
+    box = R && TVL[R.g] && R.s === 'gioco' && !side && !shotOn && !$('#regole').open && $('#app .tvl'),
+    passo = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!box || !passo) return;
+  const L = [...box.querySelectorAll('button[data-a]')],
+    qui = document.activeElement,
+    centro = x => (q => [q.left + q.width / 2, q.top + q.height / 2])(x.getBoundingClientRect());
+  if (!L.length) return;
+  let a;
+  if (!L.includes(qui)) {
+    // dai pulsanti sopra si entra scendendo, da quelli sotto salendo
+    if (qui?.closest?.('#top,#nav') && passo[1] < 1) return;
+    a = passo[1] > 0 && qui?.closest?.('.row') && !qui.closest('#top') ? null : L[L.length >> 1];
+  } else {
+    const [x, y] = centro(qui),
+      lungo = b => (centro(b)[0] - x) * passo[0] + (centro(b)[1] - y) * passo[1],
+      storto = b => Math.abs((centro(b)[0] - x) * passo[1]) + Math.abs((centro(b)[1] - y) * passo[0]),
+      avanti = L.filter(b => lungo(b) > 4),
+      peso = b => lungo(b) + storto(b) * 2.2;
+    a = avanti.length
+      ? avanti.reduce((m, b) => (peso(b) < peso(m) ? b : m))
+      : passo[1] && (passo[1] < 0 ? $('#top [data-a]') : box.parentNode.parentNode.querySelector('.tvlscena ~ .row [data-a]'));
+  }
+  if (!a) return;
+  e.preventDefault();
+  a.focus();
 });
