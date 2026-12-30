@@ -1635,9 +1635,9 @@ REGOLE.lettere = {
     ]],
   ],
   scelte: [
-    { t: 'Quante lettere', s: 'Più la parola è lunga, più indizi dà ogni tentativo.', o: [['4'], ['5'], ['6'], ['7'], ['8']] },
+    { t: 'Quante lettere', s: 'Più la parola è lunga, più indizi dà ogni tentativo.', o: [['4', 'corta, ma ce ne sono tante simili'], ['5', 'la misura di sempre'], ['6', 'un po’ più lunga'], ['7', 'lunga'], ['8', 'per chi ama le parole']] },
     { t: 'Come si gioca', o: [['Tutti insieme', 'una parola sola sulla TV, un tentativo a testa'], ['Ognuno per sé', 'la stessa parola, ognuno sul suo telefono']] },
-    { t: 'Tentativi', s: 'Di solito sono 6.', o: [['5'], ['6'], ['8']] },
+    { t: 'Tentativi', o: [['5', 'uno in meno del solito'], ['6', 'quelli di sempre'], ['8', 'con più calma']] },
     { t: 'Indizi', o: [['Liberi', 'si può provare qualsiasi parola'], ['Obbligatori', 'le lettere verdi restano al loro posto e le gialle vanno usate, in ogni tentativo dopo']] },
   ],
   nostre: ['La lunghezza a scelta, il gioco tutti insieme e gli ultimi 2 minuti in «Ognuno per sé».'],

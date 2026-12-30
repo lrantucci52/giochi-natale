@@ -199,7 +199,7 @@
   grid-template-columns: auto minmax(0, 38rem);
   align-items: center;
   justify-content: center;
-  grid-gap: 5.5rem;
+  grid-gap: 3.8rem;
 }
 .letriga > .av {
   position: absolute;
@@ -327,11 +327,11 @@
     min-height: 0;
   }
   .letscena .lettast button {
-    width: 9.4vw;
+    width: 9.2vw;
     max-width: 4.4rem;
   }
   .letscena .lettast .largo {
-    width: 14vw;
+    width: 12.6vw;
     max-width: 7rem;
   }
   .letsoli .letgri.sola,
