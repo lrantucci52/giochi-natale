@@ -44,6 +44,7 @@ const F = {
     ['upside-down_face', 205, 215, 285, -8],
     ['cross_mark', 400, 235, 190, 8],
   ],
+  frecce: [['bersaglio:0', 280, 212, 372, 0]],
   lettere: [
     ['let:A:g', 160, 235, 165, -14],
     ['let:?:n', 420, 240, 165, 13],
@@ -305,7 +306,7 @@ const prendi = async f => {
   const solo = process.argv[2]?.split(','),
     b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 560, height: 420 } }),
-    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette', 'tavoliere']
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette', 'tavoliere', 'bersaglio']
       .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
       .join('\n');
   await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');
@@ -315,8 +316,8 @@ const prendi = async f => {
     for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
-        const { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere } = new Function(
-          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere };',
+        const { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere, Bersaglio } = new Function(
+          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere, Bersaglio };',
         )();
         document.documentElement.innerHTML = `<head><base href="${base}"><style>
           @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
@@ -333,21 +334,23 @@ const prendi = async f => {
                 ? `<img src="${f}">`
                 : m === 'roulette'
                   ? '<canvas class="rlegno"></canvas><canvas class="rdisco" style="position:absolute;inset:0"></canvas>'
-                  : m === 'fiche'
-                    ? Fiches.svg(+v)
-                    : m === 'tvl'
-                      ? v === 'quattro'
-                        ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
-                        : `<img src="tavoliere/${v}.webp">`
-                      : m === 'let'
-                        ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
-                        : m === 'dado'
-                          ? Bugia.dado(+v)
-                          : m === 'revolver'
-                            ? Revolver.figura()
-                            : m === 'bicchiere'
-                              ? Bugia.bicchiere('')
-                              : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                  : m === 'bersaglio'
+                    ? '<canvas class="fbers"></canvas><canvas class="fvolo" style="position:absolute;left:-25%;top:-25%;width:150%"></canvas>'
+                    : m === 'fiche'
+                      ? Fiches.svg(+v)
+                      : m === 'tvl'
+                        ? v === 'quattro'
+                          ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
+                          : `<img src="tavoliere/${v}.webp">`
+                        : m === 'let'
+                          ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
+                          : m === 'dado'
+                            ? Bugia.dado(+v)
+                            : m === 'revolver'
+                              ? Revolver.figura()
+                              : m === 'bicchiere'
+                                ? Bugia.bicchiere('')
+                                : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;
@@ -355,6 +358,20 @@ const prendi = async f => {
         if (document.querySelector('.rlegno')) {
           Roulette.cornice(document.querySelector('.rlegno'), 700);
           Roulette.disco(document.querySelector('.rdisco'), 700);
+        }
+        if (document.querySelector('.fbers')) {
+          Bersaglio.dipingi(document.querySelector('.fbers'), 744, 456);
+          const t = document.querySelector('.fvolo'),
+            c = t.getContext('2d'),
+            vista = (x, y, z) => [x - z * 0.5, -y - z * 0.22, 1 + z / 1500];
+          t.width = t.height = 744 * 1.5;
+          // la freccetta più grande del vero: la figura si vede piccola
+          for (const [x, y, col] of [[2, 1, '#e5484d']]) {
+            c.setTransform(2.7, 0, 0, 2.7, t.width / 2 + x, t.height / 2 - y);
+            const f = Bersaglio.posizione(0, 0);
+            Bersaglio.ombra(c, f, vista);
+            Bersaglio.freccia(c, { ...f, col }, vista);
+          }
         }
         await Promise.all([...document.images].map(i => i.decode()));
       },
