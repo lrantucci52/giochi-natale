@@ -266,8 +266,8 @@ const rnChi = R => {
     .join('')}</div>${L.length > max ? mid(`e altri ${L.length - max}`, 'mu') : ''}`;
 };
 const RN_SPIEGA = {
-  pacchi: 'Dentro c’è per quanto si moltiplica la tua puntata, da 1 a 25.',
-  lascia: 'Moltiplica la puntata di tutti. Su «Doppio» raddoppiano le caselle e si rilancia.',
+  pacchi: 'Dentro c’è per quanto si moltiplicano i tuoi punti, da 1 a 25.',
+  lascia: 'Moltiplica i punti di tutti. Su «Doppio» raddoppiano le caselle e si rilancia.',
   renne: 'Chi arriva prima moltiplica per 20, seconda per 8, terza per 3, quarta per 1.',
   volo: `Chi scende prende il premio. Chi resta: metà delle volte sale, metà cade e prende ×${Ruotone.CADE}.`,
 };
