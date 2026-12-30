@@ -241,12 +241,13 @@ const Comando = {
         Comando.testo(e),
         on === 'true' ? 1 : 0,
         (k === 'g' && e.querySelector('small')?.textContent) || 0,
-        ...(k === 'g' ? [Comando.icona(e.dataset.v)] : []),
+        ...(k === 'g' ? [Comando.icona(e.dataset.v), e.querySelector('.note')?.textContent || 0] : []),
       ]);
     }
     return {
       k: Comando.firma(),
       pr: S.view === 'game' && S.R?.s === 'prima' && !side && !S.R.chi ? 1 : undefined, // la pagina prima della partita
+      ce: !side && !solo && !fi && $('#cerca') ? S.cerca : undefined, // la pagina dei giochi: si cerca anche dal telefono
       c: campo
         ? [campo.i.getAttribute('aria-label'), campo.i.type === 'number' ? 1 : 0, campo.i.maxLength, side ? 'Aggiungi' : 'Segna']
         : undefined,
@@ -264,7 +265,15 @@ const Comando = {
     };
   },
   fa(id, m) {
-    if (!Comando.puo(id) || m.k !== Comando.firma()) return;
+    if (!Comando.puo(id)) return;
+    // si cerca un gioco: lettera per lettera, quindi vale anche se intanto la pagina è cambiata
+    if (m.a === 'cerca') {
+      const c = !side && !Comando.solo(id) && $('#cerca');
+      if (!c || typeof m.v !== 'string') return;
+      c.value = m.v.slice(0, 30);
+      return c.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (m.k !== Comando.firma()) return;
     // in due sullo stesso pulsante: vale il primo tocco, il secondo non deve disfarlo o saltare un passaggio
     const u = Comando.ultimo,
       ora = Date.now();

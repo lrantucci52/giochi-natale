@@ -172,9 +172,9 @@ const TINFO = {
 const TILES = Object.values(TIPI)
   .flatMap(x => x[1])
   .filter(k => !(k in TESTI) || TESTI[k].length);
-// dai più immediati: con questi si parte bene anche senza sapere le regole
+// dai più immediati: con questi si parte bene anche senza sapere le regole. I primi sette sono di tipi diversi
 const FAVORITI =
-  'oca meme frecce cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu fronte impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
+  'oca meme frecce ovvia cavalli impostore ruotone schedina nomi mai slot lettere tabu roulette fronte sintonia russa bevi mimi sicbo disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
     ' ',
   );
 const semplice = t =>

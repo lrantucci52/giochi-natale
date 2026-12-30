@@ -24,7 +24,7 @@ const Tinte = (() => {
     return scrivi(misto(vivo, verso, a));
   };
   const SCURO = { '--bg': [0.024, 0.85], '--card': [0.05, 0.75], '--c2': [0.078, 0.7], '--c3': [0.15, 0.6], '--mu': [0.52, 0.45] },
-    CHIARO = { '--bg': [0.72, 0.8], '--card': [0.95, 0.6], '--c2': [0.83, 0.7], '--c3': [0.6, 0.7], '--mu': [0.085, 0.6] };
+    CHIARO = { '--bg': [0.78, 0.75], '--card': [0.95, 0.6], '--c2': [0.86, 0.7], '--c3': [0.6, 0.7], '--mu': [0.085, 0.6] };
   const memoria = {};
   const di = (c, chiaro) =>
     (memoria[c + !!chiaro] ||= Object.fromEntries(

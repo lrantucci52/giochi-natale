@@ -105,6 +105,7 @@ const disegna = () => {
   if (vai) m.querySelectorAll('.vaichi .cmg').forEach(e => (e.scrollLeft = x));
   document.body.style.setProperty('--vai', `${vai ? vai.offsetHeight : 0}px`); // la missione segreta sta sopra la barra
   const p = pagina(s, vista);
+  Cerca.mostra();
   if (p !== paginaOra && !(f && document.getElementById(f))) scrollTo(0, 0);
   paginaOra = p;
   Coperta.guarda(s);

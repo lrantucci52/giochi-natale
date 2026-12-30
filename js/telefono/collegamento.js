@@ -114,7 +114,8 @@ const ricevi = async o => {
   tempo(s);
   // mentre si tocca o si scrive la pagina non cambia sotto le dita: si ridisegna appena finito
   const stessa = prima && s.k === prima.k && s.v === prima.v && s.err === prima.err && !s.me === !prima.me;
-  if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
+  if (!premuto && !dito && stessa && Cerca.scrivendo(s)) rimandato = 1;
+  else if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
   else disegna();
 };
 // quello che si stava scrivendo resta se la pagina si ricarica da sola (iPhone, passando a un’altra app): vale in questa scheda,

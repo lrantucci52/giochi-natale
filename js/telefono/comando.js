@@ -37,18 +37,20 @@ const scelto = g => {
   return L.length > 1 ? `${L.length} scelte` : L[0]?.[3] || 'No';
 };
 const tastoCm = (s, x, fa = () => comando(s, x)) => {
-  const [k, a, v, t, on, sotto, ic] = x,
+  const [k, a, v, t, on, sotto, ic, note] = x,
     esce = a === 'go' && v === 'home' && k === 'z' && s.g;
   return el(
     'button',
     {
       class: `k k${k} ${cmOra === a + '|' + v ? 'ora' : ''}`,
       'aria-pressed': 'swc'.includes(k) || (k === 'z' && !s.g) ? String(!!on) : false,
+      style: ic?.[2] ? `--g:${Tinte.copertina(ic[1])};--bordo:${Tinte.bordo(ic[1])}` : false,
       on: { click: fa },
     },
     ic ? icona(ic) : null,
-    esce ? (Date.now() - cmEsci < 4000 ? 'Tocca ancora per uscire' : 'Esci dal gioco') : t,
+    ic ? el('b', {}, t) : esce ? (Date.now() - cmEsci < 4000 ? 'Tocca ancora per uscire' : 'Esci dal gioco') : t,
     sotto ? el('small', {}, sotto) : null,
+    note ? el('span', { class: 'note' }, note) : null,
     k === 'w' ? el('span', {}, on ? 'Sì' : 'No') : null,
   );
 };
@@ -92,6 +94,62 @@ const Vai = {
     );
   },
 };
+// LA PAGINA DEI GIOCHI: in alto si cerca per nome, sotto i tipi in una riga che scorre, poi le scatole dei giochi come sulla TV.
+// Mentre si scrive cambiano solo i risultati: la tastiera e il resto della pagina restano fermi
+const Cerca = {
+  poi: 0,
+  campo(s) {
+    const i = el('input', {
+      id: 'cmce',
+      type: 'text',
+      maxlength: 30,
+      placeholder: 'Cerca un gioco',
+      autocomplete: 'off',
+      enterkeyhint: 'search',
+      'aria-label': 'Cerca un gioco',
+      on: {
+        input: () => {
+          bozza.cmce = i.value;
+          clearTimeout(Cerca.poi);
+          Cerca.poi = setTimeout(() => manda({ t: 'cmd', k: s.cm.k, a: 'cerca', v: i.value }), 180);
+        },
+        keydown: e => e.key === 'Enter' && i.blur(),
+        blur: () => delete bozza.cmce,
+      },
+    });
+    i.value = bozza.cmce ?? s.cm.ce;
+    const e = el('label', { class: 'cercat' }, i);
+    e.insertAdjacentHTML('afterbegin', ico('search'));
+    return e;
+  },
+  tipi: (s, g) =>
+    el('div', { class: 'tipi', role: 'group', 'aria-label': 'Tipi di gioco' }, ...g.L.map(x => tastoCm(s, x))),
+  // il tipo scelto resta in vista nella riga che scorre
+  mostra() {
+    const r = m.querySelector('.tipi'),
+      e = r?.querySelector('[aria-pressed="true"]');
+    if (e) r.scrollLeft = e.offsetLeft - (r.clientWidth - e.offsetWidth) / 2;
+  },
+  risultati: s => el('div', { id: 'cmris' }, ...gruppiCm(s, Cerca.altri(s))),
+  altri: s => s.cm.v.filter(g => !g.L.some(x => x[1] === 'cat' && x[0] === 's')),
+  // true se bastava cambiare i risultati
+  scrivendo(s) {
+    const r = document.activeElement?.id === 'cmce' && s.cm?.ce != null && document.getElementById('cmris');
+    if (r) r.replaceWith(Cerca.risultati(s));
+    return !!r;
+  },
+};
+const gruppiCm = (s, L) =>
+  L.map(g => ({ ...g, L: g.L.filter(x => !'pz'.includes(x[0])) }))
+    .filter(g => g.L.length)
+    .map(g => unGruppo(s, g));
+const unGruppo = (s, g) =>
+  el(
+    'div',
+    { class: `cmg ${g.L.every(x => x[0] === 'g') ? 'giochi' : ''}` },
+    g.t && g.L[0][3] !== g.t ? el('p', { class: 'cmt' }, g.t, g.q ? el('b', {}, g.q) : null) : null,
+    ...g.L.map(x => tastoCm(s, x)),
+  );
 const comandi = s => {
   const c = s.cm,
     tasto = x => tastoCm(s, x),
@@ -99,6 +157,7 @@ const comandi = s => {
     tutti = c.v.flatMap(g => g.L),
     primi = tutti.filter(x => x[0] === 'p'),
     ultimi = tutti.filter(x => x[0] === 'z'),
+    cerca = c.ce != null,
     ridotte = chiuse(c),
     gruppi = c.v
       .map(g => ({ ...g, chiuso: ridotte.includes(g), L: g.L.filter(x => !'pz'.includes(x[0])) }))
@@ -127,8 +186,10 @@ const comandi = s => {
         )
       : null,
     ...primi.map(tasto),
-    ...gruppi.map(g =>
-      g.chiuso
+    ...(cerca ? [Cerca.campo(s), ...c.v.filter(g => !Cerca.altri(s).includes(g)).map(g => Cerca.tipi(s, g)), Cerca.risultati(s)] : gruppi).map(g =>
+      cerca
+        ? g
+        : g.chiuso
         ? el(
             'button',
             {
@@ -143,12 +204,7 @@ const comandi = s => {
             el('span', {}, g.t),
             el('b', {}, scelto(g)),
           )
-        : el(
-            'div',
-            { class: `cmg ${g.L.every(x => x[0] === 'g') ? 'giochi' : ''}` },
-            g.t && g.L[0][3] !== g.t ? el('p', { class: 'cmt' }, g.t, g.q ? el('b', {}, g.q) : null) : null,
-            ...g.L.map(tasto),
-          ),
+        : unGruppo(s, g),
     ),
     ultimi.length ? el('div', { class: 'cmg cmz' }, ...ultimi.map(tasto)) : null,
     // l'admin sceglie i co-admin; chi non è solo può smettere
