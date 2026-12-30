@@ -63,6 +63,7 @@ const fakAvanti = R => {
     v: {},
     sel: [],
     presi: {},
+    art: 0,
     s: 'dom',
   });
   fakSegnaUscite(R.L[R.q]);
@@ -133,10 +134,13 @@ const fakQr = u => {
 };
 // che cosa c'è dietro la notizia: il fatto vero, la bufala che girò davvero, oppure che è inventata da noi
 const fakSpiega = d => (d.x ? d.x : 'L’abbiamo inventata noi.');
-const fakFonte = d =>
-  d.u
+// l'articolo è un di più: sulla TV si legge solo di chi è, il link è sui telefoni e il QR code si apre da «⋯»
+const fakFonte = (d, qr) =>
+  d.u && qr
     ? `<div class="articolo">${fakQr(d.u)}<span><small>${d.v ? 'Leggi l’articolo' : 'Leggi la smentita'}</small><b>${esc(d.da)}</b></span></div>`
     : '';
+const fakPerche = d =>
+  `<p class="perche">${esc(fakSpiega(d))}${d.u ? `<small class="fonte">${d.v ? 'Fonte' : 'Smentita'}: ${esc(d.da)}</small>` : ''}</p>`;
 const fakTimbro = d => `<b class="timbro ${d.v ? 'vera' : 'falsa'}">${d.v ? 'Vera' : d.u ? 'Bufala famosa' : 'Fake'}</b>`;
 G.fake = {
   n: 'Riconosci la fake news',
@@ -160,7 +164,7 @@ G.fake = {
       tre
         ? 'Non c’è tempo. Chi non ha il telefono dice la lettera a voce, tutti insieme: dopo si segna sulla TV chi ha indovinato.'
         : 'Chi non ha il telefono risponde con il pollice: su se è vera, giù se è fake. Dopo si segna sulla TV chi ha indovinato.',
-      'Poi si scopre che cos’è successo. Le notizie vere hanno il link all’articolo, sul telefono e nel QR code.',
+      'Poi si scopre che cos’è successo. Chi vuole leggere l’articolo ha il link sul telefono.',
       'Ogni risposta giusta vale 1 punto. Dalla terza di fila ne vale 2.',
       'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
     ];
@@ -223,10 +227,10 @@ G.fake = {
         ? `<div class="titoli ${ris ? 'ris' : ''}">${R.o
             .map(
               (x, k) =>
-                `<div class="${ris && !x ? 'giusta' : ''}"><p class="testat"><b>${'ABC'[k]}</b>${ris ? fakTimbro(L[x]) : ''}${ris && tot ? `<i>${conta(k) || ''}</i>` : ''}</p><p class="titolo">${esc(L[x].t)}</p>${ris ? `<div class="verita"><p class="perche">${esc(fakSpiega(L[x]))}</p>${fakFonte(L[x])}</div>` : ''}</div>`,
+                `<div class="${ris && !x ? 'giusta' : ''}"><p class="testat"><b>${'ABC'[k]}</b>${ris ? fakTimbro(L[x]) : ''}${ris && tot ? `<i>${conta(k) || ''}</i>` : ''}</p><p class="titolo">${esc(L[x].t)}</p>${ris ? `<div class="verita">${fakPerche(L[x])}${fakFonte(L[x], R.art)}</div>` : ''}</div>`,
             )
             .join('')}</div>`
-        : `<div class="notizia ${ris ? 'ris' : ''}"><p class="titolo">${esc(L[0].t)}</p>${ris ? `<div class="verita">${fakTimbro(L[0])}<p class="perche">${esc(fakSpiega(L[0]))}</p>${fakFonte(L[0])}</div>` : ''}</div>${
+        : `<div class="notizia ${ris ? 'ris' : ''}"><p class="titolo">${esc(L[0].t)}</p>${ris ? `<div class="verita">${fakTimbro(L[0])}${fakPerche(L[0])}${fakFonte(L[0], R.art)}</div>` : ''}</div>${
             ris
               ? ''
               : `<div class="quattro verafalsa">${[
@@ -238,9 +242,12 @@ G.fake = {
           }`;
     return `${testa}${corpo}${
       ris
-        ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
+        ? `${R.bravi.length > 8 && fakVoce(R).length ? mid(`In <b>${R.bravi.length}</b> l’hanno indovinata dal telefono`) : R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
             fakVoce(R).length ? `${mid('Chi l’ha indovinata a voce?', 'mu')}${pick(fakVoce(R))}` : ''
-          }${row(btn('fakA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri'), altro(btn('fakX', 'Finiamo qui', 'sm')))}`
+          }<div class="row avanti">${btn('fakA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri')}${altro(
+            L.some(d => d.u) ? btn('fakQ', R.art ? 'Nascondi il QR code' : L.length > 1 ? 'QR code degli articoli' : 'QR code dell’articolo', 'sm') : '',
+            btn('fakX', 'Finiamo qui', 'sm'),
+          )}</div>`
         : `${tre ? '' : time('breve')}${row(
             `<span class="mid mu">${tot ? (n ? (tre && manca.length && manca.length < 4 ? `${manca.length > 1 ? 'Mancano' : 'Manca'} <b>${NN(manca.map(p => p.id))}</b>` : `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}`) : 'Rispondete dal telefono') : tre ? 'Al tre, tutti dicono la lettera di quella falsa' : 'Al tre, pollice su se è vera, giù se è fake'}</span>`,
             btn('fakS', 'Mostra la risposta', manca.length ? 'sm' : 'pri'),
@@ -310,6 +317,9 @@ Object.assign(ACT, {
     S.fak.t = +v;
   },
   fakS: () => fakSvela(S.R),
+  fakQ: () => {
+    S.R.art = S.R.art ? 0 : 1;
+  },
   fakX: () => {
     fakSegna(S.R);
     premia(S.R);

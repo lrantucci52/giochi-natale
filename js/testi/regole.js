@@ -222,7 +222,7 @@ REGOLE.sintonia = {
     ]],
     ['Punti', [
       'Chi ha dato l’indizio scopre il bersaglio. La squadra prende i punti dello spicchio dov’è la lancetta: 4 al centro, 3 accanto, 2 ai bordi, 0 fuori.',
-      'Se la lancetta è sul confine tra due spicchi vale il più alto.',
+      'Se la punta della lancetta tocca due spicchi vale il più alto. Lo spicchio preso resta acceso, e i punti sono scritti sul perno.',
       'Le altre squadre prendono 1 punto a testa se il lato era giusto. Se la lancetta è nel centro non prendono niente.',
       '**Rimonta:** se fate 4 punti e siete ancora dietro alla prima, giocate subito un altro turno. L’indizio lo dà un’altra persona.',
     ]],
@@ -233,7 +233,7 @@ REGOLE.sintonia = {
     ]],
     ['Tutti insieme', [
       'Una squadra sola contro il bersaglio: uno dà l’indizio, tutti gli altri spostano la lancetta. In due o tre si gioca sempre così.',
-      'Si giocano 7 coppie, o quante ne avete scelte. Il centro vale 3 punti invece di 4, ma aggiunge una coppia da giocare.',
+      'Si giocano 7 coppie, o quante ne avete scelte. Il centro, segnato con la stella, vale 3 punti invece di 4 ma aggiunge una coppia da giocare.',
       'Non c’è sinistra o destra. Alla fine la TV dice quanto siete in sintonia, e la classifica della serata non cambia.',
     ]],
   ],
@@ -522,7 +522,7 @@ REGOLE.fake = {
       'Chi non ha il telefono dice la lettera a voce, tutti insieme.',
     ]],
     ['Le notizie', [
-      'Le vere sono uscite sui giornali: c’è il link all’articolo, sul telefono e nel QR code sulla TV.',
+      'Le vere sono uscite sui giornali. Chi vuole leggere l’articolo ha il link sul telefono, oppure apre «⋯» sulla TV e inquadra il QR code.',
       'Le false sono inventate da noi. Alcune sono bufale famose, a cui hanno creduto in tanti: lì il link porta alla smentita.',
       'Con una notizia per volta, quante sono vere e quante false cambia a ogni partita.',
       'Una notizia già uscita torna solo quando sono finite tutte le altre, anche in un’altra serata.',

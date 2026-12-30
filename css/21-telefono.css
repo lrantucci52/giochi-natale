@@ -874,6 +874,19 @@ a.btn {
   color: var(--tx);
   text-decoration: none;
 }
+/* l’articolo è facoltativo: un link piccolo, non un pulsante */
+.fonti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+a.fonte {
+  padding: 11px 0;
+  color: var(--mu);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 a.btn small {
   font-weight: 500;
   opacity: 0.7;
