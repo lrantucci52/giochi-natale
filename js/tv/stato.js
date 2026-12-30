@@ -124,6 +124,7 @@ const fresh = () => ({
   sin: { m: 'squadre', p: 10, carte: 7, lato: 1, rec: 1, w: 'normale', dove: 'tel', vedi: 8 }, // Sintonia: a 'squadre' o tutti 'insieme', punti per vincere, coppie se si gioca insieme, 1 se le altre squadre dicono sinistra o destra, 1 se chi fa centro e resta dietro gioca ancora, bersaglio 'largo' | 'normale' | 'stretto', dove si vede: 'tel' | 'tv' (scoperto un momento, con gli altri girati), per quanti secondi: 0 finché chi guarda non lo copre
   mim: { m: 'timer', g: 0, r: 0 }, // Mimi: 'timer' o 'crono', turni per squadra (0 = tutti mimano una volta), 1 se si possono fare rumori
   par: { c: '', f: 0, n: 1, chi: '', L: [], via: [] }, // Parole a caso: tipo, difficoltà (0 = tutte), quante, chi le vede (vuoto = tutti), quelle uscite adesso e quelle già uscite
+  lett: { m: 'insieme', n: 5, t: 6, o: 0 }, // Indovina la parola: tutti 'insieme' o 'ognuno' per sé, quante lettere, quanti tentativi, 1 se gli indizi trovati vanno usati
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
   sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere (4, 6, 8 o 10), chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
