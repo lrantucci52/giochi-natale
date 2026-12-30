@@ -1,0 +1,355 @@
+/* Chi sono io?: le schede sulla TV e, sul telefono, il nome da tenere in fronte. Solo griglie, per i browser delle TV fino al 2020 */
+.frogri {
+  display: grid;
+  grid-gap: 1rem;
+  width: 100%;
+  max-width: 88rem;
+}
+.frogri.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 60rem;
+}
+.frogri.n3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.frogri.n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.frogri.n5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.frogri.n6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.frogri.n5,
+.frogri.n6 {
+  grid-gap: 0.6rem;
+  max-width: none;
+}
+.froch {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border-radius: var(--r-l);
+  background: var(--card);
+  color: var(--tx);
+  text-align: left;
+  transition: transform 0.15s;
+}
+.froch:active {
+  transform: scale(0.98);
+}
+.froch.su {
+  box-shadow: 0 0 0 0.25rem var(--tx);
+}
+.froch.si {
+  background: #b8430a;
+  color: #fff;
+  animation: froapre 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes froapre {
+  from {
+    transform: rotateX(80deg);
+  }
+}
+.froav {
+  display: block;
+}
+.froav .av {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  font-size: 2.2rem;
+}
+.fron b {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.fron small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--mu);
+}
+.froch.si small {
+  color: #ffe3d4;
+}
+.fron small strong {
+  color: var(--tx);
+  font-weight: 800;
+}
+.froch.si strong {
+  color: #fff;
+}
+.n4 .froav .av {
+  width: 4rem;
+  height: 4rem;
+}
+.n4 .fron b {
+  font-size: 1.45rem;
+}
+.n5 .froch,
+.n6 .froch {
+  grid-gap: 0.7rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--r-m);
+}
+.n5 .froav .av,
+.n6 .froav .av {
+  width: 3.2rem;
+  height: 3.2rem;
+  font-size: 1.4rem;
+}
+.n5 .fron b,
+.n6 .fron b {
+  font-size: 1.2rem;
+}
+.n5 .fron small,
+.n6 .fron small {
+  font-size: 0.95rem;
+}
+.fron .frolungo[class] {
+  font-size: 1.25rem;
+}
+.n4 .fron .frolungo[class] {
+  font-size: 1.15rem;
+}
+.n5 .fron .frolungo[class],
+.n6 .fron .frolungo[class] {
+  font-size: 0.95rem;
+}
+.n6 .fron .frostretto[class] {
+  font-size: 0.82rem;
+  letter-spacing: -0.03em;
+}
+/* tante persone, o uno schermo basso: schede più strette, così i tasti restano in vista */
+.n4 .froch {
+  padding: 0.75rem 1rem;
+}
+@media (min-width: 761px) and (max-aspect-ratio: 40/21) {
+  .frogri.n6 {
+    grid-gap: 0.5rem;
+  }
+}
+@media (min-width: 761px) and (min-aspect-ratio: 40/21) {
+  .frogri {
+    grid-gap: 0.45rem;
+  }
+  .froch,
+  .n4 .froch {
+    padding: 0.4rem 0.8rem;
+  }
+  .n5 .froch,
+  .n6 .froch {
+    padding: 0.2rem 0.7rem;
+  }
+  .froav .av[class],
+  .n4 .froav .av {
+    width: 3.2rem;
+    height: 3.2rem;
+    font-size: 1.4rem;
+  }
+  .n5 .froav .av[class],
+  .n6 .froav .av[class] {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+.frosotto {
+  display: grid;
+  grid-gap: 0.9rem;
+  justify-items: center;
+}
+@media (max-width: 760px) {
+  .frogri[class] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* il telefono in mano */
+.fropers {
+  display: grid;
+  justify-items: center;
+  grid-gap: 14px;
+  text-align: center;
+}
+.fropers .av {
+  width: 148px;
+  height: 148px;
+  font-size: 60px;
+}
+.frolett[class] {
+  background: #b8430a;
+  color: #fff;
+  font-weight: 700;
+}
+.fropers h1 {
+  font-size: 38px;
+}
+.frochie {
+  text-align: center;
+  margin-top: 6px;
+}
+.fropag .btn.grande {
+  min-height: 72px;
+  font-size: 21px;
+}
+.frodue {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 10px;
+}
+.piccolo {
+  font-size: 15px;
+}
+.frotit {
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sep);
+  color: var(--mu);
+  line-height: 1.35;
+}
+.frotit b {
+  display: block;
+  color: var(--tx);
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.frofac {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: 10px;
+}
+.frofac button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  grid-gap: 6px;
+  align-content: start;
+  padding: 12px 4px;
+  border-radius: var(--r-m);
+  background: var(--card);
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.frofac .av {
+  width: 52px;
+  height: 52px;
+  font-size: 22px;
+}
+.frofac small {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-weight: 700;
+  color: var(--gn);
+}
+.frofac .fatto .av {
+  opacity: 0.45;
+}
+
+/* il telefono in fronte: a tutto schermo, sopra a ogni avviso */
+#fronte {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: max(20px, env(safe-area-inset-top)) 24px max(20px, env(safe-area-inset-bottom));
+  background: var(--g);
+  color: #fff;
+  text-align: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  --mu: #ffe3d4;
+}
+#fronte .btn {
+  max-width: 340px;
+  background: #ffffff2e;
+  color: #fff;
+}
+#fronte .btn.pri {
+  background: #fff;
+  color: #7a2b04;
+}
+#fronte .s {
+  max-width: 330px;
+}
+.frogira {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  grid-gap: 2vmin;
+}
+.frogira b {
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-align: center;
+}
+.frogira p {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffe3d4;
+}
+.frogira .fronum {
+  font-size: 52vmin;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: #fff;
+}
+/* un telefono che si gira di traverso, da solo */
+.frotel {
+  width: 74px;
+  height: 142px;
+  margin: 34px 0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 40px #0004;
+  display: grid;
+  place-items: center;
+  animation: frotel 2.6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+.frotel i {
+  color: #b8430a;
+  font-size: 64px;
+  font-style: normal;
+  font-weight: 800;
+}
+@keyframes frotel {
+  0%,
+  15% {
+    transform: none;
+  }
+  55%,
+  85% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (max-height: 460px) {
+  .frotel {
+    display: none;
+  }
+}

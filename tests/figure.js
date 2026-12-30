@@ -44,6 +44,10 @@ const F = {
     ['upside-down_face', 205, 215, 285, -8],
     ['cross_mark', 400, 235, 190, 8],
   ],
+  fronte: [
+    ['thinking_face', 290, 250, 290, 0],
+    ['telefono:?', 290, 128, 235, -5],
+  ],
   lettere: [
     ['let:A:g', 160, 235, 165, -14],
     ['let:?:n', 420, 240, 165, 13],
@@ -320,6 +324,8 @@ const prendi = async f => {
                   ? '<canvas class="rlegno"></canvas><canvas class="rdisco" style="position:absolute;inset:0"></canvas>'
                   : m === 'fiche'
                     ? Fiches.svg(+v)
+                    : m === 'telefono'
+                      ? `<div style="display:grid;place-items:center;aspect-ratio:1.9;border-radius:9%/17%;border:${s * 0.035}px solid #1d1d22;box-sizing:border-box;background:#d9561a;color:#fff;font:800 ${s * 0.36}px/1 Inter">${v}</div>`
                     : m === 'let'
                       ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
                       : m === 'dado'

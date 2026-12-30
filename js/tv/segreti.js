@@ -46,6 +46,7 @@ const perche = R =>
     lupus: 'Ognuno vede la sua carta da solo',
     disegna: 'La parola la vede solo chi disegna',
     chi: 'Il personaggio lo sa solo chi lo sceglie',
+    fronte: 'I personaggi non vanno sulla TV',
     ovvia: 'La lista delle risposte la vede solo chi presenta',
     tabu: 'La carta la vede solo chi parla',
     raffica: 'Domande e risposte le vede solo chi legge',
