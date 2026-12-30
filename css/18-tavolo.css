@@ -171,6 +171,10 @@
 .ocalato > .big {
   text-align: center;
 }
+/* la colonna è stretta: il nome di chi vince sta su una riga, --n è la sua parola più lunga */
+.ocalato > .vince {
+  font-size: min(4.4rem, calc(31rem / var(--n)));
+}
 .ocalato .grande {
   width: 100%;
   min-height: 4.4rem;
