@@ -81,7 +81,12 @@ const Vai = {
       ...chi.map(g =>
         g.L.length > 8
           ? el('button', { class: 'cmr', on: { click: apri } }, el('span', {}, g.t), el('b', {}, 'Segna'))
-          : el('div', { class: 'vaichi' }, el('p', { class: 'cmt' }, g.t), el('div', { class: 'cmg' }, ...g.L.map(x => tastoCm(s, x)))),
+          : el(
+              'div',
+              { class: 'vaichi' },
+              el('p', { class: 'cmt' }, g.t),
+              el('div', { class: 'cmg' }, ...g.L.map(x => tastoCm(s, x))),
+            ),
       ),
       el('div', { class: 'vaiora' }, ...L.map(x => tastoCm(s, x, () => Date.now() - Vai.da > 600 && comando(s, x)))),
     );

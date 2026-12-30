@@ -440,7 +440,7 @@ G.roulette = {
         .map(i => [i, roNetto(R, i)])
         .filter(x => x[1] > 0),
     );
-    const stretta = occhiata() || nuoviView() || assentiView();
+    const stretta = conFascia();
     return `<div class="rog ${R.alc ? 'roalc' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocero'} ${stretta ? 'strettaro' : ''}"><div id="roPosto"></div><div class="rodx">${R.b?.corre ? time('breve') : `<p class="mid mu">Giro ${R.q + 1} di ${R.di}</p>`}<p class="big l" role="status">${roTitolo(R)}</p>${
       R.s === 'esito' && !R.alc
         ? `<div class="rovetro">${graduatoria(R, 6 - !!roBeve(R).chi.length - roDentro(R) - (stretta ? 1 : 0), netti)}</div>`

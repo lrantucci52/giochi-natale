@@ -5,7 +5,8 @@ const FuoriRete = {
   DOPO: 12000, // una caduta breve non si racconta
   BLOCCO: 60000,
   // senza telefoni e con la partita già aperta non interessa a nessuno
-  si: () => !!Tel.r && !Tel.su && Date.now() - Tel.da > FuoriRete.DOPO && (Tel.giaSu || S.people.some(p => p.tel)),
+  si: () =>
+    !!Tel.r && !Tel.su && Date.now() - Tel.da > FuoriRete.DOPO && (S.people.some(p => p.tel) || (Tel.giaSu && S.view !== 'game')),
   // nessuno può rispondere: il tempo della partita si ferma, finché la rete torna o si tocca «Vai avanti sulla TV»
   ferma: () => !!Tel.r && !Tel.su && Date.now() - Tel.da > 8000 && conTel(presenti()).some(p => !p.senza),
   view: () =>

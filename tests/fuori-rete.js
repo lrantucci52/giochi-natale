@@ -41,6 +41,25 @@ const fino = (pag, f, a, ms = 9000) =>
   await p.screenshot({ path: OUT + 'fuori_rete.png' });
   await p.click('[data-a=daTv]');
   T('ma si può andare avanti sulla TV', await fino(p, () => S.R.end > Date.now()));
+  // con la fascia in cima i giochi alti come lo schermo si stringono; senza telefoni la fascia non serve a nessuno
+  for (const g of ['ruotone', 'roulette', 'sicbo', 'slot']) {
+    const [alta, si, no] = await J(g => {
+      start(g);
+      for (const x of S.people) x.senza = true;
+      render({ a: 'play' });
+      const f = () => /Wi-Fi/.test(document.querySelector('.assenti')?.innerText),
+        L = S.people.map(x => x.tel),
+        r = [document.scrollingElement.scrollHeight - innerHeight, f()];
+      for (const x of S.people) x.tel = null;
+      render();
+      r.push(f());
+      S.people.forEach((x, i) => (x.tel = L[i]));
+      render();
+      return r;
+    }, g);
+    T(`${g}: la fascia non allunga la pagina`, si && alta < 3, alta);
+    T(`${g}: senza telefoni la fascia non c’è`, !no);
+  }
   await J(() => ((side = false), ACT.go('home'), render()));
   T('anche nella pagina dei giochi', await fino(p, () => /Wi-Fi/.test(document.querySelector('.assenti')?.innerText)));
   await p.screenshot({ path: OUT + 'fuori_rete2.png' });

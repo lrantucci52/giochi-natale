@@ -201,7 +201,7 @@ const letLato = R => {
 // quante griglie per fila e quanto grandi, in rem, perché stiano tutte nello schermo: si prova ogni numero di file e si tiene la più grande
 const letPosti = (R, quanti, sopra) => {
   const px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
-    alto = innerHeight / px - sopra - (occhiata() || nuoviView() || assentiView() ? 5 : 0);
+    alto = innerHeight / px - sopra - (conFascia() ? 5 : 0);
   let q = 1,
     c = 0;
   for (let x = Math.min(quanti, quanti > 10 ? 10 : 6); x >= 1; x--) {
