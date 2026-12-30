@@ -1,10 +1,11 @@
 // Sintonia: ogni regola contro conti rifatti a parte, partite intere in 2, 3 e 5 squadre e tutti insieme, telefoni veri con la lancetta in diretta,
-// chi vede il bersaglio, misure su TV e telefoni. SOLO=regole,coperto,telefoni,misure
+// chi vede il bersaglio, i punti dati uguali a quelli che si vedono, la lancetta sotto il dito anche con la rete che perde messaggi
+// e una TV lenta, misure su TV e telefoni. SOLO=regole,coperto,visto,dito,telefoni,misure
 const L = require('./lib'),
   fs = require('fs');
 const { note, NOMI, att } = L,
   OUT = __dirname + '/out/sintonia',
-  SOLO = (process.env.SOLO || 'regole,coperto,telefoni,misure').split(',');
+  SOLO = (process.env.SOLO || 'regole,coperto,visto,dito,telefoni,misure').split(',');
 fs.mkdirSync(OUT, { recursive: true });
 let fatte = 0;
 const T = (che, ok, x = '') => (ok ? fatte++ : note('SINTONIA', `${che} ${typeof x === 'string' ? x : JSON.stringify(x)}`));
@@ -34,7 +35,8 @@ const regole = async b => {
     for (const w of [60, 80, 110])
       for (const t of [0, 5, 333, 900, 1777, 1800])
         for (let n = 0; n <= 1800; n++) {
-          const d = Math.abs(n - t),
+          // la punta è larga mezzo grado per parte: se tocca lo spicchio vale quello
+          const d = Math.max(0, Math.abs(n - t) - 5),
             atteso = d <= w / 2 ? 4 : d <= w * 1.5 ? 3 : d <= w * 2.5 ? 2 : 0;
           if (Quadrante.punti(n, t, w) !== atteso) r.push([w, t, n]);
         }
@@ -451,9 +453,11 @@ const telefoni = async b => {
   // le due pagine hanno lo stesso orologio: si segna quando il telefono la muove e quando la TV la mette lì
   await mio.evaluate(() => {
     window.segni = [];
-    Manopola.scrivi = (g => () => (segni.at(-1)?.[0] !== Manopola.meta && segni.push([Manopola.meta, Date.now()]), g()))(
-      Manopola.scrivi,
-    );
+    Manopola.dove = (g => () => {
+      const m = g();
+      segni.push([m.p, Date.now()]);
+      return m;
+    })(Manopola.dove);
   });
   await p.evaluate(() => {
     window.segni = [];
@@ -584,6 +588,242 @@ const telefoni = async b => {
   await p.context().close();
 };
 
+// quello che si vede è quello che si prende: lo spicchio acceso, il numero sul perno, la scritta e i punti segnati, con la lancetta
+// in ogni posizione vicino ai confini, a squadre e tutti insieme
+const visto = async b => {
+  const p = await serata(b, 6, 2, { vp: { width: 1366, height: 768 } });
+  for (const ins of [0, 1]) {
+    const no = await p.evaluate(ins => {
+      const r = [];
+      for (const w of ['stretto', 'normale', 'largo'])
+        for (const t of [0, 40, 900, 1333, 1800])
+          for (const k of [-3, -2.5, -1.5, -0.5, 0, 0.5, 1.5, 2.5, 3])
+            for (const di of [-7, -5, -4, 0, 4, 5, 7]) {
+              Object.assign(S.sin, { m: ins ? 'insieme' : 'squadre', w, lato: 0, p: 15 });
+              start('sintonia');
+              const R = S.R,
+                n = Math.round(t + k * R.w + di);
+              if (n < 0 || n > 1800) continue;
+              Object.assign(R, { s: 5, t, lan: n });
+              const prima = ins ? R.tot : R.pt[R.team],
+                coppie = R.carte;
+              ACT.sinScopri('ora');
+              render();
+              const presi = (ins ? R.tot : R.pt[R.team]) - prima,
+                su = document.querySelectorAll('.qbers .preso'),
+                q = su[0]?.querySelector('text')?.textContent, // vicino ai bordi lo spicchio non ha il numero
+                perno = document.querySelector('.qvale text').textContent,
+                scritta = document.querySelector('.sinris').textContent,
+                gradi = +document.querySelector('.qago').style.transform.match(/-?[\d.]+/)[0],
+                // la punta, larga com'è disegnata, tocca davvero lo spicchio acceso e nessuno che valga di più
+                di4 = Math.max(0, Math.abs(n - t) - 5),
+                tocca = di4 <= R.w / 2 ? 4 : di4 <= R.w * 1.5 ? 3 : di4 <= R.w * 2.5 ? 2 : 0,
+                vale = ins && tocca === 4 ? 3 : tocca;
+              if (
+                presi !== vale ||
+                +perno !== presi ||
+                (q != null && +q !== presi) ||
+                su.length !== (presi ? 1 : 0) ||
+                !scritta.includes(presi ? `${presi} punti` : 'Fuori') ||
+                Math.abs(gradi - (n / 10 - 90)) > 0.02 ||
+                (!!ins && tocca === 4) !== R.carte > coppie ||
+                (ins && document.querySelectorAll('.qstella').length !== (t > 25 && t < 1775 ? 1 : 0))
+              )
+                r.push([w, t, n, presi, perno, q, scritta, gradi]);
+            }
+      return r;
+    }, ins);
+    T(`si prende quello che si vede (${ins ? 'tutti insieme' : 'squadre'})`, !no.length, no.slice(0, 3));
+    await p.evaluate(ins => {
+      Object.assign(S.sin, { m: ins ? 'insieme' : 'squadre', w: 'normale' });
+      start('sintonia');
+      Object.assign(S.R, { s: 5, t: 1100, lan: 1090, ind: 'Il pandoro della zia' });
+      ACT.sinScopri('ora');
+      render();
+    }, ins);
+    await att(300);
+    await p.screenshot({ path: `${OUT}/v${ins}.png` });
+  }
+  await p.context().close();
+};
+
+// la lancetta sotto il dito, la rete che perde messaggi, la TV lenta
+const dito = async b => {
+  const p = await L.tv(b, { clock: false }),
+    cod = await p.evaluate(() => ((S.sound = false), S.net.codice)),
+    tel = [];
+  for (let i = 0; i < 3; i++) {
+    const f = await L.phone(b, cod, NOMI[i], { bot: false, ...(i ? {} : { vp: { width: 390, height: 844 } }) });
+    await f.waitForSelector('#nome');
+    await f.fill('#nome', NOMI[i]);
+    await f.click('form .btn.pri');
+    await p.waitForFunction(n => S.people.some(x => x.name === n && x.tel), NOMI[i], { timeout: 20000 });
+    await f.click('text=Va bene così');
+    tel.push(f);
+  }
+  // si arriva alla lancetta; muove il primo telefono
+  const pronti = () =>
+    p.evaluate(() => {
+      start('sintonia');
+      S.R.ps = [S.people[2].id];
+      Object.assign(S.R, { s: 2, ind: 'Il pandoro della zia', t: 900 });
+      ACT.sinDetta();
+      render();
+    });
+  await p.evaluate(() => (S.sin.dove = 'tel'));
+  await pronti();
+  const [io, altro] = tel,
+    cdp = await io.context().newCDPSession(io),
+    tocca = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }),
+    dove = async f => f.evaluate(() => Manopola.n);
+  await io.waitForFunction(() => schermo?.f === 'muove');
+  await att(800);
+  const q = await io.locator('.manop .quadrante').boundingBox(),
+    s = q.width / 1000,
+    [cx, cy] = [q.x + 500 * s, q.y + 500 * s],
+    punto = (n, r = 380) => [cx - r * s * Math.cos((n / 1800) * Math.PI), cy - r * s * Math.sin((n / 1800) * Math.PI)];
+  // presa lontano: raggiunge il dito e poi ci resta sotto, per tutto l'arco
+  const lontano = [];
+  await tocca('touchStart', ...punto(200));
+  for (let n = 200; n <= 1700; n += 25) {
+    await tocca('touchMove', ...punto(n));
+    await att(16);
+    if (n > 700) lontano.push(Math.abs((await dove(io)) - n));
+  }
+  T('la lancetta sta sotto il dito', Math.max(...lontano) < 40, lontano);
+  await att(150);
+  T('e ci si ferma esattamente', Math.abs((await dove(io)) - 1700) < 6, await dove(io));
+  // si continua sotto il quadrante e si torna su: resta alla fine e riparte subito
+  await tocca('touchMove', cx + 380 * s, cy + 60 * s);
+  await att(300);
+  const giu = await dove(io);
+  await tocca('touchMove', ...punto(1500));
+  await att(400);
+  T('sotto il quadrante resta alla fine, poi riparte', giu === 1800 && Math.abs((await dove(io)) - 1500) < 8, [
+    giu,
+    await dove(io),
+  ]);
+  await tocca('touchEnd');
+  await att(300);
+  T('sulla TV è allo stesso punto', (await p.evaluate(() => S.R.lan)) === (await io.evaluate(() => Manopola.meta)));
+  // presa vicino non salta
+  await tocca('touchStart', ...punto(1420));
+  await tocca('touchMove', ...punto(1460));
+  await att(80);
+  const vicino = await dove(io);
+  await tocca('touchEnd');
+  T('presa vicino non salta', Math.abs(vicino - 1540) < 8, vicino);
+  // dal perno in giù conta quanto ci si sposta di lato, senza salti da una parte all'altra
+  const prima = await dove(io),
+    passi = [];
+  await tocca('touchStart', cx + 100 * s, cy + 30 * s);
+  for (let i = 1; i <= 20; i++) {
+    await tocca('touchMove', cx + (100 - i * 20) * s, cy + 30 * s);
+    await att(16);
+    passi.push(await dove(io));
+  }
+  await tocca('touchEnd');
+  T(
+    'sotto il perno scorre senza salti',
+    passi.every((x, i) => !i || passi[i - 1] - x < 120) && prima - passi.at(-1) > 500,
+    passi.map(Math.round),
+  );
+  await att(400);
+  // l'ultimo movimento si perde e subito dopo si tocca «Fermiamola qui»: vale dove la vede chi la ferma
+  await io.evaluate(() => {
+    Manopola.chiudi();
+    Manopola.provo = true;
+    window.persi = 0;
+    const passa = rete.manda.bind(rete);
+    window.provaRiapri = () => (rete.manda = passa);
+    rete.manda = (...x) => {
+      persi++; // la rete è giù: non parte niente
+    };
+  });
+  const lanPrima = await p.evaluate(() => S.R.lan);
+  await tocca('touchStart', ...punto(500));
+  await tocca('touchMove', ...punto(480));
+  await att(300);
+  await tocca('touchEnd');
+  await io.click('.btn.pri');
+  await att(200);
+  T('la TV non ha ancora saputo niente', (await p.evaluate(() => S.R.lan)) === lanPrima && (await io.evaluate(() => persi > 1)), [
+    lanPrima,
+    await p.evaluate(() => [S.R.lan, S.R.s]),
+    await io.evaluate(() => [persi, Manopola.meta, !!Manopola.filo]),
+  ]);
+  await io.evaluate(() => provaRiapri());
+  await p.waitForFunction(() => S.R.s === 4, null, { timeout: 5000 });
+  const mio = await io.evaluate(() => Manopola.meta);
+  T(
+    'un messaggio perso non la lascia in un altro punto',
+    (await p.evaluate(() => S.R.lan)) === mio && Math.abs(mio - 480) < 10,
+    mio,
+  );
+  await p.waitForFunction(() => S.R.s === 5, null, { timeout: 5000 });
+  await att(600);
+  T(
+    'ferma: tutti gli schermi la vedono nello stesso punto',
+    (await p.evaluate(() => Lancetta.vista === S.R.lan)) && (await Promise.all(tel.map(dove))).every(x => x === mio),
+    [mio, ...(await Promise.all(tel.map(dove)))],
+  );
+  // si ferma il tempo mentre la sto ancora trascinando: vale quello della TV, anche sul mio telefono
+  await pronti();
+  await io.waitForFunction(() => schermo?.f === 'muove' && schermo.k === Manopola.k.slice(0, -5));
+  await att(500);
+  await tocca('touchStart', ...punto(900));
+  for (let n = 900; n < 1300; n += 20) {
+    await tocca('touchMove', ...punto(n));
+    await att(16);
+  }
+  await p.evaluate(() => (G.sintonia.end(S.R), render()));
+  await tocca('touchMove', ...punto(1600));
+  await att(100);
+  await tocca('touchEnd');
+  await io.waitForFunction(() => schermo?.f === 'ferma');
+  await att(700);
+  T('finito il tempo il telefono mostra dov’è sulla TV', (await dove(io)) === (await p.evaluate(() => S.R.lan)));
+  // un compagno la muove con i soli messaggi, a scatti irregolari, e la TV è lenta: deve scorrere, senza tornare indietro né fermarsi
+  await pronti();
+  await io.waitForFunction(() => schermo?.f === 'muove');
+  await att(500);
+  const lento = await p.context().newCDPSession(p);
+  await lento.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+  await p.evaluate(() => {
+    window.pos = [];
+    const g = Quadrante.muovi;
+    Quadrante.muovi = (e, n) => (pos.push([performance.now(), n]), g(e, n));
+  });
+  await io.evaluate(async () => {
+    Manopola.chiudi();
+    Manopola.provo = true;
+    const passa = rete.manda.bind(rete);
+    rete.manda = (...x) => setTimeout(passa, 20 + Math.random() * 70, ...x);
+    for (let n = 300; n <= 1500; n += 10) {
+      Manopola.muove(n, n === 1500);
+      await new Promise(ok => setTimeout(ok, 16));
+    }
+  });
+  await att(700);
+  const pos = await p.evaluate(() => pos),
+    // da quando ha raggiunto il punto di partenza
+    via = pos.slice(pos.findIndex(([, n]) => n <= 420 && n >= 300) + 1).filter(([, n]) => n > 450),
+    salti = via.slice(1).map(([t, n], i) => [t - via[i][0], n - via[i][1]]),
+    veloce = salti.filter(([t]) => t > 5).map(([t, n]) => n / t); // decimi di grado per millesimo: il dito va a circa 0,6
+  console.log(
+    `  TV lenta, rete a scatti: ${via.length} posizioni disegnate, fotogramma più lungo ${Math.round(Math.max(...salti.map(x => x[0])))} ms, velocità da ${Math.min(...veloce).toFixed(2)} a ${Math.max(...veloce).toFixed(2)}`,
+  );
+  T(
+    'sulla TV lenta non torna mai indietro',
+    salti.every(([, n]) => n >= -1),
+    salti,
+  );
+  T('e non fa scatti', Math.max(...veloce) < 3, veloce);
+  T('arriva dove l’ha lasciata', await p.evaluate(() => S.R.lan === 1500 && Lancetta.vista === 1500));
+  T('anche per il compagno', (await dove(altro)) === 1500, await dove(altro));
+  await p.context().close();
+};
+
 const misure = async b => {
   const casi = [
     [1920, 1080, 6, 2, 'dark'],
@@ -671,6 +911,8 @@ const misure = async b => {
   const b = await L.chromium.launch();
   if (SOLO.includes('regole')) await regole(b);
   if (SOLO.includes('coperto')) await coperto(b);
+  if (SOLO.includes('visto')) await visto(b);
+  if (SOLO.includes('dito')) await dito(b);
   if (SOLO.includes('telefoni')) await telefoni(b);
   if (SOLO.includes('misure')) await misure(b);
   await b.close();

@@ -249,6 +249,25 @@ module.exports = () => {
             })),
           )
         : [],
+    // la parola, finché non si trova; ognuno per sé, anche le parole provate dagli altri. I colori si vedono:
+    // al loro posto un'altra parola che darebbe gli stessi colori, se c'è
+    lettere: R => {
+      if (R.s === 'fine') return [];
+      const tutte = R.ins ? R.r : Object.values(R.tab).flat(),
+        T = Vocabolario.t[R.n] || '',
+        cerca = va => {
+          for (let i = 0; i < T.length; i += R.n) if (va(T.substr(i, R.n))) return T.substr(i, R.n);
+        },
+        w = tutte.includes(R.w)
+          ? ''
+          : cerca(x => x !== R.w && !tutte.includes(x) && tutte.every(y => Lettere.colora(y, x) === Lettere.colora(y, R.w))),
+        r = w ? [{ che: 'la parola', vede: [], fa: r => (r.w = w) }] : [],
+        chi = !R.ins && Object.keys(R.tab).find(i => R.tab[i].length),
+        L = chi && R.tab[chi],
+        v = chi && cerca(x => !L.includes(x) && Lettere.colora(x, R.w) === Lettere.colora(L[0], R.w));
+      if (v) r.push({ che: 'la parola provata da un altro', vede: [chi], fa: r => (r.tab[chi][0] = v) });
+      return r;
+    },
     mimi: R =>
       R.s < 3
         ? parola(

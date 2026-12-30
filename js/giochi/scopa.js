@@ -510,6 +510,7 @@ const scoTel = (R, id) => {
       ...(gi ? { acc: gi.pr } : {}),
       tx: 'La tavola è vuota',
       aiuto: 'scopa',
+      ar: { as: R.re.as, nap: R.re.nap, rb: R.re.rb },
     };
   if (k < 0) return pubblicoTel(R, id, { ...comune, t: `Tocca a ${name(R.po[R.t])}`, s: 'Guarda la TV.' });
   const H = scoOrdine(R.mani[k]),

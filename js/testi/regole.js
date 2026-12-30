@@ -222,7 +222,7 @@ REGOLE.sintonia = {
     ]],
     ['Punti', [
       'Chi ha dato l’indizio scopre il bersaglio. La squadra prende i punti dello spicchio dov’è la lancetta: 4 al centro, 3 accanto, 2 ai bordi, 0 fuori.',
-      'Se la lancetta è sul confine tra due spicchi vale il più alto.',
+      'Se la punta della lancetta tocca due spicchi vale il più alto. Lo spicchio preso resta acceso, e i punti sono scritti sul perno.',
       'Le altre squadre prendono 1 punto a testa se il lato era giusto. Se la lancetta è nel centro non prendono niente.',
       '**Rimonta:** se fate 4 punti e siete ancora dietro alla prima, giocate subito un altro turno. L’indizio lo dà un’altra persona.',
     ]],
@@ -233,7 +233,7 @@ REGOLE.sintonia = {
     ]],
     ['Tutti insieme', [
       'Una squadra sola contro il bersaglio: uno dà l’indizio, tutti gli altri spostano la lancetta. In due o tre si gioca sempre così.',
-      'Si giocano 7 coppie, o quante ne avete scelte. Il centro vale 3 punti invece di 4, ma aggiunge una coppia da giocare.',
+      'Si giocano 7 coppie, o quante ne avete scelte. Il centro, segnato con la stella, vale 3 punti invece di 4 ma aggiunge una coppia da giocare.',
       'Non c’è sinistra o destra. Alla fine la TV dice quanto siete in sintonia, e la classifica della serata non cambia.',
     ]],
   ],
@@ -493,7 +493,7 @@ REGOLE.trivia = {
     ]],
     ['Punti', [
       'Una domanda facile vale 1 punto, una media 2, una difficile 3.',
-      'Il più veloce tra chi risponde giusto ne prende 1 in più. Chi sbaglia non perde niente.',
+      'La prima risposta giusta arrivata da un telefono vale 1 in più. Chi sbaglia non perde niente.',
       'L’ultima domanda vale il doppio.',
     ]],
     ['Chi vince', [
@@ -522,7 +522,7 @@ REGOLE.fake = {
       'Chi non ha il telefono dice la lettera a voce, tutti insieme.',
     ]],
     ['Le notizie', [
-      'Le vere sono uscite sui giornali: c’è il link all’articolo, sul telefono e nel QR code sulla TV.',
+      'Le vere sono uscite sui giornali. Chi vuole leggere l’articolo ha il link sul telefono, oppure apre «⋯» sulla TV e inquadra il QR code.',
       'Le false sono inventate da noi. Alcune sono bufale famose, a cui hanno creduto in tanti: lì il link porta alla smentita.',
       'Con una notizia per volta, quante sono vere e quante false cambia a ogni partita.',
       'Una notizia già uscita torna solo quando sono finite tutte le altre, anche in un’altra serata.',
@@ -1614,4 +1614,49 @@ REGOLE.shottino = {
     ]],
   ],
   scelte: [],
+};
+REGOLE.lettere = {
+  scopo: 'Trovare la parola nascosta prima di finire i tentativi.',
+  chi: 'Da soli o in quanti siete, con i telefoni o solo con la TV.',
+  parti: [
+    ['Un tentativo', [
+      'Si scrive una parola con le lettere giuste di numero e si preme «Invio».',
+      'Verde: la lettera è al posto giusto.',
+      'Gialla: la lettera c’è, ma in un altro posto.',
+      'Grigia: la lettera non c’è. Anche i tasti prendono lo stesso colore.',
+      'Se scrivete due volte una lettera che c’è una volta sola, se ne colora una sola. L’altra resta grigia.',
+    ]],
+    ['Le parole', [
+      'La parola da trovare è italiana e conosciuta: un nome al singolare, un aggettivo, niente nomi propri. Non ha accenti e non usa J, K, W, X e Y.',
+      'Per provare vale qualsiasi parola italiana, anche al plurale o un verbo coniugato. Gli accenti si lasciano via: «città» si scrive CITTA.',
+      'Se il sito non conosce una parola che esiste, inviatela di nuovo: la accetta.',
+      'Una parola rifiutata non consuma il tentativo.',
+    ]],
+    ['Tutti insieme', [
+      'Una parola sola per tutti, senza turni. Chi ha un’idea la scrive sul suo telefono e la invia.',
+      'Vale la prima che arriva, e i tentativi sono di tutti. Chi stava scrivendo non perde niente: vede i colori nuovi e decide se inviare la sua.',
+      'Chi non ha il telefono scrive sulla TV.',
+    ]],
+    ['A turno', [
+      'A ogni tentativo tocca a uno. Scrive dal suo telefono, e gli altri possono suggerire.',
+      'Per chi non ha il telefono si scrive sulla TV, o dal telefono di chi comanda.',
+      'Con i tre puntini fate scrivere un altro, o chiudete e scoprite la parola.',
+    ]],
+    ['Ognuno per sé', [
+      'Tutti cercano la stessa parola, ognuno sul suo telefono. La TV fa vedere solo i colori, non le lettere.',
+      'Quando ha finito più di metà di voi, agli altri restano 2 minuti.',
+      'Chi non ha il telefono gioca in coppia con chi ce l’ha.',
+    ]],
+    ['Punti', [
+      'È per divertirsi: la classifica della serata non cambia.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quante lettere', s: 'Più la parola è lunga, più indizi dà ogni tentativo.', o: [['4', 'corta, ma ce ne sono tante simili'], ['5', 'la misura di sempre'], ['6', 'un po’ più lunga'], ['7', 'lunga'], ['8', 'per chi ama le parole']] },
+    { t: 'Come si gioca', o: [['A turno', 'una parola sola sulla TV, un tentativo a testa'], ['Tutti insieme', 'una parola sola sulla TV: scrive chi vuole, senza turni'], ['Ognuno per sé', 'la stessa parola, ognuno sul suo telefono']] },
+    { t: 'Tentativi', o: [['5', 'uno in meno del solito'], ['6', 'quelli di sempre'], ['8', 'con più calma']] },
+    { t: 'Indizi', o: [['Liberi', 'si può provare qualsiasi parola'], ['Obbligatori', 'le lettere verdi restano al loro posto e le gialle vanno usate, in ogni tentativo dopo']] },
+  ],
+  nostre: ['La lunghezza a scelta, il gioco insieme, a turno o senza turni, e gli ultimi 2 minuti in «Ognuno per sé».'],
+  fonte: ['Wordle, le regole', 'https://en.wikipedia.org/wiki/Wordle'],
 };

@@ -103,6 +103,8 @@ const sinFerma = R => {
   if (S.prova) for (const t of sinAltri(R)) if (!conTel(team(t.id)).length) R.lr[t.id] = rnd(2) ? 's' : 'd';
 };
 const sinValore = R => Quadrante.punti(R.lan, R.t, R.w);
+// i punti che si prendono davvero: tutti insieme il centro ne vale 3, più una coppia
+const sinPresi = R => (R.ins && R.esito.v === 4 ? 3 : R.esito.v);
 const SIN_FINE = [
   [3, 'Vi leggete nel pensiero'],
   [2.2, 'Vi finite le frasi a vicenda'],
@@ -133,8 +135,10 @@ const sinQuadro = (R, coppia = true) => {
   const x = tx(R),
     // sulla TV solo a risultato, o per i pochi secondi in cui gli altri sono girati. Mai in pausa
     ora = R.s === 2 && R.tv && R.occhi === 2 && !inPausa(),
-    su = R.s >= 6 || ora;
-  return `<div class="sinquadro ${su ? 'aperto' : ''}"><div id="sinq" class="${R.s === 3 || R.s === 4 ? 'viva' : ''}">${Quadrante.svg({ n: R.lan, ...(su ? { t: R.t, w: R.w, nuovo: !ora && Date.now() - R.quando < 2500 } : {}) })}</div>${
+    su = R.s >= 6 || ora,
+    // mentre si muove, dove sta la lancetta lo scrive Lancetta: se qui non cambia niente, la pagina non si ridisegna
+    n = R.s === 3 || R.s === 4 ? 900 : R.lan;
+  return `<div class="sinquadro ${su ? 'aperto' : ''}"><div id="sinq" class="${R.s === 3 || R.s === 4 ? 'viva' : ''}">${Quadrante.svg({ n, ...(su ? { t: R.t, w: R.w, ins: R.ins, ...(ora ? {} : { vale: sinPresi(R), nuovo: Date.now() - R.quando < 2500 }) } : {}) })}</div>${
     coppia ? `<div class="sinest"><b>${esc(x.a)}</b><b>${esc(x.b)}</b></div>` : ''
   }</div>`;
 };
@@ -171,7 +175,7 @@ const sinCampo = (R, dentro) => {
 };
 const sinTitolo = R => {
   const v = R.esito.v,
-    n = R.ins && v === 4 ? 3 : v;
+    n = sinPresi(R);
   return `<p class="big l sinris v${v}">${v === 4 ? `Centro! ${n} punti` : v ? `${n} punti` : 'Fuori dal bersaglio'}</p>${
     R.ins
       ? v === 4
@@ -505,7 +509,7 @@ G.sintonia = {
         `${testa}${sinQuadro(R)}<div class="sinpie">${
           R.s === 4
             ? `<p class="mid sinconto">Si ferma tra <b id="clock">${left()}</b></p>${btn('sinAsp', 'Aspettate!')}`
-            : `${R.end || R.rest != null ? time('sintempo') : ''}<p class="mid sinchi" id="sinchi">${sinChi()}</p>${
+            : `${R.end || R.rest != null ? time('sintempo') : ''}<p class="mid sinchi" id="sinchi"></p>${
                 senza
                   ? `<span class="row"><button class="tondo" data-a="sinSp" data-v="-30" aria-label="Un po’ a sinistra">${ico('arrow-left')}</button><button class="tondo" data-a="sinSp" data-v="30" aria-label="Un po’ a destra">${ico('arrow-right')}</button></span>`
                   : ''
@@ -533,13 +537,16 @@ G.sintonia = {
   tel: (R, id) => {
     if (R.s > 5)
       return R.s === 6 && R.ins
-        ? attendi(R.esito.v === 4 ? 'Centro!' : R.esito.v ? `${R.esito.v} punti` : 'Fuori dal bersaglio', 'Guarda la TV.')
+        ? attendi(
+            R.esito.v === 4 ? 'Centro! 3 punti e una coppia in più' : R.esito.v ? `${R.esito.v} punti` : 'Fuori dal bersaglio',
+            'Guarda la TV.',
+          )
         : null;
     const da = R.ps[0],
       mia = R.ins || P(id)?.team === R.team,
       x = tx(R),
       k = sinK(R),
-      base = { v: 'sintonia', k, a: x.a, z: x.b, p: R.lan, ind: R.ind || undefined };
+      base = { v: 'sintonia', k, a: x.a, z: x.b, p: R.lan, ind: R.ind || undefined, ins: R.ins || undefined };
     if (R.s === 0 && sinSullaTv() && id === da)
       return {
         v: 'parola',
@@ -630,6 +637,8 @@ G.sintonia = {
             io: id,
             da: name(da),
             si: R.s === 4 ? 1 : 0,
+            fl: sinGira(R).filter(p => tel(p.id)).length < 5 ? 1 : 0, // in pochi il filo diretto si apre subito, prima di toccarla
+            pn: Lancetta.f[P(id)?.tel],
             n: ['sinPos', 0, Quadrante.FINE, 1],
             b: R.s === 4 ? [['sinAsp', '', 'Aspettate!', '']] : [['sinConf', '', 'Fermiamola qui', 'pri']],
           };
@@ -778,6 +787,7 @@ Object.assign(ACT, {
     if (R.s !== 2 || (R.tv && R.occhi !== 3)) return;
     R.s = 3;
     Lancetta.n = {};
+    Lancetta.f = {};
     Lancetta.chi = null;
     if (tempoDi('sintonia') > 0) clock(tempoDi('sintonia'));
     beep(880, 0.25);
@@ -832,7 +842,7 @@ Object.assign(ACT, {
     if (R.ins) {
       R.carte0 ||= R.carte;
       R.fatte++;
-      R.tot += x === 4 ? 3 : x;
+      R.tot += x === 4 ? 3 : x; // come in sinPresi
       if (x === 4) {
         R.carte++;
         R.centri = (R.centri || 0) + 1;

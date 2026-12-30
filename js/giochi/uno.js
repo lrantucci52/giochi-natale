@@ -512,6 +512,7 @@ const unoTel = (R, id) => {
       tav: [],
       tx: R.ev || (R.col == null ? 'Si sceglie il colore' : `Comanda il ${Uno.COLORI[R.col]}`),
       aiuto: 'uno',
+      ar: { ...R.re, m: R.serve },
     };
   if (R.s === 'fine') {
     const l = k < 0 ? R.tifo[id] : k;

@@ -33,7 +33,7 @@ const triAvanti = R => {
   if (R.q >= R.L.length) return premia(R);
   R.o = mix([0, 1, 2, 3]); // 0 è la giusta
   R.per = R.q === R.L.length - 1 ? S.tri.d : 1;
-  Object.assign(R, { v: {}, fila: [], sel: [], s: 'dom' });
+  Object.assign(R, { v: {}, fila: [], sel: [], voce: [], s: 'dom' });
   clock(S.tri.t);
   // in prova rispondono anche le persone d'esempio
   const q = R.q;
@@ -67,8 +67,13 @@ const triRisponde = (R, id, k) => {
   aggiorna();
 };
 const senzaTel = () => here().filter(p => !p.f && !tel(p.id));
-// chi si segna a voce sulla TV: non chi ha già risposto dal telefono a questa domanda
-const aVoce = R => senzaTel().filter(p => !(p.id in R.v));
+// chi si segna a voce sulla TV: non chi ha già risposto dal telefono a questa domanda.
+// R.voce: chi era senza telefono quando si è scoperta la risposta. Resta nell'elenco anche se lo collega adesso
+const aVoce = R => here().filter(p => !(p.id in R.v) && (R.voce?.includes(p.id) || (!p.f && !tel(p.id))));
+// la stessa cosa sul telefono di chi lo ha appena collegato. si: segnato sulla TV
+const detteAVoce = (R, id, si, es = 'Giusta!') =>
+  R.voce?.includes(id) && !(id in R.v) && { es: si ? es : 'Hai risposto a voce', vo: si ? 1 : 0 };
+const nessunoTel = R => mid(aVoce(R).length ? 'Nessuna risposta giusta dai telefoni' : 'Non l’ha presa nessuno');
 // i punti di chi è stato segnato a voce, una volta sola: con «Avanti» e con «Finiamo qui»
 const triSegna = R => {
   if (R.s === 'ris') R.sel.filter(i => P(i) && !(i in R.v)).forEach(i => segnaP(R, i, triVale(R)));
@@ -77,6 +82,7 @@ const triSegna = R => {
 const triSvela = R => {
   const d = triDomanda(R);
   R.giu = R.o.indexOf(0);
+  R.voce = aVoce(R).map(p => p.id);
   R.bravi = R.fila.filter(i => R.v[i] === R.giu);
   R.s = 'ris';
   here().forEach(p => segnaP(R, p.id, 0));
@@ -100,7 +106,7 @@ G.trivia = {
   how: [
     'Appare una domanda con quattro risposte. Ognuno tocca la sua sul telefono: non si può cambiare.',
     'Chi non ha il telefono dice la lettera a voce, e dopo si segna sulla TV.',
-    'Facile vale 1 punto, media 2, difficile 3. Chi è il più veloce a rispondere giusto ne prende 1 in più. Chi sbaglia non perde niente.',
+    'Facile vale 1 punto, media 2, difficile 3. La prima risposta giusta arrivata da un telefono vale 1 in più. Chi sbaglia non perde niente.',
     'Le domande partono facili e diventano più difficili. L’ultima vale il doppio, se non cambiate la regola.',
     'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo.',
   ],
@@ -177,7 +183,7 @@ G.trivia = {
     return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}${R.per === 2 ? ', <b>vale doppio</b>' : ''}</p>${big(d.t, 'l domanda')}
       <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<div class="${ris && !x ? 'giusta' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</div>`).join('')}</div>${
         ris
-          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : tot ? mid('Non l’ha presa nessuno') : ''}${
+          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : tot ? nessunoTel(R) : ''}${
               aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
             }${row(btn('triA', 'Avanti', 'pri'), altro(btn('triX', 'Finiamo qui', 'sm')))}`
           : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', btn('triS', 'Mostra la risposta', 'sm'))}`
@@ -212,6 +218,7 @@ G.trivia = {
                 : k
                   ? `Giusta! +${triVale(R)}, sei a ${R.pt[id]}`
                   : `Giusta e più veloce! +${triVale(R) + 1}, sei a ${R.pt[id]}`,
+            ...detteAVoce(R, id, R.sel.includes(id)),
           }
         : {}),
     };

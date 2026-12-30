@@ -1,0 +1,420 @@
+/* Indovina la parola: caselle e tasti, sulla TV e sul telefono. Una casella è un tasto: piatta sopra, con il bordo sotto più scuro.
+   Solo griglie, con lo spazio dato da grid: i browser delle TV fino al 2020 non lo sanno fare con flex */
+.letgri,
+.lettast,
+.letmini,
+.letgri.sola {
+  --lv: #2c9150;
+  --lg: #f0bd2d;
+  --ln: #505057;
+  --lb: #0000003d;
+}
+[data-theme="light"] .letgri,
+[data-theme="light"] .lettast {
+  --ln: #7d7d85;
+}
+.letgri {
+  display: grid;
+  grid-gap: 0.45rem;
+  justify-items: center;
+}
+.letriga {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 0.45rem;
+}
+.let {
+  display: grid;
+  place-items: center;
+  width: var(--u);
+  height: var(--u);
+  border-radius: calc(var(--u) * 0.16);
+  box-shadow: inset 0 0 0 0.14rem var(--sep);
+  color: var(--tx);
+  font-style: normal;
+  font-weight: 700;
+  font-size: calc(var(--u) * 0.58);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.letriga.ora .let {
+  box-shadow: inset 0 0 0 0.14rem var(--c3);
+}
+.letriga .let.su {
+  background: var(--c2);
+  box-shadow: inset 0 0 0 0.14rem var(--mu);
+}
+.letriga.ora .let.su {
+  animation: letsu 0.12s;
+}
+.let.v,
+.let.g,
+.let.n {
+  background: var(--lc);
+  color: var(--lt);
+  box-shadow: inset 0 calc(var(--u) * -0.07) 0 var(--lb);
+}
+.let.v,
+.lettast .v,
+.letmini .v {
+  --lc: var(--lv);
+  --lt: #fff;
+}
+.let.g,
+.lettast .g,
+.letmini .g {
+  --lc: var(--lg);
+  --lt: #221a00;
+}
+.let.n,
+.lettast .n,
+.letmini .n {
+  --lc: var(--ln);
+  --lt: #fff;
+}
+/* si scoprono una dopo l'altra: la casella si chiude, cambia colore e si riapre */
+.let.letgira {
+  animation: letgira 0.5s calc(var(--k) * 0.26s - var(--via, 0s)) both linear;
+}
+@keyframes letgira {
+  0% {
+    transform: none;
+    background: var(--c2);
+    color: var(--tx);
+    box-shadow: inset 0 0 0 0.14rem var(--mu);
+  }
+  50% {
+    transform: scaleY(0);
+    background: var(--c2);
+    color: var(--tx);
+    box-shadow: inset 0 0 0 0.14rem var(--mu);
+  }
+  50.1% {
+    transform: scaleY(0);
+    background: var(--lc);
+    color: var(--lt);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes letsu {
+  40% {
+    transform: scale(1.08);
+  }
+}
+.letriga.no0 {
+  animation: letno0 0.4s;
+}
+.letriga.no1 {
+  animation: letno1 0.4s;
+}
+@keyframes letno0 {
+  20%,
+  60% {
+    transform: translateX(-0.5rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.5rem);
+  }
+}
+@keyframes letno1 {
+  20%,
+  60% {
+    transform: translateX(-0.5rem);
+  }
+  40%,
+  80% {
+    transform: translateX(0.5rem);
+  }
+}
+.letriga.letsalta .let {
+  animation: letsalta 0.6s calc(var(--k) * 0.09s) both;
+}
+@keyframes letsalta {
+  40% {
+    transform: translateY(-32%);
+  }
+  70% {
+    transform: translateY(6%);
+  }
+}
+.lettast {
+  display: grid;
+  grid-gap: 0.5rem;
+  justify-items: center;
+}
+.lettast > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 0.5rem;
+}
+.lettast button {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4.4rem;
+  padding: 0;
+  border-radius: 0.7rem;
+  background: var(--c2);
+  color: var(--tx);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: inset 0 -0.26rem 0 var(--lb);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-theme="light"] .lettast button {
+  background: #fff;
+}
+.lettast .v,
+.lettast .g,
+[data-theme="light"] .lettast .v,
+[data-theme="light"] .lettast .g {
+  background: var(--lc);
+  color: var(--lt);
+}
+/* una lettera che non c'è si spegne: resta leggibile, ma non chiama più */
+.lettast .n,
+[data-theme="light"] .lettast .n {
+  background: transparent;
+  color: var(--mu);
+  box-shadow: inset 0 0 0 0.12rem var(--sep);
+}
+.lettast .largo {
+  width: 6.3rem;
+  font-size: 1.3rem;
+}
+.lettast .largo .i {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+/* solo TV */
+.letscena {
+  display: grid;
+  grid-template-columns: auto minmax(0, 38rem);
+  align-items: center;
+  justify-content: center;
+  grid-gap: 3.8rem;
+}
+.letriga > .av {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  margin: -1.1rem 0.9rem 0 0;
+  font-size: 1.1rem;
+}
+.letdx {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  grid-gap: 1.5rem;
+  min-height: 27rem;
+}
+.letchi {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  grid-gap: 1rem;
+  text-align: left;
+}
+.letchi .av {
+  font-size: 2.1rem;
+}
+.letchi p {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.letchi small {
+  display: block;
+  color: var(--mu);
+  font-size: 1.3rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.letdx .letdice {
+  min-height: 1.3em;
+}
+.letscena .letgri.sola,
+.letsoli .letgri.sola {
+  --u: 3.8rem;
+}
+.letsoli {
+  display: grid;
+  justify-items: center;
+  grid-gap: 1.6rem;
+  width: 100%;
+}
+.lettutti {
+  display: grid;
+  grid-template-columns: repeat(var(--q), var(--w));
+  justify-content: center;
+  grid-gap: 0.9rem;
+  width: 100%;
+}
+.lettutti > div {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  grid-gap: 0.5rem;
+  min-width: 0;
+}
+.lettutti b {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: 1.25rem;
+}
+.lettutti b span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lettutti .av {
+  flex: none;
+  margin-right: 0.5rem;
+}
+.lettutti small {
+  white-space: nowrap;
+  color: var(--mu);
+  font-size: 1.1rem;
+}
+.lettutti .si small {
+  color: var(--gn);
+  font-weight: 700;
+}
+.letmini {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--c));
+  grid-gap: calc(var(--c) * 0.15);
+}
+[data-theme="light"] .letmini {
+  --ln: #9b9ba3;
+}
+.letmini i {
+  height: var(--c);
+  border-radius: calc(var(--c) * 0.18);
+  background: var(--lc, var(--fill));
+}
+.lettutti.tanti .si b {
+  color: var(--gn);
+}
+.lettutti.tanti b {
+  font-size: 1rem;
+}
+.lettutti.tanti .av {
+  margin-right: 0.35rem;
+  font-size: 0.7rem;
+}
+@media (max-width: 1000px) {
+  .letscena {
+    grid-template-columns: minmax(0, 1fr);
+    grid-gap: 1.6rem;
+  }
+  .letscena .letgri {
+    --u: var(--s) !important;
+  }
+  .letriga > .av {
+    display: none;
+  }
+  .letdx {
+    min-height: 0;
+  }
+  .letscena .lettast button {
+    width: 9.2vw;
+    max-width: 4.4rem;
+  }
+  .letscena .lettast .largo {
+    width: 12.6vw;
+    max-width: 7rem;
+  }
+  .letsoli .letgri.sola,
+  .letscena .letgri.sola {
+    --u: 9vw !important;
+  }
+  .lettutti {
+    --c: 2.2vw !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* solo telefono */
+.lettel {
+  text-align: center;
+  align-items: center;
+}
+.lettel h1 {
+  font-size: 26px;
+}
+.lettel .letgri,
+.lettel .letriga {
+  grid-gap: 5px;
+}
+.lettel .letgri {
+  margin: auto 0;
+}
+.lettel .letdice {
+  min-height: 1.4em;
+}
+.letera {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.lettel .lettast {
+  width: 100%;
+  grid-gap: 7px;
+}
+.lettel .lettast > div {
+  width: 100%;
+  grid-gap: 5px;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.lettel .lettast > :nth-child(2) {
+  padding: 0 5%;
+}
+.lettel .lettast > :nth-child(3) {
+  grid-template-columns: minmax(0, 1.65fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.65fr);
+}
+.lettel .lettast button {
+  width: 100%;
+  height: 54px;
+  border-radius: 9px;
+  font-size: 21px;
+  box-shadow: inset 0 -3px 0 var(--lb);
+}
+.lettel .lettast button:active {
+  transform: translateY(1px);
+}
+.lettel .lettast .n {
+  box-shadow: inset 0 0 0 1.5px var(--sep);
+}
+.lettel .lettast .largo {
+  font-size: 15px;
+}
+.lettel .lettast .largo .i {
+  width: 24px;
+  height: 24px;
+}
+.lettel .lettast .manda1:not(:disabled) {
+  background: var(--tx);
+  color: var(--bg);
+}
+@media (max-height: 600px) {
+  .lettel .lettast button {
+    height: 46px;
+  }
+}
+/* chi guarda: la tastiera dice solo quali lettere restano */
+.lettel .lettast.letferma {
+  pointer-events: none;
+  opacity: 0.75;
+}
+.lettel .lettast.letferma .largo {
+  visibility: hidden;
+}

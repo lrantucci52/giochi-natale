@@ -229,7 +229,7 @@ const bugdTel = (R, id) => {
   }
   const chi = R.p === 'tira' ? `Tocca a ${name(R.po[R.t])}` : 'Guarda la TV',
     detto = R.pu ? `${name(R.po[R.pu.k])}: ${Bugia.quanti(R.pu.n, R.pu.f)}` : 'Nessuno ha ancora parlato',
-    comune = { m: 'b', g: [G.bugiad.ic, G.bugiad.c, 'bugiad'], tav: [], tx: detto, aiuto: 'bugiad' };
+    comune = { m: 'b', g: [G.bugiad.ic, G.bugiad.c, 'bugiad'], tav: [], tx: detto, aiuto: 'bugiad', ar: { va: R.re.va } };
   if (k < 0) return pubblicoTel(R, id, { ...comune, t: chi, s: `${bugdTot(R)} dadi in gioco.` });
   const pena = bugPenaTel(R, k);
   if (pena) return pena;

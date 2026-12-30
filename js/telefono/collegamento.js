@@ -65,7 +65,7 @@ const ricevi = async o => {
   if (x.f) sospesi = sospesi.filter(y => y.o.q > x.f);
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);
-  if (x.r) return (F?.filo || Manopola.filo)?.accetta(x.r);
+  if (x.r) return (schermo?.v === 'sintonia' ? Manopola.filo : F?.filo)?.accetta(x.r);
   if (x.copia) Riporta.tieni(x.copia);
   if (x.f > mio) mio = x.f; // l'orologio di questo telefono è tornato indietro: i comandi nuovi vengono comunque dopo quelli già presi
   if (x.q >= seq) {

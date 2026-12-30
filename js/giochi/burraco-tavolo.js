@@ -376,6 +376,7 @@ const burTel = (R, id) => {
       tav: R.monte.slice(-5).map(c => [c, '']),
       tx: 'Il monte è vuoto',
       aiuto: 'burraco',
+      ar: { ga: R.gara },
       t: `Tocca a ${chi}`,
       s: 'Guarda la TV.',
     });
@@ -389,6 +390,7 @@ const burTel = (R, id) => {
     m: 'f',
     g: ['burraco', G.burraco.c],
     aiuto: 'burraco',
+    ar: { ga: R.gara },
     t: tocca ? (R.pe ? 'Cala o scarta' : 'Tocca a te') : `Tocca a ${chi}`,
     lib: tocca ? undefined : 1,
     h: Bur.ordina(R.mani[k]),

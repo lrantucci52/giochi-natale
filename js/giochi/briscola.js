@@ -272,6 +272,7 @@ const briTel = (R, id) => {
       br: R.mz.length ? R.br : null,
       sm: Mazzo.seme(R.br),
       aiuto: 'briscola',
+      ar: { n: R.po.length },
       re: R.mz.length,
     };
   if (R.s === 'fine') {

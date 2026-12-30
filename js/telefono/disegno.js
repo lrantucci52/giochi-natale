@@ -5,7 +5,7 @@ const pagina = (s, vista) =>
   [
     vista,
     s.g?.[2],
-    ['mano', 'bj', 'poker', 'tela', 'sintonia'].includes(vista) ? '' : s.k,
+    ['mano', 'bj', 'poker', 'tela', 'sintonia', 'lettere'].includes(vista) ? '' : s.k,
     ['attesa', 'idea', 'comandi'].includes(vista) ? s.cm?.k.split('|', 9).join('|') : '',
   ].join();
 const disegna = () => {
@@ -97,7 +97,13 @@ const disegna = () => {
             }),
           ),
     );
+  // chi comanda va avanti da qui, senza cercare il tasto dentro «Comandi»
+  const vai = !modifica && Vai.barra(s);
+  if (vai) parti.push(vai);
+  const x = m.querySelector('.vaichi .cmg')?.scrollLeft || 0; // segnato un nome, la riga resta dov'era
   m.replaceChildren(...parti);
+  if (vai) m.querySelectorAll('.vaichi .cmg').forEach(e => (e.scrollLeft = x));
+  document.body.style.setProperty('--vai', `${vai ? vai.offsetHeight : 0}px`); // la missione segreta sta sopra la barra
   const p = pagina(s, vista);
   if (p !== paginaOra && !(f && document.getElementById(f))) scrollTo(0, 0);
   paginaOra = p;

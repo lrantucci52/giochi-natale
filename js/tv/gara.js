@@ -18,7 +18,14 @@ const turnoLettura = (R, ids, n) => {
 const livelliP = R => [...new Set(ordinati(R).map(i => R.pt[i]))].filter(x => x > 0);
 // sul telefono di chi gioca: a che punto è
 const miaPosizione = (R, id) => (R.pt[id] ? `${posto(R, id)}° con ${punti(R.pt[id])}` : 'Ancora a zero');
-const posto = (R, i) => 1 + Object.keys(R.pt).filter(j => P(j) && R.pt[j] > R.pt[i]).length;
+// a pari punti lo stesso posto, e dopo due primi c'è il secondo: è lo stesso conto dei premi e del podio
+const posto = (R, i) =>
+  1 +
+  new Set(
+    ordinati(R)
+      .map(j => R.pt[j])
+      .filter(x => x > R.pt[i]),
+  ).size;
 // la classifica della partita, in due colonne se si è in tanti
 // piu: i punti dell'ultimo giro, accanto al nome
 const graduatoria = (R, quanti = 30, piu = {}) => {

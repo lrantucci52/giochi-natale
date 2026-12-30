@@ -343,6 +343,9 @@ p.giocam {
 .righec p {
   margin: 0;
 }
+.righec .cartina {
+  flex: none;
+}
 .righec b,
 .righec small {
   display: block;

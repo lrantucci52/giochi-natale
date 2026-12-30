@@ -8,6 +8,7 @@
 // SCOMPIGLIO=1: in ogni momento qualcuno entra, va in pausa, si toglie, cambia squadra, tocca due volte, ricarica la TV o un telefono.
 // MEMORIA=1: dopo ogni gioco scrive la memoria usata dalla TV e da un telefono, e quanto pesa la serata salvata.
 // ALC=1: la Roulette nel modo «Alcolica».
+// AVANTI=1: dove il tasto per andare avanti è nascosto o meno visibile di altro (avanti.js).
 // SPAZI=1: ogni schermata resta uguale anche sui browser senza lo spazio tra gli elementi (spazi.js).
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
@@ -124,6 +125,18 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     if (process.env.SPAZI) await spazi(p, 'TV ' + k);
+    if (process.env.AVANTI) {
+      const A = require('./avanti');
+      for (const x of await p.evaluate(A.TV)) console.log('  avanti TV', k, x);
+      await att(250);
+      const a = await p.evaluate(() => name(Comando.admin())),
+        f = tel.find(x => x.nome === a),
+        x = f && (await f.evaluate(A.TEL));
+      // chi sta scrivendo o votando non lo vede, finché non ha finito: lo trova in «Comandi»
+      if (x?.doppio || (x?.p.length && !x.qui && x.my !== 'null' && x.v !== 'nomi'))
+        console.log('  avanti telefono', k, JSON.stringify(x));
+      else if (x?.sotto > 0) console.log('  avanti telefono sotto', k, x.sotto, JSON.stringify(x));
+    }
     const i = Math.floor(Math.random() * Math.max(1, tel.length));
     if (tel[i] && !visti.has('t' + k)) {
       visti.add('t' + k);
@@ -661,6 +674,23 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click('tabuC', R(has('tabuC'))[1]);
       return;
     }
+    // Indovina la parola: chi ha il telefono scrive da lì, per gli altri sulla TV. Una su cinque è quella giusta
+    if (g === 'lettere') {
+      if (st.s === 'fine') return Math.random() < 0.5 ? 'fine' : void (await click('letA'));
+      if (st.s === 'gira') return (await p.clock.runFor(700), 'attesa');
+      if (!has('letI').length && (await p.evaluate(() => !S.R.ins))) await p.clock.runFor(400);
+      if (!has('letI').length) return Math.random() < 0.02 ? void (await click('letF')) : (await att(250), 'attesa');
+      if (NT && Math.random() < 0.7 && (await p.evaluate(() => S.R.lib))) return (await att(250), 'attesa');
+      const w = await p.evaluate(() => {
+        const R = S.R,
+          L = letRighe(R),
+          va = VOCABOLI[R.n].filter(x => !R.r.includes(x) && !(R.ob && Lettere.manca(x, L)));
+        return rnd(5) ? va[rnd(va.length)] : R.w;
+      });
+      for (let i = 0; i < 8; i++) await click('letI', '-');
+      for (const x of w) await click('letK', x);
+      return void (await click('letI', 'invio'));
+    }
     // Mimi: come Taboo. Con il cronometro la prima indovinata chiude il turno
     if (g === 'mimi' && st.s === 2 && Math.random() < 0.9) {
       const x = R(has('mimE'));
@@ -1016,7 +1046,10 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             fermo = 0;
             continue;
           }
-          if (++fermo > ({ nomi: 240, oca: 240, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)) {
+          if (
+            ++fermo >
+            ({ nomi: 240, oca: 240, lettere: 200, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)
+          ) {
             for (const [i, f] of tel.entries()) {
               // uno per riquadro, se sul telefono sono in più d’uno
               const T = await Promise.all(f.frames().map(x => x.innerText('#m', { timeout: 500 }).catch(() => '')));

@@ -43,6 +43,12 @@
 .verita .perche {
   max-width: 30em;
 }
+.fakfonte {
+  display: block;
+  margin-top: 0.35em;
+  color: var(--mu);
+  font-size: 0.8em;
+}
 .timbro {
   flex: none;
   white-space: nowrap;
@@ -167,5 +173,23 @@
   }
   .titoli {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* in tanti su una TV bassa: i nomi si stringono, «Avanti» non li copre */
+@media (min-width: 1001px) and (max-height: 700px) {
+  .notizia ~ .many,
+  .titoli ~ .many {
+    gap: 0.3rem 0.4rem;
+    max-width: 100% !important;
+  }
+  .notizia ~ .many .chip,
+  .titoli ~ .many .chip {
+    padding: 0.1rem 0.7rem 0.1rem 0.3rem;
+    font-size: 0.9rem;
+  }
+  .notizia ~ .many .av,
+  .titoli ~ .many .av {
+    width: 1.5rem;
+    height: 1.5rem;
   }
 }

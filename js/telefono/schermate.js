@@ -48,7 +48,7 @@ const squadre = me => [
       : [])(me.squadre.find(x => x[0] === me.sq)),
 ];
 // pulsanti che comandano la TV: fermi un attimo dopo il tocco, così non si preme due volte
-const pulsanti = (s, classe = '') =>
+const pulsanti = (s, classe = '', piu) =>
   (s.b || []).map(([a, v, l, c]) =>
     el(
       'button',
@@ -58,7 +58,7 @@ const pulsanti = (s, classe = '') =>
           click: e => {
             e.currentTarget.parentNode.querySelectorAll('.btn').forEach(x => (x.disabled = true));
             vibra(15);
-            manda({ t: 'act', k: s.k, a, v });
+            manda({ t: 'act', k: s.k, a, v, ...piu?.(a) });
             setTimeout(() => m.querySelectorAll('.btn').forEach(x => (x.disabled = false)), 1500);
           },
         },
@@ -494,7 +494,9 @@ const V = {
   },
   // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta. vf: due sole, vera o fake; sp che cosa è successo, link gli articoli
   quiz: s => [
-    s.giu == null ? null : el('p', { class: `verd ${s.my === s.giu ? 'si' : 'no'}`, role: 'status' }, s.es),
+    s.giu == null
+      ? null
+      : el('p', { class: `verd ${(s.vo ?? s.my === s.giu) ? 'si' : s.vo === 0 ? '' : 'no'}`, role: 'status' }, s.es),
     el('h1', { class: 'dom', dir: 'auto' }, s.t),
     el(
       'div',
@@ -531,11 +533,17 @@ const V = {
       ? el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : 'Risposta data. Guarda la TV.')
       : null,
     s.sp ? el('p', { class: 's' }, s.sp) : null,
-    ...(s.link || [])
-      .filter(([, u]) => /^https:\/\//.test(u))
-      .map(([t, u, da]) =>
-        el('a', { class: 'btn', href: u, target: '_blank', rel: 'noopener noreferrer' }, t, el('small', {}, da)),
-      ),
+    s.link?.length
+      ? el(
+          'p',
+          { class: 'fonti' },
+          ...s.link
+            .filter(([, u]) => /^https:\/\//.test(u))
+            .map(([t, u, da]) =>
+              el('a', { class: 'fonte', href: u, target: '_blank', rel: 'noopener noreferrer' }, `${t} (${da})`),
+            ),
+        )
+      : null,
   ],
   segreto: s => {
     if (s.carta) return Coperta.pagina(s);

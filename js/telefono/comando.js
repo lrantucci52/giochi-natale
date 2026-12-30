@@ -36,24 +36,60 @@ const scelto = g => {
   const L = g.L.filter(x => x[4]);
   return L.length > 1 ? `${L.length} scelte` : L[0]?.[3] || 'No';
 };
+const tastoCm = (s, x, fa = () => comando(s, x)) => {
+  const [k, a, v, t, on, sotto, ic] = x,
+    esce = a === 'go' && v === 'home' && k === 'z' && s.g;
+  return el(
+    'button',
+    {
+      class: `k k${k} ${cmOra === a + '|' + v ? 'ora' : ''}`,
+      'aria-pressed': 'swc'.includes(k) || (k === 'z' && !s.g) ? String(!!on) : false,
+      on: { click: fa },
+    },
+    ic ? icona(ic) : null,
+    esce ? (Date.now() - cmEsci < 4000 ? 'Tocca ancora per uscire' : 'Esci dal gioco') : t,
+    sotto ? el('small', {}, sotto) : null,
+    k === 'w' ? el('span', {}, on ? 'Sì' : 'No') : null,
+  );
+};
+// PER ANDARE AVANTI. Quando chi comanda non ha più niente da fare nella sua schermata, il tasto rosso della TV sta in fondo alla pagina,
+// sempre in vista: non deve cercarlo dentro «Comandi». Prima c'è chi segnare, se la TV lo chiede («Chi l'ha detta giusta a voce?»).
+const Vai = {
+  di: '', // la schermata della TV per cui è apparso, e da quando: un tocco dato alla risposta che c'era prima non deve saltare il risultato
+  da: 0,
+  serve(s) {
+    if (!s.cm || s.notte || s.pa || s.cm.c || ['attesa', 'idea', 'nome', 'segreto', 'nomi'].includes(s.v)) return [];
+    if (Profili.tocca(s)) return [];
+    const L = s.cm.v.flatMap(g => g.L).filter(x => x[0] === 'p' && x[1] !== 'chiudiV');
+    return L.length < 3 ? L : [];
+  },
+  barra(s) {
+    const L = Vai.serve(s);
+    if (!L.length) return null;
+    if (Vai.di !== s.cm.k) {
+      Vai.di = s.cm.k;
+      Vai.da = Date.now();
+    }
+    const chi = s.cm.v.filter(g => g.t?.endsWith('?') && g.L.every(x => x[0] === 'c')),
+      apri = () => {
+        modifica = 'comandi';
+        disegna();
+      };
+    return el(
+      'div',
+      { class: 'vai' },
+      ...chi.map(g =>
+        g.L.length > 8
+          ? el('button', { class: 'cmr', on: { click: apri } }, el('span', {}, g.t), el('b', {}, 'Segna'))
+          : el('div', { class: 'vaichi' }, el('p', { class: 'cmt' }, g.t), el('div', { class: 'cmg' }, ...g.L.map(x => tastoCm(s, x)))),
+      ),
+      el('div', { class: 'vaiora' }, ...L.map(x => tastoCm(s, x, () => Date.now() - Vai.da > 600 && comando(s, x)))),
+    );
+  },
+};
 const comandi = s => {
   const c = s.cm,
-    tasto = x => {
-      const [k, a, v, t, on, sotto, ic] = x,
-        esce = a === 'go' && v === 'home' && k === 'z' && s.g;
-      return el(
-        'button',
-        {
-          class: `k k${k} ${cmOra === a + '|' + v ? 'ora' : ''}`,
-          'aria-pressed': 'swc'.includes(k) || (k === 'z' && !s.g) ? String(!!on) : false,
-          on: { click: () => comando(s, x) },
-        },
-        ic ? icona(ic) : null,
-        esce ? (Date.now() - cmEsci < 4000 ? 'Tocca ancora per uscire' : 'Esci dal gioco') : t,
-        sotto ? el('small', {}, sotto) : null,
-        k === 'w' ? el('span', {}, on ? 'Sì' : 'No') : null,
-      );
-    },
+    tasto = x => tastoCm(s, x),
     // prima il pulsante principale, in fondo le altre pagine
     tutti = c.v.flatMap(g => g.L),
     primi = tutti.filter(x => x[0] === 'p'),

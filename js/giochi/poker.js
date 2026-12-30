@@ -750,6 +750,7 @@ const pokTel = (R, id) => {
       m: 'f',
       g: ['poker', G.poker.c],
       aiuto: 'poker',
+      ar: { due: R.mani.filter(Boolean).length === 2 ? 1 : 0 },
       bo: R.bo,
       pia: pokPiatto(R),
       tav: R.bo.map(c => [c, '']),

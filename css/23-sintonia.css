@@ -1,9 +1,34 @@
 /* Sintonia: il quadrante, uguale sulla TV e sul telefono (js/comune/quadrante.js) */
+.quad {
+  position: relative;
+}
 .quadrante {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+}
+/* la lancetta è un elemento a parte e gira intorno al perno (50% e 450/500): così si muove senza ridisegnare niente */
+.qago {
+  position: absolute;
+  left: 45%;
+  top: 8.9286%;
+  width: 10%;
+  height: 89.2857%;
+  transform-origin: 50% 90%;
+  will-change: transform;
+  pointer-events: none;
+}
+.qago svg,
+.qvale {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
 .qfondo {
   fill: var(--card);
@@ -38,13 +63,29 @@
   text-anchor: middle;
   dominant-baseline: central;
 }
-.qbers text:nth-of-type(3) {
+.qbers .qn4,
+.qstella {
   fill: #1c1c1e;
+}
+/* scoperto il bersaglio: resta acceso solo lo spicchio preso, e sul perno ci sono i punti */
+.qbers .qspento {
+  opacity: 0.3;
+}
+.qbers .preso path:first-child {
+  stroke: var(--tx);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+.qvale text {
+  fill: var(--tx);
+  font: 700 64px var(--font);
+  text-anchor: middle;
+  dominant-baseline: central;
 }
 .qago path {
   fill: #ff453a;
   stroke: #ff453a;
-  stroke-width: 5;
+  stroke-width: 1;
   stroke-linejoin: round;
 }
 .qperno {
@@ -64,7 +105,23 @@
     opacity: 1;
   }
 }
-.qbers.nuovo {
+@keyframes qaccesi {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes qpunti {
+  from {
+    opacity: 0;
+  }
+}
+.nuovo .qbers {
   transform-origin: 500px 500px;
   animation: qapre 0.7s 0.75s cubic-bezier(0.2, 1.1, 0.3, 1) backwards;
+}
+.nuovo .qspento {
+  animation: qaccesi 0.35s 1.6s backwards;
+}
+.nuovo .qvale {
+  animation: qpunti 0.3s 1.3s backwards;
 }

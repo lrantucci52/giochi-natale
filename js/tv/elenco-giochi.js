@@ -4,10 +4,10 @@
 // Ogni gioco sta in un tipo solo; la frase dice che cosa si fa, senza bisogno di aprire le regole.
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
-  quiz: ['Quiz e parole', ['nomi', 'raffica', 'rovescio', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
+  quiz: ['Quiz e parole', ['nomi', 'raffica', 'lettere', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'russa']],
+  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'russa', 'rovescio']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli', 'roulette', 'sicbo']],
   carte: ['Carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
@@ -22,6 +22,7 @@ const FRASI_G = {
   completa: 'Finite la frase, poi indovinate chi ha scritto cosa',
   lati: 'Due scelte assurde: da che parte state?',
   nomi: 'Esce una lettera: una parola per categoria, prima degli altri',
+  lettere: 'Una parola nascosta: i colori dicono quali lettere ci sono',
   trivia: 'Domande a raffica: quattro risposte, pochi secondi',
   raffica: 'Scegliete una categoria: otto domande in un minuto, uno legge',
   rovescio: 'Domande facili: vince chi le sbaglia tutte, di fila',
@@ -84,6 +85,7 @@ const DURATE = {
   completa: 15,
   lati: 10,
   nomi: 20,
+  lettere: 5,
   trivia: 10,
   raffica: 15,
   rovescio: 15,
@@ -161,7 +163,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu impostore sintonia nomi mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

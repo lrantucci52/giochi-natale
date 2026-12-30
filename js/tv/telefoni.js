@@ -118,6 +118,7 @@ const Tel = {
       // il disegno e la lancetta di Sintonia sono un fiume di messaggi: non passano dal salvataggio e non ridisegnano la pagina
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
       if (m.t === 're') return Reazioni.arriva(o.id, m);
+      if (m.t === 'let') return letViva(o.id, m);
       if (m.t === 'lan') return Lancetta.arriva(o.id, m);
       if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {
@@ -286,6 +287,8 @@ const Tel = {
       const s = Tel.schermo(tid);
       // si accettano solo i comandi che quel telefono sta mostrando in questo momento
       if (s.k === m.k && tastiDi(s).some(b => b[0] === m.a && b[1] === m.v)) {
+        // «Fermiamola qui» dice anche dove l'ha lasciata chi lo tocca: l'ultimo movimento può essersi perso
+        if (m.a === 'sinConf' && m.lan) Lancetta.arriva(tid, { ...m.lan, k: m.k });
         ACT[m.a](m.v);
         passaggio(m.a);
       }

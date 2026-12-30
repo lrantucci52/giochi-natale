@@ -87,7 +87,8 @@ const provaVota = (R, b) => {
 };
 // «Dai un’occhiata»: finché non ci sono due persone si guarda e basta. In ogni pagina la stessa fascia lo dice e porta
 // ad aggiungere i giocatori: da lì si comincia davvero, senza azzerare niente.
-const occhiata = () => veri().length < 2 && S.view !== 'entra';
+// Chi è da solo in un gioco che si può fare da soli non sta guardando: gioca
+const occhiata = () => veri().length < (S.view === 'game' && G[S.R?.g]?.min === 1 ? 1 : 2) && S.view !== 'entra';
 const occhioView = () =>
   occhiata()
     ? `${ico('eye')}<p><b>State solo guardando</b><span>${veri().length ? 'Manca almeno un’altra persona: per ora niente punti' : 'Provate quello che volete, i punti non contano'}</span></p>${btn('inizia', ico('user-plus') + 'Giocate davvero')}`
