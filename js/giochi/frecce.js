@@ -85,10 +85,12 @@ const freTira = (R, x, y) => {
   freArriva(R);
 };
 // la freccetta è in volo: quando si è piantata, e si è avuto il tempo di vederla, si fanno i conti
+let frePronta = ''; // la mossa per cui l'attesa è già partita
 const freArriva = R => {
   const n = R.mosse,
     { volo, dopo } = freTempi();
   R.quando = Date.now();
+  frePronta = `${R.id}.${n}`;
   traPoco(
     R,
     volo + dopo,
@@ -112,6 +114,7 @@ const frePiantata = R => {
   } else st.p += e.z;
   if (!e.fine && R.f.length < 3) {
     R.s = 'tira';
+    R.fx = null; // dalla TV il mirino riparte da capo
     return;
   }
   const tot = somma(R.f.map(x => x.z));
@@ -126,6 +129,7 @@ const frePiantata = R => {
 const freAvanti = R => {
   const n = R.mosse;
   R.quando = Date.now();
+  frePronta = `${R.id}.${n}`;
   traPoco(
     R,
     R.sb ? 3000 : 2300,
@@ -284,17 +288,25 @@ const freFineV = R => {
     su = l => (R.vince.includes(l) ? 1e6 : 0) + (freZero(R.m) ? -R.pt[l] : R.pt[l]);
   L.sort((a, b) => su(b) - su(a));
   const uno = L.length < 2,
-    st = R.st[L[0]];
+    st = R.st[L[0]],
+    zero = freZero(R.m),
+    faccia = l => `<b role="rowheader">${freFacce(l)}<span>${N(l)}</span></b><b role="cell">${R.pt[l]}</b>`,
+    // in tanti restano nome e punti, su due o tre colonne da leggere dall'alto in basso
+    c = L.length > 18 ? 3 : 2,
+    tabella =
+      L.length > 8
+        ? `<div class="frefine tanti" style="--c:${c};--r:${Math.ceil(L.length / c)}">${L.map(l => `<div class="${R.vince.includes(l) ? 'primo' : ''}">${faccia(l)}</div>`).join('')}</div>${mid(zero ? 'Il numero sono i punti che mancavano' : 'Il numero sono i punti fatti', 'mu')}`
+        : `<div class="frefine" role="table"><div role="row"><span></span><span role="columnheader">${zero ? 'Mancavano' : 'Punti'}</span><span role="columnheader">Media</span><span role="columnheader">Miglior turno</span></div>${L.map(
+            l =>
+              `<div role="row" class="${R.vince.includes(l) ? 'primo' : ''}">${faccia(l)}<i role="cell">${freMedia(R.st[l])}</i><i role="cell">${R.st[l]?.top || 0}</i></div>`,
+          ).join('')}</div>${mid('La media è quanti punti a turno, cioè ogni tre freccette', 'mu')}`;
   return `${
     uno
       ? R.vince.length && freZero(R.m)
         ? big(`Chiuso in ${st?.d || 0} freccette`)
         : big(R.m === 'cricket' ? (R.vince.length ? `Tutto chiuso in ${st?.d || 0} freccette` : 'Partita chiusa') : R.m === 'punti' ? punti(R.pt[L[0]]) : 'Partita chiusa')
       : big(`${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)
-  }<div class="frefine ${L.length > 8 ? 'due2' : ''}" role="table"><div role="row"><span></span><span role="columnheader">${{ punti: 'Punti', cricket: 'Punti' }[R.m] || 'Mancavano'}</span><span role="columnheader">Media</span><span role="columnheader">Miglior turno</span></div>${L.map(
-    l =>
-      `<div role="row" class="${R.vince.includes(l) ? 'primo' : ''}"><b role="rowheader">${freFacce(l)}<span>${N(l)}</span></b><b role="cell">${R.pt[l]}</b><i role="cell">${freMedia(R.st[l])}</i><i role="cell">${R.st[l]?.top || 0}</i></div>`,
-  ).join('')}</div>${mid('La media è quanti punti a turno, cioè ogni tre freccette', 'mu')}${sorsoView(R, freUltimi(R))}${again(uno ? 'Un’altra partita' : 'Altra partita')}`;
+  }${tabella}${sorsoView(R, freUltimi(R))}${again(uno ? 'Un’altra partita' : 'Altra partita')}`;
 };
 
 G.frecce = {
@@ -451,11 +463,10 @@ G.frecce = {
   },
   dopo: R => {
     Pedana.monta(R);
-    // ricaricata con la freccetta in aria, o tra un turno e l'altro: nessuno manderebbe più avanti
-    if (Date.now() - (R.quando || 0) > 7000 && !inPausa()) {
-      if (R.s === 'vola') freArriva(R);
-      else if (R.s === 'turno') freAvanti(R);
-    }
+    // la TV si è ricaricata con la freccetta in aria, o tra un turno e l'altro: l'attesa va fatta ripartire
+    if (frePronta === `${R.id}.${R.mosse}`) return;
+    if (R.s === 'vola') freArriva(R);
+    else if (R.s === 'turno') freAvanti(R);
   },
   suo: R => (R.s === 'tira' ? [[R.ps[0], 'freF', 'freS freC']] : []),
   fa: R => (R.s === 'tira' ? 'tira' : 'va avanti'),
@@ -575,6 +586,7 @@ Object.assign(ACT, {
     if (R.s !== 'leg' || +v !== R.mosse) return;
     // comincia chi viene dopo, a turno
     const V = freVivi(R);
+    if (!V.length) return;
     let t = R.da;
     do t = (t + 1) % R.sq.length;
     while (!V.includes(R.sq[t]));
