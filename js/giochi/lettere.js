@@ -1,6 +1,7 @@
 // Gioco: Indovina la parola. Si trova la parola nascosta con gli indizi delle lettere. Per divertirsi: non dà punti.
 // Come è fatto un gioco: vedi js/tv/partita.js. Colori e tastiera: js/comune/lettere.js. Parole da trovare: js/testi/lettere.js.
-// Due modi (S.lett.m): 'insieme', una griglia sulla TV e un tentativo a testa; 'ognuno', la stessa parola per tutti, ognuno sul suo telefono.
+// Tre modi (S.lett.m): 'insieme', una griglia sulla TV e un tentativo a testa; 'liberi' (R.lib), la stessa griglia ma senza turni: scrive chi vuole,
+// ognuno sul suo telefono, e vale la prima parola inviata; 'ognuno', la stessa parola per tutti, ognuno la sua griglia sul telefono.
 // R.s: gioco, gira (si scoprono le lettere dell'ultima parola), fine. R.w la parola, R.n quante lettere, R.t quanti tentativi, R.q quale parola.
 // Insieme: R.ps chi scrive, R.r le parole provate, R.chi di chi sono (il numero della persona), R.scr quello che si sta scrivendo.
 // Ognuno: R.tab { chi: parole provate }. R.no { chi: [quante volte, perché, parola] } l'ultima parola non accettata ('tv' se scritta lì).
@@ -47,7 +48,7 @@ const letPesca = n => {
   S.used[k].push(i);
   return VOCABOLI[n][i];
 };
-const letInsieme = () => S.lett.m === 'insieme' || !anyTel();
+const letInsieme = () => S.lett.m !== 'ognuno' || !anyTel();
 const letRighe = (R, id) => (R.ins ? R.r : R.tab[id] || []).map(w => [w, Lettere.colora(w, R.w)]);
 const letTrovata = (R, L) => L.at(-1) === R.w;
 const letFatto = (R, id) => letTrovata(R, R.tab[id] || []) || R.tab[id]?.length >= R.t;
@@ -59,8 +60,8 @@ const letMano = R => {
   return !S.soloPc && a && tel(a) && here().some(p => p.id === a) ? a : null;
 };
 const letTocca = R => {
-  R.ps = here().length ? draw('lettere', 1) : [];
-  R.scr = '';
+  R.ps = here().length && !R.lib ? draw('lettere', 1) : [];
+  if (!R.lib) R.scr = ''; // senza turni qualcuno può essere a metà parola
   R.no = {};
 };
 const letNuova = R => {
@@ -83,7 +84,7 @@ const letFine = R => {
 const letProva = (R, da, v) => {
   if (R.s !== 'gioco') return;
   const w = Lettere.pulita(v, R.n),
-    chi = R.ins ? 'tv' : da,
+    chi = R.ins && !R.lib ? 'tv' : da,
     L = R.ins ? R.r : (R.tab[da] ||= []),
     prima = R.no[chi],
     no =
@@ -97,7 +98,7 @@ const letProva = (R, da, v) => {
   R.mosse++;
   if (no) {
     R.no[chi] = [(prima?.[0] || 0) + 1, no, w];
-    if (R.ins) {
+    if (chi === 'tv') {
       R.scr = w;
       beep(180, 0.18, 'square', 0.1);
     }
@@ -113,8 +114,9 @@ const letProva = (R, da, v) => {
     else if (fatti > G.length / 2 && !R.end && R.rest == null) clock(120);
     return;
   }
-  R.chi.push(+R.ps[0].slice(1));
-  R.scr = '';
+  // senza turni, scritta sulla TV: non si sa da chi
+  R.chi.push(R.lib ? (da === 'tv' ? 0 : +da.slice(1)) : +R.ps[0].slice(1));
+  if (!R.lib || da === 'tv' || R.scr === w) R.scr = '';
   R.s = 'gira';
   [...Lettere.colora(w, R.w)].forEach((c, i) =>
     beep({ v: 784, g: 587, n: 262 }[c], 0.16, 'triangle', 0.22, i * Lettere.GIRO + 0.2),
@@ -175,10 +177,11 @@ const letMisura = R =>
 const letLato = R => {
   if (R.s === 'fine')
     return letTrovata(R, R.r)
-      ? `${big('Trovata!')}${mid(R.r.length === 1 ? 'Al primo colpo.' : `Al tentativo ${R.r.length} di ${R.t}. L’ha chiusa <b>${N('p' + R.chi.at(-1))}</b>.`)}${letConto(R)}${letAncora()}`
+      ? `${big('Trovata!')}${mid(R.r.length === 1 ? 'Al primo colpo.' : `Al tentativo ${R.r.length} di ${R.t}. ${P('p' + R.chi.at(-1)) ? ` L’ha chiusa <b>${N('p' + R.chi.at(-1))}</b>.` : ''}`)}${letConto(R)}${letAncora()}`
       : `${mid('La parola era', 'mu')}${letSoluzione(R)}${letConto(R)}${letAncora()}`;
   const no = R.s === 'gioco' && R.no.tv;
-  return `${R.ps[0] ? `<div class="letchi">${av(R.ps[0])}<p>${N(R.ps[0])}<small>${R.s === 'gira' ? 'ha scritto la parola' : `tentativo ${R.r.length + 1} di ${R.t}`}</small></p></div>` : ''}${letTastiera(R)}<p class="mid letdice" role="status">${no ? no[1] : ''}</p>${R.s === 'gioco' && here().length > 1 ? `<div class="row">${altro(btn('letS', 'Scrive un altro', 'sm'), btn('letF', 'Dite la parola', 'sm'))}</div>` : ''}`;
+  const ult = R.lib && R.s === 'gira' && P('p' + R.chi.at(-1)) ? 'p' + R.chi.at(-1) : R.ps[0];
+  return `${R.lib && !ult ? `<div class="letchi"><p>Scrive chi vuole<small>tentativo ${R.r.length + (R.s === 'gioco' ? 1 : 0)} di ${R.t}</small></p></div>` : ult ? `<div class="letchi">${av(ult)}<p>${N(ult)}<small>${R.s === 'gira' ? 'ha scritto la parola' : `tentativo ${R.r.length + 1} di ${R.t}`}</small></p></div>` : ''}${letTastiera(R)}<p class="mid letdice" role="status">${no ? no[1] : ''}</p>${R.s === 'gioco' && here().length > 1 ? `<div class="row">${altro(R.lib ? '' : btn('letS', 'Scrive un altro', 'sm'), btn('letF', 'Dite la parola', 'sm'))}</div>` : ''}`;
 };
 // quante griglie per fila e quanto grandi, in rem, perché stiano tutte nello schermo: si prova ogni numero di file e si tiene la più grande
 const letPosti = (R, quanti, sopra) => {
@@ -227,7 +230,7 @@ G.lettere = {
   stessa: { gira: 'gioco', fine: 'gioco' },
   how: [
     'C’è una parola nascosta. Se ne prova una e ogni lettera si colora: verde è al posto giusto, gialla c’è ma va spostata, grigia non c’è.',
-    'Insieme si scrive un tentativo a testa, e gli altri aiutano. Oppure ognuno cerca la stessa parola sul suo telefono.',
+    'Insieme si scrive a turno, o quando si vuole. Oppure ognuno cerca la stessa parola sul suo telefono.',
     'È per divertirsi: niente punti.',
   ],
   opz: () => [
@@ -245,17 +248,20 @@ G.lettere = {
     [
       'Come si gioca',
       letInsieme()
-        ? S.lett.m === 'insieme'
-          ? 'Una parola sola sulla TV, un tentativo a testa'
-          : 'Senza telefoni si gioca insieme sulla TV'
+        ? {
+            insieme: 'Una parola sola sulla TV, un tentativo a testa',
+            liberi: 'Una parola sola sulla TV: scrive chi vuole, senza turni',
+            ognuno: 'Senza telefoni si gioca insieme sulla TV',
+          }[S.lett.m]
         : 'La stessa parola per tutti, ognuno sul suo telefono',
       seg(
         'letM',
         [
-          ['insieme', 'Tutti insieme'],
+          ['insieme', 'A turno'],
+          ['liberi', 'Tutti insieme'],
           ['ognuno', 'Ognuno per sé'],
         ],
-        letInsieme() ? 'insieme' : 'ognuno',
+        letInsieme() ? (S.lett.m === 'liberi' ? 'liberi' : 'insieme') : 'ognuno',
       ),
     ],
     [
@@ -284,6 +290,7 @@ G.lettere = {
     Vocabolario.prendi(S.lett.n);
     Object.assign(R, {
       ins: letInsieme() ? 1 : 0,
+      lib: S.lett.m === 'liberi' ? 1 : 0,
       n: S.lett.n,
       t: S.lett.t,
       ob: S.lett.o,
@@ -310,29 +317,36 @@ G.lettere = {
   tel: (R, id) => {
     const fine = R.s === 'fine',
       r = letRighe(R, id),
-      io = R.ins ? R.s === 'gioco' && letMano(R) === id : !fine && !letFatto(R, id),
-      no = R.no[R.ins ? 'tv' : id],
+      io = R.lib ? !fine : R.ins ? R.s === 'gioco' && letMano(R) === id : !fine && !letFatto(R, id),
+      no = R.no[R.ins && !R.lib ? 'tv' : id],
       trovata = letTrovata(R, R.ins ? R.r : R.tab[id] || []);
     if (!R.ins && !fine && !tel(id)) return null;
     const primo = !R.ins && fine && letGiocano(R).sort((a, b) => R.tab[a.id]?.length - R.tab[b.id]?.length || 0)[0]?.id;
+    // chi ha il tasto per un'altra parola: chi scriveva, chi l'ha chiusa o chi ha fatto prima
+    const chiuso = R.lib && tel('p' + R.chi.at(-1)) ? 'p' + R.chi.at(-1) : Comando.admin(),
+      altra = R.lib ? chiuso : R.ins ? R.ps[0] : primo;
     return {
       v: 'lettere',
-      k: `le${R.id}.${R.q}.${R.ins ? R.mosse : `${r.length}.${no?.[0] || 0}.${fine ? 'f' : ''}`}`,
+      k: `le${R.id}.${R.q}.${R.lib ? `${R.r.length}.${no?.[0] || 0}.${R.s}` : R.ins ? R.mosse : `${r.length}.${no?.[0] || 0}.${fine ? 'f' : ''}`}`,
       p: `${R.id}.${R.q}`, // la partita: la griglia e quello che si sta scrivendo restano finché non cambia
       n: R.n,
       r,
       ri: R.t,
-      ins: R.ins || undefined,
+      ins: (R.ins && !R.lib) || undefined,
+      col: R.lib || undefined, // senza turni: quello che si sta scrivendo resta anche se arriva la parola di un altro
+      gi: (R.lib && R.s === 'gira') || undefined,
       io: io ? 1 : 0,
-      tu: io && R.ins ? 1 : undefined,
-      lib: R.ins && io ? undefined : 1,
+      tu: io && R.ins && !R.lib ? 1 : undefined,
+      lib: R.ins && io && !R.lib ? undefined : 1,
       w: fine ? R.w : undefined,
       no: io && no ? no : undefined,
       t: fine
         ? trovata
           ? 'Trovata!'
           : 'La parola era'
-        : R.ins
+        : R.lib
+          ? 'Scrive chi vuole'
+          : R.ins
           ? io
             ? R.ps[0] === id
               ? 'Tocca a te'
@@ -349,19 +363,21 @@ G.lettere = {
               : 'Trova la parola',
       s: fine
         ? ''
-        : R.ins
+        : R.lib
+          ? 'Vale la prima parola inviata.'
+          : R.ins
           ? io
             ? ''
             : 'Aiutate a voce.'
           : letFatto(R, id)
             ? 'Aspetta gli altri: la parola si scopre alla fine.'
             : '',
-      ...(fine && (R.ins ? R.ps[0] : primo) === id ? { b: [['letA', '', 'Un’altra parola', 'pri']] } : {}),
+      ...(fine && altra === id ? { b: [['letA', '', 'Un’altra parola', 'pri']] } : {}),
     };
   },
   voto: (R, id, k, v) => {
     if (G.lettere.tel(R, id)?.k !== k || typeof v !== 'string') return;
-    if (R.ins ? letMano(R) === id : !letFatto(R, id)) letProva(R, id, v);
+    if (R.lib ? R.s === 'gioco' : R.ins ? letMano(R) === id : !letFatto(R, id)) letProva(R, id, v);
   },
   // il telefono di chi scriveva non c'è più: scrive chi c'è, dalla TV o da chi comanda
   uscito: (R, via) => {
@@ -369,7 +385,7 @@ G.lettere = {
       S.view = 'home';
       S.R = null;
     } else if (R.ins) {
-      if (R.s === 'gioco' && (!R.ps[0] || via(R.ps[0]))) {
+      if (!R.lib && R.s === 'gioco' && (!R.ps[0] || via(R.ps[0]))) {
         letTocca(R);
         R.mosse++;
       }
@@ -381,7 +397,7 @@ G.lettere = {
 const letViva = (tid, m) => {
   const R = S.view === 'game' && S.R,
     id = S.phones[tid]?.pid;
-  if (!R || R.g !== 'lettere' || !R.ins || R.s !== 'gioco' || !P(id) || letMano(R) !== id || inPausa()) return;
+  if (!R || R.g !== 'lettere' || !R.ins || R.lib || R.s !== 'gioco' || !P(id) || letMano(R) !== id || inPausa()) return;
   if (G.lettere.tel(R, id).k !== m.k) return;
   const prima = R.scr;
   R.scr = Lettere.pulita(m.v, R.n);

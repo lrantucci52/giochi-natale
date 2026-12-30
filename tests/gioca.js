@@ -657,6 +657,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       if (st.s === 'gira') return (await p.clock.runFor(700), 'attesa');
       if (!has('letI').length && (await p.evaluate(() => !S.R.ins))) await p.clock.runFor(400);
       if (!has('letI').length) return Math.random() < 0.02 ? void (await click('letF')) : (await att(250), 'attesa');
+      if (NT && Math.random() < 0.7 && (await p.evaluate(() => S.R.lib))) return (await att(250), 'attesa');
       const w = await p.evaluate(() => {
         const R = S.R,
           L = letRighe(R),

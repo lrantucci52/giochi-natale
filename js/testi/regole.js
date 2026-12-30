@@ -1621,6 +1621,11 @@ REGOLE.lettere = {
       'Una parola rifiutata non consuma il tentativo.',
     ]],
     ['Tutti insieme', [
+      'Una parola sola per tutti, senza turni. Chi ha un’idea la scrive sul suo telefono e la invia.',
+      'Vale la prima che arriva, e i tentativi sono di tutti. Chi stava scrivendo non perde niente: vede i colori nuovi e decide se inviare la sua.',
+      'Chi non ha il telefono scrive sulla TV.',
+    ]],
+    ['A turno', [
       'A ogni tentativo tocca a uno. Scrive dal suo telefono, e gli altri possono suggerire.',
       'Per chi non ha il telefono si scrive sulla TV, o dal telefono di chi comanda.',
       'Con i tre puntini fate scrivere un altro, o chiudete e scoprite la parola.',
@@ -1636,10 +1641,10 @@ REGOLE.lettere = {
   ],
   scelte: [
     { t: 'Quante lettere', s: 'Più la parola è lunga, più indizi dà ogni tentativo.', o: [['4', 'corta, ma ce ne sono tante simili'], ['5', 'la misura di sempre'], ['6', 'un po’ più lunga'], ['7', 'lunga'], ['8', 'per chi ama le parole']] },
-    { t: 'Come si gioca', o: [['Tutti insieme', 'una parola sola sulla TV, un tentativo a testa'], ['Ognuno per sé', 'la stessa parola, ognuno sul suo telefono']] },
+    { t: 'Come si gioca', o: [['A turno', 'una parola sola sulla TV, un tentativo a testa'], ['Tutti insieme', 'una parola sola sulla TV: scrive chi vuole, senza turni'], ['Ognuno per sé', 'la stessa parola, ognuno sul suo telefono']] },
     { t: 'Tentativi', o: [['5', 'uno in meno del solito'], ['6', 'quelli di sempre'], ['8', 'con più calma']] },
     { t: 'Indizi', o: [['Liberi', 'si può provare qualsiasi parola'], ['Obbligatori', 'le lettere verdi restano al loro posto e le gialle vanno usate, in ogni tentativo dopo']] },
   ],
-  nostre: ['La lunghezza a scelta, il gioco tutti insieme e gli ultimi 2 minuti in «Ognuno per sé».'],
+  nostre: ['La lunghezza a scelta, il gioco insieme, a turno o senza turni, e gli ultimi 2 minuti in «Ognuno per sé».'],
   fonte: ['Wordle, le regole', 'https://en.wikipedia.org/wiki/Wordle'],
 };
