@@ -8,6 +8,7 @@
 // SCOMPIGLIO=1: in ogni momento qualcuno entra, va in pausa, si toglie, cambia squadra, tocca due volte, ricarica la TV o un telefono.
 // MEMORIA=1: dopo ogni gioco scrive la memoria usata dalla TV e da un telefono, e quanto pesa la serata salvata.
 // ALC=1: la Roulette nel modo «Alcolica».
+// AVANTI=1: dove il tasto per andare avanti è nascosto o meno visibile di altro (avanti.js).
 // SPAZI=1: ogni schermata resta uguale anche sui browser senza lo spazio tra gli elementi (spazi.js).
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
@@ -124,6 +125,18 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     if (process.env.SPAZI) await spazi(p, 'TV ' + k);
+    if (process.env.AVANTI) {
+      const A = require('./avanti');
+      for (const x of await p.evaluate(A.TV)) console.log('  avanti TV', k, x);
+      await att(250);
+      const a = await p.evaluate(() => name(Comando.admin())),
+        f = tel.find(x => x.nome === a),
+        x = f && (await f.evaluate(A.TEL));
+      // chi sta scrivendo o votando non lo vede, finché non ha finito: lo trova in «Comandi»
+      if (x?.doppio || (x?.p.length && !x.qui && x.my !== 'null' && x.v !== 'nomi'))
+        console.log('  avanti telefono', k, JSON.stringify(x));
+      else if (x?.sotto > 0) console.log('  avanti telefono sotto', k, x.sotto, JSON.stringify(x));
+    }
     const i = Math.floor(Math.random() * Math.max(1, tel.length));
     if (tel[i] && !visti.has('t' + k)) {
       visti.add('t' + k);
@@ -700,6 +713,16 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       const x = R(has('rafX'));
       if (x) return void (await click(x[0], x[1]));
     }
+    // Freccette: chi ha il telefono lancia da lì; dalla TV il mirino scorre e si ferma due volte
+    if (g === 'frecce' && st.s !== 'fine') {
+      if (st.s === 'vola' || st.s === 'turno') return (await p.clock.runFor(st.s === 'vola' ? 1750 : 3100), 'attesa');
+      if (st.s === 'tira' && Math.random() < 0.004 && has('freC').length) return void (await click('freC'));
+      if (st.s === 'tira' && !has('freF').length) return (await att(120), 'attesa');
+      if (st.s === 'tira') {
+        await p.clock.runFor(200 + Math.floor(Math.random() * 2500));
+        return void (await click('freF'));
+      }
+    }
     // Sintonia: chi ha il telefono fa da lì; ogni tanto si va avanti dal computer
     if (g === 'sintonia' && [1, 2, 3, 4, 5].includes(st.s)) {
       if (NT && Math.random() < 0.7) return (await att(250), 'attesa');
@@ -1035,7 +1058,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           }
           if (
             ++fermo >
-            ({ nomi: 240, oca: 240, lettere: 200, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)
+            ({ nomi: 240, oca: 240, frecce: 200, lettere: 200, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)
           ) {
             for (const [i, f] of tel.entries()) {
               // uno per riquadro, se sul telefono sono in più d’uno

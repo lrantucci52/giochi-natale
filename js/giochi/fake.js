@@ -62,6 +62,7 @@ const fakAvanti = R => {
     o: fakTre(R) ? mix([0, 1, 2]) : fakNotizie(R)[0].v ? [0, 1] : [1, 0],
     v: {},
     sel: [],
+    voce: [],
     presi: {},
     art: 0,
     s: 'dom',
@@ -242,7 +243,7 @@ G.fake = {
           }`;
     return `${testa}${corpo}${
       ris
-        ? `${R.bravi.length > 8 && fakVoce(R).length ? mid(`In <b>${R.bravi.length}</b> l’hanno indovinata dal telefono`) : R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
+        ? `${R.bravi.length > 8 && fakVoce(R).length ? mid(`In <b>${R.bravi.length}</b> l’hanno indovinata dal telefono`) : R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? (fakVoce(R).length ? 'Dai telefoni ci sono cascati tutti' : 'Ci sono cascati tutti') : 'Non ha risposto nessuno') : ''}${
             fakVoce(R).length ? `${mid('Chi l’ha indovinata a voce?', 'mu')}${pick(fakVoce(R))}` : ''
           }<div class="row avanti">${btn('fakA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri')}${altro(
             L.some(d => d.u)
@@ -283,13 +284,12 @@ G.fake = {
         ? {}
         : {
             giu: R.giu,
-            es: R.voce?.includes(id)
-              ? 'Hai risposto a voce'
-              : !(id in R.v)
-                ? 'Non hai risposto'
-                : R.v[id] === R.giu
-                  ? `Giusta! +${R.presi[id]}, sei a ${R.pt[id]}`
-                  : 'Sbagliata',
+            es: !(id in R.v)
+              ? 'Non hai risposto'
+              : R.v[id] === R.giu
+                ? `Giusta! +${R.presi[id]}, sei a ${R.pt[id]}`
+                : 'Sbagliata',
+            ...detteAVoce(R, id, R.sel.includes(id)),
             sp: fakSpiega(L[0]),
             link: ordine.flatMap((d, k) =>
               d.u ? [[(d.v ? 'Leggi l’articolo' : 'Leggi la smentita') + (tre ? ' ' + 'ABC'[k] : ''), d.u, d.da]] : [],

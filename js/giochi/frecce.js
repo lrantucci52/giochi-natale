@@ -7,7 +7,8 @@
 // R.leg le partite vinte, R.serve quante ne servono; R.st { lato: freccette, punti, turno migliore } di tutta la sfida.
 // R.s: 'tira', 'vola' (la freccetta è in aria, i conti si fanno quando arriva), 'turno' (finito il turno), 'leg' (vinta una partita), 'fine'.
 const FRE_CR = [20, 19, 18, 17, 16, 15, 25],
-  freV = k => sceltaT('frecce', k),
+  // i numeri scelti a mano arrivano come numeri: la partita («301») resta sempre una scritta
+  freV = k => (k === 'm' ? String(sceltaT('frecce', k)) : sceltaT('frecce', k)),
   freZero = m => m === '301' || m === '501',
   // in meno di quattro le squadre non si possono fare
   freSq = () => +freV('sq') === 1 && veri().filter(p => !p.off).length > 3,
@@ -139,7 +140,7 @@ const freTesta = (R, L) => {
 };
 const freProssimo = R => {
   const l = freLato(R),
-    V = freVivi(R);
+    V = freVivi(R); // chi se n’è andato non può vincere
   if (!V.length) return;
   R.fatti.push(l);
   // il prossimo del giro tra quelli che possono tirare
@@ -155,15 +156,12 @@ const freProssimo = R => {
   if (giro) {
     R.giro++;
     if (R.m === 'punti' && (R.spa || R.giro > R.giri)) {
-      const L = freTesta(R, R.spa ? R.sq.filter(x => R.spa.includes(x)) : R.sq);
+      const L = freTesta(R, R.spa ? V.filter(x => R.spa.includes(x)) : V);
       if (L.length < 2) return freFine(R, L);
       // pari in testa: un turno in più, solo per loro
       R.spa = L;
       t = R.da;
-      while (!L.includes(R.sq[t]) || !V.includes(R.sq[t])) {
-        t = (t + 1) % n;
-        if (t === R.da) return freFine(R, L); // se ne sono andati
-      }
+      while (!L.includes(R.sq[t])) t = (t + 1) % n;
     }
   }
   freTurno(R, t);
@@ -348,7 +346,7 @@ G.frecce = {
         'Partita',
         {
           punti: 'Pochi turni a testa, vince chi fa più punti',
-          301: 'Da 301 a zero: la metà della partita ufficiale',
+          301: 'Da 301 a zero: più breve di quella ufficiale',
           501: 'Da 501 a zero: la partita ufficiale',
           cricket: 'Si chiudono i numeri dal 20 al 15 e il centro',
         }[m],
@@ -423,7 +421,7 @@ G.frecce = {
   init: R => {
     const sq = freSq() && pronte().length > 1 ? pronte().map(t => t.id) : here().map(p => p.id);
     Object.assign(R, {
-      m: String(freV('m')),
+      m: freV('m'),
       dop: +freV('dop'),
       ent: freZero(freV('m')) ? +freV('ent') : 0,
       giri: +freV('giri'),
@@ -587,12 +585,13 @@ Object.assign(ACT, {
     if (R.s !== 'tira') return;
     if (R.sq.length < 2) return freFine(R, []);
     // conta prima chi ha vinto più partite
-    const m = Math.max(...R.sq.map(l => R.leg[l] || 0));
+    const V = freVivi(R),
+      m = Math.max(...V.map(l => R.leg[l] || 0));
     freFine(
       R,
       freTesta(
         R,
-        R.sq.filter(l => (R.leg[l] || 0) === m),
+        V.filter(l => (R.leg[l] || 0) === m),
       ),
     );
   },

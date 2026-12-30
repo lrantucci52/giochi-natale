@@ -494,7 +494,9 @@ const V = {
   },
   // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta. vf: due sole, vera o fake; sp che cosa è successo, link gli articoli
   quiz: s => [
-    s.giu == null ? null : el('p', { class: `verd ${s.my === s.giu ? 'si' : 'no'}`, role: 'status' }, s.es),
+    s.giu == null
+      ? null
+      : el('p', { class: `verd ${(s.vo ?? s.my === s.giu) ? 'si' : s.vo === 0 ? '' : 'no'}`, role: 'status' }, s.es),
     el('h1', { class: 'dom', dir: 'auto' }, s.t),
     el(
       'div',

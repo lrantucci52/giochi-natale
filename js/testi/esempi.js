@@ -39,6 +39,7 @@ const ESEMPI = {
  "tabu": "La parola è Suocera. Vietate: moglie, marito, madre, nuora, matrimonio. “Viene a pranzo la domenica e critica come cucini.” Indovinata: 1 punto a voi. Se dici “moglie” è Taboo: 1 punto agli altri.",
  "sintonia": "La coppia è «Da pigri» e «Da iperattivi», il bersaglio è un po’ a sinistra. Anna dà l’indizio «Ascensore». La squadra ferma la lancetta accanto al centro: 3 punti. Gli altri dicono «a sinistra», ed è giusto: 1 punto.",
  "lettere": "La parola nascosta è SCALA. Anna prova CARTA: la C diventa gialla, la prima A gialla, l’ultima A verde, R e T grigie. Luca prova SCUSA: S, C e A finale verdi.",
+ "frecce": "Ad Anna mancano 50. Mira al 18 e lo prende: ne restano 32, cioè il doppio 16. La seconda freccetta è nel 16 semplice: ne restano 16, il doppio 8. La terza è nel doppio 8: zero esatto, ha vinto.",
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "schedina": "Marta gioca 1 a quota 2,10 e X a quota 3,40: la schedina è a 7,14. Le azzecca tutte e due: 71 punti. Luca ne ha messe quattro e ne sbaglia una: zero.",
  "sicbo": "Marta mette 20 su Grande e 10 sul doppio 5. Esce 5, 5 e 3: la somma è 13, quindi Grande ne fa vincere 20 e il doppio 110.",

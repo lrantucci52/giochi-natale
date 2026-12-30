@@ -2122,6 +2122,14 @@ body.velato::after {
 .riganum .si b {
   color: var(--gn);
 }
+/* «Senza superare»: chi è andato oltre */
+.riganum .oltre,
+.chip.oltre {
+  opacity: 0.55;
+}
+.riganum .oltre b {
+  text-decoration: line-through;
+}
 .riganum .qui > b {
   margin-top: 0.75rem;
   padding: 0.35rem 1rem;

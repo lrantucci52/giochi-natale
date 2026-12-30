@@ -42,6 +42,7 @@ js/comune/             quello che serve sia alla TV sia al telefono
   ruotone              spicchi, bonus e vincite del Ruotone, e il disegno della ruota
   sicbo                i 52 posti del tavolo, quando vincono e quanto pagano
   slot                 simboli, rulli e vincite: gli stessi conti sulla TV e sul telefono
+  bersaglio            le Freccette: misure ufficiali, quanto vale ogni punto, dove arriva un lancio, e il disegno di bersaglio e freccette
   revolver             la rivoltella della Roulette russa: lo stesso disegno sulla TV e sul telefono
 guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
 js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti; guida le frasi sotto le immagini
@@ -121,11 +122,13 @@ TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo 
                                              VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro;
                                              COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica;
                                              SCOMPIGLIO=1 gente che entra, esce, ricarica e tocca due volte; MEMORIA=1 quanto pesa la serata;
-                                             SPAZI=1 finge un browser prima del 2020, senza gli spazi di «gap»: ogni cosa deve restare al suo posto)
+                                             SPAZI=1 finge un browser prima del 2020, senza gli spazi di «gap»: ogni cosa deve restare al suo posto.
+                                             AVANTI=1 cerca dove il tasto per andare avanti è nascosto o meno visibile di altro, in TV e sul telefono di chi comanda)
 node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone
 G=meme node tests/guida.js                   rifà le foto della guida di un gioco (in tests/out/guida); poi `G=meme node tests/guida.js salva`. I cavalli da soli
+node tests/mostrato.js                       quello che si vede è quello che si riceve: risposte a voce, pari, posto e premio, aiuti delle carte, «Avanti» sul telefono
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota
 node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna
@@ -167,6 +170,7 @@ node tests/slot.js                            Slot: tutti gli 8000 risultati pos
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,coperto,telefoni,misure)
 node tests/lettere.js                        Indovina la parola: lettere doppie, tastiera, telecomando, telefoni, chi se ne va, misure (SOLO=regole,gioco,misure)
+node tests/frecce.js                         Freccette: valore di ogni punto del bersaglio, regole rifatte a parte, lancio dal telefono, senza telefoni, chi se ne va, misure (SOLO=bersaglio,regole,telefono,senza,misure)
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/quiz-tempo.js                     Otto al volo e Tutto sbagliato: domande, passo, correzioni, parità, chi legge se ne va, 800 partite rifatte a parte
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole

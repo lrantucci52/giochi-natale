@@ -143,6 +143,14 @@ const MOMENTI = {
     [`R.s===3&&R.lan===1405&&/pioggia/.test(R.ind)`, `schermo.f==='muove'`],
     [`R.s===6&&R.esito.v===3&&/pioggia/.test(R.ind)`, null],
   ],
+  frecce: [
+    [
+      `R.s==='tira'&&R.f.length===1&&R.f[0].p>15&&R.giro>1`,
+      `schermo.v==='frecce'&&schermo.f==='tira'&&schermo.fr.length===1`,
+      `Lancio.va(...Bersaglio.mira(20,3))`,
+    ],
+    [`R.s==='turno'&&R.f.every(d=>d.n)&&R.f.some(d=>d.m===3)`, null],
+  ],
   lettere: [
     [
       `R.s==='gioco'&&(R.w==='scala'||(R.w='scala',R.r=['carta','scusa'],R.chi=[1,2].map(i=>+S.people[i].id.slice(1)),R.scr='',R.mosse++,render({}),1))`,

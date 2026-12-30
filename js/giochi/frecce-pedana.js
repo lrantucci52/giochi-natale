@@ -218,6 +218,7 @@ const Pedana = {
     if (!posto) return;
     if (!Pedana.e) Pedana.crea();
     if (Pedana.e.parentNode !== posto) posto.append(Pedana.e);
+    posto.parentNode.style.setProperty('--su', `${Math.round($('#app').getBoundingClientRect().top + scrollY)}px`);
     Pedana.misura();
     const k = `${R.id}.${R.mosse}`,
       nuovo = Pedana.k !== k,

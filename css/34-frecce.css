@@ -31,7 +31,8 @@
   align-items: center;
   width: 100%;
   max-width: 104rem;
-  --lato: min(calc(100vh - 11.5rem), 46vw);
+  /* --su: dove comincia la pagina sotto i titoli, lo misura la pedana */
+  --lato: min(calc(100vh - var(--su, 5.33rem) - 6.17rem), 46vw);
 }
 #frePosto {
   width: var(--lato);
@@ -448,7 +449,7 @@
   grid-template-columns: minmax(0, 1fr) 9rem 8rem 11rem;
   align-items: center;
   justify-items: end;
-  min-height: 3.4rem;
+  min-height: 3.2rem;
   border-bottom: 1px solid var(--sep);
   font-variant-numeric: tabular-nums;
 }
