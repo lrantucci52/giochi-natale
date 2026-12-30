@@ -19,7 +19,7 @@ const linNome = (R, t) => t.replaceAll('{nome}', R.nomi[R.q]);
 const linAvanti = R => {
   R.q++;
   if (R.q >= R.L.length) return premia(R);
-  Object.assign(R, { o: mix([0, 1, 2, 3, 4]), v: {}, sel: [], s: 'dom' }); // 0 è la giusta
+  Object.assign(R, { o: mix([0, 1, 2, 3, 4]), v: {}, sel: [], voce: [], detta: [], s: 'dom' }); // 0 è la giusta
   clock(S.lin.t);
   const q = R.q;
   if (S.prova)
@@ -53,6 +53,7 @@ const linSvela = R => {
   basta(R);
   const d = linFrase(R);
   R.giu = R.o.indexOf(0);
+  R.voce = aVoce(R).map(p => p.id);
   R.bravi = Object.keys(R.v).filter(i => P(i) && R.v[i] === R.giu);
   R.s = 'ris';
   here().forEach(p => segnaP(R, p.id, 0));
@@ -61,7 +62,10 @@ const linSvela = R => {
 };
 // i punti segnati a mano, una volta sola: prima chi ha detto la lingua a voce, poi chi ha indovinato che cosa vuol dire
 const linSegna = R => {
-  if (R.s === 'ris') R.sel.filter(i => P(i) && !(i in R.v)).forEach(i => segnaP(R, i, linFrase(R).f));
+  if (R.s === 'ris') {
+    R.detta = R.sel.filter(i => P(i) && !(i in R.v)); // chi l'ha detta giusta a voce
+    R.detta.forEach(i => segnaP(R, i, linFrase(R).f));
+  }
   if (R.s === 'trad') R.sel.filter(P).forEach(i => segnaP(R, i, 1));
   R.sel = [];
 };
@@ -132,7 +136,7 @@ G.lingua = {
     const ris = R.s === 'ris';
     return `${testa}<div class="quattro cinque ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<div class="${ris && !x ? 'giusta' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCDE'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</div>`).join('')}</div>${
       ris
-        ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i)).join('')}</div>` : tot ? mid('Non l’ha presa nessuno') : ''}${
+        ? `${R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i)).join('')}</div>` : tot ? nessunoTel(R) : ''}${
             aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
           }${aVoce(R).length > 8 ? '' : mid('E che cosa vorrà dire?')}${row(btn('linD', 'Traduci', 'pri'), linAscolta(d), altro(btn('linX', 'Finiamo qui', 'sm')))}`
         : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', linAscolta(d), btn('linS', 'Mostra la risposta', 'sm'))}`
@@ -154,6 +158,9 @@ G.lingua = {
         : {
             giu: R.giu,
             es: !(id in R.v) ? 'Non hai risposto' : R.v[id] === R.giu ? `Giusta! +${d.f}, sei a ${R.pt[id]}` : 'Sbagliata',
+            ...(R.s === 'ris'
+              ? detteAVoce(R, id, R.sel.includes(id))
+              : detteAVoce(R, id, R.detta.includes(id), `Giusta! +${d.f}, sei a ${R.pt[id]}`)),
           }),
     };
   },

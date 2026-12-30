@@ -811,7 +811,7 @@ TESTI.raffica = [
   {"k": 47, "t": "Di quale tessuto sono i jeans?", "c": "Denim", "l": "s", "f": 1},
   {"k": 47, "t": "Di quale Paese è il kilt?", "c": "La Scozia", "l": "s", "f": 1},
   {"k": 47, "t": "Come si chiama l’abito tradizionale giapponese?", "c": "Kimono", "l": "s", "f": 1},
-  {"k": 47, "t": "Quale stilista ha inventato il tubino nero?", "c": "Coco Chanel", "l": "s", "f": 1},
+  {"k": 47, "t": "Quale stilista ha reso famoso il tubino nero?", "c": "Coco Chanel", "l": "s", "f": 1},
   {"k": 47, "t": "Quale marca ha le suole rosse?", "c": "Louboutin", "l": "s", "f": 2},
   {"k": 47, "t": "Di quale Paese è Zara?", "c": "La Spagna", "l": "s", "f": 2},
   {"k": 47, "t": "Come si chiama il cappello messicano a tesa larga?", "c": "Sombrero", "l": "s", "f": 2},

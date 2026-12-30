@@ -1,4 +1,4 @@
-// Telefono: il Ruotone. Si mettono le fiches sui posti, a turno si spinge la ruota o si lascia la pallina, nei bonus si sceglie.
+// Telefono: il Ruotone. Si mettono le fiches sui posti, a turno si spinge la ruota o si lascia la pallina, nei bonus si sceglie il pacco, la renna o se scendere.
 const figuraR = (f, c) => {
   const e = el('span', { class: c });
   e.innerHTML = Ruotone.figura(f);
@@ -7,7 +7,8 @@ const figuraR = (f, c) => {
 // s.ha i punti, s.pr la puntata dell'ultima volta, s.my quella già mandata
 V.rn = s => {
   // la bozza è una scritta, così resta anche se il telefono ricarica la pagina (Bozze, in collegamento.js)
-  const mia = bozza.rn?.split(',').map(Number) || [...(s.my || Ruotone.POSTI.map(() => 0))],
+  const mie = bozza.rn?.split(',').map(Number) || s.my || [],
+    mia = Ruotone.POSTI.map((_, k) => mie[k] || 0),
     fic = +bozza.rnf || 10,
     messi = Ruotone.somma(mia),
     restano = s.ha - messi,
@@ -42,8 +43,7 @@ V.rn = s => {
             on: { click: () => segna(mia.map((x, i) => (i === k ? x + Math.min(fic, restano) : x))) },
           },
           p.f ? figuraR(p.f, 'rnico') : null,
-          el('b', {}, p.n),
-          el('small', {}, p.x ? `${p.c} su 48` : `fino a ×${p.a}`),
+          el('span', {}, el('b', {}, p.n), el('small', {}, p.x ? `${p.c} su 48` : `fino a ×${p.a}`)),
           mia[k] ? el('span', { class: 'rnfic' }, Ruotone.numero(mia[k])) : null,
         ),
       ),
@@ -209,6 +209,36 @@ V.rnP = s => {
     ),
   ];
 };
+// bonus Renne: s.p quanto si gioca
+V.rnR = s => {
+  m.className = 'rnm nelbonus rosarn';
+  return [
+    el('h1', {}, s.my == null ? 'Chi vince la corsa?' : `Tifi per ${Ruotone.RENNE[s.my].n}`),
+    el('p', { class: 's' }, `Con i tuoi ${Ruotone.numero(s.p)} punti: la prima li moltiplica per 20, poi per 8, per 3 e per 1.`),
+    el(
+      'div',
+      { class: 'rnscelta rnquattro' },
+      ...Ruotone.RENNE.map((x, i) =>
+        el(
+          'button',
+          {
+            style: `--t:${x.t}`,
+            'aria-pressed': s.my === i,
+            on: {
+              click: () => {
+                vibra(15);
+                rispondi(i);
+              },
+            },
+          },
+          figuraR('renna', 'rnico'),
+          el('b', {}, x.n),
+        ),
+      ),
+    ),
+    s.my == null ? null : el('p', { class: 's' }, 'Puoi cambiarla finché non si parte.'),
+  ];
+};
 // bonus Slitta: s.ta a che tappa si è
 V.rnS = s => {
   const ora = Ruotone.TAPPE[s.ta] * s.p,
@@ -237,13 +267,27 @@ V.rnS = s => {
     el('p', { class: 's' }, 'Se non scegli, scendi.'),
   ];
 };
-// mentre si guarda la TV e alla fine: s.gio le puntate, s.p il posto uscito, s.mul per quanto si moltiplica, s.vin quanto è tornato
+// mentre si guarda la TV e alla fine: s.den con quanto si gioca il bonus (s.entra: è appena uscito), s.re la renna scelta, s.gio le puntate, s.p il posto uscito, s.mul per quanto si moltiplica, s.vin quanto è tornato
 V.rnV = s => {
   const messi = Ruotone.somma(s.gio),
     p = s.p == null ? null : Ruotone.POSTI[s.p],
-    mio = p && s.gio[s.p],
+    mio = p && (s.den || s.gio[s.p]),
+    bonus = mio && !p.x,
     netto = s.vin - messi;
-  m.className = `rnm ${mio && !p.x ? ['nelbonus', 'nelbonus verdern', 'nelbonus notturno'][s.p - 4] : ''}`;
+  m.className = `rnm ${bonus ? ['nelbonus', 'nelbonus verdern', 'nelbonus rosarn', 'nelbonus notturno'][s.p - 4] : ''}`;
+  if (bonus && s.entra) {
+    if (bozza.entrato !== s.gio.join() + s.p) vibra([40, 60, 40, 60, 120]);
+    bozza.entrato = s.gio.join() + s.p;
+    return [
+      figuraR(p.f, 'rnico rnentrata'),
+      el('h1', { class: 'rngrido' }, `${p.n}!`),
+      el(
+        'p',
+        { class: 's' },
+        `Giochi il bonus con ${Ruotone.numero(mio)} punti${mio > Ruotone.CASA ? '' : ', li mette la casa'}.`,
+      ),
+    ];
+  }
   return [
     el(
       'h1',
@@ -258,19 +302,32 @@ V.rnV = s => {
           ? `${Ruotone.numero(messi)} punti in gioco`
           : s.pac
             ? `Il tuo è il pacco ${s.pac}`
-            : s.sceso
-              ? `Sceso con ${Ruotone.numero(s.sceso * mio)}`
-              : mio
-                ? p.x
-                  ? `Esce ${p.n}!`
-                  : 'Sei nel bonus!'
-                : `Esce ${p.n}`,
+            : s.re != null
+              ? `Forza ${Ruotone.RENNE[s.re].n}!`
+              : s.sceso
+                ? `Sceso con ${Ruotone.numero(s.sceso * mio)}`
+                : mio
+                  ? p.x
+                    ? `Esce ${p.n}!`
+                    : 'Sei nel bonus!'
+                  : `Esce ${p.n}`,
     ),
     el(
       'p',
       { class: 's' },
       s.fine ? `Hai ${Ruotone.numero(s.ha)} punti: sei ${s.pos}°.` : p && !mio ? 'Non ci avevi puntato.' : 'Guarda la TV.',
     ),
+    bonus && s.fine
+      ? el(
+          'div',
+          { class: 'rnvolte' },
+          figuraR(p.f, 'rnico'),
+          el('b', {}, `×${s.mul}`),
+          el('small', {}, `${Ruotone.numero(mio)} punti diventano ${Ruotone.numero(s.vin)}`),
+        )
+      : bonus
+        ? figuraR(p.f, 'rnico rnguarda')
+        : null,
     el(
       'div',
       { class: 'rnposti fermi' },
@@ -283,7 +340,7 @@ V.rnV = s => {
                 x.f ? figuraR(x.f, 'rnico') : null,
                 el('b', {}, x.n),
                 el('span', { class: 'rnfic' }, Ruotone.numero(s.gio[k])),
-                s.fine && s.p === k ? el('small', {}, `×${s.mul} = ${Ruotone.numero(s.vin)}`) : null,
+                s.fine && s.p === k && !bonus ? el('small', {}, `×${s.mul} = ${Ruotone.numero(s.vin)}`) : null,
               ),
             ]
           : [],

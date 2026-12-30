@@ -777,6 +777,7 @@ G.blackjack = {
         v: 'bj',
         g: ['blackjack', G.blackjack.c],
         aiuto: 'blackjack',
+        ar: { ra: R.re.ra, resa: R.re.resa, pg: R.re.pg },
         lib: 1,
         fi: i < 0 ? null : R.fi[i],
         // la carta coperta del banco non parte nemmeno: al telefono arriva solo che c'è
@@ -798,6 +799,7 @@ G.blackjack = {
         tav: [],
         tx: 'Si gioca contro il banco',
         aiuto: 'blackjack',
+        ar: { ra: R.re.ra, resa: R.re.resa, pg: R.re.pg },
       });
     if (R.p === 'inizio') return attendi(`${R.dote} fiches per te`, 'Tra poco si punta.');
     if (R.p === 'punta') {
@@ -816,6 +818,7 @@ G.blackjack = {
         ul: Math.min(R.ult[i], Math.floor(R.fi[i] / 10) * 10),
         n: ['bjP', BJ_MIN, Math.floor(R.fi[i] / 10) * 10, 10],
         aiuto: 'blackjack',
+        ar: { ra: R.re.ra, resa: R.re.resa, pg: R.re.pg },
       };
     }
     if (!M.length) return attendi('Hai finito le fiches', 'Guarda la TV.');

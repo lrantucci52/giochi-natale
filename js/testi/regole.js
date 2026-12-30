@@ -493,7 +493,7 @@ REGOLE.trivia = {
     ]],
     ['Punti', [
       'Una domanda facile vale 1 punto, una media 2, una difficile 3.',
-      'Il più veloce tra chi risponde giusto ne prende 1 in più. Chi sbaglia non perde niente.',
+      'La prima risposta giusta arrivata da un telefono vale 1 in più. Chi sbaglia non perde niente.',
       'L’ultima domanda vale il doppio.',
     ]],
     ['Chi vince', [
@@ -1412,21 +1412,31 @@ REGOLE.ruotone = {
   parti: [
     ['Si punta', [
       'Si parte tutti con 200 punti.',
-      'A ogni giro ognuno mette le sue fiches dove vuole, anche su più posti: quattro numeri e tre bonus. Chi non punta salta il giro.',
+      'A ogni giro ognuno mette le sue fiches dove vuole, anche su più posti: quattro numeri e quattro bonus. Chi non punta può comunque giocare i bonus.',
       'Si può cambiare finché non si gira. Le puntate degli altri si vedono solo dopo.',
     ]],
     ['Si gira', [
       'La ruota la gira uno di voi, a turno. Quanto forte non conta: gli spicchi sono 48 e hanno tutti la stessa probabilità.',
       'Se esce un numero, chi ci ha puntato prende la puntata moltiplicata per quel numero. Le altre puntate sono perse.',
-      'Se esce un bonus lo gioca solo chi ci aveva puntato. Se non ci aveva puntato nessuno si passa al giro dopo.',
+      'Se esce un bonus si va a giocarlo. Metà degli spicchi sono bonus: in media ne esce uno ogni due giri.',
+    ]],
+    ['I bonus', [
+      'Un bonus si gioca sempre, anche se non ci aveva puntato nessuno, e lo giocano tutti.',
+      'La casa mette 10 punti a testa. Chi ci aveva puntato li aggiunge ai suoi: con 50 sui pacchi, ai Pacchi ne gioca 60.',
+      'I punti giocati si moltiplicano per quello che esce nel bonus. Le puntate sugli altri posti sono perse.',
     ]],
     ['Pacchi', [
-      'Quindici pacchi chiusi. Ognuno sceglie il suo, anche lo stesso di un altro, e moltiplica la sua puntata per quello che c’è dentro: da 1 a 25.',
+      'Quindici pacchi chiusi. Ognuno sceglie il suo, anche lo stesso di un altro, e moltiplica i suoi punti per quello che c’è dentro: da 1 a 25.',
       'Chi non sceglie prende un pacco a caso.',
     ]],
     ['Pallina', [
-      'Uno di voi la lascia cadere tra i chiodi. La casella dove si ferma moltiplica la puntata di tutti quelli nel bonus.',
+      'Uno di voi la lascia cadere tra i chiodi. La casella dove si ferma moltiplica i punti di tutti.',
       'Due caselle su dodici dicono «Doppio»: tutte le altre raddoppiano e la pallina si rilancia.',
+    ]],
+    ['Renne', [
+      'Quattro renne corrono: Cometa, Fulmine, Freccia e Cupido. Ognuno sceglie la sua, anche la stessa di un altro.',
+      'La prima moltiplica per 20, la seconda per 8, la terza per 3, la quarta per 1. Hanno tutte la stessa probabilità di vincere.',
+      'Chi non sceglie prende una renna a caso.',
     ]],
     ['Slitta', [
       'Si sale tutti sulla slitta, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
@@ -1443,12 +1453,14 @@ REGOLE.ruotone = {
     ]],
   ],
   scelte: [
-    { t: 'Quanti giri', s: 'Un giro dura circa quaranta secondi.' },
+    { t: 'Quanti giri', s: 'Un giro dura circa un minuto.' },
+    { t: 'Chi gioca i bonus', o: [['Tutti', 'con 10 punti a testa della casa, più quelli puntati lì'], ['Chi ci ha puntato', 'gli altri guardano; se non ci ha puntato nessuno, entrano tutti con 10 punti']] },
     { t: 'Chi beve un sorso', o: [['Chi resta a zero', 'chi finisce i punti'], ['Al bonus', 'quando esce un bonus, chi non ci aveva puntato'], ['Nessuno', 'si gioca solo per i punti']] },
   ],
   nostre: [
-    'La ruota, i bonus e i premi sono nostri. Nelle ruote dei casinò si perde alla lunga; qui ogni posto rende in media quello che si è puntato.',
-    'Gli spicchi: 16 per il 3, 8 per il 6, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 4 per la slitta.',
+    'La ruota, i bonus e i premi sono nostri. Nelle ruote dei casinò si perde alla lunga; qui ogni posto rende in media quello che si è puntato, e i 10 punti della casa sono in più, uguali per tutti.',
+    'Gli spicchi: 12 per il 4, 6 per l’8, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 6 per le renne, 4 per la slitta.',
+    'Quando si prova il gioco senza punti, un giro sì e uno no esce un bonus ancora da vedere. In una partita vera decide solo il caso.',
   ],
   fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],
 };

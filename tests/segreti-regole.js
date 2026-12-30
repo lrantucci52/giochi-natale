@@ -30,7 +30,7 @@ module.exports = () => {
   const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
-    if (!b || PALESI.includes(R.g) || b.type === 'rnP' || b.type === 'ro') return []; // e nel Ruotone ognuno vede quale pacco hanno preso gli altri, nella Roulette le fiches sul tavolo
+    if (!b || PALESI.includes(R.g) || b.type === 'rnP' || b.type === 'rnR' || b.type === 'ro') return []; // e nel Ruotone ognuno vede quale pacco o quale renna hanno preso gli altri, nella Roulette le fiches sul tavolo
     const L = Object.keys(b.v),
       r = [];
     if (b.barre) {
@@ -123,9 +123,11 @@ module.exports = () => {
           ? [{ che: 'dove cade la pallina', vede: [], fa: r => (r.per = r.per.map(x => 24 - x)) }]
           : R.s === 'vola'
             ? [{ che: 'se la slitta cade', vede: [], fa: r => (r.su = r.su ? 0 : 1) }]
-            : R.s === 'apre'
-              ? [{ che: 'che cosa c’è nei pacchi', vede: [], fa: r => ((r.pac = [...r.pac].reverse()), (r.mul = {})) }]
-              : [],
+            : R.s === 'corsa'
+              ? [{ che: 'chi vince la corsa delle renne', vede: [], fa: r => (r.arr = [...r.arr].reverse()) }]
+              : R.s === 'apre'
+                ? [{ che: 'che cosa c’è nei pacchi', vede: [], fa: r => ((r.pac = [...r.pac].reverse()), (r.mul = {})) }]
+                : [],
     // il numero è già estratto mentre la pallina gira
     roulette: R => (R.s === 'gira' ? [{ che: 'che numero esce', vede: [], fa: r => (r.f = (r.f + 11) % 37) }] : []),
     // dove si ferma il terzo rullo è già estratto mentre si sceglie se incassare
