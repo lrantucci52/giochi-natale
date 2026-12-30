@@ -8,6 +8,7 @@
 // SCOMPIGLIO=1: in ogni momento qualcuno entra, va in pausa, si toglie, cambia squadra, tocca due volte, ricarica la TV o un telefono.
 // MEMORIA=1: dopo ogni gioco scrive la memoria usata dalla TV e da un telefono, e quanto pesa la serata salvata.
 // ALC=1: la Roulette nel modo «Alcolica».
+// FRECCE=1: con le frecce del telecomando si arriva a ogni tasto della TV, e si vede dove si è (frecce.js).
 // AVANTI=1: dove il tasto per andare avanti è nascosto o meno visibile di altro (avanti.js).
 // SPAZI=1: ogni schermata resta uguale anche sui browser senza lo spazio tra gli elementi (spazi.js).
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
@@ -125,6 +126,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     if (process.env.SPAZI) await spazi(p, 'TV ' + k);
+    if (process.env.FRECCE) for (const x of await p.evaluate(require('./frecce'))) console.log('  frecce', k, x);
     if (process.env.AVANTI) {
       const A = require('./avanti');
       for (const x of await p.evaluate(A.TV)) console.log('  avanti TV', k, x);

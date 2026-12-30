@@ -38,6 +38,7 @@
       "css/29-reazioni.css",
       "css/30-russa.css",
       "css/33-lettere.css",
+      "css/34-telecomando.css",
       "css/15-schermi.css",
       "css/27-tv-vecchie.css"
     ],
@@ -254,6 +255,8 @@
       "js/tv/correggi.js",
       "js/tv/comando.js",
       "js/tv/comandi.js",
+      "js/tv/telecomando.js",
+      "js/tv/puntatore.js",
       "js/tv/disegno.js",
       "js/tv/veglia.js",
       "js/tv/avvio.js"

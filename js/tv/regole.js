@@ -27,6 +27,7 @@ ACT.regole = () => {
   d.className = 'largo';
   stop();
   d.showModal();
+  if (Frecce.su) Frecce.scegli(d.querySelector('.pri')); // i browser di prima partirebbero da un link in fondo
   d.querySelector('.foglio').scrollTop = 0;
   return 2;
 };

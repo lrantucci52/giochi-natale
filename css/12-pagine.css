@@ -280,9 +280,10 @@
 .indice section {
   min-width: 0;
 }
-.indice h2 {
-  font-size: max(13px, 0.98rem);
-  padding: 0 0.5rem 0.4rem;
+#elenco .indice h2 {
+  font-size: max(13px, 1.12rem);
+  letter-spacing: -0.02em;
+  padding: 0 0 0.4rem 0.5rem;
   white-space: nowrap;
 }
 .indice button {

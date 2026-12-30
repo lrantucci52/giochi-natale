@@ -53,11 +53,16 @@ if (!self.CSS?.supports?.('aspect-ratio', '1')) {
   let regole = null;
   const misura = e => {
     const [a, b = 1] = getComputedStyle(e).getPropertyValue('--ar').split('/').map(Number);
-    if (!a) return e.style.removeProperty(e.daAlta ? 'width' : 'height'); // «auto»: qui decide lo stile
+    // «auto»: qui decide lo stile. Si toglie solo quello che si era messo qui: la misura può averla scritta spazi-vecchi.js
+    if (!a) {
+      if (e.arMessa) e.style.removeProperty(e.arMessa);
+      e.arMessa = '';
+      return;
+    }
     const lato = e.daAlta ? e.offsetHeight : e.offsetWidth,
       px = `${e.daAlta ? (lato * a) / b : (lato * b) / a}px`,
       dove = e.daAlta ? 'width' : 'height';
-    if (lato && e.style[dove] !== px) e.style[dove] = px;
+    if (lato && e.style[dove] !== px) e.style[(e.arMessa = dove)] = px;
   };
   const visti = new WeakSet(),
     occhio = new ResizeObserver(L => L.forEach(x => misura(x.target)));

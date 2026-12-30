@@ -122,12 +122,14 @@ TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo 
                                              COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica;
                                              SCOMPIGLIO=1 gente che entra, esce, ricarica e tocca due volte; MEMORIA=1 quanto pesa la serata;
                                              SPAZI=1 finge un browser prima del 2020, senza gli spazi di «gap»: ogni cosa deve restare al suo posto.
-                                             AVANTI=1 cerca dove il tasto per andare avanti è nascosto o meno visibile di altro, in TV e sul telefono di chi comanda)
+                                             AVANTI=1 cerca dove il tasto per andare avanti è nascosto o meno visibile di altro, in TV e sul telefono di chi comanda.
+                                             FRECCE=1 controlla che con le frecce del telecomando si arrivi a ogni tasto della TV)
 node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone
 G=meme node tests/guida.js                   rifà le foto della guida di un gioco (in tests/out/guida); poi `G=meme node tests/guida.js salva`. I cavalli da soli
 node tests/mostrato.js                       quello che si vede è quello che si riceve: risposte a voce, pari, posto e premio, aiuti delle carte, «Avanti» sul telefono
+node tests/telecomando.js                    la TV con le sole frecce, OK e «Indietro», e con un puntatore impreciso
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota
 node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna

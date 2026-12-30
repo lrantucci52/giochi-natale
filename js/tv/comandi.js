@@ -1,16 +1,21 @@
 // Clic, tastiera, campi di testo e «tieni premuto».
+// Con certi telecomandi non si può tenere premuto: dopo un tocco solo quello che c'è da vedere resta qualche secondo, o fino al tocco dopo
 const hold = on => {
   const R = S.R,
     e = $('#role'),
     h = $('#hold');
   if (on) {
-    if (!e || !h || !daSoli()) return;
+    if (hold.on || !e || !h || !daSoli()) return;
     const x = G[R.g].segreto(R, h.dataset.chi);
     e.innerHTML = `<p class="mid mu" style="white-space:pre-line">${esc(x.l)}</p>${big(esc(x.w), 'l')}${x.d ? `<p class="rule" style="white-space:pre-line">${esc(x.d)}</p>` : ''}${x.i ? `<p class="rule"><b>i</b>&ensp;${esc(x.i)}</p>` : ''}${x.p ? `<div class="carta">${x.p.map(([t, y]) => `<p><b>${esc(t)}</b>${esc(y)}</p>`).join('')}</div>` : ''}`;
     R.seen = 1;
     hold.on = 1;
+    hold.da = Date.now();
   } else if (hold.on) {
+    clearTimeout(hold.t);
+    if (on === 0 && Date.now() - hold.da < 300) return void (hold.t = setTimeout(hold, 6000, false));
     hold.on = 0;
+    hold.fine = Date.now();
     render();
     $('#app [data-a=visto]')?.focus({ preventScroll: true });
   }
@@ -19,14 +24,25 @@ const hold = on => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (!b) return;
+  clearTimeout(hold.t);
+  hold.on = 0;
   const r = ACT[b.dataset.a](b.dataset.v);
   if (r === 2) return aggiorna(); // chi comanda dal telefono deve sapere che sul computer si è aperta una finestra
   if (r !== 1 && !r?.then) sure = '';
   passaggio(b.dataset.a);
   render(b.dataset);
 });
-document.addEventListener('pointerdown', e => e.target.id === 'hold' && hold(1));
+document.addEventListener('pointerdown', e => {
+  if (hold.on) e.target.closest('[data-a]') || hold(false);
+  else if (e.target.id === 'hold') hold(1);
+});
 for (const x of ['pointerup', 'pointercancel', 'blur']) addEventListener(x, () => hold(0));
+// le TV che mandano solo il tocco finito
+document.addEventListener('click', e => {
+  if (e.target.id !== 'hold' || hold.on || Date.now() - (hold.fine || 0) < 600) return;
+  hold(1);
+  hold(0);
+});
 document.addEventListener('keydown', e => {
   // Intesa vincente: la barra ferma il tempo, e non tocca mai il pulsante sotto (due colpi non segnano la risposta)
   if (e.key === ' ' && S.view === 'game' && S.R?.g === 'intesa' && S.R.s === 2 && !side && !shotOn && !$('#regole').open) {
@@ -37,7 +53,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.target.id === 'hold' && (e.key === ' ' || e.key === 'Enter')) {
     e.preventDefault();
-    hold(1);
+    if (!e.repeat) hold(!hold.on);
   } else if (e.target.id === 'cerca' && e.key === 'Enter') $('#elenco .tile')?.click();
   else if (e.target.dataset?.gir && e.key === 'Enter') {
     // invio passa alla scelta dopo, e dopo l'ultima ne aggiunge una
