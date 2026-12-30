@@ -12,7 +12,7 @@ const Pedana = {
     const e = (Pedana.e = document.createElement('div'));
     e.className = 'frepedana';
     e.innerHTML =
-      '<i class="frealone"></i><canvas class="frebers"></canvas><canvas class="frevolo"></canvas><i class="freriga v"></i><i class="freriga o"></i><i class="fremira"></i><p class="frecolpo" aria-live="polite"></p>';
+      '<i class="frealone"></i><canvas class="frebers"></canvas><div class="frearia"><canvas class="frevolo"></canvas></div><i class="freriga v" hidden></i><i class="freriga o" hidden></i><i class="fremira"></i><p class="frecolpo" aria-live="polite"></p>';
     [Pedana.bers, Pedana.volo] = e.querySelectorAll('canvas');
     [Pedana.v, Pedana.o] = e.querySelectorAll('.freriga');
     Pedana.mirino = e.querySelector('.fremira');
@@ -206,11 +206,12 @@ const Pedana = {
     e.style.cssText = '';
     const sotto = e.offsetTop > $('#frePosto').offsetTop + Pedana.lato * 0.9,
       px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
-      posto = innerHeight - (f.getBoundingClientRect().top + scrollY) - 1.2 * px - (sotto ? Pedana.lato + px : 0),
+      posto = innerHeight - (f.getBoundingClientRect().top + scrollY) - 1.9 * px - (sotto ? Pedana.lato + px : 0),
       h = e.offsetHeight,
       z = Math.max(0.55, Math.min(1, Math.max(posto, sotto ? 0 : Pedana.lato) / h));
-    if (z < 0.995)
-      e.style.cssText = `transform:scale(${z.toFixed(3)});width:${(100 / z).toFixed(2)}%;margin:${(-(h * (1 - z)) / 2).toFixed(1)}px ${((1 - 1 / z) * 100).toFixed(2)}% ${(-(h * (1 - z)) / 2).toFixed(1)}px 0`;
+    if (z > 0.995) return;
+    e.style.cssText = `transform:scale(${z.toFixed(3)});width:${(100 / z).toFixed(2)}%`;
+    e.style.marginTop = e.style.marginBottom = `${(-(e.offsetHeight * (1 - z)) / 2).toFixed(1)}px`;
   },
   monta(R) {
     const posto = $('#frePosto');

@@ -306,7 +306,7 @@ G.frecce = {
   cerca: 'freccette darts dardi bersaglio 301 501 cricket pub tiro mira centro bull',
   ic: 'target',
   c: '#0b7a45',
-  tv: 'Mirate, strisciate il dito in su: la freccetta arriva qui.',
+  tv: 'Tre freccette a turno: mirate e lanciate.',
   telefoni: 1,
   get teams() {
     return freSq() ? 1 : 0;
