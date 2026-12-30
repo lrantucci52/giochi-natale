@@ -192,7 +192,7 @@ const tvlLato = (R, k) => {
     ora = tvlT(R) === k && R.s === 'gioco',
     chi = tvlChi(R, k),
     poi = T(id) && R.chi !== 'capo' && team(id).length > 1 && tvlChi(R, k, 1);
-  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''} ${R.s === 'fine' && R.vince === 1 - k ? 'dopo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.img(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
+  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.img(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
     T(id)
       ? `<p class="tvlsq">${av(chi)}<span>${ora ? 'Muove ' : ''}<b>${N(chi)}</b>${poi ? `<small>poi ${N(poi)}</small>` : ''}</span></p>`
       : ''

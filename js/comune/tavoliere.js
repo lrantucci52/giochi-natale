@@ -152,7 +152,7 @@ const Tavoliere = {
     if (g === 'forza4') return Tavoliere.cade(Math.floor(u.p[0] / C) + 1.15) * 1.75;
     if (u.via?.length > 1 || (g === 'dama' && u.via?.length)) return u.via.length * 330;
     const [da, a] = [u.p[0], u.p[u.p.length - 1]];
-    return 230 + 32 * Math.max(Math.abs(((da / C) | 0) - ((a / C) | 0)), Math.abs((da % C) - (a % C)));
+    return 270 + 34 * Math.max(Math.abs(((da / C) | 0) - ((a / C) | 0)), Math.abs((da % C) - (a % C)));
   },
   cade: righe => Math.sqrt(righe) * 205, // la caduta fino al fondo; poi due rimbalzi
   // fa partire (o riprende da passati ms, se intanto la pagina si è ridisegnata) l'ultima mossa sul tavoliere e

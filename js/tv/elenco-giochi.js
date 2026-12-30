@@ -4,8 +4,8 @@
 // Ogni gioco sta in un tipo solo; la frase dice che cosa si fa, senza bisogno di aprire le regole.
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
-  quiz: ['Quiz e parole', ['nomi', 'raffica', 'lettere', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
-  bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
+  quiz: ['Quiz', ['nomi', 'raffica', 'lettere', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
+  bluff: ['Bluff', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi']],
   sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'russa', 'rovescio']],
   tavolo: ['Da tavolo', ['forza4', 'dama', 'scacchi', 'tris', 'navale']],

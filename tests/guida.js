@@ -248,23 +248,23 @@ const MOMENTI = {
       `m.querySelector('.tvlb[data-c$="6"],.tvlb:last-of-type').classList.add('su')`,
     ],
     [
-      `R.s==='gioco'&&(R.pos=Forza4.inizio(0),R.storia=[],[...'0112232334'].forEach(m=>tvlMossa(R,m)),tvlMossa(R,'3'),R.da=0,render({}),1)`,
+      `R.finta&&(R.s='gioco',R.pos=Forza4.inizio(0),R.storia=[],[...'0112232334'].forEach(m=>tvlMossa(R,m)),tvlMossa(R,'3'),R.da=0,render({}),1)`,
       null,
     ],
   ],
   dama: [
     [
-      `R.s==='gioco'&&(R.finta||(R.finta=1,R.pos=\`${'n.n.n.n..n...n.nn.n.n......n.....b.....b.....b.b.b.b.b.b.b.b.b..'.slice(0, 64)} 0 0\`,R.u=null,R.mosse++,tvlL.pos='',render({}),0))`,
+      `R.s==='gioco'&&(R.finta||(R.finta=1,R.pos='n.n.n.n....n...nn...n...............n....b...b.bb.b...b..b...b.b 0 0',R.mosse++,render({}),0))`,
       `!!schermo.o`,
-      `Mossa.scegli(Mossa.mosse()[0].p[0])`,
+      `Mossa.scegli(45)`,
     ],
-    [`R.s==='gioco'&&R.finta`, null],
+    [`R.s==='gioco'&&R.finta&&(R.pos='....B.n........nn............n...........b.....b..b...b......... 1 0',R.storia=[],R.mosse++,render({}),1)`, null],
   ],
   scacchi: [
     [
       `R.s==='gioco'&&(R.finta||(R.finta=1,'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 d2d3 g8f6'.split(' ').forEach(m=>tvlMossa(R,m)),R.da=0,render({}),0))`,
       `!!schermo.o`,
-      `Mossa.scegli(42)`,
+      `Mossa.scegli(45)`,
     ],
     [`R.s==='gioco'&&R.finta&&('c4f7 e8f7 f3e5 c6e5 d1h5'.split(' ').forEach(m=>tvlMossa(R,m)),R.da=0,render({}),1)`, null],
   ],
