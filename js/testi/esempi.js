@@ -42,7 +42,7 @@ const ESEMPI = {
  "mimi": "Anna vede «Scivolare su una buccia di banana» e la mima senza parlare. La sua squadra lo dice: 1 punto, e arriva un’altra parola. Con il cronometro si segna il tempo: 0:24,5.",
  "schedina": "Marta gioca 1 a quota 2,10 e X a quota 3,40: la schedina è a 7,14. Le azzecca tutte e due: 71 punti. Luca ne ha messe quattro e ne sbaglia una: zero.",
  "sicbo": "Marta mette 20 su Grande e 10 sul doppio 5. Esce 5, 5 e 3: la somma è 13, quindi Grande ne fa vincere 20 e il doppio 110.",
- "ruotone": "Marta mette 20 sul 6 e 10 sui pacchi. Esce Pacchi: il 6 è perso, ma sceglie il pacco 9 e dentro c’è ×8. Ne aveva puntati 30, gliene tornano 80.",
+ "ruotone": "Marta mette 20 sull’8 e 10 sui pacchi. Esce Pacchi: i 20 sono persi, ma nel bonus gioca 20 punti, i suoi 10 e i 10 della casa. Sceglie il pacco 9, dentro c’è ×8: gliene tornano 160.",
  "roulette": "Marta mette 10 sul 17, 10 sulla riga tra 17 e 20 e 20 sul nero. Esce 17, nero: il numero le rende 360, la coppia 180, il nero 40. Ne aveva puntati 40, ne vince 540.",
  "russa": "Tamburo da 6, un proiettile. Anna preme: a vuoto. Luca adesso rischia 1 su 5 e si salva. Sara rischia 1 su 4 e usa il passo: tocca a Marco, sempre 1 su 4. Il colpo parte: Marco è fuori, si ricarica e si rigira.",
  "slot": "Marta punta 20 sull’uva. Dopo due rulli l’uva è uscita una volta: può incassare 32 subito. Rischia, esce ancora e ne prende 80.",

@@ -1,4 +1,4 @@
-// Ruotone: probabilità e vincite vere, puntate dal telefono e a voce, i tre bonus, pagina ricaricata a metà, chi va via, misure.
+// Ruotone: probabilità e vincite vere, puntate dal telefono e a voce, i quattro bonus, pagina ricaricata a metà, chi va via, misure.
 const L = require('./lib'),
   OUT = (process.env.OUT || __dirname + '/out') + '/';
 let ok = 0;
@@ -30,7 +30,7 @@ const SOLO = process.env.SOLO;
         media = L => L.reduce((a, x) => a + x, 0) / L.length;
       if (S0.length !== 48) no.push(`spicchi ${S0.length}`);
       P0.forEach((x, k) => su[k] === x.c || no.push(`${x.n}: ${su[k]} spicchi`));
-      S0.forEach((x, i) => x === S0[(i + 1) % 48] && no.push(`due uguali vicini a ${i}`));
+      S0.forEach((x, i) => x > 3 === S0[(i + 1) % 48] > 3 && no.push(`due numeri o due bonus vicini a ${i}`));
       if (Ruotone.PACCHI.length !== 15 || Ruotone.CASELLE.length !== 12) no.push('pacchi o caselle');
       // pallina: m = media delle caselle piene più, per ogni «Doppio», il doppio di m
       const C = Ruotone.CASELLE,
@@ -39,7 +39,8 @@ const SOLO = process.env.SOLO;
       // slitta: a ogni tappa scendere o restare rendono uguale, quindi qualsiasi strategia vale quanto la prima tappa
       const T0 = Ruotone.TAPPE;
       T0.slice(0, -1).forEach((x, i) => x === (T0[i + 1] + Ruotone.CADE) / 2 || no.push(`tappa ${x}`));
-      const vale = [3, 6, 12, 24, media(Ruotone.PACCHI), pal, T0[0]];
+      const vale = [4, 8, 12, 24, media(Ruotone.PACCHI), pal, media(Ruotone.ARRIVO), T0[0]];
+      if (Ruotone.ARRIVO.length !== 4 || Ruotone.RENNE.length !== 4) no.push('renne');
       return { no, resa: vale.map((v, k) => (su[k] / 48) * v) };
     });
     T('spicchi, pacchi, caselle e tappe tornano', !conti.no.length, conti.no.join(' | '));
@@ -55,7 +56,7 @@ const SOLO = process.env.SOLO;
         no = new Set();
       let su = 0;
       for (let i = 0; i < N; i++) {
-        const R = { s: 'via' };
+        const R = { s: 'via', q: 1 };
         rnGira(R);
         f[R.f]++;
         const s = rnStrada();
@@ -114,25 +115,25 @@ const SOLO = process.env.SOLO;
     await posto(F[0], 1).click();
     await F[0].locator('.seg button').nth(1).click();
     await posto(F[0], 4).click();
-    await posto(F[0], 6).click();
+    await posto(F[0], 7).click();
     T('il pulsante dice quanto si punta', (await F[0].innerText('.btn.pri')) === 'Punta 120');
     await foto(F[0], 'tel_punta');
     await F[0].reload();
     T('le fiches restano se il telefono ricarica', (await F[0].waitForSelector('.rnposti'), (await F[0].innerText('.btn.pri')) === 'Punta 120')); // prettier-ignore
     await F[0].click('.btn.pri');
-    T('la puntata arriva alla TV', await fino(i => S.R.b?.v[i]?.join() === '0,20,0,0,50,0,50', id[0]));
+    T('la puntata arriva alla TV', await fino(i => S.R.b?.v[i]?.join() === '0,20,0,0,50,0,0,50', id[0]));
     T('la TV non dice dove', await J(() => !app.querySelector('.rnmessi,.rnmio')));
     await F[0].locator('.seg button').nth(2).click();
     await posto(F[0], 5).click();
     T('più di quello che si ha non si punta', await posto(F[0], 5).isDisabled());
     T('gli ultimi 80 vanno sulla pallina', (await F[0].innerText('.btn.pri')) === 'Cambia: Punta 200' || /200/.test(await F[0].innerText('.btn.pri'))); // prettier-ignore
     await F[0].locator('.rnriga2 .btn').click();
-    for (const k of [0, 4, 5, 6]) {
+    for (const k of [0, 4, 5, 7]) {
       await F[0].locator('.seg button').nth(0).click();
       await posto(F[0], k).click();
     }
     await F[0].click('.btn.pri');
-    T('si può cambiare idea', await fino(i => S.R.b?.v[i]?.join() === '10,0,0,0,10,10,10', id[0]));
+    T('si può cambiare idea', await fino(i => S.R.b?.v[i]?.join() === '10,0,0,0,10,10,0,10', id[0]));
     T(
       'le puntate storte non passano',
       await J(
@@ -143,15 +144,16 @@ const SOLO = process.env.SOLO;
             '10',
             [],
             [10],
-            [0, 0, 0, 0, 0, 0, 0],
-            [5, 0, 0, 0, 0, 0, 0],
-            [-10, 20, 0, 0, 0, 0, 0],
-            [210, 0, 0, 0, 0, 0, 0],
-            [110, 100, 0, 0, 0, 0, 0],
-            ['10', 0, 0, 0, 0, 0, 0],
-            [10, 0, 0, 0, 0, 0, 0, 0],
-            [10.5, 0, 0, 0, 0, 0, 0],
-            [1e999, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0],
+            [5, 0, 0, 0, 0, 0, 0, 0],
+            [-10, 20, 0, 0, 0, 0, 0, 0],
+            [210, 0, 0, 0, 0, 0, 0, 0],
+            [110, 100, 0, 0, 0, 0, 0, 0],
+            ['10', 0, 0, 0, 0, 0, 0, 0],
+            [10, 0, 0, 0, 0, 0, 0],
+            [10, 0, 0, 0, 0, 0, 0, 0, 0],
+            [10.5, 0, 0, 0, 0, 0, 0, 0],
+            [1e999, 0, 0, 0, 0, 0, 0, 0],
           ].every(v => !votato(i, v) && !(i in S.R.b.v)),
         id[1],
       ),
@@ -164,9 +166,9 @@ const SOLO = process.env.SOLO;
     await p.click('[data-a=rnO]');
     T('poi a Dora', await fino(() => /Dora/.test(app.querySelector('.rndx .big').innerText)));
     await p.locator('[data-a=rnF]').nth(2).click();
-    await p.locator('[data-a=rnP]').nth(6).click();
-    await p.locator('[data-a=rnP]').nth(6).click();
-    await p.locator('[data-a=rnP]').nth(6).click();
+    await p.locator('[data-a=rnP]').nth(7).click();
+    await p.locator('[data-a=rnP]').nth(7).click();
+    await p.locator('[data-a=rnP]').nth(7).click();
     T('Dora si ferma a 200', (await p.innerText('.rnmio')) === '200');
     await p.click('[data-a=rnO]');
     T('ora manca solo Bea', await fino(() => /Manca Bea/.test(app.querySelector('.rndx .big').innerText)));
@@ -175,8 +177,8 @@ const SOLO = process.env.SOLO;
     await posto(F[1], 5).click();
     await F[1].click('.btn.pri');
     T('hanno puntato tutti: tocca alla ruota', await fino(() => S.R.s === 'via'));
-    // al massimo due facce per riga quando qualcuno gioca a voce
-    T('adesso le puntate si vedono', await J(() => app.querySelectorAll('.rnmessi .av').length === Ruotone.POSTI.reduce((n, _, s) => n + Math.min(2, rnSu(S.R, s).length), 0) && rnGioca(S.R).length === 4)); // prettier-ignore
+    // al massimo due facce per numero e tre per bonus
+    T('adesso le puntate si vedono', await J(() => app.querySelectorAll('.rnmessi .av').length === Ruotone.POSTI.reduce((n, _, s) => n + (k => ((k > (s < 4 ? 2 : 3)) ? (s < 4 ? 1 : 2) : k))(rnSu(S.R, s).length), 0) && rnGioca(S.R).length === 4)); // prettier-ignore
     await foto(p, 'via');
     /* LA RUOTA: la spinge chi è di turno */
     const turno = i =>
@@ -217,7 +219,7 @@ const SOLO = process.env.SOLO;
     T('il telefono non sa che cosa esce', !/"p":/.test(await F[0].evaluate(() => JSON.stringify(schermo))));
     /* PACCHI */
     T('esce Pacchi: si sceglie', await fino(() => S.R.s === 'pacchi', 0, 15000));
-    T('scelgono Ada, Bea e Ciro, che ci avevano puntato', (await J(() => chiVota(S.R.b).length)) === 3);
+    T('scelgono tutti: i punti puntati lì più 10 della casa', (await J(() => chiVota(S.R.b).length === 4 && S.people.map(x => S.R.den[x.id]).join())) === '20,60,30,10'); // prettier-ignore
     await F[1].waitForSelector('.rnscelta');
     await L.att(900);
     T('nel telefono stretto i pacchi ci stanno', await stretto(F[1]));
@@ -228,20 +230,21 @@ const SOLO = process.env.SOLO;
     T('nei pacchi non c’è ancora niente', await J(() => !S.R.pac && !Palco.qq('.rnpremio').some(e => e.textContent)));
     await foto(p, 'pacchi');
     await p.locator('[data-a=rnK]').nth(14).click();
-    T('Ciro lo tocca sulla TV e si aprono', await fino(() => S.R.s === 'apre'));
+    T('poi tocca a Dora', await fino(() => /Dora/.test(app.querySelector('.rndx .big').innerText)));
+    await p.locator('[data-a=rnK]').nth(0).click();
+    T('lo toccano sulla TV e si aprono', await fino(() => S.R.s === 'apre'));
     await J(() => {
       S.R.pac = Ruotone.PACCHI.map(x => x);
-      rnSu(S.R, 4).forEach(i => (S.R.mul[i] = S.R.pac[S.R.sc[i]]));
+      rnDentro(S.R).forEach(i => (S.R.mul[i] = S.R.pac[S.R.sc[i]]));
       Palco.k = null;
       render({});
     });
     await p.reload();
     T('pagina ricaricata: si riprende da lì', await fino(() => S.R?.g === 'ruotone' && S.R.s === 'esito', 0, 15000));
-    // Ada 200-40+20. Bea 200-100+100. Ciro 200-20+500. Dora perde tutto e riparte da 50
-    T('i punti: 180, 200, 680 e 50', (await punti()) === '180,200,680,50', await punti());
-    T('Dora a zero beve un sorso', /Dora a zero: un sorso/.test((await p.innerText('.rnsotto')).replace(/\s+/g, ' ')));
-    T('Ada legge quanto ha perso', await legge(F[0], 'Persi 20'));
-    T('Bea va in pari', await legge(F[1], 'Vai in pari'));
+    // Ada 200-40+20×2. Bea 200-100+60×2. Ciro 200-20+30×25. Dora 200-200+10×1
+    T('i punti: 200, 220, 930 e 10', (await punti()) === '200,220,930,10', await punti());
+    T('Ada va in pari', await legge(F[0], 'Vai in pari'));
+    T('Bea legge quanto ha vinto', await legge(F[1], 'Hai vinto 20!'));
     await foto(F[0], 'tel_esito');
     await foto(p, 'esito');
     T('la classifica della serata non si muove ancora', await J(() => S.people.every(x => !x.pts)));
@@ -263,12 +266,13 @@ const SOLO = process.env.SOLO;
       await fino(() => !['gira', 'esce'].includes(S.R.s), 0, 15000);
     };
     /* UN NUMERO */
-    await giro([[3, 20], [0, 10, 3, 10], null, [3, 50]], 3);
-    T('il 24 paga 24 volte', (await punti()) === '640,420,680,1200', await punti());
+    await giro([[3, 20], [0, 10, 3, 10], null, [0, 10]], 3);
+    T('il 24 paga 24 volte, e Dora a zero riparte da 50', (await punti()) === '660,440,930,50', await punti());
+    T('Dora a zero beve un sorso', /Dora a zero: un sorso/.test((await p.innerText('.rnsotto')).replace(/\s+/g, ' ')));
     T('Ada legge la vincita', await legge(F[0], 'Hai vinto 460!'));
     /* PALLINA, con un raddoppio */
     await giro([[5, 40], [4, 20], [5, 80], null], 5);
-    T('Pallina: tocca a uno che ci ha puntato', await J(() => S.R.s === 'lascia' && S.R.gio[S.R.ps[0]][5] > 0));
+    T('Pallina: tocca a uno di loro', await J(() => S.R.s === 'lascia' && S.R.den[S.R.ps[0]] > 0));
     await turno(id[0]);
     await F[0].waitForSelector('.rnlascia');
     await L.att(1500);
@@ -292,28 +296,73 @@ const SOLO = process.env.SOLO;
     T('senza nessuno la pallina cade da sola', await fino(() => S.R.s === 'cade', 0, 15000));
     await cade(40);
     T('paga 40 volte', await fino(() => S.R.s === 'esito', 0, 12000));
-    T('i punti dopo la pallina', (await punti()) === '2200,400,3800,1200', await punti());
+    T('i punti dopo la pallina', (await punti()) === '2620,820,4450,450', await punti());
+    /* RENNE */
+    await J(() => (S.R.di = 7));
+    await giro([[6, 20], [0, 10], null, null], 6);
+    T(
+      'Renne: scelgono tutti',
+      await J(
+        () =>
+          S.R.s === 'renne' &&
+          chiVota(S.R.b)
+            .map(i => S.R.den[i])
+            .join() === '30,10,10,10',
+      ),
+    );
+    await F[1].waitForSelector('.rnquattro');
+    await L.att(1200);
+    T('nel telefono stretto le renne ci stanno', await stretto(F[1]));
+    await foto(F[1], 'tel_renne');
+    await foto(p, 'renne');
+    await F[0].locator('.rnquattro button').nth(1).click();
+    await F[1].locator('.rnquattro button').nth(1).click();
+    T('l’ordine d’arrivo non c’è ancora', await J(() => !S.R.arr));
+    await fino(() => /Ciro/.test(app.querySelector('.rndx .big').innerText));
+    await p.locator('[data-a=rnK]').nth(0).click();
+    await fino(() => /Dora/.test(app.querySelector('.rndx .big').innerText));
+    await p.locator('[data-a=rnK]').nth(3).click();
+    T('hanno scelto tutti: si corre', await fino(() => S.R.s === 'corsa' && S.R.arr.length === 4));
+    await J(() => {
+      S.R.arr = [1, 0, 2, 3];
+      Palco.k = null;
+      render({});
+    });
+    T('Ada legge per chi tifa', await legge(F[0], 'Forza Fulmine!'));
+    await L.att(3000);
+    await foto(p, 'corsa');
+    T('la corsa finisce da sola', await fino(() => S.R.s === 'esito', 0, 15000));
+    T(
+      'il traguardo dice i posti veri',
+      (await J(() =>
+        Palco.qq('.rnposa')
+          .map(e => e.textContent)
+          .join(),
+      )) === '×8,×20,×3,×1',
+    );
+    T('prima ×20, seconda ×8, quarta ×1', (await punti()) === '3200,1010,4530,460', await punti());
     /* SLITTA */
     await J(() => (S.rn.b = 'bonus'));
     await giro(
       [
-        [6, 100],
-        [6, 100],
-        [6, 100],
+        [7, 100],
+        [7, 100],
+        [7, 200],
         [0, 10],
       ],
-      6,
+      7,
     );
     T('Slitta: si parte da ×12', await fino(() => S.R.s === 'volo' && S.R.k === 0));
     await F[1].waitForSelector('.rnbivio');
     await L.att(1200);
-    T('i premi scritti sono giusti', /Scendo con 1.200/.test(await F[1].innerText('#m')) && /sali a 1.800, metà cadi e prendi 600/.test(await F[1].innerText('#m')), await F[1].innerText('#m')); // prettier-ignore
+    T('i premi scritti sono giusti', /Scendo con 1.320/.test(await F[1].innerText('#m')) && /sali a 1.980, metà cadi e prendi 660/.test(await F[1].innerText('#m')), await F[1].innerText('#m')); // prettier-ignore
     T('nel telefono stretto ci sta', await stretto(F[1]));
     await foto(F[1], 'tel_slitta');
     await foto(p, 'slitta');
     await F[1].locator('.rnbivio').nth(0).click();
     await F[0].locator('.rnbivio').nth(1).click();
     await p.locator(`[data-a=rnS][data-v="${id[2]}|0"]`).click();
+    await p.locator(`[data-a=rnS][data-v="${id[3]}|1"]`).click();
     const vola = su =>
       J(su => {
         S.R.su = su;
@@ -323,7 +372,7 @@ const SOLO = process.env.SOLO;
     await vola(1);
     T('regge: si sceglie ancora, a ×18', await fino(() => S.R.s === 'volo' && S.R.k === 1));
     T('scelgono solo i due rimasti', (await J(() => chiVota(S.R.b).length)) === 2);
-    T('Bea vede con quanto è scesa', await legge(F[1], 'Sceso con 1.200'));
+    T('Bea vede con quanto è scesa', await legge(F[1], 'Sceso con 1.320'));
     await F[0].waitForSelector('.rnbivio');
     T('Ada legge ×18', await legge(F[0], 'Sei a ×18'));
     // Ada non sceglie: scende. Ciro resta e cade
@@ -331,20 +380,41 @@ const SOLO = process.env.SOLO;
     await J(() => (chiudiVoto(), render({})));
     await vola(0);
     T('cade', await fino(() => S.R.s === 'esito' && S.R.giu === 1));
-    T('Ada ×18, Bea ×12, Ciro ×6', (await punti()) === '3900,1500,4300,1190', await punti());
-    T('beve chi non era nel bonus', /Dora un sorso: niente bonus/.test((await p.innerText('.rnsotto')).replace(/\s+/g, ' ')));
+    T('Ada ×18, Bea e Dora ×12, Ciro ×6', (await punti()) === '5080,2230,5590,570', await punti());
+    T(
+      'beve chi non ci aveva puntato',
+      /Dora un sorso: non ci aveva puntato/.test((await p.innerText('.rnsotto')).replace(/\s+/g, ' ')),
+    );
     await L.att(1200);
     await foto(p, 'caduta');
-    /* UN BONUS SENZA NESSUNO, e chi va via */
-    await giro([[0, 10], null, null, null], 6);
-    T('un bonus dove non c’è nessuno si salta', await J(() => S.R.s === 'esito' && !Palco.q('.rncielo')));
+    /* UN BONUS SENZA PUNTATE, e chi va via */
+    await giro([[0, 10], null, null, null], 7);
+    T('un bonus senza puntate si gioca lo stesso, tutti con 10', await J(() => S.R.s === 'volo' && S.R.m === 'slitta' && Object.values(S.R.den).join() === '10,10,10,10')); // prettier-ignore
+    await J(() => (chiudiVoto(), render({})));
+    T('e paga anche chi non aveva puntato niente', (await punti()) === '5190,2350,5710,690', await punti());
+    T(
+      'se si è scelto così, gioca solo chi ci aveva puntato, con i suoi; se non c’è nessuno, tutti',
+      await J(() => {
+        S.rn.t = 'chi';
+        const [a, b] = S.people.map(x => x.id),
+          R = gio => ({ f: Ruotone.SPICCHI.indexOf(4), gio, pt: {} }),
+          prova = gio => {
+            const r = R(gio);
+            rnEntrano(r);
+            return Object.values(r.den).join();
+          },
+          ok = prova({ [a]: [0, 0, 0, 0, 30, 0, 0, 0], [b]: [10, 0, 0, 0, 0, 0, 0, 0] }) === '30' && prova({ [b]: [10, 0, 0, 0, 0, 0, 0, 0] }) === '10,10,10,10'; // prettier-ignore
+        S.rn.t = 'tutti';
+        return ok;
+      }),
+    );
     await J(() => (S.rn.b = 'zero'));
     T(
       'se va via chi deve girare, tocca a un altro',
       await J(() => {
         const R = S.R;
         rnAvanti(R);
-        S.people.forEach(x => votato(x.id, [10, 0, 0, 0, 0, 0, 10]));
+        S.people.forEach(x => votato(x.id, [10, 0, 0, 0, 0, 0, 0, 10]));
         chiudiVoto();
         const [chi] = R.ps;
         ACT.off(chi);
@@ -356,7 +426,7 @@ const SOLO = process.env.SOLO;
       }),
     );
     T('senza nessuno la ruota parte da sola', await fino(() => S.R.s !== 'via', 0, 15000));
-    await metti(6);
+    await metti(7);
     T('sulla slitta chi è andato via scende subito', await fino(() => S.R.s === 'volo', 0, 30000) && (await J(() => S.R.cash[window.__via] === 12 && chiVota(S.R.b).length === 3))); // prettier-ignore
     await J(() => (ACT.off(window.__via), chiudiVoto(), render({})));
     T('nessuno sceglie: scendono tutti', await J(() => S.R.s === 'esito' && Object.keys(S.R.cash).length === 4));
@@ -382,13 +452,14 @@ const SOLO = process.env.SOLO;
             for (const w of [...chiVota(R.b)]) if (R.b && rnd(9)) votato(w, G.ruotone.finta(R, w));
             if (R.b) chiudiVoto();
           } else if (R.s === 'apre') rnConti(R);
+          else if (R.s === 'corsa') rnArriva(R);
           else for (const fa of [rnGira, rnEsce, rnDopo, rnCade, rnCaduta, rnTappa, rnAvanti]) if (!R.b) fa(R);
           for (const w in R.pt) if (!Number.isInteger(R.pt[w]) || R.pt[w] < 10 || R.pt[w] % 10) no.push(`${R.s} ${R.pt[w]}`);
         }
       }
       Palco.monta = f;
       S.mute = suoni;
-      if (Object.keys(fatti).length < 8) no.push('momenti visti: ' + Object.keys(fatti));
+      if (Object.keys(fatti).length < 10) no.push('momenti visti: ' + Object.keys(fatti));
       return no;
     }).catch(e => ['errore ' + e.message.slice(0, 300)]);
     T('cento partite: punti sempre interi e mai sotto 10', !lunghe.length, lunghe.slice(0, 5).join());
@@ -431,7 +502,7 @@ const SOLO = process.env.SOLO;
               const e = document.scrollingElement;
               if (e.scrollHeight > innerHeight + 1) r.push(`${d} alta ${e.scrollHeight}`);
               for (const x of app.querySelectorAll(
-                '.rnsotto,.rndx > .big,.rnriga,.rnnome,.rnnome *,.rnchi > div,.rnchi small,.nome,.rncaselle b,.rnquanto',
+                '.rnsotto,.rndx > .big,.rnriga,.rnnome,.rnnome *,.rnchie b,.rnarrivi,.rnchi > div,.rnchi small,.nome,.rncaselle b,.rnquanto',
               ))
                 // prettier-ignore
                 if (x.scrollWidth > x.clientWidth + 2 && x.clientWidth && getComputedStyle(x).textOverflow !== 'ellipsis')
@@ -444,7 +515,7 @@ const SOLO = process.env.SOLO;
               if (Math.abs(m.top - su[0]) > 2 || (!R.m && Math.abs(m.width - su[1]) > 2)) r.push(`${d}: la ruota si sposta di ${m.top - su[0]}`); // prettier-ignore
             };
             if (guarda && !$('#occhio').innerText) r.push('la fascia non c’è');
-            const v = [1230, 100, 100, 50, 10, 1000, 200];
+            const v = [1230, 100, 100, 50, 10, 1000, 40, 200];
             alta('punta');
             chiVota(R.b).forEach(i => ((R.pt[i] = 1234560), (R.pri[i] = v), (R.boz[i] = v)));
             alta('punta, con le fiches');
@@ -487,6 +558,15 @@ const SOLO = process.env.SOLO;
             alta('esito pallina');
             rnAvanti(R);
             fino(6);
+            alta('renne');
+            chiVota(R.b).forEach((i, k) => k % 2 && (R.b.v[i] = 1));
+            alta('renne scelte');
+            chiudiVoto();
+            alta('corsa');
+            rnArriva(R);
+            alta('esito renne');
+            rnAvanti(R);
+            fino(7);
             for (let k = 0; k < 5; k++) {
               alta('volo ' + k);
               chiVota(R.b).forEach((i, n) => (R.b.v[i] = +(n === 1)));
