@@ -456,6 +456,7 @@ document.addEventListener('keydown', e => {
     if (y < 0) {
       // da fuori si entra nella tastiera; dai pulsanti sotto solo andando in su
       if (document.activeElement?.closest?.('#top,#nav')) return;
+      if (passo[0] && box.parentNode.contains(document.activeElement)) return; // tra i pulsanti sotto ci si sposta di lato (telecomando.js)
       a = passo[1] < 0 ? file[2][3] : file[1][3];
     } else if (passo[0]) {
       const r = file[y];

@@ -212,7 +212,7 @@ const ridisegna = (from, leggero) => {
     (
       same ||
       (side && !q
-        ? $('#nome')
+        ? (Veglia.TV || Frecce.su ? null : $('#nome')) || sd.querySelector('button') // su una TV aprirebbe la tastiera sopra il pannello
         : box.querySelector('.stage .pri') || box.querySelector('.stage .btn:not([data-a=guarda]):not([data-a=bombaX])')) ||
       app
     ).focus({
@@ -220,4 +220,6 @@ const ridisegna = (from, leggero) => {
     });
     if (['go', 'play', 'next'].includes(from.a)) scrollTo(0, 0);
   } else ritrova(f);
+  Frecce.dopo();
+  Scorri.mostra();
 };

@@ -1,0 +1,43 @@
+/* TV: il tasto scelto con le frecce del telecomando e quello sotto il puntatore si riconoscono da lontano (js/tv/telecomando.js, puntatore.js) */
+.frecce :focus {
+  outline: 0.3rem solid var(--tx);
+  outline-offset: 0.25rem;
+  box-shadow: 0 0 0 0.25rem var(--bg);
+}
+.frecce main:focus,
+.frecce dialog:focus,
+.frecce .foglio:focus {
+  outline: 0;
+  box-shadow: none;
+}
+.punta button:not(:disabled):hover,
+.punta a[href]:hover,
+.punta input:not(:disabled):hover {
+  outline: 0.2rem solid var(--tx);
+  outline-offset: 0.15rem;
+}
+/* il puntatore copre già da sé il tasto premuto: niente due contorni diversi insieme */
+.punta button:focus:not(:hover) {
+  outline: 0;
+}
+#scorri {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  gap: 0.6rem;
+}
+#scorri .tondo {
+  width: 4rem;
+  height: 4rem;
+  background: var(--c3);
+  box-shadow: 0 0.3rem 1.2rem #0006;
+}
+#scorri .tondo:disabled {
+  opacity: 0.35;
+}
+#scorri [data-su="-1"] .i {
+  transform: rotate(-90deg);
+}
+#scorri [data-su="1"] .i {
+  transform: rotate(90deg);
+}
