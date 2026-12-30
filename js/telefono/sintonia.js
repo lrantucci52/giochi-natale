@@ -3,57 +3,93 @@
 const Manopola = {
   k: '', // di quale turno
   e: null, // il quadrante: resta lo stesso elemento finché dura il turno, così la pagina si può ridisegnare mentre lo si tocca
-  n: 900, // dove si vede
-  meta: 900, // dove deve arrivare
+  ago: Quadrante.insegui(n => Quadrante.muovi(Manopola.e, n)),
+  // dove si vede, e dove deve arrivare
+  get n() {
+    return Manopola.ago.x;
+  },
+  get meta() {
+    return Manopola.ago.meta;
+  },
   chi: '', // chi la sta muovendo, se non sono io
   quando: 0,
-  mia: 0, // l'ultima volta che l'ho mossa io
+  tira: false, // la sto trascinando io
+  ferma: null, // dove l'ho lasciata: si ripete finché la TV non dice di averla presa
   filo: null,
   apri(s) {
-    const k = s.k + s.f;
-    if (Manopola.k === k) return;
-    if (!Manopola.k.startsWith(s.k)) Object.assign(Manopola, { n: s.p, meta: s.p, chi: '', mia: 0 });
-    Manopola.k = k;
-    Manopola.chiudi();
-    const e = (Manopola.e = el('div', { class: `manop ${s.f}` }));
-    e.innerHTML = Quadrante.svg({ n: Manopola.n, t: s.bt, w: s.w });
+    const M = Manopola,
+      k = s.k + s.f;
+    if (M.k === k) return;
+    const nuovo = !M.k.startsWith(s.k);
+    M.k = k;
+    M.chiudi();
+    M.tira = false;
+    M.ferma = null;
+    const e = (M.e = el('div', { class: `manop ${s.f}` }));
+    e.innerHTML = Quadrante.svg({ n: nuovo ? s.p : M.n, t: s.bt, w: s.w, ins: s.ins });
+    if (nuovo) {
+      Object.assign(M, { chi: '', letto: s, mia: 0 });
+      M.ago.metti(s.p);
+    }
     if (s.f !== 'muove') return;
-    e.setAttribute('role', 'slider');
-    e.setAttribute('tabindex', '0');
-    e.setAttribute('aria-label', `Lancetta tra ${s.a} e ${s.z}`);
-    e.setAttribute('aria-valuemin', 0);
-    e.setAttribute('aria-valuemax', 100);
+    // anche i due estremi fanno parte di dove si trascina: più posto per il dito
+    e.append(estremi(s));
+    const q = e.querySelector('.quad');
+    q.setAttribute('role', 'slider');
+    q.setAttribute('tabindex', '0');
+    q.setAttribute('aria-label', `Lancetta tra ${s.a} e ${s.z}`);
+    q.setAttribute('aria-valuemin', 0);
+    q.setAttribute('aria-valuemax', 100);
     trascinaLancetta({
       e,
-      ora: () => Manopola.meta,
-      puo: () => schermo?.f === 'muove' && !Manopola.altri() && !schermo.pa,
-      muove: Manopola.muove,
+      ora: () => M.n,
+      puo: () => schermo?.f === 'muove' && schermo.k + schermo.f === M.k && !M.altri() && !schermo.pa,
+      muove: M.muove,
+      // gliel'ha presa un altro, o è arrivata la pausa: si torna dov'è sulla TV
+      via: () => {
+        if (M.tira && !M.altri() && schermo) M.ago.va(schermo.p);
+        M.tira = false;
+      },
     });
-    e.addEventListener('keydown', ev => {
+    q.addEventListener('keydown', ev => {
       const d = { ArrowLeft: -20, ArrowDown: -20, ArrowRight: 20, ArrowUp: 20 }[ev.key];
-      if (!d || Manopola.altri()) return;
+      if (!d || M.altri()) return;
       ev.preventDefault();
-      Manopola.muove(Quadrante.lim(Manopola.meta + d), true);
+      M.muove(Quadrante.lim(M.meta + d), true);
     });
+    if (s.fl) M.chiama();
   },
   // un compagno la sta muovendo proprio adesso
   altri: () => !!Manopola.chi && Date.now() - Manopola.quando < 1300,
   muove(n, fine) {
     const M = Manopola;
     if (Math.round(n / 60) !== Math.round(M.n / 60)) vibra(5);
-    M.n = M.meta = n;
+    M.ago.metti(n);
+    M.tira = !fine;
     M.mia = Date.now();
+    M.ferma = null;
+    if (M.scritto !== !!fine) M.scrivi();
+    M.scritto = !!fine;
+    if (!M.filo) M.chiama();
+    if (!fine) return M.manda();
+    clearTimeout(M.dopo);
+    M.dopo = 0;
     M.scrivi();
-    if (!M.filo && !M.provo) M.chiama();
-    M.manda(fine);
-    if (fine) manda({ t: 'act', k: schermo.k, a: 'sinPos', v: n });
+    M.ferma = { ...M.dove(), f: 1 };
+    M.ripeti(0);
   },
-  // sul filo ogni movimento, con i messaggi undici al secondo
+  dove: () => ({
+    t: 'lan',
+    k: schermo.k,
+    p: Quadrante.lim(Manopola.meta),
+    n: (Manopola.conto = Math.max((Manopola.conto || 0) + 1, Date.now())),
+  }),
+  // sul filo quaranta movimenti al secondo, con i messaggi undici
   manda(subito) {
     const M = Manopola,
       via = !!M.filo?.pronto,
       ora = Date.now(),
-      aspetta = via || subito ? 0 : 90 - (ora - (M.ultimo || 0));
+      aspetta = subito ? 0 : (via ? 25 : 90) - (ora - (M.ultimo || 0));
     if (aspetta > 0) {
       M.dopo ||= setTimeout(() => {
         M.dopo = 0;
@@ -63,17 +99,33 @@ const Manopola = {
     }
     if (schermo?.f !== 'muove') return;
     M.ultimo = ora;
-    M.conto = Math.max((M.conto || 0) + 1, ora);
-    const m = { t: 'lan', k: schermo.k, p: M.meta, n: M.conto };
-    if (via) M.filo.manda(m);
-    else spedisci(m);
+    M.spedisci(M.dove());
+  },
+  spedisci(m) {
+    const f = Manopola.filo;
+    try {
+      if (f?.pronto) return f.manda(m);
+    } catch {}
+    spedisci(m);
+  },
+  // l'ultima posizione deve arrivare: sul filo e con i messaggi, finché la TV non risponde (12 secondi al massimo)
+  ripeti(volte) {
+    const M = Manopola,
+      m = M.ferma;
+    clearTimeout(M.ancora);
+    if (!m || schermo?.f !== 'muove' || schermo.k !== m.k || volte > 15) return void (M.ferma = null);
+    if (M.filo?.pronto) M.spedisci(m);
+    spedisci(m);
+    M.ancora = setTimeout(M.ripeti, 800, volte + 1);
   },
   chiama() {
     const k = Manopola.k;
+    if (Manopola.provo) return;
     Manopola.provo = true;
     Diretto.chiama(
       sdp => manda({ t: 'rtc', sdp }),
       () => {},
+      { ordered: false, maxRetransmits: 0 },
     )
       .then(f => (Manopola.k === k ? (Manopola.filo = f) : f?.chiudi()))
       .catch(() => {});
@@ -89,36 +141,29 @@ const Manopola = {
     if (k !== schermo?.k || !Number.isInteger(n) || t < (M.t || 0)) return;
     M.t = t;
     if (chi === schermo.me?.id) return;
-    // stavo tirando anch'io, ma l'aveva già presa lui
+    // stavo tirando anch'io, ma l'aveva già presa lui. Se nessuno la tiene più e la muovo io, è una notizia vecchia
+    if (!chi && (M.tira || M.ferma)) return;
     M.chi = chi || '';
     M.quando = Date.now();
-    M.segui(n);
+    M.ferma = null;
+    M.ago.va(n);
     M.scrivi();
     clearTimeout(M.via);
     M.via = setTimeout(M.scrivi, 1350);
   },
-  segui(n) {
+  // la schermata nuova dice dov'è sulla TV: vale sempre, tranne mentre la sto muovendo o la TV non sa ancora dove l'ho lasciata
+  leggi(s) {
     const M = Manopola;
-    M.meta = n;
-    if (M.gira) return;
-    let prima = performance.now();
-    const passo = t => {
-      const manca = M.meta - M.n,
-        dt = Math.min(100, Math.max(1, t - prima));
-      prima = t;
-      M.gira = 0;
-      M.n = Math.abs(manca) < 1.5 ? M.meta : M.n + manca * (1 - Math.exp(-dt / 90));
-      Quadrante.muovi(M.e, M.n);
-      if (M.n !== M.meta) M.gira = requestAnimationFrame(passo);
-    };
-    M.gira = requestAnimationFrame(passo);
+    if (M.ferma && s.pn >= M.ferma.n) M.ferma = null;
+    if (M.letto === s) return;
+    M.letto = s;
+    if (s.f !== 'muove' || (!M.tira && !M.ferma && !M.altri())) if (s.p !== M.meta) M.ago.va(s.p);
   },
   scrivi() {
     const M = Manopola,
       s = schermo;
-    if (!M.gira) Quadrante.muovi(M.e, M.n);
     if (s?.f !== 'muove') return;
-    M.e?.setAttribute('aria-valuenow', Math.round(M.meta / 18));
+    M.e?.querySelector('[role=slider]')?.setAttribute('aria-valuenow', Math.round(M.meta / 18));
     const e = $('#manchi'),
       n = M.altri() && (M.chi === 'tv' ? 'La spostano dalla TV' : `La sposta ${nomeDi(s, M.chi)}`);
     if (e) e.textContent = n || (s.si ? 'Si sta fermando: se la muovete riparte' : 'Trascinala: sulla TV si muove con te');
@@ -170,9 +215,8 @@ Object.assign(V, {
         ...pulsanti(s),
       ];
     Manopola.apri(s);
-    // dove l'ha lasciata la TV: non mentre la sto muovendo io, o se l'ho appena lasciata
-    if (s.p !== Manopola.meta && Date.now() - Manopola.mia > 900 && !Manopola.altri()) Manopola.segui(s.p);
-    const quadro = [Manopola.e, estremi(s)],
+    Manopola.leggi(s);
+    const quadro = [Manopola.e, s.f === 'muove' ? null : estremi(s)],
       detto = s.ind ? el('p', { class: 'manind' }, `«${s.ind}»`) : null;
     if (s.f === 'indizio') {
       const nota = el('p', { class: 'mannota', role: 'alert' });
@@ -199,7 +243,10 @@ Object.assign(V, {
         detto || el('p', { class: 's' }, `Indizio di ${s.da}, detto a voce`),
         ...quadro,
         el('p', { class: 's', id: 'manchi', role: 'status' }, 'Trascinala: sulla TV si muove con te'),
-        ...pulsanti(s),
+        // chi la ferma dice anche dove l'ha messa, se l'ultimo a muoverla è stato lui
+        ...pulsanti(s, '', a =>
+          a === 'sinConf' && Manopola.mia > Manopola.quando ? { lan: Manopola.ferma || Manopola.dove() } : null,
+        ),
       ];
     }
     if (s.f === 'lato')
