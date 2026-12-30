@@ -1,12 +1,17 @@
-// Il Ruotone: quello che si vede sulla TV. La ruota, i pacchi, la pallina tra i chiodi e la slitta sono disegnati una volta e poi
+// Il Ruotone: quello che si vede sulla TV. La ruota, i pacchi, la pallina tra i chiodi, le renne e la slitta sono disegnati una volta e poi
 // li muove la scheda video (animazioni di solo transform e opacity): il programma non fa niente a ogni fotogramma.
 // Palco.box resta sempre lo stesso anche se la pagina si ridisegna. Qui stanno anche i tempi: chi va avanti da solo e quando.
 const RN_DUR = 7600, // quanto gira la ruota, in millesimi
-  RN_PASSO = 250; // da una fila di chiodi alla prossima
+  RN_PASSO = 250, // da una fila di chiodi alla prossima
+  RN_SIPARIO = 3900, // dalla ruota ferma al bonus
+  RN_CORSA = 7600, // la corsa delle renne
+  RN_ARRIVO = [52, 44, 33, 22], // dove sono le renne alla fine, in centesimi della corsia, dalla prima alla quarta
+  RN_PIANO = 13; // gli ultimi spicchi, quando la ruota va piano: il mozzo dice qual è quello sotto la freccia
 const Palco = {
   box: null,
   k: null, // il momento che si sta mostrando
-  scena: null, // quale scena c'è: ruota, pacchi, pallina, slitta
+  scena: null, // quale scena c'è: ruota, pacchi, pallina, renne, slitta
+  voce: '', // il titolo mentre le renne corrono
   fondo: null, // nei bonus: il mondo a tutto schermo dietro la pagina (si vede solo con body.rnbonus)
   poi(R, ms, fa) {
     const k = Palco.k;
@@ -45,26 +50,65 @@ const Palco = {
     return L.join('');
   },
   neve: '<div class="rnneve"></div><div class="rnneve vicina"></div>',
-  // il passaggio dalla ruota al bonus: il colore dello spicchio esce dalla freccia, riempie lo schermo e lascia il posto al gioco
+  // il passaggio dalla ruota al bonus: il colore dello spicchio esce dalla freccia e riempie lo schermo, cade il nome del bonus,
+  // poi ci si passa attraverso e si è dentro
   sipario(R) {
     const p = Ruotone.POSTI[rnPosto(R)],
       e = document.createElement('div'),
       q = Palco.q('.rnfreccia').getBoundingClientRect(),
-      via = 1250, // si parte dopo aver visto dove si è fermata
-      tot = 3700,
-      fai = (sel, K, o) => e.querySelector(sel).animate(K, { fill: 'both', ...o });
+      via = 1300, // si parte dopo aver visto dove si è fermata
+      den = rnDentro(R),
+      quota = Math.min(...den.map(i => R.den[i])),
+      ricco = den.filter(i => R.den[i] === Math.max(...den.map(j => R.den[j]))),
+      tot = RN_SIPARIO + 450,
+      fai = (sel, K, o) => e.querySelectorAll(sel).forEach((x, i) => x.animate(K, { fill: 'both', ...o, delay: o.delay + i * (o.passo || 0) })); // prettier-ignore
     e.className = 'rnsipario';
     e.setAttribute('aria-hidden', 'true');
     e.style.cssText = `--t:${p.t};--x:${q.x + q.width / 2}px;--y:${q.bottom}px`;
-    e.innerHTML = `<div class="tondo"></div><div class="raggi"></div><div class="nome">${Ruotone.figura(p.f)}<b>${p.n}</b><span>${Ruotone.rende(p)}</span></div>`;
+    e.innerHTML = `<div class="tondo"></div><div class="raggi"></div><div class="nome"><div class="figu">${Ruotone.figura(p.f)}</div><b>${[...p.n].map(x => `<i>${x}</i>`).join('')}</b><span>${
+      quota < Math.max(...den.map(i => R.den[i])) && ricco.length < 3
+        ? `Dentro tutti, ${NN(ricco)} con <b>${Ruotone.numero(R.den[ricco[0]])}</b> punti`
+        : den.length === 1
+          ? `Gioca ${NN(den)}`
+          : `Si gioca in ${den.length}, fino a <b>×${p.a}</b>`
+    }</span></div>`;
     document.body.append(e);
-    fai('.tondo', [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { delay: via, duration: 520, easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' }); // prettier-ignore
-    fai('.raggi', [{ opacity: 0, transform: 'rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 1, transform: 'rotate(24deg)' }], { delay: via + 480, duration: 2000 }); // prettier-ignore
-    fai('.nome', [{ opacity: 0, transform: 'scale(0.3) rotate(-8deg)' }, { opacity: 1, transform: 'scale(1.08) rotate(2deg)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { delay: via + 430, duration: 520, easing: 'ease-out' }); // prettier-ignore
-    const fine = e.animate([{ opacity: 1 }, { opacity: 0 }], { delay: tot - 420, duration: 420, fill: 'forwards' });
+    fai('.tondo', [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { delay: via, duration: 480, easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' }); // prettier-ignore
+    fai('.raggi', [{ opacity: 0, transform: 'rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 1, transform: 'rotate(30deg)' }], { delay: via + 420, duration: 2400 }); // prettier-ignore
+    fai('.figu', [{ opacity: 0, transform: 'translateY(-70vh) rotate(-24deg)', easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' }, { opacity: 1, transform: 'translateY(0) rotate(4deg) scale(1.12, 0.86)', offset: 0.5 }, { opacity: 1, transform: 'translateY(-9%) scale(0.95, 1.06)', offset: 0.72 }, { opacity: 1, transform: 'none' }], { delay: via + 380, duration: 760 }); // prettier-ignore
+    fai('.nome i', [{ opacity: 0, transform: 'translateY(50%) scale(0.3)' }, { opacity: 1, transform: 'translateY(-14%) scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { delay: via + 760, passo: 45, duration: 380, easing: 'ease-out' }); // prettier-ignore
+    fai('.nome > span', [{ opacity: 0 }, { opacity: 1 }], { delay: via + 1250, duration: 300 });
+    fai('.nome', [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(2.6)' }], { delay: tot - 480, duration: 420, easing: 'ease-in' }); // prettier-ignore
+    const fine = e.animate([{ opacity: 1 }, { opacity: 0 }], { delay: tot - 380, duration: 380, fill: 'forwards' });
     fine.onfinish = fine.oncancel = () => e.remove();
-    Palco.tra(via, () => rullo(1.2));
-    Palco.tra(via + 480, () => jingle());
+    Palco.tra(via - 100, () => rullo(0.9));
+    Palco.tra(via + 760, () => [523, 659, 784, 1047].forEach((f, i) => beep(f, i > 2 ? 0.5 : 0.16, 'triangle', 0.32, i * 0.1)));
+  },
+  // il finale di un bonus: chi ha vinto di più, per quanto ha moltiplicato, e i punti che salgono
+  finale(R) {
+    const { meglio, chi } = rnMeglio(R),
+      mul = Math.max(...chi.map(i => R.mul[i] || 0));
+    if (!meglio || !chi.length) return;
+    const e = document.createElement('div'),
+      grande = mul >= 12,
+      dura = grande ? 3600 : 2600;
+    e.className = `rnfinale ${grande ? 'grandefn' : ''}`;
+    e.setAttribute('aria-hidden', 'true');
+    e.innerHTML = `<div class="raggi"></div><div class="nome"><div class="facce">${chi.slice(0, 5).map(av).join('')}${chi.length > 5 ? `<small>+${chi.length - 5}</small>` : ''}</div><b>×${mul}</b><span class="cifre">+0</span></div>`;
+    Palco.box.append(e);
+    const fai = (sel, K, o) => e.querySelector(sel).animate(K, { fill: 'both', ...o });
+    e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: dura, fill: 'both' }).onfinish = () => e.remove(); // prettier-ignore
+    fai('.raggi', [{ transform: 'rotate(0deg) scale(0.7)' }, { transform: 'rotate(40deg) scale(1)' }], { duration: dura });
+    fai('.facce', [{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'none' }], { delay: 120, duration: 350, easing: 'ease-out' }); // prettier-ignore
+    fai('.nome > b', [{ opacity: 0, transform: 'scale(2.6)' }, { opacity: 1, transform: 'scale(0.9)', offset: 0.7 }, { opacity: 1, transform: 'none' }], { delay: 260, duration: 420, easing: 'ease-in' }); // prettier-ignore
+    const conta = e.querySelector('.cifre'),
+      PASSI = 16;
+    for (let k = 1; k <= PASSI; k++)
+      Palco.tra(700 + k * 55, () => {
+        conta.textContent = `+${Ruotone.numero(Math.round((meglio * k) / PASSI / 10) * 10)}`;
+        if (k % 2) beep(500 + k * 45, 0.05, 'triangle', 0.18);
+      });
+    if (grande) Palco.tra(620, () => (festa(), scoppio(0.8)));
   },
   q: s => Palco.box.querySelector(s),
   qq: s => [...Palco.box.querySelectorAll(s)],
@@ -75,13 +119,30 @@ const Palco = {
       Palco.w = 0;
       Palco.metti(
         'ruota',
-        `<div class="rnruota" aria-hidden="true"><canvas class="rndisco"></canvas><canvas class="rnsopra"></canvas><div class="rnluci">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg"></i>`).join('')}</div><div class="rnfreccia"></div></div>`,
+        `<div class="rnruota" aria-hidden="true"><canvas class="rndisco"></canvas><canvas class="rnsopra"></canvas><div class="rnluci">${Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg"></i>`).join('')}</div><div class="rnbuio"></div><div class="rnlampo"></div><div class="rnmozzo"></div><div class="rnfreccia"></div></div>`,
       );
       Palco.disegna();
     }
     if (R.s !== 'gira') Palco.q('.rndisco').style.transform = `rotate(${R.ang}deg)`;
     Palco.q('.rnruota').classList.toggle('corre', R.s === 'gira');
     Palco.q('.rnruota').classList.toggle('arrivata', R.s === 'esce' || R.s === 'esito');
+    const uscito = R.s === 'esce' || R.s === 'esito';
+    if (uscito) Palco.mozzo(rnPosto(R));
+    else if (R.s !== 'gira') Palco.mozzo(null);
+    Palco.q('.rnmozzo').classList.toggle('preso', uscito);
+    // lo spicchio uscito si accende: comincia lì, rispetto alla freccia
+    Palco.q('.rnlampo').style.cssText = uscito ? `--da:${(-(0.5 + R.o) * 7.5).toFixed(2)}deg` : 'display:none';
+  },
+  // il mozzo è uno schermo: quando la ruota va piano dice quale spicchio c'è sotto la freccia, e a destra si accende il suo posto
+  mozzo(s) {
+    const e = Palco.q('.rnmozzo');
+    if (!e || e.dataset.s === String(s)) return;
+    e.dataset.s = s;
+    const p = Ruotone.POSTI[s];
+    e.innerHTML = p
+      ? `<div style="--t:${p.t}">${p.x ? `<b>${p.n}</b>` : `${Ruotone.figura(p.f)}<small>${p.n}</small>`}</div>`
+      : '';
+    document.querySelectorAll('.rntab > *').forEach((x, i) => x.classList.toggle('sfiora', i === s));
   },
   // la ruota e la cornice si disegnano una volta per misura
   async disegna() {
@@ -166,16 +227,28 @@ const Palco = {
     gira('.rnfreccia', m.L.map(g => -g)); // prettier-ignore
     Palco.q('.rnfreccia').style.transform = `rotate(${-m.L.at(-1)}deg)`; // ferma può restare appoggiata a un chiodino
     let prima = -99;
+    const piano = m.tic[m.tic.length - RN_PIANO] ?? 0;
     for (const t of m.tic) {
-      if (t - prima < 45) continue;
+      if (t < piano && t - prima < 45) continue;
       prima = t;
-      Palco.tra(t, () => beep(900, 0.028, 'square', 0.13));
+      // lo spicchio che sta passando, subito dopo il chiodino
+      const g = m.R[Math.min(m.R.length - 1, Math.ceil((t / 1000) * 60) + 1)],
+        s = Ruotone.SPICCHI[Math.floor((((360 - g) % 360) + 360) / 7.5) % 48];
+      Palco.tra(t, () => {
+        // da qui la ruota va piano: un bonus suona più alto di un numero
+        if (t >= piano) Palco.mozzo(s);
+        beep(t >= piano && s > 3 ? 1350 : 900, 0.028, 'square', 0.13);
+      });
     }
+    const buio = RN_DUR - piano;
+    Palco.q('.rnbuio').animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1 }], { delay: piano, duration: buio, fill: 'both' }); // prettier-ignore
+    for (let t = piano, k = 0; t < RN_DUR - 300; t += 620 - Math.min(260, k++ * 40))
+      Palco.tra(t, () => (beep(58, 0.12, 'sine', 0.5), beep(52, 0.14, 'sine', 0.4, 0.16))); // un cuore che batte
     Palco.poi(R, RN_DUR + 60, () => rnEsce(R));
   },
   // finita la corsa la ruota resta dov'è, senza animazioni appese
   ferma() {
-    Palco.qq('.rndisco,.rnfreccia').forEach(e => e.getAnimations().forEach(a => a.cancel()));
+    Palco.qq('.rndisco,.rnfreccia,.rnbuio').forEach(e => e.getAnimations().forEach(a => a.cancel()));
   },
 
   /* I PACCHI */
@@ -183,12 +256,12 @@ const Palco = {
     if (Palco.scena !== 'pacchi')
       Palco.metti(
         'pacchi',
-        `<div class="rnpacchi">${Array.from({ length: 15 }, (_, i) => `<button class="rnpacco" data-v="${i}" aria-label="Pacco ${i + 1}" style="--h:${[0, 325, 205, 95, 268][(i + Math.floor(i / 5) * 2) % 5]}deg"><span class="rnbagliore"></span><span class="rnscat">${Ruotone.figura('pacco')}<b>${i + 1}</b></span><span class="rnpremio"></span><span class="rndi"></span></button>`).join('')}</div>`,
+        `<div class="rnpacchi">${Array.from({ length: 15 }, (_, i) => `<button class="rnpacco" data-v="${i}" aria-label="Pacco ${i + 1}" style="--i:${i};--h:${[0, 325, 205, 95, 268][(i + Math.floor(i / 5) * 2) % 5]}deg"><span class="rnbagliore"></span><span class="rnscat">${Ruotone.figura('pacco')}<b>${i + 1}</b></span><span class="rnpremio"></span><span class="rndi"></span></button>`).join('')}</div>`,
         `<div class="rnluce"></div><div class="rnbokeh"></div><div class="rnbokeh due"></div>${Ruotone.figura('abete', 'rnquinta')}${Ruotone.figura('abete', 'rnquinta destra')}`,
       );
     const voce = R.s === 'pacchi' && rnVoce(R),
       scelti = R.sc || R.b?.v || {},
-      tutti = rnSu(R, 4);
+      tutti = rnDentro(R);
     Palco.qq('.rnpacco').forEach((e, i) => {
       const L = tutti.filter(id => scelti[id] === i),
         h = L.slice(0, 3).map(av).join('') + (L.length > 3 ? `<small>+${L.length - 3}</small>` : ''),
@@ -307,6 +380,111 @@ const Palco = {
     Palco.poi(R, tot + 1100, () => rnCaduta(R));
   },
 
+  /* LE RENNE: quattro corsie. La telecamera corre con loro: si spostano una rispetto all'altra, e il traguardo arriva da destra */
+  renne(R) {
+    if (Palco.scena !== 'renne') {
+      const F = Ruotone.figura,
+        fila = (f, n, c) => `<div class="rnfila ${c}">${[0, 1].map(() => `<div>${f.repeat(n)}</div>`).join('')}</div>`,
+        // la figura è una sola: le zampe sono quattro ritagli che si muovono da soli, dietro al corpo
+        renna = `<div class="rncorpo">${['za', 'zb', 'zc', 'zd', 'tronco'].map(c => `<span class="${c}">${F('renna')}</span>`).join('')}</div>`;
+      Palco.metti(
+        'renne',
+        `<div class="rnpista"><ol class="rnarrivi">${Ruotone.ARRIVO.map((x, i) => `<li><small>${i + 1}ª</small> ×${x}</li>`).join('')}</ol>${Ruotone.RENNE.map((x, i) => `<button class="rncorsia" data-v="${i}" aria-label="${x.n}" style="--t:${x.t};--i:${i}"><span class="rnchie"><b>${x.n}</b><span class="rndi"></span></span><span class="rnrenna">${renna}<i class="num">${i + 1}</i></span><span class="rnposa"></span></button>`).join('')}<div class="rntraguardo"></div></div>`,
+        `<div class="rnstelle"></div>${F('luna', 'rnluna')}${fila(F('abete') + F('abete', 'alto') + F('casa') + F('abete'), 4, 'lontana')}<div class="rnneveterra"></div>${Palco.neve}`,
+      );
+    }
+    const voce = R.s === 'renne' && rnVoce(R),
+      scelti = R.sc || R.b?.v || {},
+      tutti = rnDentro(R);
+    Palco.box.classList.toggle('sicorre', R.s === 'corsa');
+    Palco.fondo.classList.toggle('immobile', R.s !== 'corsa');
+    Palco.qq('.rncorsia').forEach((e, i) => {
+      const L = tutti.filter(id => scelti[id] === i),
+        h = L.slice(0, 5).map(av).join('') + (L.length > 5 ? `<small>+${L.length - 5}</small>` : ''),
+        di = e.querySelector('.rndi'),
+        k = R.s === 'esito' ? R.arr.indexOf(i) : -1;
+      e.disabled = !voce;
+      if (voce) e.dataset.a = 'rnK';
+      else delete e.dataset.a;
+      if (di.innerHTML !== h) di.innerHTML = h;
+      if (k >= 0) {
+        Palco.posa(i, k);
+        e.querySelector('.rnrenna').style.transform = `translateX(${(RN_ARRIVO[k] / 100) * e.clientWidth}px)`;
+      }
+    });
+  },
+  posa(i, k) {
+    const e = Palco.qq('.rnposa')[i];
+    if (e.textContent) return;
+    e.textContent = `×${Ruotone.ARRIVO[k]}`;
+    e.parentNode.classList.toggle('prima1', !k);
+    e.parentNode.classList.add('arrivata1');
+  },
+  // chi arriva quando è già deciso: qui si inventa solo come ci arriva. x è quanto è avanti, in centesimi della corsia
+  corsa(R) {
+    const N = 76,
+      liscio = x => (x = Math.max(0, Math.min(1, x))) * x * (3 - 2 * x),
+      onda = () => [3 + Math.random() * 4, Math.random() * 7, 7 + Math.random() * 5, Math.random() * 7],
+      X = R.arr.map((_, k) => {
+        const [f, a, g, b] = onda();
+        return Array.from({ length: N + 1 }, (_, i) => {
+          const u = i / N,
+            verso = liscio((u - 0.52) / 0.36); // il posto vero si prende solo nell'ultimo tratto
+          return (
+            36 * liscio(u / 0.28) +
+            (1 - verso) * liscio(u / 0.2) * (9 * Math.sin(f * u * 3 + a) + 4 * Math.sin(g * u * 3 + b)) +
+            verso * (RN_ARRIVO[k] - 36)
+          );
+        });
+      }),
+      post = Palco.q('.rntraguardo'),
+      largo = Palco.q('.rncorsia').clientWidth,
+      da = 5600, // quando si vede il traguardo
+      passo = 46, // centesimi al secondo
+      muso = (100 * (Palco.q('.rnrenna').offsetLeft + Palco.q('.rnrenna').clientWidth * 0.94)) / largo;
+    Palco.voce = '';
+    X.forEach((x, k) =>
+      Palco.qq('.rnrenna')[R.arr[k]].animate(
+        x.map(v => ({ transform: `translateX(${((v / 100) * largo).toFixed(1)}px)` })),
+        { duration: RN_CORSA, fill: 'forwards' },
+      ),
+    );
+    post.animate(
+      [
+        { transform: `translateX(${largo * 1.06}px)`, opacity: 1 },
+        { transform: `translateX(${largo * (1.06 - (passo * (RN_CORSA - da)) / 1e5)}px)`, opacity: 0.4 },
+      ],
+      { delay: da, duration: RN_CORSA - da, fill: 'both' },
+    );
+    // il momento in cui ognuna passa il traguardo
+    X.forEach((x, k) => {
+      for (let i = 0; i <= N; i++) {
+        const t = (i / N) * RN_CORSA;
+        if (t > da && 106 - (passo * (t - da)) / 1000 <= x[i] + muso) {
+          Palco.tra(t, () => {
+            Palco.posa(R.arr[k], k);
+            k ? beep(520 - k * 60, 0.16, 'triangle', 0.25) : (beep(1047, 0.5, 'triangle', 0.35), scoppio(0.6));
+            if (!k) Palco.titolo(`<b>${Ruotone.RENNE[R.arr[0]].n}</b> vince!`);
+          });
+          return;
+        }
+      }
+    });
+    // la cronaca: chi è davanti
+    for (const t of [1500, 2700, 3900, 5000]) {
+      const i = Math.round((t / RN_CORSA) * N),
+        primo = [0, 1, 2, 3].sort((a, b) => X[b][i] - X[a][i])[0];
+      Palco.tra(t, () => Palco.titolo(`<b>${Ruotone.RENNE[R.arr[primo]].n}</b> è davanti`));
+    }
+    for (let t = 250; t < RN_CORSA - 700; t += 210) Palco.tra(t, () => (beep(95, 0.05, 'triangle', 0.3), beep(80, 0.05, 'triangle', 0.22, 0.07))); // prettier-ignore
+    Palco.poi(R, RN_CORSA + 300, () => rnArriva(R));
+  },
+  titolo(t) {
+    Palco.voce = t;
+    const e = app.querySelector('.rndx > .big');
+    if (e) e.innerHTML = t;
+  },
+
   /* LA SLITTA */
   slitta(R) {
     if (Palco.scena !== 'slitta') {
@@ -324,7 +502,7 @@ const Palco = {
       scrivi = (q, h) => Palco.q(q).innerHTML !== h && (Palco.q(q).innerHTML = h);
     for (const e of [Palco.box, Palco.fondo]) e.style.setProperty('--k', R.k);
     scrivi('.rnbordo', facce(R.giu ? [] : su, 5));
-    scrivi('.rnscesi', facce(rnSu(R, 6).filter(i => i in R.cash).sort((a, b) => R.cash[b] - R.cash[a]), 8)); // prettier-ignore
+    scrivi('.rnscesi', facce(rnDentro(R).filter(i => i in R.cash).sort((a, b) => R.cash[b] - R.cash[a]), 8)); // prettier-ignore
     Palco.q('.rnquanto').textContent = `×${R.giu ? Ruotone.CADE : T0[R.k]}`;
     Palco.qq('.rntappe li').forEach((e, i) => {
       e.className = i < R.k ? 'fatta' : i === R.k && !R.giu ? 'ora' : '';
@@ -334,7 +512,7 @@ const Palco = {
   },
   // chi è appena sceso cade piano con il paracadute
   lancia(R) {
-    const L = rnSu(R, 6).filter(i => i in R.cash && R.cash[i] === Ruotone.TAPPE[R.k] && !P(i).off);
+    const L = rnDentro(R).filter(i => i in R.cash && R.cash[i] === Ruotone.TAPPE[R.k] && !P(i).off);
     L.slice(0, 6).forEach((i, n) => {
       const e = document.createElement('div');
       e.className = 'rnpara';
@@ -395,11 +573,12 @@ const Palco = {
     if (R.s === 'via') poi(R, 12000, () => rnGira(R)); // nessuno la gira: parte da sola
     if (R.s === 'gira') calm ? poi(R, 600, () => rnEsce(R)) : Palco.gira(R);
     if (R.s === 'esce') {
-      const bonus = rnPosto(R) > 3 && rnSu(R, rnPosto(R)).some(i => !P(i).off);
+      const bonus = rnBonus(R);
       if (bonus && !calm) Palco.sipario(R);
-      poi(R, bonus ? 3150 : rnPosto(R) > 3 ? 2000 : 1500, () => rnDopo(R));
+      poi(R, bonus ? RN_SIPARIO : 1700, () => rnDopo(R));
     }
     if (R.s === 'apre') calm ? (Palco.apri(R, true), poi(R, 900, () => rnConti(R))) : Palco.apri(R);
+    if (R.s === 'corsa') calm ? poi(R, 600, () => rnArriva(R)) : Palco.corsa(R);
     if (R.s === 'lascia') {
       if (!calm) Palco.aspetta();
       poi(R, 12000, () => rnCade(R));
@@ -416,7 +595,9 @@ const Palco = {
         Palco.q('.rntiro').animate([{ transform: 'none' }, { transform: 'translateY(-14%) rotate(-10deg)', offset: 0.2, easing: 'ease-in' }, { transform: 'translate(24%,210%) rotate(38deg)' }], { duration: 900, fill: 'forwards' }); // prettier-ignore
         Palco.q('.rnbotto').animate([{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 900, delay: 780 }); // prettier-ignore
       }
-      poi(R, 10000, () => rnAvanti(R));
+      if (Palco.scena === 'renne') Palco.qq('.rnrenna').forEach(e => e.getAnimations().forEach(a => a.cancel()));
+      if (rnBonus(R) && prima === Palco.scena && !calm) Palco.tra(R.giu ? 1500 : 800, () => Palco.finale(R));
+      poi(R, rnBonus(R) ? 13000 : 9000, () => rnAvanti(R));
     }
   },
 };

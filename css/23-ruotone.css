@@ -1,7 +1,8 @@
 /* Il Ruotone. Sulla TV: a sinistra la ruota o il bonus, a destra i posti con chi ci ha puntato. In fondo il telefono. */
 .rng {
   --l: min(80vh, 46vw); /* il lato della ruota */
-  --h: 3.4rem; /* una riga del tabellone */
+  --n: 6.2rem; /* un numero del tabellone */
+  --b: 8.4rem; /* un bonus */
   display: grid;
   grid-template-columns: var(--l) minmax(0, 1fr);
   align-items: start;
@@ -14,15 +15,18 @@
   justify-content: flex-start;
 }
 .avocern {
-  --h: 2.8rem;
+  --n: 5.2rem;
+  --b: 7.2rem;
 }
 .strettarn {
   --l: min(70vh, 45vw);
   min-height: 71vh;
-  --h: 3rem;
+  --n: 5.4rem;
+  --b: 7.4rem;
 }
 .strettarn.avocern {
-  --h: 2.15rem;
+  --n: 4.2rem;
+  --b: 5.4rem;
 }
 .palco {
   position: relative;
@@ -112,6 +116,74 @@
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #ffe9a8, #a8741c);
 }
+/* mentre rallenta si vede solo lo spicchio sotto la freccia */
+.rnbuio,
+.rnlampo {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+}
+.rnbuio {
+  background: conic-gradient(#0000 0 5deg, #000000a8 26deg 334deg, #0000 355deg);
+  opacity: 0;
+}
+.arrivata .rnbuio {
+  opacity: 0.75;
+}
+.rnlampo {
+  background: conic-gradient(from var(--da), #ffffffb8 0 7.5deg, #0000 7.6deg);
+  animation: rnlampeggia 0.36s 5 alternate both;
+}
+@keyframes rnlampeggia {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* il mozzo dice quale spicchio c'è sotto la freccia */
+.rnmozzo {
+  position: absolute;
+  inset: 35.5%;
+}
+.rnmozzo > div {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  height: 100%;
+  border: calc(var(--l) * 0.012) solid #ffd76a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #ffffff4d, #0000 60%), var(--t);
+  box-shadow: 0 0.6rem 1.6rem #000a;
+  color: #fff;
+}
+.rnmozzo b {
+  font-size: calc(var(--l) * 0.105);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.rnmozzo .rnfig {
+  width: 58%;
+}
+.rnmozzo small {
+  margin-top: -2%;
+  font-size: max(13px, calc(var(--l) * 0.034));
+  font-weight: 750;
+  line-height: 1.1;
+}
+.preso > div {
+  animation: rnpreso 0.6s cubic-bezier(0.3, 1.8, 0.6, 1) both;
+}
+@keyframes rnpreso {
+  from {
+    transform: scale(0.8);
+  }
+  to {
+    transform: scale(1.16);
+  }
+}
 /* I bonus: la ruota sparisce e si entra in un altro posto. Dietro a tutta la pagina c'è il mondo (.rnfondo), davanti il gioco. */
 body.rnbonus {
   --bg: #0b0b0f;
@@ -149,6 +221,9 @@ body:not(.rnbonus) > .rnfondo {
 }
 .mpallina {
   background: radial-gradient(ellipse at 34% 40%, #1f7a52, #0b4630 45%, #03160f);
+}
+.mrenne {
+  background: linear-gradient(#1a0b33, #6b2466 38%, #e58aa8 60%);
 }
 .mslitta {
   background: linear-gradient(#050a24, #16296a 52%, #5267ad 82%);
@@ -246,7 +321,8 @@ body:not(.rnbonus) > .rnfondo {
   border-radius: 50%;
   background: radial-gradient(circle, #fff3, #0000 30%, #0005 60%), var(--t);
 }
-.rnsipario .raggi {
+.rnsipario .raggi,
+.rnfinale .raggi {
   position: absolute;
   inset: calc(50% - 75vmax);
   border-radius: 50%;
@@ -264,21 +340,81 @@ body:not(.rnbonus) > .rnfondo {
   width: 38vh;
   filter: drop-shadow(0 2vh 3vh #0007);
 }
-.rnsipario b {
+.rnsipario .nome > b {
+  display: block;
+  white-space: nowrap;
   font-size: 19vh;
   font-weight: 850;
   letter-spacing: -0.05em;
   line-height: 1.05;
   text-shadow: 0 0.8vh 2vh #0005;
 }
-.rnsipario span {
-  font-size: 5vh;
+.rnsipario i {
+  display: inline-block;
+  font-style: normal;
+}
+.rnsipario .nome > span {
+  font-size: 4.6vh;
   font-weight: 600;
+}
+/* il finale di un bonus, sopra al campo: chi ha vinto di più */
+.rnfinale {
+  position: absolute;
+  z-index: 3;
+  inset: -1.5rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: radial-gradient(circle, #000000d9, #000000b8);
+  color: #fff;
+  pointer-events: none;
+}
+.rnfinale .raggi {
+  inset: calc(50% - var(--l) * 0.75);
+}
+.grandefn .raggi {
+  background: repeating-conic-gradient(#ffd34d59 0 9deg, #0000 9deg 18deg);
+}
+.rnfinale .nome {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.rnfinale .facce {
+  display: flex;
+  align-items: center;
+}
+.rnfinale .av {
+  width: calc(var(--l) * 0.17);
+  height: calc(var(--l) * 0.17);
+  font-size: calc(var(--l) * 0.085);
+  box-shadow: 0 0 0 0.3rem #fff;
+}
+.rnfinale .av + .av {
+  margin-left: calc(var(--l) * -0.03);
+}
+.rnfinale small {
+  margin-left: 0.8rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.rnfinale .nome > b {
+  color: #ffd60a;
+  font-size: calc(var(--l) * 0.34);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-shadow: 0 0.5rem 1.4rem #000a;
+}
+.rnfinale .cifre {
+  font-size: calc(var(--l) * 0.1);
+  font-weight: 750;
+  letter-spacing: -0.03em;
 }
 /* davanti: il gioco a sinistra, chi gioca in un vetro a destra */
 .rng.mondo {
   --l: min(80vh, 60vw); /* quanto è alto il campo; un centesimo fa da misura per tutto il resto */
-  --h: 3rem;
   grid-template-columns: minmax(0, 1fr) minmax(0, 32vw);
   gap: 2.4rem;
 }
@@ -476,6 +612,214 @@ button.rnpacco:not(:disabled):hover .rnscat {
     opacity: 0.38;
     transform: scale(1.15);
   }
+}
+/* i pacchi cadono sulle mensole appena si entra */
+.rnscat {
+  animation: rncala 0.5s calc(0.25s + var(--i) * 0.035s) cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+}
+@keyframes rncala {
+  from {
+    opacity: 0;
+    transform: translateY(-120%) rotate(-10deg);
+  }
+}
+/* RENNE: quattro corsie nella neve, e la telecamera che corre con loro */
+.rnpista {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto repeat(4, minmax(0, 1fr));
+  gap: calc(var(--l) * 0.012);
+  height: 100%;
+  overflow: hidden;
+}
+.rnarrivi {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--l) * 0.05);
+  margin: 0 0 calc(var(--l) * 0.05);
+  padding: 0;
+  list-style: none;
+  color: #fff;
+  font-size: calc(var(--l) * 0.062);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.rnarrivi small {
+  color: #ffffffc4;
+  font-size: 0.55em;
+  letter-spacing: 0;
+}
+.rncorsia {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border-radius: var(--r-m);
+  background: linear-gradient(90deg, var(--t), #0000 26%), #ffffff2e;
+  color: #fff;
+  text-align: left;
+}
+button.rncorsia:not(:disabled):hover {
+  background: linear-gradient(90deg, var(--t), #0000 60%), #ffffff40;
+}
+.rnchie {
+  position: absolute;
+  inset: 0 auto 0 1.1rem;
+  display: grid;
+  align-content: center;
+  gap: 0.3rem;
+}
+.rnchie b {
+  font-size: max(15px, calc(var(--l) * 0.036));
+  text-shadow: 0 0.1rem 0.4rem #0009;
+}
+.rncorsia .rndi {
+  position: static;
+  justify-content: flex-start;
+}
+.rncorsia .av {
+  width: calc(var(--l) * 0.056);
+  height: calc(var(--l) * 0.056);
+  font-size: calc(var(--l) * 0.028);
+}
+.rnrenna {
+  position: absolute;
+  left: 19%;
+  bottom: 4%;
+  width: calc(var(--l) * 0.215);
+  height: calc(var(--l) * 0.215);
+  will-change: transform;
+}
+.rncorpo {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  animation: rnarriva 0.7s calc(0.3s + var(--i) * 0.09s) ease-out backwards;
+}
+@keyframes rnarriva {
+  from {
+    transform: translateX(-260%) scaleX(-1);
+  }
+}
+.rncorpo span {
+  position: absolute;
+  inset: 0;
+}
+/* ritagli della stessa figura: ogni zampa gira intorno alla sua spalla */
+.rncorpo .za {
+  clip-path: polygon(30% 60%, 42% 60%, 42% 95%, 30% 95%);
+  transform-origin: 37% 66%;
+}
+.rncorpo .zb {
+  clip-path: polygon(41% 62%, 53% 62%, 59% 95%, 44% 95%);
+  transform-origin: 46% 67%;
+}
+.rncorpo .zc {
+  clip-path: polygon(60% 62%, 76% 62%, 74% 95%, 58% 95%);
+  transform-origin: 71% 66%;
+}
+.rncorpo .zd {
+  clip-path: polygon(74% 55%, 96% 55%, 96% 95%, 76% 95%);
+  transform-origin: 84% 62%;
+}
+.rncorpo .tronco {
+  clip-path: polygon(0 0, 100% 0, 95% 66%, 80% 70%, 70% 69%, 42% 69%, 30% 71%, 0 70%);
+}
+.sicorre .rncorpo {
+  animation: rngaloppa 0.42s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+}
+.sicorre .za,
+.sicorre .zd {
+  animation: rnzampa 0.42s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+}
+.sicorre .zb,
+.sicorre .zc {
+  animation: rnzampa 0.42s calc(var(--i) * -0.11s - 0.34s) ease-in-out infinite alternate;
+}
+@keyframes rngaloppa {
+  from {
+    transform: translateY(3%) rotate(3deg) scaleX(-1);
+  }
+  to {
+    transform: translateY(-9%) rotate(-5deg) scaleX(-1);
+  }
+}
+@keyframes rnzampa {
+  from {
+    transform: rotate(34deg);
+  }
+  to {
+    transform: rotate(-32deg);
+  }
+}
+.rnrenna .num {
+  position: absolute;
+  left: 36%;
+  top: 40%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--l) * 0.05);
+  height: calc(var(--l) * 0.05);
+  border-radius: 50%;
+  background: var(--t);
+  color: #fff;
+  font-size: calc(var(--l) * 0.032);
+  font-style: normal;
+  font-weight: 800;
+  box-shadow: 0 0 0 0.15rem #fff;
+}
+.rnposa {
+  position: absolute;
+  right: 1.2rem;
+  top: 50%;
+  font-size: calc(var(--l) * 0.09);
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-shadow: 0 0.2rem 0.5rem #0008;
+  opacity: 0;
+  transform: translateY(-50%) scale(2);
+}
+.arrivata1 .rnposa {
+  opacity: 0.8;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.prima1 .rnposa {
+  color: #ffd60a;
+  font-size: calc(var(--l) * 0.13);
+  opacity: 1;
+}
+.prima1 {
+  box-shadow: inset 0 0 0 0.25rem #ffd60a;
+}
+.rntraguardo {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: calc(var(--l) * 0.1);
+  bottom: 0;
+  width: calc(var(--l) * 0.04);
+  background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / calc(var(--l) * 0.04) calc(var(--l) * 0.04);
+  box-shadow: 0 0 1.2rem #0007;
+  opacity: 0;
+}
+.rnneveterra {
+  position: absolute;
+  inset: 52vh 0 0;
+  background: linear-gradient(#ffd9e6, #c9b4e4 30%, #8f86c9);
+}
+.mrenne .rnluna {
+  left: 70vw;
+  top: 9vh;
+  width: 15vh;
+}
+.mrenne .rnfila.lontana {
+  bottom: 46vh;
+}
+.mrenne .rnfila > div {
+  animation-duration: 9s;
 }
 /* PALLINA: un tabellone con la cornice d'oro e le lampadine */
 .rnchiodi {
@@ -820,30 +1164,6 @@ button.rnpacco:not(:disabled):hover .rnscat {
   line-height: 1.2;
   text-align: center;
 }
-/* con qualcuno a voce ci sono più tasti sotto: le righe diventano basse, con tutto su una riga */
-.avocern .rnnome {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
-  white-space: nowrap;
-}
-.avocern .rnnome b {
-  flex: none;
-}
-.avocern .rnnome small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.avocern .rnbollo {
-  height: calc(var(--h) - 0.45rem);
-}
-.avocern .rnbollo .rnfig {
-  width: calc(var(--h) - 0.75rem);
-}
-.avocern .rnmessi .av {
-  width: 1.8rem;
-  height: 1.8rem;
-}
 .rnsotto .chip > .av {
   width: 1.7rem;
   height: 1.7rem;
@@ -855,82 +1175,129 @@ button.rnpacco:not(:disabled):hover .rnscat {
   min-height: 1.2em;
   font-size: max(24px, 2.6rem);
 }
+/* i posti: i numeri in una riga, i bonus sotto e più grandi. --n e --b le due altezze */
 .rntab {
   display: grid;
-  gap: 0.45rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
 }
 .rnriga {
+  position: relative;
   display: grid;
-  grid-template-columns: 4.2rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.9rem;
+  justify-items: center;
+  align-content: center;
   width: 100%;
-  height: var(--h);
-  padding: 0 1rem 0 0.5rem;
+  height: var(--n);
+  padding: 0.2rem;
   border-radius: var(--r-m);
-  background: var(--card);
-  color: var(--tx);
-  text-align: left;
-  font-size: max(14px, 1.15rem);
+  background: linear-gradient(#0b0f1c4d, #0b0f1c80), var(--t);
+  color: #fff;
+  text-align: center;
   transition: opacity 0.3s;
 }
+.rnspeciale {
+  grid-column: span 2;
+  grid-template-columns: calc(var(--b) * 0.72) minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 0.9rem;
+  height: var(--b);
+  padding: 0 0.9rem;
+  background: radial-gradient(circle at 18% 40%, #ffffff40, #0000 55%), var(--t);
+  box-shadow: inset 0 0 0 0.14rem #ffd76a;
+  text-align: left;
+}
+.rnspeciale > .rnfig {
+  filter: drop-shadow(0 0.4rem 0.5rem #0006);
+}
 button.rnriga:hover {
-  background: var(--c2);
-}
-.rnbollo {
-  display: grid;
-  place-items: center;
-  height: calc(var(--h) - 0.7rem);
-  border-radius: var(--r-s);
-  background: var(--t);
-  color: #fff;
-  font-size: max(15px, 1.45rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-.rnbollo .rnfig {
-  width: calc(var(--h) - 1.2rem);
+  filter: brightness(1.12);
 }
 .rnnome {
   display: grid;
   min-width: 0;
-  line-height: 1.25;
+  max-width: 100%;
+  line-height: 1.15;
+}
+.rnnome b {
+  font-size: calc(var(--n) * 0.36);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.rnspeciale .rnnome b {
+  font-size: max(17px, calc(var(--b) * 0.25));
+  letter-spacing: -0.02em;
 }
 .rnnome small {
-  color: var(--mu);
-  font-size: max(12px, 0.95rem);
+  color: #ffffffd9;
+  font-size: max(12px, 1rem);
+  white-space: nowrap;
 }
 .rnmio {
-  padding: 0.2rem 0.8rem;
+  position: absolute;
+  top: -0.4rem;
+  right: -0.3rem;
+  padding: 0.15rem 0.7rem;
   border-radius: 2rem;
-  background: var(--tx);
-  color: var(--bg);
+  background: #fff;
+  color: #111;
+  font-size: max(14px, 1.15rem);
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 0.1rem 0.4rem #0008;
 }
 .rnmessi {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  color: var(--mu);
+  gap: 0.35rem;
+  min-width: 0;
 }
-.rnmessi > span {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.rnmessi small {
-  font-size: max(12px, 0.95rem);
-  font-variant-numeric: tabular-nums;
+.rnriga:not(.rnspeciale) .rnmessi {
+  justify-content: center;
 }
 .rnmessi .av {
-  width: 2.1rem;
-  height: 2.1rem;
+  width: calc(var(--n) * 0.32);
+  height: calc(var(--n) * 0.32);
+  font-size: calc(var(--n) * 0.16);
 }
+.rnmessi .av + .av {
+  margin-left: -0.7rem;
+}
+.rnmessi small {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+/* lo spicchio che sta passando sotto la freccia, e quello uscito */
+.rnriga.sfiora,
 .rnriga.uscita {
-  box-shadow: inset 0 0 0 0.2rem var(--gn);
+  box-shadow: 0 0 0 0.25rem #fff;
 }
 .rnriga.spenta {
-  opacity: 0.4;
+  opacity: 0.35;
+}
+/* la pagina prima: i quattro bonus al posto della figura */
+.rnvetrina {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.7rem;
+  align-self: center;
+}
+.rnvetrina > div {
+  display: grid;
+  justify-items: center;
+  padding: 0.9rem 0.3rem;
+  border-radius: var(--r-m);
+  background: radial-gradient(circle at 50% 30%, #ffffff40, #0000 60%), var(--t);
+  color: #fff;
+  text-align: center;
+}
+.rnvetrina .rnfig {
+  width: 72%;
+}
+.rnvetrina b {
+  font-size: max(15px, 1.3rem);
+}
+.rnvetrina small {
+  font-size: max(12px, 0.95rem);
 }
 .rnchi {
   display: grid;
@@ -1007,14 +1374,12 @@ button.rnriga:hover {
 /* TV con la barra del browser in vista: larga e bassa */
 @media (min-width: 1000px) and (max-height: 640px) {
   .avocern {
-    --h: 2.4rem;
+    --n: 4.4rem;
+    --b: 5.8rem;
   }
   .strettarn.avocern {
-    --h: 1.8rem;
-  }
-  .strettarn.avocern .rnbollo {
-    font-size: 1.05rem;
-    line-height: 1;
+    --n: 3.6rem;
+    --b: 4.5rem;
   }
 }
 @media (max-width: 999px) {
@@ -1044,6 +1409,10 @@ body:has(.verdern) {
   --bg: #03160f;
   background: radial-gradient(ellipse at 50% 30%, #1f7a52, #0b4630 55%, #03160f) fixed;
 }
+body:has(.rosarn) {
+  --bg: #1c0818;
+  background: radial-gradient(ellipse at 50% 30%, #c0267a, #6b1a55 55%, #2a0a2a) fixed;
+}
 body:has(.notturno) {
   --bg: #050a24;
   background: linear-gradient(#050a24, #16296a 60%, #5267ad) fixed;
@@ -1059,11 +1428,11 @@ main.rnm {
 .rnposti > * {
   position: relative;
   display: grid;
-  grid-column: span 4;
+  grid-column: span 6;
   justify-items: center;
   align-content: center;
   gap: 2px;
-  min-height: clamp(88px, 15vh, 130px);
+  min-height: clamp(72px, 12vh, 112px);
   padding: 8px 4px;
   border-radius: var(--r-m);
   background: var(--t);
@@ -1078,6 +1447,26 @@ main.rnm {
   font-size: 24px;
   letter-spacing: -0.03em;
 }
+.rnposti > button > span:not(.rnfic):not(.rnico) {
+  display: grid;
+}
+/* i bonus: la figura a sinistra e il bordo d'oro */
+.rnposti > button:nth-child(n + 5) {
+  grid-template-columns: 46% minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 6px;
+  background: radial-gradient(circle at 24% 45%, #ffffff40, #0000 55%), var(--t);
+  box-shadow: inset 0 0 0 2px #ffd76a;
+  text-align: left;
+}
+.rnposti > button:nth-child(n + 5) .rnico {
+  justify-self: center;
+  width: min(100%, 62px);
+}
+.rnposti > button:nth-child(n + 5) b {
+  font-size: 18px;
+}
 .rnposti small {
   font-size: 12px;
   opacity: 0.9;
@@ -1085,7 +1474,7 @@ main.rnm {
 .rnposti > button:disabled {
   opacity: 0.55;
 }
-.rnposti > .piena {
+.rnposti > button.piena:nth-child(n) {
   opacity: 1;
   box-shadow: 0 0 0 3px var(--tx);
 }
@@ -1230,6 +1619,89 @@ main.rnm {
 .rnscelta [aria-pressed="true"] {
   background: var(--tx);
   color: var(--bg);
+}
+.rnscelta.rnquattro {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rnquattro button {
+  min-height: clamp(110px, 20vh, 170px);
+  background: linear-gradient(#0000 40%, #0005), var(--t);
+  color: #fff;
+}
+.rnquattro .rnico {
+  width: 84px;
+  transform: scaleX(-1);
+}
+.rnquattro b {
+  font-size: 19px;
+  text-shadow: 0 1px 4px #0008;
+}
+.rnquattro [aria-pressed="true"] {
+  background: linear-gradient(#0000 40%, #0005), var(--t);
+  color: #fff;
+  box-shadow: 0 0 0 4px #fff;
+}
+/* è uscito un bonus: la figura cade e il nome si ingrandisce */
+.rnentrata,
+.rnguarda {
+  justify-self: center;
+  align-self: center;
+  width: min(56vw, 230px);
+  margin: 4vh auto 0;
+}
+.rnentrata {
+  margin-top: 9vh;
+  animation: rnpiomba 0.7s both;
+}
+.rnguarda {
+  width: 120px;
+  margin-top: 0;
+}
+@keyframes rnpiomba {
+  0% {
+    opacity: 0;
+    transform: translateY(-60vh) rotate(-20deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.14, 0.84);
+  }
+  78% {
+    transform: translateY(-8%) scale(0.95, 1.06);
+  }
+}
+h1.rngrido {
+  font-size: 54px;
+  text-align: center;
+  animation: rngrida 0.4s 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+.rngrido + .s {
+  text-align: center;
+}
+@keyframes rngrida {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.rnvolte {
+  display: grid;
+  justify-items: center;
+}
+.rnvolte .rnico {
+  width: 96px;
+}
+.rnvolte b {
+  color: #ffd60a;
+  font-size: 84px;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  animation: rngrida 0.45s 0.15s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+.rnvolte small {
+  color: var(--mu);
+  font-size: 15px;
 }
 .grandern {
   width: 110px;

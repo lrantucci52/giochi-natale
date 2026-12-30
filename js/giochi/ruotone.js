@@ -1,22 +1,27 @@
-// Gioco: Ruotone. Una ruota grande sulla TV con quattro numeri e tre bonus; ognuno mette le sue fiches dal telefono, dove vuole.
+// Gioco: Ruotone. Una ruota grande sulla TV con quattro numeri e quattro bonus; ognuno mette le sue fiches dal telefono, dove vuole.
 // Come è fatto un gioco: vedi js/tv/partita.js. Spicchi, bonus e vincite: js/comune/ruotone.js. Quello che si vede muoversi: js/giochi/ruotone-palco.js.
-// R.s: punta, via (la gira uno a turno), gira, esce, poi se è un bonus che qualcuno ha giocato
-//   pacchi (ognuno sceglie il suo), apre; oppure lascia (uno fa cadere la pallina), cade; oppure volo (si scende o si resta), vola;
-// infine esito, fine. R.gio le puntate { chi: [punti su ogni posto] }, R.f lo spicchio uscito, R.o dove si ferma dentro lo spicchio,
-// R.m il bonus in cui si è entrati, che prende tutto lo schermo (pacchi, pallina, slitta), R.ang l'angolo a cui è ferma, R.mul quanto vale la puntata di ognuno, R.vin quanto gli torna, R.secchi chi era rimasto a zero.
+// R.s: punta, via (la gira uno a turno), gira, esce, poi se è un bonus
+//   pacchi (ognuno sceglie il suo), apre; oppure lascia (uno fa cadere la pallina), cade; oppure renne (ognuno sceglie la sua), corsa;
+//   oppure volo (si scende o si resta), vola;
+// infine esito, fine. Un bonus si gioca sempre: R.den dice chi è dentro e con quanti punti (i suoi più quelli della casa). R.gio le puntate { chi: [punti su ogni posto] }, R.f lo spicchio uscito, R.o dove si ferma dentro lo spicchio,
+// R.m il bonus in cui si è entrati, che prende tutto lo schermo (pacchi, pallina, renne, slitta), R.ang l'angolo a cui è ferma, R.mul quanto vale la puntata di ognuno, R.vin quanto gli torna, R.secchi chi era rimasto a zero.
 const rnHa = (R, i) => R.pt[i] ?? Ruotone.PARTENZA;
 const rnGioca = R => Object.keys(R.gio || {}).filter(i => P(i));
 const rnPosto = R => Ruotone.SPICCHI[R.f];
 // chi ha puntato su un posto
 const rnSu = (R, s) => rnGioca(R).filter(i => R.gio[i][s]);
+// un bonus: chi lo gioca, e con quanti punti
+const rnBonus = R => rnPosto(R) > 3;
+const rnDentro = R => Object.keys(R.den || {}).filter(i => P(i));
+const rnTutti = R => [...new Set([...rnGioca(R), ...rnDentro(R)])];
 const rnVuota = () => Ruotone.POSTI.map(() => 0);
 // la puntata dell'ultima volta, se ci si può ancora permettere
-const rnSolita = (R, i) => (R.pri[i] && Ruotone.somma(R.pri[i]) <= rnHa(R, i) ? R.pri[i] : null);
+const rnSolita = (R, i) => (R.pri[i]?.length === Ruotone.POSTI.length && Ruotone.somma(R.pri[i]) <= rnHa(R, i) ? R.pri[i] : null);
 const rnVoce = R => R.man || chiVota(R.b).find(i => !tel(i) && !(i in R.b.v));
 const rnMia = (R, i) => R.boz[i] || R.b.v[i] || rnVuota();
 const rnGiro = R => {
   here().forEach(p => (R.pt[p.id] ??= Ruotone.PARTENZA));
-  Object.assign(R, { s: 'punta', m: '', gio: null, f: null, mul: {}, vin: {}, secchi: [], boz: {}, ps: [], sc: null, pac: null, val: null, per: null, dop: 0, k: 0, su: null, giu: 0, cash: {} }); // prettier-ignore
+  Object.assign(R, { s: 'punta', m: '', gio: null, den: null, arr: null, f: null, mul: {}, vin: {}, secchi: [], boz: {}, ps: [], sc: null, pac: null, val: null, per: null, dop: 0, k: 0, su: null, giu: 0, cash: {} }); // prettier-ignore
   apriVoto(R, { t: `Giro ${R.q + 1} di ${R.di}`, who: here(), type: 'rn' });
 };
 // a chi tocca fare una cosa per tutti (girare la ruota, lasciare la pallina): chi l'ha fatto meno volte
@@ -36,18 +41,38 @@ const rnGira = R => {
   if (R.s !== 'via') return;
   // ogni spicchio ha la stessa probabilità; o è solo dove si ferma dentro lo spicchio
   Object.assign(R, { s: 'gira', ps: [], f: rnd(48), o: Math.random() * 0.8 - 0.4 });
+  // in una partita di prova, un giro sì e uno no esce un bonus non ancora visto: così si vedono tutti
+  if (S.prova && R.q % 2 === 0) {
+    const visti = (R.visti ||= []),
+      L = [4, 5, 6, 7].filter(x => !visti.includes(x));
+    if (L.length) R.f = mix(Ruotone.SPICCHI.map((x, i) => [x, i]).filter(x => x[0] === L[rnd(L.length)]))[0]?.[1] ?? R.f;
+    visti.push(rnPosto(R));
+  }
+};
+// chi entra nel bonus: tutti, con 10 punti della casa in più dei propri; oppure, se lo si è scelto prima, solo chi ci aveva puntato
+const rnEntrano = R => {
+  const p = rnPosto(R),
+    suoi = rnSu(R, p),
+    tutti = S.rn.t !== 'chi' || !suoi.some(i => !P(i).off);
+  R.den = Object.fromEntries(suoi.map(i => [i, R.gio[i][p]]));
+  if (tutti)
+    here().forEach(({ id }) => {
+      R.pt[id] ??= Ruotone.PARTENZA;
+      R.den[id] = (R.den[id] || 0) + Ruotone.CASA;
+    });
 };
 const rnEsce = R => {
   if (R.s !== 'gira') return;
   R.ang = Palco.fermo(R);
   R.s = 'esce';
-  rnPosto(R) > 3 ? jingle() : rnSu(R, rnPosto(R)).length ? good() : beep(300, 0.25, 'sine', 0.2);
+  if (rnBonus(R)) rnEntrano(R);
+  rnBonus(R) ? scoppio(0.7) : rnSu(R, rnPosto(R)).length ? good() : beep(300, 0.25, 'sine', 0.2);
 };
-// dopo lo spicchio: se è un bonus e qualcuno ci ha puntato si gioca, se no si paga
+// dopo lo spicchio: un bonus si gioca, un numero si paga
 const rnDopo = R => {
   if (R.s !== 'esce') return;
   const p = rnPosto(R),
-    L = rnSu(R, p).filter(i => !P(i).off);
+    L = rnDentro(R).filter(i => !P(i).off);
   if (p < 4) rnGioca(R).forEach(i => (R.mul[i] = Ruotone.POSTI[p].x));
   if (p < 4 || !L.length) return rnConti(R);
   R.m = Ruotone.POSTI[p].m;
@@ -60,7 +85,17 @@ const rnDopo = R => {
     R.val = mix(Ruotone.CASELLE);
     return rnLascia(R);
   }
+  if (p === 6) {
+    R.s = 'renne';
+    apriVoto(R, { t: 'Scegli una renna', who: L.map(P), type: 'rnR' });
+    return rnTempo(R, L, 12);
+  }
   rnVolo(R);
+};
+const rnArriva = R => {
+  if (R.s !== 'corsa') return;
+  rnDentro(R).forEach(i => (R.mul[i] = Ruotone.ARRIVO[R.arr.indexOf(R.sc[i])]));
+  rnConti(R);
 };
 // quanto si aspetta chi deve scegliere: di più se qualcuno lo dice a voce
 const rnTempo = (R, L, n) => {
@@ -69,7 +104,7 @@ const rnTempo = (R, L, n) => {
 };
 const rnLascia = R => {
   R.s = 'lascia';
-  rnTurno(R, rnSu(R, 5));
+  rnTurno(R, rnDentro(R));
 };
 // la pallina parte sopra una casella a caso e a ogni chiodo va di qua o di là; contro la parete può solo rientrare.
 // Così arriva in ognuna delle dodici caselle con la stessa probabilità. R.per: la strada, in mezze caselle
@@ -89,7 +124,7 @@ const rnCaduta = R => {
   if (R.s !== 'cade') return;
   const v = R.val[(R.per.at(-1) - 1) / 2];
   if (v) {
-    rnSu(R, 5).forEach(i => (R.mul[i] = v));
+    rnDentro(R).forEach(i => (R.mul[i] = v));
     return rnConti(R);
   }
   // raddoppia: tutte le caselle valgono il doppio, e si rilancia
@@ -99,7 +134,7 @@ const rnCaduta = R => {
   rnLascia(R);
 };
 // la slitta: chi è ancora su sceglie se scendere con il premio di questa tappa
-const rnBordo = R => rnSu(R, 6).filter(i => !(i in R.cash));
+const rnBordo = R => rnDentro(R).filter(i => !(i in R.cash));
 const rnVolo = R => {
   const via = rnBordo(R).filter(i => P(i).off);
   via.forEach(i => (R.cash[i] = Ruotone.TAPPE[R.k])); // chi è andato via scende qui
@@ -120,12 +155,13 @@ const rnTappa = R => {
   rnBordo(R).forEach(i => (R.cash[i] = Ruotone.TAPPE[R.k]));
   rnConti(R);
 };
+const rnNetto = (R, i) => R.vin[i] - Ruotone.somma(R.gio?.[i] || []);
 const rnConti = R => {
   const p = rnPosto(R);
-  if (p === 6) rnSu(R, 6).forEach(i => (R.mul[i] = R.cash[i] ?? Ruotone.CADE));
-  for (const i of rnGioca(R)) {
-    R.vin[i] = R.gio[i][p] * (R.mul[i] || 0);
-    R.pt[i] += R.vin[i] - Ruotone.somma(R.gio[i]);
+  if (R.m === 'slitta') rnDentro(R).forEach(i => (R.mul[i] = R.cash[i] ?? Ruotone.CADE));
+  for (const i of rnTutti(R)) {
+    R.vin[i] = (rnBonus(R) ? R.den?.[i] || 0 : R.gio[i][p]) * (R.mul[i] || 0);
+    R.pt[i] += rnNetto(R, i);
     if (!R.pt[i]) {
       R.pt[i] = Ruotone.MINIMO;
       R.secchi.push(i);
@@ -133,8 +169,8 @@ const rnConti = R => {
   }
   R.s = 'esito';
   R.ps = [];
-  const max = Math.max(0, ...rnSu(R, p).map(i => R.mul[i]));
-  if (max >= 12) festa();
+  const max = Math.max(0, ...(rnBonus(R) ? rnDentro(R) : rnSu(R, p)).map(i => R.mul[i]));
+  if (max >= 12 && !rnBonus(R)) festa(); // nei bonus la festa arriva con il finale (Palco.finale)
   R.giu ? buzz() : max >= 12 ? jingle() : max ? good() : beep(220, 0.3, 'sine', 0.2);
 };
 const rnAvanti = R => {
@@ -145,13 +181,18 @@ const rnAvanti = R => {
 };
 const rnBeve = R => {
   if (S.rn.b === 'zero') return { chi: R.secchi.filter(P), t: `a zero: un sorso, e si riparte da ${Ruotone.MINIMO}` };
-  if (S.rn.b === 'bonus' && rnPosto(R) > 3)
-    return { chi: rnGioca(R).filter(i => !R.gio[i][rnPosto(R)]), t: 'un sorso: niente bonus' };
+  if (S.rn.b === 'bonus' && rnBonus(R))
+    return { chi: rnGioca(R).filter(i => !R.gio[i][rnPosto(R)]), t: 'un sorso: non ci aveva puntato' };
   return { chi: [], t: '' };
 };
 
 /* la colonna a destra */
 const rnNomi = (L, max = 24) => L.length === 1 || (L.length < 4 && NN(L).replace(/<[^>]*>/g, '').length <= max);
+const rnMeglio = R => {
+  const L = rnTutti(R),
+    meglio = Math.max(0, ...L.map(i => rnNetto(R, i)));
+  return { meglio, chi: L.filter(i => rnNetto(R, i) === meglio) };
+};
 const rnTitolo = R => {
   const p = R.f == null ? null : Ruotone.POSTI[rnPosto(R)],
     voce = R.b && rnVoce(R);
@@ -169,65 +210,64 @@ const rnTitolo = R => {
   if (R.s === 'esce') return p.x ? `Esce <b>${p.n}</b>` : `Bonus <b>${p.n}</b>!`;
   if (R.s === 'pacchi') return voce ? `<b>${N(voce)}</b>, che pacco?` : 'Scegliete un pacco';
   if (R.s === 'apre') return 'Si aprono i pacchi';
+  if (R.s === 'renne') return voce ? `<b>${N(voce)}</b>, che renna?` : 'Scegliete una renna';
+  if (R.s === 'corsa') return Palco.voce || 'Pronti, via!';
   if (R.s === 'lascia') return R.dop ? `Raddoppia! Ancora, <b>${N(R.ps[0])}</b>` : `<b>${N(R.ps[0])}</b>, lascia la pallina!`;
   if (R.s === 'cade') return 'Dove cade?';
   if (R.s === 'volo') return `Scendete con <b>×${Ruotone.TAPPE[R.k]}</b>?`;
   if (R.s === 'vola') return 'Tenetevi forte…';
   // esito: chi ci ha guadagnato di più
-  const netto = i => R.vin[i] - Ruotone.somma(R.gio[i]),
-    meglio = Math.max(0, ...rnGioca(R).map(netto)),
-    chi = rnGioca(R).filter(i => netto(i) === meglio);
-  if (R.giu && !rnSu(R, 6).some(i => i in R.cash)) return `La slitta cade: <b>×${Ruotone.CADE}</b>`;
-  if (!meglio) return rnGioca(R).length ? 'Nessuno ci guadagna' : 'Nessuno ha puntato';
+  const { meglio, chi } = rnMeglio(R);
+  if (R.giu && !rnDentro(R).some(i => i in R.cash)) return `La slitta cade: <b>×${Ruotone.CADE}</b>`;
+  if (!meglio) return rnTutti(R).length ? 'Nessuno ci guadagna' : 'Nessuno ha puntato';
   return !rnNomi(chi, 16)
     ? `In ${chi.length} vincono <b>${Ruotone.numero(meglio)}</b>`
     : `<b>${NN(chi)}</b> ${chi.length > 1 ? 'vincono' : 'vince'} <b>${Ruotone.numero(meglio)}</b>`;
 };
-const rnBollo = p => `<span class="rnbollo" style="--t:${p.t}">${p.x ? p.n : Ruotone.figura(p.f)}</span>`;
+// i posti: i quattro numeri in una riga, sotto i quattro bonus, più grandi. A voce si toccano per puntare
 const rnRiga = (R, s) => {
   const p = Ruotone.POSTI[s],
     voce = R.s === 'punta' && rnVoce(R),
     mio = voce && rnMia(R, voce)[s],
     L = R.s === 'punta' ? [] : rnSu(R, s).sort((a, b) => R.gio[b][s] - R.gio[a][s]),
-    max = here().every(p => tel(p.id)) ? 3 : 2, // con qualcuno a voce la riga è bassa: c'è meno posto
+    max = p.x ? 2 : 4,
     uscito = R.f != null && R.s !== 'gira',
-    dentro = `${rnBollo(p)}<span class="rnnome"><b>${p.x ? `${p.x} volte la puntata` : p.n}</b><small>${p.c} spicchi su 48${p.x ? '' : `, ${Ruotone.rende(p)}`}</small></span>${
-      mio
-        ? `<b class="rnmio">${Ruotone.numero(mio)}</b>`
-        : L.length
-          ? `<span class="rnmessi">${L.slice(0, max)
-              .map(i => `<span>${av(i)}<small>${Ruotone.numero(R.gio[i][s])}</small></span>`)
-              .join('')}${L.length > max ? `<small>+${L.length - max}</small>` : ''}</span>`
-          : ''
-    }`;
+    dentro = `${p.x ? '' : Ruotone.figura(p.f)}<span class="rnnome"><b>${p.n}</b>${
+      L.length
+        ? `<span class="rnmessi">${L.slice(0, max).map(av).join('')}${L.length > max ? `<small>+${L.length - max}</small>` : ''}<small>${Ruotone.numero(Ruotone.somma(L.map(i => R.gio[i][s])))}</small></span>`
+        : `<small>${p.x ? `${p.c} su 48` : `fino a ×${p.a}`}</small>`
+    }</span>${mio ? `<b class="rnmio">${Ruotone.numero(mio)}</b>` : ''}`,
+    c = `rnriga ${p.x ? '' : 'rnspeciale'}`;
   return voce
-    ? `<button class="rnriga ${mio ? 'piena' : ''}" data-a="rnP" data-v="${s}" aria-label="${N(voce)}: ${R.fic} punti ${p.su}">${dentro}</button>`
-    : `<div class="rnriga ${uscito ? (rnPosto(R) === s ? 'uscita' : 'spenta') : ''}">${dentro}</div>`;
+    ? `<button class="${c} ${mio ? 'piena' : ''}" style="--t:${p.t}" data-a="rnP" data-v="${s}" aria-label="${N(voce)}: ${R.fic} punti ${p.su}">${dentro}</button>`
+    : `<div class="${c} ${uscito ? (rnPosto(R) === s ? 'uscita' : 'spenta') : ''}" style="--t:${p.t}">${dentro}</div>`;
 };
 // nei bonus: chi gioca, quanto ha puntato e a che punto è
 const rnChi = R => {
-  const s = rnPosto(R),
-    L = rnSu(R, s),
+  const L = rnDentro(R).sort((a, b) => R.den[b] - R.den[a]),
     max = 10,
     tanti = L.length > 5, // su due colonne le scritte sono corte
     stato = i => {
       // in tanti il volto sta già sotto il pacco scelto: qui serve spazio per il nome
       if (R.s === 'pacchi') return i in R.b.v ? (tanti ? '✓' : `pacco ${R.b.v[i] + 1}`) : tanti ? '' : 'sceglie…';
       if (R.s === 'apre') return tanti ? '' : `pacco ${R.sc[i] + 1}`;
-      if (i in R.cash) return tanti ? `×${R.cash[i]}` : `sceso con ${Ruotone.numero(R.cash[i] * R.gio[i][s])}`;
+      if (R.s === 'renne') return i in R.b.v ? Ruotone.RENNE[R.b.v[i]].n : tanti ? '' : 'sceglie…';
+      if (R.s === 'corsa') return Ruotone.RENNE[R.sc[i]].n;
+      if (i in R.cash) return tanti ? `×${R.cash[i]}` : `sceso con ${Ruotone.numero(R.cash[i] * R.den[i])}`;
       if (R.s === 'volo') return i in R.b.v ? (tanti ? '✓' : 'ha deciso') : tanti ? '' : 'decide…';
       return R.s === 'vola' && !tanti ? 'a bordo' : '';
     };
   return `<div class="rnchi ${tanti ? 'due' : ''}">${L.slice(0, max)
     .map(
       i =>
-        `<div class="${i in R.cash ? 'giu' : ''}">${av(i)}<span class="g">${N(i)}</span><small>${stato(i)}</small><b>${Ruotone.numero(R.gio[i][s])}</b></div>`,
+        `<div class="${i in R.cash ? 'giu' : ''}">${av(i)}<span class="g">${N(i)}</span><small>${stato(i)}</small><b>${Ruotone.numero(R.den[i])}</b></div>`,
     )
     .join('')}</div>${L.length > max ? mid(`e altri ${L.length - max}`, 'mu') : ''}`;
 };
 const RN_SPIEGA = {
   pacchi: 'Dentro c’è per quanto si moltiplica la tua puntata, da 1 a 25.',
   lascia: 'Moltiplica la puntata di tutti. Su «Doppio» raddoppiano le caselle e si rilancia.',
+  renne: 'Chi arriva prima moltiplica per 20, seconda per 8, terza per 3, quarta per 1.',
   volo: `Chi scende prende il premio. Chi resta: metà delle volte sale, metà cade e prende ×${Ruotone.CADE}.`,
 };
 const rnSotto = R => {
@@ -254,13 +294,13 @@ const rnSotto = R => {
     }<div class="row">${voce && messi ? btn('rnO', `Punta ${Ruotone.numero(messi)}`, 'pri') : ''}${btn('chiudiV', n ? `Si gira: ${n} di ${w.length}` : 'Si gira', !voce && n === w.length ? 'pri' : '')}</div>`;
   }
   if (R.s === 'via') return btn('rnG', 'Gira la ruota', 'pri');
-  if (R.s === 'pacchi') return `${time('breve')}<p class="mid mu">${RN_SPIEGA.pacchi}</p>`;
+  if (R.s === 'pacchi' || R.s === 'renne') return `${time('breve')}<p class="mid mu">${RN_SPIEGA[R.s]}</p>`;
   if (R.s === 'lascia') return `<p class="mid mu">${RN_SPIEGA.lascia}</p>${btn('rnL', 'Lascia la pallina', 'pri')}`;
   if (R.s === 'volo') {
     const voci = chiVota(R.b)
         .filter(i => !tel(i) && !(i in R.b.v))
         .slice(0, 2),
-      premio = i => Ruotone.numero(R.gio[i][6] * Ruotone.TAPPE[R.k]);
+      premio = i => Ruotone.numero(R.den[i] * Ruotone.TAPPE[R.k]);
     return `${time('breve')}${
       voci.length
         ? voci
@@ -283,21 +323,22 @@ G.ruotone = {
   min: 2,
   ic: 'loader-pinwheel',
   c: '#c2410c',
-  cerca: 'ruota fortuna bonus moltiplicatore scommesse casinò betting fiches puntare pacchi pallina slitta game show',
+  cerca: 'ruota fortuna bonus moltiplicatore scommesse casinò betting fiches puntare pacchi pallina renne slitta game show',
   tv: 'Puntate sui numeri o sui bonus, poi si gira la ruota.',
   how: [
     `Partite tutti con ${Ruotone.PARTENZA} punti. A ogni giro mettete le fiches dal telefono: su un posto solo o su più di uno.`,
-    'Sui numeri si moltiplica la puntata per quel numero. Più spicchi ha un posto, più esce spesso e meno rende.',
-    'Pacchi: ognuno sceglie il suo. Pallina: cade tra i chiodi, e può raddoppiare. Slitta: il premio sale, scendete prima che cada.',
+    'Se esce un numero, chi ci ha puntato moltiplica la puntata per quel numero.',
+    `Metà della ruota sono bonus: quando ne esce uno si gioca tutti, con ${Ruotone.CASA} punti a testa della casa in più di quelli puntati lì.`,
+    'Pacchi: ognuno sceglie il suo. Pallina: cade tra i chiodi, e può raddoppiare. Renne: scegliete chi vince la corsa. Slitta: il premio sale, scendete prima che cada.',
     `Chi resta a zero riparte da ${Ruotone.MINIMO} e beve un sorso, o gira su sé stesso se non beve.`,
-    'Nessun trucco e niente soldi: ogni posto rende in media quello che si punta. Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
+    'Niente soldi: ogni posto rende in media quello che si punta. Alla fine 3 punti in classifica a chi ne ha di più, 2 al secondo, 1 al terzo.',
   ],
   telefoni: 1,
   squadre: 2,
   opz: () => [
     [
       'Quanti giri',
-      'Circa quaranta secondi a giro',
+      'Circa un minuto a giro',
       seg(
         'rnQ',
         [6, 10, 15].map(n => [n, n]),
@@ -321,25 +362,47 @@ G.ruotone = {
         S.rn.b,
       ),
     ],
+    inFondo([
+      'Chi gioca i bonus',
+      S.rn.t === 'chi'
+        ? 'Chi non ci aveva puntato guarda. Se non ci aveva puntato nessuno, entrano tutti'
+        : `La casa mette ${Ruotone.CASA} punti a testa, in più di quelli puntati lì`,
+      seg(
+        'rnT',
+        [
+          ['tutti', 'Tutti'],
+          ['chi', 'Chi ci ha puntato'],
+        ],
+        S.rn.t,
+      ),
+    ]),
   ],
+  // nella pagina prima, al posto della figura: i quattro bonus
+  testata: () =>
+    `<div class="rnvetrina">${Ruotone.POSTI.slice(4)
+      .map(p => `<div style="--t:${p.t}">${Ruotone.figura(p.f)}<b>${p.n}</b><small>fino a ×${p.a}</small></div>`)
+      .join('')}</div>`,
   init: R => {
     Object.assign(R, { q: 0, di: S.rn.n, pt: {}, pri: {}, tiri: {}, ang: rnd(48) * 7.5 + 3.75, fic: 10 });
     rnGiro(R);
   },
   fa: R => (R.s === 'lascia' ? 'lascia la pallina' : 'gira la ruota'),
-  // dal telefono: le puntate posto per posto; il numero del pacco; 1 se si scende dalla slitta, 0 se si resta
+  // dal telefono: le puntate posto per posto; il numero del pacco o della renna; 1 se si scende dalla slitta, 0 se si resta
   vale: (R, v, i) => {
     if (R.b.type === 'rnP') return Number.isInteger(v) && v >= 0 && v < 15 ? v : undefined;
     if (R.b.type === 'rnS') return v === 1 || v === 0 ? v : undefined;
-    if (!Array.isArray(v) || v.length !== 7 || !v.every(x => Number.isInteger(x) && x >= 0 && x % 10 === 0)) return;
+    if (R.b.type === 'rnR') return Number.isInteger(v) && v >= 0 && v < 4 ? v : undefined;
+    if (!Array.isArray(v) || v.length !== Ruotone.POSTI.length || !v.every(x => Number.isInteger(x) && x >= 0 && x % 10 === 0))
+      return;
     const n = Ruotone.somma(v);
     return n && n <= rnHa(R, i) ? [...v] : undefined;
   },
   finta: (R, i) => {
     if (R.b.type === 'rnP') return rnd(15);
     if (R.b.type === 'rnS') return rnd(2);
+    if (R.b.type === 'rnR') return rnd(4);
     const v = rnVuota();
-    for (let n = 1 + rnd(3); n--;) v[rnd(7)] += 10;
+    for (let n = 1 + rnd(3); n--;) v[rnd(v.length)] += 10;
     return Ruotone.somma(v) <= rnHa(R, i) ? v : rnVuota().map((_, k) => (k ? 0 : 10));
   },
   // un bonus è un posto a parte: la sua scena sta dietro a tutta la pagina
@@ -347,8 +410,8 @@ G.ruotone = {
   view: R => {
     if (R.s === 'fine') return garaFine(R, 'Altra partita');
     const netti = Object.fromEntries(
-      rnGioca(R)
-        .map(i => [i, R.vin[i] - Ruotone.somma(R.gio[i])])
+      rnTutti(R)
+        .map(i => [i, rnNetto(R, i)])
         .filter(x => x[1] > 0),
     );
     return `<div class="rng ${R.m ? 'mondo' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocern'} ${occhiata() || nuoviView() || assentiView() ? 'strettarn' : ''}"><div id="rnPosto"></div><div class="rndx">${R.b?.corre ? time('breve') : `<p class="mid mu">Giro ${R.q + 1} di ${R.di}</p>`}<p class="big l" role="status">${rnTitolo(R)}</p>${
@@ -356,7 +419,7 @@ G.ruotone = {
         ? `<div class="rnvetro">${graduatoria(R, (R.m ? 5 : 7) - !!rnBeve(R).chi.length, netti)}</div>`
         : R.m
           ? rnChi(R)
-          : `<div class="rntab">${Ruotone.POSTI.map((_, s) => rnRiga(R, s)).join('')}</div>`
+          : `<div class="rntab">${Ruotone.POSTI.map((_, s) => rnRiga(R, s)).join('')}</div>${S.prova && R.s === 'punta' ? mid('In prova i bonus escono più spesso, per farveli vedere', 'mu') : ''}`
     }<div class="rnsotto">${rnSotto(R)}</div></div></div>`;
   },
   chiuso: (R, b) => {
@@ -367,10 +430,17 @@ G.ruotone = {
     }
     if (b.type === 'rnP') {
       // i premi si mettono nei pacchi solo adesso; chi non ha scelto prende un pacco a caso
-      R.sc = Object.fromEntries(rnSu(R, 4).map(i => [i, b.v[i] ?? rnd(15)]));
+      R.sc = Object.fromEntries(rnDentro(R).map(i => [i, b.v[i] ?? rnd(15)]));
       R.pac = mix(Ruotone.PACCHI);
-      rnSu(R, 4).forEach(i => (R.mul[i] = R.pac[R.sc[i]]));
+      rnDentro(R).forEach(i => (R.mul[i] = R.pac[R.sc[i]]));
       R.s = 'apre';
+      return;
+    }
+    if (b.type === 'rnR') {
+      // chi arriva prima si estrae solo adesso; chi non ha scelto ha una renna a caso
+      R.sc = Object.fromEntries(rnDentro(R).map(i => [i, b.v[i] ?? rnd(4)]));
+      R.arr = mix([0, 1, 2, 3]);
+      R.s = 'corsa';
       return;
     }
     // chi non sceglie scende
@@ -381,8 +451,8 @@ G.ruotone = {
   dopo: R => R.s !== 'fine' && Palco.monta(R),
   telVoto: (R, i) => {
     if (R.b.type === 'rn') return { ha: rnHa(R, i), pr: rnSolita(R, i) };
-    if (R.b.type === 'rnP') return { p: R.gio[i][4] };
-    return { p: R.gio[i][6], ta: R.k };
+    if (R.b.type === 'rnS') return { p: R.den[i], ta: R.k };
+    return { p: R.den[i] };
   },
   tel: (R, i) => {
     if (R.s === 'fine') return { v: 'attesa', t: miaPosizione(R, i), s: 'Partita finita.' };
@@ -401,7 +471,8 @@ G.ruotone = {
         t: R.dop ? 'Raddoppia! Ancora' : 'Lascia la pallina!',
         b: [['rnL', '', 'Lascia la pallina', 'pri']],
       };
-    const mia = R.gio?.[i];
+    const den = R.den?.[i],
+      mia = R.gio?.[i] || (den && rnVuota());
     if (!mia) return { v: 'attesa', t: 'Ruotone', s: R.s === 'esito' ? miaPosizione(R, i) : 'Questo giro lo guardi.' };
     // finché gira niente messaggi in più: la stessa schermata dalla spinta allo spicchio uscito
     const p = R.s === 'gira' || R.s === 'via' ? null : rnPosto(R);
@@ -410,11 +481,14 @@ G.ruotone = {
       lib: 1, // si guarda e basta: se il telefono si scollega non lo si aspetta
       gio: mia,
       ...(p != null && { p }),
-      ...(R.sc && R.s === 'apre' && p === 4 && mia[4] && { pac: R.sc[i] + 1 }),
-      ...(p === 6 && mia[6] && R.s !== 'esito' && R.s !== 'esce' && { sceso: R.cash[i] || 0 }),
+      ...(den && { den }),
+      ...(R.s === 'esce' && den && { entra: 1 }),
+      ...(R.s === 'apre' && den && { pac: R.sc[i] + 1 }),
+      ...(R.s === 'corsa' && den && { re: R.sc[i] }),
+      ...(R.m === 'slitta' && den && R.s !== 'esito' && { sceso: R.cash[i] || 0 }),
       ...(R.s === 'esito' && {
         fine: 1,
-        mul: mia[p] ? R.mul[i] : 0,
+        mul: den || mia[p] ? R.mul[i] : 0,
         vin: R.vin[i],
         ha: R.pt[i],
         pos: posto(R, i),
@@ -437,6 +511,7 @@ Object.assign(ACT, {
     S.rn.n = +v;
   },
   rnB: v => (S.rn.b = v),
+  rnT: v => (S.rn.t = v),
   rnF: v => {
     S.R.fic = +v;
   },
@@ -469,7 +544,7 @@ Object.assign(ACT, {
   rnG: () => rnGira(S.R),
   rnK: v => {
     const R = S.R,
-      i = R.b?.type === 'rnP' && rnVoce(R);
+      i = (R.b?.type === 'rnP' || R.b?.type === 'rnR') && rnVoce(R);
     if (i) votato(i, +v);
   },
   rnL: () => rnCade(S.R),
