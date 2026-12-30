@@ -1,7 +1,9 @@
 /* Indovina la parola: caselle e tasti, sulla TV e sul telefono. Una casella è un tasto: piatta sopra, con il bordo sotto più scuro.
    Solo griglie, con lo spazio dato da grid: i browser delle TV fino al 2020 non lo sanno fare con flex */
 .letgri,
-.lettast {
+.lettast,
+.letmini,
+.letgri.sola {
   --lv: #2c9150;
   --lg: #f0bd2d;
   --ln: #505057;
@@ -72,7 +74,7 @@
   --lt: #fff;
 }
 /* si scoprono una dopo l'altra: la casella si chiude, cambia colore e si riapre */
-.let.gira {
+.let.letgira {
   animation: letgira 0.5s calc(var(--k) * 0.26s - var(--via, 0s)) both linear;
 }
 @keyframes letgira {
@@ -128,7 +130,7 @@
     transform: translateX(0.5rem);
   }
 }
-.letriga.salta .let {
+.letriga.letsalta .let {
   animation: letsalta 0.6s calc(var(--k) * 0.09s) both;
 }
 @keyframes letsalta {
@@ -239,8 +241,9 @@
 .letdx .letdice {
   min-height: 1.3em;
 }
-.letgri.sola {
-  --u: 4.2rem;
+.letscena .letgri.sola,
+.letsoli .letgri.sola {
+  --u: 3.8rem;
 }
 .letsoli {
   display: grid;
@@ -250,9 +253,9 @@
 }
 .lettutti {
   display: grid;
-  grid-template-columns: repeat(5, 11rem);
+  grid-template-columns: repeat(var(--q), var(--w));
   justify-content: center;
-  grid-gap: 1.8rem 2.4rem;
+  grid-gap: 0.9rem;
   width: 100%;
 }
 .lettutti > div {
@@ -278,6 +281,7 @@
   margin-right: 0.5rem;
 }
 .lettutti small {
+  white-space: nowrap;
   color: var(--mu);
   font-size: 1.1rem;
 }
@@ -286,50 +290,26 @@
   font-weight: 700;
 }
 .letmini {
-  --lv: #2c9150;
-  --lg: #f0bd2d;
-  --ln: #505057;
   display: grid;
-  grid-template-columns: repeat(var(--n), 1.35rem);
-  grid-gap: 0.2rem;
+  grid-template-columns: repeat(var(--n), var(--c));
+  grid-gap: calc(var(--c) * 0.15);
 }
 [data-theme="light"] .letmini {
   --ln: #9b9ba3;
 }
 .letmini i {
-  height: 1.35rem;
-  border-radius: 0.25rem;
+  height: var(--c);
+  border-radius: calc(var(--c) * 0.18);
   background: var(--lc, var(--fill));
 }
-.lettutti.tanti {
-  grid-template-columns: repeat(9, 7.4rem);
-  grid-gap: 1.2rem 1rem;
+.lettutti.tanti .si b {
+  color: var(--gn);
 }
-.lettutti.tanti .letmini {
-  grid-template-columns: repeat(var(--n), 0.72rem);
-  grid-gap: 0.14rem;
-}
-.lettutti.tanti .letmini i {
-  height: 0.72rem;
-}
-.lettutti.folla {
-  grid-template-columns: repeat(10, 6.9rem);
-  grid-gap: 0.9rem 0.8rem;
-}
-.lettutti.folla .letmini {
-  grid-template-columns: repeat(var(--n), 0.66rem);
-  grid-gap: 0.12rem;
-}
-.lettutti.folla .letmini i {
-  height: 0.66rem;
-}
-.lettutti.tanti b,
-.lettutti.folla b,
-.lettutti.tanti small,
-.lettutti.folla small {
+.lettutti.tanti b {
   font-size: 1rem;
 }
-.lettutti.folla .av {
+.lettutti.tanti .av {
+  margin-right: 0.35rem;
   font-size: 0.7rem;
 }
 @media (max-width: 1000px) {
@@ -354,9 +334,12 @@
     width: 14vw;
     max-width: 7rem;
   }
-  .lettutti,
-  .lettutti.tanti,
-  .lettutti.folla {
+  .letsoli .letgri.sola,
+  .letscena .letgri.sola {
+    --u: 9vw !important;
+  }
+  .lettutti {
+    --c: 2.2vw !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -422,11 +405,16 @@
   background: var(--tx);
   color: var(--bg);
 }
+@media (max-height: 600px) {
+  .lettel .lettast button {
+    height: 46px;
+  }
+}
 /* chi guarda: la tastiera dice solo quali lettere restano */
-.lettel .lettast.ferma {
+.lettel .lettast.letferma {
   pointer-events: none;
   opacity: 0.75;
 }
-.lettel .lettast.ferma .largo {
+.lettel .lettast.letferma .largo {
   visibility: hidden;
 }

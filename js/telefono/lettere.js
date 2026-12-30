@@ -76,7 +76,7 @@ V.lettere = s => {
       el(
         'i',
         {
-          class: `let ${c || (x ? 'su' : '')} ${resta && k === n - 1 ? 'gira' : ''}`,
+          class: `let ${c || (x ? 'su' : '')} ${resta && k === n - 1 ? 'letgira' : ''}`,
           style: `--k:${i}${passato ? `;--via:${passato.toFixed(2)}s` : ''}`,
         },
         (x || '').toUpperCase(),
@@ -88,7 +88,7 @@ V.lettere = s => {
         const [w, c] = s.r[k] || [k === n && s.io ? T.v : '', ''];
         return el(
           'div',
-          { class: `letriga ${k === n && s.io ? `ora ${scossa}` : ''} ${fine && w === s.w ? 'salta' : ''}` },
+          { class: `letriga ${k === n && s.io ? `ora ${scossa}` : ''} ${fine && w === s.w ? 'letsalta' : ''}` },
           ...Array.from({ length: s.n }, (_, i) => cella(w[i], c[i], i, k)),
         );
       }),
@@ -106,7 +106,7 @@ V.lettere = s => {
     },
     tastiera = el(
       'div',
-      { class: `lettast ${s.io ? '' : 'ferma'}` },
+      { class: `lettast ${s.io ? '' : 'letferma'}` },
       ...Lettere.TASTI.map((r, k) =>
         el(
           'div',
@@ -122,6 +122,9 @@ V.lettere = s => {
   setTimeout(() => {
     const i = m.querySelector('.lettast .manda1');
     if (i) i.disabled = T.v.length < s.n;
+    // su un telefono piccolo un titolo o un avviso su due righe: si stringono le caselle, non si scorre
+    const troppo = document.scrollingElement.scrollHeight - innerHeight;
+    if (troppo > 0) m.style.setProperty('--u', `${Math.max(20, Math.floor(u - troppo / s.ri))}px`);
   });
   // le caselle riempiono lo spazio che c'è tra il titolo e la tastiera, senza far scorrere la pagina
   const largo = Math.min(innerWidth - 32, 520),

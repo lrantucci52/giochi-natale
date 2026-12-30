@@ -137,7 +137,7 @@ const letDopoGira = R => {
 
 /* la TV */
 const letCella = (x, c, i, nuova) =>
-  `<i class="let ${c || (x ? 'su' : '')} ${nuova ? 'gira' : ''}" style="--k:${i}">${x ? x.toUpperCase() : ''}</i>`;
+  `<i class="let ${c || (x ? 'su' : '')} ${nuova ? 'letgira' : ''}" style="--k:${i}">${x ? x.toUpperCase() : ''}</i>`;
 const letGriglia = R => {
   const L = letRighe(R),
     dice = L.map(([w, c]) => `${w}: ${[...w].map((x, i) => `${x} ${Lettere.NOMI[c[i]]}`).join(', ')}`).join('. '),
@@ -145,7 +145,7 @@ const letGriglia = R => {
   return `<div class="letgri" role="img" aria-label="${dice || 'Ancora nessun tentativo'}">${Array.from({ length: R.t }, (_, k) => {
     const [w, c] = L[k] || [k === L.length && R.s === 'gioco' ? R.scr : '', ''],
       u = k === L.length - 1;
-    return `<div class="letriga ${k === L.length && R.s === 'gioco' ? 'ora' : ''} ${no && k === L.length ? `no${no[0] % 2}` : ''} ${u && R.s === 'fine' && w === R.w ? 'salta' : ''}">${Array.from(
+    return `<div class="letriga ${k === L.length && R.s === 'gioco' ? 'ora' : ''} ${no && k === L.length ? `no${no[0] % 2}` : ''} ${u && R.s === 'fine' && w === R.w ? 'letsalta' : ''}">${Array.from(
       { length: R.n },
       (_, i) => letCella(w[i], c[i], i, u && R.s === 'gira'),
     ).join('')}${c && P('p' + R.chi[k]) ? av('p' + R.chi[k]) : ''}</div>`;
@@ -180,6 +180,19 @@ const letLato = R => {
   const no = R.s === 'gioco' && R.no.tv;
   return `${R.ps[0] ? `<div class="letchi">${av(R.ps[0])}<p>${N(R.ps[0])}<small>${R.s === 'gira' ? 'ha scritto la parola' : `tentativo ${R.r.length + 1} di ${R.t}`}</small></p></div>` : ''}${letTastiera(R)}<p class="mid letdice" role="status">${no ? no[1] : ''}</p>${R.s === 'gioco' && here().length > 1 ? `<div class="row">${altro(btn('letS', 'Scrive un altro', 'sm'), btn('letF', 'Dite la parola', 'sm'))}</div>` : ''}`;
 };
+// quante griglie per fila e quanto grandi, in rem, perché stiano tutte nello schermo: si prova ogni numero di file e si tiene la più grande
+const letPosti = (R, quanti, sopra) => {
+  const px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
+    alto = innerHeight / px - sopra - (occhiata() || nuoviView() || assentiView() ? 5 : 0);
+  let q = 1,
+    c = 0;
+  for (let x = Math.min(quanti, quanti > 10 ? 10 : 6); x >= 1; x--) {
+    const file = Math.ceil(quanti / x),
+      u = Math.min(1.35, ((alto - (file - 1) * 0.9) / file - (quanti > 10 ? 2.4 : 3.9)) / R.t / 1.15, (78 / x - 0.9) / R.n / 1.15);
+    if (u > c + 0.02) [q, c] = [x, u];
+  }
+  return `--q:${q};--c:${Math.max(0.34, c).toFixed(2)}rem;--w:${Math.min(12, 78 / q - 0.9).toFixed(1)}rem`;
+};
 // ognuno per sé: sulla TV solo i colori, le lettere sarebbero un aiuto
 const letTutteView = R => {
   const L = letGiocano(R),
@@ -192,10 +205,10 @@ const letTutteView = R => {
     fine
       ? `${mid(L.some(p => n(p) < 99) ? 'La parola era' : 'Non l’ha trovata nessuno. Era', 'mu')}${letSoluzione(R)}`
       : `${R.end || R.rest != null ? time('breve') : big('Scrivete dal telefono', 'l')}`
-  }<div class="lettutti ${L.length > 18 ? 'folla' : L.length > 10 ? 'tanti' : ''}">${L.map(p => {
+  }<div class="lettutti ${L.length > 10 ? 'tanti' : ''}" style="${letPosti(R, L.length, fine ? 25 : senza.length && senza.length < 9 ? 27 : 24)}">${L.map(p => {
     const r = letRighe(R, p.id),
       k = n(p);
-    return `<div class="${letFatto(R, p.id) ? (k < 99 ? 'si' : 'persa') : ''}"><span class="letmini" style="--n:${R.n}">${Array.from({ length: R.t }, (_, y) => [...(r[y]?.[1] || ' '.repeat(R.n))].map(c => `<i class="${c === ' ' ? '' : c}"></i>`).join('')).join('')}</span><b>${av(p.id)}<span>${N(p.id)}</span></b><small>${k < 99 ? `in ${k}` : letFatto(R, p.id) ? 'non trovata' : r.length ? `${r.length} di ${R.t}` : 'ci pensa'}</small></div>`;
+    return `<div class="${letFatto(R, p.id) ? (k < 99 ? 'si' : 'persa') : ''}"><span class="letmini" style="--n:${R.n}">${Array.from({ length: R.t }, (_, y) => [...(r[y]?.[1] || ' '.repeat(R.n))].map(c => `<i class="${c === ' ' ? '' : c}"></i>`).join('')).join('')}</span><b>${av(p.id)}<span>${N(p.id)}</span></b>${L.length > 10 ? '' : `<small>${k < 99 ? (k === 1 ? 'al primo colpo' : `in ${k} tentativi`) : letFatto(R, p.id) ? 'non trovata' : r.length ? `${r.length} di ${R.t}` : 'ci pensa'}</small>`}</div>`;
   }).join('')}</div>${!fine && senza.length && senza.length < 9 ? mid(`${NN(senza.map(p => p.id))}: ${senza.length > 1 ? 'giocate' : 'gioca'} in coppia con chi ha il telefono`, 'mu') : ''}${
     fine ? letAncora() : btn('letF', `Basta così: ${fatti} di ${L.length}`, fatti && fatti === L.length ? 'pri' : '')
   }`;
