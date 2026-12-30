@@ -537,7 +537,10 @@ G.sintonia = {
   tel: (R, id) => {
     if (R.s > 5)
       return R.s === 6 && R.ins
-        ? attendi(R.esito.v === 4 ? 'Centro! 3 punti e una coppia in più' : R.esito.v ? `${R.esito.v} punti` : 'Fuori dal bersaglio', 'Guarda la TV.')
+        ? attendi(
+            R.esito.v === 4 ? 'Centro! 3 punti e una coppia in più' : R.esito.v ? `${R.esito.v} punti` : 'Fuori dal bersaglio',
+            'Guarda la TV.',
+          )
         : null;
     const da = R.ps[0],
       mia = R.ins || P(id)?.team === R.team,

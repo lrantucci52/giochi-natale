@@ -42,7 +42,8 @@ const svela = ([modo, chi, n, NOMI]) => {
     [1366, 768],
     [1280, 620],
   ])
-    for (const modo of [1, 3]) for (const chi of ['tel', 'senza', 'misto']) for (const n of [6, 30]) casi.push([vp, modo, chi, n]);
+    for (const modo of [1, 3])
+      for (const chi of ['tel', 'senza', 'misto']) for (const n of [6, 30]) casi.push([vp, modo, chi, n]);
   const uno = async ([[width, height], modo, chi, n]) => {
     const p = await L.tv(b, { calm: 1, clock: false, vp: { width, height } }),
       nome = `${width}x${height} ${modo === 3 ? 'trova la falsa' : 'vera o fake'} ${chi} ${n}`;
@@ -52,7 +53,8 @@ const svela = ([modo, chi, n, NOMI]) => {
         const r = document.querySelector('[data-a=fakA]').getBoundingClientRect();
         // in vista, e senza coprire i nomi da segnare
         return [
-          r.top > 0 && r.bottom <= innerHeight, document.querySelectorAll('.qr').length,
+          r.top > 0 && r.bottom <= innerHeight,
+          document.querySelectorAll('.qr').length,
           app.querySelectorAll('.btn.pri').length,
           [...app.querySelectorAll('.chip')].every(c => c.getBoundingClientRect().bottom <= r.top + 2),
         ];
@@ -62,7 +64,7 @@ const svela = ([modo, chi, n, NOMI]) => {
     // come su una TV vecchia: le regole con :has() non ci sono
     await p.evaluate(() => {
       for (const s of document.styleSheets)
-        for (let i = s.cssRules.length; i--; ) if (/:has\(/.test(s.cssRules[i].selectorText || '')) s.deleteRule(i);
+        for (let i = s.cssRules.length; i--;) if (/:has\(/.test(s.cssRules[i].selectorText || '')) s.deleteRule(i);
     });
     const v = await vedi();
     T(`${nome}: in vista anche senza :has()`, v[0], v);

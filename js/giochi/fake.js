@@ -245,7 +245,13 @@ G.fake = {
         ? `${R.bravi.length > 8 && fakVoce(R).length ? mid(`In <b>${R.bravi.length}</b> l’hanno indovinata dal telefono`) : R.bravi.length ? `<div class="row many">${R.bravi.map(i => tag(i, R.presi[i] > 1 ? '<small>+2</small>' : '')).join('')}</div>` : tot ? mid(n ? 'Ci sono cascati tutti' : 'Non ha risposto nessuno') : ''}${
             fakVoce(R).length ? `${mid('Chi l’ha indovinata a voce?', 'mu')}${pick(fakVoce(R))}` : ''
           }<div class="row avanti">${btn('fakA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri')}${altro(
-            L.some(d => d.u) ? btn('fakQ', R.art ? 'Nascondi il QR code' : L.length > 1 ? 'QR code degli articoli' : 'QR code dell’articolo', 'sm') : '',
+            L.some(d => d.u)
+              ? btn(
+                  'fakQ',
+                  R.art ? 'Nascondi il QR code' : L.length > 1 ? 'QR code degli articoli' : 'QR code dell’articolo',
+                  'sm',
+                )
+              : '',
             btn('fakX', 'Finiamo qui', 'sm'),
           )}</div>`
         : `${tre ? '' : time('breve')}${row(

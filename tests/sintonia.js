@@ -699,7 +699,10 @@ const dito = async b => {
   const giu = await dove(io);
   await tocca('touchMove', ...punto(1500));
   await att(400);
-  T('sotto il quadrante resta alla fine, poi riparte', giu === 1800 && Math.abs((await dove(io)) - 1500) < 8, [giu, await dove(io)]);
+  T('sotto il quadrante resta alla fine, poi riparte', giu === 1800 && Math.abs((await dove(io)) - 1500) < 8, [
+    giu,
+    await dove(io),
+  ]);
   await tocca('touchEnd');
   await att(300);
   T('sulla TV è allo stesso punto', (await p.evaluate(() => S.R.lan)) === (await io.evaluate(() => Manopola.meta)));
@@ -752,13 +755,16 @@ const dito = async b => {
   await io.evaluate(() => provaRiapri());
   await p.waitForFunction(() => S.R.s === 4, null, { timeout: 5000 });
   const mio = await io.evaluate(() => Manopola.meta);
-  T('un messaggio perso non la lascia in un altro punto', (await p.evaluate(() => S.R.lan)) === mio && Math.abs(mio - 480) < 10, mio);
+  T(
+    'un messaggio perso non la lascia in un altro punto',
+    (await p.evaluate(() => S.R.lan)) === mio && Math.abs(mio - 480) < 10,
+    mio,
+  );
   await p.waitForFunction(() => S.R.s === 5, null, { timeout: 5000 });
   await att(600);
   T(
     'ferma: tutti gli schermi la vedono nello stesso punto',
-    await p.evaluate(() => Lancetta.vista === S.R.lan) &&
-      (await Promise.all(tel.map(dove))).every(x => x === mio),
+    (await p.evaluate(() => Lancetta.vista === S.R.lan)) && (await Promise.all(tel.map(dove))).every(x => x === mio),
     [mio, ...(await Promise.all(tel.map(dove)))],
   );
   // si ferma il tempo mentre la sto ancora trascinando: vale quello della TV, anche sul mio telefono
@@ -807,7 +813,11 @@ const dito = async b => {
   console.log(
     `  TV lenta, rete a scatti: ${via.length} posizioni disegnate, fotogramma più lungo ${Math.round(Math.max(...salti.map(x => x[0])))} ms, velocità da ${Math.min(...veloce).toFixed(2)} a ${Math.max(...veloce).toFixed(2)}`,
   );
-  T('sulla TV lenta non torna mai indietro', salti.every(([, n]) => n >= -1), salti);
+  T(
+    'sulla TV lenta non torna mai indietro',
+    salti.every(([, n]) => n >= -1),
+    salti,
+  );
   T('e non fa scatti', Math.max(...veloce) < 3, veloce);
   T('arriva dove l’ha lasciata', await p.evaluate(() => S.R.lan === 1500 && Lancetta.vista === 1500));
   T('anche per il compagno', (await dove(altro)) === 1500, await dove(altro));
