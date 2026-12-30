@@ -140,7 +140,7 @@ const fakFonte = (d, qr) =>
     ? `<div class="articolo">${fakQr(d.u)}<span><small>${d.v ? 'Leggi l’articolo' : 'Leggi la smentita'}</small><b>${esc(d.da)}</b></span></div>`
     : '';
 const fakPerche = d =>
-  `<p class="perche">${esc(fakSpiega(d))}${d.u ? `<small class="fonte">${d.v ? 'Fonte' : 'Smentita'}: ${esc(d.da)}</small>` : ''}</p>`;
+  `<p class="perche">${esc(fakSpiega(d))}${d.u ? `<small class="fakfonte">${d.v ? 'Fonte' : 'Smentita'}: ${esc(d.da)}</small>` : ''}</p>`;
 const fakTimbro = d => `<b class="timbro ${d.v ? 'vera' : 'falsa'}">${d.v ? 'Vera' : d.u ? 'Bufala famosa' : 'Fake'}</b>`;
 G.fake = {
   n: 'Riconosci la fake news',
