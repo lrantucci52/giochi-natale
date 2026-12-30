@@ -108,6 +108,7 @@ const disegna = () => {
   if (p !== paginaOra && !(f && document.getElementById(f))) scrollTo(0, 0);
   paginaOra = p;
   Coperta.guarda(s);
+  Fronte.guarda();
   document.body.classList.toggle('notte', !!s.notte && !modifica);
   // lo stesso velo di colore che c’è in TV
   document.body.classList.toggle('velo', !!s.g && !s.notte);

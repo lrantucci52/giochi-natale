@@ -176,6 +176,7 @@ node tests/lettere.js                        Indovina la parola: lettere doppie,
 node tests/tavoliere-regole.js              Forza 4, dama e scacchi, solo le regole: scacchi contro i conteggi noti (perft), dama contro un secondo programma
 node tests/tavoliere.js                      Forza 4, dama e scacchi: partita, telefoni, squadre, tempo, patta, telecomando, misure (SOLO=gioco,squadre,misure)
 node tests/frecce.js                         Freccette: valore di ogni punto del bersaglio, regole rifatte a parte, lancio dal telefono, senza telefoni, chi se ne va, misure (SOLO=bersaglio,regole,telefono,senza,misure)
+node tests/fronte.js                         Chi sono io?: nome mai visibile a chi lo ha, sensore, cambio, prestito del telefono, misure (SOLO=regole,telefoni,misure)
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/quiz-tempo.js                     Otto al volo e Tutto sbagliato: domande, passo, correzioni, parità, chi legge se ne va, 800 partite rifatte a parte
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole

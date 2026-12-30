@@ -261,6 +261,10 @@ const Tel = {
       return;
     }
     if (inPausa() && ['visto', 'voto', 'act'].includes(m.t)) return;
+    if (m.t === 'fro') {
+      if (R?.g === 'fronte' && !inPausa()) froDa(id, m);
+      return;
+    }
     if (m.t === 'visto' && R) {
       if (gioca) G[R.g].letto?.(R, gioca, m.k);
       return;

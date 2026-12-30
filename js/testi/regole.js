@@ -1767,6 +1767,7 @@ REGOLE.scacchi = {
   ],
   nostre: ['In torneo la patta per posizione tornata tre volte, o per 50 mosse, va chiesta. Qui scatta da sola.'],
   fonte: ['Regolamento degli scacchi FIDE 2023, Federazione Scacchistica Italiana', 'https://www.federscacchi.com/fsi/phocadownload/Regolamenti/Regolamento_del_gioco_degli_scacchi/d20230109154337_laws2023-ita-finale.pdf'],
+};
 REGOLE.frecce = {
   scopo: 'Tirare tre freccette a turno e chiudere prima degli altri, o fare più punti.',
   chi: 'Da soli o in quanti siete, ognuno per sé o a squadre.',
@@ -1820,4 +1821,48 @@ REGOLE.frecce = {
   ],
   nostre: ['La partita Veloce, il livello di mira e l’ordine a caso: nelle gare si tira al centro, e comincia chi ci va più vicino.'],
   fonte: ['World Darts Federation, regolamento di gioco', 'https://site.dartswdf.com/wp-content/uploads/2020/05/2018-02-28_WDF_Playing_and_Tournament_Rules_rev20.pdf'],
+};
+REGOLE.fronte = {
+  scopo: 'Scoprire quale personaggio si ha in fronte, facendo domande agli altri.',
+  chi: 'Da 2 persone. Il meglio è in 4 o 5: se siete di più fate più cerchi, ognuno con le sue domande.',
+  parti: [
+    ['Il telefono in fronte', [
+      'Il sito dà un personaggio a ognuno. Lo vedono tutti tranne chi ce l’ha.',
+      'Tocca «Mettilo in fronte», gira il telefono di traverso e appoggialo alla fronte con lo schermo verso gli altri. Dopo 3, 2, 1 appare il nome.',
+      'Per abbassarlo tocca prima lo schermo: il nome si copre. Su molti telefoni si copre anche da solo, appena lo inclini o lo giri verso di te.',
+      'Non serve tenerlo su tutto il tempo: gli altri leggono il tuo personaggio anche dal loro telefono, toccando il tuo nome.',
+      'La prima volta un iPhone può chiedere il permesso di usare il movimento: serve solo a capire se è girato.',
+    ]],
+    ['Le domande', [
+      'La TV dice chi comincia, poi si va in giro. Domande e risposte sono a voce.',
+      'Si fanno domande da sì o no: «Sono un uomo?», «Sono italiano?», «Sono un cantante?».',
+      'Se la risposta è sì fai un’altra domanda. Se è no tocca a chi viene dopo.',
+      'Se gli altri non lo sanno, o la risposta è «dipende», lo dicono e fai un’altra domanda.',
+      'Provare un nome vale come una domanda: se è sbagliato tocca al prossimo.',
+    ]],
+    ['Se non lo conosce', [
+      'Quando gli altri si accorgono che non conosce il suo personaggio, lo cambiano: dal telefono toccano il suo nome e poi «Non lo conosce, cambia».',
+      'Con «Scrivilo tu» si sceglie un nome qualsiasi, anche quello di un amico.',
+      'Si può fare anche dalla TV, toccando il nome della persona. Il personaggio di prima non viene mostrato.',
+    ]],
+    ['Chi non ha il telefono', [
+      'Gioca come tutti: il suo personaggio lo leggono gli altri sul loro telefono.',
+      'Se lo vuole in fronte se lo fa prestare: si tocca il suo nome e poi «In fronte a…».',
+      'Serve almeno un telefono collegato.',
+    ]],
+    ['Chi vince', [
+      'Chi indovina lo segna dal suo telefono, oppure lo segnano gli altri o la TV. Solo allora il personaggio appare sulla TV.',
+      'In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
+      'Chi ha già indovinato continua a rispondere. La partita finisce quando hanno indovinato tutti, o quando toccate «Basta così».',
+      'Se sulla TV avete toccato la persona sbagliata, toccatela di nuovo: riceve un personaggio nuovo.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Chi può uscire', o: [['Di tutto', 'persone vere e personaggi inventati'], ['Persone vere', 'cantanti, attori, sportivi, politici'], ['Inventati', 'film, serie, cartoni, videogiochi']] },
+    { t: 'Quanto sono famosi', o: [['Famosissimi', 'quelli che conoscono tutti'], ['Tutti', 'anche quelli che qualcuno non conosce']] },
+  ],
+  nostre: [
+    'Di solito si gioca con un bigliettino attaccato alla fronte: qui c’è il telefono.',
+    'Il cambio del personaggio e i punti ai primi tre.',
+  ],
 };

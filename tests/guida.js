@@ -120,6 +120,10 @@ const MOMENTI = {
     [`R.s==='gioca'&&R.d.tro.length>1&&R.d.tro.length<5&&R.d.x>0&&ovvQ(R).r.length>6`, `!!m.querySelector('.ovvl button')`],
     [`R.s==='furto'&&R.d.tro.length>1&&ovvQ(R).r.length>5`, null],
   ],
+  fronte: [
+    [`R.s==='gioco'`, `/Mettilo in fronte/.test(m.innerText)`],
+    [`R.s==='gioco'&&R.ok.length===2&&R.tc==null`, null],
+  ],
   tabu: [
     [`R.s===2&&R.usc.length>1`, `!!m.querySelector('.parola')&&!/Taboo!/.test(m.innerText)`],
     [`R.s===2&&R.usc.length>1`, `/Taboo!/.test(m.innerText)`],

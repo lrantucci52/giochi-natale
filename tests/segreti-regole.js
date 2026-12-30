@@ -251,6 +251,13 @@ module.exports = () => {
         : [],
     // la parola, finché non si trova; ognuno per sé, anche le parole provate dagli altri. I colori si vedono:
     // al loro posto un'altra parola che darebbe gli stessi colori, se c'è
+    // chi lo ha in fronte lo riceve sul suo telefono, che però non lo fa mai vedere a lui (tests/fronte.js); sulla TV e sugli altri no
+    fronte: R => {
+      const i = R.s === 'gioco' && R.ps.find(i => !R.ok.includes(i));
+      return i
+        ? [{ che: 'il personaggio in fronte', vede: S.people.map(p => p.id), fa: r => (r.ch[i] = lunga(froChi(r, i).t)) }]
+        : [];
+    },
     lettere: R => {
       if (R.s === 'fine') return [];
       const tutte = R.ins ? R.r : Object.values(R.tab).flat(),

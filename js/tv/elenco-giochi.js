@@ -5,9 +5,9 @@
 const TIPI = {
   ridere: ['Da ridere', ['oca', 'meme', 'carte', 'disegna', 'mai', 'probabile', 'completa', 'lati']],
   quiz: ['Quiz', ['nomi', 'raffica', 'lettere', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
-  bluff: ['Bluff', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
+  bluff: ['Bluff', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'fronte']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi']],
-  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'frecce', 'russa', 'rovescio']],
+  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'frecce', 'russa', 'rovescio', 'soldi']],
   tavolo: ['Da tavolo', ['forza4', 'dama', 'scacchi', 'tris', 'navale']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli', 'roulette', 'sicbo']],
   carte: ['Carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
@@ -47,6 +47,7 @@ const FRASI_G = {
   intesa: 'In due danno una parola a testa, il terzo indovina',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
   frecce: 'Lanciate dal telefono, la freccetta si pianta sulla TV',
+  fronte: 'Il telefono in fronte: tutti vedono chi sei tranne te. Fai domande e scoprilo',
   tris: 'Tre in fila, uno contro uno, al meglio di quante volete',
   forza4: 'Lasciate cadere i gettoni: vince chi ne mette quattro in fila',
   dama: 'La dama italiana: mangiare è obbligatorio, in fondo si diventa dama',
@@ -114,6 +115,7 @@ const DURATE = {
   intesa: 15,
   chi: 15,
   frecce: 10,
+  fronte: 15,
   tris: 5,
   forza4: 5,
   dama: 10,
@@ -172,7 +174,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme frecce cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
+  'oca meme frecce cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu fronte impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
     ' ',
   );
 const semplice = t =>

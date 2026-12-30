@@ -45,6 +45,10 @@ const F = {
     ['cross_mark', 400, 235, 190, 8],
   ],
   frecce: [['bersaglio:0', 280, 212, 372, 0]],
+  fronte: [
+    ['thinking_face', 290, 250, 290, 0],
+    ['telefono:?', 290, 128, 235, -5],
+  ],
   lettere: [
     ['let:A:g', 160, 235, 165, -14],
     ['let:?:n', 420, 240, 165, 13],
@@ -338,19 +342,21 @@ const prendi = async f => {
                     ? '<canvas class="fbers"></canvas><canvas class="fvolo" style="position:absolute;left:-25%;top:-25%;width:150%"></canvas>'
                     : m === 'fiche'
                       ? Fiches.svg(+v)
-                      : m === 'tvl'
-                        ? v === 'quattro'
-                          ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
-                          : `<img src="tavoliere/${v}.webp">`
-                        : m === 'let'
-                          ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
-                          : m === 'dado'
-                            ? Bugia.dado(+v)
-                            : m === 'revolver'
-                              ? Revolver.figura()
-                              : m === 'bicchiere'
-                                ? Bugia.bicchiere('')
-                                : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                      : m === 'telefono'
+                        ? `<div style="display:grid;place-items:center;aspect-ratio:1.9;border-radius:9%/17%;border:${s * 0.035}px solid #1d1d22;box-sizing:border-box;background:#d9561a;color:#fff;font:800 ${s * 0.36}px/1 Inter">${v}</div>`
+                        : m === 'tvl'
+                          ? v === 'quattro'
+                            ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
+                            : `<img src="tavoliere/${v}.webp">`
+                          : m === 'let'
+                            ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
+                            : m === 'dado'
+                              ? Bugia.dado(+v)
+                              : m === 'revolver'
+                                ? Revolver.figura()
+                                : m === 'bicchiere'
+                                  ? Bugia.bicchiere('')
+                                  : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;
