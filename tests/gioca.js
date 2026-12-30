@@ -651,6 +651,22 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await click('tabuC', R(has('tabuC'))[1]);
       return;
     }
+    // Indovina la parola: chi ha il telefono scrive da lì, per gli altri sulla TV. Una su cinque è quella giusta
+    if (g === 'lettere') {
+      if (st.s === 'fine') return Math.random() < 0.5 ? 'fine' : void (await click('letA'));
+      if (st.s === 'gira') return (await p.clock.runFor(700), 'attesa');
+      if (!has('letI').length && (await p.evaluate(() => !S.R.ins))) await p.clock.runFor(400);
+      if (!has('letI').length) return Math.random() < 0.02 ? void (await click('letF')) : (await att(250), 'attesa');
+      const w = await p.evaluate(() => {
+        const R = S.R,
+          L = letRighe(R),
+          va = VOCABOLI[R.n].filter(x => !R.r.includes(x) && !(R.ob && Lettere.manca(x, L)));
+        return rnd(5) ? va[rnd(va.length)] : R.w;
+      });
+      for (let i = 0; i < 8; i++) await click('letI', '-');
+      for (const x of w) await click('letK', x);
+      return void (await click('letI', 'invio'));
+    }
     // Mimi: come Taboo. Con il cronometro la prima indovinata chiude il turno
     if (g === 'mimi' && st.s === 2 && Math.random() < 0.9) {
       const x = R(has('mimE'));

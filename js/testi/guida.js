@@ -117,7 +117,7 @@ const GUIDA = {
   ],
   lettere: [
     'Scrivi una parola: verde è al posto giusto, gialla c’è ma va spostata, grigia non c’è.',
-    'TV: Un tentativo a testa, e gli altri aiutano. La tastiera ricorda quali lettere restano.',
+    'TV: Un tentativo a testa, e gli altri aiutano. Trovata la parola, se volete ne parte un’altra.',
   ],
   mimi: [
     'Uno mima, senza parlare. La parola sta sul suo telefono e su quello di chi controlla.',

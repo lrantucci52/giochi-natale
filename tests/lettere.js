@@ -199,8 +199,8 @@ const T = (n, c, x = '') => {
     await avvia({}, 'scala');
     const chi = () => J(() => S.people.findIndex(p => p.id === S.R.ps[0]));
     let i = await chi();
-    await F[i].waitForSelector('.lettast:not(.ferma)');
-    T('scrive solo chi è di turno', (await Promise.all(F.map(f => f.locator('.lettast:not(.ferma)').count()))).reduce((a, x) => a + x) === 1);
+    await F[i].waitForSelector('.lettast:not(.letferma)');
+    T('scrive solo chi è di turno', (await Promise.all(F.map(f => f.locator('.lettast:not(.letferma)').count()))).reduce((a, x) => a + x) === 1);
     T('sulla TV la tastiera si guarda e basta', await J(() => $('#app .lettast') && !$('#app .lettast [data-a]') && !!$('#app [data-a=qui]')));
     for (const x of 'car') await F[i].locator(`.lettast button[aria-label^="${x}"]`).first().click();
     T('sulla TV si vede mentre scrive', await fino(() => $('#app .letriga.ora').textContent.startsWith('CAR')));
@@ -212,7 +212,7 @@ const T = (n, c, x = '') => {
     await p.screenshot({ path: OUT + 'lettere_gira.png' });
     await fino(() => S.R.s === 'gioco');
     i = await chi();
-    await F[i].waitForSelector('.lettast:not(.ferma)');
+    await F[i].waitForSelector('.lettast:not(.letferma)');
     await att(300);
     await scrivi(F[i], 'zzqqz');
     T('la parola rifiutata si dice sul telefono', await F[i].waitForFunction(() => /Non la conosco/.test(m.textContent)).then(() => 1, () => 0));
@@ -239,7 +239,7 @@ const T = (n, c, x = '') => {
     await fino(() => typeof S !== 'undefined' && S.R?.g === 'lettere');
     T('TV ricaricata: la griglia resta', await J(() => S.R.r.length === 2 && S.R.w === 'scala'));
     i = await chi();
-    await F[i].waitForSelector('.lettast:not(.ferma)', { timeout: 15000 });
+    await F[i].waitForSelector('.lettast:not(.letferma)', { timeout: 15000 });
     await scrivi(F[i], 'scala');
     T('trovata dal telefono', await fino(() => S.R.s === 'fine'));
     T('ha il tasto per un’altra', await F[i].waitForSelector('.btn.pri').then(() => 1, () => 0));
@@ -260,7 +260,7 @@ const T = (n, c, x = '') => {
 
     /* ognuno per sé */
     await avvia({ m: 'ognuno' }, 'scala');
-    for (const f of F) await f.waitForSelector('.lettast:not(.ferma)');
+    for (const f of F) await f.waitForSelector('.lettast:not(.letferma)');
     T('sulla TV non ci sono lettere', await J(() => !$('#app .let') && $('#app .letmini')));
     await scrivi(F[0], 'carta');
     await fino(() => S.R.tab[S.people[0].id]?.length === 1);
@@ -282,18 +282,13 @@ const T = (n, c, x = '') => {
     await att(400);
     await alta('ognuno fine', 'ognunofine');
   }
+  const quali = (process.env.VISTE || '1920x1080,1366x768,1280x620,820x1180,390x844').split(',').map(x => x.split('x').map(Number));
   if (fa('misure')) {
     await J(() => {
       while (S.people.length < 30) entra(['Massimiliano', 'Al', 'Francesca B.', 'Giada'][S.people.length % 4] + S.people.length);
       render();
     });
-    for (const [w, h] of [
-      [1920, 1080],
-      [1366, 768],
-      [1280, 620],
-      [820, 1180],
-      [390, 844],
-    ]) {
+    for (const [w, h] of quali) {
       await p.setViewportSize({ width: w, height: h });
       for (const luce of w === 1920 || w === 1366 ? ['dark', 'light'] : ['dark'])
         for (const [n, t] of [
@@ -318,6 +313,7 @@ const T = (n, c, x = '') => {
               },
               [fine, luce],
             );
+            await J(() => $('.sipario')?.remove());
             await att(250);
             if (w > 1000) await alta(`${w}×${h} ${luce} ${n}/${t}${fine ? ' fine' : ''}`, `${w}_${luce}_${n}${fine ? 'f' : ''}`);
             else {
@@ -325,7 +321,7 @@ const T = (n, c, x = '') => {
               await p.screenshot({ path: `${OUT}lettere_${w}_${n}${fine ? 'f' : ''}.png` });
             }
           }
-      for (const quanti of w > 1000 ? [6, 14, 30] : [30])
+      for (const quanti of w > 1000 ? [3, 6, 14, 30] : [30])
         for (const [n, t] of [
           [5, 6],
           [8, 8],
@@ -351,6 +347,7 @@ const T = (n, c, x = '') => {
               [quanti, n, t, fine],
             );
             T(`${w}×${h} ognuno in ${quanti}, ${n}/${t}${fine ? ' fine' : ''}`, r[1] <= 0 && (w < 1000 || r[0] <= 1), r);
+            await J(() => $('.sipario')?.remove());
             await att(200);
             await p.screenshot({ path: `${OUT}lettere_ogn_${w}_${quanti}_${n}${fine ? 'f' : ''}.png` });
           }
