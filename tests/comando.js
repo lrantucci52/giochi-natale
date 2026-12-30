@@ -48,7 +48,7 @@ const T = (n, c, x = '') => {
     'dal telefono si va ai giochi, con i nomi e la spiegazione',
     await A.evaluate(() => document.querySelectorAll('.giochi .k small').length === 7),
   );
-  await tocca(A, 'Bluff');
+  await tocca(A, 'Sfide');
   await A.locator('.giochi .k', { hasText: 'Lo faresti per soldi' }).click();
   await fino(() => S.R?.g === 'soldi' && S.R.s === 'prima');
   T('apre un gioco', true);

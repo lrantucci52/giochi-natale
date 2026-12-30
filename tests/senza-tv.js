@@ -11,7 +11,7 @@ const T = (n, c, x = '') => {
   } else note('FALLITO', `${n} ${x}`);
   return c;
 };
-const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti').split(',');
+const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili').split(',');
 (async () => {
   const b = await L.chromium.launch();
   // un telefono: per il primo cod è vuoto, e la serata la comincia lui
@@ -197,9 +197,16 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti'
       // anche il secondo se ne va: restano in due, e uno solo non può avere copia e chiave
       const T2 = resto.filter(f => f !== X);
       await X.screenshot({ path: OUT + 'st_passata.png' });
+      T('comanda uno di quelli rimasti', await fino(() => S(X, () => accesoT(P(Comando.admin()))), 30000));
+      await X.context().close();
+      const Y = await fino(async () => (await tiene(T2))[0], 45000);
+      T('se ne va anche il secondo: tocca al terzo', Y);
+      if (Y) T('sempre la stessa partita', (await fino(() => S(Y, () => S.R.L.join()))) === q[1]);
+      await insieme(T2);
+      // restano in due: uno solo avrebbe la copia e la chiave insieme
+      T('in due non ci sono più copie', await fino(() => S(Y, () => !Casa.vice.length)));
       await chiudi(T2);
     }
-    await X?.context().close();
   }
 
   // lo schermo si spegne: la pagina si ferma di colpo, e dopo riparte
@@ -294,6 +301,82 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti'
     });
     await att(12000);
     T('la chiave non si dà finché chi tiene la partita risponde', (await tiene(F)).length === 1 && casa(A));
+    await chiudi(F);
+  }
+  // un telefono che da nascosto continua a girare (Android, computer): dopo un po' tace da solo e la partita passa
+  if (parti.includes('nascosto')) {
+    const F = await apre(4),
+      [A, B, C, D] = F,
+      via = async v => {
+        for (const f of [A.mainFrame(), casa(A)])
+          await f?.evaluate(v => {
+            Object.defineProperty(document, 'hidden', { get: () => v, configurable: true });
+            document.dispatchEvent(new Event('visibilitychange'));
+          }, v);
+      };
+    await trivia(A);
+    await coperti(A);
+    await via(true);
+    await att(5000);
+    T('un attimo in un’altra app: la partita resta lì', (await tiene(F)).length === 1 && casa(A));
+    await via(false);
+    await att(1000);
+    await via(true);
+    const X = await fino(async () => (await tiene([B, C, D]))[0], 45000);
+    T('se guarda altro a lungo la prende un altro', X);
+    await insieme([B, C, D]);
+    await via(false);
+    T('una partita sola', await fino(async () => (await tiene(F)).length === 1 && !casa(A)));
+    T('tutti insieme', await insieme(F));
+    await chiudi(F);
+  }
+
+  // in due soli nessuno può prendere il posto dell'altro: si aspetta che si riaccenda
+  if (parti.includes('due')) {
+    const F = await apre(2),
+      [A, B] = F,
+      cdp = await A.context().newCDPSession(A);
+    await trivia(A);
+    await cdp.send('Debugger.enable');
+    await cdp.send('Debugger.pause');
+    await att(50000);
+    T('in due: si dice che cosa fare', /riaccendetelo/.test(await testo(B)));
+    await B.screenshot({ path: OUT + 'st_due.png' });
+    await cdp.send('Debugger.resume');
+    T('e quando si riaccende si riparte', await insieme(F));
+    await chiudi(F);
+  }
+
+  // due persone sul telefono che tiene la partita
+  if (parti.includes('profili')) {
+    const F = await apre(4),
+      [A, B, C, D] = F;
+    await trivia(A);
+    await A.evaluate(() => Profili.aggiungi());
+    await A.waitForSelector('#proftab');
+    T('con due persone sullo stesso telefono la partita resta lì', await fino(() => casa(A) && S(A, () => S.R?.g === 'trivia')));
+    const nuovo = await fino(() => A.frames().find(f => /[?&]p=1/.test(f.url())));
+    await nuovo.waitForSelector('#nome');
+    await nuovo.fill('#nome', 'Nonna');
+    await nuovo.click('form .btn');
+    T('la seconda entra', await fino(() => S(A, () => S.people.length === 5)));
+    T(
+      'e nessuna copia sta su quel telefono',
+      await fino(() =>
+        S(
+          A,
+          () =>
+            Casa.miei().length === 2 &&
+            Casa.vice.length === 2 &&
+            Casa.vice.every(x => !Casa.miei().includes(x.t) && !x.cu.some(t => Casa.miei().includes(t))),
+        ),
+      ),
+    );
+    await coperti(A);
+    await A.context().setOffline(true);
+    T('se cade, la prende un altro', await fino(async () => (await tiene([B, C, D]))[0], 60000));
+    await A.context().setOffline(false);
+    T('e quando torna smette', await fino(() => !casa(A), 40000));
     await chiudi(F);
   }
   await b.close();

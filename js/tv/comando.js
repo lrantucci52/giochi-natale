@@ -41,7 +41,10 @@ const Comando = {
   ],
   // nessuno di quelli che comandano si fa sentire da un po'
   assente: () =>
-    !S.soloPc && Tel.su > 0 && S.guide.length > 0 && S.guide.every(i => !P(i)?.tel || P(i).senza || Tel.muto(P(i), 40000)),
+    !S.soloPc &&
+    Tel.su > 0 &&
+    S.guide.length > 0 &&
+    S.guide.every(i => !P(i)?.tel || P(i).senza || Tel.muto(P(i), SOLO ? 20000 : 40000)), // senza TV nessun altro può andare avanti
   scegli() {
     if (S.soloPc) return;
     S.guide = S.guide.filter(i => P(i)?.tel && !P(i).f);
@@ -323,7 +326,7 @@ Object.assign(ACT, {
   guida: v => {
     S.supplente = '';
     S.guide = P(v) ? [v, ...S.guide.slice(1).filter(i => i !== v)] : [];
-    S.soloPc = !S.guide.length;
+    S.soloPc = !S.guide.length && !SOLO;
     say(S.soloPc ? 'Adesso si comanda solo dalla TV' : `Adesso l’admin è ${name(v)}`);
   },
   coadmin: v => {

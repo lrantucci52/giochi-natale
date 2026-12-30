@@ -28,7 +28,7 @@ const Casa = {
         if (k.startsWith('giochi-natale-tel-' + S.net.codice)) L.push(JSON.parse(localStorage.getItem(k))?.id);
       }
     } catch {}
-    return L;
+    return L.filter(Boolean);
   },
   sa: t => (Casa.pronti[t] ||= { ok: 0, da: Date.now(), g: 0, chiesto: 0 }),
   accesi(ms) {
