@@ -100,7 +100,10 @@ const T = (n, c, x = '') => {
     if (x) await p.screenshot({ path: `${OUT}lettere_${x}.png` });
   };
   const altaT = async (f, dove, x) => {
-    const r = await f.evaluate(() => [document.scrollingElement.scrollHeight - innerHeight, document.scrollingElement.scrollWidth - innerWidth]);
+    const r = await f.evaluate(() => [
+      document.scrollingElement.scrollHeight - innerHeight,
+      document.scrollingElement.scrollWidth - innerWidth,
+    ]);
     T(`telefono ${dove}: ci sta tutto`, r[0] <= 1 && r[1] <= 0, r);
     if (x) await f.screenshot({ path: `${OUT}lettere_${x}.png` });
   };
@@ -135,7 +138,10 @@ const T = (n, c, x = '') => {
     await p.keyboard.press('Enter');
     T('dalla tastiera del computer', await fino(() => S.R.r[0] === 'carta'));
     await fino(() => S.R.s === 'gioco');
-    T('i tasti si colorano', await J(() => $('#app .lettast [data-v=c]').className === 'g' && $('#app .lettast [data-v=t]').className === 'n'));
+    T(
+      'i tasti si colorano',
+      await J(() => $('#app .lettast [data-v=c]').className === 'g' && $('#app .lettast [data-v=t]').className === 'n'),
+    );
     await J(() => document.activeElement.blur());
     await p.keyboard.press('ArrowDown');
     T('la freccia entra nella tastiera', await J(() => !!document.activeElement.closest('.lettast')));
@@ -163,7 +169,10 @@ const T = (n, c, x = '') => {
     await fino(() => S.R.s === 'gioco');
     await p.keyboard.type('qqzzq');
     await p.keyboard.press('Enter');
-    T('una parola che non esiste non passa', await fino(() => /Non la conosco/.test($('#app').textContent) && S.R.r.length === 2));
+    T(
+      'una parola che non esiste non passa',
+      await fino(() => /Non la conosco/.test($('#app').textContent) && S.R.r.length === 2),
+    );
     await p.screenshot({ path: OUT + 'lettere_no.png' });
     await p.keyboard.press('Enter');
     T('mandata di nuovo passa', await fino(() => S.R.r.length === 3));
@@ -178,7 +187,7 @@ const T = (n, c, x = '') => {
     T('un’altra parola', await J(() => S.R.s === 'gioco' && S.R.q === 1 && !S.R.r.length));
     await J(() => {
       S.R.w = 'scala';
-      for (const w of ['carta', 'mondo', 'fuoco', 'libro', 'verde']) S.R.r.push(w), S.R.chi.push(1);
+      for (const w of ['carta', 'mondo', 'fuoco', 'libro', 'verde']) (S.R.r.push(w), S.R.chi.push(1));
       render({});
     });
     await p.keyboard.type('notte');
@@ -200,8 +209,14 @@ const T = (n, c, x = '') => {
     const chi = () => J(() => S.people.findIndex(p => p.id === S.R.ps[0]));
     let i = await chi();
     await F[i].waitForSelector('.lettast:not(.letferma)');
-    T('scrive solo chi è di turno', (await Promise.all(F.map(f => f.locator('.lettast:not(.letferma)').count()))).reduce((a, x) => a + x) === 1);
-    T('sulla TV la tastiera si guarda e basta', await J(() => $('#app .lettast') && !$('#app .lettast [data-a]') && !!$('#app [data-a=qui]')));
+    T(
+      'scrive solo chi è di turno',
+      (await Promise.all(F.map(f => f.locator('.lettast:not(.letferma)').count()))).reduce((a, x) => a + x) === 1,
+    );
+    T(
+      'sulla TV la tastiera si guarda e basta',
+      await J(() => $('#app .lettast') && !$('#app .lettast [data-a]') && !!$('#app [data-a=qui]')),
+    );
     for (const x of 'car') await F[i].locator(`.lettast button[aria-label^="${x}"]`).first().click();
     T('sulla TV si vede mentre scrive', await fino(() => $('#app .letriga.ora').textContent.startsWith('CAR')));
     await F[i].screenshot({ path: OUT + 'lettere_tel.png' });
@@ -215,7 +230,15 @@ const T = (n, c, x = '') => {
     await F[i].waitForSelector('.lettast:not(.letferma)');
     await att(300);
     await scrivi(F[i], 'zzqqz');
-    T('la parola rifiutata si dice sul telefono', await F[i].waitForFunction(() => /Non la conosco/.test(m.textContent)).then(() => 1, () => 0));
+    T(
+      'la parola rifiutata si dice sul telefono',
+      await F[i]
+        .waitForFunction(() => /Non la conosco/.test(m.textContent))
+        .then(
+          () => 1,
+          () => 0,
+        ),
+    );
     T('e resta scritta', (await F[i].locator('.letriga.ora').textContent()) === 'ZZQQZ');
     for (let k = 0; k < 5; k++) await F[i].locator('[aria-label=Cancella]').click();
     await scrivi(F[i], 'scusa');
@@ -242,7 +265,13 @@ const T = (n, c, x = '') => {
     await F[i].waitForSelector('.lettast:not(.letferma)', { timeout: 15000 });
     await scrivi(F[i], 'scala');
     T('trovata dal telefono', await fino(() => S.R.s === 'fine'));
-    T('ha il tasto per un’altra', await F[i].waitForSelector('.btn.pri').then(() => 1, () => 0));
+    T(
+      'ha il tasto per un’altra',
+      await F[i].waitForSelector('.btn.pri').then(
+        () => 1,
+        () => 0,
+      ),
+    );
     for (const [k, f] of F.entries()) await altaT(f, 'fine ' + k, k < 2 ? 'telfine' + k : '');
     await F[i].click('.btn.pri');
     T('e parte', await fino(() => S.R.s === 'gioco' && S.R.q === 1));
@@ -278,11 +307,19 @@ const T = (n, c, x = '') => {
     await att(1900);
     await scrivi(F[2], 'scala');
     T('finiti tutti si scopre', await fino(() => S.R.s === 'fine'));
-    T('il primo ha il tasto', await F[1].waitForSelector('.btn.pri').then(() => 1, () => 0));
+    T(
+      'il primo ha il tasto',
+      await F[1].waitForSelector('.btn.pri').then(
+        () => 1,
+        () => 0,
+      ),
+    );
     await att(400);
     await alta('ognuno fine', 'ognunofine');
   }
-  const quali = (process.env.VISTE || '1920x1080,1366x768,1280x620,820x1180,390x844').split(',').map(x => x.split('x').map(Number));
+  const quali = (process.env.VISTE || '1920x1080,1366x768,1280x620,820x1180,390x844')
+    .split(',')
+    .map(x => x.split('x').map(Number));
   if (fa('misure')) {
     await J(() => {
       while (S.people.length < 30) entra(['Massimiliano', 'Al', 'Francesca B.', 'Giada'][S.people.length % 4] + S.people.length);
@@ -303,7 +340,7 @@ const T = (n, c, x = '') => {
                 const R = S.R;
                 S.tema = luce;
                 const T = Vocabolario.t[R.n];
-                while (R.r.length < R.t - 2) R.r.push(T.substr(rnd(T.length / R.n) * R.n, R.n)), R.chi.push(1 + R.r.length);
+                while (R.r.length < R.t - 2) (R.r.push(T.substr(rnd(T.length / R.n) * R.n, R.n)), R.chi.push(1 + R.r.length));
                 R.scr = R.w.slice(0, 3);
                 R.giocate = 3;
                 R.ps = [S.people[4].id];

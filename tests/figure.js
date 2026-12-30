@@ -322,13 +322,13 @@ const prendi = async f => {
                     ? Fiches.svg(+v)
                     : m === 'let'
                       ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
-                    : m === 'dado'
-                      ? Bugia.dado(+v)
-                      : m === 'revolver'
-                        ? Revolver.figura()
-                        : m === 'bicchiere'
-                          ? Bugia.bicchiere('')
-                          : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                      : m === 'dado'
+                        ? Bugia.dado(+v)
+                        : m === 'revolver'
+                          ? Revolver.figura()
+                          : m === 'bicchiere'
+                            ? Bugia.bicchiere('')
+                            : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;

@@ -256,7 +256,9 @@ module.exports = () => {
         cerca = va => {
           for (let i = 0; i < T.length; i += R.n) if (va(T.substr(i, R.n))) return T.substr(i, R.n);
         },
-        w = tutte.includes(R.w) ? '' : cerca(x => x !== R.w && !tutte.includes(x) && tutte.every(y => Lettere.colora(y, x) === Lettere.colora(y, R.w))),
+        w = tutte.includes(R.w)
+          ? ''
+          : cerca(x => x !== R.w && !tutte.includes(x) && tutte.every(y => Lettere.colora(y, x) === Lettere.colora(y, R.w))),
         r = w ? [{ che: 'la parola', vede: [], fa: r => (r.w = w) }] : [],
         chi = !R.ins && Object.keys(R.tab).find(i => R.tab[i].length),
         L = chi && R.tab[chi],

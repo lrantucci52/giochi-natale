@@ -1032,7 +1032,10 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             fermo = 0;
             continue;
           }
-          if (++fermo > ({ nomi: 240, oca: 240, lettere: 200, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)) {
+          if (
+            ++fermo >
+            ({ nomi: 240, oca: 240, lettere: 200, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)
+          ) {
             for (const [i, f] of tel.entries()) {
               // uno per riquadro, se sul telefono sono in più d’uno
               const T = await Promise.all(f.frames().map(x => x.innerText('#m', { timeout: 500 }).catch(() => '')));
