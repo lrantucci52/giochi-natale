@@ -364,7 +364,8 @@ body:not(.rnbonus) > .rnfondo {
 .rnfinale {
   position: absolute;
   z-index: 3;
-  inset: -6rem -5rem;
+  inset: -4rem -5rem -1.5rem;
+  overflow: hidden; /* la pagina non si deve allungare */
   display: grid;
   place-items: center;
   background: radial-gradient(closest-side, #000000d4 45%, #0000);
@@ -372,10 +373,10 @@ body:not(.rnbonus) > .rnfondo {
   pointer-events: none;
 }
 .rnfinale .raggi {
-  top: calc(50% - var(--l) * 0.75);
-  right: calc(50% - var(--l) * 0.75);
-  bottom: calc(50% - var(--l) * 0.75);
-  left: calc(50% - var(--l) * 0.75);
+  top: calc(50% - var(--l) * 0.58);
+  right: calc(50% - var(--l) * 0.58);
+  bottom: calc(50% - var(--l) * 0.58);
+  left: calc(50% - var(--l) * 0.58);
 }
 .grandefn .raggi {
   background: repeating-conic-gradient(#ffd34d59 0 9deg, #0000 9deg 18deg);
