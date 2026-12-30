@@ -387,7 +387,7 @@ const Palco = {
       }
       Palco.tra(t0, () => {
         beep(700 + ((L[r] * 37) % 220), 0.05, 'triangle', 0.22);
-        Palco.q(`[data-c="${L[r]}.${r}"]`)?.animate([{ transform: 'translate(-50%,-50%) scale(2)', background: '#ffd60a' }, { transform: 'translate(-50%,-50%)' }], 320); // prettier-ignore
+        Palco.q(`[data-c="${L[r]}.${r}"]`)?.animate([{ transform: 'translate(-50%,-50%) scale(2)', opacity: 1 }, { transform: 'translate(-50%,-50%)', opacity: 1 }], 320); // prettier-ignore
       });
     }
     a(tot, L.at(-1), 103);

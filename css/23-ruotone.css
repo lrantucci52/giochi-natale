@@ -1,4 +1,4 @@
-/* Il Ruotone. Sulla TV: a sinistra la ruota o il bonus, a destra i posti con chi ci ha puntato. In fondo il telefono. */
+/* Il Ruotone. Mai inset con calc(): sulle TV vecchie non si traduce; e niente griglie dentro un button (Chrome fino a 82), si usa .rnint. Sulla TV: a sinistra la ruota o il bonus, a destra i posti con chi ci ha puntato. In fondo il telefono. */
 .rng {
   --l: min(80vh, 46vw); /* il lato della ruota */
   --n: 6.2rem; /* un numero del tabellone */
@@ -324,7 +324,10 @@ body:not(.rnbonus) > .rnfondo {
 .rnsipario .raggi,
 .rnfinale .raggi {
   position: absolute;
-  inset: calc(50% - 75vmax);
+  top: calc(50% - 75vmax);
+  right: calc(50% - 75vmax);
+  bottom: calc(50% - 75vmax);
+  left: calc(50% - 75vmax);
   border-radius: 50%;
   background: repeating-conic-gradient(#ffffff1f 0 9deg, #0000 9deg 18deg);
   -webkit-mask: radial-gradient(#000, #0000 68%);
@@ -369,7 +372,10 @@ body:not(.rnbonus) > .rnfondo {
   pointer-events: none;
 }
 .rnfinale .raggi {
-  inset: calc(50% - var(--l) * 0.75);
+  top: calc(50% - var(--l) * 0.75);
+  right: calc(50% - var(--l) * 0.75);
+  bottom: calc(50% - var(--l) * 0.75);
+  left: calc(50% - var(--l) * 0.75);
 }
 .grandefn .raggi {
   background: repeating-conic-gradient(#ffd34d59 0 9deg, #0000 9deg 18deg);
@@ -495,7 +501,9 @@ body:not(.rnbonus) > .rnfondo {
 .rnpacco::before {
   content: "";
   position: absolute;
-  inset: auto 0 calc(var(--l) * 0.035);
+  right: 0;
+  bottom: calc(var(--l) * 0.035);
+  left: 0;
   height: calc(var(--l) * 0.028);
   background: linear-gradient(#d79a5b, #9a5f2c 55%, #6b3d18);
   box-shadow: 0 calc(var(--l) * 0.02) calc(var(--l) * 0.03) #0008;
@@ -541,7 +549,9 @@ button.rnpacco:not(:disabled):hover .rnscat {
 }
 .rnpremio {
   position: absolute;
-  inset: auto 0 calc(var(--l) * 0.085);
+  right: 0;
+  bottom: calc(var(--l) * 0.085);
+  left: 0;
   font-size: calc(var(--l) * 0.105);
   font-weight: 850;
   letter-spacing: -0.05em;
@@ -553,7 +563,9 @@ button.rnpacco:not(:disabled):hover .rnscat {
 }
 .rndi {
   position: absolute;
-  inset: auto 0 calc(var(--l) * 0.012);
+  right: 0;
+  bottom: calc(var(--l) * 0.012);
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -635,7 +647,6 @@ button.rnpacco:not(:disabled):hover .rnscat {
 }
 .rnarrivi {
   display: flex;
-  gap: calc(var(--l) * 0.05);
   margin: 0 0 calc(var(--l) * 0.05);
   padding: 0;
   list-style: none;
@@ -643,6 +654,9 @@ button.rnpacco:not(:disabled):hover .rnscat {
   font-size: calc(var(--l) * 0.062);
   font-weight: 800;
   letter-spacing: -0.03em;
+}
+.rnarrivi li {
+  margin-right: calc(var(--l) * 0.05);
 }
 .rnarrivi small {
   color: #ffffffc4;
@@ -1198,9 +1212,7 @@ button.rncorsia:not(:disabled):hover {
 }
 .rnriga {
   position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
+  display: block;
   width: 100%;
   height: var(--n);
   padding: 0.2rem;
@@ -1212,17 +1224,27 @@ button.rncorsia:not(:disabled):hover {
 }
 .rnspeciale {
   grid-column: span 2;
-  grid-template-columns: calc(var(--b) * 0.72) minmax(0, 1fr);
-  align-items: center;
-  justify-items: start;
-  gap: 0.9rem;
   height: var(--b);
   padding: 0 0.9rem;
   background: radial-gradient(circle at 18% 40%, #ffffff40, #0000 55%), var(--t);
   box-shadow: inset 0 0 0 0.14rem #ffd76a;
   text-align: left;
 }
-.rnspeciale > .rnfig {
+/* quello che c'è dentro un posto */
+.rnint {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+}
+.rnspeciale > .rnint {
+  grid-template-columns: calc(var(--b) * 0.72) minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 0.9rem;
+}
+.rnspeciale .rnfig {
   filter: drop-shadow(0 0.4rem 0.5rem #0006);
 }
 button.rnriga:hover {

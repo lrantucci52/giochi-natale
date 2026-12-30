@@ -233,11 +233,11 @@ const rnRiga = (R, s) => {
     posti = p.x ? 2 : 3, // quante facce ci stanno
     max = L.length > posti ? posti - 1 : posti,
     uscito = R.f != null && R.s !== 'gira',
-    dentro = `${p.x ? '' : Ruotone.figura(p.f)}<span class="rnnome"><b>${p.n}</b>${
+    dentro = `<span class="rnint">${p.x ? '' : Ruotone.figura(p.f)}<span class="rnnome"><b>${p.n}</b>${
       L.length
         ? `<span class="rnmessi">${L.slice(0, max).map(av).join('')}${L.length > max ? `<small>+${L.length - max}</small>` : ''}<small>${Ruotone.numero(Ruotone.somma(L.map(i => R.gio[i][s])))}</small></span>`
         : `<small>${p.x ? `${p.c} su 48` : `fino a ×${p.a}`}</small>`
-    }</span>${mio ? `<b class="rnmio">${Ruotone.numero(mio)}</b>` : ''}`,
+    }</span></span>${mio ? `<b class="rnmio">${Ruotone.numero(mio)}</b>` : ''}`,
     c = `rnriga ${p.x ? '' : 'rnspeciale'}`;
   return voce
     ? `<button class="${c} ${mio ? 'piena' : ''}" style="--t:${p.t}" data-a="rnP" data-v="${s}" aria-label="${N(voce)}: ${R.fic} punti ${p.su}">${dentro}</button>`
