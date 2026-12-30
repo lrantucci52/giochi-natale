@@ -258,7 +258,10 @@ const MOMENTI = {
       `!!schermo.o`,
       `Mossa.scegli(45)`,
     ],
-    [`R.s==='gioco'&&R.finta&&(R.pos='....B.n........nn............n...........b.....b..b...b......... 1 0',R.storia=[],R.mosse++,render({}),1)`, null],
+    [
+      `R.s==='gioco'&&R.finta&&(R.pos='....B.n........nn............n...........b.....b..b...b......... 1 0',R.storia=[],R.mosse++,render({}),1)`,
+      null,
+    ],
   ],
   scacchi: [
     [
@@ -537,7 +540,9 @@ const salva = async () => {
   let peso = 0,
     n = 0;
   const solo = process.env.G?.split(',');
-  for (const f of fs.readdirSync(O).filter(x => /^[a-z]+\dt?\.png$/.test(x) && (!solo || solo.includes(x.match(/^[a-z]+/)[0])))) {
+  for (const f of fs
+    .readdirSync(O)
+    .filter(x => /^[a-z]+4?\dt?\.png$/.test(x) && (!solo || solo.includes(x.replace(/\dt?\.png$/, ''))))) {
     const url = await p.evaluate(
         async ([src, w, q]) => {
           const i = new Image();

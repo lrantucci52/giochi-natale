@@ -340,8 +340,13 @@ const tvlTel = (R, id) => {
             ? `Gioca ${nomi[t]}.`
             : undefined,
     ai: R.aiuti ? 1 : undefined,
+    // l'orologio che va lo fa scorrere il telefono, da «e»: i suoi secondi si mandano solo se è fermo, se no la schermata cambierebbe sempre
     or: tvlOro(R)
-      ? { t: [tvlOra(R, 0), tvlOra(R, 1)].map(x => Math.ceil(x)), k: R.s === 'gioco' ? t : -1, e: R.end || 0 }
+      ? {
+          t: [0, 1].map(x => (x === t && R.s === 'gioco' && R.rest == null ? 0 : Math.ceil(tvlOra(R, x)))),
+          k: R.s === 'gioco' ? t : -1,
+          e: R.rest == null ? R.end || 0 : 0,
+        }
       : undefined,
     calmo: va && chi === id ? undefined : 1,
     ...(va ? { na: 'tvlM', o: tvlL(R).map(m => [m.id, '', m.p, m.via, ...(m.torre ? [m.torre] : [])]) } : {}),

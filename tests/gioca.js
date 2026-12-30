@@ -830,6 +830,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       has('sfida').filter(x => x[3] === 'true').length < 2
     ) {
       const x = R(has('sfida').filter(x => x[3] !== 'true'));
+      if (!x) return (await att(120), 'attesa'); // sono rimasti in uno
       await click(x[0], x[1]);
       return;
     }
@@ -845,6 +846,9 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           : void (await click(...(R([...has('tvlV'), ...has('tvlX')]) || ['next', '']).slice(0, 2)));
       if (st.s === 'esito') return void (await click('tvlA', ''));
       if (st.s === 'gioco') {
+        // le partite a caso possono durare centinaia di mosse: ogni tanto qualcuno si arrende
+        if (Math.random() < 0.006 && (await p.evaluate(() => S.R.storia.length > 60)))
+          return void (await p.evaluate(() => ACT.tvlR('1')));
         const x =
           R(has('tvlP')) || R(has('tvlT')) || (Math.random() < 0.03 && R([...has('tvlD'), ...has('tvlR'), ...has('altroA')]));
         return x ? void (await click(x[0], x[1])) : (await att(120), 'attesa');
@@ -1124,7 +1128,9 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             ? 40
             : g === 'uno'
               ? 6000
-              : ['lupus', 'impostore', 'ruotone', 'roulette', 'sicbo'].includes(g) || GIOCO_CARTE.includes(g)
+              : ['lupus', 'impostore', 'ruotone', 'roulette', 'sicbo'].includes(g) ||
+                  GIOCO_CARTE.includes(g) ||
+                  ['dama', 'scacchi'].includes(g)
                 ? 1500
                 : 400)
         ) {
