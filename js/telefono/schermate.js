@@ -531,11 +531,17 @@ const V = {
       ? el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : 'Risposta data. Guarda la TV.')
       : null,
     s.sp ? el('p', { class: 's' }, s.sp) : null,
-    ...(s.link || [])
-      .filter(([, u]) => /^https:\/\//.test(u))
-      .map(([t, u, da]) =>
-        el('a', { class: 'btn', href: u, target: '_blank', rel: 'noopener noreferrer' }, t, el('small', {}, da)),
-      ),
+    s.link?.length
+      ? el(
+          'p',
+          { class: 'fonti' },
+          ...s.link
+            .filter(([, u]) => /^https:\/\//.test(u))
+            .map(([t, u, da]) =>
+              el('a', { class: 'fonte', href: u, target: '_blank', rel: 'noopener noreferrer' }, `${t} (${da})`),
+            ),
+        )
+      : null,
   ],
   segreto: s => {
     if (s.carta) return Coperta.pagina(s);

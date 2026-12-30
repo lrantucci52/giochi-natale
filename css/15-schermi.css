@@ -225,6 +225,7 @@
 
 /* in tanti la pagina può superare lo schermo: il pulsante per andare avanti resta sempre in vista */
 .gioco .stage > .pri,
+.gioco .stage > .avanti,
 .gioco .stage > .row:has(> .pri) {
   position: sticky;
   bottom: 1rem;
