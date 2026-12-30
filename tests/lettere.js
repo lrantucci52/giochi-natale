@@ -247,6 +247,28 @@ const T = (n, c, x = '') => {
     await F[i].click('.btn.pri');
     T('e parte', await fino(() => S.R.s === 'gioco' && S.R.q === 1));
 
+    /* la tastiera del telefono: verde, gialla e spenta come le caselle, in ogni modo, su chi scrive e su chi guarda */
+    for (const modo of ['insieme', 'liberi', 'ognuno']) {
+      await avvia({ m: modo }, 'scala');
+      await J(() => {
+        const R = S.R;
+        if (R.ins) ((R.r = ['colpo', 'salti']), (R.chi = [1, 2]));
+        else S.people.forEach(p => (R.tab[p.id] = ['colpo', 'salti']));
+        R.mosse++;
+        render({});
+      });
+      for (const [k, f] of F.entries()) {
+        await f.waitForFunction(() => schermo.r?.length === 2 && !Tentativo.resta(schermo) && !!m.querySelector('.lettast .g'));
+        await att(150);
+        const c = await f.evaluate(() => {
+          const di = x => [...m.querySelectorAll('.lettast button')].filter(b => b.className === x).map(b => b.textContent).sort().join('');
+          const sf = x => getComputedStyle(m.querySelector('.lettast .' + x)).backgroundColor;
+          return [di('v'), di('g'), di('n'), new Set([sf('v'), sf('g'), sf('n')]).size];
+        });
+        T(`tastiera del telefono ${k}, ${modo}: colori giusti`, c.join() === 'S,ACL,IOPT,3', c);
+        await f.screenshot({ path: `${OUT}lettere_tasti_${modo}${k}.png` });
+      }
+    }
     /* tutti insieme, senza turni */
     const era = await J(() => JSON.stringify(S.people.map(p => p.id)));
     await avvia({ m: 'liberi' }, 'scala');
