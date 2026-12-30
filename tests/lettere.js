@@ -285,7 +285,10 @@ const T = (n, c, x = '') => {
     for (const x of 'scu') await F[1].locator(`.lettast button[aria-label^="${x}"]`).first().click();
     await p.keyboard.type('mo');
     await scrivi(F[0], 'carta');
-    T('la parola di uno va nella griglia di tutti', await fino(() => S.R.r[0] === 'carta' && S.R.chi[0] === +S.people[0].id.slice(1)));
+    T(
+      'la parola di uno va nella griglia di tutti',
+      await fino(() => S.R.r[0] === 'carta' && S.R.chi[0] === +S.people[0].id.slice(1)),
+    );
     await F[1].waitForFunction(() => schermo.r.length === 1);
     T('chi stava scrivendo non perde niente', (await F[1].locator('.letriga.ora').textContent()) === 'SCU');
     for (const x of 'sa') await F[1].locator(`.lettast button[aria-label^="${x}"]`).first().click();
@@ -295,7 +298,15 @@ const T = (n, c, x = '') => {
     await p.screenshot({ path: OUT + 'lettere_liberi.png' });
     await F[2].waitForFunction(() => Tentativo.puo());
     await scrivi(F[2], 'zzqqz');
-    T('il rifiuto lo vede solo chi ha scritto', (await F[2].waitForFunction(() => /Non la conosco/.test(m.textContent)).then(() => 1, () => 0)) && !/Non la conosco/.test(await F[1].locator('#m').innerText()));
+    T(
+      'il rifiuto lo vede solo chi ha scritto',
+      (await F[2]
+        .waitForFunction(() => /Non la conosco/.test(m.textContent))
+        .then(
+          () => 1,
+          () => 0,
+        )) && !/Non la conosco/.test(await F[1].locator('#m').innerText()),
+    );
     // due nello stesso momento: ne entra una, l'altra resta scritta
     for (let k = 0; k < 5; k++) await F[2].locator('[aria-label=Cancella]').click();
     for (const x of 'mondo') await F[2].locator(`.lettast button[aria-label^="${x}"]`).first().click();
@@ -304,12 +315,25 @@ const T = (n, c, x = '') => {
     await att(2600);
     const righe = await J(() => S.R.r),
       resta = await F[righe[1] === 'mondo' ? 1 : 2].locator('.letriga.ora').textContent();
-    T('due insieme: una entra, l’altra resta scritta', righe.length === 2 && resta === (righe[1] === 'mondo' ? 'SCUSA' : 'MONDO'), [righe, resta]);
+    T(
+      'due insieme: una entra, l’altra resta scritta',
+      righe.length === 2 && resta === (righe[1] === 'mondo' ? 'SCUSA' : 'MONDO'),
+      [righe, resta],
+    );
     await J(() => (S.R.scr = ''));
     await p.keyboard.type('scala');
     await p.keyboard.press('Enter');
-    T('trovata scrivendo sulla TV', await fino(() => S.R.s === 'fine' && S.R.trovate === 1 && !/chiusa/.test($('#app').textContent)));
-    T('e un telefono ha il tasto per un’altra', await F[0].waitForSelector('.btn.pri').then(() => 1, () => 0));
+    T(
+      'trovata scrivendo sulla TV',
+      await fino(() => S.R.s === 'fine' && S.R.trovate === 1 && !/chiusa/.test($('#app').textContent)),
+    );
+    T(
+      'e un telefono ha il tasto per un’altra',
+      await F[0].waitForSelector('.btn.pri').then(
+        () => 1,
+        () => 0,
+      ),
+    );
     T('le persone sono le stesse', era === (await J(() => JSON.stringify(S.people.map(p => p.id)))));
 
     /* turno di chi non ha il telefono: può scrivere anche chi comanda */

@@ -374,31 +374,31 @@ G.lettere = {
         : R.lib
           ? 'Scrive chi vuole'
           : R.ins
-          ? io
-            ? R.ps[0] === id
-              ? 'Tocca a te'
-              : `Scrivi per ${name(R.ps[0])}`
-            : R.s === 'gira'
-              ? 'Vediamo…'
-              : R.ps[0]
-                ? `Scrive ${name(R.ps[0])}`
-                : 'Aspettiamo'
-          : trovata
-            ? 'Trovata!'
-            : letFatto(R, id)
-              ? 'Tentativi finiti'
-              : 'Trova la parola',
+            ? io
+              ? R.ps[0] === id
+                ? 'Tocca a te'
+                : `Scrivi per ${name(R.ps[0])}`
+              : R.s === 'gira'
+                ? 'Vediamo…'
+                : R.ps[0]
+                  ? `Scrive ${name(R.ps[0])}`
+                  : 'Aspettiamo'
+            : trovata
+              ? 'Trovata!'
+              : letFatto(R, id)
+                ? 'Tentativi finiti'
+                : 'Trova la parola',
       s: fine
         ? ''
         : R.lib
           ? 'Vale la prima parola inviata.'
           : R.ins
-          ? io
-            ? ''
-            : 'Aiutate a voce.'
-          : letFatto(R, id)
-            ? 'Aspetta gli altri: la parola si scopre alla fine.'
-            : '',
+            ? io
+              ? ''
+              : 'Aiutate a voce.'
+            : letFatto(R, id)
+              ? 'Aspetta gli altri: la parola si scopre alla fine.'
+              : '',
       ...(fine && altra === id ? { b: [['letA', '', 'Un’altra parola', 'pri']] } : {}),
     };
   },
