@@ -111,7 +111,11 @@ const NOMI = [
 ].map(x => (CATTIVI ? `<q>${x.slice(0, 10)}"'&` : x));
 // le foto di Imgflip non si scaricano a ogni prova: al loro posto quelle in FOTO=cartella, se no un disegno della stessa forma
 // (solo se servono: con le foto finte il browser non tiene in memoria nessuna immagine, e 30 telefoni le richiedono tutte a ogni pagina)
-const finte = c =>
+const finte = async c => {
+  if (process.env.SPAZI) await c.addInitScript(require('./spazi').FINTO);
+  return memeFinti(c);
+};
+const memeFinti = c =>
   (!process.env.G || /meme/.test(process.env.G)) &&
   c.route('https://i.imgflip.com/**', r => {
     const f = process.env.FOTO && require('path').join(process.env.FOTO, new URL(r.request().url()).pathname.slice(1));

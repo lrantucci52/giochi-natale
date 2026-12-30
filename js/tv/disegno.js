@@ -110,7 +110,10 @@ const render = (from, leggero) => {
 const entraTutto = (R, leggero) => {
   app.classList.remove('fitto');
   if (S.view !== 'game' || !R || innerWidth < 1000) return;
-  const alta = () => document.scrollingElement.scrollHeight > innerHeight + 1;
+  const alta = () => {
+    Spazi.metti(); // sui browser vecchi: se no si misura una pagina più bassa di quella che si vedrà
+    return document.scrollingElement.scrollHeight > innerHeight + 1;
+  };
   while (R.b && !R.man && app.querySelector('.vota') && (R.b.st || 0) < 4 && alta()) {
     R.b.st = (R.b.st || 0) + 1;
     metti(app, vista(), leggero);

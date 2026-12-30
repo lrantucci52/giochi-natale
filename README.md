@@ -119,7 +119,8 @@ node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ri
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;
                                              VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro;
                                              COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica;
-                                             SCOMPIGLIO=1 gente che entra, esce, ricarica e tocca due volte; MEMORIA=1 quanto pesa la serata)
+                                             SCOMPIGLIO=1 gente che entra, esce, ricarica e tocca due volte; MEMORIA=1 quanto pesa la serata;
+                                             SPAZI=1 finge un browser prima del 2020, senza gli spazi di «gap»: ogni cosa deve restare al suo posto)
 node tests/ospite.js                         il giro di chi non ha mai visto il sito, con le foto (G=gioco,gioco: tutto intero dura più di 7 minuti)
 node tests/segreti.js                        niente parole, ruoli, carte o indizi sulla TV e sui telefoni sbagliati (G=gioco, SOLO=tutti,uno,meta,nessuno,cade,indizi)
 node tests/altezza.js                        voto e risultati di Che meme! e Carte senza vergogna con i testi più lunghi stanno tutti nella TV, da 3 a 30 persone

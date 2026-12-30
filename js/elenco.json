@@ -42,6 +42,7 @@
     ],
     "js": [
       "js/comune/browser-vecchi.js",
+      "js/comune/spazi-vecchi.js",
       "lib/qrcode.js",
       "js/comune/icone.js",
       "js/comune/versione.js",
@@ -284,6 +285,7 @@
     ],
     "js": [
       "js/comune/browser-vecchi.js",
+      "js/comune/spazi-vecchi.js",
       "js/comune/icone.js",
       "js/comune/versione.js",
       "js/comune/visite.js",

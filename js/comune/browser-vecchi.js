@@ -23,6 +23,22 @@ if (!Element.prototype.replaceChildren)
   };
 // prima di Chrome 84: le animazioni in corso non si possono elencare, e allora non se ne ferma nessuna
 if (!Element.prototype.getAnimations) Element.prototype.getAnimations = () => [];
+// e nemmeno si può aspettare che una finisca (la carta che vola via dal telefono)
+if (self.Animation && !('finished' in Animation.prototype))
+  Object.defineProperty(Animation.prototype, 'finished', {
+    get() {
+      return new Promise(fatto => {
+        if (this.playState === 'finished') return fatto(this);
+        for (const x of ['finish', 'cancel']) this.addEventListener(x, () => fatto(this));
+      });
+    },
+  });
+// :focus-visible, il contorno di quello che si è scelto con la tastiera o il telecomando (css/02-comune.css)
+try {
+  document.querySelector(':focus-visible');
+} catch {
+  document.documentElement.classList.add('senzafuoco');
+}
 /* PROPORZIONI. Prima di Chrome 88 e di Safari 15 aspect-ratio non c'è: il tavolo della roulette, il tris, la griglia della Battaglia
    navale e il foglio del disegno sarebbero alti zero. L'altezza si calcola qui, dalla larghezza (o al contrario, dove è scritta quella).
    Le regole che la usano si riconoscono da --ar, aggiunta da tests/costruisci.js. */

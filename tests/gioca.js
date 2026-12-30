@@ -8,6 +8,7 @@
 // SCOMPIGLIO=1: in ogni momento qualcuno entra, va in pausa, si toglie, cambia squadra, tocca due volte, ricarica la TV o un telefono.
 // MEMORIA=1: dopo ogni gioco scrive la memoria usata dalla TV e da un telefono, e quanto pesa la serata salvata.
 // ALC=1: la Roulette nel modo «Alcolica».
+// SPAZI=1: ogni schermata resta uguale anche sui browser senza lo spazio tra gli elementi (spazi.js).
 // GUIDA=1: le foto della guida (guida.js). CATTIVI=1: nomi e risposte con dentro del codice. ACCORDO=1: ricarica telefoni e TV in ogni momento (accordo.js).
 const L = require('./lib'),
   fs = require('fs');
@@ -66,6 +67,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   console.log('dentro', await p.evaluate(() => [S.people.length, conTel(here()).length, Tel.su]));
   await p.screenshot({ path: OUT + '/entra.png' });
   if (process.env.GUIDA) await require('./guida').inizio({ b, p, tel, cod });
+  let spaziVisti = 0;
+  const spazi = async (x, dove) => {
+    const [n, ...no] = await x.evaluate(require('./spazi').CONFRONTA);
+    spaziVisti += +n || 0;
+    if (!Number.isInteger(n)) no.push(n);
+    no.slice(0, 4).forEach(t => note('spazi ' + dove, t));
+  };
   const foto = async () => {
     const k = await p.evaluate(() => {
       const R = S.R;
@@ -115,11 +123,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     if (process.env.ACCORDO && !k.endsWith('hold') && (await p.evaluate(() => S.view === 'game' && !shotOn)))
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
+    if (process.env.SPAZI) await spazi(p, 'TV ' + k);
     const i = Math.floor(Math.random() * Math.max(1, tel.length));
     if (tel[i] && !visti.has('t' + k)) {
       visti.add('t' + k);
       await att(150);
       await tel[i].screenshot({ path: `${OUT}/tel_${k}.png` });
+      if (process.env.SPAZI) await spazi(tel[i], 'telefono ' + k);
       if (L.CATTIVI) (await L.pulita(tel[i])).forEach(x => note('telefono ' + k, x));
       for (const [j, f] of tel.slice(0, 6).entries()) {
         const x = await f.evaluate(() => {
@@ -1109,6 +1119,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     }
   }
   if (soloPc.size) note('COMANDI', 'solo dal computer: ' + [...soloPc].join(', '));
+  if (process.env.SPAZI) console.log('spazi confrontati:', spaziVisti);
   if (process.env.SEGRETI)
     console.log(
       'segreti provati:',

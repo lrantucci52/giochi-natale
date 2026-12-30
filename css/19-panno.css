@@ -1,7 +1,6 @@
 /* TV: il tavolo dei giochi di carte (js/tv/panno.js, js/tv/tavolo.js) */
 .tavolo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 25%);
+  display: flex; /* non una griglia: sulle TV di qualche anno fa resterebbe alta due terzi dello schermo */
   gap: 1.8rem;
   width: 100%;
   flex: 1;
@@ -12,6 +11,8 @@
   animation: none;
 }
 .panno {
+  flex: 1 1 0;
+  min-width: 0;
   border-radius: 2.4rem;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23f)'/%3E%3C/svg%3E"),
@@ -187,8 +188,8 @@
   gap: 1.3rem;
   text-align: left;
   /* non allunga il tavolo: se è tanta roba si scorre qui dentro */
-  height: 0;
-  min-height: 100%;
+  flex: 0 0 max(18rem, 25%);
+  contain: size;
   overflow: auto;
   padding: 0.3rem;
 }
@@ -401,12 +402,13 @@
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
   .tavolo {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 58vh auto;
     flex: none;
   }
   .tavlato {
-    height: auto;
+    contain: none;
   }
   .siedono.cop {
     grid-template-columns: minmax(0, 1fr);
