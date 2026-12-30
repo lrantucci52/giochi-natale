@@ -694,7 +694,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     // Chi sono io?: chi ha il telefono fa da lì; sulla TV si tocca un nome e si dice che cosa è successo
     if (g === 'fronte' && st.s === 'gioco') {
       if (NT && Math.random() < 0.7) return void (await att(250));
-      if (Math.random() < 0.03) return void (await click('froF'));
+      if (Math.random() < 0.08) return void (await click('froF'));
       const x = R([...has('froO'), ...has('froO'), ...has('froR'), ...has('froN'), ...has('froE')]) || R(has('froT'));
       return void (await click(x[0], x[1]));
     }
