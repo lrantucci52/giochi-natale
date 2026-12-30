@@ -12,17 +12,6 @@
   .vis {
     background: radial-gradient(circle at 50% 12%, #ffffff8c, #fff0 62%), linear-gradient(#ffffff38, #ffffff38), var(--s);
   }
-  .grandi .tile {
-    background: linear-gradient(180deg, var(--mix1), var(--mix2) 62%), var(--g);
-  }
-  .grandi .vetrina {
-    background: linear-gradient(100deg, var(--mix2) 20%, var(--mix1)), var(--g);
-  }
-  .grandi .tile .note,
-  .indice .note {
-    color: var(--tx);
-    opacity: 0.7;
-  }
   /* la figura riempie lo spazio che resta senza deformarsi */
   @media (min-width: 1000px) and (min-height: 501px) {
     .grandi .tile .disegno,

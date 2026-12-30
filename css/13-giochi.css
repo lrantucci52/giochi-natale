@@ -580,6 +580,7 @@
   --mu: #ffe1e1;
   --tx: #fff;
   --acf: #fff;
+  --prib: #ffd3d3;
   --c3: #ffffff55;
   color: #fff;
 }
@@ -2053,19 +2054,6 @@ dialog .carta {
   opacity: 0.4;
 }
 
-/* mentre si gioca lo sfondo prende un velo del colore del gioco, tranne dove il momento ha già i suoi colori (`ambiente`). Fermo, dipinto una volta sola: non pesa neanche su una TV lenta */
-body.velato::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(110% 80% at 50% 0, var(--g), transparent 72%);
-  opacity: 0.2;
-}
-:root[data-theme="light"] body.velato::after {
-  opacity: 0.16;
-}
 /* chi gioca adesso, o due che si sfidano, uno per parte */
 .difronte {
   display: flex;

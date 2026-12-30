@@ -108,10 +108,11 @@ main.c {
   align-items: center;
 }
 h1 {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
+  font-family: var(--titoli);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -2103,19 +2104,6 @@ main.largo {
   }
 }
 
-/* durante un gioco lo sfondo prende un velo del suo colore, come in TV */
-.velo::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(150% 60% at 50% 0, var(--g), transparent 75%);
-  opacity: 0.24;
-}
-:root[data-theme="light"] .velo::after {
-  opacity: 0.18;
-}
 /* si aspetta: la faccia di chi sta giocando */
 .chigioca {
   display: flex;

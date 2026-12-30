@@ -110,9 +110,12 @@ const disegna = () => {
   Coperta.guarda(s);
   Fronte.guarda();
   document.body.classList.toggle('notte', !!s.notte && !modifica);
-  // lo stesso velo di colore che c’è in TV
-  document.body.classList.toggle('velo', !!s.g && !s.notte);
   if (s.g) document.body.style.setProperty('--g', s.g[1]);
+  const tinta = s.g?.[1] || Tinte.CASA; // la stessa stanza che c’è in TV
+  if (tinta !== Tema.tinta) {
+    Tema.tinta = tinta;
+    Tema.metti();
+  }
   missione();
   if (vista === 'carte') m.classList.toggle('scorre', document.documentElement.scrollHeight > innerHeight + 4);
   if (f) {
