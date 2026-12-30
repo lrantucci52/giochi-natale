@@ -286,6 +286,8 @@ const Tel = {
       const s = Tel.schermo(tid);
       // si accettano solo i comandi che quel telefono sta mostrando in questo momento
       if (s.k === m.k && tastiDi(s).some(b => b[0] === m.a && b[1] === m.v)) {
+        // «Fermiamola qui» dice anche dove l'ha lasciata chi lo tocca: l'ultimo movimento può essersi perso
+        if (m.a === 'sinConf' && m.lan) Lancetta.arriva(tid, { ...m.lan, k: m.k });
         ACT[m.a](m.v);
         passaggio(m.a);
       }

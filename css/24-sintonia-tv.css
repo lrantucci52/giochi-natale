@@ -83,7 +83,7 @@
 .sinchi:not(:empty) ~ [data-a="qui"] {
   display: none;
 }
-.sinchi svg {
+.sinchi > svg {
   width: 1.5rem;
   height: 1.5rem;
 }

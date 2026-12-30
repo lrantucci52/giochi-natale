@@ -48,7 +48,7 @@ const squadre = me => [
       : [])(me.squadre.find(x => x[0] === me.sq)),
 ];
 // pulsanti che comandano la TV: fermi un attimo dopo il tocco, così non si preme due volte
-const pulsanti = (s, classe = '') =>
+const pulsanti = (s, classe = '', piu) =>
   (s.b || []).map(([a, v, l, c]) =>
     el(
       'button',
@@ -58,7 +58,7 @@ const pulsanti = (s, classe = '') =>
           click: e => {
             e.currentTarget.parentNode.querySelectorAll('.btn').forEach(x => (x.disabled = true));
             vibra(15);
-            manda({ t: 'act', k: s.k, a, v });
+            manda({ t: 'act', k: s.k, a, v, ...piu?.(a) });
             setTimeout(() => m.querySelectorAll('.btn').forEach(x => (x.disabled = false)), 1500);
           },
         },

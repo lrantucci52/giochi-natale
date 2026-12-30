@@ -1,6 +1,7 @@
 // Filo diretto tra un telefono e la TV (WebRTC), per il disegno: sulla stessa rete il tratto arriva in pochi millesimi di secondo.
 // Le due parti si accordano con i messaggi cifrati di sempre; se il filo non si apre si continua con quelli.
-// Uso: Diretto.chiama(manda, arriva) sul telefono, Diretto.rispondi(offerta, manda, arriva) sulla TV: danno { pronto, manda, chiudi }.
+// Con { ordered: false, maxRetransmits: 0 } un messaggio perso non fa aspettare quelli dopo: va bene per la lancetta, non per il disegno.
+// Uso: Diretto.chiama(manda, arriva, come) sul telefono, Diretto.rispondi(offerta, manda, arriva) sulla TV: danno { pronto, manda, chiudi }.
 const Diretto = (() => {
   const crea = () =>
     new RTCPeerConnection({ iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] });
@@ -30,11 +31,11 @@ const Diretto = (() => {
       chiudi: () => pc.close(),
     };
   };
-  const chiama = async (manda, arriva) => {
+  const chiama = async (manda, arriva, come) => {
     if (!self.RTCPeerConnection) return null;
     const pc = crea(),
       f = filo(pc, arriva);
-    f.usa(pc.createDataChannel('d'));
+    f.usa(pc.createDataChannel('d', come));
     f.accetta = sdp => pc.setRemoteDescription({ type: 'answer', sdp }).catch(() => {});
     await pc.setLocalDescription(await pc.createOffer());
     manda(await indirizzi(pc));

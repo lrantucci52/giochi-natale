@@ -6,11 +6,17 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* si trascina anche dai due estremi e dai bordi: il dito ha più posto */
 .manop.muove {
+  width: calc(100% + 32px);
+  max-width: calc(32rem + 32px);
+  margin-inline: -16px;
+  padding: 10px 16px 14px;
+  align-self: center;
   touch-action: none;
   cursor: grab;
 }
-.manop.muove:focus-visible {
+.manop [role="slider"]:focus-visible {
   outline: 3px solid var(--ac);
   outline-offset: 6px;
   border-radius: 1rem;
