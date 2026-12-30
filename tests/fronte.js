@@ -90,7 +90,9 @@ const POSE = {
     await f.waitForSelector('#nome');
     await f.fill('#nome', n);
     await f.click('form .btn');
-    await f.click('.edav .pri');
+    // a partita iniziata la pagina dell’immagine può non esserci
+    await f.waitForSelector('.edav .pri, .fropag');
+    if (await f.$('.edav .pri')) await f.click('.edav .pri');
     F.push(f);
     await fino(p, n => S.people.some(p => p.name === n && p.tel), n);
     return f;

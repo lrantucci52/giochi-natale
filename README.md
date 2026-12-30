@@ -169,6 +169,7 @@ node tests/slot.js                            Slot: tutti gli 8000 risultati pos
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,coperto,telefoni,misure)
 node tests/lettere.js                        Indovina la parola: lettere doppie, tastiera, telecomando, telefoni, chi se ne va, misure (SOLO=regole,gioco,misure)
+node tests/fronte.js                         Chi sono io?: nome mai visibile a chi lo ha, sensore, cambio, prestito del telefono, misure (SOLO=regole,telefoni,misure)
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/quiz-tempo.js                     Otto al volo e Tutto sbagliato: domande, passo, correzioni, parità, chi legge se ne va, 800 partite rifatte a parte
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole

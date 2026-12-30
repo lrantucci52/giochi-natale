@@ -691,6 +691,13 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       for (const x of w) await click('letK', x);
       return void (await click('letI', 'invio'));
     }
+    // Chi sono io?: chi ha il telefono fa da lì; sulla TV si tocca un nome e si dice che cosa è successo
+    if (g === 'fronte' && st.s === 'gioco') {
+      if (NT && Math.random() < 0.7) return void (await att(250));
+      if (Math.random() < 0.03) return void (await click('froF'));
+      const x = R([...has('froO'), ...has('froO'), ...has('froR'), ...has('froN'), ...has('froE')]) || R(has('froT'));
+      return void (await click(x[0], x[1]));
+    }
     // Mimi: come Taboo. Con il cronometro la prima indovinata chiude il turno
     if (g === 'mimi' && st.s === 2 && Math.random() < 0.9) {
       const x = R(has('mimE'));
