@@ -469,6 +469,7 @@ const treTel = (R, id) => {
             ? 'Cominci tu: gioca la carta che vuoi'
             : `Comincia ${name(R.po[R.t])}`),
       aiuto: R.pe ? 'tressettep' : 'tressette',
+      ar: { acc: R.re.acc, seg: R.cop && R.re.seg ? 1 : 0 },
     },
     accusa = R.acc.at(-1),
     segno = R.sg && `${name(R.po[R.sg.k])}: «${TRE_SEGNI[R.sg.s]}»`;

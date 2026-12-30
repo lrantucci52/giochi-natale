@@ -356,11 +356,11 @@ const tastoAiuto = s =>
       class: 'btn sm2',
       on: {
         click: () => {
-          Aiuto.apri(s.aiuto);
+          Aiuto.apri(s.aiuto, s.ar);
         },
       },
     },
-    AIUTI[s.aiuto].b,
+    AIUTI[s.aiuto](s.ar || {}).b,
   );
 Object.assign(V, {
   mano: s => {

@@ -303,7 +303,15 @@ const bugTel = (R, id) => {
   }
   const chi = R.p === 'tira' ? `Tocca a ${name(R.po[R.t])}` : 'Guarda la TV',
     detto = R.last ? `${name(R.po[R.last.k])}: ${Bugia.quante(R.last.c.length, R.ty)}` : 'Comincia la mano',
-    comune = { m: 'b', g: [G.bugia.ic, G.bugia.c, 'bugia'], tav: [], tx: detto, ty: R.ty, aiuto: 'bugia' };
+    comune = {
+      m: 'b',
+      g: [G.bugia.ic, G.bugia.c, 'bugia'],
+      tav: [],
+      tx: detto,
+      ty: R.ty,
+      aiuto: 'bugia',
+      ar: { va: R.va, te: R.re.pe === 't' ? 1 : 0 },
+    };
   if (k < 0) return pubblicoTel(R, id, { ...comune, t: chi, s: `Si gioca a ${Bugia.TIPI[R.ty][1]}.` });
   const pena = bugPenaTel(R, k);
   if (pena) return pena;

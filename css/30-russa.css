@@ -180,6 +180,42 @@
   min-height: 82px;
   font-size: 23px;
 }
+@media (max-height: 620px) {
+  .rulposto .revolver {
+    height: 40vh;
+  }
+}
+/* telefono sdraiato: la rivoltella da una parte, che cosa fare dall'altra. I tasti si vedono sempre, perché il tempo corre */
+@media (orientation: landscape) and (max-height: 500px) {
+  .mrul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 20px;
+    row-gap: 8px;
+    align-items: center;
+  }
+  .mrul > .rulposto {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .mrul > :not(.rulposto) {
+    grid-column: 2;
+  }
+  .mrul > h1 {
+    align-self: end;
+  }
+  .rulposto .revolver {
+    height: min(66vh, 40vw);
+  }
+  .rultasti {
+    min-height: 0;
+    align-self: start;
+  }
+  .rultasti .pri {
+    min-height: 60px;
+  }
+}
 body:has(.mrul.bum) {
   --bg: #8f1319;
   --mu: #ffe1e1;

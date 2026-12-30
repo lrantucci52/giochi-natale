@@ -493,7 +493,7 @@ REGOLE.trivia = {
     ]],
     ['Punti', [
       'Una domanda facile vale 1 punto, una media 2, una difficile 3.',
-      'Il più veloce tra chi risponde giusto ne prende 1 in più. Chi sbaglia non perde niente.',
+      'La prima risposta giusta arrivata da un telefono vale 1 in più. Chi sbaglia non perde niente.',
       'L’ultima domanda vale il doppio.',
     ]],
     ['Chi vince', [
