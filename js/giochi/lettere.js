@@ -171,7 +171,7 @@ const letSoluzione = R =>
   `<div class="letgri sola" role="img" aria-label="${R.w}"><div class="letriga">${[...R.w].map((x, i) => letCella(x, 'v', i)).join('')}</div></div>`;
 // quanto è grande una casella: in rem, che sulla TV seguono lo schermo; su uno schermo stretto in centesimi della larghezza
 const letMisura = R =>
-  `--u:${Math.min(33.5 / R.t - 0.45, 37 / R.n - 0.45, 6).toFixed(2)}rem;--s:${Math.min(82 / R.n - 1.4, 13).toFixed(1)}vw`;
+  `--u:${Math.min(33.5 / R.t - 0.45, 35 / R.n - 0.45, 6).toFixed(2)}rem;--s:${Math.min(82 / R.n - 1.4, 13).toFixed(1)}vw`;
 const letLato = R => {
   if (R.s === 'fine')
     return letTrovata(R, R.r)
@@ -300,7 +300,7 @@ G.lettere = {
       ? `<div class="letscena" style="${letMisura(R)}">${letGriglia(R)}<div class="letdx">${letLato(R)}</div></div>`
       : `<div class="letsoli" style="${letMisura({ n: R.n, t: 8 })}">${letTutteView(R)}</div>`,
   dopo: R => {
-    if (Vocabolario.t[R.n] == null) Vocabolario.prendi(R.n); // pagina ricaricata a metà partita
+    if (R.n && Vocabolario.t[R.n] == null) Vocabolario.prendi(R.n); // pagina ricaricata a metà partita
     // ricaricata proprio mentre si scoprivano le lettere: nessuno manderebbe più avanti
     if (R.s === 'gira' && Date.now() - R.attesa > 9000) letDopoGira(R);
   },
