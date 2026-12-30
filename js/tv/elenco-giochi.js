@@ -7,7 +7,7 @@ const TIPI = {
   quiz: ['Quiz e parole', ['nomi', 'raffica', 'lettere', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff e segreti', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'soldi']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi', 'navale']],
-  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'russa', 'rovescio']],
+  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'tris', 'frecce', 'russa', 'rovescio']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli', 'roulette', 'sicbo']],
   carte: ['Carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
   natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
@@ -45,6 +45,7 @@ const FRASI_G = {
   mimi: 'Uno mima e la sua squadra indovina, con il timer o il cronometro',
   intesa: 'In due danno una parola a testa, il terzo indovina',
   chi: 'Domande da sì o no per scoprire il personaggio degli altri',
+  frecce: 'Lanciate dal telefono, la freccetta si pianta sulla TV',
   tris: 'Tre in fila, uno contro uno, al meglio di quante volete',
   briscola: 'Le tue carte sul telefono, il tavolo sulla TV: in 2, 3, 4 o 6',
   uno: 'Stesso colore o stesso numero: resta senza carte prima degli altri',
@@ -108,6 +109,7 @@ const DURATE = {
   mimi: 15,
   intesa: 15,
   chi: 15,
+  frecce: 10,
   tris: 5,
   briscola: 10,
   uno: 10,
@@ -163,7 +165,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole
 const FAVORITI =
-  'oca meme cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
+  'oca meme frecce cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress tris sfide'.split(
     ' ',
   );
 const semplice = t =>

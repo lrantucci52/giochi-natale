@@ -44,7 +44,7 @@ const Avvisi = {
     $('.lampo')?.remove();
     const e = el(
       'div',
-      { class: `lampo ${s.v === 'sintonia' ? 'sopra' : ''}`, role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` },
+      { class: `lampo ${['sintonia', 'frecce'].includes(s.v) ? 'sopra' : ''}`, role: 'status', style: `--g:${s.g?.[1] || '#e3262e'}` },
       'Tocca a te!',
     );
     document.body.append(e);
