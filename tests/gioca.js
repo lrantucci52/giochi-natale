@@ -827,17 +827,34 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         }
     }
     if (
-      ['chi', 'navale', 'sapientoni', 'tris'].includes(g) &&
+      ['chi', 'navale', 'sapientoni', 'tris', 'forza4', 'dama', 'scacchi'].includes(g) &&
       st.s === 'set' &&
       has('sfida').filter(x => x[3] === 'true').length < 2
     ) {
       const x = R(has('sfida').filter(x => x[3] !== 'true'));
+      if (!x) return (await att(120), 'attesa'); // sono rimasti in uno
       await click(x[0], x[1]);
       return;
     }
     if (['segreti', 'navi'].includes(st.s) && NT && Math.random() < 0.8) {
       await att(300);
       return;
+    }
+    // Forza 4, dama e scacchi: muove il telefono di chi è di turno; dalla TV se non ce l'ha
+    if (['forza4', 'dama', 'scacchi'].includes(g)) {
+      if (st.s === 'fine')
+        return Math.random() < 0.6
+          ? 'fine'
+          : void (await click(...(R([...has('tvlV'), ...has('tvlX')]) || ['next', '']).slice(0, 2)));
+      if (st.s === 'esito') return void (await click('tvlA', ''));
+      if (st.s === 'gioco') {
+        // le partite a caso possono durare centinaia di mosse: ogni tanto qualcuno si arrende
+        if (Math.random() < 0.006 && (await p.evaluate(() => S.R.storia.length > 60)))
+          return void (await p.evaluate(() => ACT.tvlR('1')));
+        const x =
+          R(has('tvlP')) || R(has('tvlT')) || (Math.random() < 0.03 && R([...has('tvlD'), ...has('tvlR'), ...has('altroA')]));
+        return x ? void (await click(x[0], x[1])) : (await att(120), 'attesa');
+      }
     }
     if (g === 'tris' && st.s === 'fine' && Math.random() < 0.7) return 'fine';
     if (g === 'tris' && st.s === 'gioco' && has('trisT').length) {
@@ -1050,7 +1067,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           }
           if (
             ++fermo >
-            ({ nomi: 240, oca: 240, lettere: 200, lupus: 200, schedina: 200 }[g] || 60) * (DUE || process.env.INSIEME ? 5 : 1)
+            ({ nomi: 240, oca: 240, lettere: 200, forza4: 300, dama: 600, scacchi: 900, lupus: 200, schedina: 200 }[g] || 60) *
+              (DUE || process.env.INSIEME ? 5 : 1)
           ) {
             for (const [i, f] of tel.entries()) {
               // uno per riquadro, se sul telefono sono in più d’uno
@@ -1112,7 +1130,9 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
             ? 40
             : g === 'uno'
               ? 6000
-              : ['lupus', 'impostore', 'ruotone', 'roulette', 'sicbo'].includes(g) || GIOCO_CARTE.includes(g)
+              : ['lupus', 'impostore', 'ruotone', 'roulette', 'sicbo'].includes(g) ||
+                  GIOCO_CARTE.includes(g) ||
+                  ['dama', 'scacchi'].includes(g)
                 ? 1500
                 : 400)
         ) {

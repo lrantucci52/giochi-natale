@@ -1660,3 +1660,111 @@ REGOLE.lettere = {
   nostre: ['La lunghezza a scelta, il gioco insieme, a turno o senza turni, e gli ultimi 2 minuti in «Ognuno per sé».'],
   fonte: ['Wordle, le regole', 'https://en.wikipedia.org/wiki/Wordle'],
 };
+
+/* da tavolo: forza 4, dama e scacchi */
+REGOLE.forza4 = {
+  scopo: 'Mettere quattro dei propri gettoni in fila prima dell’altro.',
+  chi: 'In 2, persone o squadre. A squadre si fa una mossa a testa, oppure muove sempre il capitano.',
+  parti: [
+    ['Il turno', [
+      'Il tavoliere ha 7 colonne e 6 righe. I colori e chi comincia escono a caso.',
+      'A turno si sceglie una colonna e il gettone cade fino in fondo, o sopra a quelli che ci sono già. Una colonna piena non si può scegliere.',
+      'Ogni mossa va fatta entro {tempo}. Se il tempo finisce, la colonna esce a caso.',
+    ]],
+    ['Chi vince', [
+      'Vince chi mette per primo quattro gettoni in fila: in orizzontale, in verticale o in diagonale.',
+      'Se il tavoliere si riempie senza quattro in fila è pari: non conta e si rigioca.',
+      'A ogni partita comincia l’altro. In classifica: 2 punti a chi vince l’ultima.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quanto si gioca', o: [['Una partita', 'chi fa forza 4 ha vinto'], ['Al meglio di 3', 'bisogna vincerne 2'], ['Di 5', 'bisogna vincerne 3']] },
+    { t: 'In squadra muove', o: [['Uno alla volta', 'una mossa a testa, in ordine. Gli altri possono consigliare'], ['Il capitano', 'muove sempre lui, gli altri consigliano']] },
+    { t: 'Tempo', s: 'Quanto c’è per fare la mossa.' },
+  ],
+  nostre: ['Nella scatola non c’è un tempo per muovere.'],
+  fonte: ['Forza 4, le regole', 'https://docs.kde.org/stable_kf6/it/kfourinline/kfourinline/kfourinline.pdf'],
+};
+REGOLE.dama = {
+  scopo: 'Mangiare tutti i pezzi dell’altro, o lasciarlo senza mosse.',
+  chi: 'In 2, persone o squadre. A squadre si fa una mossa a testa, oppure muove sempre il capitano.',
+  parti: [
+    ['Come si comincia', [
+      'Si gioca alla dama italiana: 12 pedine a testa sulle caselle scure, con una casella scura in basso a destra.',
+      'I colori escono a caso. Comincia il Bianco.',
+    ]],
+    ['Come si muove', [
+      '**La pedina** va avanti di una casella in diagonale. Quando arriva sull’ultima riga diventa dama, e il turno finisce lì.',
+      '**La dama** va di una casella in diagonale, avanti e anche indietro.',
+    ]],
+    ['Come si mangia', [
+      'Si salta un pezzo dell’altro se è nella casella accanto e quella dopo è vuota. La pedina mangia solo in avanti, la dama anche indietro.',
+      'La pedina non può mangiare la dama.',
+      'Se dopo il salto si può mangiare ancora, si continua con lo stesso pezzo.',
+      'Chi può mangiare deve farlo. I pezzi che possono farlo hanno il bordo giallo.',
+    ]],
+    ['Se si può mangiare in più modi', [
+      'Si sceglie dove si mangiano più pezzi.',
+      'A parità, si mangia con la dama e non con la pedina.',
+      'Tra due dame, dove si mangiano più dame. Se è pari anche questo, dove si mangia prima una dama.',
+      'Se è ancora pari si sceglie. Non serve ricordarselo: si possono fare solo le mosse giuste.',
+    ]],
+    ['Come finisce', [
+      'Vince chi mangia tutti i pezzi, o se tocca all’altro e non può muovere.',
+      'Si vince anche se l’altro si arrende o finisce il suo tempo.',
+      'È patta se si è d’accordo, dopo 40 mosse a testa senza prese e senza muovere pedine, o se la stessa posizione torna tre volte.',
+      'In classifica: 3 punti a chi vince, 1 a testa se è patta.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Tempo a testa', o: [['3 min', 'si gioca in fretta'], ['5 min', 'il tempo giusto per una serata'], ['10 min', 'con più calma'], ['Senza limite', 'ognuno pensa quanto vuole']] },
+    { t: 'Mosse possibili', o: [['Si vedono', 'toccato un pezzo si vede dove può andare'], ['Nascoste', 'per chi la sa già']] },
+    { t: 'In squadra muove', o: [['Uno alla volta', 'una mossa a testa, in ordine. Gli altri possono consigliare'], ['Il capitano', 'muove sempre lui, gli altri consigliano']] },
+  ],
+  nostre: [
+    'In gara la patta per 40 mosse va chiesta all’arbitro: qui scatta da sola. La patta se la posizione torna tre volte è nostra.',
+    'Soffiare un pezzo non si può: la federazione l’ha tolto, perché mangiare è obbligatorio.',
+  ],
+  fonte: ['Federazione Italiana Dama, corso base di dama italiana', 'https://www.federdama.it/cms/attachments/871_05_All%203.1_Corso_Base_Dama_Italiana%20x%20FID_2014_Vers%201_0.pdf'],
+};
+REGOLE.scacchi = {
+  scopo: 'Dare scacco matto: attaccare il re dell’altro in modo che non possa salvarsi.',
+  chi: 'In 2, persone o squadre. A squadre si fa una mossa a testa, oppure muove sempre il capitano.',
+  parti: [
+    ['Come si comincia', [
+      'I colori escono a caso. Comincia il Bianco.',
+      'Si muove un pezzo alla volta. Se si arriva su un pezzo dell’altro lo si mangia. Solo il cavallo salta sopra agli altri pezzi.',
+    ]],
+    ['Come si muovono i pezzi', [
+      '**La torre** va dritta, quanto vuole. **L’alfiere** va in diagonale, quanto vuole. **La donna** fa tutte e due le cose.',
+      '**Il cavallo** va a L: due caselle dritte e una di lato.',
+      '**Il re** va di una casella in ogni direzione.',
+      '**Il pedone** va avanti di una casella, o di due alla sua prima mossa. Mangia solo in diagonale, in avanti.',
+    ]],
+    ['Le mosse speciali', [
+      '**Arrocco:** il re va di due caselle verso una torre, e la torre gli passa accanto. Si può se non si sono mai mossi e tra loro è vuoto.',
+      'Non si arrocca se il re è sotto scacco, o se passa o arriva su una casella attaccata.',
+      '**Presa al varco:** se un pedone fa due passi e si ferma accanto a un pedone dell’altro, questo lo può mangiare come se ne avesse fatto uno. Solo alla mossa subito dopo.',
+      '**Promozione:** il pedone che arriva in fondo diventa donna, torre, alfiere o cavallo, a scelta.',
+    ]],
+    ['Scacco e scacco matto', [
+      'Un re attaccato è sotto scacco, e la casella diventa rossa. Bisogna salvarlo subito: spostandolo, mettendo un pezzo in mezzo o mangiando chi attacca.',
+      'Se non si può salvare è scacco matto, e la partita è finita.',
+      'Una mossa che lascia il proprio re sotto scacco non si può fare.',
+    ]],
+    ['Come finisce', [
+      'Vince chi dà scacco matto, o se l’altro si arrende o finisce il suo tempo.',
+      '**Stallo:** se chi deve muovere non può, ma non è sotto scacco, è patta.',
+      'È patta anche se si è d’accordo, se la stessa posizione torna tre volte, o dopo 50 mosse a testa senza prese e senza muovere pedoni.',
+      'È patta se con i pezzi rimasti nessuno può dare matto. Se finisce il tempo ma l’altro non potrebbe mai dare matto, è patta.',
+      'In classifica: 3 punti a chi vince, 1 a testa se è patta.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Tempo a testa', o: [['5 min', 'una partita lampo'], ['10 min', 'il tempo giusto per una serata'], ['20 min', 'con più calma'], ['Senza limite', 'ognuno pensa quanto vuole']] },
+    { t: 'Mosse possibili', o: [['Si vedono', 'toccato un pezzo si vede dove può andare'], ['Nascoste', 'per chi sa già giocare']] },
+    { t: 'In squadra muove', o: [['Uno alla volta', 'una mossa a testa, in ordine. Gli altri possono consigliare'], ['Il capitano', 'muove sempre lui, gli altri consigliano']] },
+  ],
+  nostre: ['In torneo la patta per posizione tornata tre volte, o per 50 mosse, va chiesta. Qui scatta da sola.'],
+  fonte: ['Regolamento degli scacchi FIDE 2023, Federazione Scacchistica Italiana', 'https://www.federscacchi.com/fsi/phocadownload/Regolamenti/Regolamento_del_gioco_degli_scacchi/d20230109154337_laws2023-ita-finale.pdf'],
+};

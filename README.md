@@ -27,6 +27,7 @@ css/                   stile, caricato in ordine numerico
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
+tavoliere/             il legno, i gettoni e i pezzi di Forza 4, dama e scacchi: disegnati da noi, le sagome degli scacchi sono di Maurizio Monge (MIT); vedi LICENZA.txt
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
 figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
 js/comune/             quello che serve sia alla TV sia al telefono
@@ -171,6 +172,8 @@ node tests/slot.js                            Slot: tutti gli 8000 risultati pos
 node tests/cavalli.js · tris.js · taboo.js   cavalli, Tris, Taboo e squadre prima di giocare
 node tests/sintonia.js                       Sintonia: punti, rimonta, spareggio, lancetta in diretta dal telefono, chi vede il bersaglio, misure (SOLO=regole,coperto,telefoni,misure)
 node tests/lettere.js                        Indovina la parola: lettere doppie, tastiera, telecomando, telefoni, chi se ne va, misure (SOLO=regole,gioco,misure)
+node tests/tavoliere-regole.js              Forza 4, dama e scacchi, solo le regole: scacchi contro i conteggi noti (perft), dama contro un secondo programma
+node tests/tavoliere.js                      Forza 4, dama e scacchi: partita, telefoni, squadre, tempo, patta, telecomando, misure (SOLO=gioco,squadre,misure)
 node tests/mimi.js                           Mimi e Parole a caso: timer e cronometro, spareggio, chi vede la parola, misure (SOLO=gioco,misure)
 node tests/quiz-tempo.js                     Otto al volo e Tutto sbagliato: domande, passo, correzioni, parità, chi legge se ne va, 800 partite rifatte a parte
 node tests/regolamenti.js .                  i regolamenti dicono le stesse scelte del sito, con le stesse parole
