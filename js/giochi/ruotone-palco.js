@@ -84,6 +84,15 @@ const Palco = {
     Palco.tra(via - 100, () => rullo(0.9));
     Palco.tra(via + 760, () => [523, 659, 784, 1047].forEach((f, i) => beep(f, i > 2 ? 0.5 : 0.16, 'triangle', 0.32, i * 0.1)));
   },
+  // una scritta grande sopra al campo, per un attimo
+  grido(t) {
+    const e = document.createElement('div');
+    e.className = 'rnfinale rngridotv';
+    e.setAttribute('aria-hidden', 'true');
+    e.innerHTML = `<div class="nome"><b>${t}</b></div>`;
+    Palco.box.append(e);
+    e.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.16 }, { opacity: 1, transform: 'none', offset: 0.24 }, { opacity: 1, transform: 'none', offset: 0.8 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 1700, fill: 'both' }).onfinish = () => e.remove(); // prettier-ignore
+  },
   // il finale di un bonus: chi ha vinto di più, per quanto ha moltiplicato, e i punti che salgono
   finale(R) {
     const { meglio, chi } = rnMeglio(R),
@@ -276,7 +285,8 @@ const Palco = {
   apri(R, subito) {
     const P0 = Palco.qq('.rnpacco'),
       scelti = [...new Set(Object.values(R.sc))].sort((a, b) => R.pac[a] - R.pac[b]), // il più ricco per ultimo
-      passo = Math.min(900, 5200 / scelti.length);
+      passo = Math.min(900, 5200 / scelti.length),
+      quando = n => 1700 + n * passo + (n && n === scelti.length - 1 ? 800 : 0); // l'ultimo, il più ricco, si fa aspettare
     // che cosa c’è dentro si scrive solo quando si apre
     const scarta = i => {
       P0[i].children[2].textContent = `×${R.pac[i]}`;
@@ -286,14 +296,20 @@ const Palco = {
     // prima quelli che non ha preso nessuno, poi gli altri uno per uno
     P0.forEach((_, i) => !scelti.includes(i) && Palco.tra(500 + (i % 5) * 90, () => scarta(i)));
     Palco.tra(500, () => beep(330, 0.2, 'triangle', 0.2));
-    scelti.forEach((i, n) =>
-      Palco.tra(1700 + n * passo, () => {
+    scelti.forEach((i, n) => {
+      const attesa = Math.min(passo, 700) + (quando(n) > 1700 + n * passo ? 800 : 0);
+      Palco.tra(quando(n) - attesa, () => {
+        // il pacco trema prima di aprirsi
+        P0[i].children[1].animate([{ transform: 'none' }, { transform: 'rotate(-7deg) scale(1.06)' }, { transform: 'rotate(7deg) scale(1.08)' }, { transform: 'none' }], { duration: 170, iterations: Math.floor(attesa / 170) }); // prettier-ignore
+        if (attesa > 1000) rullo(attesa / 1000);
+      });
+      Palco.tra(quando(n), () => {
         scarta(i);
         beep(520 + Math.min(25, R.pac[i]) * 26, 0.22, 'triangle', 0.3);
         if (R.pac[i] > 9) beep(1320, 0.4, 'sine', 0.2, 0.12);
-      }),
-    );
-    Palco.poi(R, 1700 + scelti.length * passo + 900, () => rnConti(R));
+      });
+    });
+    Palco.poi(R, quando(scelti.length - 1) + 1700, () => rnConti(R));
   },
 
   /* LA PALLINA: x in mezze caselle (0 la parete sinistra, 24 la destra), y in file */
@@ -346,7 +362,9 @@ const Palco = {
       L = R.per,
       F = Ruotone.FILE,
       K = [],
-      tot = 420 + F * RN_PASSO + 260,
+      // le ultime file più piano: è lì che si decide
+      dopo = Array.from({ length: F + 1 }, (_, r) => 420 + r * RN_PASSO + Math.max(0, r - 7) * (r - 6) * 32),
+      tot = dopo[F] + 260,
       a = (ms, x, y, easing = 'linear') => K.push({ transform: Palco.mettiPalla(x, y), offset: Math.min(1, ms / tot), easing });
     p.getAnimations().forEach(x => x.cancel());
     // prima va sopra la sua casella, poi un saltello per ogni chiodo: di lato piano, in giù sempre più veloce
@@ -356,12 +374,13 @@ const Palco = {
     for (let r = 0; r < F; r++) {
       const da = Palco.alt(r) - 3.4,
         fine = r === F - 1 ? 100 : Palco.alt(r + 1) - 3.4,
-        t0 = 420 + r * RN_PASSO;
+        t0 = dopo[r],
+        lungo = dopo[r + 1] - t0;
       for (let i = 1; i <= 8; i++) {
         const u = i / 8;
         // un arco: sale poco e poi scende
         a(
-          t0 + u * RN_PASSO,
+          t0 + u * lungo,
           L[r] + (L[r + 1] - L[r]) * u,
           da + (fine - da) * u * u - 1.9 * Math.sin(Math.PI * Math.min(1, u * 1.5)) * (u < 0.667 ? 1 : 0),
         );
@@ -503,7 +522,10 @@ const Palco = {
     for (const e of [Palco.box, Palco.fondo]) e.style.setProperty('--k', R.k);
     scrivi('.rnbordo', facce(R.giu ? [] : su, 5));
     scrivi('.rnscesi', facce(rnDentro(R).filter(i => i in R.cash).sort((a, b) => R.cash[b] - R.cash[a]), 8)); // prettier-ignore
-    Palco.q('.rnquanto').textContent = `×${R.giu ? Ruotone.CADE : T0[R.k]}`;
+    const quanto = Palco.q('.rnquanto'),
+      ora = `×${R.giu ? Ruotone.CADE : T0[R.k]}`;
+    if (quanto.textContent && quanto.textContent !== ora && !calm) quanto.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(0.3, 1.6, 0.6, 1)' }); // prettier-ignore
+    quanto.textContent = ora;
     Palco.qq('.rntappe li').forEach((e, i) => {
       e.className = i < R.k ? 'fatta' : i === R.k && !R.giu ? 'ora' : '';
     });
@@ -581,6 +603,7 @@ const Palco = {
     if (R.s === 'corsa') calm ? poi(R, 600, () => rnArriva(R)) : Palco.corsa(R);
     if (R.s === 'lascia') {
       if (!calm) Palco.aspetta();
+      if (!calm && R.dop) Palco.grido('Tutto doppio!');
       poi(R, 12000, () => rnCade(R));
     }
     if (R.s === 'cade') calm ? poi(R, 600, () => rnCaduta(R)) : Palco.cade(R);

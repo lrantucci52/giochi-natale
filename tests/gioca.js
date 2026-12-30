@@ -623,8 +623,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await p.clock.runFor(400);
       return 'attesa';
     }
-    // Il Ruotone: ruota, pacchi, pallina e slitta vanno da soli
-    if (g === 'ruotone' && ['gira', 'esce', 'apre', 'cade', 'vola'].includes(st.s)) {
+    // Il Ruotone: ruota, pacchi, pallina, renne e slitta vanno da soli
+    if (g === 'ruotone' && ['gira', 'esce', 'apre', 'cade', 'corsa', 'vola'].includes(st.s)) {
       await p.clock.runFor(400);
       return 'attesa';
     }

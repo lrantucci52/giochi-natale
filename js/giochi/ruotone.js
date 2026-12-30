@@ -230,7 +230,8 @@ const rnRiga = (R, s) => {
     voce = R.s === 'punta' && rnVoce(R),
     mio = voce && rnMia(R, voce)[s],
     L = R.s === 'punta' ? [] : rnSu(R, s).sort((a, b) => R.gio[b][s] - R.gio[a][s]),
-    max = p.x ? 2 : 4,
+    posti = p.x ? 2 : 3, // quante facce ci stanno
+    max = L.length > posti ? posti - 1 : posti,
     uscito = R.f != null && R.s !== 'gira',
     dentro = `${p.x ? '' : Ruotone.figura(p.f)}<span class="rnnome"><b>${p.n}</b>${
       L.length

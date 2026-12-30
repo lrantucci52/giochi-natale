@@ -322,10 +322,10 @@ const scatta = async ({ p, tel }) => {
   await frasi(p, tel);
   const g = await p.evaluate(() => S.view === 'game' && !shotOn && S.R.g);
   if (!g) return;
-  // la Slitta esce 3 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
+  // la Slitta esce 4 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
   if (g === 'ruotone' && fatti.ruotone1) {
     ASPETTA.ruotone = `R.s==='volo'`;
-    await p.evaluate(() => S.R.s === 'gira' && (S.R.f = Ruotone.SPICCHI.indexOf(6)));
+    await p.evaluate(() => S.R.s === 'gira' && (S.R.f = Ruotone.SPICCHI.indexOf(7)));
   }
   if (ASPETTA[g]) {
     const piano = await p.evaluate(`(()=>{const R=S.R;return !!(${ASPETTA[g]})})()`);
