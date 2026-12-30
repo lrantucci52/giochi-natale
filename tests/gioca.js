@@ -715,8 +715,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
     }
     // Freccette: chi ha il telefono lancia da lì; dalla TV il mirino scorre e si ferma due volte
     if (g === 'frecce' && st.s !== 'fine') {
-      if (st.s === 'vola' || st.s === 'turno') return (await p.clock.runFor(st.s === 'vola' ? 1750 : 3100), 'attesa');
-      if (st.s === 'tira' && Math.random() < 0.004 && has('freC').length) return void (await click('freC'));
+      if (st.s === 'vola' || st.s === 'turno') return (await p.clock.fastForward(st.s === 'vola' ? 1750 : 3100), 'attesa');
+      if (st.s === 'tira' && Math.random() < 0.008 && has('freC').length) return void (await click('freC'));
       if (st.s === 'tira' && !has('freF').length) return (await att(120), 'attesa');
       if (st.s === 'tira') {
         await p.clock.runFor(200 + Math.floor(Math.random() * 2500));

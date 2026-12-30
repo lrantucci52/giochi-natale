@@ -208,10 +208,15 @@ const Lancio = {
     };
     for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(x, lascia);
   },
+  // dove finisce, in decimi di millimetro: mirino, mano che trema e gesto. Fino al bordo del bersaglio e un poco oltre
+  arrivo(o) {
+    const [a, b] = Lancio.tremito(),
+      n = v => Math.round(Math.max(-2300, Math.min(2300, v * 10)));
+    return `${n(Lancio.x + a + o.x)},${n(Lancio.y + b + o.y)}`;
+  },
   lancia(o, dx = 0, dy = -1) {
     const L = Lancio,
-      [a, b] = L.tremito(),
-      n = v => Math.round(Math.max(-900, Math.min(900, v * 10)));
+      qui = L.arrivo(o);
     L.fatto = schermo.k;
     L.nota =
       Math.abs(o.gradi) > 7
@@ -223,7 +228,7 @@ const Lancio = {
             : '';
     vibra(22);
     L.vola(dx, dy);
-    rispondi(`${n(L.x + a + o.x)},${n(L.y + b + o.y)}`);
+    rispondi(qui);
   },
   // la freccetta esce dallo schermo in alto, verso la TV
   vola(dx, dy) {

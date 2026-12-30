@@ -422,10 +422,25 @@ const ARBITRO = () => {
       if (!n) await F[io].screenshot({ path: OUT + 'frecce_tel.png' });
       await fino(p, () => S.R.s !== 'vola');
     }
-    T('dritta va dove si mira', Math.abs(dove[0]?.x) < 12 && Math.abs(dove[0]?.y - 103) < 26, dove[0]);
+    T('dritta va dove si mira', Math.abs(dove[0]?.x) < 12 && Math.abs(dove[0]?.y - 103) < 16, dove[0]);
     T('storta va dalla parte dove si striscia', dove[1]?.x < dove[0]?.x - 8 && dove[2]?.x > dove[0]?.x + 8, dove);
     const conto = await p.evaluate(() => [S.R.pt[S.R.sq[S.R.t]], S.R.f.map(d => d.p)]);
     T('i punti tolti sono quelli delle tre freccette', conto[0] === 301 - conto[1].reduce((a, x) => a + x, 0), conto);
+    // da ogni parte del bersaglio, fino al bordo: arriva proprio dove dice il telefono, e i doppi si prendono
+    const giro = await F[io].evaluate(() => {
+      const no = [],
+        { x, y } = Lancio;
+      for (let n = 1; n < 21; n++)
+        for (const m of [1, 2, 3]) {
+          [Lancio.x, Lancio.y] = Bersaglio.mira(n, m);
+          const detto = Lancio.arrivo({ x: 0, y: 0 }),
+            d = Bersaglio.vale(...detto.split(',').map(v => v / 10));
+          if (d.n !== n || d.m !== m) no.push([n, m, detto]);
+        }
+      Object.assign(Lancio, { x, y });
+      return no;
+    });
+    T('dal telefono si arriva in tutti i 60 settori, doppi e tripli compresi', !giro.length, giro.slice(0, 5));
     // tocca all'altro: chi non è di turno non può tirare, e un messaggio ripetuto non vale due volte
     await fino(p, l => S.R.s === 'tira' && name(S.R.ps[0]) === l, lui);
     const falso = await p.evaluate(io => {
