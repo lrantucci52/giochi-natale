@@ -10,16 +10,21 @@ const Tentativo = {
   apri(s) {
     const T = Tentativo;
     if (T.p !== s.p) Object.assign(T, { p: s.p, v: '', viste: s.r.length, da: 0, no: '' });
-    if (s.r.length > T.viste) Object.assign(T, { viste: s.r.length, da: Date.now(), v: '' });
+    if (s.r.length > T.viste) {
+      // senza turni la parola nuova può essere di un altro: quello che si sta scrivendo resta
+      if (!s.col || s.r.some(x => x[0] === T.v)) T.v = '';
+      Object.assign(T, { viste: s.r.length, da: Date.now() });
+    }
     if (!s.io) T.v = '';
   },
   // quanto manca perché l'ultima riga sia tutta scoperta, in millisecondi
   resta: s => Math.max(0, Tentativo.da + Lettere.durata(s.n) * 1000 - Date.now()),
-  puo: () => schermo?.v === 'lettere' && schermo.io && !schermo.pa && !attesa && !Tentativo.resta(schermo),
+  scrive: () => schermo?.v === 'lettere' && schermo.io && !schermo.pa && !attesa && (schermo.col || !Tentativo.resta(schermo)),
+  puo: () => Tentativo.scrive() && !schermo.gi && !Tentativo.resta(schermo),
   tasto(x) {
     const T = Tentativo,
       s = schermo;
-    if (!T.puo()) return;
+    if (!T.scrive()) return;
     const v = x === '-' ? T.v.slice(0, -1) : (T.v + x).slice(0, s.n);
     if (v === T.v) return;
     T.v = v;
@@ -51,7 +56,7 @@ const Tentativo = {
       e.className = `let ${v[i] ? 'su' : ''}`;
     });
     const i = m.querySelector('.lettast .manda1');
-    if (i) i.disabled = v.length < schermo.n;
+    if (i) i.disabled = v.length < schermo.n || !Tentativo.puo();
     const d = $('.letdice');
     if (d) d.textContent = '';
   },
@@ -66,8 +71,8 @@ V.lettere = s => {
     // i tasti prendono il colore quando le lettere si sono scoperte, e anche la fine aspetta
     colori = Lettere.tasti(resta ? s.r.slice(0, -1) : s.r),
     fine = !!s.w && !resta,
-    scossa = s.no && T.no !== s.p + s.no[0] ? 'no0' : '';
-  if (s.no) T.no = s.p + s.no[0];
+    scossa = s.no && T.no !== `${s.p}.${n}.${s.no[0]}` ? 'no0' : '';
+  if (s.no) T.no = `${s.p}.${n}.${s.no[0]}`;
   if (resta) {
     clearTimeout(T.poi);
     T.poi = setTimeout(() => schermo?.v === 'lettere' && !modifica && disegna(), resta + 30);
@@ -121,7 +126,7 @@ V.lettere = s => {
     );
   setTimeout(() => {
     const i = m.querySelector('.lettast .manda1');
-    if (i) i.disabled = T.v.length < s.n;
+    if (i) i.disabled = T.v.length < s.n || (!!s.col && !T.puo());
     // su un telefono piccolo un titolo o un avviso su due righe: si stringono le caselle, non si scorre
     const troppo = document.scrollingElement.scrollHeight - innerHeight;
     if (troppo > 0) m.style.setProperty('--u', `${Math.max(20, Math.floor(u - troppo / s.ri))}px`);
