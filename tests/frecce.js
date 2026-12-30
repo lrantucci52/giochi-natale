@@ -205,7 +205,7 @@ const ARBITRO = () => {
           for (let turni = 0; !fine && turni < 900; turni++) {
             const l = lati[t],
               prima = v[l];
-            if (R.sq[R.t] !== l || R.s !== 'tira' || R.f.length) {
+            if (R.sq[R.t] !== l || R.s !== 'tira' || R.fr.length) {
               no.push(['turno', m, l, R.sq[R.t], R.s]);
               break;
             }
@@ -229,7 +229,7 @@ const ARBITRO = () => {
                 y = mira[1] + (Math.random() + Math.random() - 1) * s;
               freTira(R, x, y);
               if (R.s !== 'vola') no.push(['non vola', R.s]);
-              const [n, mm] = Arbitro.vale(R.f.at(-1).x, R.f.at(-1).y),
+              const [n, mm] = Arbitro.vale(R.fr.at(-1).x, R.fr.at(-1).y),
                 [n0, m0] = Arbitro.vale(x, y);
               if (n !== n0 || mm !== m0) no.push(['si è spostata in un altro settore', x, y]);
               frePiantata(R);
@@ -254,7 +254,7 @@ const ARBITRO = () => {
                 if (lati.some(a => NUM.some((n, i) => R.cr[a][i] !== seg[a][n]))) no.push(['segni', JSON.stringify(R.cr), JSON.stringify(seg)]);
               }
               if (sballa) conta.sballi++;
-              if (lati.some(a => R.pt[a] !== v[a])) no.push(['punti', m, o, R.f.map(Bersaglio.corto), { ...R.pt }, { ...v }]);
+              if (lati.some(a => R.pt[a] !== v[a])) no.push(['punti', m, o, R.fr.map(Bersaglio.corto), { ...R.pt }, { ...v }]);
               if (no.length) break;
             }
             if (no.length) break;
@@ -411,20 +411,20 @@ const ARBITRO = () => {
     // troppo corto o all'ingiù: non parte
     await striscia(F[io], 0, -14, 80);
     await striscia(F[io], 0, 90, 80);
-    T('un gesto sbagliato non fa partire niente', await p.evaluate(() => S.R.s === 'tira' && !S.R.f.length));
+    T('un gesto sbagliato non fa partire niente', await p.evaluate(() => S.R.s === 'tira' && !S.R.fr.length));
     // dritta, a sinistra, a destra: finisce dalla parte giusta
     const dove = [];
     for (const dx of [0, -70, 70]) {
       const n = dove.length;
       await striscia(F[io], dx, -150, 100);
-      await fino(p, n => S.R.f.length > n || S.R.s === 'turno', n);
-      dove.push(await p.evaluate(n => S.R.f[n], n));
+      await fino(p, n => S.R.fr.length > n || S.R.s === 'turno', n);
+      dove.push(await p.evaluate(n => S.R.fr[n], n));
       if (!n) await F[io].screenshot({ path: OUT + 'frecce_tel.png' });
       await fino(p, () => S.R.s !== 'vola');
     }
     T('dritta va dove si mira', Math.abs(dove[0]?.x) < 12 && Math.abs(dove[0]?.y - 103) < 16, dove[0]);
     T('storta va dalla parte dove si striscia', dove[1]?.x < dove[0]?.x - 8 && dove[2]?.x > dove[0]?.x + 8, dove);
-    const conto = await p.evaluate(() => [S.R.pt[S.R.sq[S.R.t]], S.R.f.map(d => d.p)]);
+    const conto = await p.evaluate(() => [S.R.pt[S.R.sq[S.R.t]], S.R.fr.map(d => d.p)]);
     T('i punti tolti sono quelli delle tre freccette', conto[0] === 301 - conto[1].reduce((a, x) => a + x, 0), conto);
     // da ogni parte del bersaglio, fino al bordo: arriva proprio dove dice il telefono, e i doppi si prendono
     const giro = await F[io].evaluate(() => {
@@ -448,14 +448,14 @@ const ARBITRO = () => {
         id = S.people.find(q => q.name === io).id,
         k = `fr${R.id}.${R.mosse}`;
       G.frecce.voto(R, id, k, '0,0');
-      const a = R.f.length;
+      const a = R.fr.length;
       G.frecce.voto(R, R.ps[0], 'fr0.0', '0,0');
       for (const v of ['9999999,0', 'a,b', '1', { x: 1 }, null, '1,2,3']) G.frecce.voto(R, R.ps[0], k, v);
-      const c = R.f.length;
+      const c = R.fr.length;
       G.frecce.voto(R, R.ps[0], k, '10,1034');
       G.frecce.voto(R, R.ps[0], k, '10,1034');
       render({});
-      return [a, c, R.f.length];
+      return [a, c, R.fr.length];
     }, io);
     T('fuori turno, storpiato o ripetuto non vale', falso.join() === '0,0,1', falso);
     await fino(p, () => S.R.s === 'tira');
@@ -466,7 +466,7 @@ const ARBITRO = () => {
     await fino(p, () => S.R.s === 'vola');
     // la TV si ricarica con la freccetta in aria
     await p.reload();
-    T('TV ricaricata con la freccetta in aria: si va avanti da soli', await fino(p, () => S.R?.g === 'frecce' && S.R.s === 'tira' && S.R.f.length === 2, null, 15000), await p.evaluate(() => [S.view, S.R?.s, S.R?.f?.length]));
+    T('TV ricaricata con la freccetta in aria: si va avanti da soli', await fino(p, () => S.R?.g === 'frecce' && S.R.s === 'tira' && S.R.fr.length === 2, null, 15000), await p.evaluate(() => [S.view, S.R?.s, S.R?.f?.length]));
     // «Fai da qui»: dalla TV al posto di chi ha il telefono
     await F[lui].waitForFunction(() => Lancio.puo(), null, { timeout: 15000 }).catch(() => {});
     await p.evaluate(() => [...document.querySelectorAll('#app button')].find(x => /Fai da qui/.test(x.textContent))?.click());
@@ -502,7 +502,7 @@ const ARBITRO = () => {
           v = Pedana.o.getBoundingClientRect(),
           y = -((v.top + v.height / 2 - q.top - q.height / 2) / q.height) * 456;
         document.querySelector('#app [data-a=freF]').click();
-        const d = S.R.f.at(-1);
+        const d = S.R.fr.at(-1);
         return [y, S.R.s, d.x, d.y];
       });
       if (r2[1] !== 'vola' || (Math.hypot(r1[0], r2[0]) < 205 && Math.hypot(r2[2] - r1[0], r2[3] - r2[0]) > 3)) no.push(['dove si è fermato', r1, r2]);
@@ -521,7 +521,7 @@ const ARBITRO = () => {
       render({});
       ACT.ripensa();
       render({});
-      return [a, b, S.R.pt[l], S.R.f.length, S.R.s];
+      return [a, b, S.R.pt[l], S.R.fr.length, S.R.s];
     });
     T('una freccetta si può ritirare', rip[1] === rip[0] + 50 && rip[2] === rip[0] && !rip[3] && rip[4] === 'tira', rip);
     // salta il turno, e una partita ufficiale chiusa da una persona sola
@@ -566,7 +566,7 @@ const ARBITRO = () => {
         await p.evaluate(s => {
           const R = S.R;
           basta(R);
-          if (s === 'turno') R.f = [0, 1, 2].map(() => ({ x: 0, y: 103.4, n: 20, m: 3, p: 60, z: 60 }));
+          if (s === 'turno') R.fr = [0, 1, 2].map(() => ({ x: 0, y: 103.4, n: 20, m: 3, p: 60, z: 60 }));
           if (s === 'leg') R.top = R.sq[0];
           if (s === 'fine') R.vince = [R.sq[0]];
           R.quando = Date.now();

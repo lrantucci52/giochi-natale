@@ -145,11 +145,11 @@ const MOMENTI = {
   ],
   frecce: [
     [
-      `R.s==='tira'&&R.f.length===1&&R.f[0].p>15&&R.giro>1`,
+      `R.s==='tira'&&R.fr.length===1&&R.fr[0].p>15&&R.giro>1`,
       `schermo.v==='frecce'&&schermo.f==='tira'&&schermo.fr.length===1`,
       `Lancio.va(...Bersaglio.mira(20,3))`,
     ],
-    [`R.s==='turno'&&R.f.every(d=>d.n)&&R.f.some(d=>d.m===3)`, null],
+    [`R.s==='turno'&&R.fr.every(d=>d.n)&&R.fr.some(d=>d.m===3)`, null],
   ],
   lettere: [
     [

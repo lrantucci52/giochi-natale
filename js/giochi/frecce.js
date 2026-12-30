@@ -3,7 +3,7 @@
 // R.m che partita: 'punti' (tot giri, vince chi ne fa di più), '301', '501', 'cricket'.
 // R.sq i lati, persone o squadre; R.t di chi è il turno, R.ps[0] chi tira; R.gi { squadra: quanti turni ha già tirato }.
 // R.pt i punti: quanti ne mancano in 301 e 501, quanti fatti negli altri. R.prima quanti erano a inizio turno: chi sballa ci torna.
-// R.f le freccette del turno { x, y, n, m, p, z: quanto ha contato }. R.cr { lato: segni su 20 19 18 17 16 15 centro }. R.den chi è già entrato col doppio.
+// R.fr le freccette del turno { x, y, n, m, p, z: quanto ha contato }. R.cr { lato: segni su 20 19 18 17 16 15 centro }. R.den chi è già entrato col doppio.
 // R.leg le partite vinte, R.serve quante ne servono; R.st { lato: freccette, punti, turno migliore } di tutta la sfida.
 // R.s: 'tira', 'vola' (la freccetta è in aria, i conti si fanno quando arriva), 'turno' (finito il turno), 'leg' (vinta una partita), 'fine'.
 const FRE_CR = [20, 19, 18, 17, 16, 15, 25],
@@ -30,7 +30,7 @@ const freTurno = (R, t) => {
   basta(R);
   R.t = t;
   const l = freLato(R);
-  Object.assign(R, { s: 'tira', f: [], fx: null, sb: 0, prima: R.pt[l], ps: [freTocca(R, l)], mosse: R.mosse + 1 });
+  Object.assign(R, { s: 'tira', fr: [], fx: null, sb: 0, prima: R.pt[l], ps: [freTocca(R, l)], mosse: R.mosse + 1 });
 };
 const freLeg = (R, da) => {
   const via = freZero(R.m) ? +R.m : 0;
@@ -45,7 +45,7 @@ const freLeg = (R, da) => {
 };
 /* i conti di una freccetta. Cambia R.pt, R.cr e R.den; dà { z: quanto ha contato, fine: il turno è finito, sb: sballato, vinto } */
 const freConta = (R, l, d) => {
-  R.prima = R.pt[l] + (freZero(R.m) ? 1 : -1) * somma(R.f.slice(0, -1).map(x => x.z));
+  R.prima = R.pt[l] + (freZero(R.m) ? 1 : -1) * somma(R.fr.slice(0, -1).map(x => x.z));
   if (R.m === 'cricket') {
     const i = FRE_CR.indexOf(d.n);
     if (i < 0) return { z: 0 };
@@ -79,7 +79,7 @@ const freTira = (R, x, y) => {
   if (R.g !== 'frecce' || R.s !== 'tira' || !Number.isFinite(x) || !Number.isFinite(y)) return;
   ripensabile(R);
   const [a, b] = Bersaglio.posa(x, y);
-  R.f.push({ x: a, y: b, ...Bersaglio.vale(a, b) });
+  R.fr.push({ x: a, y: b, ...Bersaglio.vale(a, b) });
   R.s = 'vola';
   R.mosse++;
   freArriva(R);
@@ -100,7 +100,7 @@ const freArriva = R => {
 };
 const frePiantata = R => {
   const l = freLato(R),
-    d = R.f.at(-1),
+    d = R.fr.at(-1),
     e = freConta(R, l, d),
     st = (R.st[l] ||= { d: 0, p: 0, top: 0 });
   Object.assign(d, { z: e.z, ...(e.no ? { no: 1 } : {}) });
@@ -108,16 +108,16 @@ const frePiantata = R => {
   st.d++;
   if (e.sb) {
     // i punti del turno non valgono: neanche per la media
-    st.p -= somma(R.f.slice(0, -1).map(x => x.z));
+    st.p -= somma(R.fr.slice(0, -1).map(x => x.z));
     R.sb = 1;
     buzz();
   } else st.p += e.z;
-  if (!e.fine && R.f.length < 3) {
+  if (!e.fine && R.fr.length < 3) {
     R.s = 'tira';
     R.fx = null; // dalla TV il mirino riparte da capo
     return;
   }
-  const tot = somma(R.f.map(x => x.z));
+  const tot = somma(R.fr.map(x => x.z));
   if (!e.sb) st.top = Math.max(st.top, tot);
   R.gi[l] = (R.gi[l] || 0) + 1;
   if (e.vinto) return freVinta(R, l);
@@ -195,7 +195,7 @@ const freUltimi = R => {
 };
 const freChiude = R => {
   if (!freZero(R.m) || R.s !== 'tira' || !R.den.includes(freLato(R))) return null;
-  return Bersaglio.chiudi(R.pt[freLato(R)], 3 - R.f.length, R.dop);
+  return Bersaglio.chiudi(R.pt[freLato(R)], 3 - R.fr.length, R.dop);
 };
 const freMedia = st => (st?.d ? ((st.p / st.d) * 3).toFixed(1).replace('.', ',') : '0');
 
@@ -247,17 +247,17 @@ const freElenco = R => {
 const freSlot = R =>
   `<div class="freslot">${[0, 1, 2]
     .map(k => {
-      const d = R.f[k],
-        vola = R.s === 'vola' && k === R.f.length - 1;
-      return `<div class="${d && !vola ? (d.no || (!d.z && !d.seg) ? 'zero' : 'su') : k === R.f.length ? 'ora' : ''}">${d && !vola ? `<b>${Bersaglio.corto(d)}</b>` : '<i></i>'}</div>`;
+      const d = R.fr[k],
+        vola = R.s === 'vola' && k === R.fr.length - 1;
+      return `<div class="${d && !vola ? (d.no || (!d.z && !d.seg) ? 'zero' : 'su') : k === R.fr.length - (R.s === 'vola' ? 1 : 0) ? 'ora' : ''}">${d && !vola ? `<b>${Bersaglio.corto(d)}</b>` : '<i></i>'}</div>`;
     })
     .join('')}</div>`;
 const freSotto = R => {
-  const tot = somma(R.f.map(d => d.z || 0)),
+  const tot = somma(R.fr.map(d => d.z || 0)),
     c = freChiude(R);
   if (R.sb) return `<p class="fredice sb">Sballato! Resta ${R.prima}</p>`;
   if (R.s === 'turno')
-    return `<p class="fredice">${R.m === 'cricket' ? (tot ? `+${tot}` : R.f.some(d => d.seg) ? 'Segnati' : 'Niente') : tot === 180 ? 'Centottanta!' : `In questo turno ${tot}`}</p>`;
+    return `<p class="fredice">${R.m === 'cricket' ? (tot ? `+${tot}` : R.fr.some(d => d.seg) ? 'Segnati' : 'Niente') : tot === 180 ? 'Centottanta!' : `In questo turno ${tot}`}</p>`;
   if (c)
     return `<p class="frechiudi"><span>Per chiudere</span>${c.map(d => `<b>${Bersaglio.corto(d)}</b>`).join('')}</p>`;
   if (freZero(R.m) && !R.den.includes(freLato(R))) return '<p class="fredice">Prima serve un doppio</p>';
@@ -490,14 +490,14 @@ G.frecce = {
       return attendi(`Tira ${name(chi)}`, `${suoi}.${tra === 1 && R.sq.length > 2 ? '\nPoi tocca a te.' : ''}`, [chi]);
     }
     const c = freChiude(R),
-      tot = somma(R.f.map(d => d.z || 0)),
+      tot = somma(R.fr.map(d => d.z || 0)),
       apre = R.m === 'cricket' ? FRE_CR.filter((_, i) => R.cr[l][i] < 3).map(n => (n === 25 ? 'centro' : n)) : null;
     return {
       v: 'frecce',
       k: `fr${R.id}.${R.mosse}`,
       f: R.s,
       liv: R.liv,
-      fr: R.f.map(d => [d.x, d.y]),
+      fr: R.fr.map(d => [d.x, d.y]),
       col: T(l) ? col(l) : undefined,
       n: R.pt[l],
       t: R.s === 'turno' ? (R.sb ? 'Sballato!' : R.m === 'cricket' ? 'Turno finito' : `${tot} in questo turno`) : zero ? `Ti mancano ${R.pt[l]}` : punti(R.pt[l]),
@@ -517,7 +517,7 @@ G.frecce = {
                     ? 'Spareggio'
                     : `Turno ${R.giro} di ${R.giri}`,
       vola: R.s === 'vola' ? 1 : undefined,
-      dette: R.f.filter((d, i) => R.s !== 'vola' || i < R.f.length - 1).map(d => Bersaglio.corto(d)),
+      dette: R.fr.filter((d, i) => R.s !== 'vola' || i < R.fr.length - 1).map(d => Bersaglio.corto(d)),
       ...(R.s === 'tira' ? { tu: 1 } : { lib: 1, calmo: 1 }),
     };
   },

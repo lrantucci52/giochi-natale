@@ -41,17 +41,17 @@ const Pedana = {
     const R = S.R,
       c = Pedana.volo.getContext('2d'),
       W = Pedana.volo.width;
-    if (!W || R?.g !== 'frecce' || !R.f) return;
+    if (!W || R?.g !== 'frecce' || !R.fr) return;
     const s = W / Pedana.LARGA / Pedana.MM;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, W, W);
     c.setTransform(s, 0, 0, s, W / 2, W / 2);
-    const L = R.f.map((d, i) => {
-        const ult = i === R.f.length - 1;
+    const L = R.fr.map((d, i) => {
+        const ult = i === R.fr.length - 1;
         if (ult && vola != null) return Pedana.inVolo(d, vola);
         return Bersaglio.posizione(d.x, d.y, ult ? scossa : 0);
       }),
-      ult = R.f.at(-1),
+      ult = R.fr.at(-1),
       col_ = freLato(R) && col(freLato(R));
     if (ult?.n && vola == null && R.s !== 'tira') {
       const { r, i } = Bersaglio.dove(ult.x, ult.y);
@@ -105,7 +105,7 @@ const Pedana = {
       });
   },
   parte(R) {
-    const d = R.f.at(-1),
+    const d = R.fr.at(-1),
       { volo } = freTempi(),
       k = Pedana.k,
       t0 = performance.now();
@@ -198,19 +198,41 @@ const Pedana = {
   mostra(R) {
     Pedana.mirino.classList.toggle('su', R.s === 'tira' && !!Pedana.vedi && !Pedana.aMano());
   },
+  // il numero grande scorre fino al punteggio nuovo
+  conta(R) {
+    const e = $('#app .frenum'),
+      l = freLato(R),
+      a = R.pt[l],
+      k = `${R.id}.${l}`,
+      da = Pedana.contaK === k ? Pedana.punti : a;
+    Pedana.contaK = k;
+    Pedana.punti = a;
+    if (!e || calm || da === a) return;
+    const t0 = performance.now(),
+      passo = ora => {
+        const t = Math.min(1, Math.max(0, (ora - t0) / 420));
+        if (!e.isConnected || Pedana.punti !== a) return;
+        e.textContent = Math.round(da + (a - da) * (1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(passo);
+      };
+    e.textContent = da;
+    requestAnimationFrame(passo);
+  },
   // la colonna a destra si stringe quanto basta: la pagina non deve scorrere, neanche su una TV bassa o in tanti
   adatta() {
-    const e = $('#app .fredx'),
-      f = $('#app .fre');
+    const e = $('#app .fredx');
     if (!e) return;
     e.style.cssText = '';
     const sotto = e.offsetTop > $('#frePosto').offsetTop + Pedana.lato * 0.9,
       px = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
-      posto = innerHeight - (f.getBoundingClientRect().top + scrollY) - 1.9 * px - (sotto ? Pedana.lato + px : 0),
-      h = e.offsetHeight,
+      posto = innerHeight - Pedana.su - 2.8 * px - (sotto ? Pedana.lato + 1.4 * px : 0),
+      // vale l'altezza più grande vista in questa partita: così tra un lancio e l'altro niente sale o scende
+      k = `${S.R.id}.${S.R.s === 'leg'}.${innerWidth}.${innerHeight}`,
+      h = (Pedana.alta = Math.max(Pedana.altaK === k ? Pedana.alta : 0, e.offsetHeight)),
       z = Math.max(0.55, Math.min(1, Math.max(posto, sotto ? 0 : Pedana.lato) / h));
-    if (z > 0.995) return;
-    e.style.cssText = `transform:scale(${z.toFixed(3)});width:${(100 / z).toFixed(2)}%`;
+    Pedana.altaK = k;
+    if (z > 0.995) return void (e.style.minHeight = `${h}px`);
+    e.style.cssText = `min-height:${h}px;transform:scale(${z.toFixed(3)});width:${(100 / z).toFixed(2)}%`;
     e.style.marginTop = e.style.marginBottom = `${(-(e.offsetHeight * (1 - z)) / 2).toFixed(1)}px`;
   },
   monta(R) {
@@ -218,17 +240,18 @@ const Pedana = {
     if (!posto) return;
     if (!Pedana.e) Pedana.crea();
     if (Pedana.e.parentNode !== posto) posto.append(Pedana.e);
-    posto.parentNode.style.setProperty('--su', `${Math.round($('#app').getBoundingClientRect().top + scrollY)}px`);
+    Pedana.su = Math.round($('#app').getBoundingClientRect().top + scrollY);
+    posto.parentNode.style.setProperty('--su', `${Pedana.su}px`);
     Pedana.misura();
     const k = `${R.id}.${R.mosse}`,
       nuovo = Pedana.k !== k,
       prima = Pedana.k;
     Pedana.k = k;
-    Pedana.e.setAttribute('aria-label', `Bersaglio. ${R.f.map(Bersaglio.nome).join(', ') || 'Nessuna freccetta'}`);
+    Pedana.e.setAttribute('aria-label', `Bersaglio. ${R.fr.map(Bersaglio.nome).join(', ') || 'Nessuna freccetta'}`);
     if (nuovo) {
       if (R.s === 'tira') {
         Pedana.scrivi(null);
-        if (!R.f.length) Pedana.vedi = false;
+        if (!R.fr.length) Pedana.vedi = false;
       }
       if (R.s === 'vola' && prima && Date.now() - R.quando < 1500) Pedana.parte(R);
       else {
@@ -238,6 +261,7 @@ const Pedana = {
     }
     Pedana.mostra(R);
     Pedana.adatta();
+    Pedana.conta(R);
     if (Pedana.aMano()) Pedana.corri(R);
   },
 };

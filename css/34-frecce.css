@@ -166,7 +166,7 @@
   display: grid;
   grid-gap: 1.3rem;
   justify-items: start;
-  align-content: center;
+  align-content: start;
   min-width: 0;
   text-align: left;
 }
@@ -210,7 +210,7 @@
 }
 .frenum {
   margin: 0;
-  min-width: 2.2ch;
+  min-width: 2.85ch;
   font-size: max(64px, 9.5rem);
   font-weight: 700;
   line-height: 0.86;
