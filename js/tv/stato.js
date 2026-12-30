@@ -128,7 +128,7 @@ const fresh = () => ({
   tris: { m: 3, tre: 0 }, // Tris: al meglio di quanti (0 senza fine), e se ognuno tiene solo tre segni
   cav: { n: 6, b: 'perde' }, // Corsa dei cavalli: quanti, e chi beve: chi 'perde', chi ha 'ultimo', se lo 'regala' chi vince, 'no' nessuno
   sch: { n: 3, p: 4, b: 'perde' }, // Schedina: giornate, partite tra cui scegliere (4, 6, 8 o 10), chi beve: chi 'perde', se lo 'regala' chi vince, 'no' nessuno
-  rn: { n: 10, b: 'zero' }, // Ruotone: quanti giri, chi beve: chi resta a 'zero', al 'bonus' chi non ci aveva puntato, 'no' nessuno
+  rn: { n: 10, b: 'zero', t: 'tutti' }, // Ruotone: quanti giri, chi beve (chi resta a 'zero', al 'bonus' chi non ci aveva puntato, 'no' nessuno), chi gioca i bonus ('tutti' o 'chi' ci ha puntato)
   // Roulette: 'punti' la classica o 'alc' l'alcolica, quanti giri, con lo zero la puntata su rosso e simili torna a 'meta', va in 'prig' o si 'perse',
   ro: { m: 'punti', n: 10, z: 'meta', b: 'senza' }, // chi beve: chi resta 'senza' fiches, tutti allo 'zero', 'no' nessuno
   sb: { n: 10, b: 'zero' }, // Sic Bo: quanti lanci, chi beve: chi resta a 'zero', chi a ogni lancio ha perso di più ('peggio'), 'no' nessuno
