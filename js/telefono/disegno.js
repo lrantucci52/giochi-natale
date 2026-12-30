@@ -97,6 +97,7 @@ const disegna = () => {
             }),
           ),
     );
+  if (s.tb && !modifica) Tavola.metti(parti, s);
   // chi comanda va avanti da qui, senza cercare il tasto dentro «Comandi»
   const vai = !modifica && Vai.barra(s);
   if (vai) parti.push(vai);

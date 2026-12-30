@@ -32,11 +32,14 @@ const rispondi = (v, k = schermo.k) => {
   attesa = { t: 'voto', k, v, da: Date.now() };
   schermo = { ...schermo, my: v };
   manda({ t: 'voto', k, v });
+  Vice.voto = { k, v };
   attesa.q = mio;
   disegna();
 };
 const ricevi = async o => {
-  if (o.id !== D.id || !o.hp) return;
+  if (o.id !== D.id) return;
+  if (o.da) return Vice.posta(o); // un altro telefono, nella serata senza TV
+  if (!o.hp) return;
   if (host && host !== o.hp) {
     host = null;
     seq = 0;
@@ -51,6 +54,7 @@ const ricevi = async o => {
   } catch {
     return; // non era per questo telefono
   }
+  if (x.e && !Vice.epoca(x.e)) return; // la partita è passata a un altro telefono: chi la teneva prima non conta più
   const zitta = visto && Date.now() - visto;
   visto = Date.now();
   const u = Registro.tutto().at(-1);
@@ -63,6 +67,8 @@ const ricevi = async o => {
     motivo = '';
   }
   if (x.f) sospesi = sospesi.filter(y => y.o.q > x.f);
+  if (x.vi) return Vice.arriva(x.vi);
+  Vice.via = false;
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);
   if (x.r) return (schermo?.v === 'sintonia' ? Manopola.filo : F?.filo)?.accetta(x.r);
@@ -107,6 +113,8 @@ const ricevi = async o => {
       nuovo = false;
     }
   }
+  const mandato = Vice.dopo && !attesa && Vice.voto;
+  Vice.dopo = false;
   if (prima?.me && s.me && s.me.id === prima.me.id && s.me.pts !== prima.me.pts) presi(s.me.pts - prima.me.pts);
   Avvisi.guarda(s);
   schermo = s; // le preferenze restano aperte finché non arriva qualcosa da fare
@@ -116,6 +124,8 @@ const ricevi = async o => {
   const stessa = prima && s.k === prima.k && s.v === prima.v && s.err === prima.err && !s.me === !prima.me;
   if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
   else disegna();
+  // data un attimo prima che la partita passasse a un altro telefono, che non lo sa: gliela si ridice
+  if (mandato && s.k === mandato.k && s.my === null) rispondi(mandato.v, s.k);
 };
 // quello che si stava scrivendo resta se la pagina si ricarica da sola (iPhone, passando a un’altra app): vale in questa scheda,
 // per la stessa persona e la stessa domanda
@@ -172,11 +182,15 @@ const stato = () => {
       ? 'Mi ricollego…'
       : !visto
         ? su
-          ? 'Cerco la TV…'
+          ? SOLO
+            ? 'Entro nella serata…'
+            : 'Cerco la TV…'
           : 'Mi collego…'
         : Date.now() - Math.max(visto, tornato) < 45000
           ? 'Collegamento perso, riprovo da solo…'
           : su
-            ? 'La TV non risponde: guarda che i giochi siano ancora aperti. Se ha un codice nuovo, inquadralo: ritrovi i tuoi punti.'
+            ? SOLO
+              ? 'Chi tiene la partita ha il telefono spento: riaccendetelo e si riparte da qui.'
+              : 'La TV non risponde: guarda che i giochi siano ancora aperti. Se ha un codice nuovo, inquadralo: ritrovi i tuoi punti.'
             : 'Questo telefono non si collega: ricarica la pagina, o prova con un altro browser.';
 };

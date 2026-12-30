@@ -223,6 +223,24 @@ G.trivia = {
         : {}),
     };
   },
+  // senza TV: a che punto si è, quanti hanno risposto, chi l'ha presa e perché è quella
+  tavola: R => {
+    if (!['dom', 'ris'].includes(R.s)) return [];
+    const d = triDomanda(R),
+      n = R.fila.length,
+      tot = triVotano().length;
+    return [
+      ['su', `${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, vale ${triVale(R)}`],
+      ...(R.s === 'dom'
+        ? n
+          ? [['p', `${n === 1 ? 'Ha' : 'Hanno'} risposto ${n} su ${tot}`]]
+          : []
+        : [
+            ...(d.x ? [['p', d.x]] : []),
+            R.bravi.length ? ['chi', 'Risposta giusta', volti(R.bravi)] : ['p', 'Non l’ha presa nessuno.'],
+          ]),
+    ];
+  },
   voto: (R, id, k, v) => {
     if (k === `tr${R.id}.${R.q}`) triRisponde(R, id, v);
   },

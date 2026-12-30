@@ -27,6 +27,19 @@ G.lati = {
               : `${mid('Tocca chi è a <b>sinistra</b>. Gli altri contano a destra.')}${pick(here())}${btn('dueM', 'Conferma', 'pri')}`)
           : `${meta2(R, x.a, x.b)}${again()}`;
   },
+  tavola: R =>
+    R.s === 3
+      ? [
+          [
+            'lati',
+            [
+              [tx(R).a, volti(R.A)],
+              [tx(R).b, volti(R.B)],
+            ],
+          ],
+          ...(R.txt ? [['p', R.txt]] : []),
+        ]
+      : [],
   apri: R =>
     apriVoto(R, {
       t: 'Preferiresti…',

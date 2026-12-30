@@ -265,6 +265,8 @@
       "js/tv/turno.js",
       "js/tv/riporta.js",
       "js/tv/telefoni.js",
+      "js/tv/tavola.js",
+      "js/tv/casa.js",
       "js/tv/fuori-rete.js",
       "js/tv/assenze.js",
       "js/tv/pausa.js",
@@ -308,7 +310,8 @@
       "css/34-frecce.css",
       "css/34-fronte.css",
       "css/28-ovvia.css",
-      "css/26-profili.css"
+      "css/26-profili.css",
+      "css/35-senza-tv.css"
     ],
     "js": [
       "js/comune/browser-vecchi.js",
@@ -389,6 +392,9 @@
       "js/telefono/regole.js",
       "js/telefono/disegno.js",
       "js/telefono/profili.js",
+      "js/telefono/casa.js",
+      "js/telefono/tavola.js",
+      "js/telefono/vice.js",
       "js/telefono/avvio.js"
     ]
   },

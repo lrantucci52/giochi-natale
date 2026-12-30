@@ -47,7 +47,7 @@ const Tel = {
     Tel.live = {};
     Tel.su = 0;
     Tel.da = Date.now();
-    S.net ||= { codice: Rete.caso(8), ...(await Rete.nuoveChiavi()) };
+    S.net ||= { codice: SOLO ? location.hash.slice(1) : Rete.caso(8), ...(await Rete.nuoveChiavi()) };
     save();
     Tel.r = await Rete.collega(S.net.codice, ['tv'], Tel.arriva, (n, perche) => {
       const v = !!n !== !!Tel.su;
@@ -65,7 +65,7 @@ const Tel = {
   // la TV si è appena collegata (o ricaricata): a chi gioca manda subito la sua schermata, senza aspettare che si faccia sentire
   saluta() {
     for (const [t, ph] of Object.entries(S.phones))
-      if (P(ph.pid)) {
+      if (P(ph.pid) || SOLO) {
         Tel.vivo(t, ph.pub);
         Tel.invia(t);
       }
@@ -116,6 +116,7 @@ const Tel = {
       }
       if (!m || typeof m !== 'object') return;
       // il disegno e la lancetta di Sintonia sono un fiume di messaggi: non passano dal salvataggio e non ridisegnano la pagina
+      if (m.t === 'vi') return SOLO && Casa.arriva(o.id, m);
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
       if (m.t === 're') return Reazioni.arriva(o.id, m);
       if (m.t === 'mir') return Pedana.arriva(o.id, m);
@@ -450,8 +451,9 @@ const Tel = {
       altrui = pid && inPrestito(pid),
       mis = pid && !altrui && !siPassa(s) && misTel(pid);
     if (mis) s.mis = mis;
-    if (Reazioni.puo(s)) s.re = 1;
+    if (!SOLO && Reazioni.puo(s)) s.re = 1; // le faccine salgono sulla TV
     if (pid && Tel.aspettano().some(([, p]) => p.id === pid)) s.ch = 1; // un altro telefono chiede il suo posto
+    if (SOLO && pid) Tavola.veste(s, pid);
     if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
     const orologio = pid && S.view === 'game' && !shotOn && S.R.end && s.v !== 'attesa' && !s.f && $('#clock');
@@ -470,7 +472,7 @@ const Tel = {
   invia(tid, min = 0) {
     const l = Tel.live[tid],
       ph = S.phones[tid];
-    if (!l || !ph || !Tel.r) return;
+    if (!l || !ph || !Tel.r || (SOLO && Casa.muta)) return;
     const [s, js] = Tel.foto(tid);
     if (js === l.js && Date.now() - l.da < min) return;
     if (js !== l.js) {
@@ -493,7 +495,7 @@ const Tel = {
         Tel.r.manda('t/' + tid, {
           id: tid,
           hp: S.net.pub,
-          b: Rete.b64(await Rete.cifra(k, { q, s, f, ora: Date.now(), copia })),
+          b: Rete.b64(await Rete.cifra(k, { q, s, f, ora: Date.now(), copia, e: S.epoca })),
         }),
       )
       .catch(() => {});
@@ -501,7 +503,9 @@ const Tel = {
   // un messaggio breve, fuori dalle schermate
   nota(tid, o) {
     Tel.live[tid]?.key
-      .then(async k => Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, o)) }))
+      .then(async k =>
+        Tel.r.manda('t/' + tid, { id: tid, hp: S.net.pub, b: Rete.b64(await Rete.cifra(k, { ...o, e: S.epoca })) }),
+      )
       .catch(() => {});
   },
   tutti() {

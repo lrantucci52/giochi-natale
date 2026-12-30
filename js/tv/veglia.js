@@ -6,7 +6,7 @@ const Veglia = {
   film: null,
   TV: Leggera.TV.test(navigator.userAgent),
   async tieni() {
-    if (document.hidden || fermo) return;
+    if (document.hidden || fermo || SOLO) return;
     Veglia.gira();
     if (Veglia.chiave && !Veglia.chiave.released) return;
     try {

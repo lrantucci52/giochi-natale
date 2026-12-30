@@ -3,10 +3,11 @@ const avvio = async () => {
   // la versione si guarda a collegamento fatto: Safari, se chiede una pagina mentre apre il collegamento allo stesso sito, lo perde
   let guardata = false;
   if (!Rete.pronta) return chiediCodice('Questo browser non riesce a collegarsi');
-  if (codice.length !== 8) return chiediCodice('Entra nei giochi');
+  if (codice.length !== 8) return SOLO ? Casa.inizio() : chiediCodice('Entra nei giochi');
   try {
     D = JSON.parse(localStorage.getItem(K()));
   } catch {}
+  Vice.e = D?.e || 0;
   if (!D?.priv) {
     // prima volta qui: il nome si scrive subito, mentre il telefono si collega
     schermo = { v: 'nome', err: '', libere: [] };
@@ -67,8 +68,12 @@ const avvio = async () => {
     if (scrive()) return setTimeout(manca, 2000);
     m.className = 'c';
     m.replaceChildren(
-      el('h1', {}, 'Non trovo la TV'),
-      el('p', { class: 's' }, 'Controlla che sulla TV i giochi siano aperti. Continuo a provare da solo.'),
+      el('h1', {}, SOLO ? 'Non trovo la serata' : 'Non trovo la TV'),
+      el(
+        'p',
+        { class: 's' },
+        `${SOLO ? 'Controlla che chi l’ha cominciata abbia ancora la pagina aperta' : 'Controlla che sulla TV i giochi siano aperti'}. Continuo a provare da solo.`,
+      ),
       el('p', { class: 's' }, `Il codice usato è ${codice.slice(0, 4)} ${codice.slice(4)}.`),
       el('button', { class: 'btn', on: { click: () => chiediCodice('Cambia codice') } }, 'Cambia codice'),
     );
@@ -140,5 +145,6 @@ for (const x of ['pointerup', 'touchend', 'click'])
     true,
   );
 addEventListener('hashchange', () => location.reload());
+Casa.monta();
 if (!Profili.avvia()) avvio();
 if (!dentro) setTimeout(() => Visite.conta('telefono'), 4000); // prima il collegamento: vedi sopra, Safari

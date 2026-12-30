@@ -1,17 +1,21 @@
 // Avvio: riprende la serata salvata e collega i telefoni.
 {
-  const d = load();
+  let d = load();
+  if (SOLO && d?.net?.codice !== location.hash.slice(1)) d = null; // era di un'altra serata
   S = completaSerata(d || {});
   sistemaAvatar();
   if (!d) S.view = 'entra';
+  if (SOLO) Casa.parte();
   if (S.R && !G[S.R.g]) S.R = null;
+  if (SOLO) Casa.riprende();
   tempoRipreso();
 }
 if (['localhost', '127.0.0.1'].includes(location.hostname)) Tel.prova = location.search;
+if (SOLO) Tel.prova = '?solo' + Tel.prova.replace(/[?&]casa/, '').replace('?', '&');
 render();
 Tel.avvia().then(() => render());
 Foto.carica();
-Visite.conta('tv');
+if (!SOLO) Visite.conta('tv');
 
 // una versione nuova si prende da sola appena si apre la pagina; dopo, lo dice la pagina dei giochi e si sceglie quando
 let toccato = false;
@@ -55,7 +59,7 @@ addEventListener('online', () => Tel.sveglia());
 
 // due schede aperte si pesterebbero i piedi: comanda l'ultima, l'altra si ferma
 if (self.BroadcastChannel) {
-  const canale = new BroadcastChannel('giochi-natale-tv');
+  const canale = new BroadcastChannel(DOVE);
   canale.onmessage = () => {
     if (fermo) return;
     fermo = true;

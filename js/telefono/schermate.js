@@ -287,7 +287,10 @@ const V = {
           if (!host) {
             prenota = o;
             m.className = 'c';
-            m.replaceChildren(el('h1', {}, `Ciao ${v.trim()}!`), el('p', { class: 's' }, 'Ti collego alla TV…'));
+            m.replaceChildren(
+              el('h1', {}, `Ciao ${v.trim()}!`),
+              el('p', { class: 's' }, SOLO ? 'Un attimo…' : 'Ti collego alla TV…'),
+            );
             return;
           }
           manda(o);
@@ -437,7 +440,7 @@ const V = {
             { class: 's' },
             s.cm && !s.g
               ? s.cm.ad
-                ? 'Sei l’admin: scegli i giochi e vai avanti da qui, o dalla TV.'
+                ? 'Sei l’admin: scegli i giochi e vai avanti da qui' + (SOLO ? '.' : ', o dalla TV.')
                 : 'Sei co-admin: puoi scegliere e avviare i giochi.'
               : s.s,
           )
@@ -448,6 +451,7 @@ const V = {
       s.rientra ? el('button', { class: 'btn pri', on: { click: () => manda({ t: 'pausa', v: false }) } }, s.rientra) : null,
       s.ann ? el('button', { class: 'btn', on: { click: () => manda({ t: 'sono', v: '' }) } }, 'Annulla') : null,
       ...pulsanti(s),
+      ...(s.inv ? invito(s) : []),
       s.ruoli ? ruoliView(s.ruoli) : null,
       s.re ? reazioni() : null,
       s.cm ? comandi(s) : null,

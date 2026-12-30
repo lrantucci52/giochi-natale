@@ -1,0 +1,305 @@
+/* La serata senza TV (js/tv/casa.js): si comincia da un telefono, gli altri entrano, si gioca una partita intera, e se il telefono che
+   tiene la partita si ricarica, si spegne o si chiude non si perde niente e nessuno resta con due partite. */
+const L = require('./lib'),
+  OUT = __dirname + '/out/';
+const { note, att, NOMI, spia } = L;
+let ok = 0;
+const T = (n, c, x = '') => {
+  if (c) {
+    ok++;
+    console.log(' ok', n);
+  } else note('FALLITO', `${n} ${x}`);
+  return c;
+};
+const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti').split(',');
+(async () => {
+  const b = await L.chromium.launch();
+  // un telefono: per il primo cod è vuoto, e la serata la comincia lui
+  const telefono = async (cod, nome, o = {}) => {
+    const c = await b.newContext({
+      viewport: o.vp || { width: 390, height: 760 },
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: o.luce ? 'light' : 'dark',
+      reducedMotion: 'reduce',
+    });
+    const p = await c.newPage();
+    if (parti.length > 1 || parti[0] !== 'rete') spia(p, 'TEL ' + nome);
+    else p.on('pageerror', e => note('TEL ' + nome, e.stack)); // senza rete il browser si lamenta: è giusto
+    p.setDefaultTimeout(12000);
+    p.nome = nome;
+    await p.goto(`${L.B}t.html?solo&${L.Q.slice(1)}${cod && '#' + cod}`);
+    if (!cod) {
+      await p.click('text=Cominciamo');
+    }
+    await p.waitForSelector('#nome');
+    await p.fill('#nome', nome);
+    await p.click('form .btn');
+    await p.click('.edav .pri');
+    return p;
+  };
+  // la partita, nel telefono che la tiene
+  const casa = p => p.frames().find(f => /index\.html\?casa/.test(f.url()));
+  const tiene = async F => {
+    const L = [];
+    for (const f of F) if (!f.isClosed?.() && casa(f)) L.push(f);
+    return L;
+  };
+  const fino = async (f, ms = 30000, ogni = 200) => {
+    for (const t = Date.now(); Date.now() - t < ms; await att(ogni)) {
+      const x = await Promise.resolve(f()).catch(() => 0);
+      if (x) return x;
+    }
+    return false;
+  };
+  const S = (p, f, a) => casa(p).evaluate(f, a);
+  const cmd = (p, t) => p.locator('.cm .k, .vai .k', { hasText: t }).first().click();
+  const testo = p => p.evaluate(() => document.body.innerText);
+  const apre = async (n, o = {}) => {
+    const A = await telefono('', NOMI[0], o),
+      cod = await A.evaluate(() => codice),
+      F = [A];
+    for (let i = 1; i < n; i++)
+      F.push(await telefono(cod, NOMI[i], i === 1 ? { vp: { width: 320, height: 568 }, luce: true } : {}));
+    await fino(() => S(A, n => here().length === n, n));
+    return F;
+  };
+  // tutti e due i vice hanno la copia intera
+  const coperti = (p, n = 2) =>
+    fino(() => S(p, n => !Casa.sporca && Casa.vice.length === n && Casa.vice.every(x => x.fin === Casa.v), n), 20000);
+  const trivia = async (A, o = {}) => {
+    await S(A, o => Object.assign(self.eval('S').tri, { n: 10, t: 20, ...o }), o).catch(() => {});
+    await S(A, () => {
+      ACT.play('trivia');
+      render();
+    });
+    await cmd(A, 'Avvia partita');
+    await fino(() => S(A, () => S.R?.s === 'dom'));
+  };
+  const chiudi = async F => {
+    for (const f of F) await f.context().close();
+  };
+  // tutti i telefoni hanno la stessa domanda, e seguono la stessa epoca
+  const insieme = F =>
+    fino(async () => {
+      const L = await Promise.all(
+        F.map(f => f.evaluate(() => [schermo?.k, schermo?.v, Vice.e, Date.now() - visto < 7000].join())),
+      );
+      return new Set(L).size === 1 && L[0].endsWith('true') && L[0];
+    }, 40000);
+
+  if (parti.includes('partita')) {
+    const A = await telefono('', NOMI[0]);
+    await A.waitForSelector('.qrtel svg');
+    T('chi comincia vede subito il codice da far inquadrare', true);
+    await A.screenshot({ path: OUT + 'st_qr.png', fullPage: true });
+    T(
+      'il collegamento porta alla serata senza TV',
+      /t\.html\?solo.*#[A-Z0-9]{8}$/.test(await A.evaluate(() => Invito.indirizzo())),
+    );
+    const cod = await A.evaluate(() => codice),
+      F = [A, await telefono(cod, NOMI[1], { vp: { width: 320, height: 568 }, luce: true })];
+    for (const n of [2, 3]) F.push(await telefono(cod, NOMI[n]));
+    await fino(() => S(A, () => here().length === 4));
+    T('entrano in quattro, comanda chi ha cominciato', await S(A, () => S.guide.join() === S.people[0].id));
+    T('nessuno legge di guardare la TV', !/guarda la tv/i.test((await Promise.all(F.map(testo))).join()));
+    await A.screenshot({ path: OUT + 'st_home.png', fullPage: true });
+    await F[1].screenshot({ path: OUT + 'st_home2.png', fullPage: true });
+    // tutto dal telefono: si sceglie il gioco, si avvia, si risponde, si va avanti
+    await A.locator('.giochi .k', { hasText: 'Trivia' })
+      .count()
+      .then(async n => {
+        if (!n) await cmd(A, /quiz/i);
+      });
+    await A.locator('.giochi .k', { hasText: 'Trivia' }).first().click();
+    await cmd(A, 'Avvia partita');
+    T('la partita comincia dal telefono', await fino(() => S(A, () => S.R?.s === 'dom')));
+    let giri = 0,
+      foto = 0;
+    for (const t = Date.now(); Date.now() - t < 240000; await att(300)) {
+      const s = await S(A, () => S.R?.s);
+      if (s === 'fine') break;
+      if (s === 'dom') {
+        await Promise.all(
+          F.map((f, i) =>
+            f
+              .evaluate(i => {
+                const b = [...document.querySelectorAll('.q4 button:not([disabled])')];
+                if (b.length) b[(i + Math.floor(Math.random() * 2)) % b.length].click();
+              }, i)
+              .catch(() => {}),
+          ),
+        );
+        giri++;
+        await fino(() => S(A, () => S.R.s !== 'dom'), 4000);
+      } else if (s === 'ris' || s === 'gradu') {
+        await att(700);
+        if (foto < 3 && (s === 'gradu' || !foto)) {
+          foto++;
+          await A.screenshot({ path: `${OUT}st_${s}.png`, fullPage: true });
+          await F[1].screenshot({ path: `${OUT}st_${s}2.png`, fullPage: true });
+        }
+        await cmd(A, 'Avanti').catch(() => {});
+      }
+    }
+    T('si arriva alla fine, solo coi telefoni', await S(A, () => S.R.s === 'fine'));
+    const cl = await fino(() => F[2].evaluate(() => [...document.querySelectorAll('.tb li')].length === 4));
+    T('ognuno vede la classifica finale', cl);
+    await F[2].screenshot({ path: OUT + 'st_fine.png', fullPage: true });
+    await A.screenshot({ path: OUT + 'st_fine_a.png', fullPage: true });
+    T('i punti in classifica ci sono', await S(A, () => S.people.some(p => p.pts > 0)));
+    T('una partita sola', (await tiene(F)).length === 1);
+    await chiudi(F);
+  }
+
+  if (parti.includes('ricarica')) {
+    const F = await apre(4),
+      [A] = F;
+    await trivia(A);
+    T('due telefoni hanno la copia intera', await coperti(A));
+    const q = await S(A, () => [S.R.q, S.R.L.join(), left()]);
+    await att(1500);
+    await A.reload();
+    await fino(() => casa(A) && S(A, () => !!S.R));
+    const r = await S(A, () => [S.R.q, S.R.L.join(), left()]);
+    T('ricaricata la pagina di chi tiene la partita, si riparte da lì', r[0] === q[0] && r[1] === q[1], `${q} ${r}`);
+    T('e il tempo è quello di prima', r[2] <= q[2] && r[2] >= q[2] - 4, `${q[2]} ${r[2]}`);
+    T('tutti sulla stessa domanda', await insieme(F));
+    T('le copie si rifanno', await coperti(A));
+    T('una partita sola', (await tiene(F)).length === 1);
+    await chiudi(F);
+  }
+
+  if (parti.includes('chiuso')) {
+    const F = await apre(4),
+      [A, B, C, D] = F;
+    await trivia(A);
+    await coperti(A);
+    await B.locator('.q4 button').first().click();
+    await fino(() => S(A, () => S.R.fila.length === 1));
+    await coperti(A);
+    const q = await S(A, () => [S.R.q, S.R.L.join(), left(), JSON.stringify(S.R.v), S.net.pub]),
+      t0 = Date.now();
+    await A.context().close();
+    const resto = [B, C, D];
+    const X = await fino(async () => (await tiene(resto)).length && (await tiene(resto))[0], 45000);
+    T('chi tiene la partita chiude tutto: la prende un altro telefono', X, '');
+    if (X) {
+      await fino(() => S(X, () => !!S.R));
+      const r = await S(X, () => [S.R.q, S.R.L.join(), left(), JSON.stringify(S.R.v), S.net.pub]);
+      console.log(`    dopo ${Math.round((Date.now() - t0) / 1000)} s; il tempo era ${q[2]}, riparte da ${r[2]}`);
+      T('stessa domanda, stesse risposte', r[0] === q[0] && r[1] === q[1] && r[3] === q[3], `${q} ${r}`);
+      T('il tempo non è scaduto intanto', r[2] >= q[2] - 7 && r[2] <= q[2] + 1, `${q[2]} ${r[2]}`);
+      T('gli altri seguono il telefono nuovo', await insieme(resto));
+      await att(12000);
+      T('una partita sola', (await tiene(resto)).length === 1);
+      T('e si rifanno le copie', await coperti(X));
+      // anche il secondo se ne va: restano in due, e uno solo non può avere copia e chiave
+      const T2 = resto.filter(f => f !== X);
+      await X.screenshot({ path: OUT + 'st_passata.png' });
+      await chiudi(T2);
+    }
+    await X?.context().close();
+  }
+
+  // lo schermo si spegne: la pagina si ferma di colpo, e dopo riparte
+  if (parti.includes('dorme')) {
+    const F = await apre(4),
+      [A, B, C, D] = F,
+      cdp = await A.context().newCDPSession(A),
+      ferma = v => cdp.send(v ? 'Debugger.pause' : 'Debugger.resume'); // si ferma tutto, come fa l'iPhone
+    await cdp.send('Debugger.enable');
+    await trivia(A);
+    await coperti(A);
+    const l0 = await S(A, () => left());
+    await ferma(1);
+    await att(5000);
+    await ferma(0);
+    await fino(() => S(A, () => Date.now() - Casa.batte < 1500));
+    const l1 = await S(A, () => left());
+    T(
+      'cinque secondi a schermo spento: la partita resta lì e il tempo non è passato',
+      l1 >= l0 - 3 && (await tiene(F)).length === 1,
+      `${l0} ${l1}`,
+    );
+    await insieme(F);
+    await coperti(A);
+    await ferma(1);
+    const resto = [B, C, D],
+      X = await fino(async () => (await tiene(resto))[0], 45000);
+    T('se resta spento la prende un altro', X);
+    await insieme(resto);
+    await ferma(0);
+    T('quando si riaccende è un telefono come gli altri', await fino(async () => !casa(A), 20000));
+    T('con la stessa partita davanti', await insieme(F));
+    T('una partita sola', (await tiene(F)).length === 1);
+    T('e il codice non è più segnato qui', await A.evaluate(() => !Casa.tiene() && !localStorage.getItem('giochi-natale-casa')));
+    await chiudi(F);
+  }
+
+  if (parti.includes('rete')) {
+    const F = await apre(4),
+      [A, B, C, D] = F;
+    await trivia(A);
+    await coperti(A);
+    // un vice perde la rete: non deve credere che sia caduto chi tiene la partita
+    const v = await S(A, () => S.phones[Casa.vice[0].t].pid),
+      V = F[await S(A, v => S.people.findIndex(p => p.id === v), v)];
+    await V.context().setOffline(true);
+    await att(22000);
+    T('un vice senza rete non si prende la partita', (await tiene(F)).length === 1 && casa(A));
+    T('e la sua copia la tiene un altro', await coperti(A));
+    await V.context().setOffline(false);
+    T('quando torna segue la partita', await insieme(F));
+    // cade la rete di chi tiene la partita
+    await A.context().setOffline(true);
+    const resto = [B, C, D],
+      X = await fino(async () => (await tiene(resto))[0], 60000);
+    T('senza rete chi tiene la partita viene sostituito', X);
+    await A.context().setOffline(false);
+    T('e quando gli torna smette', await fino(() => !casa(A), 40000));
+    T('tutti insieme', await insieme(F));
+    T('una partita sola', (await tiene(F)).length === 1);
+    await chiudi(F);
+  }
+
+  if (parti.includes('segreti')) {
+    const F = await apre(4),
+      [A] = F;
+    await trivia(A);
+    await coperti(A);
+    const L4 = await Promise.all(
+      F.slice(1).map(f =>
+        f.evaluate(() => [
+          D.id,
+          !!Vice.r && Object.keys(Vice.pezzi).length > 20,
+          Object.keys(Vice.ch),
+          JSON.stringify(Vice.pezzi).length,
+        ]),
+      ),
+    );
+    T(
+      'due copie, e nessuno ha la chiave della sua',
+      L4.filter(x => x[1]).length === 2 && L4.every(x => !x[2].includes(x[0])),
+      JSON.stringify(L4),
+    );
+    T(
+      'la chiave di ogni copia ce l’hanno due telefoni',
+      L4.filter(x => x[1]).every(x => L4.filter(y => y[2].includes(x[0])).length === 2),
+    );
+    // un vice che chiede la chiave mentre chi tiene la partita è vivo non la riceve
+    const V = F[1 + L4.findIndex(x => x[1])];
+    await V.evaluate(() => {
+      Vice.muto = () => 60000;
+    });
+    await att(12000);
+    T('la chiave non si dà finché chi tiene la partita risponde', (await tiene(F)).length === 1 && casa(A));
+    await chiudi(F);
+  }
+  await b.close();
+  console.log(ok + ' prove');
+  L.err?.length && process.exit(1);
+})().catch(e => {
+  console.log('!! ERRORE', e);
+  process.exit(1);
+});

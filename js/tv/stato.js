@@ -2,6 +2,8 @@
 // G i giochi, ACT le azioni dei pulsanti (data-a), VIEW le schermate.
 const $ = s => document.querySelector(s),
   app = $('#app');
+// la serata senza TV: questa pagina gira invisibile dentro un telefono (js/tv/casa.js)
+const SOLO = self !== top && new URLSearchParams(location.search).has('casa');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const rnd = n => Math.floor(Math.random() * n);
 const mix = a => {
@@ -33,7 +35,7 @@ const Leggera = {
   },
   mostra: (x = 'senzavetro') => document.documentElement.classList.add(x),
 };
-const leggera = Leggera.leggi() === '1',
+const leggera = SOLO || Leggera.leggi() === '1',
   senzaVetro = leggera || Leggera.TV.test(navigator.userAgent) || Leggera.leggi() === 'auto' || Leggera.leggi('-vetro') === '1';
 // Le TV con Android dicono di essere larghe 960 punti, come un tablet piccolo: la pagina si disegna più grande e si riduce, così sta tutta
 // nello schermo anche con la barra degli indirizzi. Le altre TV basse stringono i caratteri un po' di più di un computer (.tv)
@@ -247,10 +249,11 @@ let S = fresh(),
   spinT = 0,
   side = false,
   fermo = false; // i giochi sono stati aperti in un'altra scheda
-const DOVE = 'giochi-natale-tv';
+const DOVE = SOLO ? 'giochi-natale-casa' : 'giochi-natale-tv';
 let scorta = 0;
 const save = () => {
   if (fermo) return;
+  if (SOLO) Casa.sporca = true;
   try {
     const js = JSON.stringify(S);
     localStorage.setItem(DOVE, js);

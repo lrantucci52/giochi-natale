@@ -6,7 +6,7 @@ const el = (t, a = {}, ...k) => {
   for (const [n, v] of Object.entries(a))
     if (n === 'on') for (const x in v) e.addEventListener(x, v[x]);
     else if (v !== false && v != null) e.setAttribute(n, v);
-  e.append(...k.filter(x => x != null && x !== false).map(x => (typeof x === 'string' ? conD(x) : x)));
+  e.append(...k.filter(x => x != null && x !== false).map(x => (typeof x === 'string' ? senzaTv(conD(x)) : x)));
   return e;
 };
 const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];
@@ -50,6 +50,8 @@ let codice = decodeURIComponent(location.hash.slice(1))
 // più persone sullo stesso telefono (js/telefono/profili.js): questa pagina è nel riquadro di una di loro
 const dentro = self !== top && new URLSearchParams(location.search).has('p');
 let prof = dentro ? new URLSearchParams(location.search).get('p') : '';
+// la serata senza TV (js/telefono/casa.js)
+const SOLO = new URLSearchParams(location.search).has('solo');
 let io = null;
 try {
   io = JSON.parse(localStorage.getItem('giochi-natale-io'));

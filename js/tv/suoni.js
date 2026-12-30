@@ -19,7 +19,7 @@ const audio = () => {
   return ac;
 };
 const beep = (f = 660, d = 0.12, t = 'triangle', v = 0.25, at = 0) => {
-  if (!S.sound) return;
+  if (!S.sound || SOLO) return;
   try {
     audio();
     const o = ac.createOscillator(),
@@ -55,7 +55,7 @@ const rullo = s => {
   for (let t = 0; t < s; t += 0.055) beep(105 + Math.random() * 30, 0.07, 'triangle', 0.1 + (0.3 * t) / s, t);
 };
 const scoppio = (forza = 1.1) => {
-  if (!S.sound) return;
+  if (!S.sound || SOLO) return;
   try {
     botto(audio(), uscita, forza);
   } catch {}
