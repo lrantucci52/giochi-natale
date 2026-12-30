@@ -32,6 +32,9 @@ const Palco = {
   metti(scena, html, fondo = '') {
     Palco.scena = scena;
     Palco.box.dataset.scena = scena;
+    Palco.box.classList.toggle('entrarn', !calm && scena !== 'ruota');
+    clearTimeout(Palco.entrata);
+    Palco.entrata = setTimeout(() => Palco.box.classList.remove('entrarn'), 1700);
     Palco.box.innerHTML = html;
     if (!Palco.fondo) {
       Palco.fondo = document.createElement('div');

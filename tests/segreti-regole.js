@@ -30,7 +30,7 @@ module.exports = () => {
   const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
-    if (!b || PALESI.includes(R.g) || b.type === 'rnP' || b.type === 'ro') return []; // e nel Ruotone ognuno vede quale pacco hanno preso gli altri, nella Roulette le fiches sul tavolo
+    if (!b || PALESI.includes(R.g) || b.type === 'rnP' || b.type === 'rnR' || b.type === 'ro') return []; // e nel Ruotone ognuno vede quale pacco o quale renna hanno preso gli altri, nella Roulette le fiches sul tavolo
     const L = Object.keys(b.v),
       r = [];
     if (b.barre) {

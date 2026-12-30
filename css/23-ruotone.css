@@ -627,8 +627,8 @@ button.rnpacco:not(:disabled):hover .rnscat {
     transform: scale(1.15);
   }
 }
-/* i pacchi cadono sulle mensole appena si entra */
-.palco .rnscat {
+/* i pacchi cadono sulle mensole appena si entra. L'entrata si vede una volta sola (.entrarn): se no riparte ogni volta che la pagina si ridisegna */
+.entrarn .rnscat {
   animation: rncala 0.5s calc(0.25s + var(--i) * 0.035s) cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
 }
 @keyframes rncala {
@@ -672,7 +672,6 @@ button.rnpacco:not(:disabled):hover .rnscat {
   background: linear-gradient(90deg, var(--t), #0000 26%), #ffffff2e;
   color: #fff;
   text-align: left;
-  animation: rnarriva 0.55s calc(0.25s + var(--i) * 0.09s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 button.rncorsia:not(:disabled):hover {
   background: linear-gradient(90deg, var(--t), #0000 60%), #ffffff40;
@@ -711,6 +710,9 @@ button.rncorsia:not(:disabled):hover {
   position: absolute;
   inset: 0;
   transform: scaleX(-1);
+}
+.entrarn .rncorsia {
+  animation: rnarriva 0.55s calc(0.25s + var(--i) * 0.09s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 @keyframes rnarriva {
   from {
@@ -840,6 +842,9 @@ button.rncorsia:not(:disabled):hover {
 .mrenne .rnfila > div {
   animation-duration: 9s;
 }
+.entrarn .rnchiodi {
+  animation: rnspunta 0.6s 0.2s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
 @keyframes rnspunta {
   from {
     opacity: 0;
@@ -852,7 +857,6 @@ button.rncorsia:not(:disabled):hover {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 1%;
-  animation: rnspunta 0.6s 0.2s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
   height: 100%;
   padding: calc(var(--l) * 0.075) calc(var(--l) * 0.045) calc(var(--l) * 0.045);
   border: calc(var(--l) * 0.012) solid;
@@ -1074,6 +1078,8 @@ button.rncorsia:not(:disabled):hover {
   width: calc(var(--l) * 1.08);
   transform: translateY(calc(var(--k) * -3.4%));
   transition: transform 1.4s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.entrarn .rnvolo {
   animation: rnatterra 1.1s 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 @keyframes rnatterra {
