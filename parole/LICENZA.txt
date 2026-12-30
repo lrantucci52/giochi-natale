@@ -1,0 +1,14 @@
+Gli elenchi 4.txt, 5.txt, 6.txt, 7.txt e 8.txt sono le parole che si possono provare in «Indovina la parola»: tutte di fila, in ordine
+alfabetico, senza accenti, solo con le 21 lettere italiane.
+
+Sono ricavati da:
+- Morph-it! 0.4.8, di Marco Baroni ed Eros Zanchetta (http://sslmit.unibo.it/morphit), licenza CC BY-SA 2.0 e LGPL,
+  dai pacchetti npm italian-words-dict e italian-verbs-dict;
+- FrequencyWords, di Hermit Dave (https://github.com/hermitdave/FrequencyWords), contenuti con licenza CC BY-SA 4.0,
+  a sua volta da OpenSubtitles 2018 (http://opus.nlpl.eu/OpenSubtitles2018.php).
+
+Modifiche: unite, tolti gli accenti e le parole rare nei sottotitoli, divise per lunghezza.
+
+Questi cinque elenchi si possono usare, anche per vendere, e modificare con la licenza Creative Commons
+Attribuzione - Condividi allo stesso modo 4.0 Internazionale (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/deed.it
+La licenza vale per questi file, non per il resto del sito.

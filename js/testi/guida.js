@@ -115,6 +115,10 @@ const GUIDA = {
     'La tua squadra sposta la lancetta con il dito: sulla TV si muove in diretta.',
     'TV: Si scopre il bersaglio: 4 punti al centro, poi 3 e 2. Gli altri 1 punto se il lato era giusto.',
   ],
+  lettere: [
+    'Scrivi una parola: verde è al posto giusto, gialla c’è ma va spostata, grigia non c’è.',
+    'TV: Un tentativo a testa, e gli altri aiutano. La tastiera ricorda quali lettere restano.',
+  ],
   mimi: [
     'Uno mima, senza parlare. La parola sta sul suo telefono e su quello di chi controlla.',
     'TV: Finito il tempo si chiede anche dell’ultima parola. Poi tocca all’altra squadra.',

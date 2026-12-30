@@ -1,5 +1,7 @@
 // Icone: Lucide (licenza ISC, vedi lib/LICENSE-lucide.txt)
 const ICO = {
+  delete:
+    '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" /> <path d="m12 9 6 6" /> <path d="m18 9-6 6" />',
   gauge: '<path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" />',
   'arrow-left': '<path d="m12 19-7-7 7-7" /> <path d="M19 12H5" />',
   'arrow-right': '<path d="M5 12h14" /> <path d="m12 5 7 7-7 7" />',

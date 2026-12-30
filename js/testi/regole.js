@@ -1603,3 +1603,43 @@ REGOLE.shottino = {
   ],
   scelte: [],
 };
+REGOLE.lettere = {
+  scopo: 'Trovare la parola nascosta prima di finire i tentativi.',
+  chi: 'Da soli o in quanti siete, con i telefoni o solo con la TV.',
+  parti: [
+    ['Un tentativo', [
+      'Si scrive una parola con le lettere giuste di numero e si preme «Invio».',
+      'Verde: la lettera è al posto giusto.',
+      'Gialla: la lettera c’è, ma in un altro posto.',
+      'Grigia: la lettera non c’è. Anche i tasti prendono lo stesso colore.',
+      'Se scrivete due volte una lettera che c’è una volta sola, se ne colora una sola. L’altra resta grigia.',
+    ]],
+    ['Le parole', [
+      'La parola da trovare è italiana e conosciuta: un nome al singolare, un aggettivo, niente nomi propri. Non ha accenti e non usa J, K, W, X e Y.',
+      'Per provare vale qualsiasi parola italiana, anche al plurale o un verbo coniugato. Gli accenti si lasciano via: «città» si scrive CITTA.',
+      'Se il sito non conosce una parola che esiste, inviatela di nuovo: la accetta.',
+      'Una parola rifiutata non consuma il tentativo.',
+    ]],
+    ['Tutti insieme', [
+      'A ogni tentativo tocca a uno. Scrive dal suo telefono, e gli altri possono suggerire.',
+      'Per chi non ha il telefono si scrive sulla TV, o dal telefono di chi comanda.',
+      'Con i tre puntini fate scrivere un altro, o chiudete e scoprite la parola.',
+    ]],
+    ['Ognuno per sé', [
+      'Tutti cercano la stessa parola, ognuno sul suo telefono. La TV fa vedere solo i colori, non le lettere.',
+      'Quando ha finito più di metà di voi, agli altri restano 2 minuti.',
+      'Chi non ha il telefono gioca in coppia con chi ce l’ha.',
+    ]],
+    ['Punti', [
+      'È per divertirsi: la classifica della serata non cambia.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Quante lettere', s: 'Più la parola è lunga, più indizi dà ogni tentativo.', o: [['4'], ['5'], ['6'], ['7'], ['8']] },
+    { t: 'Come si gioca', o: [['Tutti insieme', 'una parola sola sulla TV, un tentativo a testa'], ['Ognuno per sé', 'la stessa parola, ognuno sul suo telefono']] },
+    { t: 'Tentativi', s: 'Di solito sono 6.', o: [['5'], ['6'], ['8']] },
+    { t: 'Indizi', o: [['Liberi', 'si può provare qualsiasi parola'], ['Obbligatori', 'le lettere verdi restano al loro posto e le gialle vanno usate, in ogni tentativo dopo']] },
+  ],
+  nostre: ['La lunghezza a scelta, il gioco tutti insieme e gli ultimi 2 minuti in «Ognuno per sé».'],
+  fonte: ['Wordle, le regole', 'https://en.wikipedia.org/wiki/Wordle'],
+};
