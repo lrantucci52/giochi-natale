@@ -439,6 +439,13 @@ img.tvllegno {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* la riga che avvisa se cade il collegamento prende posto solo quando serve: qui ogni punto va al tavoliere */
+.tvltel.libero ~ #rete:empty {
+  display: none;
+}
+.tvltel.libero {
+  padding-bottom: 0;
+}
 .tvlcampo {
   touch-action: pan-y;
 }

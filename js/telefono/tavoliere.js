@@ -195,8 +195,10 @@ const Mossa = {
 setInterval(Mossa.batti, 250);
 V.tavoliere = s => {
   const M = Mossa;
+  // chi comanda ha in fondo la sua barra: agli altri quello spazio va al tavoliere
+  const libero = !Vai.serve(s).length;
   M.apri(s);
-  m.className = `tvltel ${s.o ? 'tocca' : ''}`;
+  m.className = `tvltel ${libero ? 'libero' : ''} ${s.o ? 'tocca' : ''}`;
   M.e = el('div', { class: 'tvlcampo' });
   M.eventi(M.e);
   M.rifai();
@@ -243,7 +245,7 @@ V.tavoliere = s => {
     });
   const nota = s.pp ? `${s.pp} propone la patta.` : s.pa ? 'Patta proposta: aspetta la risposta.' : s.s;
   // il tavoliere è grande quanto si può senza dover scorrere
-  const alto = innerHeight - 278 - (nota ? 36 : 0) - (b.length ? 68 : 0) - (Vai.serve(s).length ? 76 : 0);
+  const alto = innerHeight - (libero ? 240 : 354) - (nota ? 36 : 0) - (b.length ? 68 : 0);
   m.style.setProperty(
     '--tvl',
     `${Math.floor(Math.max(200, Math.min(innerWidth - 20, 620, s.tg === 'forza4' ? alto / 0.8669 : alto)))}px`,
