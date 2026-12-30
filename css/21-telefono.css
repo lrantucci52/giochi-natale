@@ -823,6 +823,7 @@ h1.dom {
   box-shadow: inset 0 -5px 0 #00000038;
   color: #fff;
   min-height: 78px;
+  min-height: max(74px, min(11.5vh, 104px));
   padding-bottom: 16px;
   font-family: var(--titoli);
   font-weight: 800;

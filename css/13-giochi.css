@@ -1118,7 +1118,7 @@ dialog .carta {
 }
 /* quattro risposte (Trivia) */
 .domanda {
-  max-width: 34em;
+  max-width: 30em;
 }
 .quattro {
   display: grid;
@@ -1155,6 +1155,11 @@ dialog .carta {
 }
 .quattro.ris > div:not(.giusta) {
   opacity: 0.36;
+}
+/* con l’esito sotto servono spiegazione, nomi e «Avanti»: le risposte si abbassano un po’ tutte insieme */
+.quattro.ris > div {
+  min-height: 5rem;
+  padding-block: 0.6rem 0.9rem;
 }
 .quattro .giusta {
   box-shadow:

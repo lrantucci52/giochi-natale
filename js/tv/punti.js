@@ -93,7 +93,7 @@ const righeP = L =>
         .filter(Boolean)
         .map(p => rigaP(p))
         .join('')
-    : L.map(p => rigaP(p, 1 + S.people.filter(x => x.pts > p.pts).length)).join('');
+    : L.map(p => rigaP(p, S.people.some(x => x.pts > 0) ? 1 + S.people.filter(x => x.pts > p.pts).length : '')).join('');
 
 // le squadre: somma dei punti di chi ne fa parte; se non sono in numero uguale si vede anche quanto fa a testa
 const righeS = () => {
@@ -117,12 +117,12 @@ Object.assign(VIEW, {
       testa = !ritocco && m > 0 && w.length < 4 ? w : [], // chi è in testa sta in grande; in tanti alla pari restano nell’elenco
       resto = L.filter(p => !testa.includes(p)),
       squadre = S.teams.length ? righeS() : '';
-    return `<div class="punteggi"><div>${
+    return `<div class="punteggi ${resto.length > (ritocco ? 9 : 18) ? 'tanti' : ''}"><div>${
       testa.length
-        ? `<div class="capolista n${testa.length}"><span class="volti">${testa.map(p => av(p.id)).join('')}</span><span class="pnome">In testa<b>${testa.map(p => `<span>${esc(p.name)}</span>`).join('')}</b></span><strong>${m}</strong></div>`
+        ? `<div class="capolista n${testa.length}"><span class="volti">${testa.map(p => av(p.id)).join('')}</span><span class="pnome">In testa<b>${NN(testa.map(p => p.id))}</b></span><strong>${m}</strong></div>`
         : `<h2>${ritocco ? 'Correggi i punti' : m < 1 ? 'Ancora tutto da giocare' : `In ${w.length} in testa con ${punti(m)}`}</h2>`
     }${ritocco ? '<p class="mu">Tocca più o meno, oppure scrivi il numero giusto. Ogni correzione resta in «Ultimi punti» e si può annullare.</p>' : ''}<div class="row l">${ritocco ? btn('ritocca', ico('check') + 'Fatto', 'pri') : btn('ritocca', 'Correggi i punti', 'sm') + btn('fine', ico('crown') + 'Chiudi la serata', 'sm')}</div>${
-      squadre ? `<h3>Squadre<small>La somma dei punti di chi ne fa parte</small></h3>${squadre}` : ''
+      squadre ? `<h3>Squadre<small>La somma dei punti di chi ne fa parte</small></h3><div>${squadre}</div>` : ''
     }${
       S.log.length
         ? `<h3>Ultimi punti</h3><div class="lista">${S.log
@@ -134,7 +134,7 @@ Object.assign(VIEW, {
             .slice(0, 5)
             .join('')}</div>`
         : ''
-    }</div><div class="righe ${resto.length > 18 ? 'tre' : resto.length > 9 ? 'due' : ''}">${righeP(resto)}</div></div>`;
+    }</div><div class="righe ${resto.length > 18 && !ritocco ? 'in3' : resto.length > 9 ? 'in2' : ''}">${righeP(resto)}</div></div>`;
   },
 });
 

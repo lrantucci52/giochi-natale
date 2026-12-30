@@ -470,10 +470,10 @@
 }
 .capolista {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0 1.2rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.7rem 1.2rem;
   align-items: center;
-  padding: 1.5rem 1.6rem 2rem;
+  padding: 1.3rem 1.6rem 1.9rem;
   border-radius: var(--r-l);
   background: var(--pri);
   color: var(--supri);
@@ -487,6 +487,8 @@
   margin-left: -0.7em;
 }
 .capolista .pnome {
+  grid-row: 2;
+  grid-column: 1 / -1;
   font-size: max(15px, 1.15rem);
   font-weight: 600;
 }
@@ -494,13 +496,11 @@
   display: block;
   font-family: var(--titoli);
   font-weight: 800;
-  font-size: 2.9rem;
+  font-size: 3.3rem;
   letter-spacing: -0.01em;
   line-height: 1;
   overflow-wrap: anywhere;
-}
-.capolista .pnome b span {
-  display: block;
+  hyphens: auto;
 }
 .capolista strong {
   font-family: var(--titoli);
@@ -514,21 +514,28 @@
   font-size: 2rem;
 }
 .capolista.n2 .pnome b {
-  font-size: 2.2rem;
+  font-size: 2.7rem;
 }
 .capolista.n3 .pnome b {
-  font-size: 1.7rem;
+  font-size: 2.2rem;
 }
-.righe:not(.due):not(.tre) .rp {
+.righe:not(.in2):not(.in3) .rp {
   min-height: 4rem;
 }
-.righe.due {
+.righe.in2 {
   columns: 2;
   column-gap: 2rem;
 }
-.righe.tre {
+.righe.in3 {
   columns: 3;
   column-gap: 1.4rem;
+}
+.punteggi.tanti {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+}
+.righe .pnome {
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
 }
 .rp {
   break-inside: avoid;
@@ -574,7 +581,8 @@
   font-size: max(13px, 0.85rem);
 }
 .rp input {
-  width: 5rem;
+  width: 4.4rem;
+  padding-inline: 0.3rem;
   text-align: center;
   appearance: textfield;
 }
@@ -589,28 +597,28 @@
   border-radius: 0.25rem;
   background: var(--h);
 }
-.righe.tre .rp {
+.righe.in3 .rp {
   min-height: 2.9rem;
   gap: 0.5rem;
   font-size: 1.1rem;
 }
-.righe.tre .rp i {
+.righe.in3 .rp i {
   font-size: 1.2rem;
 }
-.righe.tre .rp b {
+.righe.in3 .rp b {
   font-size: 1.6rem;
 }
 @media (max-width: 1000px) {
-  .punteggi {
+  .punteggi[class] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .righe.tre {
+  .righe.in3 {
     columns: 2;
   }
 }
 @media (max-width: 640px) {
-  .righe.due,
-  .righe.tre {
+  .righe.in2,
+  .righe.in3 {
     columns: 1;
   }
   .capolista strong {
