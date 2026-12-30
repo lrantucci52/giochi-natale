@@ -14,8 +14,7 @@
   }
   /* la figura riempie lo spazio che resta senza deformarsi */
   @media (min-width: 1000px) and (min-height: 501px) {
-    .grandi .tile .disegno,
-    .prima > div > img {
+    .grandi .tile .disegno {
       contain: none;
       height: 0;
       min-height: 100%;

@@ -599,6 +599,7 @@ G.uno = {
   n: 'Uno',
   min: 2,
   prep: 1,
+  prepT: () => dopoT('uno'),
   telefoni: 1,
   sub: 'Colori e numeri',
   cerca: 'carte colori numeri jolly pesca due pesca quattro salta',

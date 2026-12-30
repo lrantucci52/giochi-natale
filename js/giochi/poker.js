@@ -808,6 +808,7 @@ G.poker = {
   n: 'Poker',
   min: 2,
   prep: 1,
+  prepT: () => dopoT('poker'),
   telefoni: 1,
   sub: 'Texas Hold’em',
   cerca: 'carte fiches texas holdem hold em all in piatto bui scala reale colore full',

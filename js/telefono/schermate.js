@@ -427,7 +427,7 @@ const V = {
     // chi comanda è nella pagina dei giochi: niente saluto, si sceglie subito
     if (s.cm?.ce != null && !s.chi && !s.ruolo && !s.rientra && !s.ann)
       return [el('h1', {}, 'A che si gioca?'), ...pulsanti(s), s.re ? reazioni() : null, comandi(s)];
-    m.className = 'c';
+    m.className = `c ${s.cm?.pr ? 'poco' : ''}`; // chi comanda ha le scelte sotto: la figura si fa piccola
     // fuori dai giochi c’è la propria faccia, grande
     const mia = !s.g && s.me && av(s.me.n, s.me.id, s.me.av);
     if (mia) mia.classList.add('ciao');

@@ -1855,6 +1855,10 @@ main:not(.c) > .disegno {
   height: auto;
   margin-inline: auto;
 }
+.c.poco > .disegno {
+  width: 116px;
+  margin-bottom: -8px;
+}
 .k .icona {
   grid-row: 1 / 3;
   width: 40px;

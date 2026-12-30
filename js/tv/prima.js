@@ -1,6 +1,7 @@
 // La pagina prima di ogni gioco: come si gioca, le scelte (punti, difficoltà, tono, quelle del gioco) e «Avvia partita».
 // Le scelte stanno solo qui: a partita iniziata non si toccano più. Un gioco aggiunge le sue con opz: () => [[titolo, spiegazione, comandi]];
-// (un quarto pezzo va sotto, a tutta larghezza); parola: 1 se ha una parola segreta (js/tv/segreti.js), prep: 1 se dopo ha una sua pagina di preparazione.
+// (un quarto pezzo va sotto, a tutta larghezza); parola: 1 se ha una parola segreta (js/tv/segreti.js), prep: 1 se dopo ha una sua pagina di preparazione,
+// prepT che cosa scrivere sul tasto che ci porta.
 const apri = g => {
   rientrano();
   preparaGente(g);
@@ -133,7 +134,7 @@ const primaView = R => {
     qrQui = S.net && !anyTel() && (senzaTel || o.telefoni),
     capitani = capiVa(R.g),
     sq = (o.sqPuo || capitani) && pronte();
-  return `<div class="prima" style="--g:${o.c}"><div>${o.testata?.() || figura(R.g)}<h2>Come si gioca</h2><ol>${o.how
+  return `<div class="prima" style="--g:${o.c};--cop:${Tinte.copertina(o.c)};--bordo:${Tinte.bordo(o.c)}"><div class="copertina">${o.testata?.() || figura(R.g)}<h2>Come si gioca</h2><ol>${o.how
     .slice(0, 3)
     .map(x => `<li>${conTempo(R.g, x)}</li>`)
     .join(
@@ -160,7 +161,7 @@ const primaView = R => {
       ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? 'Serve almeno un telefono' : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? `${perche(R)}. Ne basta uno, ve lo passate. ` : ''}Inquadrate il codice. ${codice()}</span></p></div>`
       : ''
   }${
-    senzaTel ? '' : btn('avvia', o.teams ? 'Avanti: le squadre' : o.prep ? 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')
+    senzaTel ? '' : btn('avvia', o.teams ? 'Avanti: le squadre' : o.prep ? o.prepT?.() || 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')
   }</div></div>`;
 };
 

@@ -76,7 +76,7 @@ js/tv/                 la TV
   pagine telefoni comandi disegno avvio
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
 js/telefono/           il telefono (mano: le carte in mano; aiuto-carte: valori e regole in breve): base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
-lib/ font/ icone/      qrcode-generator, carattere Inter, icona (con le licenze, anche delle figure di Lupus da game-icons.net)
+lib/ font/ icone/      qrcode-generator, caratteri Inter (testi) e Archivo stretto (titoli), icona (con le licenze, anche delle figure di Lupus da game-icons.net)
 tests/                 le prove
 ```
 
@@ -88,9 +88,16 @@ il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/f
 Se ha dei punti dentro la partita (`R.pt`) si correggono già da «Correggi la partita»; per il resto (pedine, caselle) servono `corr` e `corrFa`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 
-**Uguale in tutti i giochi:** un pulsante rosso per andare avanti e al massimo un'alternativa accanto; quello che serve di rado sta dietro i tre
+**Uguale in tutti i giochi:** un pulsante d’oro per andare avanti e al massimo un'alternativa accanto; quello che serve di rado sta dietro i tre
 puntini (`altro()`), la pausa è un tasto tondo. Il tempo si sceglie nella pagina prima (`tempi`), le frasi si possono inventare (`vostre`),
 i passo si scelgono (`passiOpz`), i giochi a risposte singole possono far rispondere solo i capitani (`squadre: n`, il minimo di squadre).
+
+## Grafica
+
+Ogni gioco è una scatola del suo colore (`c` del gioco). Fuori dai giochi la stanza è color vino, dentro prende il colore del gioco: sfondo, riquadri
+e scritte tenui li calcola `js/comune/tinte.js`, uguali su TV e telefoni, in chiaro e in scuro (`node tests/tinte.js` controlla che si leggano tutti).
+Titoli, nomi, domande e numeri grandi usano `var(--titoli)`; il testo da leggere `var(--font)`. Quello che si tocca per andare avanti è oro (`.pri`),
+con lo spessore sotto come le caselle dell’oca. Niente sfumature, vetri sfocati o aloni: pesano sulle TV vecchie.
 
 ## Come si parlano TV e telefoni
 
@@ -117,6 +124,7 @@ Servono Node e, la prima volta, `npm install` e `npx playwright install chromium
 ```
 node tests/costruisci.js                     dopo ogni modifica: rifà i file in pronti/
 node tests/struttura.js                      pochi secondi: file pronti aggiornati, errori di scrittura, testi
+node tests/tinte.js                          un attimo: le scritte si leggono sul colore di ogni gioco
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;

@@ -427,6 +427,7 @@ G.burraco = {
   n: 'Burraco',
   min: 2,
   prep: 1,
+  prepT: () => dopoT('burraco', G.burraco.quanti() > 3),
   telefoni: 1,
   sub: 'Scale, gruppi e pozzetti',
   cerca: 'carte francesi pinella jolly pozzetto matta scala canasta ramino monte tallone',

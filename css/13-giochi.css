@@ -999,8 +999,22 @@
   color: var(--mu);
 }
 .scelte .opt b {
-  font-size: 1.7rem;
+  font-family: var(--titoli);
+  font-weight: 800;
+  font-size: 2.2rem;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
   color: var(--tx);
+}
+.scelte .opt {
+  border-radius: var(--r-l);
+  box-shadow: inset 0 -0.5rem 0 #00000024;
+}
+.scelte .opt.oro {
+  --tx: var(--supri);
+  background: var(--pri);
+  box-shadow: inset 0 -0.5rem 0 var(--prib);
+  color: #5b3c00;
 }
 .scelte .icona {
   width: 4.4rem;
@@ -1012,9 +1026,9 @@
   height: 2.4rem;
 }
 .scelte .opt > img {
-  height: 9rem;
+  height: 11rem;
   width: auto;
-  margin: -0.4rem 0 0.6rem -0.6rem;
+  margin: -1.2rem 0 0 -1rem;
 }
 /* Lupus: spiegazione dei ruoli, conteggio dei voti */
 .storia {
