@@ -234,7 +234,13 @@ body.rulsala.rulrossa::before,
     min-height: 60px;
   }
 }
+body:has(.mrul.bum)::before {
+  display: none;
+}
 body:has(.mrul.bum) {
+  --card: #0004;
+  --glass: #5c070d;
+  --tx: #fff;
   --bg: #8f1319;
   --mu: #ffe1e1;
   color: #fff;

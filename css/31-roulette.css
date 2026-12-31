@@ -14,11 +14,11 @@ body:has(main.rom) {
     fixed;
   color: #fff;
 }
-/* il faro del tema chiaro qui non batte: la sala ha la sua luce */
-[data-theme="light"] body.rosala::before {
+/* il faro delle altre pagine qui non batte: la sala ha la sua luce */
+body.rosala::before {
   display: none;
 }
-[data-theme="light"] body:has(main.rom)::before {
+body:has(main.rom)::before {
   display: none;
 }
 .rog {

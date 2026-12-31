@@ -699,6 +699,7 @@
 }
 .partita:has(.boom) {
   --bg: #b3121b;
+  --glass: #7d0a12;
   --card: #ffffff26;
   --fill: #ffffff2e;
   --mu: #ffe1e1;

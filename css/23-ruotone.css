@@ -1494,7 +1494,7 @@ body:has(.nelbonus) {
   color: #fff;
   color-scheme: dark;
 }
-[data-theme="light"] body:has(.nelbonus)::before {
+body:has(.nelbonus)::before {
   display: none;
 }
 body:has(.verdern) {

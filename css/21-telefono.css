@@ -640,8 +640,14 @@ main.c > .reaz:last-child {
     transform: scale(1.03);
   }
 }
+body:has(.boom)::before {
+  display: none;
+}
 body:has(.boom) {
   --bg: #b3121b;
+  --card: #7d0a12;
+  --glass: #7d0a12;
+  --tx: #fff;
   --mu: #ffe1e1;
   color: #fff;
 }
