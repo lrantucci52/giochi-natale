@@ -18,6 +18,10 @@
   right: 0;
   bottom: 0;
 }
+/* qui sotto c'è il pulsante grande: si stringe un poco, se no la pagina esce di un filo */
+.binari.s-ris {
+  gap: 0.45rem;
+}
 .bintop {
   width: 100%;
   display: flex;
@@ -50,10 +54,15 @@
 .binfase {
   flex: 1;
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-family: var(--insegna);
+  font-size: 1.75rem;
   line-height: 1.15;
+  color: var(--titC);
+  text-shadow: var(--titS);
   text-align: center;
+}
+.binfase b {
+  font-weight: inherit;
 }
 /* mentre il treno corre non ci sono tasti: il loro posto resta, così la pagina non si sposta */
 .binpausa {

@@ -200,7 +200,7 @@
   width: auto;
 }
 .bzfila.stretta li {
-  max-width: 19rem;
+  max-width: 23rem;
 }
 .bzfila li {
   display: flex;
@@ -212,6 +212,9 @@
   background: var(--card);
   color: var(--tx);
   font-size: clamp(16px, 1.35rem, 60px);
+  box-shadow:
+    0 0 0 var(--tratto, 3px) var(--ink, #1d1545),
+    0 calc(var(--tratto, 3px) + 0.12rem) 0 var(--ink, #1d1545);
 }
 .bzfila b {
   min-width: 1.2em;
@@ -237,7 +240,6 @@
 .bzfila .ora {
   background: #ffc52e;
   color: #2b1600;
-  box-shadow: 0 0 0 0.2rem var(--ink, #1d1545);
 }
 .bzfila .no {
   opacity: 0.55;

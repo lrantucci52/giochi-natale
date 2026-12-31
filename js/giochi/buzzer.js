@@ -98,7 +98,7 @@ G.buzzer = {
         btn('buzX', 'Finiamo qui', 'sm'),
       );
     if (R.s === 'ok')
-      return `${mid(`Punto a <b>${N(R.vince)}</b>`)}${Buzzer.fila(R, 6)}${graduatoria(R, 12, { [R.vince]: 1 })}${row(btn('buzN', 'Prossima domanda', 'pri'), piu)}`;
+      return `${big(`Punto a ${N(R.vince)}`, 'l')}${Buzzer.fila(R, 3, true)}${graduatoria(R, 12, { [R.vince]: 1 })}${row(btn('buzN', 'Prossima domanda', 'pri'), piu)}`;
     if (x) {
       const poi = Buzzer.coda(R)[0];
       return `${chi}<div class="bzprimo">${volto(x.id)}${mid(z.i ? 'Adesso tocca a te!' : 'Hai premuto per primo: rispondi!')}</div>${Buzzer.fila(R)}${row(btn('buzG', 'Giusta', 'ok', 1), btn('buzG', poi ? `Sbagliata, tocca a ${N(poi.id)}` : 'Sbagliata', '', 0), piu)}`;
