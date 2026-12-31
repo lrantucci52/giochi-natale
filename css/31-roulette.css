@@ -3,6 +3,7 @@ body.rosala,
 body:has(main.rom) {
   --bg: #06281b;
   --card: #0005;
+  --glass: #0d3d2a;
   --c2: #0007;
   --tx: #fff;
   --mu: #ffffffc2;
@@ -12,6 +13,13 @@ body:has(main.rom) {
   background: radial-gradient(ellipse at 40% 30%, #14724c, #0a4a31 45%, #042016)
     fixed;
   color: #fff;
+}
+/* il faro del tema chiaro qui non batte: la sala ha la sua luce */
+[data-theme="light"] body.rosala::before {
+  display: none;
+}
+[data-theme="light"] body:has(main.rom)::before {
+  display: none;
 }
 .rog {
   --l: min(80vh, 42vw); /* il lato della ruota */

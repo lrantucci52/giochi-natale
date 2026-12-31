@@ -15,7 +15,8 @@
   --gb: #ffffff1f;
   --yw: #ffd60a;
 }
-.rulsala::before {
+body.rulsala::before,
+[data-theme="light"] body.rulsala::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -32,7 +33,8 @@
   --bg: #6d0f14;
   --mu: #ffd9d4;
 }
-.rulsala.rulrossa::before {
+body.rulsala.rulrossa::before,
+[data-theme="light"] body.rulsala.rulrossa::before {
   background: radial-gradient(
     ellipse 60% 70% at 32% 42%,
     #ff6a3d,
@@ -131,7 +133,8 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .rulsala::before {
+  body.rulsala::before,
+  [data-theme="light"] body.rulsala::before {
     background: radial-gradient(
       ellipse 90% 45% at 50% 32%,
       #7a4a31,

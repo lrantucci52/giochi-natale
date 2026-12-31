@@ -192,6 +192,7 @@
 /* I bonus: la ruota sparisce e si entra in un altro posto. Dietro a tutta la pagina c'è il mondo (.rnfondo), davanti il gioco. */
 body.rnbonus {
   --bg: #0b0b0f;
+  --glass: #1c1c22;
   --ac: #ffb3ad;
   --card: #0007;
   --c2: #0009;
@@ -1481,6 +1482,7 @@ button.rnriga:hover {
 /* telefono: nei bonus prende gli stessi colori della TV */
 body:has(.nelbonus) {
   --bg: #1b0609;
+  --glass: #5a0f18;
   --ac: #ffb3ad;
   --card: #0006;
   --c2: #0008;
@@ -1491,6 +1493,9 @@ body:has(.nelbonus) {
     fixed;
   color: #fff;
   color-scheme: dark;
+}
+[data-theme="light"] body:has(.nelbonus)::before {
+  display: none;
 }
 body:has(.verdern) {
   --bg: #03160f;

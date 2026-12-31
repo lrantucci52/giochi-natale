@@ -11,7 +11,7 @@
   color: var(--ac);
 }
 .clock.conta {
-  font-size: clamp(110px, 16rem, 560px);
+  font-size: clamp(90px, min(16rem, 25vh), 560px);
 }
 /* tre, due, uno: un disco che batte ogni secondo */
 .clock.conta {
@@ -39,7 +39,7 @@
   }
 }
 .lettera ~ .clock.conta {
-  font-size: clamp(90px, 11rem, 400px);
+  font-size: clamp(80px, min(11rem, 18vh), 400px);
 }
 .tempo {
   display: grid;

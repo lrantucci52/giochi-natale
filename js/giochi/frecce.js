@@ -317,7 +317,9 @@ const freFineV = R => {
                 ? punti(R.pt[L[0]])
                 : 'Partita chiusa',
           )
-      : big(`${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)
+      : L.length < 5 && R.vince.length < 3
+        ? vincitori(R.vince)
+        : big(`${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)
   }${tabella}${sorsoView(R, freUltimi(R))}${again(uno ? 'Un’altra partita' : 'Altra partita')}`;
 };
 

@@ -123,7 +123,7 @@
 @keyframes timbra {
   from {
     opacity: 0;
-    transform: rotate(-2deg) scale(2.6);
+    transform: rotate(-2deg) scale(1.6);
   }
 }
 .articolo {

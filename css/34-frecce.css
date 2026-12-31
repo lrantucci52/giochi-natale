@@ -2,31 +2,32 @@
    Gli spazi tra le colonne sono quelli di grid: i browser delle TV fino al 2020 non li sanno fare con flex */
 .fresala {
   color-scheme: dark;
-  --bg: #0c100f;
-  --card: #171d1b;
-  --c2: #232b28;
-  --c3: #47524e;
+  --bg: #04291a;
+  --card: #0a3d27;
+  --c2: #0f4c32;
+  --c3: #4f8a6d;
   --fill: #ffffff1f;
   --sep: #ffffff24;
   --tx: #fff;
-  --mu: #aab8b2;
-  --ac: #ff8a7d;
+  --mu: #b4d3c3;
+  --ac: #ff9d92;
   --acf: #c8272d;
-  --glass: #18201dd9;
+  --glass: #0a3d27;
   background: var(--bg);
   color: var(--tx);
 }
-/* la lampada sopra il bersaglio */
-.fresala::before {
+/* la parete del locale, con la lampada puntata sul bersaglio */
+body.fresala::before,
+[data-theme="light"] body.fresala::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   background: radial-gradient(
-    ellipse 46% 74% at 29% 46%,
-    #4d6057,
-    #202b27 52%,
-    #0c100f 100%
+    ellipse 62% 92% at 29% 42%,
+    #1b8c5c,
+    #0c5a39 46%,
+    #04291a 100%
   );
 }
 .fre {
@@ -57,9 +58,13 @@
 }
 .frepedana .frebers {
   border-radius: 50%;
+  background: #0b0a0d;
+  /* il bordo ha uno spessore, e l'ombra cade sulla parete */
   box-shadow:
-    0 1.4rem 2.6rem #000000a6,
-    0 0.3rem 0.6rem #0009;
+    0 0.5rem 0 #060507,
+    0 0 0 0.12rem #3a3a3e,
+    0.8rem 2.4rem 3rem #000a,
+    0.3rem 1rem 1rem #0008;
 }
 /* le freccette arrivano da fuori del bersaglio: la tela è più grande, ma si ferma prima del bordo della pagina */
 .frearia {
@@ -261,14 +266,15 @@
 .frenum {
   margin: 0;
   min-width: 2.85ch;
-  font-size: max(64px, 9.5rem);
-  font-weight: 700;
+  font-family: var(--titoli);
+  font-size: max(64px, 10rem);
+  font-weight: 800;
   line-height: 0.86;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .frenum.sb {
-  color: #ff8a7d;
+  color: var(--ac);
 }
 .freslot {
   display: grid;
@@ -285,11 +291,24 @@
   font-size: max(18px, 1.75rem);
   font-variant-numeric: tabular-nums;
 }
+/* quello che si è preso: una targhetta color sisal, come gli spicchi */
+.freslot > .su,
+.fredette .su {
+  background: #f3e6c4;
+  color: #17150f;
+  font-family: var(--titoli);
+  font-weight: 800;
+}
 .freslot > .su {
-  background: #ffffff2b;
+  font-size: max(20px, 2.1rem);
+  box-shadow:
+    0 0.35rem 0 #b39c66,
+    0 0.7rem 1rem #0006;
 }
 .freslot > .zero {
+  background: #ffffff24;
   color: var(--mu);
+  box-shadow: none;
 }
 .freslot > .ora {
   box-shadow: inset 0 0 0 0.18rem #fff;
@@ -309,7 +328,7 @@
   color: var(--mu);
 }
 .fredice.sb {
-  color: #ff8a7d;
+  color: var(--ac);
   font-weight: 600;
 }
 .fredx .frechiudi {
@@ -399,6 +418,26 @@
   height: 1.3rem;
   border-radius: 50%;
   background: var(--h);
+}
+/* i punti si segnano sulla lavagna, con la cornice di legno */
+.frelista,
+.frelav {
+  box-sizing: border-box;
+  padding: 0.5rem 1.3rem;
+  border: 0.55rem solid #7d4c26;
+  border-radius: 0.7rem;
+  background: #1c211f;
+  box-shadow:
+    inset 0 0 0 0.12rem #3d210d,
+    inset 0 0.5rem 1rem #0009,
+    0 0.35rem 0 #4a2a12,
+    0 1.1rem 1.6rem #0007;
+  --mu: #aab8b2;
+  --c3: #56625d;
+}
+.frelista > div:last-child,
+.frelav > div:last-child {
+  border-bottom-color: transparent;
 }
 /* la lavagna del Cricket */
 .frelav {
@@ -530,6 +569,9 @@
 .frefine .primo {
   border-bottom-color: #ffd60a;
 }
+.fresala .vincitori .coppa {
+  width: min(13rem, 21vh);
+}
 .frefine.tanti {
   grid-template-rows: repeat(var(--r), auto);
   grid-auto-flow: column;
@@ -562,12 +604,13 @@
     left: calc(100% + 0.55rem);
     width: 1.1rem;
   }
-  .fresala::before {
+  body.fresala::before,
+  [data-theme="light"] body.fresala::before {
     background: radial-gradient(
-      ellipse 90% 46% at 50% 32%,
-      #4d6057,
-      #202b27 52%,
-      #0c100f 100%
+      ellipse 100% 52% at 50% 32%,
+      #1b8c5c,
+      #0c5a39 50%,
+      #04291a 100%
     );
   }
   .fredx {
@@ -621,7 +664,10 @@
   height: 32px;
   border-radius: 9px;
   background: var(--fill);
-  font-size: 16px;
+  font-size: 18px;
+}
+.fredette .su {
+  box-shadow: 0 3px 0 #b39c66;
 }
 .fredette .ora {
   box-shadow: inset 0 0 0 2px var(--tx);
@@ -656,6 +702,14 @@
   left: 0;
   width: 100%;
   height: 100%;
+}
+.frebordo canvas:first-child {
+  border-radius: 50%;
+  background: #0b0a0d;
+  box-shadow:
+    0 6px 0 #060507,
+    0 0 0 1.5px #3a3a3e,
+    6px 22px 28px #0008;
 }
 .frebordo .fresopra {
   top: -12%;
@@ -692,7 +746,8 @@
   align-self: end;
   margin: 0 0 10px;
   min-height: 1.35em;
-  color: var(--mu);
+  font-size: 19px;
+  font-weight: 600;
 }
 .fretira {
   width: 100%;
