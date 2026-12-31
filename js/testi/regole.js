@@ -1768,6 +1768,60 @@ REGOLE.scacchi = {
   nostre: ['In torneo la patta per posizione tornata tre volte, o per 50 mosse, va chiesta. Qui scatta da sola.'],
   fonte: ['Regolamento degli scacchi FIDE 2023, Federazione Scacchistica Italiana', 'https://www.federscacchi.com/fsi/phocadownload/Regolamenti/Regolamento_del_gioco_degli_scacchi/d20230109154337_laws2023-ita-finale.pdf'],
 };
+REGOLE.frecce = {
+  scopo: 'Tirare tre freccette a turno e chiudere prima degli altri, o fare più punti.',
+  chi: 'Da soli o in quanti siete, ognuno per sé o a squadre.',
+  parti: [
+    ['Il lancio', [
+      'Tre freccette a turno. Sul telefono sposti il mirino sul bersaglio, poi strisci la freccetta in su.',
+      'Dritta e decisa va dove miri. Piano scende, troppo forte sale, storta va di lato.',
+      'Chi non ha il telefono tira dalla TV: il mirino scorre, si ferma prima di lato e poi in altezza.',
+      'Vale il punto dove si vede la punta. Fuori dai numeri è zero, e la freccetta non si ritira.',
+    ]],
+    ['Il bersaglio', [
+      'Ogni spicchio vale il suo numero. L’anello stretto fuori vale doppio, quello in mezzo triplo.',
+      'Il centro rosso vale 50 e conta come un doppio. Il verde intorno vale 25.',
+      'Il massimo con tre freccette è 180: tre volte il triplo 20.',
+    ]],
+    ['Veloce', [
+      'Si sommano tutti i punti. Finiti i turni vince chi ne ha di più.',
+      'Se sono pari in testa, tirano un altro turno solo loro, finché uno è avanti.',
+    ]],
+    ['301 e 501', [
+      'Si parte da 301 o da 501 e si toglie quello che si fa. Vince chi arriva per primo a zero esatto.',
+      'L’ultima freccetta deve finire in un doppio o nel centro rosso.',
+      'Sballi se vai sotto zero, se resta 1 o se arrivi a zero senza un doppio. Il turno finisce e torni ai punti che avevi prima di tirarlo.',
+      'Quando si può chiudere con le freccette rimaste, sulla TV e sul telefono c’è scritto come.',
+    ]],
+    ['Cricket', [
+      'Contano solo i numeri dal 15 al 20 e il centro. Uno spicchio dà un segno, il doppio due, il triplo tre. Il centro verde ne dà uno, il rosso due.',
+      'Con tre segni il numero è chiuso, ed è tuo. I segni in più valgono punti, quanto il numero, finché c’è un altro che non l’ha chiuso.',
+      'Vince chi ha chiuso tutto e ha almeno i punti di chi ne ha di più. Se è dietro continua a tirare.',
+    ]],
+    ['A squadre', [
+      'I punti sono della squadra. A ogni turno tira uno diverso, a giro.',
+    ]],
+    ['Chi comincia', [
+      'L’ordine è a caso. Se si gioca al meglio di 3 o di 5, ogni partita la comincia il prossimo.',
+    ]],
+    ['Punti', [
+      '3 punti in classifica a chi vince, a testa se è una squadra. Da soli non se ne danno.',
+      'Dai tre puntini si può chiudere prima: vince chi è avanti in quel momento.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Partita', o: [['Veloce', 'pochi turni a testa, vince chi fa più punti'], ['301', 'da 301 a zero'], ['501', 'da 501 a zero, la partita dei campionati'], ['Cricket', 'si chiudono i numeri dal 20 al 15 e il centro']] },
+    { t: 'Chi gioca', o: [['Ognuno per sé', 'uno contro tutti'], ['A squadre', 'da quattro persone in su, tira uno alla volta']] },
+    { t: 'Mira', s: 'Quanto il lancio perdona, uguale per tutti.', o: [['Facile', 'perdona quasi tutto'], ['Normale', 'il mirino trema un poco'], ['Difficile', 'serve la mano ferma e il lancio dritto']] },
+    { t: 'Turni a testa', s: 'Solo in Veloce.', o: [['3', 'nove freccette'], ['5', 'quindici freccette'], ['8', 'ventiquattro freccette']] },
+    { t: 'Vince chi', s: 'Tranne in Veloce.', o: [['Una partita', 'chi vince la prima'], ['Al meglio di 3', 'chi arriva a due partite'], ['Di 5', 'chi arriva a tre']] },
+    { t: 'Per chiudere', s: 'In 301 e 501.', o: [['Con un doppio', 'la regola ufficiale'], ['Libera', 'basta arrivare a zero esatto, e può restare 1']] },
+    { t: 'Per cominciare', s: 'In 301 e 501.', o: [['Subito', 'la regola ufficiale: i punti contano dalla prima freccetta'], ['Con un doppio', 'i punti contano solo dopo il primo doppio, che vale anche lui']] },
+    { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['Chi arriva ultimo', 'un sorso a chi arriva ultimo, se ha scelto di bere. A squadre beve tutta la squadra']] },
+  ],
+  nostre: ['La partita Veloce, il livello di mira e l’ordine a caso: nelle gare si tira al centro, e comincia chi ci va più vicino.'],
+  fonte: ['World Darts Federation, regolamento di gioco', 'https://site.dartswdf.com/wp-content/uploads/2020/05/2018-02-28_WDF_Playing_and_Tournament_Rules_rev20.pdf'],
+};
 REGOLE.fronte = {
   scopo: 'Scoprire quale personaggio si ha in fronte, facendo domande agli altri.',
   chi: 'Da 2 persone. Il meglio è in 4 o 5: se siete di più fate più cerchi, ognuno con le sue domande.',
