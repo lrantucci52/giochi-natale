@@ -14,7 +14,7 @@ const PRONTO = `schermo?.v==='buzzer'&&schermo.st==='su'&&Buz.mio?.k!==schermo.k
 const pronti = async () => { for (const f of F) if (!(await fino(() => f.js(PRONTO), 25000, 150))) return log(f.nome, 'non è pronto', await f.js('S1=JSON.stringify([schermo?.v,schermo?.st,Buz.L.length,dito,rimandato])').catch(e => e.message)), 0; return 1; };
 // l'ora della TV secondo il telefono, meno quella vera: stesso Mac, quindi deve essere zero
 const OROL = `Buz.off()+performance.now()-Date.now()`;
-const PREMI = q => `new Promise(r=>{const giro=()=>{if(${q}-Date.now()>20)return setTimeout(giro,${q}-Date.now()-15);while(Date.now()<${q});const e=document.querySelector('.bztasto');for(const t of['pointerdown','pointerup'])e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,pointerType:'touch'}));r(Date.now())};giro()})`;
+const PREMI = q => `new Promise(r=>{const giro=()=>{if(${q}-Date.now()>20)return setTimeout(giro,${q}-Date.now()-15);while(Date.now()<${q});const e=document.querySelector('.bztasto'),ora=Date.now();for(const t of['pointerdown','pointerup'])e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,pointerType:'touch'}));r(ora)};giro()})`;
 const CODA = `JSON.stringify([S.R.bz.st,S.R.bz.L.map(x=>[P(x.id).name,x.o])])`;
 const ordine = async n => { let z; await fino(async () => (z = JSON.parse(await J(CODA)))[0] === 'chi' && z[1].length >= n, 8000, 150); return z[1]; };
 const gara = async L => { // { posto del telefono: ritardo }
@@ -42,6 +42,20 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   if (RUOLO === 'solo') T('entrano tutti', await insieme(F)); else T('entrano tutti', await fino(() => J('S.people.length===3')));
   await att(2500);
   const via = async (g, f = '') => J(`${f};apri(${S(g)}),partenza(${S(g)}),render(),1`);
+  // due tocchi veloci: la pagina resta della sua misura? Prima com'è adesso, poi senza la regola sulla pagina intera
+  if (process.env.ZOOM) {
+    const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],1'); await Promise.all([0, 220, 440, 660].map(d => att(d).then(() => premi(x, y)))).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
+      const z = await A.js('visualViewport.scale'), L = (await TT()).filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, S(L.map(e => e.n - e.rit - L[0].n + L[0].rit))); return z === 1; };
+    for (const regola of [1, 0]) {
+      log(regola ? 'CON LA REGOLA' : 'SENZA'); const metti = async () => { await A.js(SPIA); if (!regola) await A.js(`document.head.append(Object.assign(document.createElement('style'),{textContent:'html{touch-action:auto!important}'})),1`); };
+      const L = [['buzzer', 'pulsante', '.bztasto'], ['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'lettera', '.lettast button[aria-label^=g]'], ['lettere', 'griglia', '.letgri'], ['lettere', 'titolo', 'h1']];
+      let g0; await metti();
+      for (const [g, n, sel] of L) { if (g !== g0) { g0 = g; await via(g, 'S.buz.p=0'); await att(2500); }
+        const ok = await batti(g + ': ' + n, sel); if (regola) T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
+        if (!ok) { await A.apri(B + 'ciao?chi=' + A.nome); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); } }
+    }
+    await foto(A, '9-zoom'); await J('ACT.go("home"),render(),1'); if (process.env.ZOOM === 'solo') { log(rotti() ? 'non va' : 'tutto a posto'); process.exit(rotti() ? 1 : 0); }
+  }
   await via('buzzer', 'S.buz.p=0'); T('il pulsante arriva a tutti', await pronti()); await foto(A, '1-pulsante');
   for (const f of F) { const x = await f.js(OROL); T(`l’orologio di ${f.nome} è giusto`, Math.abs(x) < 25, `sbaglia di ${x.toFixed(1)} ms`); }
   log('GARE'); const G = [{ 0: 0, 1: 50, 2: 110 }, { 1: 0, 0: 50, 2: 100 }, { 2: 0, 1: 45, 0: 90 }, { 0: 0, 2: 40 }, { 1: 0, 0: 40 }, { 1: 0, 2: 60, 0: 400 }];
