@@ -6,8 +6,8 @@ const row = (...b) => `<div class="row">${b.join('')}</div>`,
 const card = (t, x = '', c = '') => `<div class="card frase">${big(t, c)}${x}</div>`;
 const av = id =>
   P(id)?.av
-    ? `<span class="av foto" aria-hidden="true">${Avatar.svg(P(id).av)}</span>`
-    : `<span class="av" style="--h:${col(id)}" aria-hidden="true">${esc([...name(id)][0]?.toUpperCase() || '?')}</span>`;
+    ? `<span class="av foto" aria-hidden="true"${SOLO ? ` data-i="${id}"` : ''}>${Avatar.svg(P(id).av)}</span>`
+    : `<span class="av" style="--h:${col(id)}" aria-hidden="true"${SOLO ? ` data-i="${id}"` : ''}>${esc([...name(id)][0]?.toUpperCase() || '?')}</span>`;
 const chip = (id, a, on, t = '') =>
   `<button class="chip" data-a="${a}" data-v="${id}" aria-pressed="${!!on}">${av(id)}${N(id)}${t}</button>`;
 const tag = (id, t = '') => `<span class="chip">${av(id)}${N(id)}${t}</span>`;

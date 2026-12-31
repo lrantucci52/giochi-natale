@@ -78,7 +78,7 @@ const Casa = {
 };
 self.ospite = Casa; // lo chiama anche la pagina di una persona, dal suo riquadro (js/telefono/profili.js)
 // quello che è scritto per chi guarda la TV, qui si toglie: le frasi intere, e basta
-const senzaTv = t => (SOLO && /guarda la TV/i.test(t) ? t.replace(/(^|\s)(Poi )?guarda la TV\.?/gi, '').trim() : t);
+const senzaTv = t => (SOLO && /guarda la TV/i.test(t) ? t.replace(/(,|^|\s)\s*(Poi )?guarda la TV\.?/gi, '').trim() : t);
 
 /* FAR ENTRARE GLI ALTRI: il codice da inquadrare, da mostrare o da mandare. Lo può fare chiunque sia già dentro. */
 const Invito = {

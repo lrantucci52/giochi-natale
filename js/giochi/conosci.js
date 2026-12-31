@@ -117,7 +117,9 @@ G.conosci = {
             )
       }${row(btn('voti', 'Si risponde', 'pri'), frasePronta(R))}${R.autore || !tel(a) ? '' : mid(`Decide <b>${N(a)}</b> dal suo telefono. Da qui si può sempre cambiare`, 'mu')}${giro}`;
     if (R.s === 2) {
-      const testa = q ? `<div class="card frase testanome">${av(a)}${big(q, 'l')}</div>` : big(`La vostra domanda su ${N(a)}`, 'l');
+      const testa = q
+        ? `<div class="card frase testanome">${av(a)}${big(q, 'l')}</div>`
+        : big(`La vostra domanda su ${N(a)}`, 'l');
       if (R.b) return `${testa}${votoView(R)}`;
       return `${testa}${R.f === 4 ? op() : ''}${mid(
         R.f === 4
@@ -143,6 +145,21 @@ G.conosci = {
           : big(R.sel.length ? NN(R.sel) : 'Nessuno', 'l')
     }${dopo}`;
   },
+  // senza TV: ogni risposta con chi l'ha data
+  tavola: R =>
+    R.s === 4 && R.f === 4 && R.vt
+      ? [
+          ['m', conDomanda(R)],
+          ...(R.giu == null ? [['p', `${name(R.ps[0])} non ha risposto`]] : []),
+          [
+            'voti',
+            tx(R).o.map((t, i) => {
+              const L = Object.keys(R.vt).filter(j => j !== R.ps[0] && R.vt[j] === i);
+              return [t.replaceAll('{nome}', name(R.ps[0])), String(L.length || ''), volti(L), R.giu === i ? 1 : 0];
+            }),
+          ],
+        ]
+      : null,
   apri: R => {
     const a = R.ps[0],
       x = R.i == null ? null : tx(R);

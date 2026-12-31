@@ -55,6 +55,14 @@ G.stress = {
         ? `<div class="row">${tag(R.ps[0], '&ensp;<small>risponde</small>')}${R.tutti ? '<span class="mid mu">Tutti gli altri disturbano</span>' : tag(R.ps[1], '&ensp;<small>disturba</small>')}</div>${time()}${card(esc(q(R.k).t))}${row(btn('stress', 'Giusta', 'ok', 1), btn('stress', 'Sbagliata', '', 0))}<p class="rule">Domanda ${R.k + 1} di 5${R.k ? `. La risposta di prima era: ${esc(q(R.k - 1).c)}` : ''}</p>`
         : `${mid(R.s === 2 ? (tel(strGiu(R)) ? `Controllate: se una è sbagliata la corregge ${N(strGiu(R))}` : 'Controllate: toccate per correggere') : `<b>${N(R.ps[0])}</b>: ${R.ok.length} ${R.ok.length === 1 ? 'giusta' : 'giuste'} su 5`)}<div class="lista daleggere">${R.qs.map((_, i) => `<div>${R.s === 3 ? `<span class="esi ${R.ok.includes(i) ? 'si' : ''}">${ico(R.ok.includes(i) ? 'check' : 'x')}</span>` : ''}<span class="g">${esc(q(i).t)}<small>${esc(q(i).c)}</small></span>${R.s === 2 ? btn('stressF', R.ok.includes(i) ? 'Giusta' : 'Sbagliata', R.ok.includes(i) ? 'ok sm' : 'sm', i) : ''}</div>`).join('')}</div>${R.s === 2 ? btn('stressP', 'Conferma', 'pri') : again()}`;
   },
+  // senza TV: alla fine le cinque domande, con com'è andata
+  tavola: R =>
+    R.s === 3
+      ? [
+          ['p', `${name(R.ps[0])}: ${R.ok.length} ${R.ok.length === 1 ? 'giusta' : 'giuste'} su 5`],
+          ['esiti', R.qs.map((x, i) => [TESTI.stress[x].t, TESTI.stress[x].c, R.ok.includes(i) ? 1 : 0])],
+        ]
+      : null,
   tel: (R, id) => {
     const a = R.ps[0],
       b = strContro(R),
