@@ -1,0 +1,56 @@
+name: Buzzer con Safari
+on:
+  push:
+    branches: [prova-senza-tv]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    if: contains(github.event.head_commit.message, '[webkit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund && npm install --no-save --no-audit --no-fund playwright && npx playwright install --with-deps chromium webkit
+        working-directory: tests
+      - name: tests/buzzer.js con i telefoni in WebKit (senza la parte che comanda il dito con gli attrezzi di Chrome)
+        working-directory: tests
+        run: |
+          sed -i "s/const b = await L.chromium.launch(),/const w = await require('playwright').webkit.launch(), b = await L.chromium.launch(),/; s/telefono(b, /telefono(w, /g; s/await b.newContext(/await w.newContext(/" buzzer.js
+          grep -c "(w, " buzzer.js
+          node server.js & sleep 2
+          node buzzer.js ordine,buzzer,pausa,trivia,conosci,altri,intesa,due,solo,misure
+  iphone:
+    if: contains(github.event.head_commit.message, '[iphone]')
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26], ruolo: [tv, solo] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund playwright jsqr pngjs && npx playwright install chromium
+        working-directory: vera
+      - name: idb, per premere il tasto laterale
+        continue-on-error: true
+        run: |
+          mkdir -p ~/idb && cd ~/idb && curl -fsSL -o c.tgz https://github.com/facebook/idb/releases/download/v1.1.8/idb-companion.universal.tar.gz && tar xzf c.tgz && ls
+          echo "$(dirname $(find ~/idb -name idb_companion -type f | head -1))" >> $GITHUB_PATH
+          pipx install fb-idb && idb --help | head -3
+      - name: L’iPhone
+        run: |
+          R=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[]|select(.platform=="iOS" and .isAvailable)]|sort_by(.version|split(".")|map(tonumber))|last|.identifier')
+          D=$(xcrun simctl list runtimes -j | jq -r --arg r "$R" '.runtimes[]|select(.identifier==$r)|.supportedDeviceTypes[]|select(.productFamily=="iPhone")|.identifier' | head -1)
+          echo "$R $D"
+          A=$(xcrun simctl create Ada "$D" "$R")
+          xcrun simctl boot $A
+          xcrun simctl bootstatus $A -b | tail -1; sleep 60
+          echo "A=$A" >> $GITHUB_ENV
+      - name: Il buzzer
+        working-directory: vera
+        env:
+          SERVER: wss://giochidinatale.lrantucci52.workers.dev/mqtt/,wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt
+          MINUTI: 20
+        run: node buzz.js ${{ matrix.ruolo }} io:$A

@@ -1,0 +1,87 @@
+/* Il buzzer con Safari vero di iOS: node buzz.js tv|solo io:UDID|cr  (cr: senza iPhone, per provare la prova)
+   tv: la TV è un Chromium, l'iPhone e altri due telefoni giocano. solo: senza TV, la partita sta nell'iPhone.
+   Tutto gira sullo stesso Mac: l'orologio vero è uno solo, e si può dire chi ha toccato prima davvero. */
+const [, , RUOLO, CHI] = process.argv;
+process.argv[2] = 'http://127.0.0.1:8301/'; process.argv[3] = '';
+const { Pw, T, log, att, fino, cmd, foto, leggi, insieme, rotti } = require('./cinque');
+const PW = require(process.env.PLAYWRIGHT || 'playwright');
+const io = require('./ios'), B = process.argv[2], Q = 'server=' + process.env.SERVER, IO = CHI.startsWith('io');
+const F = [IO ? new io.Io(0, CHI) : new Pw(0, 'cr'), new Pw(1, 'cr'), new Pw(2, 'cr')], [A, B1, C] = F;
+const S = JSON.stringify, insisti = async (f, k = 6) => { for (; ; ) try { return await f(); } catch (e) { if (!--k) throw e; await att(1000); } };
+let tv;
+const J = s => (RUOLO === 'tv' ? tv.evaluate(s) : insisti(() => A.js(`Casa.f.contentWindow.eval(${S(s)})`)));
+const PRONTO = `schermo?.v==='buzzer'&&schermo.st==='su'&&Buz.mio?.k!==schermo.k&&Buz.L.length>2`;
+const pronti = async () => { for (const f of F) if (!(await fino(() => f.js(PRONTO), 25000, 150))) return log(f.nome, 'non è pronto', await f.js('S1=JSON.stringify([schermo?.v,schermo?.st,Buz.L.length,dito,rimandato])').catch(e => e.message)), 0; return 1; };
+// l'ora della TV secondo il telefono, meno quella vera: stesso Mac, quindi deve essere zero
+const OROL = `Buz.off()+performance.now()-Date.now()`;
+const PREMI = q => `new Promise(r=>{const giro=()=>{if(${q}-Date.now()>20)return setTimeout(giro,${q}-Date.now()-15);while(Date.now()<${q});const e=document.querySelector('.bztasto');for(const t of['pointerdown','pointerup'])e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,pointerType:'touch'}));r(Date.now())};giro()})`;
+const CODA = `JSON.stringify([S.R.bz.st,S.R.bz.L.map(x=>[P(x.id).name,x.o])])`;
+const ordine = async n => { let z; await fino(async () => (z = JSON.parse(await J(CODA)))[0] === 'chi' && z[1].length >= n, 8000, 150); return z[1]; };
+const gara = async L => { // { posto del telefono: ritardo }
+  if (!(await pronti())) return T('il pulsante arriva a tutti', 0);
+  const t0 = Date.now() + 1800, V = await Promise.all(Object.entries(L).map(async ([i, d]) => [F[i].nome, await F[i].js(PREMI(t0 + d))])), vere = V.sort((a, b) => a[1] - b[1]), z = await ordine(V.length);
+  const sbaglio = z.length === V.length ? Math.max(...z.map((x, i) => Math.abs(x[1] - z[0][1] - (vere.find(v => v[0] === x[0])[1] - vere[0][1])))) : 999;
+  const t = x => x.map(v => `${v[0]} +${Math.round(v[1] - x[0][1])}`).join(', ');
+  T('l’ordine è quello vero', z.map(x => x[0]).join() === vere.map(x => x[0]).join() && sbaglio < 30, `TV: ${t(z)} | vero: ${t(vere)}`);
+  return sbaglio;
+};
+const altra = () => J('ACT.buzG(1),ACT.buzN(),render(),1');
+/* il dito vero: idb tocca lo schermo dell'iPhone */
+const SPIA = `(()=>{window.tt=[];for(const x of['pointerdown','pointerup','pointercancel','touchend','click'])addEventListener(x,e=>tt.push({x,n:Date.now(),rit:Math.round(performance.now()-e.timeStamp),cx:Math.round(e.clientX||0),cy:Math.round(e.clientY||0),vero:e.isTrusted}),true);return 1})()`;
+let su = 62;
+const premi = (x, y, ...a) => IO ? cmd('idb', ['ui', 'tap', '--udid', A.u, ...a, String(Math.round(x)), String(Math.round(y + su))]) : A.p.touchscreen.tap(x, y);
+const dove = sel => A.js(`(()=>{const r=document.querySelector(${S(sel)}).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);
+const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
+(async () => {
+  if (RUOLO === 'tv') { const b = await PW.chromium.launch(); tv = await b.newPage({ viewport: { width: 1366, height: 768 } }); tv.on('pageerror', e => T('errore sulla TV: ' + e.message, 0)); }
+  for (const f of F) await f.nasce();
+  let link;
+  if (RUOLO === 'tv') { await tv.goto(B + 'index.html?' + Q); link = B + 't.html?' + Q + '#' + (await fino(() => tv.evaluate('S.net?.codice'))); await A.apri(link); await A.entra(); }
+  else { await A.apri(B + 'index.html?' + Q); await A.tocca('Solo con i telefoni'); await A.entra(); link = await fino(async () => { await A.js(`document.querySelector('.qrtel')?.scrollIntoView({block:'center'})`); await att(700); return leggi(await foto(A, '0-codice', false)); }, 90000, 1500); }
+  log('link', link); for (const f of [B1, C]) { await f.apri(link); await f.entra(); }
+  if (RUOLO === 'solo') T('entrano tutti', await insieme(F)); else T('entrano tutti', await fino(() => J('S.people.length===3')));
+  await att(2500);
+  const via = async (g, f = '') => J(`${f};apri(${S(g)}),partenza(${S(g)}),render(),1`);
+  await via('buzzer', 'S.buz.p=0'); T('il pulsante arriva a tutti', await pronti()); await foto(A, '1-pulsante');
+  for (const f of F) { const x = await f.js(OROL); T(`l’orologio di ${f.nome} è giusto`, Math.abs(x) < 25, `sbaglia di ${x.toFixed(1)} ms`); }
+  log('GARE'); const G = [{ 0: 0, 1: 50, 2: 110 }, { 1: 0, 0: 50, 2: 100 }, { 2: 0, 1: 45, 0: 90 }, { 0: 0, 2: 40 }, { 1: 0, 0: 40 }, { 1: 0, 2: 60, 0: 400 }];
+  for (const [i, g] of G.entries()) { await gara(g); if (i === 1) await foto(A, '2-secondo'); await altra(); }
+  log('DITO VERO'); await A.js(SPIA); await pronti();
+  let [x, y] = await dove('.bztasto'), vero = 0;
+  await premi(x, y).then(() => (vero = 1), e => log('idb', e.message.replace(/\s+/g, ' ').slice(0, 300)));
+  if (vero) {
+    await fino(TT, 3000); await att(1500); let L = await TT(); log('eventi', S(L)); const d = L.find(e => e.x === 'pointerdown');
+    if (!T('il tocco del dito arriva alla pagina', d?.vero, S(d))) throw Error('il dito non tocca la pagina');
+    if (IO) { su += Math.round(y) - d.cy; log('la pagina comincia a', su); }
+    let z = await ordine(1); T('il dito vero preme il pulsante', z[0]?.[0] === A.nome, S(z));
+    T('l’ora è quella del tocco', z[0] && Math.abs(z[0][1] - (d.n - d.rit)) < 30, `sbaglia di ${z[0] && Math.round(z[0][1] - (d.n - d.rit))} ms; la pagina lo sa ${d.rit} ms dopo il tocco`);
+    T('dice «Tocca a te»', await fino(() => A.js(`/Tocca a/.test(m.innerText)||null`), 5000)); await foto(A, '3-dito');
+    // contro un altro telefono, più volte
+    for (let i = 0; i < 5; i++) {
+      await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y), q = B1.js(PREMI(Date.now() + 250 + i * 450)); await p; const tb = await q; await fino(async () => (await TT()).length, 5000);
+      const e = (await TT()).find(e => e.x === 'pointerdown'), ta = e.n - e.rit; z = await ordine(2); const primo = ta < tb ? A.nome : B1.nome, dt = Math.abs(ta - tb);
+      T('dito contro telefono: vince chi ha toccato prima', z.length === 2 && (dt < 15 || z[0][0] === primo) && Math.abs(z[1][1] - z[0][1] - dt) < 30, `vero: ${primo} di ${Math.round(dt)} ms; TV: ${z.map(q => q[0])} di ${z[1] && Math.round(z[1][1] - z[0][1])}`);
+    }
+    // battuto più volte in fretta: un tocco solo, la pagina non si ingrandisce
+    await altra(); await pronti(); await A.js('tt=[],1'); await Promise.all([premi(x, y), att(120).then(() => premi(x, y)), att(260).then(() => premi(x, y))]).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
+    L = await TT(); z = await ordine(1); T('battuto più volte: un tocco solo e la pagina resta com’è', z.length === 1 && (await A.js('visualViewport.scale')) === 1, S(L.filter(e => e.x === 'pointerdown').map(e => e.n - L[0].n)));
+    if (IO) { // tenuto giù
+      await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y, '--duration', '3'); await fino(async () => (await TT()).length, 5000, 100); await att(1300);
+      L = await TT(); T('tenuto giù: la pagina cambia lo stesso', !L.some(e => e.x === 'pointerup') && (await A.js('schermo.st')) === 'io' && (await A.js('/Tocca a/.test(m.innerText)')), S(L.map(e => e.x))); await foto(A, '4-tenuto'); await p; }
+    await J('ACT.buzX(),ACT.go("home"),render(),1');
+    // Trivia: le risposte appaiono sotto il dito e non devono essere scelte
+    for (const lungo of IO ? [0, 1] : [0]) {
+      await via('trivia', `Object.assign(S.tri,{m:'buzzer',e:1,n:10,t:20,d:2})`); await J('basta(S.R),triAvanti(S.R),render(),1'); await pronti(); [x, y] = await dove('.bztasto'); await A.js('tt=[],1');
+      await premi(x, y, ...(lungo ? ['--duration', '1.6'] : [])); await att(1200);
+      const r = JSON.parse(await J(`JSON.stringify([S.R.s,Object.keys(S.R.v).length,S.R.bz.st])`)); T(`Trivia, dito ${lungo ? 'tenuto giù' : 'veloce'}: appaiono le risposte e nessuna è scelta da sola`, r.join() === 'dom,0,chi' && (await A.js(`m.querySelectorAll('.q4 button').length`)) === 4, S(r)); await foto(A, '5-trivia' + lungo);
+      if (!lungo) { [x, y] = await dove('.q4 button'); await premi(x, y); T('poi un tocco vero sceglie la risposta', await fino(() => J(`Object.keys(S.R.v).length>0||S.R.s==='ris'||S.R.bz.L[0].x`), 6000)); }
+      await J('ACT.go("home"),render(),1');
+    }
+  } else T('NON ESEGUITO: il dito vero (idb non tocca)', 1);
+  if (IO) {
+    log('UN’ALTRA APP DAVANTI, 40 secondi'); await via('buzzer', 'S.buz.p=0'); await pronti(); await A.spegni(); await att(40000); await A.accendi();
+    T('torna col pulsante', await fino(() => A.js(PRONTO), 60000)); const o = await A.js(OROL); T('l’orologio è ancora giusto', Math.abs(o) < 25, `sbaglia di ${o.toFixed(1)} ms`);
+    for (const g of [{ 0: 0, 1: 45 }, { 1: 0, 0: 45, 2: 90 }]) { await gara(g); await altra(); } await foto(A, '6-tornato');
+  }
+  T('nessun errore nella pagina', !io.errori.length, io.errori.join(' | ')); log(rotti() ? `${rotti()} cose non vanno` : 'tutto a posto'); process.exit(rotti() ? 1 : 0);
+})().catch(async e => { T('la prova si è fermata: ' + e.message, 0); for (const f of F) { log(f.nome, (await f.testo().catch(e => e.message)).replace(/\s*\n\s*/g, ' / ').slice(0, 300)); await Promise.race([foto(f, 'fine'), att(15000)]); } process.exit(1); });
