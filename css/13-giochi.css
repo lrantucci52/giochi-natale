@@ -355,6 +355,9 @@
 .conplatea .tempo .pista {
   margin: 0;
 }
+.conplatea .tempo .clock {
+  flex: none;
+}
 .conplatea .halves > div {
   padding: 1.4rem 1.6rem 1.7rem;
 }

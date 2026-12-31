@@ -114,7 +114,7 @@ TESTI.passeggeri = [
   {"m": "c", "t": "Il vicino che usa il trapano la domenica alle otto", "l": "s", "d": "corto/grigio canotta/bianco trapano"},
   {"m": "c", "t": "Chi scrive «dobbiamo parlare» e poi sparisce", "l": "s", "d": "lungo/nero giacca/rosso telefono"},
   {"m": "c", "t": "Il cuoco che mette la panna nella carbonara", "l": "s", "d": "cuoco/bianco baffi/nero camice/bianco bottiglia"},
-  {"m": "c", "t": "Chi ti dà buca mezz’ora dopo l’ora dell’appuntamento", "l": "s", "d": "lungo/biondo sole vestito/rosso telefono"},
+  {"m": "c", "t": "Chi ti dà buca mezz’ora dopo che sei arrivato", "l": "s", "d": "lungo/biondo sole vestito/rosso telefono"},
   {"m": "c", "t": "L’influencer che chiede la cena gratis", "l": "s", "d": "lungo/rosa sole vestito/giallo selfie"},
   {"m": "c", "t": "Chi fa la proposta di matrimonio al matrimonio degli altri", "l": "s", "d": "ciuffo/castano giacca/azzurro anello"},
   {"m": "c", "t": "Chi ha inventato le zanzare", "l": "s", "d": "scienziato/bianco tondi camice/verde provetta"},

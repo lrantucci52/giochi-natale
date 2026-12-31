@@ -20,6 +20,12 @@ const T = (n, c, x = '') => {
     await p.evaluate(() => {
       navigator.share = x => ((window.mandato = x.url), Promise.resolve());
     });
+    T(
+      m + 'il titolo ci sta tutto',
+      await p.evaluate(() =>
+        [...$('.benvenuto .insegna').children].every(e => e.getBoundingClientRect().right <= innerWidth - 8),
+      ),
+    );
     T(m + 'due scelte, tutte e due in vista', (await p.locator('.modo:visible').count()) === 2);
     await p.click('.modo[data-a=sullaTv]');
     await att(300);
