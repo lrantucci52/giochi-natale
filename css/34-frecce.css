@@ -1,0 +1,702 @@
+/* Le Freccette, sulla TV e sul telefono. Il bersaglio e le freccette sono disegnati da js/comune/bersaglio.js: qui la stanza, la barra e il tabellone.
+   Gli spazi tra le colonne sono quelli di grid: i browser delle TV fino al 2020 non li sanno fare con flex */
+.fresala {
+  color-scheme: dark;
+  --bg: #0c100f;
+  --card: #171d1b;
+  --c2: #232b28;
+  --c3: #47524e;
+  --fill: #ffffff1f;
+  --sep: #ffffff24;
+  --tx: #fff;
+  --mu: #aab8b2;
+  --ac: #ff8a7d;
+  --acf: #c8272d;
+  --glass: #18201dd9;
+  background: var(--bg);
+  color: var(--tx);
+}
+/* la lampada sopra il bersaglio */
+.fresala::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 46% 74% at 29% 46%, #4d6057, #202b27 52%, #0c100f 100%);
+}
+.fre {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-gap: 4.5rem;
+  align-items: center;
+  width: 100%;
+  max-width: 104rem;
+  /* --su: dove comincia la pagina sotto i titoli, lo misura la pedana */
+  --lato: min(calc(100vh - var(--su, 5.33rem) - 6.17rem), 46vw);
+}
+#frePosto {
+  width: var(--lato);
+  height: var(--lato);
+}
+.frepedana {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.frepedana canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.frepedana .frebers {
+  border-radius: 50%;
+  box-shadow:
+    0 1.4rem 2.6rem #000000a6,
+    0 0.3rem 0.6rem #0009;
+}
+/* le freccette arrivano da fuori del bersaglio: la tela è più grande, ma si ferma prima del bordo della pagina */
+.frearia {
+  --sx: 0.18;
+  position: absolute;
+  top: calc(var(--lato) * -0.14);
+  left: calc(var(--lato) * var(--sx) * -1);
+  width: calc(var(--lato) * (1 + 2 * var(--sx)));
+  height: calc(var(--lato) * 1.21);
+  overflow: hidden;
+  pointer-events: none;
+}
+.frepedana .frevolo {
+  top: calc(var(--lato) * -0.04);
+  left: calc(var(--lato) * (var(--sx) - 0.18));
+  width: calc(var(--lato) * 1.36);
+  height: calc(var(--lato) * 1.36);
+}
+/* la freccetta in mano: dipinta una volta, poi si muove soltanto */
+.frepedana .fremano,
+.frebordo .fremano {
+  position: absolute;
+  left: 50%;
+  right: auto;
+  width: auto;
+  height: auto;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.frepedana .fremano {
+  top: calc(var(--lato) * 0.85);
+  left: calc(var(--lato) * (var(--sx) + 0.5));
+  width: calc(var(--lato) * 0.1242);
+  height: calc(var(--lato) * 0.27);
+  margin-left: calc(var(--lato) * -0.0621);
+}
+.fremano[hidden],
+.freriga[hidden] {
+  display: none !important;
+}
+/* la riga su cui si lancia: leggera mentre si muove, piena quando è scelta */
+.freriga {
+  position: absolute;
+  left: calc(50% - 0.08rem);
+  top: 3%;
+  width: 0.16rem;
+  height: 82%;
+  border-radius: 1rem;
+  background: linear-gradient(to top, #fff, #ffffff59);
+  box-shadow: 0 0 0 0.06rem #0008;
+  pointer-events: none;
+}
+.freriga.sta {
+  background: #ffd60a;
+}
+/* la barra della potenza, alta come il bersaglio: a ogni altezza il colore di quello che si prende */
+.freforza {
+  position: absolute;
+  left: calc(100% + 1rem);
+  top: 6.14%;
+  width: 1.5rem;
+  height: 87.72%;
+  border-radius: 0.5rem;
+  background: #ffffff14;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.freforza.c {
+  opacity: 0.55;
+}
+.freforza.c.su {
+  opacity: 1;
+}
+.freforza i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.freforza span > i {
+  opacity: 0.38;
+}
+.freforza span,
+.freforza div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.freforza span {
+  border-radius: 0.5rem;
+}
+.freforza div {
+  will-change: transform;
+}
+.freforza div i {
+  will-change: transform;
+}
+.freforza.pieni i {
+  background: linear-gradient(to top, #ffd60a, #ff9f0a 55%, #ff453a);
+}
+.freforza b {
+  position: absolute;
+  bottom: -0.14rem;
+  left: -0.45rem;
+  right: -0.45rem;
+  height: 0.28rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0 0 0.1rem #000b;
+  opacity: 0;
+  will-change: transform;
+}
+.freforza.su b {
+  opacity: 1;
+}
+/* che cosa ha preso, vicino al bersaglio appena si pianta */
+.frecolpo {
+  position: absolute;
+  left: 50%;
+  bottom: -1.6rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 0.9rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.35rem 1.4rem;
+  border-radius: 99px;
+  background: #0b0e0dee;
+  color: #fff;
+  font-size: max(20px, 2.1rem);
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.frecolpo.su {
+  bottom: auto;
+  top: -1.6rem;
+}
+.frecolpo:empty {
+  display: none;
+}
+.frecolpo span {
+  color: #ffd60a;
+  font-weight: 700;
+}
+/* a destra: chi tira, quanto manca, le tre freccette */
+.fredx {
+  transform-origin: left center;
+  display: grid;
+  grid-gap: 1.3rem;
+  justify-items: start;
+  align-content: start;
+  min-width: 0;
+  text-align: left;
+}
+/* il posto dei tasti resta anche quando non ci sono: la colonna non si muove */
+.fredx > .row {
+  justify-content: flex-start;
+  min-height: 5.4rem;
+}
+.frechi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-gap: 1rem;
+  align-items: center;
+  max-width: 100%;
+}
+.frechi .av {
+  font-size: 1.9rem;
+}
+.frechi p {
+  margin: 0;
+  font-size: max(24px, 2.6rem);
+  line-height: 1.1;
+  min-width: 0;
+}
+.frechi b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.frechi small {
+  color: var(--mu);
+  font-size: max(16px, 1.35rem);
+  font-weight: 500;
+}
+.freora {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-gap: 2.2rem;
+  align-items: center;
+}
+.frenum {
+  margin: 0;
+  min-width: 2.85ch;
+  font-size: max(64px, 9.5rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.frenum.sb {
+  color: #ff8a7d;
+}
+.freslot {
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 0.6rem;
+}
+.freslot > div {
+  display: grid;
+  place-items: center;
+  width: 5.6rem;
+  height: 4.2rem;
+  border-radius: var(--r-s);
+  background: #ffffff12;
+  font-size: max(18px, 1.75rem);
+  font-variant-numeric: tabular-nums;
+}
+.freslot > .su {
+  background: #ffffff2b;
+}
+.freslot > .zero {
+  color: var(--mu);
+}
+.freslot > .ora {
+  box-shadow: inset 0 0 0 0.18rem #fff;
+}
+.freslot i {
+  width: 1.1rem;
+  height: 0.2rem;
+  border-radius: 1rem;
+  background: var(--c3);
+}
+.fredice,
+.frechiudi {
+  margin: 0;
+  min-height: 2.8rem;
+  font-size: max(18px, 1.7rem);
+  line-height: 2.8rem;
+  color: var(--mu);
+}
+.fredice.sb {
+  color: #ff8a7d;
+  font-weight: 600;
+}
+.fredx .frechiudi {
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 0.6rem;
+  align-items: center;
+}
+.frechiudi b {
+  padding: 0 0.9rem;
+  border-radius: 0.6rem;
+  background: #ffd60a;
+  color: #1c1700;
+}
+.frelista {
+  display: grid;
+  width: 100%;
+  max-width: 34rem;
+  font-size: max(18px, 1.55rem);
+}
+/* due colonne, da leggere dall'alto in basso */
+.frelista.due2 {
+  max-width: none;
+  grid-template-rows: repeat(var(--r), auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-column-gap: 2rem;
+  font-size: max(16px, 1.45rem);
+}
+.frepoi {
+  margin: 0;
+  font-size: max(16px, 1.4rem);
+}
+.frepoi span {
+  color: var(--mu);
+}
+.frelista > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-gap: 0.8rem;
+  align-items: center;
+  min-height: 3.1rem;
+  border-bottom: 1px solid var(--sep);
+  font-weight: 500;
+}
+.frelista .av {
+  font-size: 1.15rem;
+}
+.frelista .g {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.frelista .cifre {
+  grid-column: 4;
+  font-variant-numeric: tabular-nums;
+}
+.frelista > .ora,
+.frelista > .ora .g {
+  font-weight: 700;
+}
+.frelista > .ora {
+  border-bottom-color: #fff;
+}
+.frelista > .via,
+.frelav > .via {
+  opacity: 0.45;
+}
+.freleg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 0.3rem;
+}
+.freleg i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.12rem var(--mu);
+}
+.freleg .su {
+  background: #ffd60a;
+  box-shadow: none;
+}
+.frepallino {
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: var(--h);
+}
+/* la lavagna del Cricket */
+.frelav {
+  display: grid;
+  width: 100%;
+  font-size: max(16px, 1.45rem);
+}
+.frelav > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(7, 3rem) 4.6rem;
+  align-items: center;
+  justify-items: center;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--sep);
+}
+.frelav > :first-child {
+  min-height: 2.6rem;
+  color: var(--mu);
+}
+.frelav > .ora {
+  border-bottom-color: #fff;
+}
+.frelav [role="rowheader"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-gap: 0.7rem;
+  align-items: center;
+  justify-self: stretch;
+  min-width: 0;
+  text-align: left;
+}
+.frelav [role="rowheader"] b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.frelav > .ora b {
+  font-weight: 700;
+}
+.frelav .av {
+  font-size: 1.1rem;
+}
+.frelav small {
+  padding-right: 0.6rem;
+  color: #ffd60a;
+}
+.frelav .frep {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.frelav i svg {
+  display: block;
+  width: 2.1rem;
+  height: 2.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.frelav .pieno {
+  color: #ffd60a;
+}
+.frelav .chiuso {
+  color: var(--c3);
+}
+.frelav.fitta {
+  font-size: max(14px, 1.15rem);
+}
+.frelav.fitta > div {
+  min-height: 2.3rem;
+}
+.frelav.fitta i svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.frecr .frenum {
+  font-size: max(48px, 6rem);
+}
+.frecr .fredx {
+  grid-gap: 0.9rem;
+}
+.frecr .fredice {
+  min-height: 0;
+}
+.frecr .fredice:empty {
+  display: none;
+}
+/* com'è andata */
+.frefine {
+  display: grid;
+  width: 100%;
+  max-width: 62rem;
+  font-size: max(18px, 1.6rem);
+}
+.frefine > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem 8rem 11rem;
+  align-items: center;
+  justify-items: end;
+  min-height: 3.2rem;
+  border-bottom: 1px solid var(--sep);
+  font-variant-numeric: tabular-nums;
+}
+.frefine > :first-child {
+  color: var(--mu);
+  font-size: max(15px, 1.25rem);
+}
+.frefine [role="rowheader"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-gap: 0.9rem;
+  align-items: center;
+  justify-self: start;
+  max-width: 100%;
+}
+.frefine [role="rowheader"] span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.frefine .av {
+  font-size: 1.3rem;
+}
+.frefine i {
+  font-style: normal;
+  color: var(--mu);
+}
+.frefine .primo {
+  border-bottom-color: #ffd60a;
+}
+.frefine.tanti {
+  grid-template-rows: repeat(var(--r), auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-column-gap: 2.6rem;
+  max-width: 78rem;
+  font-size: max(16px, 1.35rem);
+}
+.frefine.tanti > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-gap: 0.8rem;
+  min-height: 2.7rem;
+  color: inherit;
+  font-size: inherit;
+}
+.frefine.tanti .av {
+  font-size: 1rem;
+}
+@media (max-width: 1000px) and (orientation: portrait), (max-width: 640px) {
+  .fre {
+    grid-template-columns: minmax(0, 1fr);
+    grid-gap: 1.4rem;
+    justify-items: center;
+    --lato: min(82vw, 50vh);
+  }
+  .frearia {
+    --sx: 0.03;
+  }
+  .freforza {
+    left: calc(100% + 0.55rem);
+    width: 1.1rem;
+  }
+  .fresala::before {
+    background: radial-gradient(ellipse 90% 46% at 50% 32%, #4d6057, #202b27 52%, #0c100f 100%);
+  }
+  .fredx {
+    justify-self: start;
+    width: 100%;
+    justify-items: center;
+    text-align: center;
+  }
+  .fredx > .row {
+    justify-content: center;
+  }
+  .frelav > div {
+    grid-template-columns: minmax(0, 1fr) repeat(7, 10.5%) 13%;
+  }
+  .frefine > div {
+    grid-template-columns: minmax(0, 1fr) 22% 17% 20%;
+  }
+}
+/* il telefono di chi tira: tutto in una schermata, senza scorrere */
+.fretel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-gap: 10px;
+  justify-items: center;
+  flex: 1;
+  padding: 0;
+  text-align: center;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fretel h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.fretel .s {
+  margin: 2px 0 0;
+  min-height: 1.35em;
+}
+.fredette {
+  display: grid;
+  grid-auto-flow: column;
+  grid-gap: 8px;
+}
+.fredette b {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--fill);
+  font-size: 16px;
+}
+.fredette .ora {
+  box-shadow: inset 0 0 0 2px var(--tx);
+}
+.frezona {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  justify-items: center;
+  align-self: stretch;
+  width: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+/* il posto della barra, a destra del bersaglio */
+.fregioco {
+  position: relative;
+  width: min(100% - 46px, 100vh - 440px, 420px);
+  min-width: 222px;
+  margin-right: 40px;
+}
+.frebordo {
+  position: relative;
+}
+.frebordo::before {
+  content: "";
+  display: block;
+  padding-top: 100%;
+}
+.frebordo canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.frebordo .fresopra {
+  top: -12%;
+  left: -12%;
+  width: 124%;
+  height: 124%;
+}
+.frebordo .fremano {
+  top: 86%;
+  left: 50%;
+  filter: drop-shadow(0 3px 5px #0006);
+}
+.fregioco .freriga {
+  left: calc(50% - 1px);
+  width: 2px;
+}
+.fregioco .freforza {
+  left: calc(100% + 14px);
+  width: 24px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+.fregioco .freforza span {
+  border-radius: 8px;
+}
+.fregioco .freforza b {
+  bottom: -2px;
+  left: -6px;
+  right: -6px;
+  height: 4px;
+  box-shadow: 0 0 0 1.5px #000b;
+}
+.fredillo {
+  align-self: end;
+  margin: 0 0 10px;
+  min-height: 1.35em;
+  color: var(--mu);
+}
+.fretira {
+  width: 100%;
+  min-height: 60px;
+  font-size: 20px;
+}
+.frevia {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+}
+/* telefoni bassi: la freccetta sta un po' più su, senza coprire la scritta */
+@media (max-height: 620px) {
+  .frebordo .fremano {
+    top: 72%;
+  }
+}

@@ -123,6 +123,10 @@ const GUIDA = {
     'Scrivi una parola: verde è al posto giusto, gialla c’è ma va spostata, grigia non c’è.',
     'TV: Un tentativo a testa, e gli altri aiutano. Trovata la parola, se volete ne parte un’altra.',
   ],
+  frecce: [
+    'Un tocco ferma la freccetta, un altro la lancia: più la barra è piena, più arriva in alto.',
+    'TV: La freccetta si pianta sulla TV. Tre a turno, poi tocca al prossimo.',
+  ],
   mimi: [
     'Uno mima, senza parlare. La parola sta sul suo telefono e su quello di chi controlla.',
     'TV: Finito il tempo si chiede anche dell’ultima parola. Poi tocca all’altra squadra.',
