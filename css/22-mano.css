@@ -163,7 +163,14 @@ main.mia {
   width: 100%;
   border-radius: 4px;
   overflow: hidden;
+  background: #fffaf0;
   box-shadow: 0 0 0 2px #1d1545;
+}
+/* la carta tiene il suo posto anche mentre il disegno arriva */
+.faccina::before {
+  content: "";
+  float: left;
+  padding-top: 140%;
 }
 .faccina img,
 .faccina svg,

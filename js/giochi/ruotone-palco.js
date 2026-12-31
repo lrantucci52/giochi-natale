@@ -5,7 +5,7 @@ const RN_DUR = 7600, // quanto gira la ruota, in millesimi
   RN_PASSO = 250, // da una fila di chiodi alla prossima
   RN_SIPARIO = 3900, // dalla ruota ferma al bonus
   RN_CORSA = 7600, // la corsa dei tori
-  RN_ARRIVO = [44, 36, 26, 16], // dove sono i tori alla fine, in centesimi della corsia, dal primo al quarto
+  RN_ARRIVO = [40, 33, 25, 16], // dove sono i tori alla fine, in centesimi della corsia, dal primo al quarto
   RN_PIANO = 13; // gli ultimi spicchi, quando la ruota va piano: il mozzo dice qual è quello sotto la freccia
 const Palco = {
   box: null,
@@ -411,7 +411,8 @@ const Palco = {
     Palco.fondo.classList.toggle('immobile', R.s !== 'corsa');
     Palco.qq('.rncorsia').forEach((e, i) => {
       const L = tutti.filter(id => scelti[id] === i),
-        h = L.slice(0, 5).map(av).join('') + (L.length > 5 ? `<small>+${L.length - 5}</small>` : ''),
+        max = L.length > 5 ? 4 : 5,
+        h = L.slice(0, max).map(av).join('') + (L.length > max ? `<small>+${L.length - max}</small>` : ''),
         di = e.querySelector('.rndi'),
         k = R.s === 'esito' ? R.arr.indexOf(i) : -1;
       e.disabled = !voce;

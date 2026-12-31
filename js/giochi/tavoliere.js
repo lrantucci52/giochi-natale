@@ -281,7 +281,7 @@ const tvlTitolo = R => {
 };
 const tvlView = R => {
   if (R.s === 'set') return `${sfidaView(R)}${R.sel.length > 1 ? btn('tvlV', 'Si gioca', 'pri') : ''}`;
-  return `${tvlTitolo(R)}<div class="tvlscena ${tvlVeloce(R) ? 'tvlscena-f' : ''}">${tvlLato(R, 0)}${tvlCampo(R)}${tvlLato(R, 1)}</div>${tvlSotto(R)}`;
+  return `${tvlTitolo(R)}<div class="tvlscena ${tvlVeloce(R) ? 'tvlscena-f' : ''} ${R.s === 'fine' ? 'finita' : ''}">${tvlLato(R, 0)}${tvlCampo(R)}${tvlLato(R, 1)}</div>${tvlSotto(R)}`;
 };
 const tvlTel = (R, id) => {
   if (R.s === 'set') return null;

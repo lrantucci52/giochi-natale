@@ -32,11 +32,14 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.ALC) await p.evaluate(() => (S.ro.m = 'alc'));
-  if (process.env.LUCE)
-    await p.evaluate(() => {
-      S.tema = 'light';
-      render();
-    });
+  if (process.env.LUCE || process.env.SCURO)
+    await p.evaluate(
+      t => {
+        S.tema = t;
+        render();
+      },
+      process.env.SCURO ? 'dark' : 'light',
+    );
   const cod = await p.evaluate(() => S.net.codice);
   const tel = [];
   // INSIEME=1: le TEL persone stanno in tre, in due o da sole su ogni telefono

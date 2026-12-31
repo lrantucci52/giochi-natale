@@ -675,6 +675,9 @@ button.rnpacco:not(:disabled):hover .rnscat {
   position: static;
   justify-content: flex-start;
 }
+.rncorsia .rndi small {
+  color: var(--ink);
+}
 .rncorsia .av {
   width: calc(var(--l) * 0.056);
   height: calc(var(--l) * 0.056);
@@ -826,7 +829,7 @@ button.rnpacco:not(:disabled):hover .rnscat {
     transform 0.4s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 .prima1 .rnposa {
-  font-size: calc(var(--l) * 0.09);
+  font-size: calc(var(--l) * 0.076);
   opacity: 1;
 }
 .prima1 {

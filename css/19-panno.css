@@ -299,6 +299,10 @@
   flex-wrap: wrap;
   gap: 0.3rem 1.2rem;
 }
+/* il braccio alzato esce dalla figura: qui il bordo lo taglierebbe */
+.attorno + .tavlato .tavturno .fg {
+  margin-left: 1.1rem;
+}
 .attorno + .tavlato .tavturno p {
   order: 1;
   flex: 1 1 100%;
@@ -306,8 +310,8 @@
 .attorno + .tavlato .tavturno p b {
   font-size: min(2.6rem, calc(26rem / var(--n)));
 }
-.attorno + .tavlato .tavturno.breve .lungo {
-  font-size: min(1.7rem, calc(11rem / var(--n)));
+.attorno + .tavlato .tavturno.breve p b {
+  font-size: min(1.7rem, calc(10.5rem / var(--n)));
 }
 /* sotto ci deve stare il codice per collegare un telefono */
 .attorno + .tavlato .tavturno.breve {

@@ -315,8 +315,9 @@
   align-items: center;
   width: min(100%, 104rem);
 }
-.tvlscena-f {
-  --tvl: calc(122vh - 22.7rem);
+/* il titolo e i tasti della fine sono più alti */
+.tvlscena.finita {
+  --tvl: calc(122vh - 25rem);
 }
 /* chi gioca è alto quanto il tavoliere: le sue misure vengono da lì */
 .tvllato {
@@ -616,6 +617,9 @@
   }
   .tvlscena-f {
     --tvl: min(50vw, 122vh - 22.7rem);
+  }
+  .tvlscena.finita {
+    --tvl: min(47vw, 122vh - 25.7rem);
   }
 }
 @media (max-height: 600px) and (orientation: landscape) {

@@ -182,7 +182,10 @@ const bomVola = R => {
   b.animate?.(
     [
       { transform: `translate(${dx}px,${dy}px) rotate(0)`, easing: 'cubic-bezier(.2,.6,.5,1)' },
-      { transform: `translate(${dx / 2}px,${dy / 2 - su}px) rotate(${dx < 0 ? 180 : -180}deg)`, easing: 'cubic-bezier(.5,0,.8,.4)' },
+      {
+        transform: `translate(${dx / 2}px,${dy / 2 - su}px) rotate(${dx < 0 ? 180 : -180}deg)`,
+        easing: 'cubic-bezier(.5,0,.8,.4)',
+      },
       { transform: `translate(0,0) rotate(${dx < 0 ? 360 : -360}deg)` },
     ],
     { duration: 420 },
@@ -217,7 +220,9 @@ const bomCorreggi = R =>
 const bomVedi = {
   0: R =>
     `<div class="mano">${big(bomComincia(R))}</div>${mid(
-      R.modo === 'tel' ? `${bomStato(R)}. Il tema appare quando si accende la miccia` : 'Prendete un cuscino: è la bomba, e passa di mano in mano',
+      R.modo === 'tel'
+        ? `${bomStato(R)}. Il tema appare quando si accende la miccia`
+        : 'Prendete un cuscino: è la bomba, e passa di mano in mano',
     )}${bomAvanti(R)}${bomPalco(R, bomSq(R))}`,
   1: R =>
     `${card(bomTesto(R).t, R.l ? '' : info(R), R.modo === 'mano' || bomTesto(R).t.length > 34 ? '' : 'g')}${R.torna ? mid(`Non valeva: <b>${N(R.ha)}</b> ne dice un’altra`) : ''}${
@@ -251,15 +256,14 @@ const bomVedi = {
       n = bomPerse(R, R.vince[0]);
     return `${big(R.vince.length > 4 ? `Vincono in ${R.vince.length}` : `${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)}${mid(
       n ? `Solo ${n} ${n > 1 ? 'botti' : 'botto'}` : 'Mai scoppiata in mano',
-      'mu',
-    )}${
+    )}${mid(seGara('In classifica: un punto in meno per ogni botto'), 'mu')}${
       L.length > 14
         ? bomPalco(R, L) // in tanti l'elenco non ci sta: i botti si leggono sotto i nomi
         : `<div class="gradu ${L.length > 6 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
             (i, k) =>
               `<div class="${R.vince.includes(i) ? 'primo' : ''}" style="--k:${k}"><b class="posto">${1 + L.filter(j => bomPerse(R, j) < bomPerse(R, i)).length}</b>${av(i)}<span class="g">${N(i)}</span><b>${bomPerse(R, i)}</b></div>`,
           ).join('')}</div>`
-    }${mid(seGara('In classifica: un punto in meno per ogni botto'), 'mu')}${again('Altra partita')}`;
+    }${again('Altra partita')}`;
   },
 };
 const bomScelta = (k, L, on) =>
@@ -450,7 +454,8 @@ G.bomba = {
     R.parte = fair('bomba', here());
   },
   view: R => bomVedi[R.s](R),
-  ambiente: R => (R.s === 'prima' || (R.s === 'fine' && R.gara === 'ultimo') ? '' : R.s === 2 || R.s === 3 ? 'prateria botto' : 'prateria'),
+  ambiente: R =>
+    R.s === 'prima' || (R.s === 'fine' && R.gara === 'ultimo') ? '' : R.s === 2 || R.s === 3 ? 'prateria botto' : 'prateria',
   dopo: bomVola,
   fa: R => (R.s === 1 ? 'passa la bomba' : bomFinita(R) ? 'va avanti' : 'accende la miccia'),
   tel: (R, id) => {

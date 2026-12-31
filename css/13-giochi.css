@@ -131,6 +131,11 @@
   width: 5rem;
   font-size: max(11px, 0.8rem);
 }
+/* «Massimiliano» intero, senza andare a capo a metà */
+.vota .lungo {
+  font-size: 0.82em;
+  letter-spacing: -0.03em;
+}
 .stage .vota.folla.file > * {
   width: 2.35rem;
   gap: 0;

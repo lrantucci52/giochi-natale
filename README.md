@@ -143,7 +143,7 @@ node tests/tinte.js                          un attimo: le scritte si leggono su
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;
-                                             VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro;
+                                             VP=820x1180 un tablet o un telefono al posto della TV; TP=320x568 telefoni piccoli; LUCE=1 tema chiaro, SCURO=1 TV scura;
                                              COMANDI=1 tutto dal telefono di chi comanda; ACCORDO=1 TV e telefoni d'accordo dopo ogni ricarica;
                                              SCOMPIGLIO=1 gente che entra, esce, ricarica e tocca due volte; MEMORIA=1 quanto pesa la serata;
                                              SPAZI=1 finge un browser prima del 2020, senza gli spazi di «gap»: ogni cosa deve restare al suo posto.

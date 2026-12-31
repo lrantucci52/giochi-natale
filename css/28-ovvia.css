@@ -76,7 +76,7 @@
 /* il tabellone: due colonne, la più ovvia in alto a sinistra */
 .ovv-tab {
   display: grid;
-  grid-template-rows: repeat(var(--n), minmax(3.7rem, auto));
+  grid-template-rows: repeat(var(--n), minmax(3.4rem, auto));
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 0.6rem 0.8rem;
@@ -297,6 +297,10 @@
 .ovv-sq > .su {
   background: var(--h);
   color: #1d1545;
+}
+.ovv-sq > .su::before {
+  background: #fffaf0;
+  box-shadow: 0 0 0 var(--tratto) #1d1545;
 }
 .ovv-sq .n {
   font-size: 1.6rem;
