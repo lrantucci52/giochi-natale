@@ -1219,7 +1219,7 @@ h1.corto {
   padding: 0 14px;
   border-radius: var(--r-m);
   background: var(--card);
-  color: var(--ac);
+  color: var(--tx);
   font-size: 15px;
   font-weight: 600;
 }
@@ -1297,7 +1297,7 @@ h1.corto {
   color: var(--bg);
 }
 .schede button.piu {
-  color: var(--ac);
+  color: var(--tx);
 }
 .nota {
   text-align: center;

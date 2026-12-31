@@ -28,7 +28,7 @@ const squadre = me => [
           el('p', { class: 's' }, 'Sei il capitano: scegli il nome della squadra.'),
           modulo(
             'nsq',
-            { type: 'text', maxlength: 20, autocomplete: 'off', 'aria-label': 'Nome della squadra', value: x[1] },
+            { type: 'text', maxlength: 20, autocomplete: 'off', 'aria-label': 'Nome della squadra', value: x[1], quieto: true },
             'Cambia nome',
             v => manda({ t: 'nomeS', v }),
           ),

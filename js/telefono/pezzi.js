@@ -71,7 +71,7 @@ const tieni = (s, testo) => {
   return i ? [box, b, i] : [box, b];
 };
 // con «unita» accanto al campo c'è che cosa si conta: i metri dopo il numero, «anno» prima
-const modulo = (id, { unita, ...a }, testo, invia, altro) => {
+const modulo = (id, { unita, quieto, ...a }, testo, invia, altro) => {
   const i = el('input', { id, ...a, on: { input: () => (bozza[id] = i.value) } });
   i.value = bozza[id] ?? a.value ?? '';
   return el(
@@ -91,7 +91,7 @@ const modulo = (id, { unita, ...a }, testo, invia, altro) => {
     },
     unita ? el('label', { class: 'misura' + (unita === 'anno' ? ' prima' : '') }, i, el('span', {}, unita)) : i,
     altro || null,
-    el('button', { class: 'btn pri' }, testo),
+    el('button', { class: quieto ? 'btn' : 'btn pri' }, testo),
   );
 };
 // una riga da scrivere con il pulsante di invio dentro, che si accende quando c'è qualcosa

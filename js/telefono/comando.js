@@ -150,13 +150,17 @@ const unGruppo = (s, g) =>
     g.t && g.L[0][3] !== g.t ? el('p', { class: 'cmt' }, g.t, g.q ? el('b', {}, g.q) : null) : null,
     ...g.L.map(x => tastoCm(s, x)),
   );
+// mentre si aspetta dentro un gioco restano in vista solo i tasti di quella schermata: gli altri sono dietro «Comandi», in alto.
+// Prima di cominciare c’è anche «Esci», per chi ha toccato il gioco sbagliato
+const cmBreve = s => !!s.g && !s.cm?.t && s.v === 'attesa' && modifica !== 'comandi';
 const comandi = s => {
   const c = s.cm,
+    breve = cmBreve(s),
     tasto = x => tastoCm(s, x),
     // prima il pulsante principale, in fondo le altre pagine
     tutti = c.v.flatMap(g => g.L),
     primi = tutti.filter(x => x[0] === 'p'),
-    ultimi = tutti.filter(x => x[0] === 'z'),
+    ultimi = tutti.filter(x => x[0] === 'z' && (!breve || (c.pr && x[1] === 'go'))),
     cerca = c.ce != null,
     ridotte = chiuse(c),
     gruppi = c.v
@@ -208,7 +212,7 @@ const comandi = s => {
     ),
     ultimi.length ? el('div', { class: 'cmg cmz' }, ...ultimi.map(tasto)) : null,
     // l'admin sceglie i co-admin; chi non è solo può smettere
-    c.ad || !c.solo
+    !breve && (c.ad || !c.solo)
       ? el(
           'button',
           {
@@ -224,7 +228,7 @@ const comandi = s => {
           bozza.passa ? 'Fatto' : c.ad ? (c.solo ? 'Aggiungi un co-admin' : 'Co-admin') : 'Non voglio comandare',
         )
       : null,
-    bozza.passa
+    bozza.passa && !breve
       ? el(
           'div',
           { class: 'cmg' },

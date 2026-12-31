@@ -45,7 +45,7 @@ const disegna = () => {
               : el('span', { class: 'mio' }, s.me.n),
           ),
           // chi comanda: i pulsanti della TV si aprono anche mentre si vota o si scrive
-          s.cm && (modifica === 'comandi' || (!['attesa', 'idea'].includes(s.v) && !modifica))
+          s.cm && (modifica === 'comandi' || ((cmBreve(s) || !['attesa', 'idea'].includes(s.v)) && !modifica))
             ? el(
                 'button',
                 {
