@@ -264,8 +264,8 @@ const V = {
   ],
   nome: s =>
     Riporta.pagina(s) || [
-      // la prima volta, se non c’è una lista di nomi da scorrere
-      !s.me && !s.err && !s.libere?.length && !(dentro && prof) ? icona([0, 0, 'gruppo']) : null,
+      // la prima volta, se non c’è una lista di nomi da scorrere. Resta anche quando arriva chi c’è già: il tasto non deve spostarsi
+      !s.me && !s.err && !bozza.presi && !s.libere?.some(x => x[3] !== 2) && !(dentro && prof) ? icona([0, 0, 'gruppo']) : null,
       el('h1', {}, s.me ? 'Il tuo nome' : dentro && prof ? 'Chi gioca da qui?' : 'Ciao! Come ti chiami?'),
       s.err ? el('p', { class: 's', role: 'alert', style: 'color:var(--ac)' }, s.err) : null,
       modulo(

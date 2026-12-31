@@ -10,7 +10,7 @@ const avvio = async () => {
   Vice.e = D?.e || 0;
   if (!D?.priv) {
     // prima volta qui: il nome si scrive subito, mentre il telefono si collega
-    schermo = { v: 'nome', err: '', libere: [] };
+    schermo = { v: 'nome', libere: [] };
     disegna();
     D = { id: Rete.caso(12), ...(await Rete.nuoveChiavi()) };
     try {

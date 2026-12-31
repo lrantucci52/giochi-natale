@@ -157,6 +157,31 @@ const parti = (process.env.PARTI || 'partita,correggi,nome,ricarica,chiuso,doppi
     );
     T('una volta sola', await S(A, () => S.people.filter(p => p.name === 'Bea').length === 1));
     await B.click('.edav .pri');
+    // il collegamento arriva mentre si scrive: la casella e il tasto restano dove sono
+    const E = await (await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true })).newPage(),
+      dove = () => E.evaluate(() => [window.casella?.isConnected, Math.round($('form .btn').getBoundingClientRect().y)]);
+    await E.routeWebSocket(/^ws:/, w => {
+      const s = w.connectToServer();
+      s.onMessage(m => setTimeout(() => w.send(m), 700));
+      w.onMessage(m => s.send(m));
+    });
+    await E.goto(`${L.B}t.html?solo&${L.Q.slice(1)}#${cod}`);
+    await E.click('#nome');
+    await E.keyboard.type('Ca');
+    await E.evaluate(() => (window.casella = $('#nome')));
+    const prima = await dove(),
+      libero = await E.evaluate(() => !host);
+    await fino(() => E.evaluate(() => !!host && seq > 0));
+    await att(300);
+    T(
+      'mentre si scrive il nome la pagina non cambia',
+      libero && (await dove()).join() === prima.join(),
+      `${prima} ${await dove()}`,
+    );
+    await E.evaluate(() => $('#nome').blur());
+    await att(300);
+    T('e dopo il tasto è ancora allo stesso posto', (await dove())[1] === prima[1], `${prima} ${await dove()}`);
+    await E.context().close();
     // su un telefono lento il click arriva dopo che il dito si è alzato: intanto il tasto non si ridisegna
     const C = await c.newPage();
     C.on('pageerror', e => note('TEL nome', e.stack));
