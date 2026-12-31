@@ -26,6 +26,7 @@
      ['quadrante', dov'è la lancetta, sinistra, destra, turno, { t, w, ins, vale } il bersaglio, solo quando è scoperto]  Sintonia
      ['rulli', [simbolo o -1 se gira, …]]   la slot
      ['gare', [[casa, colore, fuori, colore, punteggio, facce di chi ci ha puntato], …]]  le partite della schedina
+     ['ruota', [[testo, quanta], …], a che angolo è ferma, che cosa è uscito]  e ['dadi', [numeri], quale lancio]: fuori dai giochi
      ['facce', [[nome, disegno, tipo, 1 se escluso], …]]  la scacchiera di Indovina chi
      ['voci', [testo, …]]       un elenco
      ['esiti', [[testo, sotto, 1 giusta 0 sbagliata], …]]
@@ -273,17 +274,26 @@ const Tavola = {
     const R = S.view === 'game' && S.R;
     if (!R) {
       s.inv = S.people.filter(p => p.tel).length; // da qui si fanno entrare gli altri: quanti sono già dentro
-      const L = !Podio.sale() && ['home', 'fine', 'score'].includes(S.view) ? Tavola.serata() : [],
-        N = [
-          ...(['fine', 'santa'].includes(S.view) ? Tavola.nuove(Tavola.leggi(), s) : []),
-          ...(L.length ? [['cl', L, 'Classifica']] : []),
-        ];
+      const v = S.view,
+        L = !Podio.sale() && ['home', 'fine', 'score', 'libero'].includes(v) ? Tavola.serata() : [],
+        righe =
+          v === 'fine' ? Tavola.leggi() : ['ruota', 'dadi', 'parole', 'premi', 'santa'].includes(v) ? TavolaPagine[v](id) : [];
+      // il saluto, la faccia grande e l'invito lasciano il posto a quello che succede
+      if (s.v === 'attesa' && righe.length && v !== 'fine') {
+        s.inv = undefined;
+        s.pag = 1;
+        if (/^Ciao /.test(s.t)) s.t = s.s = '';
+      } else if (v === 'home' && s.v === 'attesa' && id !== Comando.admin() && P(Comando.admin()))
+        s.s = `Il gioco lo sceglie ${name(Comando.admin())}.`;
+      const N = [...Tavola.nuove(righe, s), ...(L.length ? [['cl', L, 'Classifica']] : [])];
       if (N.length) s.tb = N;
       return;
     }
     if (shotOn) {
-      if (!shotOn.mis)
+      if (!shotOn.mis) {
+        if (s.v === 'attesa') s.t = s.s = '';
         s.tb = Tavola.nuove([['p', shotOn.t], ['chi', '', volti(shotOn.ids)], ...(shotOn.pen ? [['t', shotOn.pen]] : [])], s);
+      }
       return;
     }
     if (R.s === 'set' && !G[R.g].tavolaPrima) {
@@ -291,6 +301,7 @@ const Tavola = {
       if (s.v === 'attesa' && /^Guarda la TV/.test(s.s)) s.s = 'Tra poco si comincia.';
       return;
     }
+    if (R.sqv && s.v === 'attesa') s.tb = TavolaPagine.squadre();
     if (R.s === 'prima' || R.sqv || inPausa() || mancaTel(R)) return;
     const L = [...(prova(() => G[R.g].tavola?.(R, id)) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)],
       N = Tavola.nuove(L, s);

@@ -142,6 +142,72 @@ const Viva = {
       setTimeout(() => e.remove(), 2700 + k * 90);
     });
   },
+  /* LA RUOTA: la gira ogni telefono da sé, fino a dove si è fermata; chi arriva dopo la trova ferma */
+  r: null,
+  ruota(L, a, t) {
+    const k = JSON.stringify([L, a, t]);
+    if (Viva.r?.k === k) return Viva.r.e;
+    const da = Viva.r?.a,
+      disco = el('span', { class: 'gira' }),
+      ferma = el('span', {}),
+      nome = el('p', { class: 'tbt', role: 'status' }, ' '),
+      e = el('div', { class: 'tbruota' }, el('div', { class: 'disco' }, disco, ferma), nome),
+      voci = L.map(([t, q]) => ({ t, q })),
+      scrivi = x => (disco.innerHTML = `<svg viewBox="-100 -100 200 200" aria-hidden="true">${giraDisegno(voci, x)}</svg>`),
+      fine = () => {
+        scrivi(t ? a : null);
+        nome.textContent = t || ' ';
+        nome.hidden = !t;
+      };
+    ferma.innerHTML =
+      GIRA_FERMO +
+      '<svg viewBox="-100 -100 200 200" class="freccia" aria-hidden="true"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg>';
+    disco.style.transform = `rotate(${a}deg)`;
+    Viva.r = { k, a, e };
+    const x =
+      t && da != null && disco.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? disco.animate([{ transform: `rotate(${da - 1440}deg)` }, { transform: `rotate(${a + (a < da ? 360 : 0)}deg)` }], {
+            duration: 4200,
+            easing: 'cubic-bezier(0.15, 0.6, 0.15, 1)',
+          })
+        : null;
+    if (!x) fine();
+    else {
+      scrivi(null);
+      x.onfinish = () => {
+        fine();
+        vibra(20);
+      };
+    }
+    return e;
+  },
+  /* I DADI: rotolano un attimo e si fermano */
+  d: null,
+  dadi(L, k) {
+    if (Viva.d?.k === k) return Viva.d.e;
+    const facce = el('div', { class: 'sbdadi' }),
+      somma = el('p', { class: 'tbt', role: 'status' }, ' '),
+      e = el('div', { class: 'tbdadi' }, facce, somma),
+      metti = V => (facce.innerHTML = V.map(x => Bugia.dado(x)).join('')),
+      nuovo = Viva.d && Viva.d.k !== k && !matchMedia('(prefers-reduced-motion: reduce)').matches,
+      fine = () => {
+        metti(L);
+        somma.textContent = L.reduce((a, x) => a + x, 0);
+      };
+    Viva.d = { k, e };
+    if (!nuovo) fine();
+    else {
+      let n = 0;
+      const id = setInterval(() => {
+        if (++n < 9) return metti(L.map(() => 1 + Math.floor(Math.random() * 6)));
+        clearInterval(id);
+        fine();
+        vibra(15);
+      }, 90);
+      metti(L.map(x => 7 - x));
+    }
+    return e;
+  },
   /* GLI ULTIMI CINQUE SECONDI in cifre, al posto della propria faccia: è l'unico punto che non copre niente */
   secondi() {
     const fine = !schermo?.pa && schermo?.tm?.[0],

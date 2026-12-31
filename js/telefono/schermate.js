@@ -439,7 +439,7 @@ const V = {
       ];
     m.className = `c ${s.cm?.pr ? 'poco' : ''}`; // chi comanda ha le scelte sotto: la figura si fa piccola
     // fuori dai giochi c’è la propria faccia, grande
-    const mia = !s.g && s.me && av(s.me.n, s.me.id, s.me.av);
+    const mia = !s.g && !s.pag && s.me && av(s.me.n, s.me.id, s.me.av);
     if (mia) mia.classList.add('ciao');
     return [
       s.chi?.length ? el('div', { class: 'chigioca' }, ...s.chi.map(x => av(...x))) : s.g ? icona(s.g) : mia,

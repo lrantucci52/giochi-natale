@@ -815,3 +815,34 @@
 #reazioni img {
   width: 40px;
 }
+
+/* fuori dai giochi: la ruota e i dadi */
+.tbruota {
+  width: min(100%, 21rem);
+  margin: 0 auto;
+  text-align: center;
+}
+.tbruota .disco > span {
+  position: absolute;
+  inset: 0;
+}
+.tbruota .gira {
+  display: block;
+  will-change: transform;
+}
+.tbruota .tbt {
+  margin: 1rem 0 0;
+}
+.tbdadi {
+  text-align: center;
+}
+.tbdadi .sbdadi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.tbdadi .sbdadi svg {
+  width: 4.4rem;
+  height: 4.4rem;
+}

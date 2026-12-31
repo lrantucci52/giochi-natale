@@ -9,6 +9,7 @@ const el = (t, a = {}, ...k) => {
   e.append(...k.filter(x => x != null && x !== false).map(x => (typeof x === 'string' ? senzaTv(conD(x)) : x)));
   return e;
 };
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];
 const faccia = a => {
   const e = el('span', { class: 'av foto' });

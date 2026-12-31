@@ -192,6 +192,8 @@ const Tavola = {
           return e;
         }),
       ),
+    ruota: (L, a, t) => Viva.ruota(L, a, t),
+    dadi: (L, k) => Viva.dadi(L, k),
     gare: L =>
       el(
         'section',

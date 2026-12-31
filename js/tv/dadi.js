@@ -122,6 +122,7 @@ const Dadi = {
   },
   lancia(poi) {
     S.dadi.e = dadiTira(S.dadi.n);
+    S.dadi.k = (S.dadi.k || 0) + 1; // due lanci uguali restano due lanci: lo guardano i telefoni nella serata senza TV
     if (!Dadi.s || calm) return poi();
     Dadi.L = Dado.lancio(S.dadi.e, dadiPosti(S.dadi.n));
     Dadi.t0 = performance.now();
