@@ -5,7 +5,7 @@
 const Tavoliere = {
   // righe, colonne, i nomi dei pezzi per chi ascolta la pagina. La tavola è vista un po' dall'alto, quindi le caselle sono più larghe che alte:
   // a quanto è alta rispetto alla larghezza, bx by dove comincia il campo, cw ch quanto è grande una casella, tutto in centesimi.
-  // tel: sul telefono si guarda più da sopra, perché le caselle si toccano con il dito. I numeri li stampa il programma che disegna le tavole
+  // tel: sul telefono si guarda più da sopra, perché le caselle si toccano con il dito. Le tavole le disegna tests/disegni-tavoliere.js con questi numeri
   TIPI: {
     forza4: { R: 6, C: 7, a: 0.8079, bx: 7.0025, by: 4.6424, cw: 12.285, ch: 15.0191, nomi: { 0: 'rosso', 1: 'giallo' } },
     dama: {
@@ -35,12 +35,12 @@ const Tavoliere = {
   tipo: g =>
     Tavoliere.telefono && Tavoliere.TIPI[g].tel ? { ...Tavoliere.TIPI[g], ...Tavoliere.TIPI[g].tel } : Tavoliere.TIPI[g],
   figura(g, x) {
-    if (g === 'forza4') return `tavoliere/gettone${x}.webp`;
-    if (g === 'dama') return `tavoliere/${x.toLowerCase()}${'BN'.includes(x) ? 'D' : 'P'}-dama.webp`;
-    return `tavoliere/${x < 'a' ? 'b' : 'n'}${x.toUpperCase()}.webp`;
+    if (g === 'forza4') return `tavoliere/gettone${x}.svg`;
+    if (g === 'dama') return `tavoliere/${x.toLowerCase()}${'BN'.includes(x) ? 'D' : 'P'}-dama.svg`;
+    return `tavoliere/${x < 'a' ? 'b' : 'n'}${x.toUpperCase()}.svg`;
   },
-  // l'ombra resta sulla tavola quando il pezzo si alza: ce n'è una per ogni sagoma
-  ombra: (g, x) => (g === 'dama' ? ('BN'.includes(x) ? 'D' : 'P-dama') : { k: 'K', q: 'K', p: 'P' }[x.toLowerCase()] || 'R'),
+  // l'ombra resta sulla tavola quando il pezzo si alza
+  ombra: g => `tavoliere/ombra${g === 'dama' ? '-dama' : ''}.svg`,
   img: (g, x) => `<img src="${Tavoliere.figura(g, x)}" alt="" draggable="false">`,
   // un pezzo fuori dalla tavola: accanto ai nomi, tra i mangiati, nella promozione. È grande quanto la scritta
   icona: (g, x) => `<span class="tvli tvli-${g}">${Tavoliere.img(g, x)}</span>`,
@@ -53,7 +53,7 @@ const Tavoliere = {
       ...new Set(
         [...L].flatMap(x => [
           Tavoliere.figura(g, x),
-          ...(g === 'forza4' ? [] : [`tavoliere/ombra-${Tavoliere.ombra(g, x)}.webp`]),
+          ...(g === 'forza4' ? [] : [Tavoliere.ombra(g)]),
         ]),
       ),
     ].map(u => Object.assign(new Image(), { src: u }));
@@ -136,7 +136,7 @@ const Tavoliere = {
       pezzo = (i, x, k, dentro = '') => {
         if (g !== 'forza4')
           terra.push(
-            `<i class="tvlo ${k}" ${k === 'mangiato' ? '' : `data-o="${i}"`} style="${p(i)}"><img src="tavoliere/ombra-${Tavoliere.ombra(g, x)}.webp" alt=""></i>`,
+            `<i class="tvlo ${k}" ${k === 'mangiato' ? '' : `data-o="${i}"`} style="${p(i)}"><img src="${Tavoliere.ombra(g)}" alt=""></i>`,
           );
         return `<b class="tvlp ${k}" ${dentro} style="${p(i)};z-index:${2 + Tavoliere.vista(g, i, gira)[0]}">${Tavoliere.img(g, x)}</b>`;
       },
