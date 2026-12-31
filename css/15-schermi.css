@@ -583,6 +583,11 @@
     padding-bottom: 3.5rem;
   }
 }
+@media (max-width: 1000px) and (orientation: portrait) {
+  .scelte.ingresso {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 640px) {
   .soft > div {
     gap: 0.9rem;
@@ -594,6 +599,13 @@
   }
   .scelte .opt {
     padding: 1.1rem 1.2rem;
+  }
+  .ingresso .opt.oro {
+    gap: 1rem;
+  }
+  .ingresso .oro .qr {
+    width: 8.5rem;
+    padding: 0.5rem;
   }
   .scelte .opt > img {
     height: 5rem;

@@ -20,7 +20,6 @@ document.addEventListener('fullscreenchange', () => {
 });
 Schermo.tutto.addEventListener('change', () => aggiorna());
 
-const interoBtn = () => (Schermo.serve() ? btn('full', ico('maximize') + 'Schermo intero', 'sm') : '');
 // in alto, solo su schermi larghi
 const interoTondo = () =>
   Schermo.serve() && Schermo.largo.matches

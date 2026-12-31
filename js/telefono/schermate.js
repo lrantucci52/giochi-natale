@@ -440,7 +440,7 @@ const V = {
             { class: 's' },
             s.cm && !s.g
               ? s.cm.ad
-                ? 'Sei l’admin: scegli i giochi e vai avanti da qui, o dalla TV.'
+                ? 'Comandi tu: i giochi si scelgono da qui, o dalla TV.'
                 : 'Sei co-admin: puoi scegliere e avviare i giochi.'
               : s.s,
           )

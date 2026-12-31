@@ -8,7 +8,7 @@ const sottoView = () => {
 };
 let nuovoN = { t: '', b: false }; // nome che si sta scrivendo
 const addForm = () =>
-  `<form class="add" id="add"><input type="text" id="nome" placeholder="${S.net ? 'Nome di chi non ha il telefono' : 'Aggiungi un nome'}" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn pri" aria-label="Aggiungi">${ico('plus')}</button></form>`;
+  `<form class="add" id="add"><input type="text" id="nome" placeholder="${S.net ? 'Nome di chi non ha il telefono' : 'Aggiungi un nome'}" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn" aria-label="Aggiungi">${ico('plus')}</button></form>`;
 // i cappelli, provati sull'immagine scelta
 const cappelliView = av =>
   `<div class="cappelli" role="group" aria-label="Cappello"><button data-a="avH" data-v="" aria-pressed="${av[2] == null}" aria-label="Senza cappello">${ico('ban')}</button>${Avatar.CAPPELLI.map((x, h) => `<button data-a="avH" data-v="${h}" aria-pressed="${av[2] === h}" aria-label="Cappello: ${x[0]}"><img src="avatar/${x[1]}.webp" alt=""></button>`).join('')}</div>`;
@@ -42,7 +42,7 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = presenti().length,
     t = conTel(presenti()).length;
-  return `${g && S.R.s !== 'prima' ? figura(S.R.g) : ''}<h1 ${primaVolta() ? 'class="muto"' : ''}>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}${S.view === 'entra' ? '' : interoTondo()}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
+  return `${g && S.R.s !== 'prima' ? figura(S.R.g) : ''}<h1 ${primaVolta() ? 'class="muto"' : ''}>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}${interoTondo()}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
 };
 // una persona nel pannello: a vista nome e stato, i pulsanti si aprono con «⋯» uno alla volta. Chi è in pausa rientra con un tocco
 let persA = '';
@@ -79,14 +79,19 @@ const consiglio = () =>
   S.consiglio
     ? ''
     : `<div class="fascia consiglio"><span>Questo è lo schermo della TV. <span class="dritto">Si può usare anche da qui: meglio girato di lato.</span><span class="girato">Va bene anche da qui.</span></span><span class="row">${btn('sullaTv', 'Mettilo sulla TV', 'pri sm')}${btn('consiglio', 'Resto qui', 'sm')}</span></div>`;
+// il codice è già nella prima pagina: chi ha il telefono in mano entra senza toccare la TV. Il primo che entra porta tutti a «Chi gioca stasera?»
+const giocaQui = () =>
+  S.net
+    ? `<div class="opt oro">${qr()}<div><b>Inquadrate qui</b><p>Con la fotocamera del telefono, uno per uno. Non serve installare niente.</p><p class="cod">Codice ${codice()}</p>${telStato() && `<p class="cod">${telStato()}</p>`}${btn('aggiungi', 'Senza telefono', 'sm')}</div></div>`
+    : `<button class="opt oro" data-a="aggiungi" data-v="">${figura('gruppo')}<b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button>`;
 let nuovaV = false; // c'è una versione nuova del sito: js/tv/avvio.js
 Object.assign(VIEW, {
   // la prima volta si sceglie: giocare davvero, da due persone in su, oppure solo guardare e provare
   entra: () => {
     const n = presenti().length;
     if (primaVolta())
-      return `${tvVecchia() || consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="lista soft">${seraRiga()}</div><div class="opts scelte"><button class="opt oro" data-a="aggiungi" data-v="">${figura('gruppo')}<b>Aggiungi giocatori</b>Per giocare davvero, con punti e classifica. Bastano due persone.</button><button class="opt" data-a="go" data-v="home">${figura('guarda')}<b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div><div class="row">${guidaTasto('come', 'Come funziona')}${btn('sullaTv', ico('tv') + 'Mettilo sulla TV', 'sm solopiccolo')}</div></div>`;
-    return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}${interoBtn() && `<div class="row l">${interoBtn()}</div>`}</div></div>
+      return `${tvVecchia() || consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="opts scelte ${S.net ? 'ingresso' : ''}">${giocaQui()}<button class="opt" data-a="go" data-v="home">${figura('guarda')}<b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div><div class="lista soft">${seraRiga()}</div><div class="row">${guidaTasto('come', 'Come funziona')}${btn('sullaTv', ico('tv') + 'Mettilo sulla TV', 'sm solopiccolo')}</div></div>`;
+    return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
     <div class="row many" style="max-width:80rem">${presenti()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
       .join(
