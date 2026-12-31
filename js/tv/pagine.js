@@ -170,12 +170,12 @@ Object.assign(VIEW, {
       ].filter(Boolean);
     const pena =
       F &&
-      `<div class="accanto"><div class="ultimo">${inPiedi(F.id, 'triste')}<div>${mid(F.tie ? 'Parità in fondo, ha deciso la sorte: penitenza per' : 'Penitenza per chi è ultimo')}<p class="big draw">${N(F.id)}</p></div></div>${
+      `<div class="accanto"><div class="pagapegno">${inPiedi(F.id, 'triste')}<div>${mid(F.tie ? 'Parità in fondo, ha deciso la sorte: penitenza per' : 'Penitenza per chi è ultimo')}<p class="big draw">${N(F.id)}</p></div></div>${
         F.ch != null
           ? card(TESTI.finale[F.ch].t, '', 'l') + btn('rifiuta', 'Non mi va, cambia')
-          : `<div class="opts">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${btn('altre', 'Pescane altre tre')}`
+          : `<div class="opts penite">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${btn('altre', 'Pescane altre tre')}`
       }</div>`;
-    return `<div class="stage serafine ${Podio.classe()}">${titolo.length < 23 ? insegna(titolo) : big(titolo)}<div class="podiosq ${pena ? 'conpena' : ''}"><div class="podio">${c(1)}${c(0)}${c(2)}</div>${pena || ''}</div>${sotto.map(x => mid(x)).join('')}</div>`;
+    return `<div class="stage serafine ${Podio.classe()}">${titolo.length < 23 ? insegna(titolo) : big(titolo)}<div class="podiosq ${pena ? 'conpena' : ''}"><div class="sulpodio"><div class="podio">${c(1)}${c(0)}${c(2)}</div>${sotto.map(x => mid(x)).join('')}</div>${pena || ''}</div></div>`;
   },
   santa: () => santaView(),
   game: () =>

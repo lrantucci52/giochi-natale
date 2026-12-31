@@ -1936,6 +1936,10 @@ dialog .carta {
   gap: 0.5rem 0.6rem;
   max-width: 100%;
 }
+/* sul tavoliere «muove dal telefono» sta sulla stessa riga di «Tocca a» */
+.row > .daltel {
+  margin-left: 1.6rem;
+}
 .daltel span {
   min-width: 0;
 }

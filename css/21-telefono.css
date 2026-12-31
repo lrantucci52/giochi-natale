@@ -681,8 +681,9 @@ main.c > .reaz:last-child {
 }
 /* chi ha la bomba la regge sopra la testa */
 .reggo {
-  --fw: min(210px, 25vh);
+  --fw: min(200px, 23vh);
   position: relative;
+  margin-top: 7vh;
 }
 .reggo .volante {
   position: absolute;
@@ -714,7 +715,7 @@ body:has(.boom) {
   animation: trema 0.5s;
 }
 main .parola.insegna {
-  font-size: min(84px, 21vw);
+  font-size: min(80px, 18.4vw);
 }
 @keyframes trema {
   20%,

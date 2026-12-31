@@ -62,7 +62,10 @@ const soloSuo = html => {
       primo.className = 'mid mu daltel';
       primo.dataset.a = 'qui';
       primo.dataset.pc = 1;
-      riga.before(primo);
+      // sul tavoliere sta accanto a «Tocca a»: sotto, i pezzi in piedi della prima fila lo coprirebbero
+      const testa = riga.matches('.tvlscena') && riga.previousElementSibling;
+      if (testa) testa.append(primo);
+      else riga.before(primo);
     }
     if (e.matches(TAVOLE)) {
       e.removeAttribute('data-a');
