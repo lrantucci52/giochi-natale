@@ -402,7 +402,7 @@ const lupSet = R => {
   return `<div class="due inv"><div class="lista">${riga('lupo', `<button class="tondo" data-a="lupi" data-v="-1" aria-label="Un lupo in meno">${ico('minus')}</button><b class="quanti">${c.lupi}</b><button class="tondo" data-a="lupi" data-v="1" aria-label="Un lupo in più">${ico('plus')}</button>`)}${riga('veggente', lock)}${riga('contadino', `<b class="quanti">${Math.max(0, cont)}</b>`)}</div>
   <div class="lista r2">${FACOLT.map(k => riga(k, `<button class="sw" role="switch" aria-checked="${!!c.on[k]}" data-a="lupR" data-v="${k}" aria-label="${RUOLI[k].n}"></button>`)).join('')}</div></div>
   ${avviso1 || `<p class="mu">Giocate in ${n}${c.cust ? '' : ': questi sono i ruoli consigliati'}.</p>`}
-  <div class="row">${err ? '' : btn('lupPag', 'Fatto', 'pri')}${c.cust ? btn('lupA', 'Torna ai ruoli consigliati', 'sm') : ''}</div>`;
+  <div class="row">${err && n >= 5 ? '' : btn('lupPag', err ? 'Indietro' : 'Fatto', err ? '' : 'pri')}${c.cust ? btn('lupA', 'Torna ai ruoli consigliati', 'sm') : ''}</div>`;
 };
 // ognuno guarda la sua carta: sulla TV sono tutte coperte, e si alzano man mano che vengono viste
 const lupMazzo = R => {

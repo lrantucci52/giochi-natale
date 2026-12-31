@@ -69,6 +69,25 @@ const regole = async b => {
     await p.click('#regole .pri');
   }
   T('la «i» di ogni ruolo spiega con un esempio', true);
+  // in 5 con il narratore si gioca in 4: non si parte, ma dalla pagina dei ruoli si deve poter tornare a cambiare chi racconta
+  const pochi = await J(() => {
+    const era = [S.R.f, S.people.map(q => q.off), S.lup.modo, S.lup.narr];
+    S.people.forEach((q, i) => (q.off = i > 4));
+    S.lup.modo = 'narr';
+    S.lup.narr = S.people[0].id;
+    S.R.f = 'ruoli';
+    render();
+    const e = app.querySelector('.btn[data-a=lupPag]'),
+      avviso = /servono almeno 5 persone/.test(app.innerText);
+    if (e) ACT.lupPag(e.dataset.v);
+    render();
+    const r = [avviso, !!e, !!app.querySelector('[data-a=lupChi]'), !app.querySelector('[data-a=lupVia]')];
+    [S.R.f, , S.lup.modo, S.lup.narr] = era;
+    S.people.forEach((q, i) => (q.off = era[1][i]));
+    render();
+    return r;
+  });
+  T('in 5 con il narratore: lo dice, e dai ruoli si torna a cambiare chi racconta', pochi.every(Boolean), pochi.join());
   await p.click('[data-a=lupPag][data-v=regole]');
   for (const [k, v] of [
     ['ballo', 0],
