@@ -271,12 +271,12 @@ const T = (n, c, x = '') => {
     clock(60);
     render();
   });
-  await F[4].waitForSelector('.grande');
+  await F[4].waitForSelector('.bztasto.su');
   T(
     'chi indovina ha Stop e non vede la parola',
     await J(() => !JSON.stringify(Tel.schermo(S.people[4].tel)).includes(tx(S.R).t)),
   );
-  await F[4].click('.grande');
+  await F[4].click('.bztasto.su');
   T('Stop dal telefono ferma il tempo', await fino(() => S.R.hold > 0 && !S.R.end && S.R.rest > 0));
   const w0 = await J(() => ({ i: S.R.i, r: S.R.rest }));
   await p.click('text=Persone');
@@ -292,14 +292,14 @@ const T = (n, c, x = '') => {
   await p.keyboard.press(' ');
   T('con i telefoni la barra spaziatrice non ferma niente', await J(() => !S.R.hold));
   await att(900); // un passo subito dopo la parola nuova non vale
-  await F[4].click('.grande');
+  await F[4].click('.bztasto.su');
   await fino(() => S.R.hold > 0);
   await p.screenshot({ path: __dirname + '/out/stop.png' });
   await F[1].locator('button', { hasText: 'Passo' }).click();
   await fino(() => S.R.skip === 2);
   T('Passo: ne restano due e si riparte', await J(() => S.R.skip === 2 && S.R.n === 1 && S.R.end > 0));
   await p.screenshot({ path: __dirname + '/out/stop0.png' });
-  await F[4].click('.grande');
+  await F[4].click('.bztasto.su');
   await F[1].click('button:text-is("Sbagliata")');
   T('Sbagliata toglie un punto', await fino(() => S.R.n === 0 && S.R.end > 0));
   /* chi indovina non ha il telefono: ferma con la barra spaziatrice, segna chi suggerisce */

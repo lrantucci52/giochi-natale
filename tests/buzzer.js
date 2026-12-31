@@ -201,8 +201,9 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('chi risponde va via: tocca al prossimo', (await J(() => Buzzer.ora(S.R)?.id)) === id.Dino);
     await J(i => (ACT.off(i), render()), id.Ada);
     // fino a 5 punti
+    const pts0 = await J(i => P(i).pts, id.Dino);
     await J(i => ((S.R.pt[i] = 4), ACT.buzG(1), ACT.buzN(), render()), id.Dino);
-    T('chi arriva a 5 vince: 3 punti in classifica', await J(i => S.R.s === 'fine' && P(i).pts === 3, id.Dino));
+    T('chi arriva a 5 vince: 3 punti in classifica', await J(([i, p]) => S.R.s === 'fine' && P(i).pts === p + 3, [id.Dino, pts0]));
     // chi fa le domande non preme e giudica
     await via('buzzer', () => (S.buz.m = 'fisso'));
     const pres = await J(() => S.R.pres);

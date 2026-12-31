@@ -531,10 +531,11 @@ const att = ms => new Promise(r => setTimeout(r, ms));
     S.sera = 's';
     S.tri.k = [TEMI.indexOf('TV trash')];
     S.tri.n = 30;
-    const [, sotto, h] = G.trivia.opz()[0];
+    const quante = () => G.trivia.opz().find(o => o[0] === 'Quante domande'),
+      [, sotto, h] = quante();
     S.sera = 'n';
     S.tri.k = [];
-    return [nom, sotto, legge(h), legge(G.trivia.opz()[0][2])];
+    return [nom, sotto, legge(h), legge(quante()[2])];
   });
   T('nomi: con due telefoni niente «Dopo 3»', scelte[0] === 'Dopo il primo|Tempo massimo', scelte[0]);
   T(

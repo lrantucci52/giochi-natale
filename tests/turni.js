@@ -220,10 +220,10 @@ const T = (n, c, x = '') => {
   await fino(() => S.R.s === 2);
   const w = await J(() => tx(S.R).t);
   T('la parola è su chi suggerisce', (await legge(B, w)) && (await legge(C, w)));
-  T('chi indovina non la vede e ha Stop e Passo', (await legge(A, 'La sai?')) && !(await testo(A)).includes(w));
+  T('chi indovina non la vede e ha lo Stop', (await legge(A, 'La sai?')) && !(await testo(A)).includes(w));
   const tasti = f =>
     f.evaluate(() => [...document.querySelectorAll('#m > .btn, #m > .coppia .btn, #m .btn')].map(b => b.textContent).join('|'));
-  T('chi indovina: solo Stop e Passo', /^Stop\|Passo/.test(await tasti(A)), await tasti(A));
+  T('chi indovina: solo Stop, niente Passo', /Stop/.test(await testo(A)) && !/Passo/.test(await tasti(A)), await tasti(A));
   T('chi suggerisce: solo Passo', /^Passo/.test(await tasti(B)) && !/Stop/.test(await tasti(B)), await tasti(B));
   await A.screenshot({ path: OUT + 'tur_int_indovina.png' });
   await tocca(B, 'Passo');
@@ -236,7 +236,7 @@ const T = (n, c, x = '') => {
   await tocca(C, 'Giusta');
   T('punto e si riparte', await fino(() => S.R.n === 1 && !S.R.hold && S.R.end > 0));
   await att(1000);
-  await tocca(A, 'Passo');
+  await tocca(B, 'Passo');
   T(
     'finiti i passo il tasto sparisce a tutti',
     (await fino(() => S.R.skip === 0)) && (await att(500), !/Passo/.test((await tasti(A)) + (await tasti(B)))),
@@ -394,7 +394,8 @@ const T = (n, c, x = '') => {
     render();
   });
   await tocca(A, 'La so!');
-  T('Emoji: risponde il primo che tocca', (await legge(B, 'Ci prova Ada')) && !(await C.locator('#m .btn').count()));
+  await att(700); // appena premuto il pulsante, un tocco subito dopo non conta
+  T('Emoji: risponde il primo che tocca', (await legge(B, 'Risponde Ada')) && !/Giusto|controlla/.test(await tasti(C)));
   const film = await J(() => tx(S.R).t);
   T('il titolo non si vede ancora', !(await testo(A)).includes(film));
   await tocca(A, 'controlla');
@@ -406,6 +407,7 @@ const T = (n, c, x = '') => {
   await tocca(A, 'Sbagliato');
   T('sbagliato: riprovano gli altri, non lui', (await legge(A, 'Stavolta no')) && (await legge(C, 'La so!')));
   await tocca(C, 'La so!');
+  await att(700);
   await tocca(C, 'controlla');
   await tocca(C, 'Giusto');
   T(

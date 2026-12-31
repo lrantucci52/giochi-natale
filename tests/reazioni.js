@@ -120,6 +120,7 @@ const giro = async (b, [vp, vpT, light, calmo], nome) => {
     start('ovvia');
     ovvNuova(S.R);
     ACT.ovvP(S.R.sq[0]);
+    Buzzer.chiama(S.R); // senza aspettare gli altri telefoni
     ACT.ovvS('0');
     ACT.ovvG('si');
     ACT.ovvS('-1');
