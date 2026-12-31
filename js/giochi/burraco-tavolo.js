@@ -516,6 +516,11 @@ G.burraco = {
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, burLatoTv(R))),
   scena: burScena,
+  // senza TV: quante carte restano agli altri, per capire chi sta per chiudere
+  tavola: (R, id) =>
+    R.s !== 'gioco' || R.p === 'conta' || R.p === 'dopo'
+      ? null
+      : Tavola.tavolo(R, id, i => [R.mani[i].length === 1 ? '\u0002Una carta\u0003' : `${R.mani[i].length} carte`]),
   dopo: R => Panno.monta(R),
   tel: (R, id) => prestito(R, id, i => burTel(R, i)),
   uscito: tavUscito,

@@ -52,6 +52,21 @@ const Tavola = {
   faccia: i => [name(i), i, P(i)?.av],
   // a un tavolo di carte: i posti degli altri, in ordine di turno a partire da chi viene dopo; chi guarda li vede tutti
   altri: (R, io) => R.po.map((_, k) => (Math.max(io, -1) + 1 + k) % R.po.length).filter(i => i !== io),
+  // ai tavoli di carte e dadi: la pagina, senza quello che il telefono dice già da sé, e poi gli altri. f(posto) → [testo, nota]
+  tavolo: (R, id, f) => {
+    const io = seduto(R, id),
+      L = Tavola.altri(R, io);
+    return [
+      ...Tavola.leggi().filter(
+        ([k, t]) =>
+          !['p', 'm'].includes(k) ||
+          !/^(Tocca a|Colore|Sceglie il colore) |dadi in gioco$/.test(String(t).replace(/[\u0002\u0003]/g, '')),
+      ),
+      ...(L.length
+        ? [['righe', L.map(i => [Tavola.faccia(R.po[i]), f(i)[0], R.p === 'tira' && R.t === i ? 2 : 0, f(i)[1] || ''])]]
+        : []),
+    ];
+  },
   // i lati che si sfidano (squadre o persone), con un numero o un segno, e chi è di turno
   lati: (R, f, su) => ['punti', R.sq.map(i => [name(i), String(f(i)), col(i), su === i ? 1 : 0, ''])],
   /* LA PAGINA, LETTA. Ogni pezzo di js/tv/pezzi.js diventa una riga; i pulsanti li ha già chi comanda, il tempo c'è già in alto */
@@ -133,8 +148,26 @@ const Tavola = {
     const q = document.createElement('template');
     q.innerHTML = app.fatto || '';
     const s = q.content.querySelector('.stage');
-    if (s) Tavola.pezzo(s, Tavola.letta);
+    if (s) {
+      const P = Tavola.punteggi(s);
+      Tavola.pezzo(s, Tavola.letta);
+      Tavola.letta.push(...P);
+    }
     return Tavola.letta;
+  },
+  // i punti dei lati a un tavolo di carte: riquadri, non righe di testo. Li toglie dalla pagina e li restituisce. In tanti restano un elenco
+  punteggi(s) {
+    const e = s.querySelector('.tavvinte'),
+      R = e ? [...e.querySelectorAll('p')] : [];
+    if (R.length < 2 || R.length > 4 || !R.every(p => p.querySelector('span') && p.querySelector('b'))) return [];
+    e.remove();
+    const L = R.map(p => {
+        const n = p.querySelector('span'),
+          nota = [...n.querySelectorAll('small'), ...p.querySelectorAll('em')].map(x => (x.remove(), Tavola.testo(x))).join(', ');
+        return [Tavola.testo(n), Tavola.testo(p.querySelector('b')), '', 0, nota];
+      }),
+      t = e.querySelector('small');
+    return [['punti', L], ...(t ? [['m', Tavola.testo(t)]] : [])];
   },
   pezzo(casa, L) {
     const T = Tavola,
@@ -304,7 +337,11 @@ const Tavola = {
     }
     if (R.sqv && s.v === 'attesa') s.tb = TavolaPagine.squadre();
     if (R.s === 'prima' || R.sqv || inPausa() || mancaTel(R)) return;
-    const L = [...(prova(() => G[R.g].tavola?.(R, id)) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)],
+    // ai tavoli di chi è il turno sta già scritto in grande, in cima
+    const turno = r => R.po && r[0] === 'p' && /^Tocca a /.test(r[1]) && /^Tocca a |^Cala|^Scarta/.test(s.t || ''),
+      L = [...(prova(() => G[R.g].tavola?.(R, id)) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)].filter(
+        r => !turno(r),
+      ),
       N = Tavola.nuove(L, s);
     if (!N.length) return;
     s.tb = N;

@@ -415,6 +415,13 @@ G.bugia = {
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, bugLatoV(R), 'bugbar')),
   scena: bugScena,
+  tavola: (R, id) =>
+    R.s !== 'gioco'
+      ? null
+      : Tavola.tavolo(R, id, i => {
+          const n = R.mani[i].length;
+          return [bugVivo(R, i) ? (n === 1 ? '1 carta' : n ? `${n} carte` : 'Nessuna carta') : '', bugRischio(R, i)];
+        }),
   dopo: Panno.monta,
   tel: (R, id) => (R.p === 'tira' && R.s === 'gioco' ? prestito(R, id, i => bugTel(R, i)) : ridai(R, id) || bugTel(R, id)),
   fa: R => (R.p === 'pena' && R.pen.some(x => x.b == null) ? 'sceglie' : 'va avanti'),

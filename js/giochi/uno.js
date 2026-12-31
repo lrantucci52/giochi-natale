@@ -760,6 +760,26 @@ G.uno = {
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, unoLato(R))),
   scena: unoScena,
+  // senza TV: quante carte restano agli altri
+  tavola: (R, id) =>
+    R.s !== 'gioco'
+      ? null
+      : Tavola.tavolo(R, id, i => {
+          const n = R.mani[i].length,
+            finita = R.p === 'conta' || R.p === 'dopo';
+          return [
+            finita
+              ? R.vinta === i
+                ? 'Ha vinto'
+                : `${R.valori[i]} punti`
+              : n === 1
+                ? R.un === i
+                  ? '1 carta'
+                  : '\u0002Uno!\u0003'
+                : `${n} carte`,
+            R.serve && !finita ? punti(R.tot[i]) : '',
+          ];
+        }),
   dopo: Panno.monta,
   tel: (R, id) => prestito(R, id, i => unoTel(R, i)),
   uscito: (R, via) => {

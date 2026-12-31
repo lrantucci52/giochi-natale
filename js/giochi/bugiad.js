@@ -328,6 +328,8 @@ G.bugiad = {
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, bugdLato(R), 'bugbar')),
   scena: bugdScena,
+  tavola: (R, id) =>
+    R.s !== 'gioco' ? null : Tavola.tavolo(R, id, i => [R.dadi[i].length ? Bugia.dadi(R.dadi[i].length) : '', bugRischio(R, i)]),
   dopo: Panno.monta,
   tel: (R, id) => (R.p === 'tira' && R.s === 'gioco' ? prestito(R, id, i => bugdTel(R, i)) : ridai(R, id) || bugdTel(R, id)),
   uscito: tavUscito,

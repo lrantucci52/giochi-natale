@@ -247,6 +247,9 @@
   text-align: center;
   opacity: 0.72;
 }
+.tbpunti.pari > div {
+  opacity: 1;
+}
 .tbpunti > .su {
   opacity: 1;
   box-shadow: inset 0 0 0 3px var(--h);

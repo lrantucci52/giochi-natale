@@ -53,7 +53,7 @@ const Tavola = {
     punti: L =>
       el(
         'section',
-        { class: `tbpunti ${L.length > 2 ? 'tre' : ''}` },
+        { class: `tbpunti ${L.length > 2 ? 'tre' : ''} ${L.some(x => x[3]) ? '' : 'pari'}` },
         ...L.map(([n, p, c, su, nota]) =>
           el(
             'div',

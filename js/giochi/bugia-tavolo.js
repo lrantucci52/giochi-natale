@@ -7,6 +7,17 @@
 // R.pen [{ k chi preme, b chi rischia (null se deve ancora sceglierlo), ok ha premuto, bum }].
 const BUG_MAX = 10;
 const bugVivo = (R, k) => !R.morti.includes(k);
+// senza TV: quanto rischia ognuno, scritto accanto al nome
+const bugRischio = (R, k) =>
+  !bugVivo(R, k)
+    ? 'Fuori'
+    : R.re.pe === 't'
+      ? Bugia.rischio(R.tam[k].n)
+      : R.re.meno
+        ? ''
+        : R.vite[k] === 1
+          ? 'Ultima vita'
+          : `${R.vite[k]} vite`;
 const bugVivi = R => R.po.map((_, k) => k).filter(k => bugVivo(R, k));
 const bugContro = (R, a, b) => latoT(R, a) !== latoT(R, b);
 // chi viene dopo k: la squadra dopo, e di quella chi non gioca da più tempo. ok(j) chi può giocare
