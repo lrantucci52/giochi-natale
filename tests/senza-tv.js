@@ -2,7 +2,7 @@
    tiene la partita si ricarica, si spegne o si chiude non si perde niente e nessuno resta con due partite. */
 const L = require('./lib'),
   OUT = __dirname + '/out/';
-const { note, att, NOMI, spia } = L;
+const { note, att, NOMI } = L;
 let ok = 0;
 const T = (n, c, x = '') => {
   if (c) {
@@ -24,8 +24,15 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,doppio,dorme,rete,s
       reducedMotion: 'reduce',
     });
     const p = await c.newPage();
-    if (parti.length > 1 || parti[0] !== 'rete') spia(p, 'TEL ' + nome);
-    else p.on('pageerror', e => note('TEL ' + nome, e.stack)); // senza rete il browser si lamenta: è giusto
+    p.on('pageerror', e => note('TEL ' + nome, e.stack));
+    // quando è la prova a togliere la rete il browser si lamenta: è giusto. Tutto il resto conta
+    p.on(
+      'console',
+      m =>
+        m.type() === 'error' &&
+        !/ERR_INTERNET_DISCONNECTED|favicon|navigator.vibrate/.test(m.text() + m.location().url) &&
+        note('TEL ' + nome + ' console', m.text() + ' ' + m.location().url),
+    );
     p.setDefaultTimeout(+process.env.PAZIENZA || 12000);
     p.nome = nome;
     await p.goto(`${L.B}t.html?solo&${L.Q.slice(1)}${cod && '#' + cod}`);
