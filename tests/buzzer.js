@@ -349,6 +349,10 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('alzare il dito non sceglie niente', await J(i => S.R.s === 'dom' && !(i in S.R.v), id.Ada));
     await J(() => (triSvela(S.R), basta(S.R), triAvanti(S.R), render()));
     await pronti();
+    T(
+      'il dito che si alza dal pulsante non diventa un click (su iPhone ingrandirebbe la pagina)',
+      await tt.Ada.evaluate(() => !document.querySelector('.bztasto').dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))),
+    );
     for (let i = 0; i < 14; i++) {
       await giu();
       await su();
@@ -496,10 +500,16 @@ const adesso = () => performance.timeOrigin + performance.now();
 
   if (parte('due')) {
     // Fede gioca dal telefono di Ada: può alzare la mano
-    await tt.Dino.evaluate(() => spedisci({ t: 'oro', a: performance.now(), c: 1 }));
+    // un telefono diviso lo dice a ogni prova dell'orologio: detto una volta sola, la prova dopo lo smentirebbe
+    await tt.Dino.evaluate(() => {
+      Buz.vera = Buz.prova;
+      Buz.prova = () => spedisci({ t: 'oro', a: performance.now(), c: 1 });
+      Buz.prova();
+    });
     await via('buzzer');
     T('chi divide il telefono si può toccare anche sulla TV', await fino(i => app.querySelector(`[data-a=bzT][data-v="${i}"]`), id.Dino));
     await J(() => (ACT.go('home'), render()));
+    await tt.Dino.evaluate(() => (Buz.prova = Buz.vera));
   }
 
   if (parte('solo')) {
