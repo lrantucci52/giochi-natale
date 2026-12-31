@@ -48,6 +48,7 @@ const T = (t, x) => {
   T('aspetto', await J(() => document.documentElement.dataset.theme === 'light'));
   await p.waitForTimeout(200);
   await p.screenshot({ path: 'tests/out/serata_impo_chiaro.png' });
+  await p.click('[data-a=impoP][data-v=altro]');
   await p.click('[data-a=impoP][data-v=dati]');
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-a=copiaS]')]);
   await d.saveAs('tests/out/copia.json');
@@ -65,6 +66,7 @@ const T = (t, x) => {
   await p.waitForFunction(() => S.net);
   T('vuoto anche dopo aver ricaricato', await J(() => !S.people.length));
   await p.click('[data-a=impo]').catch(() => {});
+  await p.click('[data-a=impoP][data-v=altro]');
   await p.click('[data-a=impoP][data-v=dati]');
   await p.click('#side [data-a=prima]');
   await p.click('#side [data-a=prima]');

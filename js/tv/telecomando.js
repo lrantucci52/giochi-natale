@@ -178,7 +178,7 @@ const Indietro = {
     if (d) return d.close();
     if (shotOn || inPausa()) return;
     if (side) {
-      if (side === 'impo' && impoP) ACT.impoP('');
+      if (side === 'impo' && impoP) ACT.impoP(IMPO_IN.includes(impoP) ? 'altro' : '');
       else ACT.side();
       return render({ a: 'side' });
     }
