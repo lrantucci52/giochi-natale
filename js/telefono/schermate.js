@@ -450,9 +450,8 @@ const V = {
         comandi(s),
       ];
     m.className = `c ${s.cm?.pr ? 'poco' : ''}`; // chi comanda ha le scelte sotto: la figura si fa piccola
-    // fuori dai giochi c’è la propria faccia, grande
-    const mia = !s.g && !s.pag && s.me && av(s.me.n, s.me.id, s.me.av);
-    if (mia) mia.classList.add('ciao');
+    // fuori dai giochi c’è il proprio personaggio, in piedi
+    const mia = !s.g && !s.pag && s.me && (inPiedi(s.me.av, { posa: 'saluta' }, 'ciao') || av(s.me.n, s.me.id, s.me.av));
     return [
       s.chi?.length ? el('div', { class: 'chigioca' }, ...s.chi.map(x => av(...x))) : s.g ? icona(s.g) : mia,
       el('h1', {}, s.t),
@@ -489,7 +488,7 @@ const V = {
                 },
               },
             },
-            'Cambia faccia',
+            'Cambia personaggio',
           )
         : null,
     ];

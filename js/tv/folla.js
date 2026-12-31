@@ -29,6 +29,32 @@ const Folla = (() => {
       return `<div class="uno">${una(p.av, nuovo ? 'esulta' : VIVE[(i * 3) % 3], `--k:${i}`, nuovo ? 'arriva' : '')}<span class="nastro"><b>${N(p.id)}</b>${extra(p)}</span></div>`;
     }).join('')}</div>`;
   };
+  // il palco di un gioco: chi gioca, in piedi sul prato in fondo alla pagina. Per ognuno o(id) può dire:
+  // posa, guarda, bocca, sotto (sotto al nome), c (classe: 'ora' chi è di turno, 'via' chi è fuori), a (il tasto che è lui).
+  // Chi non cambia non salta a ogni ridisegno: la figura è la stessa
+  const palco = (L, o = () => ({}), sopra = '') => {
+    const n = L.length,
+      due = n > 16, // su due file
+      fw = Math.min(due ? 4.6 : 8.6, 76 / ((due ? Math.ceil(n / 2) : n) * 1.24 + 0.7));
+    return `<div class="palco ${due ? 'file2' : ''}" style="--fw:${fw.toFixed(2)}rem">${sopra}${L.map((id, i) => {
+      const { posa = 'fermo', c = '', sotto = '', a, ...x } = o(id, i),
+        tasto = a ? 'button' : 'div';
+      return `<${tasto} class="uno ${c}"${a ? ` data-a="${a}" data-v="${id}"` : ''} data-chi="${id}">${`<div class="fg" style="--k:${i}">${Avatar.figura(P(id).av, { posa, ...x })}</div>`}<span class="nastro"><b>${N(id)}</b>${sotto}</span></${tasto}>`;
+    }).join('')}</div>`;
+  };
+  // da che parte guardare per vedere chi sta al posto j, stando al posto i
+  const verso = (i, j) => (j < 0 ? [0, -0.8] : i === j ? [0, -1] : [i < j ? 1 : -1, -0.5]);
+  // una stella da scoppio: due strati col contorno
+  const stella = (() => {
+    const giro = (R, r, n, da) =>
+      Array.from({ length: n * 2 }, (_, i) => {
+        const a = da + (i * Math.PI) / n,
+          k = (i % 2 ? r : R) * (1 - 0.13 * ((i * 7) % 3));
+        return `${(k * 1.35 * Math.cos(a)).toFixed(0)},${(k * Math.sin(a)).toFixed(0)}`;
+      }).join(' ');
+    const f = (p, c) => `<polygon points="${p}" fill="${c}" stroke="#1d1545" stroke-width="9" stroke-linejoin="round"/>`;
+    return `<svg class="stella" viewBox="-560 -410 1120 820" aria-hidden="true">${f(giro(400, 235, 13, 0.1), '#ff3d2e')}${f(giro(300, 180, 13, 0.3), '#ffc51f')}</svg>`;
+  })();
   // uno per volta cambia posa; solo dove ci sono figure in piedi, mai mentre si preme
   setInterval(() => {
     if (premendo || document.hidden || calm) return;
@@ -38,5 +64,16 @@ const Folla = (() => {
       a = e.dataset.av.split(',').map(Number);
     e.innerHTML = Avatar.figura(a, { posa: VIVE[rnd(VIVE.length)], chiusi: rnd(6) ? 0 : 'su' }, 'scatto');
   }, 900);
-  return { banda, gente };
+  return { banda, gente, palco, verso, stella };
 })();
+// una parola che scoppia in mezzo alla TV e se ne va da sola: «Uno!», «+4». Non tocca la partita e non ferma niente
+const colpo = (t, sotto = '') => {
+  if (calm || document.hidden) return;
+  $('#colpo')?.remove();
+  const e = document.createElement('div');
+  e.id = 'colpo';
+  e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = `${Folla.stella}${insegna(t)}${sotto ? `<span class="nastro"><b>${esc(sotto)}</b></span>` : ''}`;
+  document.body.append(e);
+  setTimeout(() => e.remove(), 1500);
+};

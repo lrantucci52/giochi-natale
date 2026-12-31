@@ -333,8 +333,8 @@
   margin: 0 -8px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .tbrighe > .su > b {
   grid-column: 1;
@@ -494,8 +494,8 @@
 }
 .tbtab .su,
 .tbtab .ora {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .tbtab .persa {
   color: var(--mu);
@@ -786,8 +786,8 @@
   margin: 0;
   padding: 0.65rem 1.1rem;
   border-radius: 1.4rem;
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.25;

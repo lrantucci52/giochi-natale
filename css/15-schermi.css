@@ -320,9 +320,6 @@
     border-radius: var(--r-m);
     font-size: 19px;
   }
-  .big.boom {
-    font-size: 27vw;
-  }
   .casella b {
     font-size: 12.5px;
   }
@@ -773,9 +770,6 @@
   }
   .partita .top h1 small {
     display: none;
-  }
-  .big.boom {
-    font-size: 34vh;
   }
   .quattro > div {
     min-height: 3.4rem;

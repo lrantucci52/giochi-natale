@@ -410,8 +410,8 @@
   height: 24px;
 }
 .lettel .lettast .manda1:not(:disabled) {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 @media (max-height: 600px) {
   .lettel .lettast button {

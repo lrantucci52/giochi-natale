@@ -364,7 +364,7 @@ const tastoAiuto = s =>
   );
 Object.assign(V, {
   mano: s => {
-    m.className = 'mia';
+    m.className = `mia ${s.m === 'u' ? 'tuno' : ''}`;
     Mazzo.prendi(s.m);
     const cop = Mano.coperte;
     // la carta appena pescata è già alzata

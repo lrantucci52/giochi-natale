@@ -1624,8 +1624,8 @@ main.rnm {
   font-variant-numeric: tabular-nums;
 }
 .rnriga2 .seg [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .rnriga2 .btn {
   flex: none;
@@ -1712,8 +1712,8 @@ main.rnm {
   color: var(--tx);
 }
 .rnscelta [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .rnscelta.rnquattro {
   grid-template-columns: repeat(2, minmax(0, 1fr));

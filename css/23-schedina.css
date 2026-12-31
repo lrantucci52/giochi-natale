@@ -102,8 +102,8 @@
   font-weight: 700;
 }
 .schq > [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .schq > [aria-pressed="true"] > b {
   color: inherit;
@@ -617,8 +617,8 @@ main.schm {
   }
 }
 .segnisch button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .segnisch button[aria-pressed="true"] b {
   color: inherit;

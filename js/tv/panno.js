@@ -50,7 +50,7 @@ const Panno = {
     Panno.chi = chi;
     Panno.misura = misura;
     b.hidden = false;
-    b.className = 'panno-' + R.g;
+    b.className = `panno-${R.g} ${G[R.g].posti ? 'attorno' : ''}`;
     b.style.cssText = `left:${r.left + scrollX}px;top:${r.top + scrollY}px;width:${w}px;height:${h}px`;
     const t = { w, h, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) },
       sc = G[R.g].scena(R, t),
@@ -174,16 +174,20 @@ const postiIntorno = (n, orario) => {
   }));
 };
 // dove va tutto quello che ha davanti chi è seduto al posto i: il nome, le carte in mano a ventaglio, il mucchietto accanto
-const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5 }) => {
+// piedi: chi è seduto si vede in piedi sul bordo del tavolo (chiSiede qui sotto), largo `piedi` rem
+const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5, piedi = 0 }) => {
   const p = postiIntorno(n, orario)[i],
     { rem, w, h } = t,
-    mx = 4.4 * rem,
-    my = 2 * rem,
+    fh = (piedi * 1.34 + 1.5) * rem,
+    mx = piedi ? (piedi / 2 + 1) * rem : 4.4 * rem,
+    my = piedi ? fh / 2 : 2 * rem,
     x = mx + p.x * (w - 2 * mx),
     y = my + p.y * (h - 2 * my),
     lat = Math.abs(p.nx) > 0.5,
     giro = Math.round((Math.atan2(p.ny, p.nx) * 180) / Math.PI + 90),
-    via = Math.abs(p.nx) * 3.5 * rem + Math.abs(p.ny) * 2 * rem + alta / 2,
+    via = piedi
+      ? Math.abs(p.nx) * (piedi / 2 + 0.7) * rem + Math.abs(p.ny) * (fh / 2 + 0.1 * rem) + alta / 2
+      : Math.abs(p.nx) * 3.5 * rem + Math.abs(p.ny) * 2 * rem + alta / 2,
     cx = x + p.nx * via,
     cy = y + p.ny * via,
     mano = j => {
@@ -198,6 +202,9 @@ const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5 }) => {
     fuori = ((carte - 1) / 2) * larga * stretta + larga * 1.25;
   return { ...p, px: x, py: y, lat, giro, mano, mucchio: { x: cx + p.ny * fuori, y: cy - p.nx * fuori, r: giro } };
 };
+// chi è seduto: il personaggio in piedi, che guarda il centro, e il cartellino col nome. o come in Personaggi.intero
+const chiSiede = (id, q, dopo = '', o = {}) =>
+  `<span class="chi piedi"><span class="fg">${P(id)?.av ? Avatar.figura(P(id).av, { guarda: [q.nx, q.ny], ...o }) : av(id)}</span><span class="nastro"><b>${N(id)}</b>${dopo}</span></span>`;
 // fine di una mano: ogni lato mette in fila le carte che valgono (val), dalla più preziosa, e i punti di R.punti salgono
 const filePunti = (R, t, c, ch, val) => {
   const n = lati(R),

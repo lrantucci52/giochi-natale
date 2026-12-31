@@ -26,7 +26,7 @@ css/                   stile, caricato in ordine numerico
   35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
-reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
+reazioni/              le faccine da mandare in TV, disegnate da tests/disegni.js
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 tavoliere/             il legno, i gettoni e i pezzi con la loro ombra di Forza 4, dama e scacchi e la tavola del Tris, in 3D fatti da noi (la testa del cavallo parte da una sagoma di Maurizio Monge, MIT); -tel è la tavola del telefono, vista più da sopra; vedi LICENZA.txt
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt

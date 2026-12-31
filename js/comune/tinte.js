@@ -31,12 +31,12 @@ const Tinte = (() => {
   };
   // --luce e --bg sono i due raggi della stanza (body::before in css/02-comune.css), sempre vicini tra loro
   const SCURO = {
-      '--bg': [0.036, 1],
-      '--luce': [0.058, 1],
-      '--card': [0.02, 0.9],
-      '--c2': [0.055, 0.85],
-      '--c3': [0.19, 0.6],
-      '--mu': [0.68, 0.4],
+      '--bg': [0.062, 1],
+      '--luce': [0.092, 1],
+      '--card': [0.03, 0.9],
+      '--c2': [0.07, 0.85],
+      '--c3': [0.21, 0.6],
+      '--mu': [0.74, 0.4],
     },
     CHIARO = {
       '--bg': [0.38, 1],

@@ -238,7 +238,7 @@ const partite = () => {
     T('la bomba parte da chi ha acceso', (await ha()) === id[0]);
     T(
       'la TV dice a chi tocca e non ha il suo tasto',
-      await J(() => /Ada/.test(document.querySelector('.mano').innerText) && !document.querySelector('#app [data-a=bombaP]')),
+      await J(() => /Ada/.test(document.querySelector('.palco .ora').innerText) && !document.querySelector('#app [data-a=bombaP]')),
     );
     T('niente tempo sui telefoni', await F[0].evaluate(() => !schermo.tm && !JSON.stringify(schermo).includes('end')));
     // Ada passa a Bea (telefono piccolo), si contesta
@@ -290,7 +290,7 @@ const partite = () => {
     await att(500);
     await p.screenshot({ path: OUT + 'bomba_boom.png' });
     await F[4].screenshot({ path: OUT + 'bomba_t4.png' });
-    T('chi è fuori si vede', (await p.locator('.bomrosa .bomvia').innerText()).includes('Elio'));
+    T('chi è fuori si vede', /Elio[^]*È fuori/.test(await p.locator('.scoppio .detto').innerText()));
     await tocca(F[0], 'non vale');
     await scritto(F[0], 'Contestata');
     await tocca(F[1], 'non vale');

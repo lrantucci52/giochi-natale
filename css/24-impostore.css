@@ -41,8 +41,8 @@
   font-variant-numeric: tabular-nums;
 }
 .posti .ora {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .posti .ora i {
   color: inherit;
@@ -71,8 +71,8 @@
   display: none;
 }
 .posti button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .posti button:disabled {
   opacity: 0.4;

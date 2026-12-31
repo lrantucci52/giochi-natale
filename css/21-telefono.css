@@ -679,20 +679,42 @@ main.c > .reaz:last-child {
     transform: scale(1.03);
   }
 }
-body:has(.boom)::before {
-  display: none;
+/* chi ha la bomba la regge sopra la testa */
+.reggo {
+  --fw: min(210px, 25vh);
+  position: relative;
 }
+.reggo .volante {
+  position: absolute;
+  top: -17%;
+  left: 19%;
+  width: 66%;
+  height: auto;
+  margin: 0;
+  animation: batte 0.45s infinite alternate ease-in-out;
+}
+.calda .grande {
+  min-height: 150px;
+}
+.calda .s.forte,
+.boom .s {
+  color: var(--tx);
+  font-weight: 700;
+}
+/* il botto: stanza gialla e arancione, chi è scoppiato salta per aria */
 body:has(.boom) {
-  --bg: #b3121b;
-  --card: #7d0a12;
-  --glass: #7d0a12;
-  --tx: #fff;
-  --mu: #ffe1e1;
-  color: #fff;
+  --bg: #ff8a1c;
+  --luce: #ffb21f;
+  --tx: #1d1545;
+  --mu: #1d1545;
+  --card: #fffaf0;
 }
-.boom .parola {
-  font-size: 84px;
+.boom .saltato {
+  --fw: min(230px, 28vh);
   animation: trema 0.5s;
+}
+main .parola.insegna {
+  font-size: min(84px, 21vw);
 }
 @keyframes trema {
   20%,
@@ -715,6 +737,20 @@ body:has(.boom) {
   }
   .btn {
     font-size: 16px;
+  }
+  .calda .grande {
+    min-height: 84px;
+    font-size: 23px;
+  }
+  .reggo {
+    --fw: 108px;
+    margin-top: 22px;
+  }
+  .calda .parola {
+    font-size: 26px;
+  }
+  .calda .parola.lunga {
+    font-size: 21px;
   }
 }
 /* Lupus: carta segreta, guida del narratore, elenco dei ruoli */
@@ -1099,8 +1135,8 @@ main.dis {
   background: var(--fill);
 }
 .attrezzi button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .attrezzi i {
   width: var(--d);
@@ -1356,8 +1392,8 @@ h1.corto {
   font-weight: 600;
 }
 .salta[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .quadro {
   overflow: hidden;
@@ -1425,8 +1461,8 @@ h1.corto {
   white-space: nowrap;
 }
 .schede button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .schede button.piu {
   color: var(--tx);
@@ -1618,6 +1654,7 @@ header .apricm {
   padding: 0 14px;
   border-radius: var(--r-m);
   background: var(--card);
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
   color: inherit;
   font-size: 15px;
 }
@@ -1625,14 +1662,13 @@ header .apricm + .p {
   margin-left: 0;
 }
 header .apricm[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 header .libro {
   margin-left: auto;
   width: 44px;
   justify-content: center;
-  color: var(--mu);
 }
 header .libro .i {
   width: 24px;
@@ -1697,6 +1733,7 @@ main.c .cm {
   padding: 10px 15px;
   border-radius: var(--r-m);
   background: var(--card);
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
   font-size: 16px;
   font-weight: 600;
   text-align: left;
@@ -1727,23 +1764,28 @@ main.c .cm {
   padding: 9px 15px;
   border-radius: var(--r-m);
   background: var(--card);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 3px 0 var(--ink);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
   transition:
-    transform 0.12s,
+    transform 0.08s,
+    box-shadow 0.08s,
     opacity 0.2s;
 }
 .k:active {
-  transform: scale(0.97);
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
 }
 .k.ora {
   opacity: 0.55;
 }
 .k[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .cmg:has(> .ks:nth-of-type(6)) > .ks {
   min-height: 40px;
@@ -1755,10 +1797,12 @@ main.c .cm {
   min-height: 56px;
   background: var(--pri);
   color: var(--supri);
-  box-shadow: inset 0 -4px 0 var(--prib);
-  font-size: 18px;
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 var(--spesso) 0 var(--ink);
+  font-size: 19px;
 }
-/* chi comanda: il tasto per andare avanti, sempre in vista in una barra di vetro in fondo */
+/* chi comanda: il tasto per andare avanti, sempre in vista in una barra in fondo */
 .vai {
   position: sticky;
   z-index: 3;
@@ -1775,10 +1819,8 @@ main.c .cm {
   position: absolute;
   z-index: -1;
   inset: 0 calc(50% - 50vw) calc(-20px - max(20px, env(safe-area-inset-bottom)));
-  border-top: 1px solid var(--gb);
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
+  border-top: var(--tratto) solid var(--ink);
+  background: var(--card);
 }
 main.c > .vai:last-child {
   margin: auto 0 -18px;
@@ -1860,6 +1902,7 @@ main.c > .vai:last-child {
 .kpassa {
   min-height: 40px;
   background: none;
+  box-shadow: none;
   color: var(--mu);
   font-size: 15px;
 }
@@ -1892,14 +1935,16 @@ main.c > .vai:last-child {
   min-height: 50px;
   padding: 0 14px;
   border-radius: var(--r-m);
-  background: var(--card);
-  color: var(--mu);
+  background: #fff;
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
+  color: #4b4172;
 }
 .cercat input {
   flex: 1;
   min-width: 0;
   min-height: 50px;
   padding: 0;
+  border: 0;
   background: none;
   text-align: left;
 }
@@ -1912,7 +1957,8 @@ main.c > .vai:last-child {
 .tipi {
   display: flex;
   margin: 0 -16px;
-  padding: 0 16px;
+  padding: 3px 16px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1924,11 +1970,13 @@ main.c > .vai:last-child {
   min-height: 44px;
   padding: 8px 13px;
   background: none;
-  color: var(--mu);
+  box-shadow: none;
+  color: var(--tx);
 }
 .tipi .k[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
+  color: var(--supri);
 }
 #cmris {
   display: grid;
@@ -1941,21 +1989,37 @@ main.c > .vai:last-child {
   grid-template-columns: minmax(0, 1fr) 104px;
   column-gap: 10px;
   align-content: center;
-  min-height: 98px;
-  padding: 11px 12px 16px 14px;
-  background: var(--g);
-  color: #fff;
-  box-shadow: inset 0 -5px 0 var(--bordo);
+  min-height: 104px;
+  padding: 11px 12px 11px 16px;
+  background: repeating-conic-gradient(
+    from 6deg at 86% 60%,
+    var(--cop1) 0 10deg,
+    var(--cop) 10.3deg 19.7deg,
+    var(--cop1) 20deg
+  );
+  color: #1d1545;
+}
+.giochi .k:has(.disegno)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
+  pointer-events: none;
 }
 .giochi .k b {
-  font-family: var(--titoli);
-  font-weight: 800;
-  font-size: 23px;
-  line-height: 1.02;
+  --ink: #1d1545;
+  color: #fff;
+  font-family: var(--insegna);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.12;
+  text-shadow: var(--titS);
 }
 .giochi .k small {
-  margin-top: 3px;
-  color: #ffffffd9;
+  margin-top: 5px;
+  color: #1d1545;
+  font-weight: 600;
   line-height: 1.25;
 }
 .giochi .k .note {
@@ -1966,10 +2030,13 @@ main.c > .vai:last-child {
 img {
   max-width: 100%;
 }
-/* chi è dentro e aspetta vede la sua faccia; chi arriva, che cosa sta per succedere */
-.av.ciao {
-  font-size: min(92px, 11vh);
-  margin-bottom: 10px;
+/* chi è dentro e aspetta vede il suo personaggio; chi arriva, che cosa sta per succedere */
+.ciao {
+  --fw: min(190px, 24vh);
+  margin-bottom: 4px;
+}
+.poco .ciao {
+  --fw: 92px;
 }
 /* fuori dai giochi, chi aspetta può rifarsi la faccia: il tasto sta in fondo, sotto il pollice */
 main.c > .rifai:last-child {
@@ -2022,11 +2089,12 @@ main:not(.c) > .disegno {
   z-index: 9;
   display: grid;
   place-items: center;
-  background: var(--g);
+  background: var(--luce);
   color: #fff;
-  font-size: 46px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--insegna);
+  font-size: 40px;
+  text-align: center;
+  text-shadow: var(--titS);
   pointer-events: none;
   animation: lampo 1s ease-out forwards;
 }
@@ -2058,7 +2126,9 @@ main:not(.c) > .disegno {
   padding: 16px;
   border-radius: var(--r-l, 22px);
   background: var(--card);
-  box-shadow: 0 10px 40px #0006;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + var(--spesso)) 0 var(--ink);
   animation: scende 0.3s ease-out;
 }
 #cedi p,
@@ -2078,7 +2148,6 @@ main:not(.c) > .disegno {
 }
 #cedi .btn {
   margin: 0;
-  background: var(--fill);
 }
 @keyframes scende {
   from {
@@ -2115,21 +2184,12 @@ main:not(.c) > .disegno {
 }
 /* chiaro, scuro, automatico */
 .tema .seg {
-  display: flex;
   flex: none;
-  padding: 3px;
-  border-radius: var(--r-m);
-  background: var(--fill);
 }
 .tema .seg button {
   min-height: 38px;
   padding: 4px 11px;
-  border-radius: var(--r-s);
   font-size: 15px;
-  font-weight: 600;
-}
-.tema .seg [aria-pressed="true"] {
-  background: var(--bg);
 }
 /* le righe delle preferenze: il titolo e sotto la spiegazione, piccola */
 .lista div b,

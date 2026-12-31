@@ -223,8 +223,8 @@ div.pescate .pri {
   flex-wrap: wrap;
 }
 .pescate .chip[data-a="parC"][aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 @media (max-width: 1000px) {
   .mimi {

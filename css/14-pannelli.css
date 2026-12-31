@@ -346,8 +346,8 @@ body:has(#side:not([hidden])) #msg {
   font-size: 1.3rem;
 }
 .rapido[aria-pressed="true"] > i {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .rapido > span {
   min-width: 0;

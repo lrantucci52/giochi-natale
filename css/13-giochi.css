@@ -460,95 +460,6 @@
   line-height: 1.2;
   border-radius: var(--r-s);
 }
-.boom {
-  position: relative;
-  z-index: 0;
-  display: grid;
-  place-items: center;
-  width: min(46rem, 100%);
-  height: min(21rem, 38vh);
-  margin: -1rem 0;
-  color: #7c0d0d;
-  animation: sh 0.5s;
-}
-.boom span {
-  font-size: min(8.4rem, 15vh);
-  transform: rotate(-5deg);
-}
-/* con la penitenza sotto, uno scoppio più basso */
-.boom:has(~ .card) {
-  width: min(34rem, 100%);
-  height: min(15rem, 25vh);
-}
-.boom:has(~ .card) span {
-  font-size: min(6rem, 11vh);
-}
-/* lo scoppio: due stelle, una dentro l’altra */
-.boom::before,
-.boom::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  background: #ff7a1a;
-  clip-path: polygon(
-    50% 0,
-    57% 20%,
-    72% 4%,
-    71% 24%,
-    93% 14%,
-    83% 34%,
-    100% 42%,
-    85% 53%,
-    98% 74%,
-    76% 70%,
-    78% 95%,
-    61% 77%,
-    50% 100%,
-    41% 78%,
-    22% 96%,
-    25% 71%,
-    3% 78%,
-    15% 56%,
-    0 44%,
-    17% 35%,
-    6% 13%,
-    29% 24%,
-    28% 3%,
-    43% 20%
-  );
-}
-.boom::after {
-  top: 10%;
-  right: 9%;
-  bottom: 10%;
-  left: 9%;
-  background: radial-gradient(#fff3b0, #ffc62e 70%);
-}
-.nuova .boom::before {
-  animation: scoppia 0.45s cubic-bezier(0.1, 0.9, 0.3, 1.3) backwards;
-}
-.nuova .boom::after {
-  animation: scoppia 0.45s 0.07s cubic-bezier(0.1, 0.9, 0.3, 1.3) backwards;
-}
-@keyframes scoppia {
-  from {
-    transform: scale(0.1) rotate(-30deg);
-  }
-}
-@keyframes sh {
-  20%,
-  60% {
-    transform: translateX(-1rem);
-  }
-  40%,
-  80% {
-    transform: translateX(1rem);
-  }
-}
 .halves .many,
 .quadro .many {
   gap: 0.4rem;
@@ -571,7 +482,6 @@
   font-size: 0.86rem;
   padding: 0.1rem 0.6rem 0.1rem 0.1rem;
 }
-/* bomba */
 .mano {
   display: flex;
   flex-wrap: wrap;
@@ -582,21 +492,7 @@
 .mano .av {
   font-size: 3.6rem;
 }
-.miccia img {
-  display: block;
-  width: auto;
-  height: min(15rem, 27vh);
-  margin: -1rem 0;
-}
-.tic .miccia img,
-.tic .mano .av {
-  transform: scale(1.07) rotate(-3deg);
-}
-.miccia img,
-.mano .av {
-  transition: transform 0.09s;
-}
-/* chi è in gioco, con le vite o i botti; chi è fuori resta, spento */
+/* chi è in gioco alla roulette russa, con le vite o i colpi; chi è fuori resta, spento */
 .bomrosa {
   display: flex;
   flex-wrap: wrap;
@@ -666,61 +562,6 @@
 }
 .partita:has(.bomrosa.folla) .mano .big {
   font-size: 2.8rem;
-}
-.partita:has(.boom) .bomrosa small i {
-  background: #fff;
-}
-.partita:has(.bomrosa.folla) .boom,
-.partita:has(.card) .boom {
-  font-size: 3.6rem;
-}
-.partita:has(.boom):has(.card) .mano .av {
-  font-size: 2.4rem;
-}
-.partita:has(.boom):has(.card) .mano .big {
-  font-size: 2.8rem;
-}
-.partita:has(.boom):has(.bomrosa.folla) .card .big {
-  font-size: 1.6rem;
-}
-.partita:has(.miccia, .mano.viva)::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle at 50% 45%, transparent 35%, #e3262e);
-  opacity: var(--tic, 0.1);
-  transition: opacity 0.3s;
-}
-[data-theme="light"] body:has(.big.boom) {
-  transition: none;
-  background: #b3121b;
-}
-[data-theme="light"] body:has(.big.boom)::before {
-  display: none;
-}
-.partita:has(.boom) {
-  --bg: #b3121b;
-  --glass: #7d0a12;
-  --card: #ffffff26;
-  --fill: #ffffff2e;
-  --mu: #ffe1e1;
-  --tx: #fff;
-  --acf: #fff;
-  --prib: #ffd3d3;
-  --c3: #ffffff55;
-  color: #fff;
-}
-.partita:has(.boom) .pri,
-.partita:has(.boom) .chip[aria-pressed="true"],
-.partita:has(.boom) .seg button[aria-pressed="true"] {
-  background: #fff;
-  color: #8f0b14;
-}
-.big.boom {
-  font-size: clamp(90px, 14rem, 560px);
-  letter-spacing: -0.06em;
-  line-height: 0.95;
 }
 /* tombola */
 .tombola {
@@ -1628,32 +1469,6 @@ dialog .carta {
 #app.fitto .frase .big {
   font-size: clamp(24px, 3rem, 140px);
 }
-#app.fitto .boom {
-  width: 32vh;
-  height: 13.5vh;
-  margin: -1.6rem 0;
-}
-#app.fitto .boom span {
-  font-size: 7.4vh;
-}
-#app.fitto .miccia img {
-  height: 17vh;
-}
-#app.fitto .mano.viva .av {
-  font-size: 1.7rem;
-}
-#app.fitto .boom ~ .mano .av {
-  font-size: 1.5rem;
-}
-#app.fitto .boom ~ .frase {
-  padding-block: 0.9rem 1.3rem;
-}
-#app.fitto .boom ~ .frase .big {
-  font-size: 1.7rem;
-}
-#app.fitto .boom ~ .mano .big {
-  font-size: 2.6rem;
-}
 #app.fitto .tempo {
   gap: 0.2rem;
 }
@@ -2312,8 +2127,8 @@ dialog .carta {
   margin-top: 0.75rem;
   padding: 0.35rem 1rem;
   border-radius: 99px;
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .vince .av {
   font-size: 3rem;

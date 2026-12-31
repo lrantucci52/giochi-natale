@@ -449,7 +449,7 @@ const Tel = {
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
       me,
-      g: R ? [G[R.g].ic, G[R.g].c, R.g] : S.view === 'santa' ? ['gift', TINFO.santa.c, 'santa'] : undefined,
+      g: R ? [G[R.g].ic, tintaDi(R), R.g] : S.view === 'santa' ? ['gift', TINFO.santa.c, 'santa'] : undefined,
       ...(s || {
         v: 'attesa',
         t: tocca && R.ps.includes(id) ? 'Tocca a te!' : R ? G[R.g].n : `Ciao ${p.name}!`,

@@ -95,8 +95,8 @@
   stroke-width: 3;
 }
 .raffila .ora {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .raffila .si {
   background: var(--gnf);

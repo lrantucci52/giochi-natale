@@ -23,7 +23,7 @@ const reazioni = () =>
             },
           },
         },
-        el('img', { src: `reazioni/${v}.webp`, alt: '', width: 40, height: 40, draggable: 'false' }),
+        el('img', { src: `reazioni/${v}.svg`, alt: '', width: 40, height: 40, draggable: 'false' }),
       ),
     ),
   );

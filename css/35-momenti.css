@@ -1,102 +1,126 @@
 /* I momenti che si ricordano: l'inizio di un gioco (js/tv/sipario.js), il podio (js/tv/podio.js) e la festa (js/tv/festa.js).
    Si muovono solo spostamenti, grandezza e trasparenza: le TV vecchie reggono. */
-/* il podio: tre gradini veri (figure/podio*.webp), sopra le facce, sulla fronte il nome e i punti */
+/* il podio: tre gradini col contorno, sopra chi ha vinto in piedi, sulla fronte il nome, i punti e il numero */
 .podio {
-  --l: min(15.5rem, 30vh, 30vw);
+  --l: min(16.5rem, 32vh, 30vw);
   display: flex;
   justify-content: center;
   align-items: flex-end;
   text-align: center;
 }
+#app.fitto .podio {
+  --l: min(13.5rem, 26vh, 30vw);
+}
 .podio > div {
   position: relative;
   width: var(--l);
+  margin: 0 calc(var(--tratto) / -2);
 }
 .podio .p1 {
   z-index: 1;
 }
 .gradino {
-  display: grid;
-  grid-template-rows: auto auto;
-  align-content: start;
-  background: url(../figure/podio2.webp) center / 100% 100%;
-  color: #5d554a;
-  font-size: max(14px, 1.15rem);
-  font-weight: 600;
+  position: relative;
+  display: block;
+  height: calc(var(--l) * 0.78);
+  padding: calc(var(--l) * 0.1) 0.7rem 0;
+  border: var(--tratto) solid var(--ink);
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: #7cc6ff;
+  box-shadow:
+    inset 0 0.8rem 0 #b9e2ff,
+    0 var(--spesso) 0 var(--ink);
+  color: #1d1545;
+  font-size: max(14px, 1.2rem);
+  font-weight: 700;
   line-height: 1.25;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
-#app.fitto .podio {
-  --l: min(13.5rem, 26vh, 30vw);
-}
-/* tiene la forma del gradino: aspect-ratio manca sulle TV fino al 2021 */
-.gradino::before {
-  content: "";
-  grid-area: 1 / 1 / 9 / 2;
-  padding-top: 107.1%;
-}
 .p1 .gradino {
-  background-image: url(../figure/podio1.webp);
-  color: #ffffffd9;
-}
-.p1 .gradino::before {
-  padding-top: 128.6%;
+  height: calc(var(--l) * 1.02);
+  background: #ffc51f;
+  box-shadow:
+    inset 0 0.8rem 0 #ffe27a,
+    0 var(--spesso) 0 var(--ink);
 }
 .p3 .gradino {
-  background-image: url(../figure/podio3.webp);
-}
-.p3 .gradino::before {
-  padding-top: 89.6%;
+  height: calc(var(--l) * 0.6);
+  background: #ff9a3d;
+  box-shadow:
+    inset 0 0.8rem 0 #ffc48a,
+    0 var(--spesso) 0 var(--ink);
 }
 .gradino > span {
-  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+.gradino > i {
+  position: absolute;
+  right: 0;
+  bottom: -0.16em;
+  left: 0;
+  font-family: var(--insegna);
+  font-size: calc(var(--l) * 0.36);
+  font-style: normal;
+  line-height: 1;
+  color: #1d154526;
+}
+.p1 .gradino > i {
+  font-size: calc(var(--l) * 0.52);
 }
 .gradino b {
   display: block;
-  margin: calc(var(--l) * 0.215) 0.9rem 0.1rem;
   font-size: max(15px, 1.6rem);
+  font-weight: 800;
   line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: #1d1a16;
 }
 .p1 .gradino b {
-  font-family: var(--titoli);
-  font-size: max(18px, 2.3rem);
-  color: #fff;
+  font-size: max(18px, 2.2rem);
 }
 .podio .facce {
+  --fw: calc(var(--l) * 0.62);
   position: relative;
   z-index: 1;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  margin-bottom: calc(var(--l) * -0.075); /* i piedi sul ripiano */
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-bottom: calc(var(--l) * -0.03); /* i piedi sul ripiano */
   font-size: calc(var(--l) * 0.15);
 }
 .podio .p1 .facce {
-  font-size: calc(var(--l) * 0.22);
+  --fw: calc(var(--l) * 0.8);
 }
 .podio .facce.n2 {
-  font-size: calc(var(--l) * 0.13);
+  --fw: calc(var(--l) * 0.5);
 }
 .podio .facce.n3,
 .podio .facce.n4 {
-  font-size: calc(var(--l) * 0.112);
+  --fw: calc(var(--l) * 0.38);
 }
-.podio .facce.n3 .av + .av,
-.podio .facce.n4 .av + .av {
-  margin-left: -0.35em;
+.podio .facce .fg {
+  flex: none;
 }
 .podio .coppa {
-  width: calc(var(--l) * 0.5);
+  position: absolute;
+  right: calc(var(--l) * -0.02);
+  bottom: 0;
+  width: calc(var(--l) * 0.42);
   height: auto;
-  margin-left: calc(var(--l) * -0.05);
+}
+.podio .n1 .fg:first-child {
+  margin-right: calc(var(--l) * 0.16);
+}
+.podio :not(.p1) > .n1 .fg:first-child {
+  margin-right: 0;
 }
 .podio .n2 .coppa {
-  position: absolute;
-  bottom: calc(var(--l) * 0.2);
-  z-index: -1;
-  margin: 0;
+  right: 50%;
+  bottom: calc(var(--l) * 0.62);
+  margin-right: calc(var(--l) * -0.21);
 }
 /* chi vince, senza podio: la coppa cade e il nome le sta accanto; tra due colonne di squadra sta sopra */
 .vincitori {
@@ -122,6 +146,16 @@
   justify-content: flex-start;
   gap: 0.5rem;
   font-size: 1.7rem;
+  --fw: 5.4rem;
+}
+.vincitori > .fg {
+  --fw: var(--coppa, min(17rem, 26vh));
+  flex: none;
+}
+.vincitori > .fg + .coppa {
+  width: min(9rem, 14vh);
+  align-self: flex-end;
+  margin-left: -2.6rem;
 }
 .quadro .vincitori {
   flex-direction: column;

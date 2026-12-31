@@ -89,6 +89,8 @@ const vista = () => {
     return VIEW.home();
   }
 };
+// il colore della stanza: quello del gioco, o quello che comanda adesso (a Uno)
+const tintaDi = R => (R.s !== 'prima' && G[R.g].tinta?.(R)) || G[R.g].c;
 let disegna = false;
 // togliere un campo in cui si sta scrivendo fa partire «change», che chiede un altro disegno: quello aspetta il suo turno
 const render = (from, leggero) => {
@@ -134,7 +136,7 @@ const ridisegna = (from, leggero) => {
   let R = S.R;
   const ambiente = (S.view === 'game' && G[R.g].ambiente?.(R)) || ''; // colori di un momento: la notte e il rogo di Lupus
   document.documentElement.dataset.theme = S.tema;
-  const tinta = (S.view === 'game' && G[R.g].c) || Tinte.CASA;
+  const tinta = S.view === 'game' ? tintaDi(R) : Tinte.CASA;
   document.documentElement.style.setProperty('--g', tinta);
   Tinte.vesti(tinta, S.tema === 'light');
   document.body.className = `${{ game: 'gioco partita', entra: 'gioco', home: 'inizio' }[S.view] || ''} ${ambiente}`;

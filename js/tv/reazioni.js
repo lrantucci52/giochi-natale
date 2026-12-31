@@ -38,7 +38,7 @@ const Reazioni = {
     // un po' a sinistra e un po' a destra: in mezzo c'è il gioco
     const x = 1 + Math.random() * 9;
     e.style.cssText = `${(Reazioni.lato ^= 1) ? 'left' : 'right'}:${x.toFixed(1)}%;--dx:${(Math.random() * 6 - 3).toFixed(1)}rem;--r:${Math.round(Math.random() * 24 - 12)}deg`;
-    e.innerHTML = `<img src="reazioni/${m.v}.webp" alt="">${av(p.id)}`;
+    e.innerHTML = `<img src="reazioni/${m.v}.svg" alt="">${av(p.id)}`;
     e.addEventListener('animationend', x => x.target === e && e.remove());
     q.append(e);
     setTimeout(() => e.remove(), 4000);

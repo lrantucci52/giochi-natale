@@ -140,6 +140,7 @@ const unoEffetto = (R, k, c) => {
     R.t = s;
     R.p = 'deb';
     R.ev = `+${R.deb.n} per ${name(R.po[s])}`;
+    colpo(`+${R.deb.n}`, name(R.po[s]));
     // se non si può né contestare né rispondere non c'è niente da decidere
     if ((t === '+2' || R.re.sf) && !unoLecite(R).length) {
       unoPesca(R, s, R.deb.n);
@@ -230,6 +231,7 @@ const unoSalta = (R, c) => {
 };
 const unoDetto = (R, k) => {
   R.ev = `${name(R.po[k])}: Uno!`;
+  colpo('UNO!', name(R.po[k]));
   beep(700, 0.14, 'triangle', 0.3, 0.15);
   beep(1050, 0.32, 'triangle', 0.3, 0.27);
 };
@@ -279,6 +281,7 @@ const unoSfida = R => {
   R.un = null;
   R.sfida = { da, k, vero: R.bluff, h: [...R.mani[da]] };
   R.deb = null;
+  colpo(R.bluff ? 'BLUFF!' : 'IN REGOLA!', name(R.po[da]));
   if (R.bluff) {
     unoPesca(R, da, n);
     R.ev = `Beccato! ${name(R.po[da])} aveva il colore giusto e pesca ${n}`;
@@ -369,7 +372,8 @@ const unoScena = (R, t) => {
   const n = R.po.length,
     // su un telefono in verticale, tra i due ai lati ci stanno solo il mazzo e gli scarti: di loro resta il numero di carte
     stretto = t.w < 420 && t.w < t.h && n < 5,
-    ch = Math.min(t.h * (n > 6 ? 0.2 : 0.23), t.w * (t.w < 420 && !stretto ? 0.125 : 0.17)),
+    ch = Math.min(t.h * (n > 6 ? 0.21 : 0.22), t.w * (t.w < 420 && !stretto ? 0.125 : 0.17)),
+    piedi = t.w < 420 ? 2.6 : n > 8 ? 4.1 : n > 6 ? 5 : 5.2,
     c = ch * Mazzo.FORMA.u,
     sm = n > 6 ? 0.52 : 0.62,
     cx = t.w / 2,
@@ -388,6 +392,7 @@ const unoScena = (R, t) => {
         carte: Math.max(1, H.length),
         orario: 1,
         stretta: Math.min(0.5, 2.1 / H.length),
+        piedi,
       }),
       tocca = !fine && R.p !== 'svela' && R.t === i,
       uno = H.length === 1 && !fine;
@@ -395,8 +400,21 @@ const unoScena = (R, t) => {
       id: 's' + i,
       x: q.px,
       y: q.py,
-      k: `sedia ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${fine && R.vinta === i ? 'tocca' : ''}`,
-      h: `<span class="chi">${av(id)}<b>${N(id)}</b><i class="cifre ${uno ? 'ultima' : ''}">${fine ? (R.vinta === i ? 'Ha vinto' : `${R.valori[i]} punti`) : uno ? (R.un === i ? '1' : 'Uno!') : H.length}</i></span>`,
+      k: `sedia s${n > 8 ? 3 : n > 6 ? 2 : 1} ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${fine && R.vinta === i ? 'tocca' : ''}`,
+      h: chiSiede(
+        id,
+        q,
+        `<i class="cifre ${uno ? 'ultima' : ''}">${fine ? (R.vinta === i ? 'Ha vinto' : `${R.valori[i]} punti`) : uno ? (R.un === i ? '1' : 'Uno!') : H.length}</i>`,
+        fine
+          ? R.vinta === i
+            ? { posa: 'esulta', bocca: 'ride' }
+            : { posa: 'triste', guarda: undefined }
+          : R.p === 'deb' && tocca
+            ? { posa: 'paura', bocca: 'urla' }
+            : uno
+              ? { posa: 'esulta' }
+              : { posa: tocca ? 'indica' : 'fermo' },
+      ),
       z: 60,
     });
     const nuove = R.nuove?.[0] === i ? R.nuove[1] : [];
@@ -443,8 +461,11 @@ const unoScena = (R, t) => {
   return { c, carte, pezzi, apre };
 };
 // il verso del gioco: due frecce intorno al centro
-const unoGiro =
-  '<svg viewBox="-100 -60 200 120" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3" stroke-linecap="round"><path d="M-80 -22C-62 -62 62 -62 80 -22"/><path d="M82.2 -33.8 80 -22 69.7 -28.1"/><path d="M80 22C62 62 -62 62 -80 22"/><path d="M-82.2 33.8 -80 22 -69.7 28.1"/></g></svg>';
+const unoGiro = (() => {
+  const d = 'M-82 -24C-62 -64 62 -64 82 -24M82 24C62 64 -62 64 -82 24',
+    punte = 'M69 -29L84 -20L88 -38zM-69 29L-84 20L-88 38z';
+  return `<svg viewBox="-100 -66 200 132" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}${punte}" stroke="#1d1545" stroke-width="10"/><path d="${d}" stroke="#7a6be0" stroke-width="5"/><path d="${punte}" fill="#7a6be0" stroke="#7a6be0" stroke-width="4"/></g></svg>`;
+})();
 const unoTasti = R => {
   const id = R.po[R.t];
   if (!sullaTv(id)) return '';
@@ -505,7 +526,7 @@ const unoTel = (R, id) => {
     cima = R.sc.at(-1),
     comune = {
       m: 'u',
-      g: ['uno', G.uno.c, 'uno'],
+      g: ['uno', tintaDi(R), 'uno'],
       br: cima,
       bl: 'Tavolo',
       co: R.col,
@@ -604,7 +625,9 @@ G.uno = {
   sub: 'Colori e numeri',
   cerca: 'carte colori numeri jolly pesca due pesca quattro salta',
   ic: 'uno',
-  c: '#d63a35',
+  c: '#ff3d2e',
+  tinta: R => (R.s === 'gioco' && R.col != null ? Uno.STANZE[R.col] : undefined),
+  posti: 1,
   mazzo: 'u',
   tv: 'Resta senza carte prima degli altri, e ricordati di dirlo.',
   tempi: { s: 'Per giocare una carta', L: [15, 30, 60], base: 30 },

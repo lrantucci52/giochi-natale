@@ -46,8 +46,8 @@
   top: -0.4rem;
   padding: 0.15rem 0.6rem;
   border-radius: 99px;
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
   font-size: max(13px, 1rem);
 }
 .lista .mini {

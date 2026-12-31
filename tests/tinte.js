@@ -4,7 +4,7 @@ const fs = require('fs'),
   radice = __dirname + '/../',
   leggi = f => fs.readFileSync(radice + f, 'utf8');
 const Tinte = new Function(leggi('js/comune/tinte.js') + ';return Tinte')();
-const colori = new Set([Tinte.CASA]);
+const colori = new Set([Tinte.CASA, '#ffc51f', '#1fae5a', '#2a6df0']); // anche i colori di Uno
 for (const d of ['js/giochi/', 'js/tv/'])
   for (const f of fs.readdirSync(radice + d))
     for (const [, c] of leggi(d + f).matchAll(/\bc: '(#[0-9a-f]{6})'/g)) colori.add(c);
@@ -28,7 +28,7 @@ const almeno = (che, a, b, n) => {
 };
 for (const c of colori) {
   for (const chiaro of [0, 1]) {
-    const t = { '--card': '#fffaf0', ...Tinte.di(c, chiaro) },
+    const t = { '--card': '#fffaf0', '--c2': '#ffeccb', ...Tinte.di(c, chiaro) },
       tx = chiaro ? '#1d1545' : '#ffffff';
     for (const s of ['--bg', '--luce', '--card', '--c2']) {
       almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo ${s}`, tx, t[s], chiaro ? 6 : 7);

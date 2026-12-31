@@ -426,8 +426,8 @@ main.slotm {
   font-weight: 400;
 }
 .simboli [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .simboli [aria-pressed="true"] small {
   color: inherit;
@@ -451,8 +451,8 @@ main.slotm {
   border-radius: 22px;
 }
 .puntat .seg [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 /* telefoni bassi: anche il pulsante sta nella schermata */
 @media (max-height: 620px) {

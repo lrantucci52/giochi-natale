@@ -1,4 +1,4 @@
-// Disegna le copertine dei giochi (figure/*.svg) coi personaggi di js/comune/personaggi.js e gli oggetti qui sotto.
+// Disegna le copertine dei giochi (figure/*.svg) e le reazioni (reazioni/*.svg) coi personaggi di js/comune/personaggi.js e gli oggetti qui sotto.
 // uso: node tests/disegni.js [gioco,gioco]   poi node tests/disegni.js foglio  fa vedere tutto in una pagina (tests/out/disegni.html)
 // Il foglio è 560 × 420: la scena sta in basso, perché nella scheda sopra ci sono il nome e la frase.
 const fs = require('fs'),
@@ -140,8 +140,19 @@ const D = {
   libero: () => p('joypad', 178, 404, 0.74, R, { posa: 'saluta', gira: 1 }) + p('domino', 414, 404, 0.7, G, { posa: 'saluta' }),
   premi: () => p('trofeo', 260, 398, 0.86, R, { posa: 'fianchi' }) + m(446, 372, 1.1, 0, moneta()) + m(446, 346, 1.1, 0, moneta()) + m(82, 378, 1.1, 0, moneta()),
 };
+// --- le reazioni che dal telefono salgono in TV (reazioni/*.svg, 200 × 200), nell'ordine di js/comune/faccine.js ---
+const muso = (c, o) => tondo(0, 0, 82, c, 9) + piena('M-74 26Q-50 74 0 74Q50 74 74 26Q66 84 0 84Q-66 84 -74 26z', '#1d154522') + piena('M-58 -34Q-48 -60 -22 -66Q-14 -62 -22 -54Q-40 -46 -48 -28Q-56 -26 -58 -34z', '#fff') + o,
+  lacrima = 'M0 -20Q20 6 14 18A15 15 0 0 1 -14 18Q-20 6 0 -20z';
+const RE = [
+  () => muso(G, riga('M-48 -14Q-32 -36 -16 -14M16 -14Q32 -36 48 -14', 10) + m(0, 8, 0.92, 0, P.BOCCHE.urla)) + [-1, 1].map(k => m(k * 78, 12, 1.25, k * 24, forma(lacrima, C, 7))).join(''),
+  () => m(-26, 10, 1.7, 26, guanto) + `<g transform="translate(34 16) scale(-1.7 1.7) rotate(20)">${guanto}</g>` + riga('M-4 -92L-2 -70M-56 -84L-44 -66M50 -86L38 -68', 9, G),
+  () => muso(C, occhioni(0, -22, 26, 28) + m(0, 18, 0.7, 0, P.BOCCHE.urla)) + m(-74, 44, 1.05, 24, guanto) + `<g transform="translate(74 44) scale(-1.05 1.05) rotate(24)">${guanto}</g>`,
+  () => forma('M-86 14Q-92 -52 -28 -50Q0 -58 28 -50Q92 -52 86 14Q74 82 0 82Q-74 82 -86 14z', R, 9) + piena('M-66 -8Q-62 -32 -42 -34Q-36 -28 -44 -22Q-56 -14 -58 0Q-66 2 -66 -8z', '#fff') + forma('M0 -48Q-20 -72 -56 -62Q-44 -44 -34 -40Q-18 -36 0 -48Q18 -36 34 -40Q44 -44 56 -62Q20 -72 0 -48z', V, 7) + riga('M0 -52Q2 -74 16 -84', 9) + occhioni(0, 2, 18, 24) + m(0, 30, 0.6, 0, P.BOCCHE.cattiva),
+  () => forma('M-6 -94Q34 -62 34 -30Q46 -36 46 -54Q78 -14 66 32Q52 86 0 86Q-54 86 -66 34Q-74 -4 -44 -34Q-42 -14 -28 -10Q-36 -56 -6 -94z', R, 9) + piena('M2 -36Q14 -10 34 4Q48 36 28 60Q14 76 0 76Q-22 74 -34 54Q-44 30 -24 12Q-2 -8 2 -36z', G) + occhioni(0, 26, 17, 18) + m(0, 48, 0.42, 0, P.BOCCHE.ride),
+];
 const una = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420">${D[k]()}</svg>`;
 const quali = process.argv[2] === 'foglio' || !process.argv[2] ? Object.keys(D) : process.argv[2].split(',');
+if (process.argv[2] === 'foglio' || !process.argv[2]) RE.forEach((f, i) => fs.writeFileSync(path.join(QUI, `reazioni/${i}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">${f()}</svg>`));
 for (const k of quali) fs.writeFileSync(path.join(QUI, 'figure', k + '.svg'), una(k));
 if (process.argv[2] === 'foglio') {
   fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });
