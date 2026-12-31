@@ -320,6 +320,13 @@ const parti = (process.env.PARTI || 'partita,correggi,ricarica,chiuso,doppio,dor
     T('con la stessa partita davanti', await insieme(F));
     T('una partita sola', (await tiene(F)).length === 1);
     T('e il codice non è più segnato qui', await A.evaluate(() => !Casa.tiene() && !localStorage.getItem('giochi-natale-casa')));
+    // chiude tutto e riapre il sito: la partita la tiene un altro, ma la serata è sempre la sua
+    const io = await A.evaluate(() => D.id);
+    await A.goto(`${L.B}index.html${L.Q}`);
+    await A.locator('.modo.oro', { hasText: 'Torna alla serata' }).click();
+    await A.locator('.btn', { hasText: 'Continua la serata' }).click();
+    T('riapre il sito e rientra al suo posto', (await insieme(F)) && (await A.evaluate(() => D.id)) === io);
+    T('sempre una partita sola', (await tiene(F)).length === 1);
     await chiudi(F);
   }
 

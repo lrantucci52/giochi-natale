@@ -58,7 +58,10 @@ const avvio = async () => {
       manda({ t: 'mis', k: misInvio.k, v: misInvio.v });
     }
   }, 1000);
-  setInterval(() => manda(), 5000);
+  setInterval(() => {
+    manda();
+    Casa.ricorda();
+  }, 5000);
   setInterval(() => {
     if (!host || prenota) manda(prenota);
   }, 2000);

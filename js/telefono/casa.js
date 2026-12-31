@@ -17,6 +17,15 @@ const Casa = {
       else localStorage.removeItem(Casa.posto);
     } catch {}
   },
+  // l'ultima serata senza TV di questo telefono, anche se la partita ora la tiene un altro: chi riapre il sito la ritrova (js/tv/pagine.js)
+  ricordata: 0,
+  ricorda() {
+    if (!SOLO || dentro || Date.now() - visto > 9000 || Date.now() - Casa.ricordata < 60000) return;
+    Casa.ricordata = Date.now();
+    try {
+      localStorage.setItem('giochi-natale-solo', `${codice} ${Casa.ricordata}`);
+    } catch {}
+  },
   // serve una pagina vera, larga come una TV: i pulsanti di chi comanda si leggono da lì. Invisibile, così il telefono non la disegna
   monta() {
     if (dentro || Casa.f || !Casa.tiene()) return;
@@ -63,7 +72,8 @@ const Casa = {
   inizio() {
     let c = '';
     try {
-      c = localStorage.getItem(Casa.posto) || '';
+      const [ultima, da] = (localStorage.getItem('giochi-natale-solo') || '').split(' ');
+      c = localStorage.getItem(Casa.posto) || (Date.now() - da < 216e5 ? ultima : '');
     } catch {}
     // chi ha già scelto «Solo con i telefoni» nella prima pagina comincia subito
     const q = new URLSearchParams(location.search);

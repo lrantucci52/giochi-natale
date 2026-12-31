@@ -84,8 +84,13 @@ const PICCOLO = matchMedia('(max-width: 1000px) and (orientation: portrait), (ma
 PICCOLO.addEventListener?.('change', () => S.view === 'entra' && aggiorna());
 const inCorso = () => {
   try {
-    // questo telefono tiene una serata senza TV (js/telefono/casa.js), e non è quella di una settimana fa
-    return !!localStorage.getItem('giochi-natale-ospite') && Date.now() - (localStorage.getItem('giochi-natale-casa-ora') || Date.now()) < 864e5;
+    // questo telefono è in una serata senza TV, da poche ore (js/telefono/casa.js)
+    if (Date.now() - (localStorage.getItem('giochi-natale-solo') || '').split(' ')[1] < 216e5) return true;
+    // o la tiene lui, e non è quella di una settimana fa
+    return (
+      !!localStorage.getItem('giochi-natale-ospite') &&
+      Date.now() - (localStorage.getItem('giochi-natale-casa-ora') || Date.now()) < 864e5
+    );
   } catch {
     return false;
   }
