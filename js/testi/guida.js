@@ -44,6 +44,10 @@ const GUIDA = {
     'Una lettera, una parola per categoria. Se non le trovi tutte consegni lo stesso.',
     'Si guardano le parole di tutti. Una non ti convince? Tocca «Non valida».',
   ],
+  buzzer: [
+    'Uno fa una domanda a voce. Chi la sa preme il pulsante grande sul telefono.',
+    'La TV dice chi è stato il primo, e di quanto. Se sbaglia tocca al secondo.',
+  ],
   trivia: [
     'Leggi la domanda sulla TV e tocca la risposta. Non si può cambiare.',
     'Quella giusta resta accesa. 1 punto in più al più veloce.',

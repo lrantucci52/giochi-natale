@@ -43,6 +43,7 @@ const ricevi = async o => {
   if (host && host !== o.hp) {
     host = null;
     seq = 0;
+    Buz.azzera();
   }
   if (!host) {
     host = o.hp;
@@ -70,6 +71,8 @@ const ricevi = async o => {
   if (x.f) sospesi = sospesi.filter(y => y.o.q > x.f);
   if (x.vi) return Vice.arriva(x.vi);
   Vice.via = false;
+  if (x.oro) return Buz.orologio(x.oro);
+  if (x.bu) return Buz.chiede(x.bu);
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);
   if (x.viva) return Viva.arriva(...x.viva);

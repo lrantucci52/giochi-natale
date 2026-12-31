@@ -77,6 +77,7 @@ const ovvNuova = R => {
   R.ann = null;
   R.mosse++;
   R.s = 'sfida';
+  Buzzer.apri(R);
 };
 const ovvTempo = (R, volte = 1) => clock(tempoDi('ovvia') * volte);
 // si scopre una risposta
@@ -316,6 +317,17 @@ G.ovvia = {
       ),
     ],
   ],
+  // la sfida: preme uno per squadra
+  buz: {
+    vale: R => R.s === 'sfida' && !R.d.tur,
+    chi: R => R.sq,
+    lato: (R, id) => R.sq.find(t => R.d.sf[t] === id),
+    primo: (R, x) => {
+      R.d.tur = R.d.primo = x.id;
+      R.mosse++;
+      ovvTempo(R);
+    },
+  },
   // quali domande si possono pescare adesso
   filtro: q => {
     const t = S.R?.tipo;
@@ -633,15 +645,7 @@ G.ovvia = {
       };
     }
     if (sfida && !d.tur && d.sf[sq] === id)
-      return {
-        v: 'parola',
-        k: `ovp${R.id}.${d.n}`,
-        t: 'Sfidi tu. Prenotati prima degli altri',
-        w: q.t,
-        lunga: 1,
-        b: [['ovvP', sq, 'Prenota', 'pri grande']],
-        lib: 1,
-      };
+      return Buzzer.tel(R, id, { t: 'Sfidi tu: premi prima degli altri', w: q.t });
     if (R.s === 'scegli') {
       const s = d.sf[d.vin],
         x = tel(s) ? s : capo(d.vin);
@@ -740,14 +744,11 @@ Object.assign(ACT, {
     if (R.g !== 'ovvia' || R.s !== 'sfida' || R.d.tur) return;
     R.i = deal('ovvia');
     R.mosse++;
+    Buzzer.apri(R);
   },
   ovvP: t => {
     const R = S.R;
-    if (R.g !== 'ovvia' || R.s !== 'sfida' || R.d.tur || !R.sq.includes(t)) return;
-    R.d.tur = R.d.primo = t;
-    R.mosse++;
-    ovvTempo(R);
-    beep(880, 0.25);
+    if (R.g === 'ovvia' && R.s === 'sfida' && !R.d.tur) Buzzer.tocca(R, t);
   },
   // chi presenta ha deciso: v è il posto in classifica della risposta, −1 se non c’è
   ovvS: v => {

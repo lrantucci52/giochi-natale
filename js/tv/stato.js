@@ -116,7 +116,7 @@ const fresh = () => ({
   capi: 0, // nei giochi dove si può: 1 = rispondono solo i capitani (js/tv/capitani.js)
   liv: 't', // tono delle frasi: s soft, h hard, t tutti e due
   diff: 2, // difficoltà di domande e parole: 1 facile, 2 media, 3 difficile
-  con: 'scegli', // Quanto mi conosci?: si 'scegli' tra quattro risposte o si 'scrivi'
+  con: 'scegli', // Quanto mi conosci?: si 'scegli' tra quattro risposte, si 'scrivi' o risponde chi preme il 'buzzer'
   tabu: 0, // Taboo: turni per squadra (0 = tutti parlano una volta)
   sapE: 'perde', // Jeopardy: chi sbaglia 'perde' i punti, oppure 'niente'
   sapM: 'turni', // Jeopardy: 'turni' ognuno dal suo telefono, 'preno' chi si prenota per primo, 'uno' solo chi comanda
@@ -215,7 +215,8 @@ const fresh = () => ({
   car: { f: 5, n: 7, l: 1, t: 90, g: 0 }, // Carte: frasi, carte in mano, carte libere, secondi, 1 se sceglie un giudice
   mem: { s: 'caso', f: 5, l: 8, t: 60, solo: 0, g: 0 }, // Meme: chi sceglie la foto (caso | uno), quante foto, quante battute si leggono (0 = tutte), secondi, solo foto vostre, 1 se sceglie un giudice
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
-  tri: { n: 10, t: 15, k: [], d: 2 }, // Trivia: quante domande, secondi, categorie (nessuna = tutte), quanto vale l’ultima (2 il doppio, 1 come le altre)
+  tri: { n: 10, t: 15, k: [], d: 2, m: 'tutti', e: 1 }, // Trivia: quante domande, secondi, categorie (nessuna = tutte), quanto vale l’ultima (2 il doppio, 1 come le altre), rispondono 'tutti' insieme o chi preme il 'buzzer', 1 se col buzzer chi sbaglia perde i punti
+  buz: { m: 'tutti', p: 5 }, // Buzzer: chi fa le domande ('tutti' premono, uno 'fisso' o a 'turno' le fa e non preme), a quanti punti si vince (0 senza limite)
   // L'impostore: sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), parole nel primo giro (0 = deciso da noi), infiltrato,
   // e le altre scelte, spiegate in js/giochi/impostore.js; L l'ordine scelto l'ultima volta
   imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, par: 'voce', ord: 'caso', voto: 'uno', fine: 'avanti', ind: true, L: [] },

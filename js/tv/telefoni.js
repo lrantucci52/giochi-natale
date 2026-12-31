@@ -81,6 +81,7 @@ const Tel = {
   libero: p => !p.tel || Tel.muto(p, 11000),
   perso: p => !!p.tel && Tel.muto(p, Tel.pazienza),
   async arriva(o) {
+    const ora = Date.now(); // quando è arrivato, prima di aprirlo: serve all'orologio del buzzer
     if (typeof o.id !== 'string' || !/^[A-Z0-9]{12}$/.test(o.id) || typeof o.pub !== 'string') return;
     let ph = S.phones[o.id];
     if (!ph) {
@@ -123,6 +124,8 @@ const Tel = {
       if (m.t === 'mir') return Pedana.arriva(o.id, m);
       if (m.t === 'let') return letViva(o.id, m);
       if (m.t === 'lan') return Lancetta.arriva(o.id, m);
+      if (m.t === 'oro') return Number.isFinite(m.a) && Tel.nota(o.id, { oro: [m.a, ora, Date.now()] });
+      if (m.t === 'buz') return Buzzer.arriva(o.id, m);
       if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {
         ph.q = m.q;
@@ -298,7 +301,9 @@ const Tel = {
       if (s.k === m.k && tastiDi(s).some(b => b[0] === m.a && b[1] === m.v)) {
         // «Fermiamola qui» dice anche dove l'ha lasciata chi lo tocca: l'ultimo movimento può essersi perso
         if (m.a === 'sinConf' && m.lan) Lancetta.arriva(tid, { ...m.lan, k: m.k });
+        Buzzer.premuto = Number.isFinite(m.o) ? m.o : 0;
         ACT[m.a](m.v);
+        Buzzer.premuto = 0;
         passaggio(m.a);
       }
       // una cifra scelta sul telefono: s.n è [azione, minimo, massimo, passo], e l'azione sa di chi è

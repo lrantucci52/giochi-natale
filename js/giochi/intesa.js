@@ -8,10 +8,10 @@ G.intesa = {
   how: [
     'In due vedono la parola e costruiscono una domanda, una parola a testa, alternandosi. Il terzo indovina.',
     'La parola appare solo sul telefono di chi suggerisce. Basta un telefono in due.',
-    'Chi indovina ha solo Stop e Passo: quando la sa ferma il tempo e ha 3 secondi per rispondere. Se non risponde vale come sbagliata.',
+    'Chi indovina ha solo un pulsante grande, lo Stop: quando la sa lo preme, il tempo si ferma e ha 3 secondi per rispondere. Se non risponde vale come sbagliata.',
     'A tempo fermo chi suggerisce segna giusta o sbagliata. Poi arriva la parola nuova e il tempo riparte da dov’era. Quando il tempo finisce si chiede dell’ultima parola.',
     'Vietato dire la parola, un suo pezzo o una sua variante: vale come sbagliata.',
-    'Giusta +1, sbagliata −1, mai sotto zero. I passo li possono usare tutti e tre, ma il conto è uno solo: quanti sono lo scegliete prima. A fine partita 3 punti in classifica al terzetto migliore.',
+    'Giusta +1, sbagliata −1, mai sotto zero. Il passo ce l’ha chi suggerisce: quanti sono lo scegliete prima. A fine partita 3 punti in classifica al terzetto migliore.',
   ],
   init: R => {
     const ok = S.teams.filter(t => team(t.id).length >= 3);
@@ -105,17 +105,26 @@ G.intesa = {
     if (id !== c)
       return R.ps.includes(id) ? null : attendi('Turno di ' + names(R.ps), R.s < 2 ? 'Tra poco si comincia.' : 'Non suggerite!');
     if (R.s < 2) return { v: 'attesa', t: 'Indovini tu', s: 'Quando la sai premi Stop: hai 3 secondi per rispondere.' };
+    if (!R.hold)
+      return {
+        v: 'buzzer',
+        // la stessa schermata anche quando cambia la parola: uno Stop premuto in quell’istante vale lo stesso
+        k: `${R.g}${R.id}.c`,
+        t: 'Indovini tu',
+        s: R.x2 ? 'La sai? Premi. Questa vale doppio' : 'La sai? Premi: il tempo si ferma e rispondi',
+        b: [['fermaI', '', 'Stop', 'buz'], ...radd],
+        lib: 1,
+      };
     return {
       ...segreta(
         R,
         id,
-        R.hold ? (R.len ? 'Il tempo è fermo, hai 3 secondi' : 'Hai 3 secondi') : 'Indovini tu',
-        R.hold ? 'Rispondi!' : 'La sai?',
+        R.len ? 'Il tempo è fermo, hai 3 secondi' : 'Hai 3 secondi',
+        'Rispondi!',
         R.x2 ? 'Vale doppio' : '',
-        R.hold ? [...passo, ['riparti', '', 'Non la so ancora, riprendi', '']] : [...ferma, ...passo, ...radd],
+        [['riparti', '', 'Non la so ancora, riprendi', '']],
       ),
-      // la stessa schermata anche quando cambia la parola: uno Stop premuto in quell’istante vale lo stesso
-      k: `${R.g}${R.id}.${R.hold ? 'h' + R.i : 'c'}`,
+      k: `${R.g}${R.id}.h${R.i}`,
       lib: 1,
     };
   },
@@ -188,6 +197,8 @@ Object.assign(ACT, {
     R.hold = Date.now();
     R.tre = R.hold + 3000;
     stop();
+    // il tempo si ferma quando ha premuto, non quando la TV lo viene a sapere
+    if (R.rest != null) R.rest = Math.min(R.len * 1000, R.rest + R.hold - Buzzer.quando());
     intesaConta(R, R.hold);
   },
   hit: v => {

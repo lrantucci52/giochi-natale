@@ -7,7 +7,7 @@ const TIPI = {
   quiz: ['Quiz', ['nomi', 'raffica', 'lettere', 'trivia', 'fake', 'lingua', 'emoji', 'numero']],
   bluff: ['Bluff', ['impostore', 'lupus', 'bugia', 'bugiad', 'vero', 'conosci', 'bevi', 'fronte']],
   squadre: ['A squadre', ['ovvia', 'sapientoni', 'tabu', 'sintonia', 'mimi', 'intesa', 'chi']],
-  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'frecce', 'russa', 'rovescio', 'soldi']],
+  sfide: ['Sfide', ['bomba', 'cinque', 'stress', 'sfide', 'buzzer', 'frecce', 'russa', 'rovescio', 'soldi']],
   tavolo: ['Da tavolo', ['forza4', 'dama', 'scacchi', 'tris', 'navale']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli', 'roulette', 'sicbo']],
   carte: ['Carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
@@ -68,6 +68,7 @@ const FRASI_G = {
   sicbo: 'Tre dadi: puntate su somma, coppie, tris, o solo grande e piccolo',
   slot: 'Puntate su un simbolo e tirate la leva: a turno, o un giro per tutti',
   russa: 'Un tamburo e pochi proiettili: si preme a turno, vince chi resta',
+  buzzer: 'Il pulsantone sul telefono: chi preme per primo risponde, e si vede l’ordine',
   bomba: 'Di’ una cosa giusta e passala prima che scoppi',
   cinque: 'Tre risposte in cinque secondi',
   stress: 'Cinque domande facili mentre uno ti disturba',
@@ -136,6 +137,7 @@ const DURATE = {
   roulette: 9,
   russa: 8,
   sicbo: 6,
+  buzzer: 10,
   bomba: 10,
   cinque: 10,
   stress: 10,
@@ -174,7 +176,7 @@ const TILES = Object.values(TIPI)
   .filter(k => !(k in TESTI) || TESTI[k].length);
 // dai più immediati: con questi si parte bene anche senza sapere le regole. I primi sette sono di tipi diversi
 const FAVORITI =
-  'oca meme frecce ovvia cavalli impostore ruotone schedina nomi mai slot lettere tabu roulette fronte sintonia russa bevi mimi sicbo disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
+  'oca meme frecce ovvia cavalli impostore ruotone schedina nomi mai slot lettere tabu roulette fronte sintonia russa bevi mimi sicbo disegna carte trivia buzzer fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
     ' ',
   );
 const semplice = t =>

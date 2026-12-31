@@ -141,7 +141,7 @@ REGOLE.ovvia = {
       'La TV mostra l’ordine in cui si risponde.',
     ]],
     ['La sfida', [
-      'Uno per squadra, a turno. Chi presenta legge la domanda, e chi si prenota per primo risponde. Vale prenotarsi anche prima che finisca di leggere.',
+      'Uno per squadra, a turno. Chi presenta legge la domanda, e chi preme per primo il pulsante risponde. Vale premere anche prima che finisca di leggere.',
       'Se dice la prima risposta della lista vince subito. Se no risponde anche l’altro: vince chi è più in alto.',
       'Se sbagliano tutti e due provano quelli dopo, e vince il primo che ne trova una.',
       'Chi vince sceglie se far giocare la sua squadra o passare agli altri.',
@@ -329,10 +329,10 @@ REGOLE.intesa = {
     ]],
     ['Il turno', [
       'Chi suggerisce dice **una parola a testa**, alternandosi, e insieme costruisce una frase. Per esempio, per «neve»: «Cade», «bianca», «dal», «cielo».',
-      'Quando la sa, chi indovina tocca «Stop». Il tempo si ferma e ha 3 secondi per rispondere, contati sulla TV: vale la prima cosa che dice, e se non dice niente vale come sbagliata.',
+      'Chi indovina ha sul telefono solo un pulsante grande, «Stop»: lo preme quando la sa. Il tempo si ferma e ha 3 secondi per rispondere, contati sulla TV: vale la prima cosa che dice, e se non dice niente vale come sbagliata.',
       'Chi suggerisce segna se è giusta o sbagliata. Poi arriva una parola nuova e il tempo riparte da dove era.',
       'Stop toccato per sbaglio? Si riprende con la stessa parola, e il tempo riparte.',
-      'Con «Passo» si cambia parola. Lo possono usare tutti e tre, ma il conto è uno solo.',
+      'Con «Passo» si cambia parola. Ce l’ha sul telefono chi suggerisce, e si può toccare anche sulla TV.',
     ]],
     ['Che cosa non si può fare', [
       'Dire la parola, un suo pezzo o una sua variante, neanche in un’altra lingua: vale come risposta sbagliata.',
@@ -455,7 +455,7 @@ REGOLE.sapientoni = {
     ]],
     ['Se vale chi si prenota', [
       'Un presentatore, che non gioca, vede la risposta e decide.',
-      'Letta la domanda, risponde il primo che tocca «Prenota». Se sbaglia possono provarci gli altri, ma lui non più.',
+      'Letta la domanda, risponde chi preme per primo il pulsante sul telefono: conta quando si tocca, non la velocità della rete. Se sbaglia tocca al secondo, e lui non può riprovare.',
       'Chi risponde giusto sceglie la casella dopo.',
     ]],
     ['Doppio rischio', [
@@ -483,6 +483,35 @@ REGOLE.sapientoni = {
   ],
   fonte: ['Jeopardy!', 'https://en.wikipedia.org/wiki/Jeopardy!'],
 };
+REGOLE.buzzer = {
+  scopo: 'Premere il pulsante prima degli altri, e sapere la risposta.',
+  chi: 'Da 2 persone. Ognuno per sé, oppure con un capitano che preme per la squadra.',
+  parti: [
+    ['Come si gioca', [
+      'Uno di voi fa una domanda a voce, su quello che volete: canzoni, film, cose che sapete solo voi. Chi la sa preme il pulsante grande sul telefono.',
+      'La TV mostra chi è stato il primo e di quanto sono arrivati dopo gli altri.',
+      'Il primo risponde a voce. Se è giusta si passa alla domanda dopo, se è sbagliata tocca al secondo, poi al terzo.',
+      'Si può premere anche mentre un altro risponde: ci si mette in coda. Chi sbaglia aspetta la domanda dopo.',
+    ]],
+    ['Chi è davvero il primo', [
+      'Conta il momento in cui il dito tocca, non quando il segnale arriva alla TV: chi ha la rete più lenta non ci perde.',
+      'Per questo, dopo il primo tocco, la TV sente anche gli altri telefoni prima di dire il nome. Ci mette meno di un secondo.',
+      'Chi non ha il telefono alza la mano: si tocca il suo nome sulla TV.',
+    ]],
+    ['Chi dice se è giusta', [
+      'Chi ha fatto la domanda, dal suo telefono, se l’avete scelto prima. Se no chi comanda, o dalla TV.',
+    ]],
+    ['Punti', [
+      '1 punto a chi risponde giusto. Chi sbaglia non perde niente.',
+      'In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Chi fa le domande', o: [['Chi vuole', 'il pulsante ce l’hanno tutti'], ['A turno', 'una a testa: chi la fa non preme e dice se è giusta'], ['Sempre lo stesso', 'fa lui tutte le domande e non preme']] },
+    { t: 'Si vince a', o: [['5', 'una partita breve'], ['10', 'una partita lunga'], ['Senza limite', 'finite voi quando volete']] },
+  ],
+};
+
 REGOLE.trivia = {
   scopo: 'Rispondere giusto, e possibilmente per primi.',
   chi: 'Da 2 persone. Giocano tutti insieme.',
@@ -491,9 +520,16 @@ REGOLE.trivia = {
       'Appare una domanda con quattro risposte. Ognuno tocca la sua sul telefono: una volta sola, non si cambia.',
       'Le domande partono facili e diventano più difficili.',
     ]],
+    ['Con il buzzer', [
+      'La domanda la vedono tutti, ma risponde solo chi preme per primo: ha 8 secondi per toccare la risposta sul telefono.',
+      'Se sbaglia, quella risposta si spegne e tocca a chi ha premuto per secondo. Se non c’è nessuno si può ancora premere.',
+      'Si può premere anche mentre un altro risponde: ci si mette in coda. Chi ha sbagliato aspetta la domanda dopo.',
+      'Chi non ha il telefono alza la mano: si tocca il suo nome sulla TV, e dice la lettera.',
+    ]],
     ['Punti', [
       'Una domanda facile vale 1 punto, una media 2, una difficile 3.',
       'La prima risposta giusta arrivata da un telefono vale 1 in più. Chi sbaglia non perde niente.',
+      'Con il buzzer non c’è il punto in più, e chi sbaglia perde i punti della domanda, se non cambiate la regola.',
       'L’ultima domanda vale il doppio.',
     ]],
     ['Chi vince', [
@@ -501,6 +537,8 @@ REGOLE.trivia = {
     ]],
   ],
   scelte: [
+    { t: 'Chi risponde alla domanda', o: [['Tutti insieme', 'ognuno dal suo telefono'], ['Buzzer', 'chi preme per primo, e se sbaglia tocca al secondo']] },
+    { t: 'Chi sbaglia', o: [['Perde i punti', 'solo con il buzzer: quelli della domanda'], ['Non perde niente', 'si può tentare']] },
     { t: 'Quante domande', s: 'Quanto dura la partita.' },
     { t: 'Tempo per rispondere', s: 'Quanti secondi per ogni domanda.' },
     { t: 'Categorie', s: 'Tutte insieme, oppure solo quelle che toccate.' },
@@ -566,8 +604,8 @@ REGOLE.emoji = {
   chi: 'Da 2 persone. Giocano tutti insieme.',
   parti: [
     ['Come si gioca', [
-      'Sulla TV appaiono le emoji. Chi lo sa tocca «La so!» e dice il titolo ad alta voce: vale il primo che tocca.',
-      'Poi controlla sul telefono se era giusto. Se ha sbagliato, per quel titolo è fuori e continuano gli altri.',
+      'Sulla TV appaiono le emoji. Chi lo sa tocca «La so!» e dice il titolo ad alta voce: vale chi tocca per primo, anche se la sua rete è più lenta.',
+      'Poi controlla sul telefono se era giusto. Se ha sbagliato, per quel titolo è fuori e tocca a chi ha toccato per secondo, o a chi ci arriva dopo.',
       'Se nessuno ci arriva si può chiedere un aiuto.',
       'Senza telefoni si urla il titolo, e si segna chi l’ha detto per primo.',
     ]],
@@ -911,7 +949,7 @@ REGOLE.conosci = {
   parti: [
     ['Il turno', [
       'Esce una persona, il protagonista, e tre domande su di lei, una dopo l’altra.',
-      'La domanda appare prima sul telefono del protagonista: la tiene, la cambia o ne scrive una sua. Lo decide solo lui. Se la scrive lui, a quella si risponde scrivendo.',
+      'La domanda appare prima sul telefono del protagonista: la tiene, la cambia o ne scrive una sua. Lo decide solo lui. Se la scrive lui, a quella si risponde scrivendo, o a voce con il buzzer.',
       'Quante ne può cambiare, in tutto e tre insieme, si sceglie prima di iniziare. Dal computer si può cambiare sempre.',
     ]],
     ['Se si sceglie', [
@@ -922,10 +960,15 @@ REGOLE.conosci = {
       'Ognuno scrive che cosa risponderebbe il protagonista. Le frasi appaiono senza nomi.',
       'Il protagonista premia le più vicine alla verità, da 1 a 3: 1 punto a chi le ha scritte.',
     ]],
+    ['Con il buzzer', [
+      'Il protagonista tocca la sua risposta in segreto, poi gli altri premono: chi è primo ha 8 secondi per scegliere tra le quattro.',
+      'Se sbaglia, quella risposta si spegne e tocca al secondo. 1 punto a chi la prende.',
+      'Se la domanda è vostra, o il protagonista non ha il telefono, si risponde a voce e decide lui se è giusto.',
+    ]],
   ],
   scelte: [
-    { t: 'Come si risponde', o: [['Si sceglie', 'quattro risposte pronte, si indovina quella giusta'], ['Si scrive', 'ognuno scrive una frase, vincono le più vicine']] },
-    { t: 'Le domande', o: [['Pronte', 'le propone il sito'], ['Inventate da voi', 'le scrive uno di voi dal telefono, o le dite a voce. Si risponde sempre scrivendo']] },
+    { t: 'Come si risponde', o: [['Si sceglie', 'quattro risposte pronte, si indovina quella giusta'], ['Si scrive', 'ognuno scrive una frase, vincono le più vicine'], ['Buzzer', 'risponde chi preme per primo, e se sbaglia tocca al secondo']] },
+    { t: 'Le domande', o: [['Pronte', 'le propone il sito'], ['Inventate da voi', 'le scrive uno di voi dal telefono, o le dite a voce. Si risponde scrivendo, o con il buzzer']] },
     { t: 'Cambi di domanda', s: 'Quante domande può cambiare il protagonista, sulle sue tre.' },
     { t: 'Persone da indovinare', s: 'Quanti fanno il protagonista. Tre domande su ognuno.' },
   ],

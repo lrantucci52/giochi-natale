@@ -9,7 +9,7 @@ G.emoji = {
   tv: 'Il primo che dice il titolo giusto vince.',
   how: [
     'Guardate le emoji: che titolo è?',
-    'Con il telefono: il primo che tocca «La so!» lo dice ad alta voce, poi controlla se era giusto. Se sbaglia, gli altri continuano.',
+    'Con il telefono: il primo che tocca «La so!» lo dice ad alta voce, poi controlla se era giusto. Se sbaglia, tocca al secondo.',
     'Senza telefono si urla il titolo, e alla fine toccate chi l’ha detto per primo.',
     '1 punto al primo che indovina.',
   ],
@@ -32,13 +32,25 @@ G.emoji = {
   init: R => {
     R.i = deal('emoji');
     R.no = []; // chi ha già sbagliato questo titolo
+    Buzzer.apri(R);
+  },
+  buz: {
+    vale: R => !R.s,
+    chi: R =>
+      here()
+        .map(p => p.id)
+        .filter(i => !R.no.includes(i)),
+    primo: (R, x) => {
+      R.pr = x.id;
+      R.ve = 0;
+    },
   },
   view: R => {
     const x = tx(R),
       p = emoChi(R);
     return `${S.emo === 't' ? mid(x.s ? 'Serie TV' : 'Film', 'mu') : ''}<div class="card frase"><p style="font-size:clamp(56px,${here().length > 20 ? 5.5 : 8}rem,320px);line-height:1.15">${x.c}</p></div>${
       R.s === 0 && p
-        ? `${volto(p)}${mid('Dillo ad alta voce!')}${row(btn('emoR', 'Giusto', 'ok', 1), btn('emoR', 'Sbagliato', '', 0))}`
+        ? `${volto(p)}${mid('Dillo ad alta voce!')}${R.bz.L.length > 1 ? Buzzer.fila(R, 6) : ''}${row(btn('emoR', 'Giusto', 'ok', 1), btn('emoR', 'Sbagliato', '', 0))}`
         : R.s === 0
           ? `${
               R.h
@@ -73,16 +85,8 @@ G.emoji = {
           : [['emoV', '', 'L’ho detto, controlla', 'pri']],
         lib: 1,
       };
-    if (p) return attendi(`Ci prova ${name(p)}`, 'Se sbaglia tocca di nuovo a voi.');
     if (R.no.includes(id)) return attendi('Stavolta no', 'Aspetta il prossimo titolo.');
-    return {
-      v: 'parola',
-      k: `em${R.id}.${R.i}`,
-      t: 'Che titolo è?',
-      w: tx(R).c,
-      b: [['emoS', id, 'La so!', 'pri grande']],
-      lib: 1,
-    };
+    return Buzzer.tel(R, id, { w: tx(R).c, etichetta: 'La so!' });
   },
   suo: R => (R.s === 0 && emoChi(R) ? [[emoChi(R), 'emoR']] : []),
 };
@@ -92,13 +96,6 @@ const emoChi = R => (R.pr && P(R.pr) && !P(R.pr).off ? R.pr : null);
 /* azioni dei pulsanti */
 Object.assign(ACT, {
   emoC: v => (S.emo = v),
-  emoS: id => {
-    const R = S.R;
-    if (R.g !== 'emoji' || R.s || emoChi(R) || R.no.includes(id)) return;
-    R.pr = id;
-    R.ve = 0;
-    beep(880, 0.2);
-  },
   emoV: () => {
     S.R.ve = 1;
   },
@@ -110,7 +107,8 @@ Object.assign(ACT, {
     R.pr = null;
     if (!+v) {
       R.no.push(p);
-      return buzz();
+      buzz();
+      return void Buzzer.sbaglia(R); // se un altro ha già toccato, adesso prova lui
     }
     R.vince = p;
     good();

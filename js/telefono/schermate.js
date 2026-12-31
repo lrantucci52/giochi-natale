@@ -544,10 +544,10 @@ const V = {
                   ? s.giu == null
                     ? 'mia'
                     : 'sbagliata'
-                  : (s.my ?? s.giu) != null
+                  : (s.my ?? s.giu) != null || s.no?.includes(k)
                     ? 'spenta'
                     : '',
-            disabled: (s.my ?? s.giu) != null ? '' : false,
+            disabled: (s.my ?? s.giu) != null || s.no?.includes(k) ? '' : false,
             on: {
               click: () => {
                 vibra(15);

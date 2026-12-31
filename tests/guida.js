@@ -61,6 +61,10 @@ const MOMENTI = {
     ],
     [`R.s==='vota'`, `!!m.querySelector('.nmno')`],
   ],
+  buzzer: [
+    [`R.s==='gioca'&&R.bz.st==='su'&&!R.bz.L.length`, `!!m.querySelector('.bztasto.su')`],
+    [`!!Buzzer.ora(R)&&R.bz.L.length>2`, `!!m.querySelector('.bztasto.fila')`],
+  ],
   trivia: [
     [`R.s==='dom'&&Object.keys(R.v).length>1`, `!/Risposta data/.test(m.innerText)`],
     [`R.s==='ris'&&R.bravi.length`, `/Giusta|Giusto|giusta/.test(m.innerText)`],
@@ -335,6 +339,7 @@ const MOMENTI = {
 const fatti = {};
 // quando rispondono tutti in un lampo: Giulia aspetta, così si fotografa il suo telefono prima che risponda
 const ASPETTA = {
+  buzzer: `R.s==='gioca'&&!R.bz.L.length`,
   trivia: `R.s==='via'||R.s==='dom'`,
   fake: `R.s==='via'||R.s==='dom'`,
   lingua: `R.s==='via'||R.s==='dom'`,

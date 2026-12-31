@@ -1,0 +1,205 @@
+/* Il buzzer: un pulsante da quiz, rosso, con lo spessore sotto. Lo stesso sul telefono (si preme) e sulla TV (si guarda).
+   --ink, --tratto e --acf cambiano con lo stile del sito: qui ci sono solo le riserve. Regole: js/tv/buzzer.js. */
+.bztasto {
+  --bz: #e3262e;
+  --bzb: #97101a;
+  --bzc: var(--ink, #1d1545);
+  --alto: 0.12em;
+  position: relative;
+  flex: none;
+  display: block;
+  font-size: min(74vw, 21rem, 46vh);
+  width: 1em;
+  height: 1em;
+  padding: 0.075em;
+  border: 0;
+  border-radius: 50%;
+  background: #ffc52e;
+  box-shadow:
+    inset 0 0 0 0.018em var(--bzc),
+    0 0.045em 0 #b87a00,
+    0 0.045em 0 0.018em var(--bzc);
+  margin: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.cupola {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: calc(100% - var(--alto));
+  border-radius: 50%;
+  border: 0.018em solid var(--bzc);
+  background: var(--bz);
+  box-shadow:
+    0 var(--alto) 0 var(--bzb),
+    0 var(--alto) 0 0.018em var(--bzc);
+  color: #fff;
+  text-align: center;
+  transition:
+    transform 0.05s,
+    box-shadow 0.05s;
+}
+/* il riflesso: una virgola chiara in alto a sinistra */
+.cupola::before {
+  content: "";
+  position: absolute;
+  left: 13%;
+  top: 11%;
+  width: 34%;
+  height: 20%;
+  border-radius: 50%;
+  background: #ffffff59;
+  transform: rotate(-32deg);
+}
+.cupola span {
+  position: relative;
+}
+.cupola b {
+  display: block;
+  font-family: var(--titoli);
+  font-size: 0.185em;
+  font-weight: 900;
+  line-height: 0.95;
+}
+.cupola small {
+  display: block;
+  margin-top: 0.35em;
+  font-size: 0.075em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.bztasto.giu .cupola,
+.bztasto.fila .cupola,
+.bztasto.io .cupola {
+  transform: translateY(calc(var(--alto) * 0.72));
+  box-shadow:
+    0 calc(var(--alto) * 0.28) 0 var(--bzb),
+    0 calc(var(--alto) * 0.28) 0 0.018em var(--bzc);
+}
+.bztasto.io {
+  --bz: #1f8f43;
+  --bzb: #0d5a27;
+}
+.bztasto.fila {
+  --bz: #2f62d9;
+  --bzb: #173a94;
+}
+.bztasto.no {
+  --bz: #6d6878;
+  --bzb: #423e4d;
+  background: #a9a3b3;
+  box-shadow:
+    inset 0 0 0 0.018em var(--bzc),
+    0 0.045em 0 #6d6878,
+    0 0.045em 0 0.018em var(--bzc);
+}
+.bztasto:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.bztasto:focus-visible {
+  outline: 4px solid var(--tx);
+  outline-offset: 5px;
+}
+#m.buz {
+  align-items: center;
+  text-align: center;
+}
+.bzw {
+  font-size: 24px;
+  line-height: 1.12;
+}
+.bzw.lunga {
+  font-size: 19px;
+}
+.bzs {
+  min-height: 2.6em;
+}
+/* sulla TV: il pulsante mentre si aspetta */
+.bzscena img {
+  display: block;
+  width: auto;
+  height: min(17rem, 31vh);
+  margin: 0 auto;
+  transition: transform 0.08s;
+}
+.bzscena.giu img {
+  transform: translateY(0.4rem) scale(1.04, 0.92);
+}
+.bzprimo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+.bzchi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+/* l’ordine di chi ha premuto */
+.bzfila {
+  display: grid;
+  gap: 0.45rem 1rem;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.bzfila.due2 {
+  grid-template-rows: repeat(var(--r), auto);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: min(100%, 62rem);
+}
+.bzfila li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: 0.4rem 1rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+  color: var(--tx);
+  font-size: clamp(16px, 1.35rem, 60px);
+}
+.bzfila b {
+  min-width: 1.2em;
+  font-family: var(--titoli);
+  font-weight: 900;
+}
+.bzfila span:not(.av) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  font-weight: 700;
+}
+.bzfila i {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.bzfila .ora {
+  background: #ffc52e;
+  color: #2b1600;
+  box-shadow: 0 0 0 0.2rem var(--ink, #1d1545);
+}
+.bzfila .no {
+  opacity: 0.55;
+}
+.bzfila .no span:not(.av) {
+  text-decoration: line-through;
+}

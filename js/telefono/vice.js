@@ -36,6 +36,7 @@ const Vice = {
       if (prima) {
         seq = 0;
         scarto = -1e9;
+        Buz.azzera();
         if (!Vice.scorta && (Vice.intera || Object.keys(Vice.ch).length)) {
           const { r, cu, ch, pezzi, intera } = Vice;
           Vice.scorta = { e: prima, r, cu, ch, pezzi, intera };

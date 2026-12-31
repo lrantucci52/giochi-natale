@@ -30,6 +30,7 @@ const ESEMPI = {
  "navale": "Dite “C4”: colpito, e tirate ancora. “C5”: affondata, e chi ha perso la nave fa una mini penitenza. “F2”: acqua, tocca agli altri.",
  "sapientoni": "Luca sceglie Cibo da 300 e risponde giusto: 300 punti. Se sbaglia, ne perde 300. Poi sceglie il prossimo.",
  "tombola": "Esce il 25. Marta ha già un altro numero sulla stessa riga: la TV segna ambo e lei prende 1 punto. Da adesso si gioca per il terno.",
+ "buzzer": "Anna chiede: “Chi cantava Azzurro?” Luca preme per primo, Sara 0,12 secondi dopo. Luca dice “Battisti”: sbagliato. Tocca a Sara, che dice “Celentano”: 1 punto a lei.",
  "trivia": "“Quale parte del corpo di Einstein fu rubata dopo la morte?” Dodici scelgono “Il cervello”, la risposta giusta: 1 punto a testa, 2 al più veloce. Chi ha sbagliato non perde niente.",
  "carte": "La frase è “In quella carbonara c’era un ingrediente di troppo: ___.” Marco gioca “la suocera”, Giulia “la terza guerra mondiale in ciabatte”. Otto votano Giulia: 8 punti, più 1 perché è la più votata.",
  "meme": "Appare la foto del gatto che legge il giornale. Marco scrive: “Io che controllo se la mia ex si è sposata”. È il più votato: 3 punti a Marco.",

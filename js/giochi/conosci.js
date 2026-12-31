@@ -2,13 +2,17 @@
 // Due modi, scelti prima: S.con 'scegli' (quattro risposte pronte) o 'scrivi' (ognuno scrive la sua, chi è estratto premia le più vicine).
 // Se le domande le inventate voi si scrive sempre. R.f è il modo di questo turno: 4 oppure 's'.
 // La domanda la decide solo chi è estratto, dal suo telefono: la usa, la cambia (R.cambi, S.conC) o ne scrive una sua. Il computer può sempre.
+const CON_RISPONDI = 8; // col buzzer: secondi per scegliere la risposta
 const CON_MAX = 3; // quante risposte può premiare chi è estratto
-const conScrive = () => S.con === 'scrivi' || !!S.vostre.conosci;
+// Col buzzer ('buzzer', R.f 'b'): con le risposte pronte chi è estratto risponde prima in segreto, poi si preme e il primo sceglie la sua.
+// Se la domanda è vostra, o chi è estratto non ha il telefono, si risponde a voce e decide lui. R.s 5: si preme.
+const conBuzzer = () => S.con === 'buzzer' && anyTel();
+const conScrive = () => S.con === 'scrivi' || (!!S.vostre.conosci && !conBuzzer());
 const conDomanda = R => (R.i == null ? R.dom || '' : tx(R).t.replaceAll('{nome}', name(R.ps[0])));
 const conNuova = R => {
   const a = R.ps[0],
     L = conTel(others(a)).filter(p => !Tel.perso(p));
-  Object.assign(R, { s: 0, f: conScrive() ? 's' : 4, vt: null, giu: null, gr: null, dom: '', sel: [], q: R.giro });
+  Object.assign(R, { s: 0, f: conScrive() ? 's' : conBuzzer() ? 'b' : 4, bz: null, sba: [], vt: null, giu: null, gr: null, dom: '', sel: [], q: R.giro });
   R.i = S.vostre.conosci ? null : deal('conosci');
   R.autore = S.vostre.conosci && L.length ? fair('conosciA', L) : null;
 };
@@ -26,6 +30,63 @@ const conRisposte = (R, nomi) =>
         : `<button data-a="conosciT" data-v="${k}" aria-pressed="${R.sel.includes(k)}">${esc(x.t)}</button>`,
     )
     .join('')}</div>`;
+const conOpz = (R, i) => tx(R).o[i].replaceAll('{nome}', name(R.ps[0]));
+const conGara = R => {
+  R.s = 5;
+  R.sel = [];
+  Buzzer.apri(R);
+};
+const conFine = (R, id) => {
+  Buzzer.chiudi(R);
+  basta(R);
+  R.sel = id ? [id] : [];
+  R.s = 4;
+  id ? good() : buzz();
+  if (id) give([id], 1);
+};
+// chi ha premuto ha sbagliato, o non ha risposto: k la risposta che ha dato, se ce n'erano di pronte
+const conSbaglia = (R, k) => {
+  if (k != null) R.sba.push(k);
+  buzz();
+  basta(R);
+  Buzzer.sbaglia(R);
+  if (Buzzer.finiti(R) || (R.giu != null && R.sba.length > 2)) conFine(R, null);
+};
+// sceglie una delle quattro
+const conDice = (R, id, k) => {
+  const x = Buzzer.ora(R);
+  if (R.s !== 5 || R.giu == null || x?.id !== id || !(k in tx(R).o) || R.sba.includes(k)) return;
+  if (k === R.giu) conFine(R, id);
+  else conSbaglia(R, k);
+};
+const conBuzView = (R, testa) => {
+  const a = R.ps[0],
+    x = Buzzer.ora(R),
+    pronte = R.i != null,
+    auto = R.giu != null,
+    qui = auto && x && !attivo(P(x.id)) && !P(x.id)?.f;
+  return `${testa}${
+    pronte
+      ? `<div class="opts">${tx(R)
+          .o.map((_, i) => {
+            const no = R.sba.includes(i),
+              t = qui && !no ? 'button' : 'div';
+            return `<${t} ${t === 'button' ? `data-a="conB" data-v="${i}"` : ''} class="opt ${no ? 'esclusa' : ''}"><b>${esc(conOpz(R, i))}</b></${t}>`;
+          })
+          .join('')}</div>`
+      : ''
+  }${
+    x
+      ? `${R.end || R.rest != null ? time('breve') : ''}<div class="bzprimo">${volto(x.id)}${mid(auto ? (qui ? 'Che cosa ha risposto? Dillo a voce' : 'Scegli la risposta dal telefono!') : `Dillo a voce! <b>${N(a)}</b> dice se è giusto`)}</div>`
+      : mid(R.bz.L.length ? 'Qualcun altro lo sa? Premete!' : `Che cosa direbbe <b>${N(a)}</b>? Chi lo sa preme!`)
+  }${Buzzer.fila(R, 6)}${x ? '' : Buzzer.nomi(R)}${
+    x && !auto
+      ? row(btn('conG', 'Giusto', 'ok', 1), btn('conG', 'Sbagliato', '', 0))
+      : x
+        ? ''
+        : row(btn('conZ', auto ? 'Mostra la risposta' : 'Non lo sa nessuno', 'sm'))
+  }`;
+};
 G.conosci = {
   n: 'Quanto mi conosci?',
   pc: 1,
@@ -40,27 +101,47 @@ G.conosci = {
     'Si sceglie tra 4 risposte: lei risponde in segreto, gli altri provano a dire la stessa cosa. 1 punto a chi indovina, 1 a lei se la indovina almeno metà del gruppo.',
     'Oppure si scrive: ognuno manda una frase dal telefono. Appaiono sulla TV senza nomi e lei premia da 1 a 3 frasi, quelle che ci vanno più vicino. 1 punto a chi le ha scritte.',
     'Le domande possono essere pronte o inventate da voi: in quel caso si risponde sempre scrivendo.',
+    'Oppure con il buzzer: lei risponde in segreto, poi vale chi preme per primo. Se sbaglia tocca al secondo. 1 punto a chi la prende.',
     'Se la domanda non le piace, la persona estratta la cambia dal suo telefono o ne scrive una sua. Quante può cambiarne lo decidete prima.',
     'Dopo 3 domande tocca a un’altra persona.',
   ],
   telefoni: 1,
   filtro: x => !x.o === conScrive(),
+  buz: {
+    vale: R => R.s === 5,
+    chi: R => others(R.ps[0]).map(p => p.id),
+    primo: R => {
+      if (R.giu == null) return;
+      clock(CON_RISPONDI);
+      const x = Buzzer.ora(R);
+      if (P(x.id)?.f)
+        setTimeout(() => {
+          const L = [0, 1, 2, 3].filter(k => !R.sba.includes(k));
+          if (S.R !== R || Buzzer.ora(R) !== x) return;
+          conDice(R, x.id, L[rnd(L.length)]);
+          aggiorna();
+        }, 1800);
+    },
+  },
   opz: () => [
-    ...(S.vostre.conosci
+    ...(S.vostre.conosci && !anyTel()
       ? []
       : [
           [
             'Come si risponde',
-            S.con === 'scrivi'
-              ? 'Ognuno scrive una frase, vincono le più vicine'
-              : 'Quattro risposte pronte, si indovina quella giusta',
+            conBuzzer()
+              ? 'Risponde chi preme per primo. Se sbaglia tocca al secondo'
+              : conScrive()
+                ? 'Ognuno scrive una frase, vincono le più vicine'
+                : 'Quattro risposte pronte, si indovina quella giusta',
             seg(
               'conM',
               [
-                ['scegli', 'Si sceglie'],
+                ...(S.vostre.conosci ? [] : [['scegli', 'Si sceglie']]),
                 ['scrivi', 'Si scrive'],
+                ...(anyTel() ? [['buzzer', 'Buzzer']] : []),
               ],
-              S.con,
+              conBuzzer() ? 'buzzer' : conScrive() ? 'scrivi' : 'scegli',
             ),
           ],
         ]),
@@ -116,6 +197,11 @@ G.conosci = {
                 : 'Fate una domanda ad alta voce, poi si risponde',
             )
       }${row(btn('voti', 'Si risponde', 'pri'), frasePronta(R))}${R.autore || !tel(a) ? '' : mid(`Decide <b>${N(a)}</b> dal suo telefono. Da qui si può sempre cambiare`, 'mu')}${giro}`;
+    if (R.s === 5)
+      return conBuzView(
+        R,
+        q ? `<div class="card frase testanome">${av(a)}${big(q, 'l')}</div>` : big(`La vostra domanda su ${N(a)}`, 'l'),
+      );
     if (R.s === 2) {
       const testa = q
         ? `<div class="card frase testanome">${av(a)}${big(q, 'l')}</div>`
@@ -137,6 +223,8 @@ G.conosci = {
       R.giro < 3
         ? row(btn('conosciN', 'Avanti', 'pri'), altro(btn('next', 'Cambia persona', 'sm')))
         : giroFine('conosci', 'Prossima persona');
+    if (R.f === 'b')
+      return `${q ? mid(q, 'mu') : ''}${R.giu != null ? `<div class="opts">${x.o.map((_, i) => `<div class="opt ${R.giu === i ? 'giusta' : ''}"><b>${esc(conOpz(R, i))}</b></div>`).join('')}</div>` : ''}${R.sel.length ? `${volto(R.sel[0])}${mid('L’ha presa!')}` : mid('Non l’ha presa nessuno')}${dopo}`;
     return `${q ? mid(q, 'mu') : ''}${
       R.f === 4 && R.vt
         ? (R.giu == null ? mid(`${N(a)} non ha risposto`) : '') + op()
@@ -147,7 +235,16 @@ G.conosci = {
   },
   // senza TV: ogni risposta con chi l'ha data
   tavola: R =>
-    R.s === 4 && R.f === 4 && R.vt
+    R.f === 'b' && (R.s === 5 || R.s === 4)
+      ? [
+          ['m', conDomanda(R) || `La vostra domanda su ${name(R.ps[0])}`],
+          ...(R.s === 5 ? Buzzer.tavola(R) : []),
+          ...(R.i != null
+            ? [['tab', tx(R).o.map((_, i) => ['', conOpz(R, i), '', R.sba.includes(i) ? 'persa' : R.s === 4 && R.giu === i ? 'su' : ''])]]
+            : []),
+          ...(R.s === 4 ? [['p', R.sel.length ? `L’ha presa ${name(R.sel[0])}` : 'Non l’ha presa nessuno']] : []),
+        ]
+      : R.s === 4 && R.f === 4 && R.vt
       ? [
           ['m', conDomanda(R)],
           ...(R.giu == null ? [['p', `${name(R.ps[0])} non ha risposto`]] : []),
@@ -163,6 +260,14 @@ G.conosci = {
   apri: R => {
     const a = R.ps[0],
       x = R.i == null ? null : tx(R);
+    if (R.f === 'b' && (!x || !tel(a))) return conGara(R);
+    if (R.f === 'b')
+      return apriVoto(R, {
+        t: conDomanda(R),
+        s: 'Rispondi la verità, in segreto. Poi gli altri premono per indovinare.',
+        who: [P(a)],
+        o: x.o.map((_, i) => [i, conOpz(R, i)]),
+      });
     apriVoto(
       R,
       R.f === 's'
@@ -185,6 +290,10 @@ G.conosci = {
   },
   chiuso: (R, b) => {
     const a = R.ps[0];
+    if (R.f === 'b') {
+      R.giu = b.v[a] ?? null; // non ha risposto: si fa a voce
+      return conGara(R);
+    }
     if (R.f === 's') {
       conRaggruppa(R, b.v);
       R.sel = [];
@@ -208,6 +317,35 @@ G.conosci = {
         my: R.dom || null,
         lib: 1,
       };
+    if (R.f === 'b' && R.s === 5) {
+      const x = Buzzer.ora(R);
+      if (id === a)
+        return R.giu == null && x
+          ? {
+              v: 'parola',
+              k: `${R.bz.k}.${x.id}`,
+              t: 'Risponde',
+              w: name(x.id),
+              s: 'È quello che avresti detto tu?',
+              b: [
+                ['conG', 1, 'Giusto', 'ok'],
+                ['conG', 0, 'Sbagliato', ''],
+              ],
+              lib: 1,
+            }
+          : attendi('Si parla di te', R.giu == null ? 'Pensa la tua risposta, senza dirla.' : 'Vediamo chi ti conosce.');
+      if (x?.id === id && R.giu != null)
+        return {
+          v: 'quiz',
+          k: `cz${R.id}.${R.giro}.${R.sba.length}`,
+          t: conDomanda(R),
+          o: tx(R).o.map((_, i) => conOpz(R, i)),
+          my: null,
+          no: R.sba,
+          sp: `Tocca a te: ${CON_RISPONDI} secondi per scegliere.`,
+        };
+      return Buzzer.tel(R, id, { w: conDomanda(R) || `La domanda su ${name(a)}` });
+    }
     if (id !== a) return null;
     if (R.s === 0) {
       const q = conDomanda(R),
@@ -256,6 +394,14 @@ G.conosci = {
   mio: (R, id) => {
     const a = R.ps[0];
     if (R.s !== 4) return null;
+    if (R.f === 'b')
+      return id === a
+        ? [R.sel.length ? `Ti conosce ${name(R.sel[0])}` : 'Non ti conosce nessuno!', '']
+        : R.sel[0] === id
+          ? ['L’hai presa tu!', '']
+          : Buzzer.gia(R, id)
+            ? ['Stavolta no', R.giu == null ? '' : `${name(a)} ha risposto: ${conOpz(R, R.giu)}.`]
+            : null;
     if (R.gr) {
       const mia = R.gr.findIndex(x => x.ids.includes(id));
       if (id === a || mia < 0) return null;
@@ -271,14 +417,28 @@ G.conosci = {
         ]
       : null;
   },
+  end: R => R.s === 5 && Buzzer.ora(R) && conSbaglia(R),
+  uscito: (R, via) => {
+    if (via(R.ps[0])) {
+      say('È cambiato chi gioca: nuova estrazione');
+      return start('conosci');
+    }
+    const x = R.s === 5 && Buzzer.ora(R);
+    if (x && via(x.id)) conSbaglia(R);
+    if (here().length < 2) {
+      S.view = 'home';
+      S.R = null;
+    }
+  },
   voto: (R, id, k, v) => {
+    if (R.s === 5 && k === `cz${R.id}.${R.giro}.${R.sba.length}`) return conDice(R, id, v);
     if (R.s === 0 && R.autore === id && k === `cd${R.id}.${R.giro}` && String(v).trim()) {
       R.dom = String(v).slice(0, 90);
       R.i = null;
     }
     // la sua: non ci sono risposte pronte, quindi si scrive. Vale anche se intanto dalla TV hanno cambiato quella proposta
     if (R.s === 0 && id === R.ps[0] && !R.autore && k === `cq${R.id}.${R.giro}` && String(v).trim()) {
-      Object.assign(R, { dom: String(v).trim().slice(0, 90), i: null, f: 's' });
+      Object.assign(R, { dom: String(v).trim().slice(0, 90), i: null, f: conBuzzer() ? 'b' : 's' });
       ACT.voti();
     }
   },
@@ -286,6 +446,19 @@ G.conosci = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  conB: k => {
+    const x = Buzzer.ora(S.R);
+    if (x) conDice(S.R, x.id, +k);
+  },
+  conG: v => {
+    const R = S.R,
+      x = R.s === 5 && R.giu == null && Buzzer.ora(R);
+    if (!x) return;
+    ripensabile(R);
+    if (+v) conFine(R, x.id);
+    else conSbaglia(R);
+  },
+  conZ: () => S.R.s === 5 && !Buzzer.ora(S.R) && conFine(S.R, null),
   conM: v => {
     S.con = v;
   },
@@ -319,6 +492,7 @@ Object.assign(ACT, {
     R.s = 4;
   },
   conosciN: () => {
+    ripBasta();
     S.R.giro++;
     conNuova(S.R);
   },

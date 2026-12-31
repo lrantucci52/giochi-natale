@@ -79,7 +79,8 @@ const sapPulisci = R => {
 const sapParte = R => {
   const d = R.d;
   R.s = 'dom';
-  if (R.pres && !d.solo) return;
+  R.bz = null;
+  if (R.pres && !d.solo) return Buzzer.apri(R);
   if (R.pres) d.prn = R.sq[R.t];
   clock(tempoDi('sapientoni') * (R.pres ? 2 : 1));
 };
@@ -105,6 +106,7 @@ const sapEsito = (R, i, giusto) => {
   d.prn = null;
   basta(R);
   if (d.solo || !R.pres || R.sq.every(x => d.no.includes(x))) R.s = 'ris';
+  else Buzzer.sbaglia(R); // se un altro si era già prenotato tocca a lui
 };
 // com'è andata la domanda, in una riga
 const sapDetto = R => {
@@ -141,6 +143,7 @@ const sapSpareggio = R => {
   u.push(i);
   R.spa = { L, i, prn: null, n: (R.spa?.n || 0) + 1 };
   R.s = 'spa';
+  Buzzer.apri(R);
   jingle();
 };
 const sapTabellone = R =>
@@ -179,6 +182,16 @@ G.sapientoni = {
     'Una casella nasconde il Doppio rischio: chi l’ha scelta decide quanto puntare. Se chi sbaglia non perde niente, vale il doppio e basta.',
     'Alla fine c’è una domanda per tutti, con una puntata segreta. 3 punti in classifica alla prima squadra, 1 alla seconda. Se in testa siete pari c’è uno spareggio.',
   ],
+  buz: {
+    vale: R => ['dom', 'spa'].includes(R.s),
+    chi: R => (R.s === 'spa' ? R.spa.L : R.sq.filter(i => !R.d.no.includes(i))),
+    lato: latoDi,
+    primo: (R, x) => {
+      if (R.s === 'spa') return void (R.spa.prn = x.id);
+      R.d.prn = x.id;
+      clock(tempoDi('sapientoni'));
+    },
+  },
   corr: R => (R.sq && R.pt ? corrPunti(R).map(x => ({ ...x, passo: 100 })) : []),
   init: R => {
     sfidaInit(R, 8, 30);
@@ -289,8 +302,8 @@ G.sapientoni = {
       if (R.pres)
         return `${sopra}${card1}${
           d.prn
-            ? `<div class="row"><span class="chip nudo t pieno grosso" style="--h:${col(d.prn)}">${N(d.prn)}</span></div>${R.end || R.rest != null ? time('breve') : mid('Tempo scaduto!')}${mid(`${N(R.pres)} ha la risposta e decide`, 'mu')}${row(btn('sapG', 'Giusta', 'ok', 1), btn('sapG', 'Sbagliata', '', 0))}`
-            : `${mid(d.no.length ? `${NN(d.no)} ha sbagliato. Chi si prenota?` : 'Prenotatevi dal telefono: vale il primo tocco')}<div class="row">${R.sq.map(i => `<button class="chip nudo t" style="--h:${col(i)}" data-a="sapPr" data-v="${i}" ${liberi.includes(i) ? '' : 'disabled'}>${N(i)}<b>${sapPt(R.pt[i])}</b></button>`).join('')}</div>${btn('sapN', 'Non la sa nessuno', 'sm')}`
+            ? `<div class="row"><span class="chip nudo t pieno grosso" style="--h:${col(d.prn)}">${N(d.prn)}</span></div>${R.end || R.rest != null ? time('breve') : mid('Tempo scaduto!')}${mid(`${N(R.pres)} ha la risposta e decide`, 'mu')}${row(btn('sapG', 'Giusta', 'ok', 1), btn('sapG', R.bz && Buzzer.coda(R)[0] ? `Sbagliata, tocca a ${N(Buzzer.coda(R)[0].id)}` : 'Sbagliata', '', 0))}${R.bz?.L.length > 1 ? Buzzer.fila(R, 6) : ''}`
+            : `${mid(d.no.length ? `${NN(d.no)} ha sbagliato. Chi si prenota?` : 'Prenotatevi dal telefono: vale chi tocca per primo')}<div class="row">${R.sq.map(i => `<button class="chip nudo t" style="--h:${col(i)}" data-a="sapPr" data-v="${i}" ${liberi.includes(i) ? '' : 'disabled'}>${N(i)}<b>${sapPt(R.pt[i])}</b></button>`).join('')}</div>${btn('sapN', 'Non la sa nessuno', 'sm')}`
         }`;
       const a = R.sq[R.t];
       return `${sopra}${card1}${mid(`Risponde <b>${N(a)}</b>`)}${time('breve')}${btn('sapM', 'Mostra la risposta', 'pri')}${sapPunti(R)}`;
@@ -375,21 +388,13 @@ G.sapientoni = {
         s: `Da 1 a ${sapPt(sapPunta(R, a))}`,
         my: null,
       };
-    if (R.s === 'dom' && a && R.pres && !d.no.includes(a))
-      return d.prn
-        ? {
-            v: 'attesa',
-            t: d.prn === a ? 'Rispondete a voce!' : `Risponde ${name(d.prn)}`,
-            s: d.prn === a ? `Avete ${aParole(tempoDi('sapientoni'))}.` : 'Se sbaglia, potete prenotarvi.',
-          }
-        : {
-            v: 'parola',
-            k: `sp${R.id}.${d.n}.${d.no.length}`,
-            t: q.t,
-            w: '',
-            b: [['sapPr', a, 'Prenota', 'pri grande']],
-            lib: 1,
-          };
+    if (R.s === 'dom' && a && R.pres && R.bz) return Buzzer.tel(R, id, { w: q.t });
+    if (R.s === 'dom' && a && R.pres && d.prn)
+      return {
+        v: 'attesa',
+        t: d.prn === a ? 'Rispondete a voce!' : `Risponde ${name(d.prn)}`,
+        s: d.prn === a ? `Avete ${aParole(tempoDi('sapientoni') * 2)}.` : 'Il doppio rischio è solo suo.',
+      };
     // a turni: la domanda la vedono tutti anche sul telefono, i pulsanti li ha solo chi risponde
     if (['dom', 'risp', 'ris'].includes(R.s) && !R.pres) {
       const tocca = mio && a === sceglie && S.sapM === 'turni',
@@ -434,7 +439,7 @@ G.sapientoni = {
       return tocca ? { ...x, b: [['sapA', '', 'Avanti', 'pri']], lib: 1 } : x;
     }
     if (R.s === 'spa') {
-      const { L, i, prn, n } = R.spa,
+      const { L, i, prn } = R.spa,
         x = TESTI.sapientoni[i];
       if (prn || !L.includes(a))
         return {
@@ -442,14 +447,7 @@ G.sapientoni = {
           t: prn ? (prn === a ? 'Rispondi a voce!' : `Risponde ${name(prn)}`) : 'Spareggio',
           s: prn ? 'Guarda la TV.' : `${names(L)} sono pari: vale il primo che si prenota.`,
         };
-      return {
-        v: 'parola',
-        k: `ss${R.id}.${n}`,
-        t: `Spareggio. ${x.t}`,
-        w: '',
-        b: [['sapSp', a, 'Prenota', 'pri grande']],
-        lib: 1,
-      };
+      return Buzzer.tel(R, id, { t: 'Spareggio', w: x.t });
     }
     if (R.s === 'finP' && mio)
       return {
@@ -493,6 +491,7 @@ G.sapientoni = {
     if (!R.pres || tel(R.pres)) return;
     R.pres = sapPresenta({ sel: R.sq || R.sel });
     if (!R.pres && R.d) Object.assign(R.d, { prn: null, no: [] });
+    if (!R.pres && R.s === 'dom') R.bz = null;
     basta(R);
   },
   uscito: (R, via) => {
@@ -571,12 +570,10 @@ Object.assign(ACT, {
     else sapParte(R);
     jingle();
   },
+  // dalla TV, per chi non ha il telefono: vale come gli altri tocchi
   sapPr: v => {
     const R = S.R;
-    if (R.s !== 'dom' || R.d.prn || R.d.no.includes(v) || !R.sq.includes(v)) return;
-    R.d.prn = v;
-    clock(tempoDi('sapientoni'));
-    beep(880, 0.25);
+    if (R.s === 'dom' && R.pres) Buzzer.tocca(R, v);
   },
   sapG: v => S.R.d?.prn && sapEsito(S.R, S.R.d.prn, !!+v),
   sapN: () => {
@@ -626,10 +623,7 @@ Object.assign(ACT, {
     sapFine(S.R);
   },
   sapSp: v => {
-    const x = S.R.spa;
-    if (S.R.s !== 'spa' || x.prn || !x.L.includes(v)) return;
-    x.prn = v;
-    beep(880, 0.25);
+    if (S.R.s === 'spa') Buzzer.tocca(S.R, v);
   },
   sapSv: () => {
     if (S.R.s === 'spa' && S.R.spa.prn) S.R.spa.vista = 1;

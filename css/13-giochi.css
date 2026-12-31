@@ -1257,7 +1257,8 @@ dialog .carta {
   gap: 0.9rem;
   width: min(100%, 76rem);
 }
-.quattro > div {
+.quattro > div,
+.quattro > button {
   display: flex;
   align-items: center;
   gap: 1.2rem;
@@ -1286,6 +1287,12 @@ dialog .carta {
 }
 .quattro.ris > div:not(.giusta) {
   opacity: 0.36;
+}
+/* col buzzer: una risposta già provata */
+.quattro .esclusa,
+.opts .esclusa {
+  opacity: 0.34;
+  text-decoration: line-through;
 }
 /* con l’esito sotto servono spiegazione, nomi e «Avanti»: le risposte si abbassano un po’ tutte insieme */
 .quattro.ris > div {
