@@ -8,6 +8,7 @@
 // SCOMPIGLIO=1: in ogni momento qualcuno entra, va in pausa, si toglie, cambia squadra, tocca due volte, ricarica la TV o un telefono.
 // MEMORIA=1: dopo ogni gioco scrive la memoria usata dalla TV e da un telefono, e quanto pesa la serata salvata.
 // ALC=1: la Roulette nel modo «Alcolica».
+// BUZZ=1: Trivia, Quanto mi conosci? e Jeopardy nel modo col buzzer.
 // FRECCE=1: con le frecce del telecomando si arriva a ogni tasto della TV, e si vede dove si è (frecce.js).
 // AVANTI=1: dove il tasto per andare avanti è nascosto o meno visibile di altro (avanti.js).
 // SPAZI=1: ogni schermata resta uguale anche sui browser senza lo spazio tra gli elementi (spazi.js).
@@ -32,6 +33,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   const visti = new Set();
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.ALC) await p.evaluate(() => (S.ro.m = 'alc'));
+  if (process.env.BUZZ) await p.evaluate(() => ((S.tri.m = S.con = 'buzzer'), (S.sapM = 'preno')));
   if (process.env.LUCE)
     await p.evaluate(() => {
       S.tema = 'light';

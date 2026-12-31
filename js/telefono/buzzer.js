@@ -55,6 +55,9 @@ const Buz = {
       p = ora - quando >= 0 && ora - quando < 1000 ? quando : ora;
     e.classList.add('giu');
     vibra(35);
+    // chi tiene il dito giù vede lo stesso che cosa succede: qui la pagina può cambiare subito
+    dito = false;
+    Buz.tocco = ora;
     if (x) {
       Buz.azione = Date.now();
       manda({ t: 'act', k: s.k, a: x[0], v: x[1], o: Buz.ora(p) });
@@ -65,6 +68,16 @@ const Buz = {
     Buz.scrivi(e, { ...s, st: 'preso' });
   },
   azione: 0,
+  // chi batte più volte sul pulsante non deve scegliere per sbaglio la risposta che gli appare sotto il dito
+  tocco: -1e9,
+  sotto: false, // il dito che ha premuto non si è ancora alzato: quando si alza il browser può dire che ha toccato quello che c'è adesso
+  presto() {
+    const ora = performance.now(),
+      si = Buz.sotto || ora - Buz.tocco < 600;
+    Buz.sotto = false;
+    if (si) Buz.tocco = ora; // finché continua a battere
+    return si;
+  },
   SCRITTE: { su: 'Premi', preso: 'Preso!', io: 'Tocca a\u00a0te', no: 'Fermo' },
   scrivi(e, s) {
     e.className = `bztasto ${s.st === 'preso' ? 'giu' : s.st}`;
@@ -78,6 +91,8 @@ const Buz = {
     // pointerdown e non click, che arriva quando il dito si alza
     e.addEventListener('pointerdown', ev => {
       if (ev.button > 0) return;
+      Buz.tocco = performance.now();
+      Buz.sotto = true;
       dito = performance.now();
       Buz.premi(ev.timeStamp, e);
     });
@@ -88,6 +103,16 @@ const Buz = {
     return e;
   },
 };
+// un tocco nuovo, prima che lo senta il pulsante; o il dito che si alza
+addEventListener('pointerdown', () => (Buz.sotto = false), true);
+addEventListener(
+  'pointerup',
+  () => {
+    if (Buz.sotto) Buz.tocco = performance.now();
+    Buz.sotto = false;
+  },
+  true,
+);
 setInterval(Buz.batti, 400);
 setInterval(Buz.ripeti, 350);
 document.addEventListener('visibilitychange', () => !document.hidden && Buz.azzera());
@@ -95,6 +120,7 @@ document.addEventListener('visibilitychange', () => !document.hidden && Buz.azze
    Un tasto con classe «buz» in s.b è il buzzer stesso; gli altri stanno sotto */
 V.buzzer = s => {
   m.className = 'buz';
+  if (!paginaOra.startsWith('buzzer')) Buz.azione = 0; // è tornato: si può premere di nuovo
   Buz.batti();
   const suo = (s.b || []).find(b => b[3] === 'buz'),
     st = suo ? 'su' : s.st === 'su' && Buz.mio?.k === s.k ? 'preso' : s.st;

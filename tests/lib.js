@@ -26,7 +26,7 @@ const spia = (p, w) => {
 const BOT = `window.__veleno=${JSON.stringify(CATTIVI ? VELENO : '')};
 setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySelector('#m'); if(!m)return; const r=n=>Math.floor(Math.random()*n);
  if(m.classList.contains('ovvt')){const c=[...m.querySelectorAll('button.viva:not([disabled])')];if(c.length&&r(3)===0)c[r(c.length)].click();return}
- if(m.classList.contains('buz')){const g=m.querySelector('.bztasto'),b=[...m.querySelectorAll('.btn:not([disabled])')];if(b.length&&r(3)===0)b[r(b.length)].click();else if(!g.disabled&&r(6)===0)g.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:1}));return}
+ if(m.classList.contains('buz')){const g=m.querySelector('.bztasto'),b=[...m.querySelectorAll('.btn:not([disabled])')];if(b.length&&r(3)===0)b[r(b.length)].click();else if(!g.disabled&&r(6)===0)for(const x of ['down','up'])g.dispatchEvent(new PointerEvent('pointer'+x,{bubbles:true,cancelable:true,pointerId:1}));return}
  if(m.querySelector('.catego')){const c=[...m.querySelectorAll('.catego button')];if(r(3)===0)c[r(c.length)].click();return}
  if(m.querySelector('.segna')){const c=[...m.querySelectorAll('.segna .btn')],d=[...m.querySelectorAll('.segna2 .btn')];if(!c[0].disabled&&r(3)===0)(d.length&&r(8)===0?d[r(d.length)]:c[r(5)?0:1]).click();return}
  if(m.querySelector('.tagli')){const g=m.querySelector('.tastim .btn.pri'),c=[...m.querySelectorAll('.tagli button:not([disabled])')];if(!g.disabled&&(r(3)||!c.length))g.click();else c[r(Math.min(3,c.length))]?.click();return}

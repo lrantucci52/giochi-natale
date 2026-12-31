@@ -1,7 +1,7 @@
 // Il buzzer (js/tv/buzzer.js, js/telefono/buzzer.js): chi preme per primo vince anche con la rete lenta e l'orologio sbagliato; coda,
 // tocchi doppi e in ritardo, chi non ha il telefono, chi va via, capitani. Poi i giochi che lo usano: Buzzer, Trivia, Quanto mi conosci?,
 // Jeopardy, La più ovvia, Emoji, L'intesa vincente. I risultati attesi vengono dalle regole scritte, non dal codice.
-// node tests/buzzer.js [parte,parte]   parti: ordine buzzer trivia conosci altri intesa misure
+// node tests/buzzer.js [parte,parte]   parti: ordine buzzer trivia dito conosci altri intesa misure
 const L = require('./lib'),
   OUT = (process.env.OUT || __dirname + '/out') + '/',
   SOLO = process.argv[2]?.split(','),
@@ -289,6 +289,36 @@ const adesso = () => performance.timeOrigin + performance.now();
     await via('trivia', () => (S.tri.m = 'tutti'));
     await J(() => (basta(S.R), triAvanti(S.R), render()));
     T('senza buzzer il gioco è quello di prima', await J(() => !S.R.bz && Tel.schermo(P(here()[0].id).tel).v === 'quiz'));
+    await J(() => (ACT.go('home'), render()));
+  }
+
+  if (parte('dito')) {
+    // con il dito vero: tenuto giù la pagina cambia lo stesso; chi batte più volte non sceglie per sbaglio
+    await via('trivia', () => Object.assign(S.tri, { m: 'buzzer', e: 1 }));
+    await J(() => (basta(S.R), triAvanti(S.R), render()));
+    await pronti();
+    const x = await tt.Ada.locator('.bztasto').boundingBox(),
+      cdp = await tt.Ada.context().newCDPSession(tt.Ada),
+      P1 = [{ x: x.x + x.width / 2, y: x.y + x.height / 2 }],
+      giu = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: P1 }),
+      su = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await giu();
+    T('col dito ancora giù le risposte appaiono', await fino(() => m.querySelectorAll('.q4 button').length === 4, 0, tt.Ada));
+    await su();
+    await L.att(300);
+    T('alzare il dito non sceglie niente', await J(i => S.R.s === 'dom' && !(i in S.R.v), id.Ada));
+    await J(() => (triSvela(S.R), basta(S.R), triAvanti(S.R), render()));
+    await pronti();
+    for (let i = 0; i < 14; i++) {
+      await giu();
+      await su();
+      await L.att(110);
+    }
+    T('battere quattordici volte di fila non sceglie una risposta', await J(i => Buzzer.ora(S.R)?.id === i && !(i in S.R.v), id.Ada));
+    await L.att(700);
+    await giu();
+    await su();
+    T('dopo un attimo si sceglie normalmente', await fino(i => i in S.R.v, id.Ada));
     await J(() => (ACT.go('home'), render()));
   }
 

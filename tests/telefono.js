@@ -140,7 +140,7 @@ fs.mkdirSync(O, { recursive: true });
       ACT.sapQ('1.3');
       render();
     },
-    ['.grande', '.parola'],
+    ['.bztasto.su', '.parola'],
   );
   await f(
     '11giudica',
@@ -148,7 +148,7 @@ fs.mkdirSync(O, { recursive: true });
       ACT.sapPr('p1');
       render();
     },
-    ['.disegno', '.ok'],
+    ['.bztasto.io', '.ok'],
   );
   await f(
     '12tombola',

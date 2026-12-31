@@ -56,6 +56,7 @@ const pulsanti = (s, classe = '', piu) =>
         class: `btn ${c || ''} ${classe}`,
         on: {
           click: e => {
+            if (Buz.presto()) return;
             e.currentTarget.parentNode.querySelectorAll('.btn').forEach(x => (x.disabled = true));
             vibra(15);
             manda({ t: 'act', k: s.k, a, v, ...piu?.(a) });
@@ -550,6 +551,7 @@ const V = {
             disabled: (s.my ?? s.giu) != null || s.no?.includes(k) ? '' : false,
             on: {
               click: () => {
+                if (Buz.presto()) return;
                 vibra(15);
                 rispondi(k);
               },
