@@ -18,7 +18,7 @@ jobs:
       - name: tests/buzzer.js con i telefoni in WebKit (senza la parte che comanda il dito con gli attrezzi di Chrome)
         working-directory: tests
         run: |
-          sed -i "s/const b = await L.chromium.launch(),/const w = await require('playwright').webkit.launch(), b = await L.chromium.launch(),/; s/telefono(b, /telefono(w, /g; s/await b.newContext(/await w.newContext(/" buzzer.js
+          sed -i "s/const b = await L.chromium.launch(),/const w = await require('playwright').webkit.launch(), b = await L.chromium.launch(),/; s/telefono(b, /telefono(w, /g; s/await b.newContext({ viewport/await w.newContext({ viewport/" buzzer.js
           grep -c "(w, " buzzer.js
           node server.js & sleep 2
           node buzzer.js ordine,buzzer,pausa,trivia,conosci,altri,intesa,due,solo,misure
