@@ -820,6 +820,8 @@ const dito = async b => {
   );
   T('e non fa scatti', Math.max(...veloce) < 3, veloce);
   T('arriva dove l’ha lasciata', await p.evaluate(() => S.R.lan === 1500 && Lancetta.vista === 1500));
+  // sul telefono si ferma dolcemente: gli ultimi centesimi di grado possono cadere dopo il momento della misura, ma ci deve arrivare
+  for (let i = 0; i < 20 && (await dove(altro)) !== 1500; i++) await att(50);
   T('anche per il compagno', (await dove(altro)) === 1500, await dove(altro));
   await p.context().close();
 };
