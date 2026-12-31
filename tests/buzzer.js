@@ -83,7 +83,13 @@ const adesso = () => performance.timeOrigin + performance.now();
     // tutti col pulsante davanti e l'orologio regolato
     pronti = async (quali = Object.keys(tt)) => {
       for (const n of quali)
-        if (!(await fino(() => schermo?.v === 'buzzer' && schermo.st === 'su' && !Buz.mio?.k.endsWith(schermo.k) && Buz.L.length > 2, 0, tt[n])))
+        if (
+          !(await fino(
+            () => schermo?.v === 'buzzer' && schermo.st === 'su' && !Buz.mio?.k.endsWith(schermo.k) && Buz.L.length > 2,
+            0,
+            tt[n],
+          ))
+        )
           return false;
       return true;
     },
@@ -170,7 +176,7 @@ const adesso = () => performance.timeOrigin + performance.now();
         B = premeAlle(tt.Ada, t + 60);
       await B;
       await J(async () => {
-        for (const x = Date.now(); !S.R.bz.L.length && Date.now() - x < 2000; ) await new Promise(r => setTimeout(r, 5));
+        for (const x = Date.now(); !S.R.bz.L.length && Date.now() - x < 2000;) await new Promise(r => setTimeout(r, 5));
         const t = Date.now();
         while (Date.now() - t < 1500);
       });
@@ -204,10 +210,24 @@ const adesso = () => performance.timeOrigin + performance.now();
     await gara({ Dino: 0, Bea: 80, Ada: 150 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length === 3);
     let tv = (await L.att(120), await J(() => app.innerText.replace(/\s+/g, ' ')));
-    T('la TV mostra chi è primo e di quanto sono dopo gli altri', /Dino/.test(tv) && /1 Dino primo 2 Bea \+0,0\d s 3 Ada \+0,1\d s/i.test(tv), tv);
+    T(
+      'la TV mostra chi è primo e di quanto sono dopo gli altri',
+      /Dino/.test(tv) && /1 Dino primo 2 Bea \+0,0\d s 3 Ada \+0,1\d s/i.test(tv),
+      tv,
+    );
     await p.screenshot({ path: OUT + 'bz-tv-primo.png' });
-    T('chi è primo lo vede sul telefono', await fino(() => schermo.st === 'io' && /Rispondi a voce/.test(m.innerText), 0, tt.Dino));
-    T('chi è secondo vede il posto e il ritardo', await fino(() => /2°/.test(m.innerText) && /\+0,\d\d s/.test(m.innerText) && /Se sbaglia tocca a te/.test(m.innerText), 0, tt.Bea));
+    T(
+      'chi è primo lo vede sul telefono',
+      await fino(() => schermo.st === 'io' && /Rispondi a voce/.test(m.innerText), 0, tt.Dino),
+    );
+    T(
+      'chi è secondo vede il posto e il ritardo',
+      await fino(
+        () => /2°/.test(m.innerText) && /\+0,\d\d s/.test(m.innerText) && /Se sbaglia tocca a te/.test(m.innerText),
+        0,
+        tt.Bea,
+      ),
+    );
     await tt.Bea.screenshot({ path: OUT + 'bz-tel-secondo.png' });
     await tt.Dino.screenshot({ path: OUT + 'bz-tel-primo.png' });
     await J(() => (ACT.buzG(0), render()));
@@ -218,8 +238,15 @@ const adesso = () => performance.timeOrigin + performance.now();
     await fino(() => S.R.bz.L.length === 4);
     await J(() => (ACT.buzG(0), ACT.buzG(0), ACT.buzG(0), render()));
     z = await coda();
-    T('finita la coda il pulsante resta aperto per chi non ha provato', z.st === 'su' && z.L.length === 4 && (await J(() => S.R.q)) === 1, z);
-    T('chi ha sbagliato non può riprovare', await fino(() => schermo.st === 'no' && document.querySelector('.bztasto').disabled, 0, tt.Dino));
+    T(
+      'finita la coda il pulsante resta aperto per chi non ha provato',
+      z.st === 'su' && z.L.length === 4 && (await J(() => S.R.q)) === 1,
+      z,
+    );
+    T(
+      'chi ha sbagliato non può riprovare',
+      await fino(() => schermo.st === 'no' && document.querySelector('.bztasto').disabled, 0, tt.Dino),
+    );
     T('chi non ha il telefono si tocca sulla TV', /Elio/.test(await J(() => app.innerText)));
     await L.premi(p, 'bzT', id.Elio);
     T('e tocca a lui', await fino(i => Buzzer.ora(S.R)?.id === i, id.Elio));
@@ -228,14 +255,24 @@ const adesso = () => performance.timeOrigin + performance.now();
     await J(() => (ACT.buzN(), ACT.buzN(), render()));
     T('due «Prossima» sono una sola', (await J(() => S.R.q)) === 2);
     // hanno sbagliato tutti: si passa a un'altra domanda da soli
-    await J(() => (here().forEach(q => Buzzer.metti(S.R, q.id, q.id)), Buzzer.chiama(S.R), [1, 2, 3, 4, 5].forEach(() => ACT.buzG(0)), render()));
+    await J(
+      () => (
+        here().forEach(q => Buzzer.metti(S.R, q.id, q.id)),
+        Buzzer.chiama(S.R),
+        [1, 2, 3, 4, 5].forEach(() => ACT.buzG(0)),
+        render()
+      ),
+    );
     T('sbagliano tutti: un’altra domanda', (await J(() => [S.R.q, S.R.bz.st].join())) === '3,su');
     // ho sbagliato a toccare
     await pronti();
     await gara({ Ada: 0, Dino: 60 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length > 1);
     await J(() => (ACT.buzG(1), ACT.ripensa(), render()));
-    T('«Ho sbagliato a toccare» rimette chi rispondeva e toglie il punto', await J(i => Buzzer.ora(S.R)?.id === i && !S.R.pt[i], id.Ada));
+    T(
+      '«Ho sbagliato a toccare» rimette chi rispondeva e toglie il punto',
+      await J(i => Buzzer.ora(S.R)?.id === i && !S.R.pt[i], id.Ada),
+    );
     // va via chi risponde
     await J(i => (ACT.off(i), fixup(), render()), id.Ada);
     T('chi risponde va via: tocca al prossimo', (await J(() => Buzzer.ora(S.R)?.id)) === id.Dino);
@@ -243,7 +280,10 @@ const adesso = () => performance.timeOrigin + performance.now();
     // fino a 5 punti
     const pts0 = await J(i => P(i).pts, id.Dino);
     await J(i => ((S.R.pt[i] = 4), ACT.buzG(1), ACT.buzN(), render()), id.Dino);
-    T('chi arriva a 5 vince: 3 punti in classifica', await J(([i, p]) => S.R.s === 'fine' && P(i).pts === p + 3, [id.Dino, pts0]));
+    T(
+      'chi arriva a 5 vince: 3 punti in classifica',
+      await J(([i, p]) => S.R.s === 'fine' && P(i).pts === p + 3, [id.Dino, pts0]),
+    );
     // chi fa le domande non preme e giudica
     await via('buzzer', () => (S.buz.m = 'fisso'));
     const pres = await J(() => S.R.pres);
@@ -254,12 +294,25 @@ const adesso = () => performance.timeOrigin + performance.now();
       const altro = Object.keys(tt).find(n => n !== lui);
       await pronti([altro]);
       await gara({ [altro]: 0 });
-      T('e quando uno preme ha «Giusta» e «Sbagliata»', await fino(() => /Giusta/.test(m.innerText) && /Sbagliata/.test(m.innerText), 0, tt[lui]));
+      T(
+        'e quando uno preme ha «Giusta» e «Sbagliata»',
+        await fino(() => /Giusta/.test(m.innerText) && /Sbagliata/.test(m.innerText), 0, tt[lui]),
+      );
       await tt[lui].evaluate(() => [...m.querySelectorAll('.btn')].find(x => x.textContent === 'Giusta').click());
       T('il suo tocco vale', await fino(() => S.R.s === 'ok'));
     }
     // la pagina della TV si ricarica mentre si aspettano i telefoni
-    await J(i => (ACT.buzN(), (S.R.pres = null), S.R.bz.L.push({ id: i, p: i, o: Date.now() }), (S.R.bz.st = 'racc'), (S.R.bz.fine = Date.now()), save()), id.Ada);
+    await J(
+      i => (
+        ACT.buzN(),
+        (S.R.pres = null),
+        S.R.bz.L.push({ id: i, p: i, o: Date.now() }),
+        (S.R.bz.st = 'racc'),
+        (S.R.bz.fine = Date.now()),
+        save()
+      ),
+      id.Ada,
+    );
     await p.reload();
     T('la TV si ricarica a metà: l’attesa finisce lo stesso', await fino(i => S.R && Buzzer.ora(S.R)?.id === i, id.Ada, p, 9000));
     await J(() => ((S.buz.m = 'tutti'), ACT.buzX(), ACT.go('home'), render()));
@@ -276,7 +329,12 @@ const adesso = () => performance.timeOrigin + performance.now();
     await L.att(1300);
     T('in pausa il pulsante non fa niente', await J(() => inPausa() && !S.R.bz.L.length && S.R.s === 'dom'));
     await J(() => (ACT.pausa(), render()));
-    T('finita la pausa si preme', (await fino(() => !schermo.pa && !document.querySelector('#velo:not([hidden])'), 0, tt.Bea)) && !!(await gara({ Bea: 0 })) && (await fino(i => Buzzer.ora(S.R)?.id === i, id.Bea)));
+    T(
+      'finita la pausa si preme',
+      (await fino(() => !schermo.pa && !document.querySelector('#velo:not([hidden])'), 0, tt.Bea)) &&
+        !!(await gara({ Bea: 0 })) &&
+        (await fino(i => Buzzer.ora(S.R)?.id === i, id.Bea)),
+    );
     const t = await J(() => (ACT.pausa(), render(), S.R.rest));
     await L.att(500);
     T('in pausa il tempo di chi risponde è fermo', (await J(() => S.R.rest)) === t && t > 0, t);
@@ -300,21 +358,43 @@ const adesso = () => performance.timeOrigin + performance.now();
     await p.screenshot({ path: OUT + 'bz-tv-trivia.png' });
     await gara({ Bea: 0, Ada: 60, Ciro: 200 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length > 2);
-    T('il primo ha le risposte da toccare', await fino(() => schermo.v === 'quiz' && m.querySelectorAll('.q4 button:not(:disabled)').length === 4, 0, tt.Bea));
+    T(
+      'il primo ha le risposte da toccare',
+      await fino(() => schermo.v === 'quiz' && m.querySelectorAll('.q4 button:not(:disabled)').length === 4, 0, tt.Bea),
+    );
     T('gli altri no', await tt.Ada.evaluate(() => schermo.v === 'buzzer'));
     await p.screenshot({ path: OUT + 'bz-tv-trivia2.png' });
     const sba = await J(() => S.R.o.findIndex(x => x === 1));
     await calmo(tt.Bea);
     await tt.Bea.evaluate(k => m.querySelectorAll('.q4 button')[k].click(), sba);
-    T('sbaglia: tocca al secondo, e quella risposta è spenta', await fino(k => schermo.v === 'quiz' && m.querySelectorAll('.q4 button')[k].disabled && m.querySelectorAll('.q4 button:disabled').length === 1, sba, tt.Ada));
+    T(
+      'sbaglia: tocca al secondo, e quella risposta è spenta',
+      await fino(
+        k =>
+          schermo.v === 'quiz' &&
+          m.querySelectorAll('.q4 button')[k].disabled &&
+          m.querySelectorAll('.q4 button:disabled').length === 1,
+        sba,
+        tt.Ada,
+      ),
+    );
     await tt.Ada.screenshot({ path: OUT + 'bz-tel-trivia2.png' });
     await calmo(tt.Ada);
     await tt.Ada.evaluate(k => m.querySelectorAll('.q4 button')[k].click(), await J(() => S.R.o.indexOf(0)));
     await fino(() => S.R.s === 'ris');
     const v = await J(() => triVale(S.R)),
       pt = await J(() => S.R.pt);
-    T('giusta: prende i punti; chi ha sbagliato li perde; gli altri niente', pt[id.Ada] === v && pt[id.Bea] === -v && pt[id.Ciro] === 0 && pt[id.Elio] === 0, [v, pt]);
-    T('sul telefono è scritto', (await fino(() => /Giusta! \+/.test(m.innerText), 0, tt.Ada)) && (await fino(() => /Sbagliata, −/.test(m.innerText), 0, tt.Bea)) && (await fino(() => /L’ha presa Ada/.test(m.innerText), 0, tt.Ciro)));
+    T(
+      'giusta: prende i punti; chi ha sbagliato li perde; gli altri niente',
+      pt[id.Ada] === v && pt[id.Bea] === -v && pt[id.Ciro] === 0 && pt[id.Elio] === 0,
+      [v, pt],
+    );
+    T(
+      'sul telefono è scritto',
+      (await fino(() => /Giusta! \+/.test(m.innerText), 0, tt.Ada)) &&
+        (await fino(() => /Sbagliata, −/.test(m.innerText), 0, tt.Bea)) &&
+        (await fino(() => /L’ha presa Ada/.test(m.innerText), 0, tt.Ciro)),
+    );
     await L.att(1200);
     await p.screenshot({ path: OUT + 'bz-tv-trivia3.png' });
     // tempo di chi risponde: scade, passa al secondo
@@ -325,10 +405,17 @@ const adesso = () => performance.timeOrigin + performance.now();
     await J(() => (basta(S.R), G.trivia.end(S.R), render()));
     T('chi non risponde in tempo passa la mano', (await J(() => Buzzer.ora(S.R)?.id)) === id.Ciro);
     await J(() => (basta(S.R), G.trivia.end(S.R), render()));
-    T('coda finita: si riapre col tempo che restava', await J(() => S.R.s === 'dom' && S.R.bz.st === 'su' && left() >= 5 && left() <= 20), await J(() => [S.R.s, S.R.bz.st, left()]));
+    T(
+      'coda finita: si riapre col tempo che restava',
+      await J(() => S.R.s === 'dom' && S.R.bz.st === 'su' && left() >= 5 && left() <= 20),
+      await J(() => [S.R.s, S.R.bz.st, left()]),
+    );
     await L.premi(p, 'bzT', id.Elio);
     await fino(i => Buzzer.ora(S.R)?.id === i, id.Elio);
-    T('chi non ha il telefono dice la lettera: si tocca sulla TV', await fino(() => app.querySelectorAll('.quattro button').length === 4));
+    T(
+      'chi non ha il telefono dice la lettera: si tocca sulla TV',
+      await fino(() => app.querySelectorAll('.quattro button').length === 4),
+    );
     await J(() => (ACT.triB(S.R.o.indexOf(0)), render()));
     T('e prende i punti', await J(i => S.R.s === 'ris' && S.R.pt[i] === triVale(S.R), id.Elio));
     // non si perde niente
@@ -372,14 +459,19 @@ const adesso = () => performance.timeOrigin + performance.now();
     await pronti();
     T(
       'il dito che si alza dal pulsante non diventa un click (su iPhone ingrandirebbe la pagina)',
-      await tt.Ada.evaluate(() => !document.querySelector('.bztasto').dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))),
+      await tt.Ada.evaluate(
+        () => !document.querySelector('.bztasto').dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true })),
+      ),
     );
     for (let i = 0; i < 14; i++) {
       await giu();
       await su();
       await L.att(110);
     }
-    T('battere quattordici volte di fila non sceglie una risposta', await J(i => Buzzer.ora(S.R)?.id === i && !(i in S.R.v), id.Ada));
+    T(
+      'battere quattordici volte di fila non sceglie una risposta',
+      await J(i => Buzzer.ora(S.R)?.id === i && !(i in S.R.v), id.Ada),
+    );
     // il telefono è rimasto bloccato mentre si toccava: conta il tocco, non il momento in cui la pagina se ne accorge
     await J(() => (triSvela(S.R), basta(S.R), triAvanti(S.R), render()));
     await pronti();
@@ -410,7 +502,12 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('prima risponde in segreto solo chi è estratto', await J(i => S.R.b?.who.join() === i, a));
     T('la TV non dice che cosa ha risposto', await fino(() => m.querySelectorAll('.o button').length === 4, 0, tt.Dino));
     await tt.Dino.evaluate(() => m.querySelectorAll('.o button')[2].click());
-    T('poi si apre il pulsante per gli altri', (await fino(() => S.R.s === 5)) && (await pronti(['Ada', 'Bea', 'Ciro'])) && !(await J(() => /giusta/.test(app.querySelector('.opts').outerHTML))));
+    T(
+      'poi si apre il pulsante per gli altri',
+      (await fino(() => S.R.s === 5)) &&
+        (await pronti(['Ada', 'Bea', 'Ciro'])) &&
+        !(await J(() => /giusta/.test(app.querySelector('.opts').outerHTML))),
+    );
     await p.screenshot({ path: OUT + 'bz-tv-conosci.png' });
     await gara({ Bea: 0, Ciro: 70 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length > 1);
@@ -422,7 +519,14 @@ const adesso = () => performance.timeOrigin + performance.now();
     await calmo(tt.Ciro);
     await tt.Ciro.evaluate(() => m.querySelectorAll('.q4 button')[2].click());
     await fino(() => S.R.s === 4);
-    T('il secondo la prende: 1 punto a lui solo', await J(([i, q]) => S.R.sel.join() === i && P(i).pts === q + 1 && S.log.at(-1).d[i] === 1 && Object.keys(S.log.at(-1).d).length === 1, [id.Ciro, prima]));
+    T(
+      'il secondo la prende: 1 punto a lui solo',
+      await J(
+        ([i, q]) =>
+          S.R.sel.join() === i && P(i).pts === q + 1 && S.log.at(-1).d[i] === 1 && Object.keys(S.log.at(-1).d).length === 1,
+        [id.Ciro, prima],
+      ),
+    );
     await p.screenshot({ path: OUT + 'bz-tv-conosci2.png' });
     // domanda propria: si risponde a voce e decide lui
     await J(i => {
@@ -466,16 +570,25 @@ const adesso = () => performance.timeOrigin + performance.now();
       ACT.sapQ('0.2');
       render();
     }, id);
-    T('Jeopardy: pulsante a chi gioca, non a chi presenta', (await pronti(['Ada', 'Bea', 'Ciro'])) && (await tt.Dino.evaluate(() => schermo.v === 'parola')));
+    T(
+      'Jeopardy: pulsante a chi gioca, non a chi presenta',
+      (await pronti(['Ada', 'Bea', 'Ciro'])) && (await tt.Dino.evaluate(() => schermo.v === 'parola')),
+    );
     await L.att(150);
     await p.screenshot({ path: OUT + 'bz-tv-jeopardy0.png' });
-    T('Jeopardy: il nome di chi ha il telefono si tocca solo dal computer', await J(() => [...app.querySelectorAll('[data-a=sapPr]')].every(e => e.dataset.pc)));
+    T(
+      'Jeopardy: il nome di chi ha il telefono si tocca solo dal computer',
+      await J(() => [...app.querySelectorAll('[data-a=sapPr]')].every(e => e.dataset.pc)),
+    );
     await gara({ Bea: 0, Ada: 45, Ciro: 110 });
     await fino(() => S.R.d.prn && S.R.bz.L.length > 2);
     T('risponde chi ha premuto prima', (await J(() => S.R.d.prn)) === id.Bea);
     await p.screenshot({ path: OUT + 'bz-tv-jeopardy.png' });
     await J(() => (ACT.sapG(0), render()));
-    T('sbaglia: perde i punti e tocca al secondo, col suo tempo', await J(ids => S.R.d.prn === ids.Ada && S.R.pt[ids.Bea] === -300 && !!S.R.end, id));
+    T(
+      'sbaglia: perde i punti e tocca al secondo, col suo tempo',
+      await J(ids => S.R.d.prn === ids.Ada && S.R.pt[ids.Bea] === -300 && !!S.R.end, id),
+    );
     await J(() => (ACT.sapG(1), render()));
     T('giusta: +300 e si chiude', await J(ids => S.R.pt[ids.Ada] === 300 && S.R.s === 'ris' && !Buzzer.aperto(S.R), id));
     await J(() => (ACT.go('home'), (S.sapM = 'turni'), render()));
@@ -494,13 +607,20 @@ const adesso = () => performance.timeOrigin + performance.now();
       Object.assign(S.R.d.sf, { [x.id]: ids.Ada, [y.id]: ids.Bea });
       render();
     }, id);
-    T('La più ovvia: preme solo chi sfida', (await pronti(['Ada', 'Bea'])) && (await tt.Ciro.evaluate(() => schermo.v !== 'buzzer')));
+    T(
+      'La più ovvia: preme solo chi sfida',
+      (await pronti(['Ada', 'Bea'])) && (await tt.Ciro.evaluate(() => schermo.v !== 'buzzer')),
+    );
     await gara({ Bea: 0, Ada: 45 });
     T('risponde la squadra di chi ha premuto prima', await fino(i => S.R.d.tur && S.R.d.primo === P(i).team, id.Bea));
     // solo i capitani
     await via('buzzer', () => (S.capi = 1));
     const capi = await J(() => S.teams.map(t => risponde(t).name));
-    T('solo i capitani: il pulsante ce l’hanno loro', (await pronti(capi)) && (await J(() => Object.keys(S.phones).filter(t => Buzzer.chi(S.R, t)).length === 2)), capi);
+    T(
+      'solo i capitani: il pulsante ce l’hanno loro',
+      (await pronti(capi)) && (await J(() => Object.keys(S.phones).filter(t => Buzzer.chi(S.R, t)).length === 2)),
+      capi,
+    );
     await gara({ [capi[0]]: 0 });
     T('e risponde la squadra', await fino(() => T(Buzzer.ora(S.R)?.id)));
     await J(() => ((S.capi = 0), (S.teams = []), S.people.forEach(q => (q.team = null)), ACT.go('home'), render()));
@@ -517,8 +637,14 @@ const adesso = () => performance.timeOrigin + performance.now();
       R.da = 0;
       render();
     }, id);
-    T('Intesa: chi indovina ha solo lo Stop, grande', await fino(() => schermo.v === 'buzzer' && /Stop/.test(m.innerText) && !/Passo/.test(m.innerText), 0, tt.Bea));
-    T('chi suggerisce ha la parola e Passo, senza Stop', await fino(() => /Passo/.test(m.innerText) && !/Stop/.test(m.innerText), 0, tt.Ada));
+    T(
+      'Intesa: chi indovina ha solo lo Stop, grande',
+      await fino(() => schermo.v === 'buzzer' && /Stop/.test(m.innerText) && !/Passo/.test(m.innerText), 0, tt.Bea),
+    );
+    T(
+      'chi suggerisce ha la parola e Passo, senza Stop',
+      await fino(() => /Passo/.test(m.innerText) && !/Stop/.test(m.innerText), 0, tt.Ada),
+    );
     await fino(() => Buz.L.length > 2, 0, tt.Bea);
     await L.att(400);
     await tt.Bea.screenshot({ path: OUT + 'bz-tel-intesa.png' });
@@ -526,10 +652,21 @@ const adesso = () => performance.timeOrigin + performance.now();
       { Bea } = await gara({ Bea: 0 });
     T('il tempo si ferma', await fino(() => S.R.hold && S.R.rest != null));
     const scarto = await J(([e, t]) => S.R.rest - (e - t), [alto, Bea]);
-    T(`all’istante del tocco, non quando arriva il messaggio (differenza ${Math.round(scarto)} ms con 260 di rete)`, Math.abs(scarto) < 40, scarto);
-    T('dopo lo Stop niente Passo a chi indovina', await fino(() => /Rispondi!/.test(m.innerText) && !/Passo/.test(m.innerText), 0, tt.Bea));
+    T(
+      `all’istante del tocco, non quando arriva il messaggio (differenza ${Math.round(scarto)} ms con 260 di rete)`,
+      Math.abs(scarto) < 40,
+      scarto,
+    );
+    T(
+      'dopo lo Stop niente Passo a chi indovina',
+      await fino(() => /Rispondi!/.test(m.innerText) && !/Passo/.test(m.innerText), 0, tt.Bea),
+    );
     await J(() => (ACT.hit(1), render()));
-    T('segnata: il tempo riparte e il pulsante torna', (await J(() => !!S.R.end)) && (await fino(() => schermo.v === 'buzzer' && !document.querySelector('.bztasto').classList.contains('giu'), 0, tt.Bea)));
+    T(
+      'segnata: il tempo riparte e il pulsante torna',
+      (await J(() => !!S.R.end)) &&
+        (await fino(() => schermo.v === 'buzzer' && !document.querySelector('.bztasto').classList.contains('giu'), 0, tt.Bea)),
+    );
     await gara({ Bea: 0 });
     T('e si può premere di nuovo', await fino(() => !!S.R.hold));
     await J(() => (ACT.go('home'), render()));
@@ -544,7 +681,10 @@ const adesso = () => performance.timeOrigin + performance.now();
       Buz.prova();
     });
     await via('buzzer');
-    T('chi divide il telefono si può toccare anche sulla TV', await fino(i => app.querySelector(`[data-a=bzT][data-v="${i}"]`), id.Dino));
+    T(
+      'chi divide il telefono si può toccare anche sulla TV',
+      await fino(i => app.querySelector(`[data-a=bzT][data-v="${i}"]`), id.Dino),
+    );
     await J(() => (ACT.go('home'), render()));
     await tt.Dino.evaluate(() => (Buz.prova = Buz.vera));
   }
@@ -553,8 +693,17 @@ const adesso = () => performance.timeOrigin + performance.now();
     // la serata senza TV: la partita è nel telefono di Ada, gli altri hanno reti e orologi diversi
     const F = {};
     let c2 = '';
-    for (const [n, rete, ora] of [['Ada', 0, 0], ['Bea', 220, 90000], ['Ciro', 40, -4000]]) {
-      const c = await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    for (const [n, rete, ora] of [
+      ['Ada', 0, 0],
+      ['Bea', 220, 90000],
+      ['Ciro', 40, -4000],
+    ]) {
+      const c = await b.newContext({
+        viewport: { width: 390, height: 760 },
+        isMobile: true,
+        hasTouch: true,
+        colorScheme: 'dark',
+      });
       if (rete)
         await c.routeWebSocket(/.*/, ws => {
           const s = ws.connectToServer();
@@ -563,7 +712,11 @@ const adesso = () => performance.timeOrigin + performance.now();
         });
       const f = (F[n] = await c.newPage());
       L.spia(f, 'SOLO ' + n);
-      if (ora) await f.addInitScript(o => { const v = Date.now.bind(Date); Date.now = () => v() + o; }, ora);
+      if (ora)
+        await f.addInitScript(o => {
+          const v = Date.now.bind(Date);
+          Date.now = () => v() + o;
+        }, ora);
       await f.goto(`${L.B}t.html?solo&${L.Q.slice(1)}${c2 && '#' + c2}`);
       if (!c2) await f.click('text=Cominciamo');
       await f.waitForSelector('#nome');
@@ -578,7 +731,12 @@ const adesso = () => performance.timeOrigin + performance.now();
     await C(() => (apri('buzzer'), partenza('buzzer'), render()));
     const Id = await C(() => Object.fromEntries(S.people.map(q => [q.name, q.id])));
     let bene = 0;
-    const giri = [['Bea', 'Ada', 'Ciro'], ['Ciro', 'Bea', 'Ada'], ['Bea', 'Ciro', 'Ada'], ['Ada', 'Bea', 'Ciro']];
+    const giri = [
+      ['Bea', 'Ada', 'Ciro'],
+      ['Ciro', 'Bea', 'Ada'],
+      ['Bea', 'Ciro', 'Ada'],
+      ['Ada', 'Bea', 'Ciro'],
+    ];
     for (const o of giri) {
       for (const n in F) await fino(() => schermo?.v === 'buzzer' && schermo.st === 'su' && Buz.L.length > 2, 0, F[n]);
       const t0 = adesso() + 500;
@@ -590,7 +748,11 @@ const adesso = () => performance.timeOrigin + performance.now();
       if (bene === 1) {
         await L.att(900);
         for (const n in F) await F[n].screenshot({ path: OUT + `bz-solo-${n}.png` });
-        T('senza TV ogni telefono vede l’ordine con i tempi', /Bea/.test(await F.Ciro.evaluate(() => m.innerText)) && /\+0,\d\d s/.test(await F.Ciro.evaluate(() => m.innerText)), await F.Ciro.evaluate(() => m.innerText));
+        T(
+          'senza TV ogni telefono vede l’ordine con i tempi',
+          /Bea/.test(await F.Ciro.evaluate(() => m.innerText)) && /\+0,\d\d s/.test(await F.Ciro.evaluate(() => m.innerText)),
+          await F.Ciro.evaluate(() => m.innerText),
+        );
       }
       await C(() => (ACT.buzG(1), render()));
       await L.att(700);
@@ -599,7 +761,9 @@ const adesso = () => performance.timeOrigin + performance.now();
     }
     T(`senza TV l’ordine è giusto (${bene} gare su ${giri.length})`, bene === giri.length);
     // Trivia senza TV
-    await C(() => (Object.assign(S.tri, { m: 'buzzer' }), apri('trivia'), partenza('trivia'), basta(S.R), triAvanti(S.R), render()));
+    await C(
+      () => (Object.assign(S.tri, { m: 'buzzer' }), apri('trivia'), partenza('trivia'), basta(S.R), triAvanti(S.R), render()),
+    );
     await fino(() => schermo?.v === 'buzzer', 0, F.Bea);
     await L.att(700);
     await F.Bea.screenshot({ path: OUT + 'bz-solo-trivia1.png' });
@@ -630,7 +794,10 @@ const adesso = () => performance.timeOrigin + performance.now();
       basta(R);
       render();
     }, lungo);
-    for (const [w, h] of [[320, 568], [390, 664]]) {
+    for (const [w, h] of [
+      [320, 568],
+      [390, 664],
+    ]) {
       await tt.Ada.setViewportSize({ width: w, height: h });
       await fino(() => schermo.v === 'buzzer', 0, tt.Ada);
       await L.att(150);
@@ -640,25 +807,34 @@ const adesso = () => performance.timeOrigin + performance.now();
     }
     // in trenta, tutti hanno premuto
     await J(() => {
-      L30 = 'Ada Bea Ciro Dino Elio Fabio Gaia Ugo Irene Leo Mara Nico Olga Piero Rita Sandro Tina Vito Zoe Anna Bruno Carla Dario Elisa Franco'.split(' ');
+      L30 =
+        'Ada Bea Ciro Dino Elio Fabio Gaia Ugo Irene Leo Mara Nico Olga Piero Rita Sandro Tina Vito Zoe Anna Bruno Carla Dario Elisa Franco'.split(
+          ' ',
+        );
       L30.forEach(n => S.people.length < 30 && !S.people.some(q => q.name === n) && entra(n, false));
     }).catch(() => {});
     for (const g of ['buzzer', 'trivia', 'conosci'])
       for (const tema of ['dark', 'light'])
-        for (const [w, h] of [[1920, 1080], [1366, 768]]) {
+        for (const [w, h] of [
+          [1920, 1080],
+          [1366, 768],
+        ]) {
           await p.setViewportSize({ width: w, height: h });
-          await J(([g, tema]) => {
-            S.tema = tema;
-            Object.assign(S.tri, { m: 'buzzer' });
-            S.con = 'buzzer';
-            S.vostre = {};
-            apri(g);
-            partenza(g);
-            const R = S.R;
-            if (g === 'trivia') (basta(R), triAvanti(R));
-            if (g === 'conosci') ((R.giu = 1), conGara(R));
-            render();
-          }, [g, tema]);
+          await J(
+            ([g, tema]) => {
+              S.tema = tema;
+              Object.assign(S.tri, { m: 'buzzer' });
+              S.con = 'buzzer';
+              S.vostre = {};
+              apri(g);
+              partenza(g);
+              const R = S.R;
+              if (g === 'trivia') (basta(R), triAvanti(R));
+              if (g === 'conosci') ((R.giu = 1), conGara(R));
+              render();
+            },
+            [g, tema],
+          );
           const f1 = await p.evaluate(fuori);
           await p.screenshot({ path: OUT + `bz-${g}-${tema}-${w}-su.png` });
           await J(() => {
@@ -670,10 +846,18 @@ const adesso = () => performance.timeOrigin + performance.now();
           await L.att(120);
           const f2 = await p.evaluate(fuori);
           await p.screenshot({ path: OUT + `bz-${g}-${tema}-${w}-chi.png` });
-          T(`TV ${g} ${tema} ${w}: tutto in una schermata con ${await J(() => here().length)} persone`, f1[1] <= 0 && f2[1] <= 0 && f1[0] <= 0 && f2[0] <= 0, [f1, f2]);
+          T(
+            `TV ${g} ${tema} ${w}: tutto in una schermata con ${await J(() => here().length)} persone`,
+            f1[1] <= 0 && f2[1] <= 0 && f1[0] <= 0 && f2[0] <= 0,
+            [f1, f2],
+          );
         }
   }
   await b.close();
-  console.log(L.err.length ? `!! ${L.err.length} problemi, ${ok} giusti\n${L.err.join('\n').slice(0, 3000)}` : `buzzer: ${ok} prove, nessun problema`);
+  console.log(
+    L.err.length
+      ? `!! ${L.err.length} problemi, ${ok} giusti\n${L.err.join('\n').slice(0, 3000)}`
+      : `buzzer: ${ok} prove, nessun problema`,
+  );
   process.exit(L.err.length ? 1 : 0);
 })();

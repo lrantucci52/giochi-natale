@@ -742,13 +742,7 @@
   width: 13rem;
   height: 13rem;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 26%,
-    #ffffff,
-    #fbf1dc 46%,
-    #d9c39a 88%,
-    #c3a877
-  );
+  background: radial-gradient(circle at 34% 26%, #ffffff, #fbf1dc 46%, #d9c39a 88%, #c3a877);
   box-shadow:
     inset 0 0 0 0.35rem #00000014,
     0 1rem 1.8rem #00000066;

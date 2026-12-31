@@ -384,10 +384,7 @@
   padding: 0 5%;
 }
 .lettel .lettast > :nth-child(3) {
-  grid-template-columns: minmax(0, 1.65fr) repeat(6, minmax(0, 1fr)) minmax(
-      0,
-      1.65fr
-    );
+  grid-template-columns: minmax(0, 1.65fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.65fr);
 }
 .lettel .lettast button {
   width: 100%;

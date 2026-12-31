@@ -92,8 +92,9 @@ const CONDIVISI = new Set(
   (
     'av btn due qr ocanomi chi davanti dietro tavlato cartina faccina facce fonte fuori lista pila podio prima rovescia tarocco scorri sotto sottoz ' +
     'team teams volume carta ruoli f n s opt fascia gradu quadro ' +
-    'disco sbdadi quad foglio faccia' // gli stessi pezzi, ripresi dai telefoni nella serata senza TV (35-senza-tv.css)
-  ).split(' '),
+    'disco sbdadi quad foglio faccia'
+  ) // gli stessi pezzi, ripresi dai telefoni nella serata senza TV (35-senza-tv.css)
+    .split(' '),
 );
 for (const p in pagine) {
   const soli = {},

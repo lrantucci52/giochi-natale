@@ -10,13 +10,7 @@
   --ac: #ffb27a;
   --acf: #c2410c;
   --glass: rgba(44, 26, 17, 0.85);
-  background: radial-gradient(
-      90% 70% at 50% 108%,
-      #5a2409 0,
-      #2a1208 42%,
-      #130a06 78%
-    )
-    fixed;
+  background: radial-gradient(90% 70% at 50% 108%, #5a2409 0, #2a1208 42%, #130a06 78%) fixed;
 }
 .fuoco #app {
   --g: #ff8a3c;

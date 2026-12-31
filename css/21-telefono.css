@@ -3,8 +3,7 @@ body {
   display: flex;
   flex-direction: column;
   font-size: 17px;
-  padding: max(14px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
 header {
@@ -74,11 +73,7 @@ header .p {
   display: block;
   height: 100%;
   background: var(--g);
-  background: color-mix(
-    in srgb,
-    var(--g) 70%,
-    var(--tx)
-  ); /* si vede anche se il colore del gioco è scuro */
+  background: color-mix(in srgb, var(--g) 70%, var(--tx)); /* si vede anche se il colore del gioco è scuro */
   transform-origin: left;
 }
 @keyframes tm {
@@ -518,13 +513,7 @@ main.c > .reaz:last-child {
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 26%,
-    #ffffff,
-    #fbf1dc 46%,
-    #d9c39a 88%,
-    #c3a877
-  );
+  background: radial-gradient(circle at 34% 26%, #ffffff, #fbf1dc 46%, #d9c39a 88%, #c3a877);
   box-shadow: 0 6px 14px #0000004d;
   color: #17130d;
   font-family: var(--titoli);
@@ -568,23 +557,11 @@ main.c > .reaz:last-child {
 }
 .cartella .si,
 .cartella .ora {
-  background: radial-gradient(
-      circle at 50% 46%,
-      #d6373d 0 52%,
-      #9c1f25 54% 62%,
-      #0000 64%
-    )
-    #fff;
+  background: radial-gradient(circle at 50% 46%, #d6373d 0 52%, #9c1f25 54% 62%, #0000 64%) #fff;
   color: #fff;
 }
 .cartella .ora {
-  background: radial-gradient(
-      circle at 50% 46%,
-      #ffc62e 0 52%,
-      #b97d06 54% 62%,
-      #0000 64%
-    )
-    #fff;
+  background: radial-gradient(circle at 50% 46%, #ffc62e 0 52%, #b97d06 54% 62%, #0000 64%) #fff;
   color: #241700;
 }
 .seg2 .mare {
@@ -887,6 +864,7 @@ h1.dom {
   line-height: 1.1;
 }
 .o.q4 button:not(.btn) {
+  position: relative;
   background: var(--h);
   box-shadow: inset 0 -5px 0 #00000038;
   color: #fff;
@@ -1211,8 +1189,7 @@ body:has(#mis.giu:not([hidden])) main {
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-  padding: calc(env(safe-area-inset-top) + 24px) 22px
-    calc(env(safe-area-inset-bottom) + 24px);
+  padding: calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 24px);
   background: #26154a;
   color: #fff;
   text-align: center;
@@ -2137,19 +2114,13 @@ main.largo {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  grid-template-rows: auto repeat(
-      var(--r),
-      clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
-    );
+  grid-template-rows: auto repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
   align-content: center;
   gap: 6px;
   margin: 0 -6px;
 }
 .tabq.miste {
-  grid-template-rows: repeat(
-    var(--r),
-    clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
-  );
+  grid-template-rows: repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
 }
 .tabq b {
   display: grid;

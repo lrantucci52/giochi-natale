@@ -33,12 +33,7 @@
   left: 1%;
   height: 12em;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse 50% 50%,
-    rgba(0, 0, 0, 0.6),
-    rgba(0, 0, 0, 0.34) 60%,
-    rgba(0, 0, 0, 0) 100%
-  );
+  background: radial-gradient(ellipse 50% 50%, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.34) 60%, rgba(0, 0, 0, 0) 100%);
 }
 /* forza 4: il pannello di dietro, i gettoni, il pannello con i fori */
 .tvl-forza4 {
@@ -142,11 +137,7 @@
   background: rgba(255, 199, 60, 0.38);
 }
 .tvlc.presa {
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(255, 232, 150, 0.95),
-    rgba(255, 190, 40, 0.8)
-  );
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 232, 150, 0.95), rgba(255, 190, 40, 0.8));
 }
 .tvlc.sopra {
   background: rgba(255, 205, 70, 0.75);
@@ -156,21 +147,12 @@
   background: rgba(255, 207, 51, 0.3);
 }
 .tvlc.scacco {
-  background: radial-gradient(
-    ellipse,
-    #ff2a1f 30%,
-    rgba(230, 20, 10, 0.75) 55%,
-    rgba(200, 0, 0, 0.2) 100%
-  );
+  background: radial-gradient(ellipse, #ff2a1f 30%, rgba(230, 20, 10, 0.75) 55%, rgba(200, 0, 0, 0.2) 100%);
 }
 /* dove si può andare: la casella si accende e ci sta sopra una borchia d'ottone; chi si può mangiare è cerchiato di rosso */
 .tvlc.puoi {
   z-index: 1;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(255, 224, 130, 0.72),
-    rgba(255, 205, 80, 0.2) 72%
-  );
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 224, 130, 0.72), rgba(255, 205, 80, 0.2) 72%);
   pointer-events: none;
   animation: tvlpuoi 0.2s ease-out backwards;
 }
@@ -182,24 +164,13 @@
   width: 3.5em;
   height: 3.5em;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 36% 28%,
-    #fffbe6,
-    #ffdf7e 22%,
-    #e6a628 52%,
-    #9a6410 84%,
-    #6e4508
-  );
+  background: radial-gradient(circle at 36% 28%, #fffbe6, #ffdf7e 22%, #e6a628 52%, #9a6410 84%, #6e4508);
   box-shadow:
     0.25em 0.75em 0.9em rgba(0, 0, 0, 0.5),
     0 0 0 0.16em rgba(80, 45, 0, 0.55);
 }
 .tvlc.mangia {
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(255, 60, 40, 0.9) 35%,
-    rgba(225, 25, 20, 0.72) 100%
-  );
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 60, 40, 0.9) 35%, rgba(225, 25, 20, 0.72) 100%);
 }
 .tvlc.mangia::before {
   display: none;

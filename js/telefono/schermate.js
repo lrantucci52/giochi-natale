@@ -525,6 +525,7 @@ const V = {
     ];
   },
   // Trivia: quattro risposte colorate come sulla TV; la prima toccata resta. vf: due sole, vera o fake; sp che cosa è successo, link gli articoli
+  // s.a: è un compagno del capitano, propone e può cambiare idea; s.pr: è il capitano, e legge le proposte
   quiz: s => [
     s.giu == null
       ? null
@@ -545,10 +546,10 @@ const V = {
                   ? s.giu == null
                     ? 'mia'
                     : 'sbagliata'
-                  : (s.my ?? s.giu) != null || s.no?.includes(k)
+                  : (s.a ? s.giu : (s.my ?? s.giu)) != null || s.no?.includes(k)
                     ? 'spenta'
                     : '',
-            disabled: (s.my ?? s.giu) != null || s.no?.includes(k) ? '' : false,
+            disabled: (s.a ? s.giu : (s.my ?? s.giu)) != null || s.no?.includes(k) ? '' : false,
             on: {
               click: () => {
                 if (Buz.presto()) return;
@@ -559,10 +560,12 @@ const V = {
           },
           s.vf ? null : el('b', {}, 'ABCDE'[k]),
           el('span', {}, t),
+          Proposte.facce(s, k),
         ),
       ),
     ),
-    s.my != null && s.giu == null
+    s.a ? Proposte.nota(s) : null,
+    s.my != null && s.giu == null && !s.a
       ? el('p', { class: 'f', role: 'status' }, attesa ? 'Invio…' : 'Risposta data. Guarda la TV.')
       : null,
     s.sp ? el('p', { class: 's' }, s.sp) : null,
@@ -647,10 +650,12 @@ const V = {
         unita: s.u,
         value: s.my ?? '',
       },
-      s.my != null ? 'Cambia numero' : 'Invia',
+      s.a ? `Proponi a ${s.a}` : s.my != null ? 'Cambia numero' : 'Invia',
       v => rispondi(+v),
     ),
-    s.my != null
+    s.a ? Proposte.nota(s) : null,
+    Proposte.lette(s),
+    s.my != null && !s.a
       ? inviato('Inviato: ' + (s.u === 'anno' ? s.my : s.my.toLocaleString('it-IT') + (s.u && s.my !== 1 ? ' ' + s.u : '')))
       : null,
   ],

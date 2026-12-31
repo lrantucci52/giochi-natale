@@ -8,7 +8,7 @@ REGOLE.comuni = {
   scelte: [
     { t: 'Difficoltà', o: [['Facile', 'per scaldarsi'], ['Media', 'serve pensarci un po’'], ['Difficile', 'per chi non ha paura di sbagliare']] },
     { t: 'Punti', o: [['In gara', 'i punti contano per la classifica della serata'], ['Per svago', 'la classifica non cambia']] },
-    { t: 'Chi risponde', o: [['Tutti', 'ognuno risponde per sé'], ['Solo i capitani', 'risponde solo il telefono del capitano, per tutta la squadra']] },
+    { t: 'Chi risponde', o: [['Tutti', 'ognuno risponde per sé'], ['Solo i capitani', 'risponde solo il telefono del capitano, per tutta la squadra. Nei quiz e nei numeri i compagni gli propongono la risposta dal loro']] },
     { t: 'Tono delle frasi', o: [['Soft', 'le può leggere anche la nonna'], ['Hard', 'sconce e scomode'], ['Tutte e due', 'un po’ e un po’']] },
     { t: 'Le frasi', o: [['Pronte', 'le propone la TV e si possono cambiare'], ['Inventate da voi', 'le inventate al momento. Se non vi viene niente, la TV suggerisce']] },
   ],
@@ -510,6 +510,58 @@ REGOLE.buzzer = {
     { t: 'Chi fa le domande', o: [['Chi vuole', 'il pulsante ce l’hanno tutti'], ['A turno', 'una a testa: chi la fa non preme e dice se è giusta'], ['Sempre lo stesso', 'fa lui tutte le domande e non preme']] },
     { t: 'Si vince a', o: [['5', 'una partita breve'], ['10', 'una partita lunga'], ['Senza limite', 'finite voi quando volete']] },
   ],
+};
+
+REGOLE.binari = {
+  scopo: 'Finire sotto il treno meno volte degli altri.',
+  chi: 'Da 3 persone, meglio da 5 in su. A ogni turno uno guida il treno e gli altri si dividono in due squadre.',
+  parti: [
+    ['Le squadre', [
+      'A ogni turno cambia chi guida il treno e si rifanno le squadre, una per binario. Se siete dispari una ha una persona in più.',
+      'Ogni squadra ha un capitano: è lui che gioca le carte. Se il suo telefono si spegne le gioca un compagno.',
+    ]],
+    ['Chi c’è sui binari', [
+      'Su ogni binario c’è già un innocente, messo dal caso.',
+      'Ogni squadra mette un altro innocente **sul suo** binario, scelto tra tre carte: serve a farsi risparmiare.',
+      'Poi mette un colpevole **sul binario degli altri**: serve a far passare il treno di là.',
+      'Alla fine gioca una modifica su uno qualunque dei sei, suo o degli altri: può salvarlo o rovinarlo.',
+      'Le due squadre scelgono insieme e le carte si scoprono insieme. Quelle non giocate si scartano.',
+    ]],
+    ['Le proposte al capitano', [
+      'Dal telefono i compagni propongono una carta al capitano e, se vogliono, ci scrivono una nota. La vede solo lui.',
+      'Il capitano tocca una proposta, la legge in grande e la gioca, oppure gioca una carta sua.',
+      'Se finisce il tempo si gioca la carta più proposta. Se non ce ne sono, una del capitano a caso.',
+    ]],
+    ['Si parla', [
+      'Avete {tempo} per convincere chi guida. Si può dire tutto: promesse, bugie e colpi bassi.',
+      'Chi guida può tirare la leva in ogni momento. Se il tempo finisce deve decidere.',
+      'Il treno passa sul binario scelto: ognuno di quella squadra si segna un investimento. Chi guida non rischia niente.',
+    ]],
+    ['Chi vince', [
+      'Vince chi è finito sotto meno volte. A pari investimenti si sta allo stesso posto.',
+      'Chi arriva a partita iniziata parte da quanti investimenti hanno gli altri in media.',
+      'In classifica: 3 punti al primo, 2 al secondo, 1 al terzo.',
+    ]],
+    ['Senza telefono', [
+      'Se una squadra non ha telefoni se ne fa prestare uno: sulla TV c’è scritto di chi.',
+      'Se non ce n’è nemmeno uno le carte le mette il caso, e si gioca lo stesso: la parte bella è parlare.',
+    ]],
+  ],
+  scelte: [
+    { t: 'Il capitano', o: [['A sorte', 'uno nuovo a ogni turno'], ['Lo scegliete voi', 'toccate il nome sulla TV, o «Faccio io il capitano» sul telefono']] },
+    { t: 'Quanti turni', o: [['Consigliati', 'in 3 o 4 ognuno guida due volte, fino a 7 una volta, da 8 in su sei turni'], ['Guidano tutti', 'nessuno resta senza guidare: in tanti è lunga'], ['Senza limite', 'finite voi quando volete']] },
+    { t: 'Le carte dei compagni', o: [['Una mano a testa', 'ognuno ha carte sue da proporre, da una a tre'], ['Tre per squadra', 'come nella scatola: tutti vedono le tre del capitano']] },
+    { t: 'Chi mette le carte', o: [['Le squadre', 'dal telefono'], ['Il caso', 'si parla e basta: è più veloce']] },
+    { t: 'Tempo', s: 'Quanto si può parlare prima che chi guida debba decidere.' },
+    { t: 'Tempo per la carta', o: [['40 s', 'per chi ha fretta'], ['60 s', 'il tempo giusto'], ['90 s', 'per leggere con calma']] },
+    { t: 'Come si parla', o: [['Tutti insieme', 'uno sull’altro, come viene'], ['Una alla volta', 'metà del tempo a una squadra e metà all’altra']] },
+    { t: 'Chi beve', o: [['Nessuno', 'si gioca e basta'], ['Chi finisce sotto', 'un sorso, se ha scelto di bere']] },
+  ],
+  nostre: [
+    'Nella scatola tutta la squadra vede le stesse tre carte. Qui ognuno ne ha di sue da proporre, così anche in tanti hanno tutti qualcosa da fare.',
+    'Nella scatola in tanti guidano tutti. Qui da 8 persone ci si ferma a sei turni, se non scegliete diversamente.',
+  ],
+  fonte: ['Trial by Trolley', 'https://cdn.shopify.com/s/files/1/0024/8617/3749/files/SKB-CAH-TBT-rules-01-KS.pdf'],
 };
 
 REGOLE.trivia = {

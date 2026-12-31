@@ -6,8 +6,7 @@ const fs = require('fs'),
 const Tinte = new Function(leggi('js/comune/tinte.js') + ';return Tinte')();
 const colori = new Set([Tinte.CASA]);
 for (const d of ['js/giochi/', 'js/tv/'])
-  for (const f of fs.readdirSync(radice + d))
-    for (const [, c] of leggi(d + f).matchAll(/\bc: '(#[0-9a-f]{6})'/g)) colori.add(c);
+  for (const f of fs.readdirSync(radice + d)) for (const [, c] of leggi(d + f).matchAll(/\bc: '(#[0-9a-f]{6})'/g)) colori.add(c);
 const luce = c =>
     [1, 3, 5]
       .map(i => parseInt(c.slice(i, i + 2), 16) / 255)

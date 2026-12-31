@@ -116,14 +116,9 @@ G.intesa = {
         lib: 1,
       };
     return {
-      ...segreta(
-        R,
-        id,
-        R.len ? 'Il tempo è fermo, hai 3 secondi' : 'Hai 3 secondi',
-        'Rispondi!',
-        R.x2 ? 'Vale doppio' : '',
-        [['riparti', '', 'Non la so ancora, riprendi', '']],
-      ),
+      ...segreta(R, id, R.len ? 'Il tempo è fermo, hai 3 secondi' : 'Hai 3 secondi', 'Rispondi!', R.x2 ? 'Vale doppio' : '', [
+        ['riparti', '', 'Non la so ancora, riprendi', ''],
+      ]),
       k: `${R.g}${R.id}.h${R.i}`,
       lib: 1,
     };

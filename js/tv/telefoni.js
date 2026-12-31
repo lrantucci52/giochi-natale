@@ -295,7 +295,7 @@ const Tel = {
       return;
     }
     if (m.t === 'voto') {
-      if (R && !gioca) return;
+      if (R && !gioca) return void (R.capi && propone(R, p, m.k, m.v));
       if (R?.b?.k === m.k) votato(gioca, m.v);
       else if (R && G[R.g].voto) G[R.g].voto(R, gioca, m.k, m.v);
       if (S.view === 'santa' || S.santa?.ph === 'read') santaVoto(id, m.k, m.v);
@@ -441,6 +441,7 @@ const Tel = {
     } else if (S.view === 'fine' && me.pos)
       s = attendi(me.pos[0] === 1 ? 'Hai vinto la serata!' : `${me.pos[0]}° posto`, `Finisci con ${punti(p.pts)}.`);
     if (s?.nomi && s.o) s = { ...s, o: s.o.map(([v, l, a]) => [v, l, P(v)?.av ?? a]) };
+    if (s && R?.capi && T(id)) s = { ...s, ...proposteTel(R, T(id)) };
     if (R?.capi && id !== p.id) me.per = name(id); // scritto accanto al nome: sta rispondendo per tutta la squadra
     if (!s && S.view === 'teams' && S.teams.length) s = { v: 'squadra', k: 'sq' };
     // «Tocca a te»: il turno è suo e di pochi altri, non un voto di tutti

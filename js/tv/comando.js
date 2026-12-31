@@ -277,7 +277,8 @@ const Comando = {
         : fi
           ? 'Sulla TV c’è una finestra aperta.'
           : side
-            ? { true: 'Persone', corr: 'Correggi la partita', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sulla TV è aperto un pannello.'
+            ? { true: 'Persone', corr: 'Correggi la partita', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] ||
+              'Sulla TV è aperto un pannello.'
             : S.view === 'game' && S.R?.sqv
               ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
               : app.querySelector('.scambi')?.textContent,

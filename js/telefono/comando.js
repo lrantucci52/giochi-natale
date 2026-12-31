@@ -62,7 +62,9 @@ const Vai = {
   serve(s) {
     if (!s.cm || s.notte || s.pa || s.cm.c || ['attesa', 'idea', 'nome', 'segreto', 'nomi'].includes(s.v)) return [];
     if (Profili.tocca(s)) return [];
-    const L = s.cm.v.flatMap(g => g.L).filter(x => x[0] === 'p' && x[1] !== 'chiudiV' && !(SOLO && s.b?.some(b => b[0] === x[1])));
+    const L = s.cm.v
+      .flatMap(g => g.L)
+      .filter(x => x[0] === 'p' && x[1] !== 'chiudiV' && !(SOLO && s.b?.some(b => b[0] === x[1])));
     return L.length < 3 ? L : [];
   },
   barra(s) {
@@ -122,8 +124,7 @@ const Cerca = {
     e.insertAdjacentHTML('afterbegin', ico('search'));
     return e;
   },
-  tipi: (s, g) =>
-    el('div', { class: 'tipi', role: 'group', 'aria-label': 'Tipi di gioco' }, ...g.L.map(x => tastoCm(s, x))),
+  tipi: (s, g) => el('div', { class: 'tipi', role: 'group', 'aria-label': 'Tipi di gioco' }, ...g.L.map(x => tastoCm(s, x))),
   // il tipo scelto resta in vista nella riga che scorre
   mostra() {
     const r = m.querySelector('.tipi'),
@@ -190,25 +191,28 @@ const comandi = s => {
         )
       : null,
     ...primi.map(tasto),
-    ...(cerca ? [Cerca.campo(s), ...c.v.filter(g => !Cerca.altri(s).includes(g)).map(g => Cerca.tipi(s, g)), Cerca.risultati(s)] : gruppi).map(g =>
+    ...(cerca
+      ? [Cerca.campo(s), ...c.v.filter(g => !Cerca.altri(s).includes(g)).map(g => Cerca.tipi(s, g)), Cerca.risultati(s)]
+      : gruppi
+    ).map(g =>
       cerca
         ? g
         : g.chiuso
-        ? el(
-            'button',
-            {
-              class: 'cmr',
-              on: {
-                click: () => {
-                  cmApri = g.t;
-                  disegna();
+          ? el(
+              'button',
+              {
+                class: 'cmr',
+                on: {
+                  click: () => {
+                    cmApri = g.t;
+                    disegna();
+                  },
                 },
               },
-            },
-            el('span', {}, g.t),
-            el('b', {}, scelto(g)),
-          )
-        : unGruppo(s, g),
+              el('span', {}, g.t),
+              el('b', {}, scelto(g)),
+            )
+          : unGruppo(s, g),
     ),
     ultimi.length ? el('div', { class: 'cmg cmz' }, ...ultimi.map(tasto)) : null,
     // l'admin sceglie i co-admin; chi non è solo può smettere

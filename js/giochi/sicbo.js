@@ -207,7 +207,7 @@ G.sicbo = {
   },
   finta: (R, i) => {
     const v = {};
-    for (let n = 1 + rnd(3); n--; ) {
+    for (let n = 1 + rnd(3); n--;) {
       const k = rnd(2) ? rnd(10) : rnd(52);
       v[k] = (v[k] || 0) + 10;
     }

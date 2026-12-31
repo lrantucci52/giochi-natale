@@ -5,7 +5,7 @@ const PASSI = [2, 3, 4, 5, 15, 15]; // quanti numeri servono, premio per premio:
 const cartella = () => {
   for (;;) {
     const quanti = Array(9).fill(1);
-    for (let r = 6; r; ) {
+    for (let r = 6; r;) {
       const c = rnd(9);
       if (quanti[c] < 3) {
         quanti[c]++;

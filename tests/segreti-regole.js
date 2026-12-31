@@ -113,6 +113,35 @@ module.exports = () => {
             },
           ]
         : [],
+    // Binario morto: le carte in mano, le proposte e la carta già giocata, finché non si scoprono insieme
+    binari: R => {
+      if (!binAdesso(R)) return [];
+      const altra = i => {
+          const L = numeri(TESTI.passeggeri).filter(j => TESTI.passeggeri[j].m === TESTI.passeggeri[i].m);
+          return L[(L.indexOf(i) + 1) % L.length];
+        },
+        r = [];
+      for (const t of [0, 1]) {
+        const su = binPresta(R)?.t === t && R.pas.ok ? R.pas.su : null,
+          gioca = [binAttore(R, t), su].filter(Boolean),
+          k = binK(R, t);
+        if (R.gio[t]) r.push({ che: 'la carta già giocata', vede: [], fa: r => (r.gio[t].c = altra(r.gio[t].c)) });
+        r.push({
+          che: 'le carte del capitano',
+          vede: S.bin.m === 'loro' ? gioca : [...R.sq[t], ...gioca],
+          fa: r => (r.ma['t' + t] = r.ma['t' + t].map(altra)),
+        });
+        for (const i of R.sq[t].filter(i => R.ma[i]).slice(0, 1))
+          r.push({ che: 'le carte di un compagno', vede: [i], fa: r => (r.ma[i] = r.ma[i].map(altra)) });
+        for (const i of Object.keys(R.pro?.[k] || {}).slice(0, 1))
+          r.push({
+            che: 'la proposta di un compagno',
+            vede: [i, ...gioca],
+            fa: r => (r.pro[k][i] = { ...r.pro[k][i], n: FINTO }),
+          });
+      }
+      return r;
+    },
     // i dadi sono già estratti mentre rotolano
     sicbo: R => (R.s === 'lancia' ? [{ che: 'che dadi escono', vede: [], fa: r => (r.d = r.d.map(x => 7 - x)) }] : []),
     // dove si ferma la ruota, dove cade la pallina e se la slitta regge sono già estratti mentre si guarda l'animazione
@@ -343,14 +372,14 @@ module.exports = () => {
       R.f === 'b' && R.s === 5 && R.giu != null
         ? [{ che: 'la risposta di chi è estratto', vede: [R.ps[0]], fa: r => (r.giu = (r.giu + 1) % 4) }]
         : R.s === 3 && R.gr?.length > 1
-        ? [
-            {
-              che: 'chi ha scritto la frase',
-              vede: [],
-              fa: r => scambiaGruppi(r),
-            },
-          ]
-        : [],
+          ? [
+              {
+                che: 'chi ha scritto la frase',
+                vede: [],
+                fa: r => scambiaGruppi(r),
+              },
+            ]
+          : [],
     // col buzzer chi ha premuto risponde davanti a tutti: la sua risposta sbagliata si vede
     trivia: R => (R.s === 'dom' ? quiz(R).slice(0, R.m === 'buzzer' ? 1 : 9) : []),
     // vera o falsa, e da dove viene, si sa solo dopo che hanno risposto tutti

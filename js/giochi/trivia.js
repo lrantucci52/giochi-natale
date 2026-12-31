@@ -94,7 +94,8 @@ const triRisponde = (R, id, k) => {
 const senzaTel = () => here().filter(p => !p.f && !tel(p.id));
 // chi si segna a voce sulla TV: non chi ha già risposto dal telefono a questa domanda.
 // R.voce: chi era senza telefono quando si è scoperta la risposta. Resta nell'elenco anche se lo collega adesso
-const aVoce = R => (R.m === 'buzzer' ? [] : here()).filter(p => !(p.id in R.v) && (R.voce?.includes(p.id) || (!p.f && !tel(p.id))));
+const aVoce = R =>
+  (R.m === 'buzzer' ? [] : here()).filter(p => !(p.id in R.v) && (R.voce?.includes(p.id) || (!p.f && !tel(p.id))));
 // la stessa cosa sul telefono di chi lo ha appena collegato. si: segnato sulla TV
 const detteAVoce = (R, id, si, es = 'Giusta!') =>
   R.voce?.includes(id) && !(id in R.v) && { es: si ? es : 'Hai risposto a voce', vo: si ? 1 : 0 };
@@ -269,7 +270,14 @@ G.trivia = {
     return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}${R.per === 2 ? ', <b>vale doppio</b>' : ''}</p>${big(d.t, 'l domanda')}
       <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<${qui && !no.includes(k) ? `button data-a="triB" data-v="${k}"` : 'div'} class="${ris && !x ? 'giusta' : no.includes(k) ? 'esclusa' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot && !buz ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</${qui && !no.includes(k) ? 'button' : 'div'}>`).join('')}</div>${
         ris
-          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, buz ? `<b>+${triVale(R)}</b>` : k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : tot ? nessunoTel(R) : ''}${buz && R.e && R.fila.length > R.bravi.length ? `<div class="bzchi"><span class="mu">Sbagliata, −${triVale(R)}</span>${R.fila.filter(i => !R.bravi.includes(i) && P(i)).map(i => tag(i)).join('')}</div>` : ''}${
+          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, buz ? `<b>+${triVale(R)}</b>` : k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : tot ? nessunoTel(R) : ''}${
+              buz && R.e && R.fila.length > R.bravi.length
+                ? `<div class="bzchi"><span class="mu">Sbagliata, −${triVale(R)}</span>${R.fila
+                    .filter(i => !R.bravi.includes(i) && P(i))
+                    .map(i => tag(i))
+                    .join('')}</div>`
+                : ''
+            }${
               aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
             }${row(btn('triA', 'Avanti', 'pri'), altro(btn('triX', 'Finiamo qui', 'sm')))}`
           : buz
@@ -324,7 +332,10 @@ G.trivia = {
         ...(R.s === 'dom'
           ? [
               ...Buzzer.tavola(R),
-              ['tab', R.o.map((x, k) => ['', `${'ABCD'[k]}. ${[d.c, ...d.e][x]}`, '', triSbagliate(R).includes(k) ? 'persa' : ''])],
+              [
+                'tab',
+                R.o.map((x, k) => ['', `${'ABCD'[k]}. ${[d.c, ...d.e][x]}`, '', triSbagliate(R).includes(k) ? 'persa' : '']),
+              ],
             ]
           : [
               ...(d.x ? [['p', d.x]] : []),

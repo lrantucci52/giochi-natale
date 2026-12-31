@@ -587,7 +587,12 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       return 'attesa';
     }
     // il buzzer: si dà il tempo di premere, prima di toccare «Nessuno la sa»
-    if ((g === 'buzzer' || (g === 'conosci' && st.s === 5)) && NT && Math.random() < 0.85 && (await p.evaluate(() => S.R?.bz?.st === 'su'))) {
+    if (
+      (g === 'buzzer' || (g === 'conosci' && st.s === 5)) &&
+      NT &&
+      Math.random() < 0.85 &&
+      (await p.evaluate(() => S.R?.bz?.st === 'su'))
+    ) {
       await att(250);
       return 'attesa';
     }
@@ -742,6 +747,14 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await p.clock.runFor(150 + Math.floor(Math.random() * 900));
         return void (await click('freF'));
       }
+    }
+    // Binario morto: le carte si giocano e la leva si tira dai telefoni; ogni tanto il tempo finisce davvero
+    if (g === 'binari' && st.s !== 'fine') {
+      if (st.s === 'treno') return (await p.clock.fastForward(5200), 'attesa');
+      if (['inn', 'col', 'mod', 'arringa', 'decidi'].includes(st.s) && NT && Math.random() < (NV ? 0.88 : 0.96))
+        return (await att(250), 'attesa');
+      if (['inn', 'col', 'mod', 'arringa'].includes(st.s) && st.end && (NT || Math.random() < 0.3))
+        return void (await p.clock.fastForward(st.end + 50));
     }
     // Sintonia: chi ha il telefono fa da lì; ogni tanto si va avanti dal computer
     if (g === 'sintonia' && [1, 2, 3, 4, 5].includes(st.s)) {
@@ -1095,9 +1108,18 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           }
           if (
             ++fermo >
-            ({ nomi: 240, oca: 240, frecce: 200, lettere: 200, forza4: 300, dama: 600, scacchi: 900, lupus: 200, schedina: 200 }[
-              g
-            ] || 60) *
+            ({
+              nomi: 240,
+              oca: 240,
+              frecce: 200,
+              lettere: 200,
+              binari: 200,
+              forza4: 300,
+              dama: 600,
+              scacchi: 900,
+              lupus: 200,
+              schedina: 200,
+            }[g] || 60) *
               (DUE || process.env.INSIEME ? 5 : 1)
           ) {
             for (const [i, f] of tel.entries()) {

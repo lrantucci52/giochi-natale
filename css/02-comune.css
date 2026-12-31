@@ -28,15 +28,10 @@ body::before {
   right: 0;
   bottom: 0;
   left: 0;
-  background: var(--luce) url(../figure/stanza.webp) center / 100% 100%
-    no-repeat;
+  background: var(--luce) url(../figure/stanza.webp) center / 100% 100% no-repeat;
 }
 [data-theme="light"] body::before {
-  background: radial-gradient(
-    ellipse 80% 85% at 50% 38%,
-    var(--luce),
-    transparent
-  );
+  background: radial-gradient(ellipse 80% 85% at 50% 38%, var(--luce), transparent);
 }
 /* la notte e il rogo di Lupus hanno il loro cielo */
 body.notte::before {
@@ -280,13 +275,7 @@ input[type="range"] {
   border-radius: 6px;
 }
 .mare .ora {
-  background: radial-gradient(
-    circle,
-    #ff3b30 14%,
-    #fff0 17% 36%,
-    #ff3b30 38% 46%,
-    #fff0 49%
-  );
+  background: radial-gradient(circle, #ff3b30 14%, #fff0 17% 36%, #ff3b30 38% 46%, #fff0 49%);
 }
 /* le navi stanno sopra l’acqua, i colpi sopra le navi */
 .nave {

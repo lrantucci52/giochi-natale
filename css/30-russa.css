@@ -21,12 +21,7 @@ body.rulsala::before,
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(
-    ellipse 52% 62% at 32% 42%,
-    #7a4a31,
-    #3a2119 48%,
-    transparent
-  );
+  background: radial-gradient(ellipse 52% 62% at 32% 42%, #7a4a31, #3a2119 48%, transparent);
   transition: opacity 0.5s;
 }
 .rulsala.rulrossa {
@@ -35,12 +30,7 @@ body.rulsala::before,
 }
 body.rulsala.rulrossa::before,
 [data-theme="light"] body.rulsala.rulrossa::before {
-  background: radial-gradient(
-    ellipse 60% 70% at 32% 42%,
-    #ff6a3d,
-    #a3171b 50%,
-    transparent
-  );
+  background: radial-gradient(ellipse 60% 70% at 32% 42%, #ff6a3d, #a3171b 50%, transparent);
 }
 .revolver svg {
   display: block;
@@ -135,12 +125,7 @@ body.rulsala.rulrossa::before,
   }
   body.rulsala::before,
   [data-theme="light"] body.rulsala::before {
-    background: radial-gradient(
-      ellipse 90% 45% at 50% 32%,
-      #7a4a31,
-      #3a2119 48%,
-      transparent
-    );
+    background: radial-gradient(ellipse 90% 45% at 50% 32%, #7a4a31, #3a2119 48%, transparent);
   }
   .ruldx {
     align-items: center;

@@ -1,6 +1,8 @@
 // «Mettilo sulla TV»: chi apre l’indirizzo dal telefono trova i modi che funzionano, dal più comodo. Una pagina non può mandarsi da sola a una TV.
 // giocate.pages.dev porta al sito (cartella corto/). Nella prova di un ramo con githack si resta all’indirizzo di prova
-const CORTO = location.hostname.endsWith('.githack.com') ? location.host + new URL('.', location.href).pathname : 'giocate.pages.dev';
+const CORTO = location.hostname.endsWith('.githack.com')
+  ? location.host + new URL('.', location.href).pathname
+  : 'giocate.pages.dev';
 const iPhone =
     /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
   android = /Android/.test(navigator.userAgent);

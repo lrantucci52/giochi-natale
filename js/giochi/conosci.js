@@ -12,7 +12,18 @@ const conDomanda = R => (R.i == null ? R.dom || '' : tx(R).t.replaceAll('{nome}'
 const conNuova = R => {
   const a = R.ps[0],
     L = conTel(others(a)).filter(p => !Tel.perso(p));
-  Object.assign(R, { s: 0, f: conScrive() ? 's' : conBuzzer() ? 'b' : 4, bz: null, sba: [], vt: null, giu: null, gr: null, dom: '', sel: [], q: R.giro });
+  Object.assign(R, {
+    s: 0,
+    f: conScrive() ? 's' : conBuzzer() ? 'b' : 4,
+    bz: null,
+    sba: [],
+    vt: null,
+    giu: null,
+    gr: null,
+    dom: '',
+    sel: [],
+    q: R.giro,
+  });
   R.i = S.vostre.conosci ? null : deal('conosci');
   R.autore = S.vostre.conosci && L.length ? fair('conosciA', L) : null;
 };
@@ -242,23 +253,33 @@ G.conosci = {
           ['m', conDomanda(R) || `La vostra domanda su ${name(R.ps[0])}`],
           ...(R.s === 5 ? Buzzer.tavola(R) : []),
           ...(R.i != null
-            ? [['tab', tx(R).o.map((_, i) => ['', conOpz(R, i), '', R.sba.includes(i) ? 'persa' : R.s === 4 && R.giu === i ? 'su' : ''])]]
+            ? [
+                [
+                  'tab',
+                  tx(R).o.map((_, i) => [
+                    '',
+                    conOpz(R, i),
+                    '',
+                    R.sba.includes(i) ? 'persa' : R.s === 4 && R.giu === i ? 'su' : '',
+                  ]),
+                ],
+              ]
             : []),
           ...(R.s === 4 ? [['p', R.sel.length ? `L’ha presa ${name(R.sel[0])}` : 'Non l’ha presa nessuno']] : []),
         ]
       : R.s === 4 && R.f === 4 && R.vt
-      ? [
-          ['m', conDomanda(R)],
-          ...(R.giu == null ? [['p', `${name(R.ps[0])} non ha risposto`]] : []),
-          [
-            'voti',
-            tx(R).o.map((t, i) => {
-              const L = Object.keys(R.vt).filter(j => j !== R.ps[0] && R.vt[j] === i);
-              return [t.replaceAll('{nome}', name(R.ps[0])), String(L.length || ''), volti(L), R.giu === i ? 1 : 0];
-            }),
-          ],
-        ]
-      : null,
+        ? [
+            ['m', conDomanda(R)],
+            ...(R.giu == null ? [['p', `${name(R.ps[0])} non ha risposto`]] : []),
+            [
+              'voti',
+              tx(R).o.map((t, i) => {
+                const L = Object.keys(R.vt).filter(j => j !== R.ps[0] && R.vt[j] === i);
+                return [t.replaceAll('{nome}', name(R.ps[0])), String(L.length || ''), volti(L), R.giu === i ? 1 : 0];
+              }),
+            ],
+          ]
+        : null,
   apri: R => {
     const a = R.ps[0],
       x = R.i == null ? null : tx(R);

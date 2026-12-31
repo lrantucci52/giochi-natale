@@ -5,7 +5,12 @@ const Tinte = (() => {
   const CASA = '#c0101e', // fuori dai giochi: il rosso del palco della prima pagina
     lineare = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
     leggi = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255),
-    scrivi = L => `#${L.map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`,
+    scrivi = L =>
+      `#${L.map(v =>
+        Math.round(Math.min(1, Math.max(0, v)) * 255)
+          .toString(16)
+          .padStart(2, '0'),
+      ).join('')}`,
     luce = L => 0.2126 * lineare(L[0]) + 0.7152 * lineare(L[1]) + 0.0722 * lineare(L[2]),
     misto = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q);
   // lo stesso colore, più scuro o più chiaro fino alla luminosità y; k quanto resta vivo (0 grigio, 1 com’è)

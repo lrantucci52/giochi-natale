@@ -181,7 +181,8 @@ const T = (n, v, x = '') => {
     const chiuso = await f0.isDisabled('button:text-is("Ho visto")');
     await f0.dispatchEvent('.spiega', 'pointerdown', { pointerId: 1 });
     await f0.dispatchEvent('.spiega', 'pointerup', { pointerId: 1 });
-    if (!chiuso || !(await f0.isDisabled('button:text-is("Ho visto")'))) note('spiega', '«Ho visto» si accende troppo presto', chiuso, i);
+    if (!chiuso || !(await f0.isDisabled('button:text-is("Ho visto")')))
+      note('spiega', '«Ho visto» si accende troppo presto', chiuso, i);
     await f0.dispatchEvent('.hold:not(.spiega)', 'pointerdown', { pointerId: 1 });
     if ((await f0.innerText('.seg2')) === 'Nascosto') note('segreto', 'non si vede');
     await f0.dispatchEvent('.hold:not(.spiega)', 'pointerup', { pointerId: 1 });

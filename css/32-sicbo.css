@@ -1,9 +1,6 @@
 /* Il Sic Bo. Sulla TV: a sinistra il vassoio con i dadi, a destra il tavolo con i 52 posti. In fondo il telefono. */
 .sbg {
-  --l: min(
-    31vw,
-    52vh
-  ); /* non più di così: con la barra del browser lo schermo è largo e basso */
+  --l: min(31vw, 52vh); /* non più di così: con la barra del browser lo schermo è largo e basso */
   --h: 9vh; /* una riga del tavolo */
   display: grid;
   grid-template-columns: var(--l) minmax(0, 1fr);
@@ -50,14 +47,7 @@
   height: calc(var(--l) * 0.86);
   margin: auto;
   border-radius: 50%;
-  background: radial-gradient(
-    #c42a35,
-    #8f1822 62%,
-    #e8b84c 62.5%,
-    #8f1822 63.5%,
-    #5a2c16 66%,
-    #7a431f
-  );
+  background: radial-gradient(#c42a35, #8f1822 62%, #e8b84c 62.5%, #8f1822 63.5%, #5a2c16 66%, #7a431f);
 }
 .sbletti {
   display: flex;

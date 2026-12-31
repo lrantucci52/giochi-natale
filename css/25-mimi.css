@@ -1,10 +1,7 @@
 /* TV: i mimi (js/giochi/mimi.js), le squadre di qua e di là e il gioco in mezzo */
 .mimi {
   display: grid;
-  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) minmax(
-      13rem,
-      17rem
-    );
+  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) minmax(13rem, 17rem);
   gap: 2rem;
   align-items: stretch;
   width: 100%;

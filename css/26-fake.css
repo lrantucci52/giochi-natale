@@ -43,12 +43,7 @@
       #f4ecda 68.4%,
       #0000 68.4%
     ),
-    repeating-linear-gradient(
-      #17130d3d 0,
-      #17130d3d 0.32rem,
-      #0000 0.32rem,
-      #0000 0.98rem
-    );
+    repeating-linear-gradient(#17130d3d 0, #17130d3d 0.32rem, #0000 0.32rem, #0000 0.98rem);
 }
 .titolo {
   font-family: ui-serif, "New York", Georgia, "Times New Roman", serif;

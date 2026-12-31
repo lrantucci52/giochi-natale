@@ -1,0 +1,486 @@
+/* Binario morto sulla TV: i due binari uno sopra l'altro, il treno a sinistra che ci passa sopra. Le carte sono oggetti: chiare in ogni tema.
+   I movimenti partono da --t (da quanto è cominciato): se la pagina si ridisegna a metà non ricominciano. */
+.binari {
+  position: relative;
+  --bk: var(--ink, #1d1545);
+  --l0: #d9352b;
+  --l1: #1f62e0;
+  --h: 25.8vh; /* l'altezza di un binario: da qui il treno sa dove salire e scendere */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+/* «… tira la leva dal telefono»: i tre puntini stanno sulla stessa riga */
+.binari > button + .row {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.bintop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  min-height: 3.6rem;
+}
+.bingui {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+}
+.bingui .av {
+  width: 3rem;
+  height: 3rem;
+}
+.bingui small,
+.bingui b {
+  display: block;
+  line-height: 1.15;
+}
+.bingui small {
+  color: var(--mu);
+}
+.bingui b {
+  font-size: 1.35rem;
+}
+.binfase {
+  flex: 1;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+/* mentre il treno corre non ci sono tasti: il loro posto resta, così la pagina non si sposta */
+.binpausa {
+  height: 3.6rem;
+}
+.bintempo {
+  flex: none;
+  width: 17rem;
+}
+.bintempo > * {
+  margin: 0;
+}
+.binscena {
+  position: relative;
+  width: 100%;
+  padding-left: 15.5%;
+  overflow: hidden;
+}
+.binbivio {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15.6%;
+  height: 100%;
+}
+.binbivio path {
+  fill: none;
+  stroke: #8d8aa3;
+  stroke-width: 5;
+  vector-effect: non-scaling-stroke;
+}
+.binlin {
+  position: relative;
+  color: var(--bk);
+}
+.binlin + .binlin {
+  margin-top: 0.9rem;
+}
+.binlin header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: fit-content;
+  height: 2.4rem;
+  padding: 0.25rem 0.9rem;
+  border-radius: 0.8rem 0.8rem 0 0;
+  color: #fff;
+  background: var(--l0);
+}
+.l1 header {
+  background: var(--l1);
+}
+.binlin header > b {
+  font-size: 1.15rem;
+}
+.binlin header small {
+  color: #fff;
+}
+.binlin header i {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-style: normal;
+}
+.binlin header i.ok {
+  font-weight: 700;
+}
+.binfacce {
+  display: flex;
+  align-items: center;
+}
+.binfacce .av {
+  width: 1.9rem;
+  height: 1.9rem;
+  font-size: 1rem;
+  margin-left: -0.35rem;
+}
+.binfacce .av:first-child {
+  margin-left: 0;
+}
+.binposti {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  height: var(--h);
+  padding: 0.5rem 0.8rem 0.7rem;
+  border-radius: 0 0.9rem 0.9rem 0.9rem;
+  background: #ffd9cf;
+}
+.l1 .binposti {
+  background: #cfe2ff;
+}
+/* le traversine e le due rotaie, sotto i piedi */
+.binposti::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.7rem;
+  border-radius: 0 0 0.9rem 0.9rem;
+  background:
+    linear-gradient(#d9d6e6 40%, #1d1545 0) 0 0.4rem / 100% 0.3rem no-repeat,
+    linear-gradient(#d9d6e6 40%, #1d1545 0) 0 1.05rem / 100% 0.36rem no-repeat,
+    linear-gradient(90deg, #7a4a2b 45%, #0000 0) 0.6rem 0.18rem / 2.2rem 1.36rem repeat-x;
+}
+.binp {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+}
+.binfig {
+  flex: none;
+  display: block;
+  height: 100%;
+  width: calc((var(--h) - 1.6rem) * 0.8);
+}
+.binfig .psg {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bincart {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  margin: 0 0 1rem -0.4rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.6rem;
+  background: #fffaf0;
+  border: 0.16rem solid var(--bk);
+  box-shadow: 0 0.24rem 0 var(--bk);
+  text-align: left;
+  line-height: 1.16;
+}
+.bincart b {
+  display: block;
+  font-size: 1.22rem;
+  overflow-wrap: break-word;
+}
+.bincart small {
+  display: block;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.35rem;
+  background: #ffc51f;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.14;
+}
+.bincart.poco b {
+  font-size: 1.05rem;
+}
+.bincart.poco small {
+  font-size: 0.94rem;
+}
+/* due modifiche lunghe: scritte più fitte, e la carta può scendere sui binari */
+.bincart.molto {
+  margin-bottom: 0.4rem;
+  padding: 0.3rem 0.5rem;
+}
+.bincart.molto b {
+  font-size: 0.92rem;
+}
+.bincart.molto small {
+  margin-top: 0.2rem;
+  padding: 0.12rem 0.35rem;
+  font-size: 0.84rem;
+}
+.binp.col .bincart {
+  background: #2b2340;
+  color: #fff;
+}
+.binp.col .bincart small {
+  color: var(--bk);
+}
+.binp.vuoto {
+  align-items: center;
+  justify-content: center;
+  margin: 0.4rem 0.4rem 1.2rem;
+  border: 0.16rem dashed #1d154555;
+  border-radius: 0.8rem;
+}
+.binp.vuoto span {
+  font-weight: 600;
+  opacity: 0.7;
+}
+/* chi arriva cade sui binari */
+.binp.nuovo {
+  animation: bincade 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) var(--t) both;
+}
+@keyframes bincade {
+  from {
+    transform: translateY(-120%) rotate(-9deg);
+    opacity: 0;
+  }
+}
+.bintreno {
+  position: absolute;
+  left: 0.2%;
+  bottom: calc((var(--h) + 2.85rem) * 0.93 - 0.35rem); /* le ruote dove comincia il bivio */
+  width: 14.6%;
+}
+.bintreno > svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+/* la faccia di chi guida, affacciata al finestrino */
+.binmac {
+  position: absolute;
+  z-index: 1;
+  left: 14%;
+  top: 25.5%;
+  width: 24.5%;
+  height: 22.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.binmac .av {
+  height: 118%;
+  width: auto;
+  aspect-ratio: 1;
+}
+.binfumo {
+  animation: binsbuffa 1.6s ease-in-out infinite;
+  transform-origin: 280px 60px;
+}
+@keyframes binsbuffa {
+  50% {
+    transform: translateY(-10px) scale(1.08);
+  }
+}
+/* il treno parte: prende la rincorsa, imbocca il binario e lo percorre tutto */
+.s-treno .bintreno {
+  z-index: 2;
+  animation: binva 4.6s linear var(--t) both;
+}
+.s-treno.via0 {
+  --su: calc((var(--h) + 2.85rem) * -0.07 - 1.1rem);
+}
+.s-treno.via1 {
+  --su: calc((var(--h) + 2.85rem) * 0.93 - 0.65rem);
+}
+.s-treno .bintreno .binru {
+  animation: bingira 0.45s linear infinite;
+}
+@keyframes bingira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes binva {
+  0%,
+  8%,
+  16%,
+  24%,
+  32% {
+    transform: none;
+  }
+  4%,
+  12%,
+  20%,
+  28% {
+    transform: translateX(-3%) rotate(-1.5deg);
+  }
+  42% {
+    transform: translate(-8%, 0);
+  }
+  52% {
+    transform: translate(60%, var(--su)) rotate(0);
+  }
+  86%,
+  100% {
+    transform: translate(760%, var(--su));
+  }
+}
+.s-treno.via0 .l0 .binfig,
+.s-treno.via1 .l1 .binfig {
+  animation: binvola 1s cubic-bezier(0.2, 0.7, 0.4, 1) calc(var(--t) + 2.45s + var(--b) * 0.42s) both;
+}
+.s-treno.via0 .l0 .bincart,
+.s-treno.via1 .l1 .bincart {
+  animation: bincadec 0.8s ease-in calc(var(--t) + 2.5s + var(--b) * 0.42s) both;
+}
+@keyframes binvola {
+  30% {
+    transform: translate(40%, -60%) rotate(150deg);
+  }
+  to {
+    transform: translate(190%, -290%) rotate(620deg);
+  }
+}
+@keyframes bincadec {
+  to {
+    transform: rotate(5deg) translateY(0.5rem);
+    opacity: 0.45;
+  }
+}
+/* dopo: chi è finito sotto non c'è più, gli altri ballano */
+.s-ris.via0 .l0 .binfig,
+.s-ris.via1 .l1 .binfig {
+  visibility: hidden;
+}
+.s-ris.via0 .l0 .bincart,
+.s-ris.via1 .l1 .bincart {
+  transform: rotate(-3deg);
+  opacity: 0.6;
+}
+.s-ris.via0 .l0 .binposti,
+.s-ris.via1 .l1 .binposti {
+  background: #b9b4c9;
+}
+.s-ris .bintreno {
+  visibility: hidden;
+}
+.s-ris.via0 .l1 .binfig .psg,
+.s-ris.via1 .l0 .binfig .psg {
+  animation: binballa 0.7s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes binballa {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-4%);
+  }
+}
+.btn.binr,
+.btn.binb {
+  color: #fff;
+  background: #d9352b;
+  box-shadow: 0 0.25rem 0 #8f1811;
+}
+.btn.binb {
+  background: #1f62e0;
+  box-shadow: 0 0.25rem 0 #113a8c;
+}
+/* prima di partire: chi guida e le due squadre */
+.binsq {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+}
+.binguida {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  text-align: left;
+}
+.binguida .bintreno {
+  position: relative;
+  left: 0;
+  bottom: 0;
+  flex: none;
+  width: 23rem;
+  max-width: 38vh;
+}
+.binguida.tanti .bintreno {
+  max-width: 15vh;
+}
+.binguida.tanti ~ * {
+  margin-top: -0.6rem;
+}
+.binguida.tanti ~ .bindue {
+  width: 100%;
+}
+.bindue {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+  width: min(100%, 76rem);
+}
+.binteam {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--card);
+  border-top: 0.5rem solid #d9352b;
+}
+.binteam.l1 {
+  border-color: #1f62e0;
+}
+.binteam h3 {
+  margin: 0 0 0.7rem;
+  text-align: center;
+}
+.binteam .cap {
+  margin-left: 0.5rem;
+}
+@media (max-width: 999px) {
+  .binari {
+    --h: 15.5rem;
+  }
+  .bintop {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .binfase {
+    flex-basis: 100%;
+    order: 3;
+    font-size: 1.3rem;
+  }
+  .binposti {
+    height: auto;
+    min-height: var(--h);
+  }
+  .binfig {
+    width: 3.6rem;
+    height: 5rem;
+  }
+  .bincart b {
+    font-size: 0.9rem;
+  }
+  .bincart small {
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .binari * {
+    animation: none !important;
+  }
+}

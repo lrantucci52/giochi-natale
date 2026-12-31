@@ -645,8 +645,7 @@ G.ovvia = {
         ...(decide ? {} : { lib: 1 }),
       };
     }
-    if (sfida && !d.tur && d.sf[sq] === id)
-      return Buzzer.tel(R, id, { t: 'Sfidi tu: premi prima degli altri', w: q.t });
+    if (sfida && !d.tur && d.sf[sq] === id) return Buzzer.tel(R, id, { t: 'Sfidi tu: premi prima degli altri', w: q.t });
     if (R.s === 'scegli') {
       const s = d.sf[d.vin],
         x = tel(s) ? s : capo(d.vin);

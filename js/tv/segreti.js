@@ -106,6 +106,7 @@ const inPrestito = id => {
   if (!R || R.s === 'prima' || R.s === 'fine') return false;
   if (typeof R.passa === 'string') return ospite(R) === id && R.passa !== id && !R.vis?.[R.passa];
   if (R.passa) return R.s === 'gioco' && R.passa.su === id && !!R.passa.ok; // js/tv/tavolo.js
+  if (R.g === 'binari') return binPrestato(R, id);
   if (R.g === 'chi') return R.s === 'segreti' && R.pren?.su === id && !!R.pren.st;
   if (R.g === 'disegna') return R.pre === id && !!R.pronto && !tel(R.ps[0]) && R.s !== 'ris';
   return G[R.g].parola === 1 && R.pre === id && (R.s === 1 || R.s === 2) && G[R.g].porta(R)?.presta === id;
@@ -160,6 +161,7 @@ const custodito = id => {
   if (!R || ['prima', 'set', 'fine'].includes(R.s)) return false;
   if (R.g === 'disegna') return R.s !== 'ris' && R.ps[0] === id;
   if (R.g === 'ovvia') return R.pres === id; // la lista delle risposte
+  if (R.g === 'binari') return binAdesso(R) && binDi(R, id) >= 0; // le carte in mano
   if (R.g === 'sintonia') return R.s > 0 && R.s < 6 && R.ps[0] === id; // sa dov’è il bersaglio
   if (G[R.g].parola === 1) return R.s < 3 && R.ps.slice(0, R.g === 'intesa' ? 2 : 1).includes(id);
   if (!(G[R.g].segreto || G[R.g].parola === 'carte' || ['chi', 'navale'].includes(R.g))) return false;

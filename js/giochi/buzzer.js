@@ -80,18 +80,18 @@ G.buzzer = {
   init: R => {
     const a = Comando.admin();
     Object.assign(R, { q: 0, pt: {}, pres: null });
-    if (!R.capi && S.buz.m !== 'tutti')
-      R.pres = S.buz.m === 'fisso' && here().some(p => p.id === a) ? a : fair('buzzer', here());
+    if (!R.capi && S.buz.m !== 'tutti') R.pres = S.buz.m === 'fisso' && here().some(p => p.id === a) ? a : fair('buzzer', here());
     here().forEach(p => p.id !== R.pres && segnaP(R, p.id, 0));
     buzNuova(R);
   },
   view: R => {
     if (R.s === 'fine') return garaFine(R);
-    if (R.cambio)
-      return `${big('Chi fa le domande?', 'l')}${pick(here(), 'buzCc', [R.pres])}${btn('buzC', 'Lascia così', 'sm')}`;
+    if (R.cambio) return `${big('Chi fa le domande?', 'l')}${pick(here(), 'buzCc', [R.pres])}${btn('buzC', 'Lascia così', 'sm')}`;
     const x = Buzzer.ora(R),
       z = R.bz,
-      chi = R.pres ? `<div class="bzchi"><span class="mu">Domanda ${R.q}, la fa</span>${tag(R.pres)}</div>` : mid(`Domanda ${R.q}`, 'mu'),
+      chi = R.pres
+        ? `<div class="bzchi"><span class="mu">Domanda ${R.q}, la fa</span>${tag(R.pres)}</div>`
+        : mid(`Domanda ${R.q}`, 'mu'),
       piu = altro(
         R.pres && R.s === 'gioca' ? btn('buzC', 'Cambia chi fa le domande', 'sm') : '',
         ripBtn(),
@@ -104,7 +104,11 @@ G.buzzer = {
       return `${chi}<div class="bzprimo">${volto(x.id)}${mid(z.i ? 'Adesso tocca a te!' : 'Hai premuto per primo: rispondi!')}</div>${Buzzer.fila(R)}${row(btn('buzG', 'Giusta', 'ok', 1), btn('buzG', poi ? `Sbagliata, tocca a ${N(poi.id)}` : 'Sbagliata', '', 0), piu)}`;
     }
     return `${chi}${big(z.L.length ? 'Chi la sa? Premete!' : 'Chi la sa preme!')}<div class="bzscena ${z.st === 'racc' ? 'giu' : ''} ${Buzzer.senza(R).length > 7 || z.L.length ? 'bassa' : ''}" aria-hidden="true">${figura('buzzer')}</div>${
-      z.L.length ? Buzzer.fila(R) : R.q === 1 ? mid(R.pres ? `${N(R.pres)}, fai una domanda a voce` : 'Fate una domanda a voce', 'mu') : ''
+      z.L.length
+        ? Buzzer.fila(R)
+        : R.q === 1
+          ? mid(R.pres ? `${N(R.pres)}, fai una domanda a voce` : 'Fate una domanda a voce', 'mu')
+          : ''
     }${Buzzer.nomi(R)}${row(btn('buzS', 'Nessuno la sa, un’altra', 'sm'), piu)}`;
   },
   tel: (R, id) => {
@@ -117,7 +121,9 @@ G.buzzer = {
         v: 'attesa',
         t: R.vince === id ? 'Punto tuo!' : `Punto a ${name(R.vince)}`,
         s: id === R.pres ? 'Quando sei pronto, un’altra domanda.' : miaPosizione(R, id),
-        ...(g && !admin && Comando.admin() !== id ? { k: `${R.bz.k}ok`, lib: 1, b: [['buzN', '', 'Prossima domanda', 'pri']] } : {}),
+        ...(g && !admin && Comando.admin() !== id
+          ? { k: `${R.bz.k}ok`, lib: 1, b: [['buzN', '', 'Prossima domanda', 'pri']] }
+          : {}),
       };
     const giudizi = [
       ['buzG', 1, 'Giusta', 'ok'],
@@ -139,8 +145,7 @@ G.buzzer = {
     });
   },
   // senza TV: l'ordine con i tempi. I punti li aggiunge js/tv/tavola.js
-  tavola: R =>
-    R.s === 'fine' || R.cambio ? null : Buzzer.tavola(R),
+  tavola: R => (R.s === 'fine' || R.cambio ? null : Buzzer.tavola(R)),
   fa: R => R.s === 'gioca' && Buzzer.ora(R) && 'dice se è giusta',
   uscito: (R, via) => {
     if (R.s === 'fine') return;
