@@ -28,8 +28,9 @@ class Tel {
     // quanto dura il tocco lo decide un computer carico: se passa il mezzo secondo per il browser è una pressione lunga, non un tocco. Si vede qui
     await insisti(() => this.js(`(()=>{window.ev=[];for(const x of['pointerdown','pointerup','pointercancel','contextmenu','click','submit'])addEventListener(x,e=>ev.push(x+'@'+Math.round(performance.now())),true);new MutationObserver(()=>ev.push('ridisegna@'+Math.round(performance.now()))).observe(document.querySelector('#m'),{childList:true})})()`));
     for (let k = 0; ; k++) {
-      await this.tocca('', 'form .btn');
-      if (k > 2 || (await fino(() => this.js(`!document.querySelector('#nome')||!!schermo?.me||null`), 4000))) break;
+      // su un iPhone lento il nome può essere arrivato mentre si aspettava
+      try { await this.tocca('', 'form .btn', k ? 8000 : 20000); } catch (e) { if (await this.js(`!document.querySelector('#nome')||null`)) break; throw e; }
+      if (k > 2 || (await fino(() => this.js(`!document.querySelector('#nome')||!!schermo?.me||null`), 15000))) break;
       log(this.nome, 'il tocco non è arrivato, lo ripete:', await this.js(`ev.join(' ')`).catch(() => '?'));
     }
     await this.tocca('', '.edav .pri', 90000);

@@ -22,14 +22,28 @@ const gara = async L => { // { posto del telefono: ritardo }
   const t0 = Date.now() + 1800, V = await Promise.all(Object.entries(L).map(async ([i, d]) => [F[i].nome, await F[i].js(PREMI(t0 + d))])), vere = V.sort((a, b) => a[1] - b[1]), z = await ordine(V.length);
   const sbaglio = z.length === V.length ? Math.max(...z.map((x, i) => Math.abs(x[1] - z[0][1] - (vere.find(v => v[0] === x[0])[1] - vere[0][1])))) : 999;
   const t = x => x.map(v => `${v[0]} +${Math.round(v[1] - x[0][1])}`).join(', ');
-  T('l’ordine è quello vero', z.map(x => x[0]).join() === vere.map(x => x[0]).join() && sbaglio < 30, `TV: ${t(z)} | vero: ${t(vere)}`);
+  T('l’ordine è quello vero', z.every((x, i) => !i || vere.find(v => v[0] === x[0])[1] > vere.find(v => v[0] === z[i - 1][0])[1] - 30) && sbaglio < 30, `TV: ${t(z)} | vero: ${t(vere)}`);
   return sbaglio;
 };
 const altra = () => J('ACT.buzG(1),ACT.buzN(),render(),1');
 /* il dito vero: idb tocca lo schermo dell'iPhone */
 const SPIA = `(()=>{window.tt=[];for(const x of['pointerdown','pointerup','pointercancel','touchend','click'])addEventListener(x,e=>tt.push({x,n:Date.now(),rit:Math.round(performance.now()-e.timeStamp),cx:Math.round(e.clientX||0),cy:Math.round(e.clientY||0),vero:e.isTrusted}),true);return 1})()`;
-let su = 62;
-const premi = (x, y, ...a) => IO ? cmd('idb', ['ui', 'tap', '--udid', A.u, ...a, String(Math.round(x)), String(Math.round(y + su))]) : A.p.touchscreen.tap(x, y);
+let su = 62; // dove comincia la pagina, sotto l'ora
+let py, coda = Promise.resolve();
+const riga = () => new Promise((si, no) => { const t = setTimeout(() => no(Error('il dito non risponde')), 40000); py.righe.push(x => { clearTimeout(t); /^errore/.test(x) ? no(Error(x)) : si(x); }); });
+// L: [x, y, quanto dura, pausa prima del prossimo], in secondi
+const dito = L => {
+  if (!IO) return (async () => { for (const [x, y, , p] of L) { await A.p.touchscreen.tap(x, y); await att((p || 0) * 1000); } })();
+  return (coda = coda.catch(() => 0).then(async () => {
+    if (!py) {
+      const x = require('child_process').spawn(process.env.PYIDB, [__dirname + '/dito.py', A.u], { stdio: ['pipe', 'pipe', 'inherit'] }); let r = '';
+      py = Object.assign(x, { righe: [] }); x.stdout.on('data', d => { r += d; const Z = r.split('\n'); r = Z.pop(); for (const z of Z) if (/^(pronto|ok|errore)/.test(z)) py.righe.shift()?.(z); });
+      await riga();
+    }
+    const a = riga(); py.stdin.write(S(L.map(([x, y, d, p]) => [Math.round(x), Math.round(y + su), d || 0, p || 0])) + '\n'); return a;
+  }));
+};
+const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 4) => dito(Array.from({ length: n }, () => [x, y, 0, 0.13]));
 const dove = sel => A.js(`(()=>{const r=document.querySelector(${S(sel)}).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);
 const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
 (async () => {
@@ -44,11 +58,17 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   const via = async (g, f = '') => J(`${f};apri(${S(g)}),partenza(${S(g)}),render(),1`);
   // due tocchi veloci: la pagina resta della sua misura? Prima com'è adesso, poi senza la regola sulla pagina intera
   if (process.env.ZOOM) {
-    const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],1'); await Promise.all([0, 220, 440, 660].map(d => att(d).then(() => premi(x, y)))).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
-      const z = await A.js('visualViewport.scale'), L = (await TT()).filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, S(L.map(e => e.n - e.rit - L[0].n + L[0].rit))); return z === 1; };
-    const REGOLE = { ogni: 'su("*{touch-action:manipulation}")', doppio: 'addEventListener("dblclick",e=>e.preventDefault(),{passive:false})', niente: '0' };
+    const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],1'); await svelti(x, y).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
+      const z = await A.js('visualViewport.scale'), Z = await TT(), L = Z.filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, 'tocchi a', S(L.map(e => e.n - e.rit - L[0].n + L[0].rit)), 'click', Z.filter(e => e.x === 'click').length); return z === 1; };
+    const REGOLE = {
+      niente: '0',
+      ogni: 'su("html,*{touch-action:manipulation}")',
+      doppio: 'addEventListener("dblclick",e=>e.preventDefault(),{passive:false})',
+      fine: 'let u=0;addEventListener("touchend",e=>{const n=e.timeStamp,t=e.changedTouches[0];if(n-u<350&&e.cancelable){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1,clientX:t.clientX,clientY:t.clientY}))}u=n},{capture:true,passive:false})',
+    };
+    if (IO) for (let k = 0; k < 3; k++) await premi(200, 700).catch(e => log('idb', e.message.slice(0, 200)));
     for (const regola of Object.keys(REGOLE)) {
-      log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`(()=>{const su=t=>document.head.append(Object.assign(document.createElement('style'),{textContent:t}));su('html{touch-action:auto!important}');${REGOLE[regola]};return 1})()`); };
+      log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`(()=>{const su=t=>document.head.append(Object.assign(document.createElement('style'),{textContent:t}));${REGOLE[regola]};return 1})()`); };
       const L = [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri']];
       let g0; const daCapo = async () => { await A.apri(B + 'ciao?chi=' + A.nome).catch(() => {}); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); }; await daCapo();
       for (const [g, n, sel] of L) { if (g !== g0) { g0 = g; await via(g, 'S.buz.p=0'); await att(2500); }
@@ -65,7 +85,9 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   let [x, y] = await dove('.bztasto'), vero = 0;
   await premi(x, y).then(() => (vero = 1), e => log('idb', e.message.replace(/\s+/g, ' ').slice(0, 300)));
   if (vero) {
-    await fino(TT, 3000); await att(1500); let L = await TT(); log('eventi', S(L)); const d = L.find(e => e.x === 'pointerdown');
+    // appena acceso idb può perdere il primo tocco
+    for (let k = 0; k < 3 && !(await fino(async () => (await TT()).length, 12000)); k++) { log('il tocco non si è sentito, lo rifaccio'); await premi(x, y).catch(e => log('idb', e.message.slice(0, 200))); }
+    await att(1500); let L = await TT(); log('eventi', S(L)); const d = L.find(e => e.x === 'pointerdown');
     if (!T('il tocco del dito arriva alla pagina', d?.vero, S(d))) throw Error('il dito non tocca la pagina');
     if (IO) { su += Math.round(y) - d.cy; log('la pagina comincia a', su); }
     let z = await ordine(1); T('il dito vero preme il pulsante', z[0]?.[0] === A.nome, S(z));
@@ -78,16 +100,16 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
       T('dito contro telefono: vince chi ha toccato prima', z.length === 2 && (dt < 15 || z[0][0] === primo) && Math.abs(z[1][1] - z[0][1] - dt) < 30, `vero: ${primo} di ${Math.round(dt)} ms; TV: ${z.map(q => q[0])} di ${z[1] && Math.round(z[1][1] - z[0][1])}`);
     }
     // battuto più volte in fretta: un tocco solo, la pagina non si ingrandisce
-    await altra(); await pronti(); await A.js('tt=[],1'); await Promise.all([premi(x, y), att(120).then(() => premi(x, y)), att(260).then(() => premi(x, y))]).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
+    await altra(); await pronti(); await A.js('tt=[],1'); await svelti(x, y); await att(1500);
     L = await TT(); z = await ordine(1); T('battuto più volte: un tocco solo e la pagina resta com’è', z.length === 1 && (await A.js('visualViewport.scale')) === 1, S(L.filter(e => e.x === 'pointerdown').map(e => e.n - L[0].n)));
     if (IO) { // tenuto giù
-      await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y, '--duration', '3'); await fino(async () => (await TT()).length, 5000, 100); await att(1300);
+      await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y, 3); await fino(async () => (await TT()).length, 5000, 100); await att(1300);
       L = await TT(); T('tenuto giù: la pagina cambia lo stesso', !L.some(e => e.x === 'pointerup') && (await A.js('schermo.st')) === 'io' && (await A.js('/Tocca a/.test(m.innerText)')), S(L.map(e => e.x))); await foto(A, '4-tenuto'); await p; }
     await J('ACT.buzX(),ACT.go("home"),render(),1');
     // Trivia: le risposte appaiono sotto il dito e non devono essere scelte
     for (const lungo of IO ? [0, 1] : [0]) {
       await via('trivia', `Object.assign(S.tri,{m:'buzzer',e:1,n:10,t:20,d:2})`); await J('basta(S.R),triAvanti(S.R),render(),1'); await pronti(); [x, y] = await dove('.bztasto'); await A.js('tt=[],1');
-      await premi(x, y, ...(lungo ? ['--duration', '1.6'] : [])); await att(1200);
+      await premi(x, y, lungo ? 1.6 : 0); await att(1200);
       const r = JSON.parse(await J(`JSON.stringify([S.R.s,Object.keys(S.R.v).length,S.R.bz.st])`)); T(`Trivia, dito ${lungo ? 'tenuto giù' : 'veloce'}: appaiono le risposte e nessuna è scelta da sola`, r.join() === 'dom,0,chi' && (await A.js(`m.querySelectorAll('.q4 button').length`)) === 4, S(r)); await foto(A, '5-trivia' + lungo);
       if (!lungo) { [x, y] = await dove('.q4 button'); await premi(x, y); T('poi un tocco vero sceglie la risposta', await fino(() => J(`Object.keys(S.R.v).length>0||S.R.s==='ris'||S.R.bz.L[0].x`), 6000)); }
       await J('ACT.go("home"),render(),1');

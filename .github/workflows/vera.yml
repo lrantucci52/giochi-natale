@@ -54,4 +54,5 @@ jobs:
           SERVER: wss://giochidinatale.lrantucci52.workers.dev/mqtt/,wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt
           MINUTI: 20
         run: |
+          export PYIDB=$(head -1 $(which idb) | cut -c3-); echo $PYIDB
           [ ${{ matrix.ruolo }} = zoom ] && ZOOM=solo node buzz.js tv io:$A || { [ ${{ matrix.ruolo }} != zoom ] && node buzz.js ${{ matrix.ruolo }} io:$A; }

@@ -1,7 +1,7 @@
 // Il buzzer (js/tv/buzzer.js, js/telefono/buzzer.js): chi preme per primo vince anche con la rete lenta e l'orologio sbagliato; coda,
 // tocchi doppi e in ritardo, chi non ha il telefono, chi va via, capitani. Poi i giochi che lo usano: Buzzer, Trivia, Quanto mi conosci?,
 // Jeopardy, La più ovvia, Emoji, L'intesa vincente. I risultati attesi vengono dalle regole scritte, non dal codice.
-// node tests/buzzer.js [parte,parte]   parti: ordine buzzer pausa trivia dito conosci altri intesa due solo misure
+// node tests/buzzer.js [parte,parte]   parti: ordine sveglia buzzer pausa trivia dito conosci altri intesa due solo misure
 const L = require('./lib'),
   OUT = (process.env.OUT || __dirname + '/out') + '/',
   SOLO = process.argv[2]?.split(','),
@@ -157,6 +157,23 @@ const adesso = () => performance.timeOrigin + performance.now();
       return [n, S.R.bz.L.length];
     }, id);
     T('due tocchi valgono uno, e un tocco del giro prima non conta', doppi[0] === doppi[1], doppi);
+    await J(() => (ACT.buzX(), ACT.go('home'), render()));
+  }
+
+  if (parte('sveglia')) {
+    // lo schermo si riaccende e per un attimo i messaggi arrivano tardi, ma solo in un verso: l'ora non deve restare sbagliata
+    await via('buzzer');
+    await pronti(['Ada']);
+    const sbaglia = () => tt.Ada.evaluate(() => Buz.off() + performance.now() - Date.now());
+    await tt.Ada.evaluate(() => {
+      const vera = Buz.orologio,
+        fino = performance.now() + 1500;
+      Buz.orologio = x => (performance.now() < fino ? setTimeout(vera, 700, x) : vera(x));
+      Buz.azzera();
+    });
+    await L.att(4500);
+    const x = await sbaglia();
+    T('schermo riacceso con la rete lenta: dopo quattro secondi l’ora è giusta', Math.abs(x) < 30, x);
     await J(() => (ACT.buzX(), ACT.go('home'), render()));
   }
 
