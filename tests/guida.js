@@ -147,7 +147,7 @@ const MOMENTI = {
     [
       `R.s==='tira'&&R.fr.length===1&&R.fr[0].p>15&&R.giro>1`,
       `schermo.v==='frecce'&&schermo.f==='tira'&&schermo.fr.length===1`,
-      `Tiro.passo=()=>{};Object.assign(Lancio.t,{f:1,x:4,p:0.745,visti:[]});Lancio.mostra();Lancio.scrivi()`,
+      `const q=Tiro.passo;Tiro.passo=()=>{};const z=setInterval(Lancio.dillo,25);setTimeout(()=>(clearInterval(z),(Tiro.passo=q)),6000);Object.assign(Lancio.t,{f:1,x:4,p:0.745,visti:[]});Lancio.mostra();Lancio.scrivi()`,
     ],
     [`R.s==='turno'&&R.fr.every(d=>d.n)&&R.fr.some(d=>d.m===3)`, null],
   ],

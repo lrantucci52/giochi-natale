@@ -239,6 +239,7 @@ const Bersaglio = (() => {
     return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
   };
   const freccia = (c, { punta, coda, rulla = 0.6, col = '#e3262e' }, vista) => {
+    if (col === '#7a6a58') col = '#a8551c'; // il marrone degli avatar, più acceso: sul bersaglio si perdeva
     const su = Math.abs(coda[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0],
       u = unita(croce(su, coda)),
       v = croce(coda, u),

@@ -9,7 +9,7 @@ const Lancio = {
     const L = Lancio,
       e = (L.e = el('div', { class: 'fregioco' }));
     e.innerHTML =
-      '<div class="frebordo"><canvas></canvas><canvas></canvas><i class="freriga vert" hidden></i><canvas class="fremano" hidden></canvas></div>';
+      '<div class="frebordo"><canvas></canvas><canvas class="fresopra"></canvas><i class="freriga vert" hidden></i><canvas class="fremano" hidden></canvas></div>';
     L.bordo = e.firstChild;
     [L.bers, L.sopra, L.mano] = e.querySelectorAll('canvas');
     L.riga = e.querySelector('.freriga');
@@ -39,7 +39,7 @@ const Lancio = {
     L.lato = w;
     const px = Math.min(3, devicePixelRatio || 1);
     Bersaglio.dipingi(L.bers, Math.round(w * px));
-    L.sopra.width = L.sopra.height = Math.round(w * px);
+    L.sopra.width = L.sopra.height = Math.round(w * px * 1.24); // la coda di quelle in alto esce dal bersaglio
     L.piantate();
     L.mostra();
   },
@@ -51,7 +51,7 @@ const Lancio = {
     const L = Lancio,
       c = L.sopra.getContext('2d'),
       W = L.sopra.width,
-      s = W / 456,
+      s = W / 1.24 / 456,
       F = (schermo?.fr || []).slice(0, quante).map(([x, y]) => Bersaglio.posizione(x, y));
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, W, W);
