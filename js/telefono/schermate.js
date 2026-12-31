@@ -284,8 +284,10 @@ const V = {
           modifica = false;
           const o = { t: 'nome', v, b: !!bozza.beve };
           bozza = {};
-          if (!host) {
+          // chi entra vede subito che è partito, e il nome si ripete finché non lo si vede arrivato: un messaggio può perdersi
+          if (!s.me) {
             prenota = o;
+            if (host) manda(o);
             m.className = 'c';
             m.replaceChildren(
               el('h1', {}, `Ciao ${v.trim()}!`),

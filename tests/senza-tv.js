@@ -11,7 +11,9 @@ const T = (n, c, x = '') => {
   } else note('FALLITO', `${n} ${x}`);
   return c;
 };
-const parti = (process.env.PARTI || 'partita,correggi,ricarica,chiuso,doppio,dorme,rete,segreti,nascosto,due,profili').split(',');
+const parti = (process.env.PARTI || 'partita,correggi,nome,ricarica,chiuso,doppio,dorme,rete,segreti,nascosto,due,profili').split(
+  ',',
+);
 (async () => {
   const b = await L.chromium.launch();
   // un telefono: per il primo cod è vuoto, e la serata la comincia lui
@@ -131,6 +133,31 @@ const parti = (process.env.PARTI || 'partita,correggi,ricarica,chiuso,doppio,dor
       await S(A, () => !Comando.tasti(S.people[1].id).some(e => Comando.SOLI.si.includes(e.dataset.a))),
     );
     await chiudi(F);
+  }
+  // il telefono di chi comanda è lento e non risponde per un pezzo: il nome si riprova da solo, e chi entra vede che è partito
+  if (parti.includes('nome')) {
+    const A = await telefono('', NOMI[0]),
+      cod = await A.evaluate(() => codice),
+      c = await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true }),
+      B = await c.newPage();
+    B.on('pageerror', e => note('TEL nome', e.stack));
+    await B.goto(`${L.B}t.html?solo&${L.Q.slice(1)}#${cod}`);
+    await fino(() => B.evaluate(() => !!host && !!schermo));
+    await B.evaluate(() => {
+      const f = rete.manda;
+      rete.manda = (dove, o) => o.b || f(dove, o);
+      setTimeout(() => (rete.manda = f), 15000);
+    });
+    await B.fill('#nome', 'Bea');
+    await B.click('form .btn');
+    T('chi entra vede subito che il nome è partito', await fino(async () => /Ciao Bea!/.test(await testo(B)), 1500));
+    T(
+      'e se nessuno risponde per un pezzo si riprova da soli',
+      await fino(() => B.evaluate(() => schermo?.me?.n === 'Bea'), 25000),
+    );
+    T('una volta sola', await S(A, () => S.people.filter(p => p.name === 'Bea').length === 1));
+    await B.click('.edav .pri');
+    await chiudi([A, B]);
   }
   if (parti.includes('partita')) {
     const A = await telefono('', NOMI[0]);

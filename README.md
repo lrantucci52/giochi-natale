@@ -210,7 +210,7 @@ node tests/velocita.js                       tempi di apertura e di disegno su c
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/riporta.js · fuori-rete.js        la serata su un altro schermo; la TV senza rete
 node tests/senza-tv.js                       la serata senza TV: partita intera, telefono spento, ricaricato, nascosto, senza rete, segreti delle copie
-                                             (PARTI=partita,correggi,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili); senza-tv-safari.js con il motore di Safari
+                                             (PARTI=partita,correggi,nome,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili); senza-tv-safari.js con il motore di Safari
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono
