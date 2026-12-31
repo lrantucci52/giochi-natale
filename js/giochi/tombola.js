@@ -5,7 +5,7 @@ const PASSI = [2, 3, 4, 5, 15, 15]; // quanti numeri servono, premio per premio:
 const cartella = () => {
   for (;;) {
     const quanti = Array(9).fill(1);
-    for (let r = 6; r;) {
+    for (let r = 6; r; ) {
       const c = rnd(9);
       if (quanti[c] < 3) {
         quanti[c]++;
@@ -233,6 +233,22 @@ G.tombola = {
       ora: R.s === 'vinto' && R.sel.includes(id) ? tomNomi()[R.liv] : '',
       m: tomTiManca(tomMancano(R, id)),
     };
+  },
+  tavola: R => {
+    if (R.s === 'vinto')
+      return R.sel.length
+        ? [
+            ['h', `${tomNomi()[R.liv]} per ${names(R.sel)}`],
+            ...(tomPremio(R, R.liv)
+              ? [['p', euro(cent(tomPremio(R, R.liv) / R.sel.length)) + (R.sel.length > 1 ? ' a testa' : '')]]
+              : []),
+          ]
+        : [['h', `Chi ha fatto ${tomNomi()[R.liv].toLowerCase()}?`]];
+    if (R.s !== 'gioco') return null;
+    const n = R.u.at(-1);
+    return n
+      ? [['p', SMORFIA[n]], ...(R.u.length > 1 ? [['m', `Prima: ${R.u.slice(-5, -1).reverse().join(', ')}`]] : [])]
+      : [['p', 'Pronti con le cartelle?']];
   },
   uscito: () => {},
   end: R => tomEstrai(R),
