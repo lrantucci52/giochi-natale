@@ -438,6 +438,13 @@ G.sintonia = {
       5: sinAltri(R).some(t => !R.lr[t.id]) ? 'sceglie il lato' : 'scopre il bersaglio',
     })[R.s],
   inTanti: R => ({ 3: 'Spostate la lancetta', 4: 'Potete ancora ripensarci', 5: 'Le altre squadre scelgono' })[R.s],
+  // senza TV: il quadrante per tutti, il bersaglio solo quando è scoperto
+  tavola: R => {
+    if (R.s < 3 || R.s === 9) return null;
+    const x = TESTI.sintonia[R.i],
+      L = Tavola.leggi().filter(r => !(r[0] === 'voci' && r[1].includes(x.a)));
+    return [['quadrante', R.lan, x.a, x.b, sinK(R), R.s < 6 ? null : { t: R.t, w: R.w, ins: R.ins, vale: sinPresi(R) }], ...L];
+  },
   view: R => {
     const a = N(R.ps[0]),
       sq = R.ins ? '' : `la squadra <b>${N(R.team)}</b>`,

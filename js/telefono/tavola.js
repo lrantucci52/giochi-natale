@@ -45,7 +45,7 @@ const Tavola = {
             F.length ? el('span', { class: 'tbmazzo' }, ...F.slice(0, 3).map(x => av(...x))) : null,
             el('span', {}, ...Tavola.frase(t)),
             el('b', {}, v),
-            n(v) ? el('i', { style: `width:${Math.round((n(v) / max) * 100)}%` }) : null,
+            n(v) && !v.includes('º') ? el('i', { style: `width:${Math.round((n(v) / max) * 100)}%` }) : null,
           ),
         ),
       );
@@ -176,6 +176,37 @@ const Tavola = {
         ...L.map(([x, y]) => el('i', { style: `left:${50 + (x / 456) * 100}%;top:${50 - (y / 456) * 100}%` })),
       );
     },
+    quadrante: (p, a, b, k, x) => {
+      Viva.puntata(k, p);
+      const e = (Viva.q.e = el('div', { class: 'tbquad' }));
+      e.innerHTML = Quadrante.svg({ n: x ? p : Viva.ago.x, ...x });
+      return el('section', { class: 'tbsint' }, e, el('p', {}, el('b', {}, a), el('b', {}, b)));
+    },
+    rulli: L =>
+      el(
+        'section',
+        { class: 'tbrulli' },
+        ...L.map(s => {
+          const e = el('div', { class: s < 0 ? 'gira' : '' });
+          e.innerHTML = s < 0 ? Slot.SIMBOLI.map((_, k) => Slot.figura(k)).join('') : Slot.figura(s);
+          return e;
+        }),
+      ),
+    gare: L =>
+      el(
+        'section',
+        { class: 'tb tbgare' },
+        ...L.map(([a, ca, b, cb, r, F]) =>
+          el(
+            'div',
+            {},
+            el('span', { style: `--h:${ca}` }, a),
+            el('b', {}, r.join(' - ')),
+            el('span', { style: `--h:${cb}` }, b),
+            F.length ? el('span', { class: 'tbmazzo' }, ...F.slice(0, 6).map(x => av(...x))) : null,
+          ),
+        ),
+      ),
     tela: k => Viva.vediTela(k),
     corsa: L => {
       requestAnimationFrame(Viva.muovi);

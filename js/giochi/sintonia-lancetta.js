@@ -84,6 +84,7 @@ const Lancetta = {
         if (S.R !== R || !Lancetta.ora()) return;
         const l = [sinK(R), R.lan, Lancetta.chi, Date.now()];
         for (const p of L) if (P(p.id)?.tel) Tel.nota(p.tel, { l });
+        Viva.manda('lancetta', l.slice(0, 2), 0);
       },
       L.length > 6 ? 400 : 180,
     );

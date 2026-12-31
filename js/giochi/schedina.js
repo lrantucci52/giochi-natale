@@ -366,6 +366,24 @@ G.schedina = {
         : ''
     }${row(btn('schA', ultima ? 'La classifica' : 'Prossima giornata', 'pri'), ultima ? '' : altro(btn('schX', 'Finiamo qui', 'sm')))}</div><div class="schdx n${R.m.length} ${schTante(R) ? 'tante' : ''}">${schede}</div></div>`;
   },
+  // senza TV: tutte le partite con chi ci ha puntato, e chi vincerebbe adesso
+  tavola: R => {
+    if (R.s !== 'gioca' && R.s !== 'esito') return R.s === 'punta' ? [] : null;
+    const v = schVincenti(R),
+      fine = R.s === 'esito',
+      b = fine && schBeve(R);
+    return [
+      ...(fine ? [['t', v.length ? `${v.length > 1 ? 'Vincono' : 'Vince'} ${names(v)}` : 'Questa volta non vince nessuno']] : []),
+      ['gare', R.m.map((m, k) => [m.c, m.cc[0], m.o, m.cc[1], schPunteggio(R, k), volti(schGioca(R).filter(i => R.gio[i][k]))])],
+      ...(v.length
+        ? [
+            ['h', fine ? 'Schedine vincenti' : 'Se finisse adesso'],
+            ['righe', v.map(i => [Tavola.faccia(i), punti(Sch.vince(schQuota(R, i)))])],
+          ]
+        : []),
+      ...(b && b.chi.length ? [['p', `\u0002${names(b.chi)}\u0003 ${b.t}`]] : []),
+    ];
+  },
   chiuso: (R, b) => {
     R.gio = b.v;
     R.m.forEach(m => (m.ris = schRisultato(m.l)));

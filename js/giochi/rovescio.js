@@ -99,6 +99,34 @@ G.rovescio = {
         : ''
     }${btn('rovA', rovDopo({ ...R, pt: { ...R.pt, [R.chi]: 0 } }) ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
+  // senza TV: quante di fila, e l'ultima risposta
+  tavola: R => {
+    if (R.s === 9) return null;
+    if (R.s < 2) return [['m', `Legge \u0002${name(R.ps[0])}\u0003`]];
+    const fila = ['passi', R.L.map((_, i) => (i < (R.s === 3 ? R.top : R.k) ? 'si' : ''))];
+    if (R.s === 3)
+      return [
+        fila,
+        [
+          'p',
+          R.top === R.L.length
+            ? `Tutte in ${oreT(R.topT)}!`
+            : R.giu.length
+              ? `${R.giu.length === 1 ? 'Una volta' : `${R.giu.length} volte`} da capo`
+              : 'Mai una risposta giusta',
+        ],
+        ...(R.giu.length
+          ? [['esiti', [...new Set(R.giu)].slice(0, 4).map(i => [TESTI.rovescio[R.L[i]].t, TESTI.rovescio[R.L[i]].c, 0])]]
+          : []),
+      ];
+    const x = R.ult && TESTI.rovescio[R.L[R.ult.i]],
+      giu = R.ult?.e === 'si';
+    return [
+      ['p', `\u0002${R.k}\u0003 di fila su ${R.L.length}`],
+      fila,
+      ...(x ? [['esiti', [[x.t, giu ? `${x.c}. Giusta: si riparte!` : x.x, giu ? 0 : 1]]]] : []),
+    ];
+  },
   tel: (R, id) => {
     if (R.s > 2) return R.s === 9 ? null : attendi(`${name(R.chi)}: ${R.top} di fila`, `Ne servivano ${R.L.length}.`);
     const f = rovPorta(R);

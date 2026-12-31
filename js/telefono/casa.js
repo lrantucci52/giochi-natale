@@ -81,6 +81,7 @@ self.ospite = Casa; // lo chiama anche la pagina di una persona, dal suo riquadr
 const SENZA_TV = [
   [/Guarda la TV e urla/g, 'Guarda il disegno e urla'],
   [/(,| e|^|\s)\s*(Poi )?guarda(te)? la TV\.?/gi, ''],
+  [/: sulla TV si muove con te/g, ': la vedono muoversi tutti'],
   // dove si guarda: è già qui
   [/(^|\s)(Le risposte|I turni|I voti|I risultati|Le frasi da leggere e i tasti|Il tempo|Sono) (è |sono )?sulla TV\./g, ''],
   [/ (qui e|o|e) sulla TV/g, (_, x) => (x[0] === 'q' ? ' qui' : '')],

@@ -357,6 +357,15 @@ G.slot = {
       conti ? graduatoria(R, 8, vinti) : Slot.SIMBOLI.map((_, s) => slotRiga(R, s)).join('')
     }${conti ? '' : '<p class="mid mu">Una volta sola: riprendi la puntata</p>'}</div></div>`;
   },
+  // senza TV: i rulli. Finché girano non si manda niente: quelli fermi si vedono quando si sono fermati tutti e due
+  tavola: R => {
+    if (R.s === 'fine') return null;
+    const titolo = ['t', Tavola.puro(slotTitolo(R))],
+      fermi = { terzo: 2, ferma: 2, esito: 3 }[R.s] || 0;
+    if (R.s === 'punta' || R.s === 'conta') return [titolo];
+    if (R.s === 'leva') return [titolo];
+    return [['rulli', [0, 1, 2].map(r => (r < fermi ? slotCasella(r, R.f[r]) : -1))], titolo];
+  },
   chiuso: (R, b) => {
     if (b.type === 'slot') {
       R.gio = b.v;

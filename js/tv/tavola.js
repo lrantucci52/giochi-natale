@@ -23,6 +23,9 @@
      ['corsa', [[nome, colore, numero, facce], …]]  la corsa dei cavalli, dal vivo
      ['pista', caselle, [[posto, faccia o nome, colore, 1 se tocca a lui, nota], …]]  il percorso dell'oca
      ['bersaglio', [[x, y], …]] le freccette piantate in questo turno
+     ['quadrante', dov'è la lancetta, sinistra, destra, turno, { t, w, ins, vale } il bersaglio, solo quando è scoperto]  Sintonia
+     ['rulli', [simbolo o -1 se gira, …]]   la slot
+     ['gare', [[casa, colore, fuori, colore, punteggio, facce di chi ci ha puntato], …]]  le partite della schedina
      ['facce', [[nome, disegno, tipo, 1 se escluso], …]]  la scacchiera di Indovina chi
      ['voci', [testo, …]]       un elenco
      ['esiti', [[testo, sotto, 1 giusta 0 sbagliata], …]]
@@ -38,6 +41,12 @@ const Tavola = {
   serata() {
     const L = presenti().sort((a, b) => b.pts - a.pts);
     return L.some(p => p.pts) ? L.map(p => Tavola.riga(1 + L.filter(x => x.pts > p.pts).length, p.id, p.pts)) : [];
+  },
+  // una scritta della TV, senza i suoi segni
+  puro(h) {
+    const e = document.createElement('p');
+    e.innerHTML = h;
+    return e.textContent.trim();
   },
   faccia: i => [name(i), i, P(i)?.av],
   // i lati che si sfidano (squadre o persone), con un numero o un segno, e chi è di turno
@@ -238,6 +247,7 @@ const Tavola = {
         if (k === 'mari') return s.v !== 'mira';
         if (k === 'tab') return s.v !== 'ovvia';
         if (k === 'tela') return s.v !== 'tela';
+        if (k === 'quadrante') return s.v !== 'sintonia';
         if (k === 'corsa' || k === 'pista' || k === 'bersaglio') return sta;
         if (sta) return true;
         // chi sta facendo qualcosa vede solo quello che gli serve
@@ -282,7 +292,7 @@ const Tavola = {
       return;
     }
     if (R.s === 'prima' || R.sqv || inPausa() || mancaTel(R)) return;
-    const L = [...(G[R.g].tavola?.(R, id) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)],
+    const L = [...(prova(() => G[R.g].tavola?.(R, id)) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)],
       N = Tavola.nuove(L, s);
     if (!N.length) return;
     s.tb = N;

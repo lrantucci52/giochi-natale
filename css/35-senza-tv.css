@@ -674,3 +674,93 @@
   background: #0a84ff;
   box-shadow: 0 0 0 2px #000;
 }
+
+/* Sintonia, solo da guardare */
+.tbsint {
+  width: 100%;
+}
+.tbsint .quad {
+  width: 100%;
+}
+.tbsint > p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 6px 0 0;
+}
+.tbsint > p b + b {
+  text-align: right;
+}
+/* i rulli della slot */
+.tbrulli {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+.tbrulli div {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-m);
+  background: #fff;
+}
+.tbrulli img {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 12px;
+}
+.tbrulli .gira img {
+  animation: tbgira 0.5s linear infinite;
+  filter: blur(1px);
+}
+@keyframes tbgira {
+  to {
+    transform: translateY(-300%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tbrulli .gira img {
+    opacity: 0.35;
+    animation: none;
+  }
+}
+/* le partite della schedina */
+.tbgare {
+  display: grid;
+  gap: 12px;
+}
+.tbgare > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 15px;
+}
+.tbgare > div > b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tbgare > div > span:nth-child(3) {
+  text-align: right;
+}
+.tbgare > div > span:not(.tbmazzo) {
+  text-decoration: underline;
+  text-decoration-color: var(--h);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.tbgare .tbmazzo {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: 6px;
+}
+.tbgare .av {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}

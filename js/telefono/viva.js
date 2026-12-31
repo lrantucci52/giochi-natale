@@ -50,6 +50,18 @@ const Viva = {
     });
     return f.e;
   },
+  /* SINTONIA: chi non ha la lancetta in mano la vede muoversi */
+  q: {},
+  ago: Quadrante.insegui(n => Quadrante.muovi(Viva.q.e, n)),
+  puntata(k, p) {
+    if (Viva.q.k !== k) {
+      Viva.q.k = k;
+      Viva.ago.metti(p);
+    } else if (Viva.ago.meta !== p) Viva.ago.va(p);
+  },
+  lancetta([k, p]) {
+    if (k === Viva.q.k) Viva.ago.va(p);
+  },
   /* LA CORSA: x quanta strada ha fatto ognuno, da 0 a 100; t la telecronaca */
   c: null,
   corsa(v) {

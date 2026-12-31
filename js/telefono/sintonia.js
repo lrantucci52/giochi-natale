@@ -165,8 +165,8 @@ const Manopola = {
     if (s?.f !== 'muove') return;
     M.e?.querySelector('[role=slider]')?.setAttribute('aria-valuenow', Math.round(M.meta / 18));
     const e = $('#manchi'),
-      n = M.altri() && (M.chi === 'tv' ? 'La spostano dalla TV' : `La sposta ${nomeDi(s, M.chi)}`);
-    if (e) e.textContent = n || (s.si ? 'Si sta fermando: se la muovete riparte' : 'Trascinala: sulla TV si muove con te');
+      n = M.altri() && (M.chi === 'tv' ? (SOLO ? 'La sposta chi comanda' : 'La spostano dalla TV') : `La sposta ${nomeDi(s, M.chi)}`);
+    if (e) e.textContent = n || (s.si ? 'Si sta fermando: se la muovete riparte' : senzaTv('Trascinala: sulla TV si muove con te'));
     M.e?.classList.toggle('presa', !!n);
   },
 };
