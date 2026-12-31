@@ -100,7 +100,7 @@ const primaOpz = g => {
       ),
     ]);
   const altre = o.opz?.() || [];
-  if (o.tempi) poi.unshift(tempoRiga(g));
+  if (o.tempi && !o.tempi.via?.()) poi.unshift(tempoRiga(g));
   // quelle che si aprono in una seconda riga (categorie, foto vostre) stanno in fondo
   return [
     ...r,

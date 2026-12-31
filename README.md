@@ -183,6 +183,7 @@ node tests/regole.js                         arbitro scritto dai regolamenti, no
 node tests/correggi.js                       correggere la partita dallo schermo principale
 node tests/giudici.js · bevi.js              chi dà l'ok; Rispondi o bevi
 node tests/aggiunte.js                       Taboo, L’oca ubriaca, Quanto mi conosci scritto, chi salta un gioco, Intesa senza tempo
+node tests/probabile.js                      Chi è più probabile, «Uno alla volta»: punti, segreti, chi non ha il telefono, misure
 node tests/turni.js · frase.js · pausa.js    ogni telefono ha solo i pulsanti suoi; frase scelta dal telefono; pause
 node tests/poker.js                          Poker: punti, giri di puntate, all in e piatti a parte, 650 partite con le fiches che tornano, telefoni, misure
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno

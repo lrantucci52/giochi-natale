@@ -179,6 +179,7 @@
       "js/giochi/vero.js",
       "js/giochi/cinque.js",
       "js/giochi/probabile.js",
+      "js/giochi/probabile-uno.js",
       "js/giochi/soldi.js",
       "js/giochi/lati.js",
       "js/giochi/conosci.js",
