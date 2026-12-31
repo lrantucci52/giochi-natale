@@ -759,6 +759,11 @@ body.fresala::before,
   z-index: 5;
   pointer-events: none;
 }
+@media (min-height: 700px) {
+  .fretesta {
+    margin-top: 10px;
+  }
+}
 /* telefoni bassi: la freccetta sta un po' più su, senza coprire la scritta */
 @media (max-height: 620px) {
   .frebordo .fremano {
