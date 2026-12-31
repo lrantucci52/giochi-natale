@@ -22,6 +22,7 @@
      ['tela', turno]            il disegno di Disegna e indovina, dal vivo (js/tv/viva.js)
      ['corsa', [[nome, colore, numero, facce], …]]  la corsa dei cavalli, dal vivo
      ['pista', caselle, [[posto, faccia o nome, colore, 1 se tocca a lui, nota], …]]  il percorso dell'oca
+     ['binari', i due binari di Binario morto, quello investito o null]
      ['bersaglio', [[x, y], …]] le freccette piantate in questo turno
      ['quadrante', dov'è la lancetta, sinistra, destra, turno, { t, w, ins, vale } il bersaglio, solo quando è scoperto]  Sintonia
      ['rulli', [simbolo o -1 se gira, …]]   la slot
@@ -283,6 +284,7 @@ const Tavola = {
         if (k === 'mari') return s.v !== 'mira';
         if (k === 'tab') return s.v !== 'ovvia';
         if (k === 'tela') return s.v !== 'tela';
+        if (k === 'binari') return !s.tr;
         if (k === 'quadrante') return s.v !== 'sintonia';
         if (k === 'corsa' || k === 'pista' || k === 'bersaglio') return sta;
         if (sta) return true;

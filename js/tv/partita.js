@@ -74,6 +74,7 @@ const cambiato = R => {
 const LUNGHI = [
   'oca',
   'disegna',
+  'binari',
   'carte',
   'meme',
   'nomi',

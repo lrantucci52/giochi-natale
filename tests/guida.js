@@ -61,6 +61,10 @@ const MOMENTI = {
     ],
     [`R.s==='vota'`, `!!m.querySelector('.nmno')`],
   ],
+  binari: [
+    [`R.s==='mod'&&R.end`, `!!m.querySelector('.bincarta')`],
+    [`R.s==='arringa'`, `!!m.querySelector('.bintr')`],
+  ],
   buzzer: [
     [`R.s==='gioca'&&R.bz.st==='su'&&!R.bz.L.length`, `!!m.querySelector('.bztasto.su')`],
     [`!!Buzzer.ora(R)&&R.bz.L.length>2`, `!!m.querySelector('.bztasto.fila')`],

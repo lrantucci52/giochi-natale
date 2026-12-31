@@ -106,6 +106,7 @@ const inPrestito = id => {
   if (!R || R.s === 'prima' || R.s === 'fine') return false;
   if (typeof R.passa === 'string') return ospite(R) === id && R.passa !== id && !R.vis?.[R.passa];
   if (R.passa) return R.s === 'gioco' && R.passa.su === id && !!R.passa.ok; // js/tv/tavolo.js
+  if (R.g === 'binari') return binPrestato(R, id);
   if (R.g === 'chi') return R.s === 'segreti' && R.pren?.su === id && !!R.pren.st;
   if (R.g === 'disegna') return R.pre === id && !!R.pronto && !tel(R.ps[0]) && R.s !== 'ris';
   return G[R.g].parola === 1 && R.pre === id && (R.s === 1 || R.s === 2) && G[R.g].porta(R)?.presta === id;

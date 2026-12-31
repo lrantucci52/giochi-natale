@@ -44,6 +44,10 @@ const GUIDA = {
     'Una lettera, una parola per categoria. Se non le trovi tutte consegni lo stesso.',
     'Si guardano le parole di tutti. Una non ti convince? Tocca «Non valida».',
   ],
+  binari: [
+    'Il capitano tocca una carta e la gioca. I compagni gliene propongono una, con una nota.',
+    'Poi si parla. Chi guida sceglie il binario e tira la leva: chi è lì finisce sotto.',
+  ],
   buzzer: [
     'Uno fa una domanda a voce. Chi la sa preme il pulsante grande sul telefono.',
     'La TV dice chi è stato il primo, e di quanto. Se sbaglia tocca al secondo.',

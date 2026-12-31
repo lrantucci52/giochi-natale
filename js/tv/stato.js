@@ -217,6 +217,9 @@ const fresh = () => ({
   dis: { r: 2, t: 75 }, // Disegna e indovina: round, secondi del primo
   tri: { n: 10, t: 15, k: [], d: 2, m: 'tutti', e: 1 }, // Trivia: quante domande, secondi, categorie (nessuna = tutte), quanto vale l’ultima (2 il doppio, 1 come le altre), rispondono 'tutti' insieme o chi preme il 'buzzer', 1 se col buzzer chi sbaglia perde i punti
   buz: { m: 'tutti', p: 5 }, // Buzzer: chi fa le domande ('tutti' premono, uno 'fisso' o a 'turno' le fa e non preme), a quanti punti si vince (0 senza limite)
+  // Binario morto: capitano a 'sorte' o scelto da 'voi', turni ('auto', 'giro' tutti guidano, 0 senza limite), carte da proporre 'loro' o le 'tre' del capitano,
+  // le mettono le squadre dal 'tel' o il 'caso', secondi per la carta, si parla 'insieme' o a 'turni', u quante volte è già uscita ogni carta
+  bin: { c: 'sorte', t: 'auto', m: 'loro', p: 'tel', s: 60, a: 'insieme', u: {} },
   // L'impostore: sa la categoria, ha un aiuto, quanti sono (0 = deciso da noi, -1 = a sorpresa), parole nel primo giro (0 = deciso da noi), infiltrato,
   // e le altre scelte, spiegate in js/giochi/impostore.js; L l'ordine scelto l'ultima volta
   imp: { cat: true, aiuto: false, n: 0, g: 0, inf: 0, par: 'voce', ord: 'caso', voto: 'uno', fine: 'avanti', ind: true, L: [] },
