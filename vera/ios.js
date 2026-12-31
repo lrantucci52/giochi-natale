@@ -22,11 +22,11 @@ http.createServer((q, r) => {
     });
     return;
   }
-  if (u.pathname === '/ciao') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<title>${chi}</title><script>localStorage.setItem('prova-chi','${chi}')</script><script src="/agg.js"></script>`); }
+  if (u.pathname === '/ciao') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end(`<title>${chi}</title><script>localStorage.setItem('prova-chi','${chi}');localStorage.setItem('prova-senza','${u.searchParams.get('senza') || ''}')</script><script src="/agg.js"></script>`); }
   if (u.pathname === '/agg.js') { r.writeHead(200, { 'content-type': 'text/javascript' }); return r.end(AGG); }
   const f = path.join(SITO, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
   if (!f.startsWith(SITO) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
-  let d = fs.readFileSync(f); if (f.endsWith('.html')) d = String(d).replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '').replace('</body>', '<script src="/agg.js" defer></script></body>');
+  let d = fs.readFileSync(f); if (f.endsWith('.html')) d = String(d).replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '').replace('<head>', `<head><script>if(localStorage.getItem('prova-senza'))delete window.ongesturestart,Object.getPrototypeOf(window)&&(()=>{for(let o=window;o;o=Object.getPrototypeOf(o))delete o.ongesturestart})()</script>`).replace('</body>', '<script src="/agg.js" defer></script></body>');
   r.writeHead(200, { 'content-type': TIPI[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d);
 }).listen(PORTA, '127.0.0.1');
 const sim = (...a) => cmd('xcrun', ['simctl', ...a]), prova = async (f, k = 14) => { for (; ; ) try { return await f(); } catch (e) { if (!--k) throw e; log('riprovo', e.message.replace(/\s+/g, ' ').slice(0, 200)); await att(9000); } };

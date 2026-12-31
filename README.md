@@ -210,6 +210,7 @@ node tests/poker.js                          Poker: punti, giri di puntate, all 
 node tests/lupus.js · missione.js · chi.js · disegna.js · carte.js · meme.js · categorie.js    i giochi più complicati, uno per uno
 node tests/carico.js 30                      30 telefoni che votano insieme: tempi e traffico
 node tests/velocita.js                       tempi di apertura e di disegno su computer e telefoni lenti, animazioni, memoria
+node tests/doppio-tocco.js                    due tocchi veloci: su iPhone la pagina non si ingrandisce, nessun tocco perso o doppio
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/riporta.js · fuori-rete.js        la serata su un altro schermo; la TV senza rete
 node tests/senza-tv.js                       la serata senza TV: partita intera, telefono spento, ricaricato, nascosto, senza rete, segreti delle copie

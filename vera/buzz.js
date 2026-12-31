@@ -58,21 +58,16 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   const via = async (g, f = '') => J(`${f};apri(${S(g)}),partenza(${S(g)}),render(),1`);
   // due tocchi veloci: la pagina resta della sua misura? Prima com'è adesso, poi senza la regola sulla pagina intera
   if (process.env.ZOOM) {
-    const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],1'); await svelti(x, y).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
-      const z = await A.js('visualViewport.scale'), Z = await TT(), L = Z.filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, 'tocchi a', S(L.map(e => e.n - e.rit - L[0].n + L[0].rit)), 'click', Z.filter(e => e.x === 'click').length); return z === 1; };
-    const REGOLE = {
-      niente: '0',
-      ogni: 'su("html,*{touch-action:manipulation}")',
-      doppio: 'addEventListener("dblclick",e=>e.preventDefault(),{passive:false})',
-      fine: 'let u=0;addEventListener("touchend",e=>{const n=e.timeStamp,t=e.changedTouches[0];if(n-u<350&&e.cancelable){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,detail:1,clientX:t.clientX,clientY:t.clientY}))}u=n},{capture:true,passive:false})',
-    };
-    if (IO) for (let k = 0; k < 3; k++) await premi(200, 700).catch(e => log('idb', e.message.slice(0, 200)));
-    for (const regola of Object.keys(REGOLE)) {
-      log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`(()=>{const su=t=>document.head.append(Object.assign(document.createElement('style'),{textContent:t}));${REGOLE[regola]};return 1})()`); };
-      const L = [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri']];
-      let g0; const daCapo = async () => { await A.apri(B + 'ciao?chi=' + A.nome).catch(() => {}); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); }; await daCapo();
-      for (const [g, n, sel] of L) { if (g !== g0) { g0 = g; await via(g, 'S.buz.p=0'); await att(2500); }
-        const ok = await batti(g + ': ' + n, sel); if (regola !== 'niente') T('due tocchi veloci non ingrandiscono, ' + regola + ', ' + g + ': ' + n, ok);
+    // tre volte due tocchi ravvicinati: quattro di fila ingrandiscono e rimpiccioliscono, e non si vede niente
+    const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],zz=1'); let i = 0;
+      for (; i < 3; i++) { await svelti(x, y, 2).catch(e => log('idb', e.message.slice(0, 200))); await att(1600); if ((await A.js('zz')) > 1) break; }
+      const z = await A.js('zz'), Z = await TT(), L = Z.filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, 'tocchi a', S(L.map(e => e.n - e.rit - L[0].n + L[0].rit)), 'click', Z.filter(e => e.x === 'click').length); return z === 1; };
+    for (const regola of ['senza', 'con']) {
+      log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`zz=1,visualViewport.addEventListener('resize',()=>zz=Math.max(zz,visualViewport.scale)),1`); };
+      const daCapo = async () => { await A.apri(B + 'ciao?chi=' + A.nome + '&senza=' + (regola === 'senza' ? 1 : '')); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); }; await daCapo();
+      for (const [g, n, sel] of [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri'], ['lettere', 'titolo', 'h1']]) { await via(g, 'S.buz.p=0'); await att(2500);
+        if (n === 'pulsante già premuto') { await premi(...(await dove('.bztasto'))); await att(1500); }
+        const ok = await batti(g + ': ' + n, sel); if (regola === 'con') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
         if (!ok) await daCapo(); }
     }
     await foto(A, '9-zoom'); await J('ACT.go("home"),render(),1'); if (process.env.ZOOM === 'solo') { log(rotti() ? 'non va' : 'tutto a posto'); process.exit(rotti() ? 1 : 0); }
