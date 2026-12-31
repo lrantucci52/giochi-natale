@@ -349,11 +349,17 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('alzare il dito non sceglie niente', await J(i => S.R.s === 'dom' && !(i in S.R.v), id.Ada));
     await J(() => (triSvela(S.R), basta(S.R), triAvanti(S.R), render()));
     await pronti();
+    await tt.Ada.evaluate(() => {
+      window.clic = 0;
+      document.querySelector('.bztasto').addEventListener('click', () => clic++);
+    });
+    await L.att(300); // un tasto appena disegnato per un attimo non riceve ancora i tocchi, solo il click
     for (let i = 0; i < 14; i++) {
       await giu();
       await su();
       await L.att(110);
     }
+    T('il dito sul pulsante non diventa un click (su iPhone ingrandirebbe la pagina)', (await tt.Ada.evaluate(() => clic)) === 0);
     T('battere quattordici volte di fila non sceglie una risposta', await J(i => Buzzer.ora(S.R)?.id === i && !(i in S.R.v), id.Ada));
     await L.att(700);
     await giu();

@@ -101,6 +101,9 @@ const Buz = {
       dito = performance.now();
       Buz.premi(ev.timeStamp, e);
     });
+    // il click del dito non serve più a niente: su iPhone, se intanto il tasto si è spento, chi batte in fretta ingrandirebbe la pagina
+    // (js/comune/doppio-tocco.js)
+    e.addEventListener('touchend', ev => ev.cancelable && ev.preventDefault());
     // tastiera e lettori di schermo
     e.addEventListener('click', ev => performance.now() - dito > 700 && Buz.premi(ev.timeStamp, e));
     e.addEventListener('contextmenu', ev => ev.preventDefault());
