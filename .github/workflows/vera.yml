@@ -24,7 +24,7 @@ jobs:
           node buzzer.js ordine,buzzer,pausa,trivia,conosci,altri,intesa,due,solo,misure
   iphone:
     if: contains(github.event.head_commit.message, '[iphone]')
-    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26], ruolo: [tv, solo] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-26, ruolo: zoom }, { os: macos-26, ruolo: tv }, { os: macos-26, ruolo: solo }, { os: macos-15, ruolo: tv }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -53,4 +53,5 @@ jobs:
         env:
           SERVER: wss://giochidinatale.lrantucci52.workers.dev/mqtt/,wss://broker.emqx.io:8084/mqtt,wss://broker.hivemq.com:8884/mqtt
           MINUTI: 20
-        run: node buzz.js ${{ matrix.ruolo }} io:$A
+        run: |
+          [ ${{ matrix.ruolo }} = zoom ] && ZOOM=solo node buzz.js tv io:$A || { [ ${{ matrix.ruolo }} != zoom ] && node buzz.js ${{ matrix.ruolo }} io:$A; }
