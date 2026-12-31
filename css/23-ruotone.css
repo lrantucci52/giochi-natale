@@ -124,7 +124,11 @@
   border-radius: 50%;
 }
 .rnbuio {
-  background: conic-gradient(#0000 0 5deg, #000000a8 26deg 334deg, #0000 355deg);
+  background: conic-gradient(
+    #0000 0 5deg,
+    #000000a8 26deg 334deg,
+    #0000 355deg
+  );
   opacity: 0;
 }
 .arrivata .rnbuio {
@@ -154,7 +158,8 @@
   height: 100%;
   border: calc(var(--l) * 0.012) solid #ffd76a;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 30%, #ffffff4d, #0000 60%), var(--t);
+  background:
+    radial-gradient(circle at 38% 30%, #ffffff4d, #0000 60%), var(--t);
   box-shadow: 0 0.6rem 1.6rem #000a;
   color: #fff;
 }
@@ -218,10 +223,20 @@ body:not(.rnbonus) > .rnfondo {
   }
 }
 .mpacchi {
-  background: radial-gradient(ellipse at 34% 38%, #c42a35, #7a0f1b 48%, #2e0509);
+  background: radial-gradient(
+    ellipse at 34% 38%,
+    #c42a35,
+    #7a0f1b 48%,
+    #2e0509
+  );
 }
 .mpallina {
-  background: radial-gradient(ellipse at 34% 40%, #1f7a52, #0b4630 45%, #03160f);
+  background: radial-gradient(
+    ellipse at 34% 40%,
+    #1f7a52,
+    #0b4630 45%,
+    #03160f
+  );
 }
 .mrenne {
   background: linear-gradient(#1a0b33, #6b2466 38%, #e58aa8 60%);
@@ -276,7 +291,8 @@ body:not(.rnbonus) > .rnfondo {
   position: absolute;
   inset: -40vh 0 0;
   background-image:
-    radial-gradient(circle, #fff 0 0.22vh, #0000 0.32vh), radial-gradient(circle, #fffc 0 0.16vh, #0000 0.26vh),
+    radial-gradient(circle, #fff 0 0.22vh, #0000 0.32vh),
+    radial-gradient(circle, #fffc 0 0.16vh, #0000 0.26vh),
     radial-gradient(circle, #fffa 0 0.28vh, #0000 0.4vh);
   background-position:
     3vh 4vh,
@@ -423,7 +439,10 @@ body:not(.rnbonus) > .rnfondo {
 }
 /* davanti: il gioco a sinistra, chi gioca in un vetro a destra */
 .rng.mondo {
-  --l: min(80vh, 60vw); /* quanto è alto il campo; un centesimo fa da misura per tutto il resto */
+  --l: min(
+    80vh,
+    60vw
+  ); /* quanto è alto il campo; un centesimo fa da misura per tutto il resto */
   grid-template-columns: minmax(0, 1fr) minmax(0, 32vw);
   gap: 2.4rem;
 }
@@ -630,7 +649,8 @@ button.rnpacco:not(:disabled):hover .rnscat {
 }
 /* i pacchi cadono sulle mensole appena si entra. L'entrata si vede una volta sola (.entrarn): se no riparte ogni volta che la pagina si ridisegna */
 .entrarn .rnscat {
-  animation: rncala 0.5s calc(0.25s + var(--i) * 0.035s) cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+  animation: rncala 0.5s calc(0.25s + var(--i) * 0.035s)
+    cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
 }
 @keyframes rncala {
   from {
@@ -713,7 +733,8 @@ button.rncorsia:not(:disabled):hover {
   transform: scaleX(-1);
 }
 .entrarn .rncorsia {
-  animation: rnarriva 0.55s calc(0.25s + var(--i) * 0.09s) cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  animation: rnarriva 0.55s calc(0.25s + var(--i) * 0.09s)
+    cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
 @keyframes rnarriva {
   from {
@@ -743,18 +764,30 @@ button.rncorsia:not(:disabled):hover {
   transform-origin: 84% 62%;
 }
 .rncorpo .tronco {
-  clip-path: polygon(0 0, 100% 0, 95% 66%, 80% 70%, 70% 69%, 42% 69%, 30% 71%, 0 70%);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    95% 66%,
+    80% 70%,
+    70% 69%,
+    42% 69%,
+    30% 71%,
+    0 70%
+  );
 }
 .sicorre .rncorpo {
-  animation: rngaloppa 0.42s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+  animation: rngaloppa 0.42s calc(var(--i) * -0.11s) ease-in-out infinite
+    alternate;
 }
 .sicorre .za,
 .sicorre .zd {
-  animation: rnzampa 0.42s calc(var(--i) * -0.11s) ease-in-out infinite alternate;
+  animation: rnzampa 0.42s calc(var(--i) * -0.11s) ease-in-out infinite
+    alternate;
 }
 .sicorre .zb,
 .sicorre .zc {
-  animation: rnzampa 0.42s calc(var(--i) * -0.11s - 0.34s) ease-in-out infinite alternate;
+  animation: rnzampa 0.42s calc(var(--i) * -0.11s - 0.34s) ease-in-out infinite
+    alternate;
 }
 @keyframes rngaloppa {
   from {
@@ -823,7 +856,8 @@ button.rncorsia:not(:disabled):hover {
   top: calc(var(--l) * 0.1);
   bottom: 0;
   width: calc(var(--l) * 0.04);
-  background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / calc(var(--l) * 0.04) calc(var(--l) * 0.04);
+  background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 /
+    calc(var(--l) * 0.04) calc(var(--l) * 0.04);
   box-shadow: 0 0 1.2rem #0007;
   opacity: 0;
 }
@@ -976,7 +1010,8 @@ button.rncorsia:not(:disabled):hover {
   position: absolute;
   inset: 0 0 25%;
   background-image:
-    radial-gradient(circle, #fff 0 0.17vh, #0000 0.28vh), radial-gradient(circle, #fffb 0 0.12vh, #0000 0.22vh),
+    radial-gradient(circle, #fff 0 0.17vh, #0000 0.28vh),
+    radial-gradient(circle, #fffb 0 0.12vh, #0000 0.22vh),
     radial-gradient(circle, #ffe9b5 0 0.22vh, #0000 0.36vh);
   background-position:
     2vh 5vh,
@@ -991,7 +1026,8 @@ button.rncorsia:not(:disabled):hover {
   position: absolute;
   inset: 0 0 30%;
   background:
-    radial-gradient(ellipse 60% 34% at 30% 34%, #3dffb366, #0000), radial-gradient(ellipse 50% 30% at 68% 24%, #8d6bff66, #0000);
+    radial-gradient(ellipse 60% 34% at 30% 34%, #3dffb366, #0000),
+    radial-gradient(ellipse 50% 30% at 68% 24%, #8d6bff66, #0000);
   opacity: calc(var(--k) * 0.24);
   transition: opacity 1.4s;
 }
@@ -1236,7 +1272,8 @@ button.rncorsia:not(:disabled):hover {
   grid-column: span 2;
   height: var(--b);
   padding: 0 0.9rem;
-  background: radial-gradient(circle at 18% 40%, #ffffff40, #0000 55%), var(--t);
+  background:
+    radial-gradient(circle at 18% 40%, #ffffff40, #0000 55%), var(--t);
   box-shadow: inset 0 0 0 0.14rem #ffd76a;
   text-align: left;
 }
@@ -1333,7 +1370,8 @@ button.rnriga:hover {
   justify-items: center;
   padding: 0.9rem 0.3rem;
   border-radius: var(--r-m);
-  background: radial-gradient(circle at 50% 30%, #ffffff40, #0000 60%), var(--t);
+  background:
+    radial-gradient(circle at 50% 30%, #ffffff40, #0000 60%), var(--t);
   color: #fff;
   text-align: center;
 }
@@ -1449,17 +1487,20 @@ body:has(.nelbonus) {
   --tx: #fff;
   --mu: #ffffffc4;
   --gn: #5bf08a;
-  background: radial-gradient(ellipse at 50% 30%, #c42a35, #7a0f1b 55%, #3a060c) fixed;
+  background: radial-gradient(ellipse at 50% 30%, #c42a35, #7a0f1b 55%, #3a060c)
+    fixed;
   color: #fff;
   color-scheme: dark;
 }
 body:has(.verdern) {
   --bg: #03160f;
-  background: radial-gradient(ellipse at 50% 30%, #1f7a52, #0b4630 55%, #03160f) fixed;
+  background: radial-gradient(ellipse at 50% 30%, #1f7a52, #0b4630 55%, #03160f)
+    fixed;
 }
 body:has(.rosarn) {
   --bg: #1c0818;
-  background: radial-gradient(ellipse at 50% 30%, #c0267a, #6b1a55 55%, #2a0a2a) fixed;
+  background: radial-gradient(ellipse at 50% 30%, #c0267a, #6b1a55 55%, #2a0a2a)
+    fixed;
 }
 body:has(.notturno) {
   --bg: #050a24;
@@ -1504,7 +1545,8 @@ main.rnm {
   align-items: center;
   justify-items: start;
   gap: 6px;
-  background: radial-gradient(circle at 24% 45%, #ffffff40, #0000 55%), var(--t);
+  background:
+    radial-gradient(circle at 24% 45%, #ffffff40, #0000 55%), var(--t);
   box-shadow: inset 0 0 0 2px #ffd76a;
   text-align: left;
 }

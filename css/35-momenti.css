@@ -26,6 +26,9 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+#app.fitto .podio {
+  --l: min(13.5rem, 26vh, 30vw);
+}
 /* tiene la forma del gradino: aspect-ratio manca sulle TV fino al 2021 */
 .gradino::before {
   content: "";
@@ -129,6 +132,24 @@
 .quadro .vincitori .facce {
   display: none;
 }
+@media (max-width: 1000px) and (orientation: portrait) {
+  .vincitori,
+  .quadro .vincitori {
+    flex-direction: column;
+    max-width: 100%;
+    text-align: center;
+  }
+  .vincitori > div {
+    justify-items: center;
+  }
+  .vincitori .facce {
+    justify-content: center;
+  }
+  .vincitori .coppa,
+  .quadro .vincitori .coppa {
+    width: 11rem;
+  }
+}
 .nuova .vincitori .coppa {
   animation: coppa 0.65s 0.15s backwards;
 }
@@ -205,7 +226,7 @@
 #regole .gradu > div {
   font-size: 1rem;
 }
-#app.fitto .finale .gradu > div {
+#app.fitto .gradu > div {
   padding-block: 0.2rem;
   font-size: max(15px, 1.05rem);
 }

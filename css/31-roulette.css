@@ -9,7 +9,8 @@ body:has(main.rom) {
   --fill: #0005;
   --gn: #6ee79a;
   color-scheme: dark;
-  background: radial-gradient(ellipse at 40% 30%, #14724c, #0a4a31 45%, #042016) fixed;
+  background: radial-gradient(ellipse at 40% 30%, #14724c, #0a4a31 45%, #042016)
+    fixed;
   color: #fff;
 }
 .rog {
@@ -69,7 +70,9 @@ body:has(main.rom) {
 /* la luce della sala, che non gira */
 .roluce {
   border-radius: 50%;
-  background: radial-gradient(ellipse at 34% 16%, #ffffff38, #fff0 38%), radial-gradient(ellipse at 62% 88%, #0006, #0000 46%);
+  background:
+    radial-gradient(ellipse at 34% 16%, #ffffff38, #fff0 38%),
+    radial-gradient(ellipse at 62% 88%, #0006, #0000 46%);
   pointer-events: none;
 }
 .roballo > i::before {
@@ -80,7 +83,12 @@ body:has(main.rom) {
   width: 4.5%;
   height: 4.5%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #fff 18%, #dfe3ea 48%, #8d94a1);
+  background: radial-gradient(
+    circle at 35% 28%,
+    #fff 18%,
+    #dfe3ea 48%,
+    #8d94a1
+  );
   box-shadow: 0 0.25rem 0.5rem #000b;
 }
 .rodx {
@@ -187,7 +195,11 @@ button.roriga:hover {
   height: 2.7rem;
   margin: -1.35rem 0 0 -1.35rem;
   border-radius: 50%;
-  background: repeating-conic-gradient(from -12deg, #fff 0 24deg, var(--f) 24deg 60deg);
+  background: repeating-conic-gradient(
+    from -12deg,
+    #fff 0 24deg,
+    var(--f) 24deg 60deg
+  );
   box-shadow:
     0 0.2rem 0.4rem #000a,
     inset 0 0 0 1px #0004;
@@ -554,7 +566,11 @@ main.rom {
   min-height: 48px;
   padding: 0;
   border-radius: 50%;
-  background: repeating-conic-gradient(from -12deg, #fff 0 24deg, var(--f) 24deg 60deg);
+  background: repeating-conic-gradient(
+    from -12deg,
+    #fff 0 24deg,
+    var(--f) 24deg 60deg
+  );
   color: #fff;
   font-size: 14px;
   font-weight: 750;

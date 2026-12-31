@@ -69,17 +69,24 @@
   text-align: left;
 }
 .notizia.ris {
-  padding: 1.4rem 2rem;
+  padding: 1rem 2rem 0.9rem;
+}
+.notizia.ris::before {
+  height: 0.4rem;
+  margin-bottom: 0.7rem;
 }
 .notizia.ris .titolo {
-  font-size: clamp(22px, 2.6rem, 118px);
+  font-size: clamp(22px, 2.4rem, 110px);
 }
 .notizia.ris .qr {
   width: 6.6rem;
 }
 .notizia.ris .verita {
-  margin-top: 1rem;
-  padding-top: 1rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+}
+.notizia.ris .timbro {
+  font-size: clamp(22px, 2.9rem, 130px);
 }
 .perche {
   font-size: clamp(16px, 1.45rem, 66px);
@@ -199,6 +206,9 @@
 .titoli.ris > div {
   gap: 0.5rem;
   padding: 0.8rem 1.1rem;
+}
+.titoli.ris > div::before {
+  display: none;
 }
 .titoli.ris .titolo {
   font-size: clamp(18px, 1.6rem, 73px);

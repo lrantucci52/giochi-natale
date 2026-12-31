@@ -22,7 +22,12 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 46% 74% at 29% 46%, #4d6057, #202b27 52%, #0c100f 100%);
+  background: radial-gradient(
+    ellipse 46% 74% at 29% 46%,
+    #4d6057,
+    #202b27 52%,
+    #0c100f 100%
+  );
 }
 .fre {
   display: grid;
@@ -509,7 +514,12 @@
     --sx: 0.03;
   }
   .fresala::before {
-    background: radial-gradient(ellipse 90% 46% at 50% 32%, #4d6057, #202b27 52%, #0c100f 100%);
+    background: radial-gradient(
+      ellipse 90% 46% at 50% 32%,
+      #4d6057,
+      #202b27 52%,
+      #0c100f 100%
+    );
   }
   .fredx {
     justify-self: start;

@@ -38,7 +38,9 @@
   --prib: #d08d00;
   --supri: #2b1600;
   --titoli: Titoli, Inter, "Arial Narrow", system-ui, sans-serif;
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, "Segoe UI Variable Display", system-ui, sans-serif;
+  --font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter,
+    "Segoe UI Variable Display", system-ui, sans-serif;
 }
 [data-theme="light"] {
   color-scheme: light;

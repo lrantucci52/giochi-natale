@@ -190,6 +190,7 @@ const T = (n, c, x = '') => {
   await B.screenshot({ path: OUT + 'cmd_esci.png' });
   await tocca(B, 'Tocca ancora');
   await fino(() => S.view === 'home');
+  await att(500); // la pagina di prima ha anche lei «Persone»: si aspetta quella nuova
   // persone e impostazioni dal telefono: una persona alla volta, un nome nuovo, niente cancellazioni
   await tocca(B, 'Persone');
   await tocca(B, await J(i => name(i), id[2]));
