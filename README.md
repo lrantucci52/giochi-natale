@@ -29,7 +29,7 @@ reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 tavoliere/             il legno, i gettoni e i pezzi di Forza 4, dama e scacchi: disegnati da noi, le sagome degli scacchi sono di Maurizio Monge (MIT); vedi LICENZA.txt
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
-figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
+figure/                la figura di ogni gioco: oggetti di Fluent Emoji, carte nostre e pezzi veri dei giochi (tests/figure-vere.js), composti con tests/figure.js; l’oca è fatta da noi
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
