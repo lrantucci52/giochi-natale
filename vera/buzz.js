@@ -37,7 +37,7 @@ const dito = L => {
   return (coda = coda.catch(() => 0).then(async () => {
     if (!py) {
       const x = require('child_process').spawn(process.env.PYIDB, [__dirname + '/dito.py', A.u], { stdio: ['pipe', 'pipe', 'inherit'] }); let r = '';
-      py = Object.assign(x, { righe: [] }); x.stdout.on('data', d => { r += d; const Z = r.split('\n'); r = Z.pop(); for (const z of Z) if (/^(pronto|ok|errore)/.test(z)) py.righe.shift()?.(z); });
+      py = Object.assign(x, { righe: [] }); x.on('error', e => log('dito.py', e.message)); x.stdout.on('data', d => { r += d; const Z = r.split('\n'); r = Z.pop(); for (const z of Z) if (/^(pronto|ok|errore)/.test(z)) py.righe.shift()?.(z); });
       await riga();
     }
     const a = riga(); py.stdin.write(S(L.map(([x, y, d, p]) => [Math.round(x), Math.round(y + su), d || 0, p || 0])) + '\n'); return a;
