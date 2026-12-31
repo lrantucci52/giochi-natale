@@ -100,7 +100,7 @@ Object.assign(ACT, {
   probM: () => {
     const R = S.R;
     if (!R.uno || R.s === 4) return;
-    if (!R.vt) ripensabile(R);
+    ripensabile(R);
     R.s = 4;
     give(R.sel, 1);
   },

@@ -264,6 +264,30 @@ const T = (n, c, x = '') => {
     render();
   });
   await p.screenshot({ path: (process.env.OUT || '/tmp/') + 'ripensa.png' });
+  /* il risultato di un voto dai telefoni non è un tocco sbagliato: il tasto non c'è, e la partita non resta ferma sulla suspense */
+  for (const g of ['conosci', 'numero', 'probabile']) {
+    const r = await J(g => {
+      ACT.go('home');
+      S.con = 'scegli';
+      S.proM = 1;
+      start(g);
+      const R = S.R;
+      R.s = 2;
+      if (g === 'probabile') ProbUno.apri(R);
+      else if (g === 'numero') apriVoto(R, { type: 'numero', t: tx(R).t, who: here() });
+      else G[g].apri(R);
+      R.b.who.forEach(i => votato(i, g === 'numero' ? 7 : g === 'conosci' ? 1 : S.people[0].id));
+      chiudiVoto();
+      const attesa = R.s;
+      basta(R);
+      ACT[R.poi]('');
+      const puo = ripPuo(S.R);
+      ACT.ripensa();
+      S.proM = 0;
+      return [attesa, puo, S.R.s !== 'svela'];
+    }, g);
+    T(`${g}: dopo un voto non si torna alla suspense`, r.join() === 'svela,false,true', r.join());
+  }
   console.log(`ripensa: ${ok} giuste, errori ${L.err.length}`);
   await b.close();
   process.exit(L.err.length ? 1 : 0);

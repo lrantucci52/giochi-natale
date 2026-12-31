@@ -5,6 +5,8 @@ const RIP_CONTI = ['gara', 'mai', 'maiN', 'dita', 'frasi'];
 let ripPrima = null;
 const ripChi = () => S.people.map(p => p.id + (p.off ? '-' : '')).join();
 const ripensabile = R => {
+  // dopo la suspense decide un voto già chiuso, non un tocco: non c'è niente da rifare
+  if (R.s === 'svela') return ripBasta();
   ripPrima = {
     id: R.id,
     chi: ripChi(),
