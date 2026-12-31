@@ -244,7 +244,7 @@ const Roulette = {
       A = (2 * Math.PI) / 37,
       w = S0 * 0.014,
       { tondo, riga, INK } = Roulette,
-      TINTE = { rorosso: ['#ff4b3e', '#d92c2c'], ronero: ['#352a6b', '#241b50'], roverde: ['#3fc46a', '#23964c'] },
+      TINTE = { rorosso: ['#ff4b3e', '#d92c2c'], ronero: ['#352a6b', '#241b50'], roverde: ['#1d9850', '#157a3f'] },
       spicchio = (da, a, colore) => {
         x.beginPath();
         x.arc(0, 0, S0 * a, -Math.PI / 2 - A / 2, -Math.PI / 2 + A / 2);

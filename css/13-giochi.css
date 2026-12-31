@@ -1835,7 +1835,7 @@ dialog .carta {
   width: 100%;
 }
 .dette .piu {
-  color: var(--ok, #30b158);
+  color: #16874a;
 }
 .provini {
   display: grid;

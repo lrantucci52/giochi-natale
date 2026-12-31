@@ -385,6 +385,14 @@ button.rigasl:hover {
     0 0 0 0.35rem #fff,
     0 0 0 0.7rem var(--ink);
 }
+.rigasl.accesa :is(small, .messi, .preso),
+.accesa .messi,
+.accesa .preso {
+  color: inherit;
+}
+.accesa .rende.si small {
+  color: #fff;
+}
 .rigasl.spenta {
   opacity: 0.45;
 }

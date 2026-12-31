@@ -28,7 +28,7 @@
   padding-bottom: calc(var(--pf) * 1.62 + 2.6rem + var(--giu, 0rem));
 }
 #platea .fatto .nastro {
-  background: #1fae5a;
+  background: var(--gnf);
   color: #fff;
 }
 #platea .fatto .nastro .i {

@@ -131,6 +131,9 @@
   margin-left: 0.3em;
   vertical-align: 0.7em;
 }
+.su .sinpiu {
+  color: inherit;
+}
 .sint.tante .sinpiu {
   font-size: 0.75em;
   vertical-align: 0;

@@ -47,6 +47,7 @@
 }
 .froch.si {
   background: #ffc51f;
+  color: #1d1545;
   animation: froapre 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes froapre {
@@ -84,6 +85,9 @@
 .fron small strong {
   color: var(--tx);
   font-weight: 800;
+}
+.froch.si strong {
+  color: inherit;
 }
 .n4 .froav .av {
   width: 4rem;

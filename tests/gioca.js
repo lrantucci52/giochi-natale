@@ -129,6 +129,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     if (process.env.SPAZI) await spazi(p, 'TV ' + k);
+    if (process.env.LEGGE) for (const x of await p.evaluate(require('./si-legge'))) console.log('  si legge', k, x);
     if (process.env.FRECCE) for (const x of await p.evaluate(require('./tasti-frecce'))) console.log('  frecce', k, x);
     if (process.env.AVANTI) {
       const A = require('./avanti');
@@ -148,6 +149,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await att(150);
       await tel[i].screenshot({ path: `${OUT}/tel_${k}.png` });
       if (process.env.SPAZI) await spazi(tel[i], 'telefono ' + k);
+      if (process.env.LEGGE)
+        for (const x of await tel[i].evaluate(require('./si-legge'))) console.log('  si legge al telefono', k, x);
       if (L.CATTIVI) (await L.pulita(tel[i])).forEach(x => note('telefono ' + k, x));
       for (const [j, f] of tel.slice(0, 6).entries()) {
         const x = await f.evaluate(() => {
