@@ -236,7 +236,7 @@ const bugPenaPezzo = (R, t, cx, cy) => {
     x: cx,
     y: cy,
     k: 'bugpena',
-    h: `<div class="n${Math.min(n, 5)}" style="--l:${lato.toFixed(0)}px;--largo:${largo.toFixed(0)}px;--col:${col};--v:${(lato * Math.min(0.36, 1.25 / R.re.pe || 1)).toFixed(0)}px">${R.pen.map(una).join('')}</div>`,
+    h: `<div class="n${Math.min(n, 5)}" style="--l:${lato.toFixed(0)}px;--largo:${largo.toFixed(0)}px;--col:${col};--v:${(lato * Math.min(0.27, 1.25 / R.re.pe || 1)).toFixed(0)}px">${R.pen.map(una).join('')}</div>`,
     z: 70,
   };
 };

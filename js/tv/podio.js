@@ -40,15 +40,6 @@ const Podio = {
   sale: () => Podio.posto > 1 && Podio.vale(),
   classe: () => (Podio.sale() || (Podio.posto === 1 && Date.now() < Podio.fino && Podio.vale()) ? `sale da${Podio.posto}` : ''),
 };
-// quante lettere ha la parola più lunga: il foglio di stile ci regola la grandezza, così un nome non va mai a capo a metà
-const largaParola = t =>
-  Math.max(
-    6,
-    ...t
-      .replace(/<[^>]+>|&[^;]+;/g, '')
-      .split(/\s+/)
-      .map(x => x.length),
-  );
 // una persona in piedi; se è una squadra resta il suo bollo
 const inPiedi = (i, posa, k = 0) =>
   P(i)?.av ? `<span class="fg" style="--k:${k}">${Avatar.figura(P(i).av, { posa })}</span>` : av(i);

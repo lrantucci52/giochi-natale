@@ -206,7 +206,7 @@
 }
 .ocaturno b {
   display: block;
-  font-size: clamp(26px, 2.5rem, 110px);
+  font-size: min(2.5rem, calc(17rem / var(--n, 6)));
   letter-spacing: 0;
   line-height: 1.1;
   overflow-wrap: anywhere;

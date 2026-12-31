@@ -34,7 +34,7 @@ const MOMENTI = {
     [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
   ],
   disegna: [
-    [`R.s==='disegna'`, `!!m.querySelector('.foglio')`, 'casa'],
+    [`R.s==='disegna'&&R.w==='Casa'`, `!!m.querySelector('.foglio')`, 'casa'],
     [`R.s==='ris'&&R.win`, null],
   ],
   mai: [

@@ -38,7 +38,7 @@ js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
   personaggi avatar   i 32 personaggi interi o solo la faccia, coi colori e i cappelli; pezzi-viso ritratto: i disegnini di Indovina chi?
-  tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto delle parole scritte
+  tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto e lunghezza delle parole
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus

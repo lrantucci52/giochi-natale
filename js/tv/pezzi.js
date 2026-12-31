@@ -2,7 +2,8 @@
 const btn = (a, t, c = '', v = '') => `<button class="btn ${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
 const row = (...b) => `<div class="row">${b.join('')}</div>`,
   mid = (t, c = '') => `<p class="mid ${c}">${t}</p>`,
-  big = (t, c = '') => `<p class="big ${c}">${t}</p>`;
+  // --n: le lettere della parola più lunga, per chi nel foglio di stile ha poco posto (js/comune/parole.js)
+  big = (t, c = '') => `<p class="big ${c}" style="--n:${largaParola(String(t))}">${t}</p>`;
 const card = (t, x = '', c = '') => `<div class="card frase">${big(t, c)}${x}</div>`;
 const av = id =>
   P(id)?.av

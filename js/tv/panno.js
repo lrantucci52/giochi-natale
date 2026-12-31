@@ -2,6 +2,8 @@
 // spostato ci va da solo, volando. Il panno resta sempre lo stesso anche se la pagina si ridisegna: sta sopra il riquadro #panno.
 // scena(R, t) → { carte: [{ id, c, x, y, r, s, z, giu, rit, da }], pezzi: [{ id, x, y, h, k, z, rit, da }] }
 // x y il centro, r gradi, s grandezza (1 = t.c), giu coperta, rit secondi di ritardo, da da dove arriva la prima volta, h il contenuto, k la classe.
+// si sta in piedi intorno al tavolo finché si gioca; quando si contano i punti (R.voci) il panno prende tutto il posto
+const attorno = R => G[R.g].posti && !R.voci;
 const Panno = {
   box: null,
   vivi: new Map(),
@@ -50,7 +52,7 @@ const Panno = {
     Panno.chi = chi;
     Panno.misura = misura;
     b.hidden = false;
-    b.className = `panno-${R.g} ${G[R.g].posti ? 'attorno' : ''}`;
+    b.className = `panno-${R.g} ${attorno(R) ? 'attorno' : ''}`;
     b.style.cssText = `left:${r.left + scrollX}px;top:${r.top + scrollY}px;width:${w}px;height:${h}px`;
     const t = { w, h, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) },
       sc = G[R.g].scena(R, t),

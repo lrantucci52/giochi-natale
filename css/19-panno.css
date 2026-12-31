@@ -275,6 +275,7 @@
   padding: 0.3rem;
 }
 .tavlato > .big {
+  font-size: min(2.8rem, calc(24rem / var(--n, 8)));
   text-align: left;
 }
 .tavlato > .row {
@@ -329,7 +330,7 @@
 }
 .tavturno p b {
   display: block;
-  font-size: clamp(24px, 2.2rem, 100px);
+  font-size: min(2.2rem, calc(12rem / var(--n, 5)));
   font-weight: 800;
   line-height: 1.1;
   overflow-wrap: anywhere;

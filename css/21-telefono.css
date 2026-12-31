@@ -247,7 +247,8 @@ h1 {
 }
 .parola {
   font-family: var(--insegna);
-  font-size: 34px;
+  /* una parola lunga non si spezza: --n quante lettere ha */
+  font-size: min(34px, calc(104vw / var(--n, 6)));
   font-weight: 400;
   line-height: 1.14;
   overflow-wrap: anywhere;
@@ -580,6 +581,7 @@ main.c > .reaz:last-child {
   font-weight: 800;
 }
 .estratto h1 {
+  margin-bottom: 6px;
   font-size: 24px;
 }
 .estratto .quasi {

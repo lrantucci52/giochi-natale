@@ -44,7 +44,9 @@ G.mai = {
   },
   view: R => {
     if (sceglieLui(R)) return fraseVista(R) + giroView('mai');
-    const f = fraseDi(R) ? card(esc(fraseDi(R)), R.i != null && (!R.s || R.b) ? info(R) : '', 'l') : '';
+    const f = fraseDi(R)
+      ? card(esc(fraseDi(R)), R.i != null && (!R.s || R.b) ? info(R) : '', R.si && R.s === 4 ? 'l svelata' : 'l')
+      : '';
     if (R.s === 0)
       return `${cast(['Tocca a'])}${f || mid('Inventa una frase: «Non ho mai…»')}${row(btn('maiV', R.i == null ? 'Frase detta, si risponde' : 'Si risponde', 'pri'), frasePronta(R))}${giroView('mai')}`;
     const t = f || (R.b ? big(`Ascoltate ${N(R.ps[0])}`, 'l') : mid(`La frase di <b>${N(R.ps[0])}</b>`));

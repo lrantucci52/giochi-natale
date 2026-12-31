@@ -754,7 +754,7 @@ const V = {
       el(
         'div',
         { class: `pescata ${s.no ? 'conno' : ''}` },
-        el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
+        el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}`, style: `--n:${largaParola(s.w)}` }, s.w),
         s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
       ),
       s.s ? el('p', { class: 's' }, s.s) : null,

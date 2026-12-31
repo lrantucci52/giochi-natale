@@ -231,7 +231,9 @@ const ocaArrivo = R => {
   beep(620, 0.1);
 };
 const ocaChi = R =>
-  T(R.t) ? `<b>${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>` : `<small>Tocca a</small><b>${N(R.t)}</b>`;
+  T(R.t)
+    ? `<b style="--n:${largaParola(N(R.chi))}">${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>`
+    : `<small>Tocca a</small><b style="--n:${largaParola(N(R.t))}">${N(R.t)}</b>`;
 const ocaCorsa = R =>
   `<div class="ocacorsa ${R.ped.length > 6 ? 'due2' : ''}">${[...R.ped]
     .sort((a, b) => b.pos - a.pos)
@@ -363,7 +365,7 @@ G.oca = {
           : `<div class="ocaregola">${ico('gavel')}<p><b>${esc(TESTI.oca[R.reg].n)}</b>${esc(TESTI.oca[R.reg].t.replace('Nuova regola: ', '')).replace(/^./, c => c.toUpperCase())}</p></div>`;
     let lato = '';
     if (R.s === 'ordine')
-      lato = `<div class="ocaturno">${T(R.t) ? '' : av(R.t)}<p><small>${T(R.t) ? 'Comincia la squadra' : 'Comincia'}</small><b>${N(R.t)}</b></p></div>${ocaOrdLista(R)}${btn('ocaI', 'Si comincia', 'pri grande')}`;
+      lato = `<div class="ocaturno">${T(R.t) ? '' : av(R.t)}<p><small>${T(R.t) ? 'Comincia la squadra' : 'Comincia'}</small><b style="--n:${largaParola(N(R.t))}">${N(R.t)}</b></p></div>${ocaOrdLista(R)}${btn('ocaI', 'Si comincia', 'pri grande')}`;
     else if (R.ord)
       lato = `${mid(`Chi comincia? ${S.oca.o === 'basso' ? 'Il numero più basso' : 'Il numero più alto'}`, 'mu')}<div class="ocaturno">${T(R.t) ? av(R.chi) : av(R.t)}<p>${ocaChi(R)}</p></div>${R.s === 'tira' ? row(btn('ocaL', ico('dices') + 'Tira i dadi', 'pri grande'), btn('ocaU', 'Tira per tutti')) : '<p class="big ocaris">&nbsp;</p>'}${ocaOrdLista(R)}`;
     else if (R.s === 'fine')
