@@ -98,7 +98,7 @@ const inCorso = () => {
 const sceltaTv = () => {
   const c = inCorso();
   return `<p class="come">Come giocate stasera?</p>
-    <a class="opt oro modo" href="${soloUrl(!c)}">${ico('smartphone')}<span><b>${c ? 'Torna alla serata coi telefoni' : 'Solo con i telefoni'}</b>Niente TV. Qui appare un codice, gli altri lo inquadrano.</span></a>
+    <a class="opt oro modo" href="${soloUrl(!c)}">${ico('smartphone')}<span><b>${c ? 'Torna alla serata coi telefoni' : 'Solo con i telefoni'}</b>${c ? 'Riprendi il tuo posto, da dove eravate.' : 'Niente TV. Qui appare un codice, gli altri lo inquadrano.'}</span></a>
     <button class="opt modo" data-a="sullaTv" data-v="">${ico('tv')}<span><b>Con la TV</b>I giochi sulla TV, ognuno risponde dal suo telefono.</span></button>
     <div class="row"><a class="btn sm" href="t.html${Tel.prova}">Ho un codice</a>${guidaTasto('come', 'Come funziona')}</div>`;
 };
