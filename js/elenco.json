@@ -50,6 +50,7 @@
     "js": [
       "js/comune/browser-vecchi.js",
       "js/comune/spazi-vecchi.js",
+      "js/comune/doppio-tocco.js",
       "lib/qrcode.js",
       "js/comune/tinte.js",
       "js/comune/icone.js",
@@ -327,6 +328,7 @@
     "js": [
       "js/comune/browser-vecchi.js",
       "js/comune/spazi-vecchi.js",
+      "js/comune/doppio-tocco.js",
       "js/comune/tinte.js",
       "js/comune/icone.js",
       "js/comune/versione.js",
