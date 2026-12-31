@@ -552,6 +552,7 @@ REGOLE.binari = {
     { t: 'Quanti turni', o: [['Consigliati', 'in 3 o 4 ognuno guida due volte, fino a 7 una volta, da 8 in su sei turni'], ['Guidano tutti', 'nessuno resta senza guidare: in tanti è lunga'], ['Senza limite', 'finite voi quando volete']] },
     { t: 'Le carte dei compagni', o: [['Una mano a testa', 'ognuno ha carte sue da proporre, da una a tre'], ['Tre per squadra', 'come nella scatola: tutti vedono le tre del capitano']] },
     { t: 'Chi mette le carte', o: [['Le squadre', 'dal telefono'], ['Il caso', 'si parla e basta: è più veloce']] },
+    { t: 'Tempo', s: 'Quanto si può parlare prima che chi guida debba decidere.' },
     { t: 'Tempo per la carta', o: [['40 s', 'per chi ha fretta'], ['60 s', 'il tempo giusto'], ['90 s', 'per leggere con calma']] },
     { t: 'Come si parla', o: [['Tutti insieme', 'uno sull’altro, come viene'], ['Una alla volta', 'metà del tempo a una squadra e metà all’altra']] },
     { t: 'Chi beve', o: [['Nessuno', 'si gioca e basta'], ['Chi finisce sotto', 'un sorso, se ha scelto di bere']] },

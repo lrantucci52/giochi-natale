@@ -78,9 +78,9 @@ const binTreniView = R => {
           : R.s === 'ris'
             ? `${sorsoView(R, R.sotto)}${row(btn('binN', binFinito(R) ? 'Chi ha vinto?' : 'Prossimo turno', 'pri'), binFinito(R) ? '' : fermo)}`
             : R.s === 'treno'
-              ? ''
+              ? '<div class="binpausa"></div>'
               : row(manca.length ? fermo : '');
-  return `<div class="binari s-${R.s} ${R.via == null ? '' : `via${R.via}`}" style="${binDa(R)}"><div class="bintop"><span class="bingui">${av(R.mac)}<span><small>Turno ${R.n}, guida</small><b>${N(R.mac)}</b></span></span><p class="binfase">${testo}</p>${R.end || R.rest != null ? (R.s === 'treno' ? '' : time('breve')) : ''}</div><div class="binscena"><svg class="binbivio" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 214H40C110 214 90 188 200 188M0 214H40C120 214 80 388 200 388"/></svg>${[0, 1].map(a => `<section class="binlin l${a}">${binTesta(R, a)}<div class="binposti">${binPosti(R, a)}</div></section>`).join('')}${Treno.html(R)}</div>${tasti}</div>`;
+  return `<div class="binari s-${R.s} ${R.via == null ? '' : `via${R.via}`}" style="${binDa(R)}"><div class="bintop"><span class="bingui">${av(R.mac)}<span><small>Turno ${R.n}, guida</small><b>${N(R.mac)}</b></span></span><p class="binfase">${testo}</p>${R.end || R.rest != null ? (R.s === 'treno' ? '' : `<div class="bintempo">${time('breve')}</div>`) : ''}</div><div class="binscena"><svg class="binbivio" viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 214H40C110 214 90 188 200 188M0 214H40C120 214 80 388 200 388"/></svg>${[0, 1].map(a => `<section class="binlin l${a}">${binTesta(R, a)}<div class="binposti">${binPosti(R, a)}</div></section>`).join('')}${Treno.html(R)}</div>${tasti}</div>`;
 };
 const binSquadreView = R => {
   const scelta = S.bin.c === 'voi';
@@ -89,7 +89,7 @@ const binSquadreView = R => {
       a =>
         `<section class="binteam l${a}"><h3>Squadra ${Passeggeri.SQ[a].toLowerCase()}</h3><div class="row ${R.sq[a].length > 7 ? 'many' : ''}">${R.sq[a]
           .map(i => {
-            const t = R.cp[a] === i ? `<small class="capo2">${ico('crown')}capitano</small>` : '';
+            const t = R.cp[a] === i ? `<small class="capo2 cap">${ico('crown')}capitano</small>` : '';
             return scelta ? chip(i, 'binCp', R.cp[a] === i, t) : tag(i, t);
           })
           .join('')}</div></section>`,

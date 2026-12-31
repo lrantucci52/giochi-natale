@@ -1,14 +1,22 @@
 /* Binario morto sulla TV: i due binari uno sopra l'altro, il treno a sinistra che ci passa sopra. Le carte sono oggetti: chiare in ogni tema.
    I movimenti partono da --t (da quanto è cominciato): se la pagina si ridisegna a metà non ricominciano. */
 .binari {
+  position: relative;
   --bk: var(--ink, #1d1545);
   --l0: #d9352b;
   --l1: #1f62e0;
+  --h: 25.8vh; /* l'altezza di un binario: da qui il treno sa dove salire e scendere */
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.7rem;
+}
+/* «… tira la leva dal telefono»: i tre puntini stanno sulla stessa riga */
+.binari > button + .row {
+  position: absolute;
+  right: 0;
+  bottom: 0;
 }
 .bintop {
   width: 100%;
@@ -47,9 +55,15 @@
   line-height: 1.15;
   text-align: center;
 }
-.bintop .tempo {
+/* mentre il treno corre non ci sono tasti: il loro posto resta, così la pagina non si sposta */
+.binpausa {
+  height: 3.6rem;
+}
+.bintempo {
   flex: none;
   width: 17rem;
+}
+.bintempo > * {
   margin: 0;
 }
 .binscena {
@@ -83,6 +97,7 @@
   align-items: center;
   gap: 0.7rem;
   width: fit-content;
+  height: 2.4rem;
   padding: 0.25rem 0.9rem;
   border-radius: 0.8rem 0.8rem 0 0;
   color: #fff;
@@ -124,8 +139,8 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.6rem;
-  height: 25.8vh;
-  padding: 0.5rem 0.8rem 1.1rem;
+  height: var(--h);
+  padding: 0.5rem 0.8rem 0.7rem;
   border-radius: 0 0.9rem 0.9rem 0.9rem;
   background: #ffd9cf;
 }
@@ -142,9 +157,9 @@
   height: 1.7rem;
   border-radius: 0 0 0.9rem 0.9rem;
   background:
-    linear-gradient(#8d8aa3, #8d8aa3) 0 0.35rem / 100% 0.22rem no-repeat,
-    linear-gradient(#8d8aa3, #8d8aa3) 0 1.1rem / 100% 0.28rem no-repeat,
-    repeating-linear-gradient(90deg, #7a4a2b 0 1.1rem, #0000 1.1rem 2.4rem);
+    linear-gradient(#d9d6e6 40%, #1d1545 0) 0 0.4rem / 100% 0.3rem no-repeat,
+    linear-gradient(#d9d6e6 40%, #1d1545 0) 0 1.05rem / 100% 0.36rem no-repeat,
+    linear-gradient(90deg, #7a4a2b 45%, #0000 0) 0.6rem 0.18rem / 2.2rem 1.36rem repeat-x;
 }
 .binp {
   position: relative;
@@ -156,7 +171,7 @@
   flex: none;
   display: block;
   height: 100%;
-  width: calc((25.8vh - 1.6rem) * 0.8);
+  width: calc((var(--h) - 1.2rem) * 0.8);
 }
 .binfig .psg {
   overflow: visible;
@@ -240,7 +255,7 @@
 .bintreno {
   position: absolute;
   left: 0.2%;
-  top: 30%;
+  bottom: calc((var(--h) + 2.85rem) * 0.93 - 0.35rem); /* le ruote dove comincia il bivio */
   width: 14.6%;
 }
 .bintreno > svg {
@@ -280,10 +295,10 @@
   animation: binva 4.6s linear var(--t) both;
 }
 .s-treno.via0 {
-  --su: -21%;
+  --su: calc((var(--h) + 2.85rem) * -0.07 - 1.1rem);
 }
 .s-treno.via1 {
-  --su: 76%;
+  --su: calc((var(--h) + 2.85rem) * 0.93 - 0.65rem);
 }
 .s-treno .bintreno .binru {
   animation: bingira 0.45s linear infinite;
@@ -398,9 +413,10 @@
 .binguida .bintreno {
   position: relative;
   left: 0;
-  top: 0;
+  bottom: 0;
   flex: none;
-  width: min(23rem, 38vh);
+  width: 23rem;
+  max-width: 38vh;
 }
 .bindue {
   display: grid;
@@ -421,10 +437,13 @@
   margin: 0 0 0.7rem;
   text-align: center;
 }
-.binteam .capo2 {
+.binteam .cap {
   margin-left: 0.5rem;
 }
 @media (max-width: 999px) {
+  .binari {
+    --h: 15.5rem;
+  }
   .bintop {
     flex-wrap: wrap;
     justify-content: center;
@@ -436,7 +455,7 @@
   }
   .binposti {
     height: auto;
-    min-height: 9rem;
+    min-height: var(--h);
   }
   .binfig {
     width: 3.6rem;

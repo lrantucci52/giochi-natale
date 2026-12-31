@@ -68,12 +68,13 @@
   transform: translateY(3px);
   box-shadow: 0 1px 0 #1d1545;
 }
-.bincg {
+.binm .bincg {
+  flex: none;
   flex-direction: column;
   text-align: center;
   padding: 14px;
 }
-.bincg b {
+.binm .bincg b {
   flex: none;
   width: 100%;
   font-size: 21px;
@@ -81,6 +82,14 @@
 .bincg .binfig {
   width: 170px;
   height: 180px;
+}
+.binm .bincg.mod {
+  align-items: flex-start;
+  padding-right: 46px;
+  text-align: left;
+}
+.binm .bincg.mod b {
+  font-size: 18px;
 }
 /* i due binari, uno accanto all'altro */
 .bintr {
@@ -212,8 +221,8 @@
 .prchi .av {
   flex: none;
 }
-.prriga > span:not(.av):not(.freccia),
-.prchi > span:not(.av) {
+.prriga > span:nth-child(2),
+.prchi > span:nth-child(2) {
   flex: 1;
   min-width: 0;
   display: grid;
@@ -271,6 +280,12 @@
   border-radius: 50%;
   color: var(--tx);
   background: var(--c2);
+}
+/* la scheda può essere lunga: il tasto resta in vista */
+.prfoglio .btn.pri {
+  position: sticky;
+  bottom: 0;
+  flex: none;
 }
 @media (max-height: 640px) {
   .bincg .binfig {

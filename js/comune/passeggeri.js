@@ -147,8 +147,7 @@ const Passeggeri = (() => {
   };
   // il busto, da -150 (spalle) a -52 (bacino). m: colore delle maniche, o la pelle
   const BUSTO = 'M-34 -154Q0 -140 34 -154Q62 -148 62 -110L56 -50Q0 -36 -56 -50L-62 -110Q-62 -148 -34 -154z',
-    bottoni = riga('M2 -118v.1M2 -94v.1M2 -70v.1', 8),
-    collo = forma('M-30 -156L0 -128L30 -156L38 -138L10 -112L0 -128L-10 -112L-38 -138z', '#fffaf0', 6);
+    bottoni = riga('M2 -118v.1M2 -94v.1M2 -70v.1', 8);
   const VESTITI = {
     maglia: c => [forma(BUSTO, c) + riga('M-28 -150Q0 -132 28 -150', 6), c],
     polo: c => [forma(BUSTO, c) + forma('M-32 -156L0 -134L32 -156L30 -136L0 -116L-30 -136z', c, 6) + riga('M0 -112v.1', 7), c],
