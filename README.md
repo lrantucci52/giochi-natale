@@ -58,6 +58,7 @@ js/tv/                 la TV
   comando              admin e co-admin: comandano la TV dal loro telefono e vedono gli stessi pulsanti
   turno                i pulsanti di chi è di turno stanno sul suo telefono; dal computer si può sempre («Fai da qui»)
   assenze pausa        chi si scollega va in pausa da solo; pausa di tutta la partita
+  casa tavola          la serata senza TV: la partita su un telefono, le copie, quello che la TV farebbe vedere a tutti
   correggi             correggere la partita dallo schermo principale: si apre tenendo premuto il nome del gioco
   squadre-gioco        prima di un gioco a squadre le squadre si vedono, si cambiano o si creano
   scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, il passaggio tra le schermate
@@ -109,6 +110,12 @@ e ripete finché il telefono non conferma. Se i server non rispondono si gioca c
 Persone, punti e partite restano nel browser che fa da TV: ricaricare la pagina non fa perdere niente. Se si cambia schermo, ogni
 telefono ha una copia di persone, punti e squadre (mai segreti): inquadra il codice nuovo e la riporta (`js/tv/riporta.js`).
 Se la TV resta senza rete lo dice e riparte da sola (`js/tv/fuori-rete.js`).
+
+**Senza TV** (in costruzione, nessun tasto ci porta: si apre `t.html?solo`). La partita sta nel telefono di chi comincia, in un riquadro
+invisibile che è la stessa pagina della TV (`js/tv/casa.js`, dove è spiegato tutto). Altri due telefoni ne hanno una copia chiusa a chiave,
+e la chiave ce l'hanno altri ancora: se il primo si spegne la partita passa a uno di loro in una decina di secondi, da dov'era
+(`js/telefono/vice.js`). Servono almeno tre telefoni; in due si aspetta che si riaccenda. Quello che di solito si vede sulla TV arriva
+sui telefoni con `tavola(R)` di ogni gioco (`js/tv/tavola.js`): per ora ce l'hanno Trivia e Questo o quello.
 
 ## Prove
 
@@ -192,6 +199,8 @@ node tests/carico.js 30                      30 telefoni che votano insieme: tem
 node tests/velocita.js                       tempi di apertura e di disegno su computer e telefoni lenti, animazioni, memoria
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/riporta.js · fuori-rete.js        la serata su un altro schermo; la TV senza rete
+node tests/senza-tv.js                       la serata senza TV: partita intera, telefono spento, ricaricato, nascosto, senza rete, segreti delle copie
+                                             (PARTI=partita,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili); senza-tv-safari.js con il motore di Safari
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono
