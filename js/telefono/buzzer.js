@@ -17,15 +17,20 @@ const Buz = {
   // un orologio nuovo: un'altra TV, la partita passata a un altro telefono, lo schermo che si riaccende
   azzera() {
     Buz.L = [];
-    Buz.raffica = 0;
+    Buz.raffica = Buz.svelte = 0;
   },
-  // cinque prove di fila appena serve, poi una ogni tanto
+  // cinque prove di fila appena serve, poi una ogni tanto. Un giro lungo può essere tutto da una parte (il telefono appena riacceso, la
+  // rete che si sveglia) e l'ora verrebbe sbagliata anche di mezzo secondo: si riprova in fretta finché ce n'è uno corto, o per un po'
   raffica: 0,
+  svelte: 0,
   batti() {
     if (schermo?.v !== 'buzzer' || document.hidden || !chiave) return;
-    const ora = performance.now();
-    if (ora - Buz.raffica < (Buz.L.length ? 5000 : 1200)) return;
+    const ora = performance.now(),
+      corto = Buz.L.some(x => x.giro < 120),
+      ogni = !Buz.L.length ? 1200 : corto || Buz.svelte > 15 ? 5000 : 400;
+    if (ora - Buz.raffica < ogni) return;
     const n = Buz.L.length ? 1 : 5;
+    Buz.svelte = corto ? 0 : Buz.svelte + 1;
     Buz.raffica = ora;
     for (let i = 0; i < n; i++) setTimeout(Buz.prova, i * 110);
   },
