@@ -40,11 +40,11 @@ const corrRiga = x => {
     nome = x.nome || name(x.id),
     passo = x.passo || 1,
     tasto = (n, i, t) =>
-      `<button class="tondo" data-a="corr" data-v="${chiave}|${n}" ${n < (x.min ?? -99999) || n > (x.max ?? 99999) ? 'disabled' : ''} aria-label="${t}: ${esc(nome)}">${ico(i)}</button>`;
+      `<button class="tondo" data-a="corr" data-v="${chiave}|${n}" data-tel="${i === 'minus' ? '−' : '+'}" ${n < (x.min ?? -99999) || n > (x.max ?? 99999) ? 'disabled' : ''} aria-label="${t}: ${esc(nome)}">${ico(i)}</button>`;
   return `<div>${P(x.id) ? av(x.id) : ''}<span class="g">${esc(nome)}${x.sotto ? `<small>${esc(x.sotto)}</small>` : ''}</span>${
     x.v == null
       ? btn('corr', esc(x.tasto[1]), 'sm', `${chiave}|${x.tasto[0]}`)
-      : `<span class="corrn">${tasto(+x.v - passo, 'minus', 'Meno')}<input type="number" step="${passo}" data-corr="${chiave}" value="${x.v}" aria-label="${esc(x.cosa || 'valore')}: ${esc(nome)}">${tasto(+x.v + passo, 'plus', 'Più')}</span>`
+      : `<b class="quanti" hidden>${x.v}</b><span class="corrn">${tasto(+x.v - passo, 'minus', 'Meno')}<input type="number" step="${passo}" data-corr="${chiave}" value="${x.v}" aria-label="${esc(x.cosa || 'valore')}: ${esc(nome)}">${tasto(+x.v + passo, 'plus', 'Più')}</span>`
   }${
     x.altro?.length
       ? `<button class="tondo" data-a="corrA" data-v="${chiave}" aria-expanded="${su}" aria-label="${su ? 'Chiudi' : `Altro su ${esc(nome)}`}">${ico(su ? 'x' : 'ellipsis')}</button>`
@@ -98,6 +98,11 @@ document.addEventListener('change', e => {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
+  // senza TV: dalle impostazioni, sul telefono dell'admin
+  corrS: () => {
+    corrA = '';
+    side = 'corr';
+  },
   corr: v => {
     const [k, id, n] = v.split('|');
     if (side !== 'corr' || !S.R) return 2;

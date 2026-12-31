@@ -106,6 +106,6 @@ Object.assign(ACT, {
     S.sound = true;
     S.vol = Math.max(S.vol, 30);
     jingle();
-    say('Non si sente? Alzate il volume del computer e della TV');
+    say(SOLO ? 'Non si sente? Alza il volume e togli il silenzioso' : 'Non si sente? Alzate il volume del computer e della TV');
   },
 });

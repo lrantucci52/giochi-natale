@@ -61,7 +61,7 @@ const impoView = () => {
     return `<div class="head"><span class="row"><button class="tondo indietro" data-a="impoP" data-v="" aria-label="Torna alle impostazioni">${ico('chevron-right')}</button><h2>${pag[0]}</h2></span>${chiudi}</div>${pag[1]()}`;
   return `<div class="head"><h2>Impostazioni</h2>${chiudi}</div>
   <div class="lista"><div>${audioView()}</div></div>
-  <div class="rapidi">${rapido('sera', S.sera === 's' ? 'n' : 's', 'heart-handshake', 'Serata soft', S.sera === 's' ? 'Accesa' : 'Per genitori e parenti', S.sera === 's')}
+  <div class="rapidi">${SOLO && S.view === 'game' && S.R?.s !== 'prima' ? rapido('corrS', '', 'check', 'Correggi la partita', 'I punti di questo gioco') : ''}${rapido('sera', S.sera === 's' ? 'n' : 's', 'heart-handshake', 'Serata soft', S.sera === 's' ? 'Accesa' : 'Per genitori e parenti', S.sera === 's')}
   ${rapido('tema', S.tema === 'light' ? 'dark' : 'light', S.tema === 'light' ? 'sun' : 'moon', S.tema === 'light' ? 'Chiaro' : 'Scuro', 'Aspetto della TV')}
   ${Schermo.puo() || pieno ? rapido('full', '', 'maximize', 'Schermo intero', pieno ? 'Attivo' : 'Per la TV', pieno) : ''}
   ${rapido('persone', '', 'smartphone', 'Persone e telefoni', n ? `${n} ${n === 1 ? 'persona' : 'persone'}, ${t} con il telefono` : 'Fai entrare qualcuno')}</div>
@@ -71,7 +71,7 @@ const impoView = () => {
   <div><span class="g">Grafica leggera<small>Senza animazioni né 3D: per una TV che va a scatti</small></span>${sw('leggera', leggera, 'Grafica leggera')}</div>
   <button class="altre" data-a="guarda" data-v="come">${ico('eye')}<span class="g"><b>Come funziona</b><small>Tre immagini: si entra, si sceglie, si gioca</small></span>${ico('chevron-right')}</button>
   ${impoVoce('reg', 'smartphone', 'Collegamento', 'Chi si è scollegato, quando e perché', '')}
-  ${impoVoce('dati', 'download', 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
+  ${impoVoce('dati', 'download', SOLO ? 'Azzera i punti' : 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`;
 };
 // Serata soft: un interruttore nella prima pagina e nelle impostazioni. Si cambia anche a metà di un gioco
 const seraRiga = () =>

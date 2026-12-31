@@ -79,7 +79,6 @@ const Casa = {
 self.ospite = Casa; // lo chiama anche la pagina di una persona, dal suo riquadro (js/telefono/profili.js)
 // quello che è scritto per chi guarda la TV, qui si toglie: le frasi intere, e basta
 const SENZA_TV = [
-  [/^Manda una reazione in TV$/, 'Manda una reazione a tutti'],
   [/Guarda la TV e urla/g, 'Guarda il disegno e urla'],
   [/(,| e|^|\s)\s*(Poi )?guarda(te)? la TV\.?/gi, ''],
   [/: sulla TV si muove con te/g, ': la vedono muoversi tutti'],

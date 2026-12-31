@@ -713,7 +713,7 @@
   height: auto;
   padding: 12px;
 }
-.tbrulli .gira img {
+.tbrulli .girando img {
   animation: tbgira 0.5s linear infinite;
   filter: blur(1px);
 }
@@ -723,7 +723,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tbrulli .gira img {
+  .tbrulli .girando img {
     opacity: 0.35;
     animation: none;
   }

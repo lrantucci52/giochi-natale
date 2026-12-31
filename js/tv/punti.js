@@ -83,7 +83,7 @@ let ritocco = false; // in Classifica si stanno correggendo i punti a mano: l'el
 const rigaP = (p, posto) =>
   `<div class="rp">${
     ritocco
-      ? `<span class="pnome">${av(p.id)}<span>${esc(p.name)}</span></span><button class="tondo" data-a="pt" data-v="${p.id}|-1" aria-label="Togli un punto a ${esc(p.name)}">${ico('minus')}</button><input type="number" step="1" data-pts="${p.id}" value="${p.pts}" aria-label="Punti di ${esc(p.name)}"><button class="tondo" data-a="pt" data-v="${p.id}|1" aria-label="Dai un punto a ${esc(p.name)}">${ico('plus')}</button>`
+      ? `<span class="pnome">${av(p.id)}<span>${esc(p.name)}</span></span><b class="quanti" hidden>${p.pts}</b><button class="tondo" data-a="pt" data-v="${p.id}|-1" data-tel="−" aria-label="Togli un punto a ${esc(p.name)}">${ico('minus')}</button><input type="number" step="1" data-pts="${p.id}" value="${p.pts}" aria-label="Punti di ${esc(p.name)}"><button class="tondo" data-a="pt" data-v="${p.id}|1" data-tel="+" aria-label="Dai un punto a ${esc(p.name)}">${ico('plus')}</button>`
       : `<i>${posto}</i><span class="pnome">${av(p.id)}<span>${esc(p.name)}${p.off ? '<small>in pausa</small>' : ''}</span></span><b>${p.pts}</b>`
   }</div>`;
 const righeP = L =>

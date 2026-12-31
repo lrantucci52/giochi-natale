@@ -3,7 +3,7 @@ let reazioneDa = 0;
 const reazioni = () =>
   el(
     'div',
-    { class: 'reaz', role: 'group', 'aria-label': 'Manda una reazione in TV' },
+    { class: 'reaz', role: 'group', 'aria-label': SOLO ? 'Manda una reazione a tutti' : 'Manda una reazione in TV' },
     ...FACCINE.map((t, v) =>
       el(
         'button',

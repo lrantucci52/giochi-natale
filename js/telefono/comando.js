@@ -168,7 +168,7 @@ const comandi = s => {
       .filter(g => g.L.length);
   return el(
     'section',
-    { class: 'cm', 'aria-label': 'Comandi della TV' },
+    { class: 'cm', 'aria-label': SOLO ? 'Comandi' : 'Comandi della TV' },
     c.t ? el('p', { class: 's' }, c.t) : null,
     // quello che sul computer si scriverebbe: la risposta di chi gioca a voce, il nome di chi non ha il telefono
     c.c

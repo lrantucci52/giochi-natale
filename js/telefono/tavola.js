@@ -187,7 +187,7 @@ const Tavola = {
         'section',
         { class: 'tbrulli' },
         ...L.map(s => {
-          const e = el('div', { class: s < 0 ? 'gira' : '' });
+          const e = el('div', { class: s < 0 ? 'girando' : '' });
           e.innerHTML = s < 0 ? Slot.SIMBOLI.map((_, k) => Slot.figura(k)).join('') : Slot.figura(s);
           return e;
         }),

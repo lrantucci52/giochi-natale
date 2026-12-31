@@ -11,7 +11,7 @@ const T = (n, c, x = '') => {
   } else note('FALLITO', `${n} ${x}`);
   return c;
 };
-const parti = (process.env.PARTI || 'partita,ricarica,chiuso,doppio,dorme,rete,segreti,nascosto,due,profili').split(',');
+const parti = (process.env.PARTI || 'partita,correggi,ricarica,chiuso,doppio,dorme,rete,segreti,nascosto,due,profili').split(',');
 (async () => {
   const b = await L.chromium.launch();
   // un telefono: per il primo cod è vuoto, e la serata la comincia lui
@@ -95,6 +95,44 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,doppio,dorme,rete,s
       return new Set(L).size === 1 && L[0].endsWith('true') && L[0];
     }, 40000);
 
+  // senza un computer i punti si possono correggere solo dal telefono dell'admin. Tocchi veri: così si vede anche se qualcosa copre la pagina
+  if (parti.includes('correggi')) {
+    const A = await telefono('', NOMI[0]),
+      cod = await A.evaluate(() => codice),
+      F = [A, await telefono(cod, NOMI[1]), await telefono(cod, NOMI[2])],
+      tocca = async t => {
+        await A.locator('#m button', { hasText: t }).first().click({ timeout: 4000 });
+        await att(500);
+      };
+    await fino(() => S(A, () => here().length === 3));
+    await S(A, () => {
+      ACT.play('trivia');
+      render();
+      app.querySelector('.btn.pri').click();
+    });
+    await fino(() => S(A, () => S.R?.s === 'dom'));
+    await S(A, () => (S.R.pt = Object.fromEntries(S.people.map(p => [p.id, 0]))));
+    await att(900);
+    T('la pagina invisibile non va mai a schermo intero', await A.evaluate(() => !document.fullscreenElement));
+    await A.locator('.apricm').click({ timeout: 4000 });
+    await tocca('Impostazioni');
+    await tocca('Correggi la partita');
+    await tocca(/^\+$/);
+    T('un punto in più dal telefono', await fino(() => S(A, () => S.R.pt[S.people[0].id] === 1)));
+    await tocca('Annulla l’ultima');
+    T('e si annulla', await fino(() => S(A, () => S.R.pt[S.people[0].id] === 0)));
+    await S(A, () => {
+      side = '';
+      S.guide.push(S.people[1].id);
+      ACT.side('corr');
+      render();
+    });
+    T(
+      'chi non è admin non corregge',
+      await S(A, () => !Comando.tasti(S.people[1].id).some(e => Comando.SOLI.si.includes(e.dataset.a))),
+    );
+    await chiudi(F);
+  }
   if (parti.includes('partita')) {
     const A = await telefono('', NOMI[0]);
     await A.waitForSelector('.qrtel svg');

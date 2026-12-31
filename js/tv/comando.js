@@ -39,6 +39,21 @@ const Comando = {
     'unoG',
     'unoJ',
   ],
+  // nella serata senza TV un computer non c'è: i punti li corregge l'admin dal telefono, e quello che riguarda lo schermo non serve
+  SOLI: {
+    si: ['ritocca', 'pt', 'undo', 'corr', 'corrA', 'corrU', 'zero'],
+    no: ['tema', 'leggera', 'copiaS', 'copiaA', 'codiceN', 'reset', 'prima'],
+  },
+  escluso(e, i) {
+    const a = e.dataset.a,
+      mai = Comando.MAI.includes(a);
+    if (!SOLO) return mai;
+    return (
+      (mai && !(Comando.SOLI.si.includes(a) && i === Comando.admin())) ||
+      Comando.SOLI.no.includes(a) ||
+      (a === 'impoP' && e.dataset.v === 'reg')
+    );
+  },
   // nessuno di quelli che comandano si fa sentire da un po'
   assente: () =>
     !S.soloPc &&
@@ -111,7 +126,9 @@ const Comando = {
       return persA
         ? q(`.pers .sottoz [data-a],[data-a=off][data-v="${persA}"],[data-a=persA][data-v="${persA}"]`)
         : q('[data-a=side],[data-a=persA],.pers [data-a=off]');
-    if (side === 'impo') return impoP === 'dati' ? q('[data-a=impoP]') : q('[data-a]').filter(e => e.dataset.v !== 'dati');
+    if (SOLO && side === 'corr') return q('.corr [data-a],[data-a=corrU],.btn[data-a=side]');
+    if (side === 'impo' && impoP === 'dati') return q(SOLO ? '[data-a=impoP],[data-a=zero]' : '[data-a=impoP]');
+    if (side === 'impo') return q('[data-a]').filter(e => SOLO || e.dataset.v !== 'dati');
     return q('[data-a=side]');
   },
   // il campo da riempire che c'è adesso: la risposta di chi gioca a voce, la puntata, il nome di chi non ha il telefono
@@ -154,7 +171,7 @@ const Comando = {
         !e.dataset.pc &&
         !pc.has(e.dataset.a) &&
         e.offsetParent &&
-        !Comando.MAI.includes(e.dataset.a),
+        !Comando.escluso(e, i),
     );
   },
   testo(e) {
@@ -165,6 +182,7 @@ const Comando = {
       const n = name(S.phones[e.dataset.v]?.vuole);
       return e.dataset.a === 'telSi' ? `Sì, il telefono nuovo è di ${n}` : `No, non è ${n}`;
     }
+    if (e.dataset.a === 'undo') return `Annulla: ${S.log[+e.dataset.v]?.x}`;
     if (e.dataset.a === 'tema') return `TV ${S.tema === 'light' ? 'chiara' : 'scura'}: cambia`;
     if (e.dataset.a === 'off' && !persA && side === true) return `Rientra ${name(e.dataset.v)}`;
     if (e.dataset.a === 'cambia') return e.getAttribute('aria-label') || e.textContent;
@@ -211,7 +229,7 @@ const Comando = {
     for (const e of Comando.tasti(i)) {
       const k = Comando.tipo(e),
         chi = e.closest('.pers'),
-        riga = chi ? null : e.closest('.lista > div'),
+        riga = chi ? null : e.closest('.lista > div,.rp'),
         casa =
           k === 'z'
             ? 'z'
@@ -221,7 +239,7 @@ const Comando = {
               e.parentNode;
       if (casa !== prima) {
         const tit =
-          riga?.querySelector('.g') ||
+          riga?.querySelector('.g,.pnome > span:last-child') ||
           e.closest('.team')?.querySelector('h3') ||
           (k === 's'
             ? (casa.previousElementSibling?.matches('h3') && casa.previousElementSibling) ||
@@ -259,7 +277,7 @@ const Comando = {
         : fi
           ? 'Sulla TV c’è una finestra aperta.'
           : side
-            ? { true: 'Persone', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sulla TV è aperto un pannello.'
+            ? { true: 'Persone', corr: 'Correggi la partita', impo: IMPO[impoP]?.[0] || 'Impostazioni' }[side] || 'Sulla TV è aperto un pannello.'
             : S.view === 'game' && S.R?.sqv
               ? `Toccate una persona per spostarla ${S.teams.length > 2 ? 'nella squadra dopo' : 'nell’altra squadra'}.`
               : app.querySelector('.scambi')?.textContent,
