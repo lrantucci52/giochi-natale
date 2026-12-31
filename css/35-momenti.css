@@ -108,7 +108,7 @@
 }
 .vincitori .coppa {
   flex: none;
-  width: min(22rem, 34vh);
+  width: var(--coppa, min(22rem, 34vh));
   height: auto;
 }
 .vincitori > div {

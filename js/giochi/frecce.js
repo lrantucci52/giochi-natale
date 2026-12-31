@@ -227,7 +227,7 @@ const freSegno = n =>
 const freLavagna = R => {
   const chiusi = FRE_CR.map((_, i) => R.sq.every(l => R.cr[l][i] > 2));
   const L = freVisti(R, 8);
-  return `<div class="frelav ${L.length > 5 ? 'fitta' : ''}" role="table"><div role="row"><span></span>${FRE_CR.map((n, i) => `<b class="${chiusi[i] ? 'chiuso' : ''}" role="columnheader">${n === 25 ? 'Bull' : n}</b>`).join('')}<b class="frep">Punti</b></div>${L.map(
+  return `<div class="frelegno frelav ${L.length > 5 ? 'fitta' : ''}" role="table"><div role="row"><span></span>${FRE_CR.map((n, i) => `<b class="${chiusi[i] ? 'chiuso' : ''}" role="columnheader">${n === 25 ? 'Bull' : n}</b>`).join('')}<b class="frep">Punti</b></div>${L.map(
     l =>
       `<div role="row" class="${l === freLato(R) ? 'ora' : ''} ${freChi(R, l).length ? '' : 'via'}"><span role="rowheader">${freFacce(l)}<b>${N(l)}</b>${R.serve > 1 ? `<small>${R.leg[l] || 0}</small>` : ''}</span>${R.cr[
         l
@@ -242,7 +242,7 @@ const freLavagna = R => {
 const freElenco = R => {
   const L = freVisti(R, 10);
   if (L.length < 2) return '';
-  return `<div class="frelista ${L.length > 5 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
+  return `<div class="frelegno frelista ${L.length > 5 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
     l =>
       `<div class="${l === freLato(R) ? 'ora' : ''} ${freChi(R, l).length && !(R.spa && !R.spa.includes(l)) ? '' : 'via'}">${freFacce(l)}<b class="g">${N(l)}</b>${
         R.serve > 1

@@ -1,6 +1,7 @@
 /* Le Freccette, sulla TV e sul telefono. Il bersaglio e le freccette sono disegnati da js/comune/bersaglio.js: qui la stanza, la barra e il tabellone.
    Gli spazi tra le colonne sono quelli di grid: i browser delle TV fino al 2020 non li sanno fare con flex */
 .fresala {
+  --coppa: min(13rem, 21vh);
   color-scheme: dark;
   --bg: #04291a;
   --card: #0a3d27;
@@ -420,8 +421,7 @@ body.fresala::before,
   background: var(--h);
 }
 /* i punti si segnano sulla lavagna, con la cornice di legno */
-.frelista,
-.frelav {
+.frelegno {
   box-sizing: border-box;
   padding: 0.5rem 1.3rem;
   border: 0.55rem solid #7d4c26;
@@ -435,8 +435,7 @@ body.fresala::before,
   --mu: #aab8b2;
   --c3: #56625d;
 }
-.frelista > div:last-child,
-.frelav > div:last-child {
+.frelegno > div:last-child {
   border-bottom-color: transparent;
 }
 /* la lavagna del Cricket */
@@ -510,6 +509,11 @@ body.fresala::before,
 .frelav.fitta > div {
   min-height: 2.3rem;
 }
+@media (min-width: 1001px) {
+  .frelav.fitta > div {
+    grid-template-columns: minmax(0, 1fr) repeat(7, 2.4rem) 3.8rem;
+  }
+}
 .frelav.fitta i svg {
   width: 1.6rem;
   height: 1.6rem;
@@ -568,9 +572,6 @@ body.fresala::before,
 }
 .frefine .primo {
   border-bottom-color: #ffd60a;
-}
-.fresala .vincitori .coppa {
-  width: min(13rem, 21vh);
 }
 .frefine.tanti {
   grid-template-rows: repeat(var(--r), auto);
