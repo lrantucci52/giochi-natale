@@ -163,11 +163,21 @@ const riprendi = () =>
     if (rimandato && !premuto && !dito && (rimandato > 1 || !scrive())) disegna();
   }, 80);
 let toccato = null, // dove si è appoggiato il dito
+  sceso = [0, 0],
+  strisciato = false,
   clic = 0;
 const alzato = () => {
   clearTimeout(clic);
   dito = false;
   riprendi();
+};
+// su un telefono lento il click arriva un po' dopo che il dito si è alzato: se intanto il tasto si ridisegna, il tocco va perso.
+// Si aspetta solo se il click può arrivare: dove il gioco risponde già al dito che scende il tasto è sparito o spento (la tastiera
+// di Indovina la parola, i pezzi della dama), e chi ha trascinato non ha toccato un tasto. Lì la pagina cambia subito
+const aspettaClic = () => {
+  const b = !strisciato && toccato?.isConnected && toccato.closest('button,a,label');
+  if (!b || b.disabled) return alzato();
+  clic = setTimeout(alzato, 600);
 };
 addEventListener(
   'pointerdown',
@@ -175,6 +185,8 @@ addEventListener(
     clearTimeout(clic);
     dito = true;
     toccato = e.target;
+    sceso = [e.clientX, e.clientY];
+    strisciato = false;
   },
   true,
 );
@@ -184,11 +196,11 @@ setInterval(() => dito && !toccato?.isConnected && alzato(), 1000);
 for (const x of ['pointerup', 'touchend'])
   addEventListener(
     x,
-    () => {
-      // su un telefono lento il click arriva un po' dopo che il dito si è alzato: se intanto il tasto si ridisegna, il tocco va perso
-      if (!toccato?.closest?.('button,a,label')) return alzato();
+    e => {
+      if (e.type === 'pointerup') strisciato = Math.hypot(e.clientX - sceso[0], e.clientY - sceso[1]) > 24;
+      // un attimo dopo, quando il gioco ha già fatto la sua parte
       clearTimeout(clic);
-      clic = setTimeout(alzato, 600);
+      clic = setTimeout(aspettaClic);
     },
     true,
   );

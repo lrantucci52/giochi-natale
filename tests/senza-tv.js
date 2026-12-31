@@ -206,17 +206,28 @@ const parti = (process.env.PARTI || 'partita,correggi,nome,ricarica,chiuso,doppi
     C.on('pageerror', e => note('TEL nome', e.stack));
     await C.goto(`${L.B}t.html?solo&${L.Q.slice(1)}#${cod}`);
     await fino(() => C.evaluate(() => !!host && !!schermo));
-    const dopo = ms =>
-      C.evaluate(async ms => {
-        const x = document.querySelector('#m button');
-        rimandato = 2;
-        for (const t of ['pointerdown', 'pointerup'])
-          x.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'touch' }));
-        await new Promise(r => setTimeout(r, ms));
-        return x.isConnected;
-      }, ms);
+    const dopo = (ms, caso) =>
+      C.evaluate(
+        async ([ms, caso]) => {
+          const x = document.querySelector('#m button'),
+            qui = document.querySelector('#m').firstChild;
+          rimandato = 2;
+          const su = (t, clientX) =>
+            (x.isConnected ? x : m).dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'touch', clientX }));
+          su('pointerdown', 10);
+          if (caso === 'spento') x.disabled = true;
+          if (caso === 'sparito') x.remove();
+          su('pointerup', caso === 'trascinato' ? 90 : 10);
+          await new Promise(r => setTimeout(r, ms));
+          return qui.isConnected;
+        },
+        [ms, caso],
+      );
     T('tra il dito che si alza e il click il tasto resta quello', await dopo(300));
     T('se il click non arriva la pagina si aggiorna lo stesso', !(await dopo(900)));
+    // dove il gioco risponde già al dito che scende il click non arriva: aspettarlo terrebbe ferma la pagina per mezzo secondo
+    for (const caso of ['spento', 'sparito', 'trascinato'])
+      T(`tasto ${caso}: la pagina si aggiorna subito`, !(await dopo(300, caso)));
     await chiudi([A, B]);
   }
   if (parti.includes('partita')) {

@@ -162,7 +162,8 @@ const PARTI = {
       sec = await J(() => S.R.sq[1]);
     await F[primo].click('text=Proponi patta');
     await F[sec].waitForSelector('text=propone la patta');
-    T('la TV dice chi propone la patta', await J(() => /propone la patta/.test(app.innerText)));
+    // il telefono può saperlo un attimo prima: la TV raccoglie le novità per 40 ms e poi si ridisegna
+    T('la TV dice chi propone la patta', await fino(() => /propone la patta/.test(app.innerText)));
     await F[sec].click('text=No, si continua');
     T('rifiutata', await fino(() => S.R.patta == null && S.R.s === 'gioco'));
     await F[primo].waitForSelector('text=Proponi patta');
