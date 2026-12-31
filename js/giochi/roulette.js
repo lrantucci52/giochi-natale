@@ -294,7 +294,7 @@ const roSotto = R => {
   if (R.s === 'via') return `${roUsciti(R)}${btn('roG', 'Lancia la pallina', 'pri')}`;
   if (R.s === 'gira') return roUsciti(R);
   if (R.s === 'dona') {
-    return `${time('breve')}${mid(roVoce(R) ? `${N(roVoce(R))} sceglie qui` : 'Si sceglie dal telefono', 'mu')}`;
+    return `${mid(roVoce(R) ? `${N(roVoce(R))} sceglie qui` : 'Si sceglie dal telefono', 'mu')}`;
   }
   if (R.s === 'esce') return `<p class="rodice">${roNumero(R.f)}<b>${roDice(R.f)}</b></p>`;
   const ultimo = R.q + 1 >= R.di,

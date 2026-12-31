@@ -89,7 +89,9 @@
   padding: 0.4rem 1.2rem;
   border-radius: 0.8rem;
   background: var(--card);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
   color: var(--tx);
   text-align: left;
   font-size: 1.6rem;
@@ -130,7 +132,9 @@
   padding: 0 0 0.35rem 1.2rem;
   overflow: hidden;
   background: #fffdf9;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
   color: #17130d;
 }
 .ovv-tab .su b {
@@ -314,7 +318,9 @@
   padding: 0.8rem 1.4rem;
   border-radius: var(--r-m);
   background: var(--card);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
   text-align: left;
 }
 .ovv-set .pres .av {

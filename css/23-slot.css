@@ -102,7 +102,9 @@
   padding: calc(var(--h) * 0.1) calc(var(--h) * 0.17);
   border-radius: calc(var(--h) * 0.3);
   background: #ff3d2e;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .finestra {
   position: relative;
@@ -112,7 +114,9 @@
   padding: calc(var(--h) * 0.08);
   border-radius: calc(var(--h) * 0.16);
   background: var(--ink);
-  box-shadow: 0 0 0 calc(var(--h) * 0.05) #ffc51f, 0 0 0 calc(var(--h) * 0.05 + var(--tratto)) var(--ink);
+  box-shadow:
+    0 0 0 calc(var(--h) * 0.05) #ffc51f,
+    0 0 0 calc(var(--h) * 0.05 + var(--tratto)) var(--ink);
   margin: calc(var(--h) * 0.07) 0;
 }
 /* la riga che conta, segnata ai due lati */
@@ -149,7 +153,13 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#1d154566 0 9%, #1d154529 0 33.3%, #0000 0 66.7%, #1d154529 0 91%, #1d154566 0);
+  background: linear-gradient(
+    #1d154566 0 9%,
+    #1d154529 0 33.3%,
+    #0000 0 66.7%,
+    #1d154529 0 91%,
+    #1d154566 0
+  );
 }
 .striscia {
   position: absolute;
@@ -283,7 +293,9 @@
   text-align: left;
   font-size: max(15px, 1.3rem);
   transition: opacity 0.3s;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 button.rigasl:hover {
   background: var(--c2);
@@ -349,7 +361,9 @@ button.rigasl:hover {
   box-shadow: 0 0 0 0.2rem var(--tx);
 }
 .rigasl.sua {
-  box-shadow: 0 0 0 0.35rem #fff, 0 0 0 0.7rem var(--ink);
+  box-shadow:
+    0 0 0 0.35rem #fff,
+    0 0 0 0.7rem var(--ink);
 }
 .suasl {
   display: flex;
@@ -367,7 +381,9 @@ button.rigasl:hover {
 .rigasl.accesa {
   background: #3fc46a;
   color: var(--ink);
-  box-shadow: 0 0 0 0.35rem #fff, 0 0 0 0.7rem var(--ink);
+  box-shadow:
+    0 0 0 0.35rem #fff,
+    0 0 0 0.7rem var(--ink);
 }
 .rigasl.spenta {
   opacity: 0.45;

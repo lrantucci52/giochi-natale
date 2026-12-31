@@ -37,7 +37,9 @@
 }
 .letriga.ora .let {
   background: #fffaf0;
-  box-shadow: 0 0 0 0.16rem var(--ink), 0 calc(var(--u) * 0.07) 0 0.1rem var(--ink);
+  box-shadow:
+    0 0 0 0.16rem var(--ink),
+    0 calc(var(--u) * 0.07) 0 0.1rem var(--ink);
 }
 .letriga .let.su {
   background: #fffaf0;
@@ -51,7 +53,9 @@
 .let.n {
   background: var(--lc);
   color: var(--lt);
-  box-shadow: 0 0 0 0.16rem var(--ink), 0 calc(var(--u) * 0.07) 0 0.1rem var(--ink);
+  box-shadow:
+    0 0 0 0.16rem var(--ink),
+    0 calc(var(--u) * 0.07) 0 0.1rem var(--ink);
 }
 .let.v,
 .lettast .v,
@@ -161,7 +165,9 @@
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1;
-  box-shadow: 0 0 0 2px var(--ink), 0 0.3rem 0 var(--ink);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0.3rem 0 var(--ink);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -387,7 +393,9 @@
   height: 54px;
   border-radius: 9px;
   font-size: 21px;
-  box-shadow: 0 0 0 2px var(--ink), 0 4px 0 var(--ink);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 var(--ink);
 }
 .lettel .lettast button:active {
   transform: translateY(1px);

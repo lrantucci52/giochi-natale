@@ -203,7 +203,9 @@ main.mia {
   border-radius: calc(var(--cw, 90px) * 0.055);
   overflow: hidden;
   background: #fffaf0;
-  box-shadow: inset 0 0 0 2px #1d1545, 0 0 0 2px #1d1545;
+  box-shadow:
+    inset 0 0 0 2px #1d1545,
+    0 0 0 2px #1d1545;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;

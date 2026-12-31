@@ -68,7 +68,9 @@
   padding: 0.14rem;
   border-radius: 99px;
   background: #00000040;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
   overflow: hidden;
 }
 .pista i {
@@ -226,7 +228,9 @@
   overflow: hidden;
   font-size: max(15px, 1.2rem);
   font-weight: 600;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
 }
 .barre i {
   position: absolute;
@@ -285,7 +289,9 @@
   min-width: min(100%, 20rem);
   border-radius: var(--r-l);
   background: var(--card);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
 }
 /* tra due colonne di squadra il cartellino sta basso */
 .quadro .cast > div {
@@ -438,7 +444,9 @@
 .halves > div {
   border-radius: 1.3rem;
   padding: 3.4rem 2rem 3.8rem;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   color: var(--ink);
   display: grid;
   gap: 1rem;
@@ -687,7 +695,9 @@
   height: 13rem;
   border-radius: 50%;
   background: #fffaf0;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   color: #1d1545;
   font-family: var(--titoli);
   font-size: 7rem;
@@ -733,14 +743,18 @@
 .tabellone .si,
 [data-theme="light"] .tabellone .si {
   background: #fffaf0;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
   color: #1d1545;
   font-weight: 800;
 }
 .tabellone .ora,
 [data-theme="light"] .tabellone .ora {
   background: #ffc51f;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
   color: #1d1545;
 }
 .tappe {
@@ -754,7 +768,9 @@
   border-radius: var(--r-s);
   padding: 0.6rem 1rem;
   text-align: left;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
 }
 .tappe .ora {
   --mu: #4b3d10;
@@ -785,7 +801,9 @@
   width: 100%;
 }
 .casella {
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.18rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.18rem) 0 var(--ink);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -849,7 +867,10 @@
   padding: 1.2rem 1.8rem;
   border-radius: var(--r-m);
   background: var(--card);
-  box-shadow: inset 0 0.5rem 0 var(--h), 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    inset 0 0.5rem 0 var(--h),
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .svelati .av {
   width: min(9rem, 18vh);
@@ -965,7 +986,9 @@
 .quiz button {
   padding-bottom: 0.4rem;
   background: #3148e8;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   color: #ffd84d;
   text-shadow: 0 0.07em 0 var(--ink);
   font-family: var(--insegna);
@@ -1206,7 +1229,9 @@ dialog .carta {
   padding: 0.9rem 1.6rem 1.2rem;
   border-radius: var(--r-l);
   background: var(--h);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   color: #1d1545;
   text-align: left;
   font-family: var(--titoli);
@@ -1234,7 +1259,10 @@ dialog .carta {
   padding-block: 0.6rem 0.9rem;
 }
 .quattro .giusta {
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 0 0 0.6rem #fffaf0, 0 0 0 calc(0.6rem + var(--tratto)) var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 0 0 0.6rem #fffaf0,
+    0 0 0 calc(0.6rem + var(--tratto)) var(--ink);
 }
 /* in tanti senza telefono: le risposte si abbassano, così i nomi stanno tutti sopra «Avanti» */
 .quattro:has(~ .many button) > div {
@@ -1369,7 +1397,10 @@ dialog .carta {
   left: 0;
   border-radius: 1.3rem;
   background: #1d1545;
-  box-shadow: 0 0 0 var(--tratto) #fffaf0, 0 0 0 calc(var(--tratto) * 2) var(--ink), 0 calc(var(--tratto) * 2 + 0.4rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) #fffaf0,
+    0 0 0 calc(var(--tratto) * 2) var(--ink),
+    0 calc(var(--tratto) * 2 + 0.4rem) 0 var(--ink);
 }
 .nera::before {
   transform: rotate(1.2deg);
@@ -1426,7 +1457,9 @@ dialog .carta {
   padding: 0.6rem 1.2rem 0.85rem;
   border-radius: 0.8rem;
   background: #fffaf0;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
   color: #17130d;
   --mu: #6a5b55;
 }
@@ -1493,7 +1526,9 @@ dialog .carta {
   padding: 1rem 1.1rem 1.4rem;
   border-radius: 0.9rem;
   background: #fffaf0;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   color: #17130d;
   font-size: clamp(15px, 1.5rem, 70px);
   font-weight: 700;
@@ -1671,7 +1706,9 @@ dialog .carta {
   border-radius: 0.45rem;
   background: #fffdf9;
   color: #17130d;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   transform: rotate(-0.8deg);
 }
 .meme .istantanea {
@@ -1802,7 +1839,9 @@ dialog .carta {
   padding-bottom: 0.07em;
   border-radius: 16%;
   background: #fffaf0;
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 0.09em 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 0.09em 0 var(--ink);
   color: #1d1545;
   font-family: var(--titoli);
   font-size: clamp(80px, 11rem, 700px);

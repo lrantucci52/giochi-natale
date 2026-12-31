@@ -45,7 +45,7 @@ const Tiro = (() => {
   };
 
   /* la barra */
-  const COLORI = { nero: '#25231d', crema: '#e2d2aa', rosso: '#d8343a', verde: '#12905a', fuori: '#0d0d0f' };
+  const COLORI = Bersaglio.TINTE;
   // che cosa si prende salendo sulla riga x: [da, a, colore]
   const bande = x => {
     const L = [];

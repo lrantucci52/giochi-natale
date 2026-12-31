@@ -586,7 +586,9 @@ main.c > .reaz:last-child {
   padding: 9px 9px 14px;
   border-radius: 12px;
   background: linear-gradient(#fffaf0, #f3e7d0);
-  box-shadow: 0 0 0 3px var(--ink), 0 7px 0 var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 7px 0 var(--ink);
 }
 .cartella span {
   display: grid;
@@ -963,7 +965,9 @@ h1.dom {
 }
 .o.q4 button:not(.btn) {
   background: var(--h);
-  box-shadow: 0 0 0 3px var(--ink), 0 7px 0 var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 7px 0 var(--ink);
   color: #1d1545;
   min-height: 78px;
   min-height: max(74px, min(11.5vh, 104px));
@@ -1002,7 +1006,10 @@ h1.dom {
 }
 .o.q4 .mia:not(.btn),
 .o.q4 .giusta:not(.btn) {
-  box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px #fffaf0, 0 0 0 10px var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 7px #fffaf0,
+    0 0 0 10px var(--ink);
 }
 .o.q4 button.sbagliata {
   opacity: 0.55;
@@ -1146,7 +1153,10 @@ main.dis {
   padding: 18px;
   border-radius: 16px;
   background: #1d1545;
-  box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px var(--ink), 0 10px 0 var(--ink);
+  box-shadow:
+    0 0 0 3px #fffaf0,
+    0 0 0 6px var(--ink),
+    0 10px 0 var(--ink);
   color: #fff;
   font-size: 21px;
   font-weight: 600;
@@ -1181,7 +1191,9 @@ main.dis {
   padding: 10px 12px 15px;
   border-radius: 12px;
   background: #fffaf0;
-  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 var(--ink);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 5px 0 var(--ink);
   --mu: #6a5b55;
   color: #17130d;
   font-size: 15.5px;
@@ -2267,7 +2279,9 @@ main.largo {
   place-items: center;
   padding: 0;
   background: #3148e8;
-  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 var(--ink);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 5px 0 var(--ink);
   color: #ffd84d;
   font-style: normal;
   font-family: var(--titoli);

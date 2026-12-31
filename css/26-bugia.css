@@ -57,7 +57,9 @@
   background: #fffaf0;
   color: #1d1545;
   font-size: max(16px, 1.5rem);
-  box-shadow: 0 0 0 var(--tratto) #1d1545, 0 calc(var(--tratto) + 0.2rem) 0 #1d1545;
+  box-shadow:
+    0 0 0 var(--tratto) #1d1545,
+    0 calc(var(--tratto) + 0.2rem) 0 #1d1545;
 }
 .bugdice small {
   margin-right: 0.35em;

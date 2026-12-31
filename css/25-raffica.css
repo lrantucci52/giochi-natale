@@ -21,7 +21,9 @@
   padding: 0.1em 0.5em;
   border-radius: 99px;
   background: var(--h);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
   color: #1d1545;
 }
 .rafnome {
@@ -31,7 +33,9 @@
   padding: 0.45rem 1.2rem 0.45rem 0.9rem;
   border-radius: 99px;
   background: var(--h);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
   color: #1d1545;
   font-size: 1.5rem;
   font-weight: 700;
@@ -56,7 +60,9 @@
   padding: 1.2rem 1.3rem;
   border-radius: var(--r-l);
   background: var(--h);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.32rem) 0 var(--ink);
   color: #1d1545;
   text-align: left;
   transition: transform 0.15s;
@@ -167,7 +173,9 @@
   padding: 0.55rem 1.1rem;
   border-radius: var(--r-m);
   background: var(--card);
-  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
   text-align: left;
 }
 .raflista .i {
