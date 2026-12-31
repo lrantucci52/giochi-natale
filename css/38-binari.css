@@ -19,6 +19,7 @@
   bottom: 0;
 }
 /* qui sotto c'è il pulsante grande: si stringe un poco, se no la pagina esce di un filo */
+.binari.s-posa,
 .binari.s-ris {
   gap: 0.45rem;
 }
