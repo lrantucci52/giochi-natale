@@ -258,6 +258,14 @@ const ovvFinTab = (R, tutto) => {
       `<p>${esc(TESTI.ovvia[i].t)}${tutto ? `<small>La più ovvia: ${esc(TESTI.ovvia[i].r[0][0])}</small>` : ''}</p>${c(0, k)}${tutto ? c(1, k) : ''}`,
   ).join('')}</div>`;
 };
+// le risposte della finale di uno dei due, per i telefoni
+const ovvFinRighe = (R, g) => [
+  'tab',
+  R.fin.L.map((i, k) => {
+    const x = TESTI.ovvia[i].r[R.fin.r[g][k]];
+    return [k + 1, x ? x[0] : 'Niente', x ? x[1] : 0, x ? 'su' : 'persa'];
+  }),
+];
 // «⋯» serve solo a chi sta facendo tutto dal computer: se no quei pulsanti li ha chi presenta
 const ovvAltro = (R, ...b) => (attivo(P(R.pres)) && !(R.qui === R.quiK && R.qui?.startsWith(R.s + '|')) ? '' : altro(...b));
 // i pulsanti di chi non ha la lista davanti: il numero si tocca sul tabellone
@@ -435,6 +443,80 @@ G.ovvia = {
         `<b>${N(d.vince)}</b> ${d.furto ? 'ruba' : d.vince === d.sq && d.x > 2 ? 'si salva e prende' : 'prende'} ${punti(d.punti)}${d.mol > 1 ? `, ${ovvMonte(R)} per ${d.mol}` : ''}`,
       )}${row(btn('ovvA', R.pt[d.vince] >= R.meta ? 'Chi ha vinto?' : 'Prossima domanda', 'pri'), ovvAltro(R, R.ann && btn('ovvU', 'Annulla l’ultima', 'sm'), R.pres && btn('ovvPc', 'Cambia chi presenta', 'sm')))}`;
     return `<div class="ovv">${base}${sotto}</div>`;
+  },
+  // senza TV: il tabellone, i punti e gli errori. Chi fa la finale per secondo non vede niente finché non tocca a lui
+  tavolaPrima: 1, // si vede anche mentre si prepara: i turni
+  tavola: (R, id) => {
+    if (R.cambio) return null;
+    if (R.s === 'set')
+      return [
+        ['m', `Si risponde in quest’ordine. Vince chi arriva per primo a ${R.meta} punti`],
+        ['lati', R.sq.map(t => [name(t), volti(ovvL(R, t))])],
+      ];
+    const F = R.fin;
+    if (['finP', 'finG', 'finR'].includes(R.s)) {
+      if (id === F.chi[1] && !F.g) return [];
+      const duo = [
+        'ruoli',
+        F.chi.map((i, g) => [
+          g ? 'risponde per secondo' : F.g || R.s === 'finR' ? `ha fatto ${ovvFinPunti(R, 0)}` : 'risponde per primo',
+          Tavola.faccia(i),
+        ]),
+      ];
+      if (R.s === 'finP')
+        return [
+          duo,
+          [
+            'm',
+            F.g
+              ? `Le stesse domande in ${OVV_SECONDI[1]} secondi. Ne servono ${Math.max(0, OVV_FINALE - ovvFinPunti(R, 0))}`
+              : `Cinque domande in ${OVV_SECONDI[0]} secondi. In due devono fare ${OVV_FINALE}`,
+          ],
+        ];
+      if (R.s === 'finG')
+        return [
+          ['passi', F.L.map((_, j) => (F.r[F.g][j] != null ? 'si' : j === F.coda[0] ? 'ora' : ''))],
+          ['t', TESTI.ovvia[F.L[F.coda[0]]].t],
+          ...(F.gia ? [['timbro', 'Già detta!', 0]] : []),
+        ];
+      return [
+        duo,
+        ovvFinRighe(R, 0),
+        ['m', `Per arrivare a ${OVV_FINALE} ne mancano ${Math.max(0, OVV_FINALE - ovvFinPunti(R, 0))}`],
+      ];
+    }
+    const sq = su => Tavola.lati(R, t => R.pt[t], su);
+    if (R.s === 'fine')
+      return F
+        ? [
+            ['timbro', F.tot >= OVV_FINALE ? 'Finale vinta!' : 'Finale persa', F.tot >= OVV_FINALE ? 1 : 0],
+            ['p', `\u0002${F.tot}\u0003 punti su ${OVV_FINALE}`],
+            ...[0, 1].flatMap(g => [['h', name(F.chi[g])], ovvFinRighe(R, g)]),
+          ]
+        : [['vince', 'Vince', name(R.w[0]), volti(ovvL(R, R.w[0]))], sq(R.w[0])];
+    const d = R.d,
+      q = ovvQ(R),
+      fine = R.s === 'esito',
+      chi = { sfida: d.tur, scegli: d.vin, gioca: d.sq, furto: d.ladri?.[0], esito: d.vince }[R.s],
+      risponde = R.s === 'sfida' ? d.tur && d.sf[d.tur] : R.s === 'gioca' && d.chi;
+    return [
+      ['su', `Domanda ${d.n}${OVV_MOL[d.mol] ? `, ${OVV_MOL[d.mol]}` : ''}`],
+      ['t', q.t],
+      [
+        'tab',
+        q.r.map(([t, n], i) =>
+          d.tro.includes(i) || fine
+            ? [i + 1, t, n, d.tro.includes(i) ? (d.ult === i && !fine ? 'ora' : 'su') : 'persa']
+            : [i + 1, '', '', ''],
+        ),
+      ],
+      ...(R.s === 'gioca' && d.x ? [['passi', [0, 1, 2].map(k => (k < d.x ? 'no' : ''))]] : []),
+      ...(R.s === 'furto' ? [['p', `Tre errori! \u0002${name(chi)}\u0003 prova a rubare`]] : []),
+      ...(R.s === 'sfida' && !d.tur ? [['ruoli', R.sq.map(t => [name(t), Tavola.faccia(d.sf[t])])]] : []),
+      ...(risponde ? [['p', `Risponde \u0002${name(risponde)}\u0003`]] : []),
+      ...(!fine && ovvMonte(R) ? [['p', `In palio \u0002${ovvMonte(R) * d.mol}\u0003`]] : []),
+      sq(chi),
+    ];
   },
   tel: (R, id) => {
     const d = R.d,

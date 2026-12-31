@@ -271,6 +271,7 @@
       "js/tv/riporta.js",
       "js/tv/telefoni.js",
       "js/tv/tavola.js",
+      "js/tv/viva.js",
       "js/tv/casa.js",
       "js/tv/fuori-rete.js",
       "js/tv/assenze.js",
@@ -402,6 +403,7 @@
       "js/telefono/profili.js",
       "js/telefono/casa.js",
       "js/telefono/tavola.js",
+      "js/telefono/viva.js",
       "js/telefono/vice.js",
       "js/telefono/avvio.js"
     ]

@@ -28,18 +28,26 @@ G.lati = {
           : `${meta2(R, x.a, x.b)}${again()}`;
   },
   tavola: R =>
-    R.s === 3
+    R.s === 0
       ? [
-          [
-            'lati',
-            [
-              [tx(R).a, volti(R.A)],
-              [tx(R).b, volti(R.B)],
-            ],
-          ],
-          ...(R.txt ? [['p', R.txt]] : []),
+          ['t', tx(R).a],
+          ['m', 'oppure'],
+          ['t', tx(R).b],
         ]
-      : [],
+      : R.s === 3
+        ? [
+            [
+              'lati',
+              [
+                [tx(R).a, volti(R.A)],
+                [tx(R).b, volti(R.B)],
+              ],
+            ],
+            ...(R.txt ? [['p', R.txt]] : []),
+          ]
+        : R.s === 'svela'
+          ? null
+          : [],
   apri: R =>
     apriVoto(R, {
       t: 'Preferiresti…',

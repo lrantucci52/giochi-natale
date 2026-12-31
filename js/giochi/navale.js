@@ -185,6 +185,51 @@ G.navale = {
       s: 'Guarda la TV.',
     };
   },
+  // senza TV: le griglie di tutti, con il bersaglio in evidenza. Le navi intere si vedono solo affondate, o alla fine
+  tavola: R => {
+    if (R.s === 'navi')
+      return [['p', navPronte(R) ? 'Tutti pronti' : 'I capitani mettono le navi'], Tavola.lati(R, i => (R.vis[i] ? '✓' : '…'))];
+    const fine = R.s === 'fine',
+      a = navTurno(R),
+      b = !fine && dopo(R, a),
+      u = R.f === 'esito' && !fine && R.ult,
+      mari = [
+        'mari',
+        R.lato,
+        R.sq.map(i => {
+          const giu = Flotta.giu(R.navi[i], R.tiri[i], R.lato);
+          return [
+            name(i),
+            col(i),
+            i === b ? 1 : 0,
+            navVede(R, i, fine),
+            R.navi[i].flatMap((x, k) => (giu.includes(k) || fine ? [[k, x, giu.includes(k) ? 1 : 0]] : [])),
+            u && u.b === i ? u.i : -1,
+          ];
+        }),
+      ];
+    if (fine) return [['vince', 'Vince', names(R.vinti), []], mari];
+    return [
+      [
+        'p',
+        u
+          ? `\u0002${name(a)}\u0003 in ${Flotta.nome(u.i, R.lato)}${u.x === 'f' ? `: giù ${Flotta.nomi[u.k]}` : ''}${R.ancora ? ', e tira ancora' : ''}`
+          : `\u0002${name(a)}\u0003 spara a \u0002${name(b)}\u0003`,
+      ],
+      ...(R.pen && u
+        ? [
+            [
+              'carta',
+              [
+                ['m', `Mini penitenza per ${name(b)}`],
+                ['t', R.pen],
+              ],
+            ],
+          ]
+        : []),
+      mari,
+    ];
+  },
   mio: (R, id) => (R.s === 'fine' ? finita(R.vinti, latoDi(R, id)) : null),
   fa: R => R.s === 'gioco' && 'spara',
   suo: R => (R.s === 'gioco' && R.f === 'tira' ? [[capo(navTurno(R)), 'navT']] : []),

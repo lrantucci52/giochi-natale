@@ -62,7 +62,7 @@ const Vai = {
   serve(s) {
     if (!s.cm || s.notte || s.pa || s.cm.c || ['attesa', 'idea', 'nome', 'segreto', 'nomi'].includes(s.v)) return [];
     if (Profili.tocca(s)) return [];
-    const L = s.cm.v.flatMap(g => g.L).filter(x => x[0] === 'p' && x[1] !== 'chiudiV');
+    const L = s.cm.v.flatMap(g => g.L).filter(x => x[0] === 'p' && x[1] !== 'chiudiV' && !(SOLO && s.b?.some(b => b[0] === x[1])));
     return L.length < 3 ? L : [];
   },
   barra(s) {

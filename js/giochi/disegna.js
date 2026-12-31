@@ -129,6 +129,26 @@ G.disegna = {
   // il disegno torna in galleria quando si sceglie di nuovo
   ripreso: R => Quadro.galleria.at(-1)?.w === R.w && Quadro.galleria.pop(),
   segreto: R => ({ l: 'Disegna', w: R.w || TESTI.disegna[R.tre[0]].t }),
+  // senza TV: gli altri vedono il disegno mentre nasce
+  tavola: (R, id) => {
+    if (R.s === 'fine' || R.s === 'scegli' || R.carta) return R.s === 'scegli' ? [] : null;
+    const tela = [['tela', disK(R)]];
+    if (R.s === 'disegna') return id === disSu(R) ? [] : [...tela, ...Tavola.leggi().filter(r => r[0] === 't')];
+    if (R.s === 'chi') return id === disSu(R) ? [] : [['m', 'Chi l’ha detta per primo?'], ...tela];
+    return [
+      ['t', R.w],
+      ...tela,
+      R.win
+        ? [
+            'righe',
+            [
+              [Tavola.faccia(R.win), '+2'],
+              [Tavola.faccia(R.ps[0]), '+1'],
+            ],
+          ]
+        : ['m', 'Non l’ha presa nessuno'],
+    ];
+  },
   tel: (R, id) => {
     const a = R.ps[0],
       p = porta([a]),

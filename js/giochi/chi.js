@@ -296,6 +296,46 @@ G.chi = {
           : btn('chiP', 'Ci ripensano')
     }`;
   },
+  // senza TV: quanti ne restano a ognuno, e la scacchiera di chi sta indovinando
+  tavola: R => {
+    if (R.s === 'segreti')
+      return [
+        ['p', R.sq.every(i => R.sc[i] != null) ? 'Tutti pronti' : 'Ogni capitano sceglie in segreto'],
+        Tavola.lati(R, i => (R.sc[i] != null ? '✓' : '…')),
+      ];
+    const faccia = (i, giu) => [R.c[i].t, R.c[i].z, R.c[i].c, giu ? 1 : 0];
+    if (R.s === 'fine')
+      return [
+        ['vince', R.solo ? 'Gli altri hanno sbagliato il nome: vince' : 'Ha indovinato per primo', names(R.vinti), []],
+        ...R.sq.flatMap(i => [
+          ['m', `Il personaggio di \u0002${name(i)}\u0003`],
+          ['facce', [faccia(R.seg[i])]],
+        ]),
+      ];
+    if (R.s !== 'gioco') return null;
+    const a = chiTurno(R),
+      b = dopo(R, a),
+      stato = Tavola.lati(R, i => (R.vinti.includes(i) ? '✓' : R.out[i] ? '✗' : chiRestano(R, i)), a);
+    if (R.f === 'esito') {
+      const si = R.vinti.includes(a) && R.seg[b] === R.prova;
+      return [
+        ['p', `\u0002${name(a)}\u0003: è lui o lei?`],
+        ['facce', [faccia(R.prova)]],
+        ['timbro', si ? 'Giusto!' : 'No', si ? 1 : 0],
+        ...(si ? [] : [['m', R.out[a] ? `${name(a)}: partita finita.` : 'Al prossimo giro si salta il turno.']]),
+        stato,
+      ];
+    }
+    return [
+      R.f === 'chiede'
+        ? ['p', `\u0002${name(a)}\u0003 fa una domanda a \u0002${name(b)}\u0003`]
+        : R.f === 'abbassa'
+          ? ['p', `Risposta: \u0002${R.risp ? 'sì' : 'no'}\u0003. ${name(a)} abbassa gli esclusi`]
+          : ['p', `\u0002${name(a)}\u0003 sta per dire il nome`],
+      stato,
+      ['facce', R.c.map((_, i) => faccia(i, R.via[a].includes(i)))],
+    ];
+  },
   tel: (R, id) => {
     const a = latoDi(R, id),
       mio = a && capo(a) === id;

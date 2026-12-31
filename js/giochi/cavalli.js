@@ -162,6 +162,18 @@ G.cavalli = {
     }
     return `<div class="cavalli ${R.s}"><p class="big l cronaca" id="cronaca" role="status">${titolo}</p><div class="cavcampo" id="cavCampo"></div><div class="cavschede n${R.c.length}">${R.c.map((_, k) => cavScheda(R, k)).join('')}</div><div class="cavsotto">${sotto}</div></div>`;
   },
+  // senza TV: la corsa vista di lato, poi l'ordine d'arrivo
+  tavola: R => {
+    if (R.s === 'punta') return [];
+    if (R.s === 'corsa') return [['corsa', R.c.map((_, k) => [cavNome(R, k), CAV_COLORI[k], k + 1, volti(cavCon(R, k))])]];
+    const b = cavBeve(R),
+      chi = i => volti(cavCon(R, i));
+    return [
+      ['t', `Vince ${cavNome(R, R.ord[0])}`],
+      ['voti', R.ord.map((k, i) => [cavNome(R, k), `${i + 1}º`, chi(k), i ? 0 : 1])],
+      ...(b.chi.length ? [['p', `\u0002${names(b.chi)}\u0003 ${b.t}`]] : []),
+    ];
+  },
   chiuso: (R, b) => {
     R.gio = b.v;
     R.ord = cavOrdine(R.c);

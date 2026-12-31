@@ -27,6 +27,24 @@ const NUOVE = [
   [15, 38, 70, 24, 'b', 0, ''],
   [25, 55, 50, 18, 'b', 0, ''],
 ];
+// il meme finito, da guardare: la battuta sopra e le scritte al loro posto
+const memeIntero = (f, v) => {
+  const { t = '', b = [] } = typeof v === 'string' ? { t: v } : v || {};
+  return el(
+    'figure',
+    { class: 'tbmeme' },
+    t ? el('p', { class: 'sopra' }, t) : null,
+    el(
+      'div',
+      { class: 'istantanea', style: `--r:${(f.w / f.h).toFixed(3)}` },
+      el('img', { src: f.src, alt: f.t, style: f.p ? `object-position:${f.p}` : '', referrerpolicy: 'no-referrer' }),
+      ...b.map(q => {
+        const { f: h, righe } = Scritte.adatta(q[6], q, f.w / f.h);
+        return el('span', { class: `scritta ${q[4]}`, style: Scritte.stile(q, h) }, righe.join('\n'));
+      }),
+    ),
+  );
+};
 // chiedere un'altra foto, o ripensarci: la TV la cambia quando lo chiede metà dei telefoni
 const mandaSalto = () => {
   salto.da = Date.now();

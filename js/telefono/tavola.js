@@ -96,13 +96,13 @@ const Tavola = {
     righe: L =>
       el(
         'section',
-        { class: 'tb tbrighe' },
-        ...L.map(([f, t, su]) =>
+        { class: `tb tbrighe ${L.some(x => x[1].length > 26) ? 'lunghe' : ''}` },
+        ...L.map(([f, t, su, nota]) =>
           el(
             'div',
             { class: su ? 'su' : '' },
             f ? av(...f) : null,
-            f ? el('span', {}, f[0]) : null,
+            f ? el('span', {}, f[0], nota ? el('small', {}, nota) : null) : null,
             t ? el('b', {}, ...Tavola.frase(t)) : null,
           ),
         ),
@@ -125,6 +125,94 @@ const Tavola = {
           ),
         ),
       ),
+    passi: L =>
+      el(
+        'div',
+        { class: 'tbpassi', role: 'img', 'aria-label': `${L.filter(x => x && x !== 'ora').length} su ${L.length}` },
+        ...L.map(x => el('i', { class: x }, { si: '✓', no: '✗' }[x] || '')),
+      ),
+    tab: L =>
+      el(
+        'section',
+        { class: 'tbtab' },
+        ...L.map(([n, t, p, c]) =>
+          el('div', { class: c }, t ? el('span', {}, t) : el('i', {}, String(n)), t ? el('b', {}, String(p)) : null),
+        ),
+      ),
+    meme: (f, v) => memeIntero(f, v),
+    mari: (n, L) =>
+      el(
+        'section',
+        { class: `tbmari n${L.length}` },
+        ...L.map(([nome, c, su, g, giu, ult]) =>
+          el(
+            'div',
+            { class: su ? 'su' : '', style: `--h:${c}` },
+            el('h2', {}, nome),
+            griglia(
+              n,
+              [...g].map((x, i) => el('span', { class: `${x === '.' ? 'o-' : x} ${i === ult ? 'ult' : ''}` })),
+              giu,
+            ),
+          ),
+        ),
+      ),
+    facce: L =>
+      el(
+        'section',
+        { class: 'tbscacchi' },
+        ...L.map(([t, z, c, giu]) => persona(t, z, c, { class: `faccia ${giu ? 'giu' : ''}`, disabled: '' })),
+      ),
+    bersaglio: L => {
+      const c = (Tavola.disco ||= el('canvas', { 'aria-hidden': 'true' }));
+      if (!Tavola.dipinto) {
+        Tavola.dipinto = 1;
+        Bersaglio.dipingi(c, 680);
+      }
+      return el(
+        'div',
+        { class: 'tbbers' },
+        c,
+        ...L.map(([x, y]) => el('i', { style: `left:${50 + (x / 456) * 100}%;top:${50 - (y / 456) * 100}%` })),
+      );
+    },
+    tela: k => Viva.vediTela(k),
+    corsa: L => {
+      requestAnimationFrame(Viva.muovi);
+      return el(
+        'section',
+        { class: 'tbcorsa' },
+        ...L.map(([n, c, k, F]) =>
+          el(
+            'div',
+            { style: `--h:${c}` },
+            el('p', {}, el('span', {}, n), el('span', { class: 'tbmazzo' }, ...F.slice(0, 5).map(x => av(...x)))),
+            el('div', {}, el('i', {}, String(k))),
+          ),
+        ),
+        el('p', { class: 'tbt tbcronaca', role: 'status' }, Viva.c?.t || 'Pronti…'),
+      );
+    },
+    pista: (n, L) => {
+      const col = 10;
+      return el(
+        'section',
+        { class: 'tbpista' },
+        ...Array.from({ length: n }, (_, i) => {
+          const r = Math.floor(i / col),
+            qui = L.filter(x => x[0] === i + 1);
+          return el(
+            'div',
+            {
+              style: `grid-row:${r + 1};grid-column:${r % 2 ? col - (i % col) : (i % col) + 1}`,
+              class: i + 1 === n ? 'meta' : '',
+            },
+            qui.length ? null : String(i + 1),
+            ...qui.slice(0, 4).map(x => el('i', { class: x[3] ? 'su' : '', style: `--h:${x[2]}` })),
+          );
+        }),
+      );
+    },
     puntini: () => el('div', { class: 'tbpunt', 'aria-hidden': 'true' }, el('i'), el('i'), el('i')),
     timbro: (t, si) => el('p', { class: `timbrata ${si ? '' : 'no'}` }, ...Tavola.frase(t)),
     carta: L => el('section', { class: 'tbcarta' }, ...Tavola.tanti(L)),
@@ -139,7 +227,7 @@ const Tavola = {
       via.forEach(e => parti.splice(parti.indexOf(e), 1));
       m.className = 'tavola';
     }
-    const q = parti.findIndex(e => e.matches?.('.cm,.qrinvito,.reaz,.ruolo'));
+    const q = parti.findIndex(e => e.matches?.('.cm,.qrinvito,.reaz,.ruolo,.copre'));
     parti.splice(q < 0 ? parti.length : q, 0, ...L);
     parti.unshift(...Tavola.tanti(s.tb.filter(r => r[0] === 'su')));
   },

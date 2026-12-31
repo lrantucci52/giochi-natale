@@ -788,6 +788,8 @@ module.exports = () => {
     );
   const telAdesso = t => {
     const s = Tel.schermo(t);
+    // nella serata senza TV sul telefono arrivano anche le cose di tutti, lette dalla pagina com'è adesso (js/tv/tavola.js)
+    if (SOLO) Tavola.veste(s, S.phones[t].pid);
     // le scelte viaggiano con un numero che nessuno vede
     return JSON.stringify({
       ...s,
@@ -841,7 +843,12 @@ module.exports = () => {
       ora = Date.now,
       adesso = ora();
     Date.now = () => adesso; // il tempo sta fermo durante il confronto
-    const guarda = () => [tvAdesso(), ...tel.map(telAdesso)];
+    const pagina = app.fatto,
+      guarda = () => {
+        const tv = tvAdesso();
+        if (SOLO) app.fatto = `<div class="stage">${VIEW.game()}</div>`;
+        return [tv, ...tel.map(telAdesso)];
+      };
     try {
       S.R = structuredClone(vero);
       err.push(...missione(tel));
@@ -870,6 +877,7 @@ module.exports = () => {
     } finally {
       while (disfa.length) disfa.pop()();
       S.R = vero;
+      app.fatto = pagina;
       Date.now = ora;
     }
     return err;

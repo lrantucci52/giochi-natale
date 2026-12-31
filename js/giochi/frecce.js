@@ -489,6 +489,32 @@ G.frecce = {
         : `<div class="frechi">${av(chi)}<p><b>${N(chi)}</b>${T(l) ? `<small style="--h:${col(l)}">${N(l)}</small>` : ''}</p></div><div class="freora"><p class="frenum ${R.sb ? 'sb' : ''}" aria-label="${freZero(R.m) ? 'Mancano' : 'Punti'}: ${R.pt[l]}">${R.pt[l]}</p>${freSlot(R)}</div>${freSotto(R)}${R.m === 'cricket' ? freLavagna(R) : freElenco(R)}${freTasto(R)}`
     }</div></div>`;
   },
+  // senza TV: le freccette di questo turno e quanto manca a ognuno
+  tavola: R => {
+    if (R.s === 'fine') return null;
+    const zero = freZero(R.m),
+      tot = somma(R.fr.map(d => d.z || 0)),
+      dette = R.fr.filter((_, k) => !(R.s === 'vola' && k === R.fr.length - 1)).map(d => Bersaglio.corto(d));
+    return [
+      ...(dette.length
+        ? [
+            ['bersaglio', R.fr.slice(0, dette.length).map(d => [d.x, d.y])],
+            ['t', dette.join('  ')],
+          ]
+        : []),
+      ...(R.sb ? [['timbro', 'Sballato!', 0]] : R.s === 'turno' && tot ? [['p', `In questo turno \u0002${tot}\u0003`]] : []),
+      [
+        'punti',
+        freVisti(R, 30).map(l => [
+          name(l),
+          String(R.pt[l]),
+          T(l) ? col(l) : 'var(--tx)',
+          l === freLato(R) ? 1 : 0,
+          zero ? 'mancano' : '',
+        ]),
+      ],
+    ];
+  },
   dopo: R => {
     Pedana.monta(R);
     // la TV si è ricaricata con la freccetta in aria, o tra un turno e l'altro: l'attesa va fatta ripartire

@@ -78,7 +78,27 @@ const Casa = {
 };
 self.ospite = Casa; // lo chiama anche la pagina di una persona, dal suo riquadro (js/telefono/profili.js)
 // quello che è scritto per chi guarda la TV, qui si toglie: le frasi intere, e basta
-const senzaTv = t => (SOLO && /guarda la TV/i.test(t) ? t.replace(/(,|^|\s)\s*(Poi )?guarda la TV\.?/gi, '').trim() : t);
+const SENZA_TV = [
+  [/Guarda la TV e urla/g, 'Guarda il disegno e urla'],
+  [/(,| e|^|\s)\s*(Poi )?guarda(te)? la TV\.?/gi, ''],
+  // dove si guarda: è già qui
+  [/(^|\s)(Le risposte|I turni|I voti|I risultati|Le frasi da leggere e i tasti|Il tempo|Sono) (è |sono )?sulla TV\./g, ''],
+  [/ (qui e|o|e) sulla TV/g, (_, x) => (x[0] === 'q' ? ' qui' : '')],
+  [/,? (oppure|o) dalla TV/g, ''],
+  [/Comandi della TV/g, 'Comandi'],
+  [/I pulsanti che vedi sulla TV\.?/g, ''],
+  [/al centro della TV/g, 'al centro del tavolo'],
+  [/cioè la TV/g, 'cioè il telefono'],
+  [/([Ss])ulla TV/g, '$1ui telefoni'],
+  [/([Dd])alla TV/g, '$1al telefono di chi comanda'],
+  [/([Dd])ella TV/g, '$1el gioco'],
+  [
+    /\b([Ll])a TV(?= (mostra|dice|dà|ne|gira|estrae|svela|fa|mette|adesso)\b)/g,
+    (_, l) => (l === 'L' ? 'Il telefono' : 'il telefono'),
+  ],
+  [/(fa|mette) la TV/g, '$1 il telefono'],
+];
+const senzaTv = t => (SOLO && t.includes('TV') ? SENZA_TV.reduce((x, [a, b]) => x.replace(a, b), t).trim() : t);
 
 /* FAR ENTRARE GLI ALTRI: il codice da inquadrare, da mostrare o da mandare. Lo può fare chiunque sia già dentro. */
 const Invito = {

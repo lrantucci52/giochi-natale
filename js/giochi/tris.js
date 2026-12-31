@@ -182,6 +182,7 @@ G.tris = {
     sfidaInit(R, 2);
     if (R.sel.length < 2) R.sel = draw('tris', 2);
   },
+  tavola: R => (R.s === 'set' ? null : [['m', R.m ? `Al meglio di ${R.m}` : `Tris numero ${R.nr + 1 - R.pari}`]]),
   view: R => {
     if (R.s === 'set') return `${sfidaView(R)}${R.sel.length > 1 ? btn('trisV', 'Si gioca', 'pri') : ''}`;
     const [a, b] = R.sq,

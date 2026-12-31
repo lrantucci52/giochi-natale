@@ -394,3 +394,21 @@ Object.assign(ACT, {
     lupAvanti(R);
   },
 });
+/* senza TV: chi ha votato chi. Con il voto segreto si dicono solo i numeri */
+const lupTavola = R => {
+  if (R.s === 'notte' || R.s === 'segna') return []; // si dorme: quello che c'è da leggere ce l'ha chi racconta
+  if (R.s !== 'esito' && !(R.b && R.lv && R.lv.modo !== 'segreto')) return null;
+  const esito = R.s === 'esito',
+    voti = esito ? R.lv.v : { ...R.lv.v, ...R.b.v },
+    c = esito ? R.ct : contati(voti),
+    L = Object.keys(c).sort((a, b) => c[b] - c[a]),
+    segreto = R.lv.modo === 'segreto',
+    chi = i => (segreto ? [] : volti(Object.keys(voti).filter(x => voti[x] === i && P(x)))),
+    R0 = [
+      ['t', esito ? 'I voti' : R.s === 'v1' ? 'Chi sospettate?' : 'Chi va al rogo?'],
+      ...(L.length
+        ? [['voti', L.map(i => [i === NESSUNO ? 'Nessuno' : name(i), String(c[i]), chi(i)])]]
+        : [['m', esito ? 'Nessuno ha votato' : 'Ancora nessun voto']]),
+    ];
+  return esito ? R0 : [...R0.slice(0, 1), ...(R.b.turno ? [['p', `Vota \u0002${name(R.b.who[0])}\u0003`]] : []), ...R0.slice(1)];
+};

@@ -235,13 +235,13 @@
   width: 100%;
 }
 .tbpunti.tre {
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
 }
 .tbpunti > div {
   display: grid;
   justify-items: center;
   gap: 2px;
-  padding: 10px 8px 12px;
+  padding: 10px 6px 12px;
   border-radius: var(--r-m);
   background: var(--card);
   text-align: center;
@@ -292,7 +292,7 @@
   padding: 8px 20px 10px;
   border: 4px solid currentColor;
   border-radius: 12px;
-  color: var(--gr, #2f9e4f);
+  color: var(--giusto);
   font-family: var(--titoli);
   font-size: 30px;
   font-weight: 800;
@@ -392,19 +392,285 @@
   font-size: 15px;
 }
 .tbesiti .si > b {
-  color: #1f8a3d;
+  color: var(--giusto);
 }
 .tbesiti .no > b {
   color: var(--ac);
 }
 /* la risposta giusta tra le altre */
 .tbvoti > .si {
-  color: #1f8a3d;
+  color: var(--giusto);
 }
 .tbvoti > .si i {
-  background: #1f8a3d;
+  background: var(--giusto);
 }
-[data-theme="dark"] .tbvoti > .si,
-[data-theme="dark"] .tbesiti .si > b {
-  color: #5fd37f;
+:root {
+  --giusto: #5fd37f;
+}
+[data-theme="light"] {
+  --giusto: #1f7a38;
+}
+/* risposte lunghe: il nome sopra, il testo sotto */
+.tbrighe.lunghe > div:not(.su) > b {
+  grid-column: 1 / -1;
+  font-weight: 500;
+  text-align: left;
+}
+.tbrighe.lunghe > div + div {
+  padding-top: 12px;
+  border-top: 1px solid var(--sep);
+}
+
+/* il nome con i voti sotto */
+.tbrighe small {
+  display: block;
+  color: var(--mu);
+  font-size: 14px;
+}
+/* a che punto si è */
+.tbpassi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.tbpassi i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--card);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+}
+.tbpassi .si {
+  background: #1f7a38;
+  color: #fff;
+}
+.tbpassi .no {
+  background: #c62828;
+  color: #fff;
+}
+.tbpassi .ora {
+  box-shadow: inset 0 0 0 3px var(--tx);
+}
+/* il tabellone da scoprire */
+.tbtab {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.tbtab > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 5px 14px;
+  border-radius: 10px;
+  background: var(--card);
+  text-align: left;
+}
+.tbtab i {
+  margin: 0 auto;
+  color: var(--mu);
+  font-style: normal;
+  font-weight: 600;
+}
+.tbtab b {
+  font-size: 19px;
+}
+.tbtab .su,
+.tbtab .ora {
+  background: var(--tx);
+  color: var(--bg);
+}
+.tbtab .persa {
+  color: var(--mu);
+}
+/* il meme da guardare */
+.tbmeme {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--r-m);
+  background: #fff;
+}
+.tbmeme .sopra {
+  margin: 0;
+  padding: 12px 14px;
+  color: #000;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+/* le griglie: quella sotto tiro si vede più grande */
+.tbmari {
+  display: grid;
+  gap: 14px 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+}
+.tbmari > .su {
+  grid-column: 1 / -1;
+  order: -1;
+}
+.tbmari.n2 > div:not(.su) {
+  grid-column: 1 / -1;
+  width: 62%;
+  margin: 0 auto;
+}
+.tbmari h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+.tbmari > .su h2 {
+  color: var(--tx);
+}
+.tbmari > div:not(.su) .mare i {
+  visibility: hidden;
+}
+/* la scacchiera di Indovina chi, solo da guardare */
+.tbscacchi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+  gap: 10px 6px;
+  width: 100%;
+}
+.tbscacchi .faccia {
+  opacity: 1;
+}
+.tbscacchi .faccia.giu {
+  opacity: 0.25;
+}
+.tbscacchi .faccia b {
+  font-size: 13px;
+}
+.tbscacchi .faccia:only-child {
+  justify-self: center;
+  width: 130px;
+}
+
+/* il disegno degli altri */
+.foglio.guarda {
+  touch-action: auto;
+}
+/* la corsa, vista di lato */
+.tbcorsa {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.tbcorsa > div p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.tbcorsa .av {
+  width: 24px;
+  height: 24px;
+  font-size: 13px;
+}
+.tbcorsa > div > div {
+  position: relative;
+  height: 34px;
+  border-radius: 17px;
+  background: linear-gradient(90deg, var(--card) calc(100% - 20px), var(--h) 0);
+}
+.tbcorsa i {
+  position: absolute;
+  top: 2px;
+  left: calc(2px + (100% - 34px) * var(--x, 0) / 100);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--h);
+  box-shadow: 0 0 0 2px var(--bg);
+  color: #111;
+  font-style: normal;
+  font-weight: 700;
+  transition: left 0.42s linear;
+}
+.tbcorsa > .primo p > span:first-child {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+.tbcronaca {
+  min-height: 2.3em;
+  margin: 6px 0 0;
+}
+/* il percorso dell'oca, a serpente */
+.tbpista {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+.tbpista > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--mu);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tbpista .meta {
+  background: #ffc52b;
+  color: #111;
+  font-weight: 700;
+}
+.tbpista i {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--h);
+}
+.tbpista i:only-child {
+  width: 22px;
+  height: 22px;
+}
+.tbpista .su {
+  box-shadow: 0 0 0 2px var(--tx);
+}
+
+/* il bersaglio, con le freccette di questo turno */
+.tbbers {
+  position: relative;
+  width: min(100%, 300px);
+  margin: 0 auto;
+}
+.tbbers canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tbbers i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #0a84ff;
+  box-shadow: 0 0 0 2px #000;
 }

@@ -149,6 +149,13 @@ G.fronte = {
     for (const i of ps) if (R.ch[i] == null) froDai(R, i);
     R.primo = fair('fronte', here());
   },
+  tavola: R =>
+    R.s === 'fine'
+      ? [
+          ['p', R.ok.length ? `\u0002${name(R.ok[0])}\u0003 ha indovinato per primo` : 'Ecco chi eravate'],
+          ['righe', [...R.ok, ...froCerca(R)].map(i => [Tavola.faccia(i), froChi(R, i).t])],
+        ]
+      : null,
   view: R => {
     const n = R.ps.length,
       cerca = froCerca(R),

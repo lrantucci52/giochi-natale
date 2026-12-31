@@ -264,6 +264,28 @@ G.carte = {
         : ''
     }${btn('carA', R.q + 1 < S.car.f ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
+  // senza TV: alla fine del giro la frase che ha vinto, poi quelle degli altri
+  tavola: (R, id) => {
+    const riga = i => R.gio[i].join(' / ');
+    if (R.s === 'voto')
+      return id === R.giu || !R.giu
+        ? []
+        : [
+            ['m', `Decide \u0002${name(R.giu)}\u0003`],
+            ['voci', R.let.map(riga)],
+          ];
+    if (R.s !== 'ris' || !R.top[0]) return null;
+    const voti = i => (R.ct?.[i] ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : '');
+    return [
+      ...Tavola.leggi()
+        .filter(r => r[0] === 'carta')
+        .slice(0, 1),
+      ['righe', R.top.map(i => [Tavola.faccia(i), voti(i)])],
+      ...(R.fila.length > R.top.length
+        ? [['righe', R.fila.filter(i => !R.top.includes(i)).map(i => [Tavola.faccia(i), riga(i), 0, voti(i)])]]
+        : []),
+    ];
+  },
   svela: R => suspense(R.giu ? 'Il giudice ha scelto quella di' : 'La più votata è di'),
   tel: (R, id) => {
     if (R.s === 'fine' || R.s === 'riep' || R.s === 'ris')

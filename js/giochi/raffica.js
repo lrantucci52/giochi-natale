@@ -206,6 +206,23 @@ G.raffica = {
       '',
     )}</div>${mid(`${R.uso < R.len * 10 ? `Finite in ${rafOra(R.uso)}. ` : ''}Non siete d’accordo? Toccate la domanda per correggerla`, 'mu')}${btn('rafN', restano ? 'Avanti' : 'Chi ha vinto?', 'pri')}`;
   },
+  // senza TV: a che punto è e com'è andata l'ultima; alla fine tutte le risposte
+  tavola: R => {
+    if (R.s === 9 || (R.s === 0 && R.cat == null)) return null;
+    const cat = ['su', RAF_K[R.cat][0]];
+    if (R.s === 3)
+      return [
+        ['p', `\u0002${rafPunti(R)}\u0003 ${R.meno ? 'punti' : `su ${R.L.length}`}`],
+        ['esiti', R.L.map((i, k) => [TESTI.raffica[i].t, TESTI.raffica[i].c, R.e[k] === 'si' ? 1 : 0])],
+      ];
+    if (R.s < 2) return [cat, ['m', `Legge \u0002${name(R.ps[0])}\u0003`]];
+    const x = R.scorsa == null ? null : TESTI.raffica[R.L[R.scorsa]];
+    return [
+      cat,
+      ['passi', R.e.map((e, k) => e || (k === R.coda[0] ? 'ora' : ''))],
+      ...(x ? [['esiti', [[x.t, x.c, R.e[R.scorsa] === 'si' ? 1 : 0]]]] : []),
+    ];
+  },
   tel: (R, id) => {
     if (R.s > 2)
       return R.s === 9
@@ -227,7 +244,7 @@ G.raffica = {
     if (!legge)
       return suoi.includes(id)
         ? attendi(R.s === 2 ? 'Rispondi a voce!' : 'Pronti?', `Legge ${name(R.ps[0])}. Se non lo sai di’ «passo».`)
-        : attendi(`Risponde ${name(R.chi)}`, `${RAF_K[R.cat][0]}. Non suggerire!`);
+        : attendi(`Risponde ${name(R.chi)}`, `${RAF_K[R.cat][0]}${/[?!]$/.test(RAF_K[R.cat][0]) ? '' : '.'} Non suggerire!`);
     if (R.s < 2)
       return (
         portaPassa(f, id, [R.ps[0]]) ||

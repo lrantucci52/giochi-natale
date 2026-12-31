@@ -487,6 +487,7 @@ G.lupus = {
           : '',
   fa: R => R.s === 'giorno' && 'fa partire il voto',
   dopo: R => lupDopo(R),
+  tavola: R => lupTavola(R), // js/giochi/lupus-voto.js
   view: R => {
     const L = R.L;
     if (R.s === 'chi') return lupChi(R);

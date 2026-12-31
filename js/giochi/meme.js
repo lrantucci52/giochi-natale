@@ -234,6 +234,43 @@ G.meme = {
   },
   svela: R => suspense(R.giu ? 'Il giudice ha scelto quello di' : 'Il meme più votato è di'),
   fa: R => R.s === 'sceglie' && 'sceglie la foto',
+  // senza TV: la foto con la battuta di cui si parla
+  tavola: (R, id) => {
+    const detta = L =>
+      L.map(([i, t, v, p]) => [
+        Tavola.faccia(i),
+        Scritte.riga(t),
+        0,
+        [v ? memVoti(v) : '', p ? `+${p}` : ''].filter(Boolean).join(', '),
+      ]);
+    if (R.s === 'riep') {
+      const x = R.storia[R.pag];
+      return [
+        ['su', `Meme ${R.pag + 1} di ${R.storia.length}`],
+        ['meme', fotoDi(x.foto, 1), x.L[0]?.[1] || ''],
+        ...(x.L.length ? [['righe', detta(x.L)]] : []),
+      ];
+    }
+    if (R.s === 'scrive') return id === R.giu ? [['meme', fotoDi(R.foto, 1), '']] : [];
+    if (R.s === 'leggi')
+      return [
+        ['su', `${R.n + 1} di ${R.let.length}`],
+        ['meme', fotoDi(R.foto, 1), R.gio[R.let[R.n]]],
+        ...(R.voce ? [['m', `Legge \u0002${name(R.voce)}\u0003`]] : []),
+      ];
+    if (R.s === 'voto')
+      return [
+        ...(R.giu && id !== R.giu ? [['m', `Decide \u0002${name(R.giu)}\u0003`]] : []),
+        ['meme', fotoDi(R.foto, 1), ''],
+        ...(R.giu && id !== R.giu ? [['voci', R.let.map(i => Scritte.riga(R.gio[i]))]] : []),
+      ];
+    if (R.s !== 'ris') return null;
+    const w = R.fila[0];
+    return [
+      ['meme', fotoDi(R.foto, 1), R.ct && w ? R.gio[w] : ''],
+      R.fila.length ? ['righe', detta(R.fila.map(i => [i, R.gio[i], R.ct?.[i] || 0, R.pod[i]]))] : ['p', 'Nessuna battuta'],
+    ];
+  },
   suo: R => (R.s === 'sceglie' ? [[R.chi, 'memK memG']] : []),
   tel: (R, id) => {
     if (R.s === 'fine' || R.s === 'riep' || R.s === 'ris')

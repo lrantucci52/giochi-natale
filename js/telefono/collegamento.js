@@ -71,6 +71,7 @@ const ricevi = async o => {
   Vice.via = false;
   if (x.d != null) return Foglio.conferma(x);
   if (x.l) return Manopola.arriva(x.l);
+  if (x.viva) return Viva.arriva(...x.viva);
   if (x.r) return (schermo?.v === 'sintonia' ? Manopola.filo : F?.filo)?.accetta(x.r);
   if (x.copia) Riporta.tieni(x.copia);
   if (x.f > mio) mio = x.f; // l'orologio di questo telefono è tornato indietro: i comandi nuovi vengono comunque dopo quelli già presi

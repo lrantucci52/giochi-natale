@@ -394,6 +394,48 @@ G.oca = {
       }${reg}${ocaCorsa(R)}`;
     return `<div class="oca"><div class="ocacampo" id="ocaCampo"></div><div class="ocalato">${lato}</div></div>`;
   },
+  // senza TV: il percorso, dove sono tutti e che cosa dice la casella
+  tavola: (R, id) => {
+    if (R.ord || R.s === 'ordine' || !R.ped.length) return null;
+    const mappa = [
+      ['pista', R.n, R.ped.map(p => [p.pos, 0, p.c, p.id === R.t ? 1 : 0])],
+      [
+        'punti',
+        [...R.ped]
+          .sort((a, b) => b.pos - a.pos)
+          .map(p => [
+            name(p.id),
+            String(p.pos),
+            p.c,
+            p.id === R.t ? 1 : 0,
+            p.posto ? 'serve un pari' : p.salta || p.fila ? 'salta il turno' : '',
+          ]),
+      ],
+    ];
+    if (R.s === 'fine') return [['vince', 'Ha vinto', name(R.t), []], ['p', 'Dà dieci sorsi, massimo tre a persona'], ...mappa];
+    if (R.s === 'casella') {
+      const x = ocaQui(R);
+      if (id === (tel(R.chi) ? R.chi : '')) return mappa.slice(1); // la casella ce l'ha già davanti
+      if (R.fermi) return [['t', `${R.ris} è dispari`], ['p', `${name(R.chi)} non si muove. Serve un numero pari.`], ...mappa];
+      return [
+        [
+          'carta',
+          [
+            ['m', `${ocaCas(R)}, ${OCA_TIPI[x.k][2]}`],
+            ['t', x.n],
+            ['p', x.t],
+            ...(x.alt ? [['m', `Se non bevi: ${x.alt}`]] : []),
+          ],
+        ],
+        ...mappa,
+      ];
+    }
+    return [
+      ...(R.s === 'anda' && R.ris ? [['t', String(R.ris)]] : []),
+      ...mappa,
+      ...(R.reg == null ? [] : [['m', `${TESTI.oca[R.reg].n}: ${TESTI.oca[R.reg].t.replace('Nuova regola: ', '')}`]]),
+    ];
+  },
   dopo: R => {
     Oca.monta(R);
     // pagina ricaricata mentre qualcosa si muoveva: si va dritti alla fine

@@ -118,6 +118,7 @@ const Tel = {
       // il disegno e la lancetta di Sintonia sono un fiume di messaggi: non passano dal salvataggio e non ridisegnano la pagina
       if (m.t === 'vi') return SOLO && Casa.arriva(o.id, m);
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
+      if (m.t === 'disda') return SOLO && Viva.manca(o.id, m);
       if (m.t === 're') return Reazioni.arriva(o.id, m);
       if (m.t === 'mir') return Pedana.arriva(o.id, m);
       if (m.t === 'let') return letViva(o.id, m);
@@ -472,7 +473,7 @@ const Tel = {
     if (SOLO && pid) Tavola.veste(s, pid);
     if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
-    const orologio = pid && S.view === 'game' && !shotOn && S.R.end && s.v !== 'attesa' && !s.f && $('#clock');
+    const orologio = pid && S.view === 'game' && !shotOn && S.R.end && (SOLO || s.v !== 'attesa') && !s.f && $('#clock');
     if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];
     if (pid && !altrui && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {

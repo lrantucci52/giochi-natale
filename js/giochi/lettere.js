@@ -329,6 +329,7 @@ G.lettere = {
     });
     letNuova(R);
   },
+  tavola: () => [], // i telefoni hanno già la griglia, i nomi e la classifica
   view: R =>
     R.ins
       ? `<div class="letscena" style="${letMisura(R)}">${letGriglia(R)}<div class="letdx">${letLato(R)}</div></div>`

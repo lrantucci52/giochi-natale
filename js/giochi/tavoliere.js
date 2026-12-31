@@ -416,6 +416,7 @@ const tvlGioco = o => ({
     if (R.sel.length < 2) R.sel = draw(R.g, 2);
     Tavoliere.prepara(R.g);
   },
+  tavola: () => [], // il tavoliere, gli orologi e chi muove sono già su ogni telefono
   view: tvlView,
   tel: tvlTel,
   fa: () => 'muove',

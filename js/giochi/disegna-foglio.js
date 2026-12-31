@@ -6,11 +6,12 @@ const Quadro = {
   tid: '', // da quale telefono
   tela: Tela(),
   prima: new Map(), // mosse arrivate prima di quelle che le precedono: { posto: mossa }
+  tutte: [], // le mosse così come sono arrivate, per gli altri telefoni nella serata senza TV
   coda: [], // punti ancora da tracciare: si distribuiscono sui fotogrammi, così il tratto scorre anche se i messaggi arrivano a gruppi
   filo: null,
   galleria: [], // i disegni della partita, in piccolo, per la fine
   nuovo(k) {
-    Object.assign(Quadro, { k, n: 0, tela: Tela(), prima: new Map(), coda: [] });
+    Object.assign(Quadro, { k, n: 0, tela: Tela(), prima: new Map(), coda: [], tutte: [] });
   },
   // un gruppo di mosse: m.i il posto della prima, m.o le mosse
   arriva(tid, m) {
@@ -26,11 +27,13 @@ const Quadro = {
     });
     for (let o; (o = Quadro.prima.get(Quadro.n)); Quadro.n++) {
       Quadro.prima.delete(Quadro.n);
+      Quadro.tutte.push(o);
       if (o[0] === -1) for (let i = 1; i < o.length; i += 2) Quadro.coda.push([-1, o[i], o[i + 1]]);
       else Quadro.coda.push(o);
     }
     Quadro.traccia();
     Quadro.conferma();
+    Viva.disegno();
   },
   traccia() {
     if (Quadro.anima) return;
@@ -86,4 +89,5 @@ setInterval(() => {
   const R = S.view === 'game' && S.R;
   if (R?.g === 'disegna' && R.s === 'disegna' && !fermo)
     Tel.nota(P(disSu(R))?.tel, { k: disK(R), d: Quadro.k === disK(R) ? Quadro.n : 0 });
+  if (R?.g === 'disegna' && R.s !== 'fine' && !R.carta) Viva.conto();
 }, 1500);

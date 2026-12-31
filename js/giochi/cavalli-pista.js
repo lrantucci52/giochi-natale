@@ -157,6 +157,10 @@ const Pista = {
       ancora = Pista.s ? Pista.disegna(R, X, vero) : Pista.piatta(R, X);
     if (R.s === 'corsa') {
       Pista.classifica(R, X);
+      Viva.manda('corsa', {
+        x: X.map(x => Math.round((Math.min(x, PISTA_L) / PISTA_L) * 1000) / 10),
+        t: $('#cronaca')?.textContent || '',
+      });
       const e = $('#strada');
       if (e) e.style.transform = `scaleX(${Math.min(1, Math.max(...X) / PISTA_L)})`;
     }

@@ -14,7 +14,16 @@
      ['cl', righe, titolo]      una classifica: Tavola.graduatoria(R) o Tavola.serata()
      ['vince', titolo, nomi, facce]  chi ha vinto
      ['timbro', testo, 1 bene 0 male]
-     ['righe', [[faccia, testo, 1 se in evidenza], …]]  di ognuno che cosa ha detto o fatto
+     ['righe', [[faccia, testo, 1 se in evidenza, nota], …]]  di ognuno che cosa ha detto o fatto
+     ['passi', ['si' | 'no' | 'ora' | '', …]]  a che punto si è, un pallino per volta
+     ['tab', [[numero, testo, punti, 'su' | 'persa' | 'ora' | ''], …]]  un tabellone da scoprire
+     ['meme', foto, battuta]    la foto con le scritte
+     ['mari', lato, [[nome, colore, 1 se è il bersaglio, caselle, navi, ultima], …]]  le griglie della battaglia navale
+     ['tela', turno]            il disegno di Disegna e indovina, dal vivo (js/tv/viva.js)
+     ['corsa', [[nome, colore, numero, facce], …]]  la corsa dei cavalli, dal vivo
+     ['pista', caselle, [[posto, faccia o nome, colore, 1 se tocca a lui, nota], …]]  il percorso dell'oca
+     ['bersaglio', [[x, y], …]] le freccette piantate in questo turno
+     ['facce', [[nome, disegno, tipo, 1 se escluso], …]]  la scacchiera di Indovina chi
      ['voci', [testo, …]]       un elenco
      ['esiti', [[testo, sotto, 1 giusta 0 sbagliata], …]]
      ['puntini']                sta per succedere qualcosa
@@ -31,8 +40,10 @@ const Tavola = {
     return L.some(p => p.pts) ? L.map(p => Tavola.riga(1 + L.filter(x => x.pts > p.pts).length, p.id, p.pts)) : [];
   },
   faccia: i => [name(i), i, P(i)?.av],
+  // i lati che si sfidano (squadre o persone), con un numero o un segno, e chi è di turno
+  lati: (R, f, su) => ['punti', R.sq.map(i => [name(i), String(f(i)), col(i), su === i ? 1 : 0, ''])],
   /* LA PAGINA, LETTA. Ogni pezzo di js/tv/pezzi.js diventa una riga; i pulsanti li ha già chi comanda, il tempo c'è già in alto */
-  VIA: 'button,form,input,svg,canvas,script,img,.tempo,.clock,.assenti,.fascia,.aspettatel,.qrpoco,.daltel,.avviso,.vota,.barre,.gradu,.podio,.es,#role',
+  VIA: '#clock,button,form,input,svg,canvas,script,img,.tempo,.clock,.assenti,.fascia,.aspettatel,.qrpoco,.daltel,.avviso,.vota,.barre,.gradu,.podio,.es,#role',
   // le frasi che servono solo a chi è davanti alla TV, o a chi la tocca
   INUTILI:
     /telefon|\bTV\b|schermo|inquadra|^(tocca|toccate|segna|scegli chi)\b(?! a )|tocca il suo nome|^manca(no)? solo|^boom!$|^fonte:/i,
@@ -49,6 +60,8 @@ const Tavola = {
       .join('')
       .replace(/\s+/g, ' ')
       .replace(/ ([,.;:!?])/g, '$1')
+      .replace(/([\p{L}\p{N}])\u0002/gu, '$1 \u0002')
+      .replace(/\u0003([\p{L}\p{N}])/gu, '\u0003 $1')
       .trim();
   },
   // tante righe con una persona per una: chi è e che cosa c'è scritto accanto. Una può essere senza (la risposta giusta tra le altre)
@@ -76,12 +89,29 @@ const Tavola = {
               : n.nodeType === 1 && !n.matches('svg,button,.av')
                 ? Tavola.testo(n)
                 : '';
-          if (t && !(f && t.replace(/[\u0002\u0003]/g, '') === f[0]) && !(t === String(k + 1) && !P.length))
+          if (t && !(f && t.replace(/[\u0002\u0003]/g, '').trim() === f[0]) && !(t === String(k + 1) && !P.length))
             P.push(t.replace(/[\u0002\u0003]/g, ''));
         });
       giro(x);
-      return [f || 0, P.join(', '), f ? 0 : 1];
+      const parole = f ? P.map(t => t.split(f[0]).join(' ').replace(/\s+/g, ' ').trim()).filter(t => /[\p{L}\p{N}]/u.test(t)) : P;
+      return [f || 0, parole.join(', '), f ? 0 : 1];
     });
+  },
+  // il cartellino di una squadra con i suoi punti
+  squadra(e) {
+    const n = e.querySelector('b'),
+      t = Tavola.testo(e)
+        .replace(/\u0002.*\u0003/, '')
+        .trim(),
+      sq = n && S.teams.find(x => x.name === t);
+    if (!sq && !(n && t && t.length < 40 && /^−?\d+$/.test(n.textContent.trim()) && !Tavola.visi(e).length)) return null;
+    return [
+      t,
+      n.textContent.trim(),
+      sq?.col || e.style.getPropertyValue('--h') || 'var(--tx)',
+      e.matches('.attivo,.su') ? 1 : 0,
+      '',
+    ];
   },
   visi: e => [...e.querySelectorAll('.av[data-i]')].map(a => Tavola.faccia(a.dataset.i)),
   leggi() {
@@ -131,7 +161,7 @@ const Tavola = {
       } else if (c.contains('timbrata')) L.push(['timbro', t(), c.contains('no') ? 0 : 1]);
       else if (c.contains('mimsq')) {
         const r = ['punti', []],
-          u = L.at(-1)?.[0] === 'punti' ? L.at(-1) : (L.push(r), r);
+          u = L.find(x => x[0] === 'punti') || (L.push(r), r);
         u[1].push([
           T.testo(e.querySelector('h3')),
           T.testo(e.querySelector('.mimn')),
@@ -148,7 +178,10 @@ const Tavola = {
       else if (c.contains('mid') || c.contains('rule') || e.matches('p,li'))
         di(c.contains('mu') || c.contains('rule') ? 'm' : 'p', t());
       else if (e.matches('h2,h3')) di('h', t());
-      else if (e.matches('span.chip,.row > span,span.pop')) {
+      else if (e.matches('.chip') && T.squadra(e)) {
+        const r = ['punti', []];
+        (L.find(x => x[0] === 'punti') || (L.push(r), r))[1].push(T.squadra(e));
+      } else if (e.matches('span.chip,.row > span,span.pop')) {
         const F = T.visi(e),
           x = t(),
           u = L.at(-1);
@@ -200,6 +233,12 @@ const Tavola = {
         const [k, x] = r;
         if ('t p m h su'.split(' ').includes(k)) return !detto(x);
         if (k === 'carta') return x.some(tieni);
+        if (k === 'voci' && x.length < 2) return !detto(x[0]);
+        if (k === 'facce') return !['facce', 'personaggio'].includes(s.v);
+        if (k === 'mari') return s.v !== 'mira';
+        if (k === 'tab') return s.v !== 'ovvia';
+        if (k === 'tela') return s.v !== 'tela';
+        if (k === 'corsa' || k === 'pista' || k === 'bersaglio') return sta;
         if (sta) return true;
         // chi sta facendo qualcosa vede solo quello che gli serve
         return !(k === 'voci' || (k === 'chi' && !x) || (k === 'ruoli' && x.length < 2));
@@ -220,7 +259,7 @@ const Tavola = {
       .filter(r => r[0] === 'carta' || typeof r[1] !== 'string' || !Tavola.INUTILI.test(r[1].replace(/[\u0002\u0003]/g, '')));
   },
   // aggiunge a una schermata s quello che la TV mostrerebbe in quel momento
-  veste(s) {
+  veste(s, id) {
     const R = S.view === 'game' && S.R;
     if (!R) {
       s.inv = S.people.filter(p => p.tel).length; // da qui si fanno entrare gli altri: quanti sono già dentro
@@ -237,8 +276,13 @@ const Tavola = {
         s.tb = Tavola.nuove([['p', shotOn.t], ['chi', '', volti(shotOn.ids)], ...(shotOn.pen ? [['t', shotOn.pen]] : [])], s);
       return;
     }
+    if (R.s === 'set' && !G[R.g].tavolaPrima) {
+      // si stanno decidendo le regole: lo fa chi comanda, dal suo telefono
+      if (s.v === 'attesa' && /^Guarda la TV/.test(s.s)) s.s = 'Tra poco si comincia.';
+      return;
+    }
     if (R.s === 'prima' || R.sqv || inPausa() || mancaTel(R)) return;
-    const L = [...(G[R.g].tavola?.(R) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)],
+    const L = [...(G[R.g].tavola?.(R, id) || Tavola.leggi()), ...Tavola.voto(R), ...Tavola.gara(R)],
       N = Tavola.nuove(L, s);
     if (!N.length) return;
     s.tb = N;
@@ -249,6 +293,7 @@ const Tavola = {
       if (chi[1].length > 1) Object.assign(s, { chi: undefined, s: /^Tocca a /.test(s.s) ? '' : s.s });
       else s.tb = N.filter(r => r !== chi);
     }
+    if (/^Vince /.test(s.t) && N.some(r => r[0] === 'vince')) s.t = '';
     if (s.t === G[R.g].n) s.t = ''; // il nome del gioco lascia il posto a quello che succede
   },
 };
