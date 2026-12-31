@@ -56,7 +56,7 @@ const occhioTocca = () => {
   if (!p || p.off || !S.phones[p.tel]) return false;
   const s = Tel.schermo(p.tel);
   if (s.notte && s.v !== 'segreto') return (s.v === 'scegli' && s.my == null) || (s.ruolo?.atti?.length > 0 && !s.my);
-  if (s.tu) return true;
+  if (s.tu || s.v === 'punta' || (s.v === 'burraco' && !s.lib) || (s.v === 'nomi' && !s.fin && !s.my?.f)) return true;
   if (s.v === 'attesa' || s.calmo) return false;
   return s.my === null || (s.my === undefined && !s.lib && !!s.b?.length);
 };

@@ -170,7 +170,7 @@ const Profili = {
   tocca(s) {
     if (!s?.me || s.err || s.me.off || s.pa) return false;
     if (!s.notte || s.v === 'segreto') {
-      if (s.tu) return true;
+      if (s.tu || s.v === 'punta' || (s.v === 'burraco' && !s.lib) || (s.v === 'nomi' && !s.fin && !s.my?.f)) return true;
       if (s.v === 'attesa' || s.calmo) return false;
       // una domanda senza risposta, o tasti suoi: la bomba, «Passa il telefono a…», dire se una risposta vale
       return s.my === null || (s.my === undefined && !s.lib && !!s.b?.length);

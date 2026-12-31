@@ -26,9 +26,19 @@ fs.mkdirSync(OUT, { recursive: true });
   await tel.waitForFunction(() => schermo?.me, null, { timeout: 15000 });
   await att(600);
   await p.screenshot({ path: `${OUT}/inizio_${w}.png` });
-  await tv.evaluate(() => (window.__finti = []));
+  // quando il tempo finisce si segna che cosa aveva davanti chi prova: se poteva ancora toccare qualcosa, il tempo doveva aspettarlo
+  await tv.evaluate(() => {
+    window.__finti = [];
+    window.__scaduti = new Set();
+    setInterval(() => {
+      const R = S.view === 'game' && S.R;
+      if (!R || !R.end || R.end - Date.now() > 300 || occhioFermo() || OCCHIO_CORRE.includes(R.g)) return;
+      const s = Tel.schermo(occhioIo().tel);
+      if (s.v !== 'attesa') __scaduti.add([R.s, R.p, s.v, Object.keys(s).join(' ')].join('|'));
+    }, 100);
+  });
   for (const g of GIOCHI) {
-    await tv.evaluate(g => { __finti.length = 0; ACT.go('home'); apri(g); render(); }, g);
+    await tv.evaluate(g => { __finti.length = 0; __scaduti.clear(); ACT.go('home'); apri(g); render(); }, g);
     await att(700);
     await tv.evaluate(() => { const b = document.querySelector('#app [data-a=avvia]'); b.click(); });
     if (process.env.PRIMA) await tv.evaluate(x => { (0, eval)(x); render(); }, process.env.PRIMA);
@@ -66,10 +76,11 @@ fs.mkdirSync(OUT, { recursive: true });
         if (io) mosse.push(`TEL ${s.s} ${io}`);
       } else if (fermo > LENTO + 20) { mosse.push(`FERMO in ${s.s} ${s.v} ${s.k} tocca ${s.tocca} tempo ${s.fine}`); break; }
     }
-    const R = await tv.evaluate(() => ({ f: __finti, s: S.R?.s, vista: S.view, L: S.log.length }));
+    const R = await tv.evaluate(() => ({ sc: [...__scaduti], f: __finti, s: S.R?.s, vista: S.view, L: S.log.length }));
     const conta = {};
     for (const x of R.f) { const k = x.slice(1, 5).join(' '); conta[k] = (conta[k] || 0) + 1; }
     console.log(`== ${g} ${R.vista} ${R.s} log ${R.L}\n   finti: ${Object.entries(conta).map(([k, n]) => `${k} ×${n}`).join(', ')}\n   io: ${[...new Set(mosse)].join(', ')}`);
+    if (R.sc.length) console.log('   tempo finito con: ' + R.sc.join('\n      '));
     await p.screenshot({ path: `${OUT}/${g}_fine.png` });
   }
   await b.close();
