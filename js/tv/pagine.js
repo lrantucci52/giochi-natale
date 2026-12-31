@@ -84,7 +84,8 @@ const PICCOLO = matchMedia('(max-width: 1000px) and (orientation: portrait), (ma
 PICCOLO.addEventListener?.('change', () => S.view === 'entra' && aggiorna());
 const inCorso = () => {
   try {
-    return !!localStorage.getItem('giochi-natale-ospite'); // questo telefono tiene una serata senza TV: js/telefono/casa.js
+    // questo telefono tiene una serata senza TV (js/telefono/casa.js), e non è quella di una settimana fa
+    return !!localStorage.getItem('giochi-natale-ospite') && Date.now() - (localStorage.getItem('giochi-natale-casa-ora') || Date.now()) < 864e5;
   } catch {
     return false;
   }
