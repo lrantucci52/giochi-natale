@@ -92,6 +92,8 @@ const adesso = () => performance.timeOrigin + performance.now();
         L = await Promise.all(Object.entries(tocchi).map(async ([n, d]) => [n, await premeAlle(tt[n], t0 + d)]));
       return Object.fromEntries(L);
     },
+    // chi ha appena premuto non può scegliere una risposta per 0,6 s (Buz.presto): il tocco dopo si fa passato quel tempo
+    calmo = t => fino(() => performance.now() - Buz.tocco > 620, 0, t),
     coda = () => J(() => (S.R.bz ? { st: S.R.bz.st, i: S.R.bz.i, L: S.R.bz.L.map(x => ({ ...x })) } : null));
   const via = (g, f = () => {}) => J(([g, f]) => (apri(g), eval(f)(), partenza(g), render()), [g, `(${f})`]);
 
@@ -264,9 +266,11 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('gli altri no', await tt.Ada.evaluate(() => schermo.v === 'buzzer'));
     await p.screenshot({ path: OUT + 'bz-tv-trivia2.png' });
     const sba = await J(() => S.R.o.findIndex(x => x === 1));
+    await calmo(tt.Bea);
     await tt.Bea.evaluate(k => m.querySelectorAll('.q4 button')[k].click(), sba);
     T('sbaglia: tocca al secondo, e quella risposta è spenta', await fino(k => schermo.v === 'quiz' && m.querySelectorAll('.q4 button')[k].disabled && m.querySelectorAll('.q4 button:disabled').length === 1, sba, tt.Ada));
     await tt.Ada.screenshot({ path: OUT + 'bz-tel-trivia2.png' });
+    await calmo(tt.Ada);
     await tt.Ada.evaluate(k => m.querySelectorAll('.q4 button')[k].click(), await J(() => S.R.o.indexOf(0)));
     await fino(() => S.R.s === 'ris');
     const v = await J(() => triVale(S.R)),
@@ -353,9 +357,11 @@ const adesso = () => performance.timeOrigin + performance.now();
     await gara({ Bea: 0, Ciro: 70 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length > 1);
     await fino(() => m.querySelectorAll('.q4 button').length === 4, 0, tt.Bea);
+    await calmo(tt.Bea);
     await tt.Bea.evaluate(() => m.querySelectorAll('.q4 button')[0].click());
     await fino(() => m.querySelectorAll('.q4 button').length === 4, 0, tt.Ciro);
     const prima = await J(i => P(i).pts, id.Ciro);
+    await calmo(tt.Ciro);
     await tt.Ciro.evaluate(() => m.querySelectorAll('.q4 button')[2].click());
     await fino(() => S.R.s === 4);
     T('il secondo la prende: 1 punto a lui solo', await J(([i, q]) => S.R.sel.join() === i && P(i).pts === q + 1 && S.log.at(-1).d[i] === 1 && Object.keys(S.log.at(-1).d).length === 1, [id.Ciro, prima]));
