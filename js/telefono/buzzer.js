@@ -5,7 +5,7 @@ const Buz = {
   mio: null, // { k, p quando ho premuto, n quante volte l'ho mandato }
   // si manda la nostra ora, la TV risponde con la sua: a metà del giro sono la stessa ora. Vale la prova con il giro più corto
   prova() {
-    spedisci({ t: 'oro', a: performance.now() });
+    spedisci({ t: 'oro', a: performance.now(), ...(dentro ? { c: 1 } : {}) }); // c: in più persone su questo telefono
   },
   orologio([a, t1, t2]) {
     const ora = performance.now(),
@@ -119,7 +119,7 @@ document.addEventListener('visibilitychange', () => !document.hidden && Buz.azze
 /* s.t in piccolo, s.w la domanda, s.st lo stato del tasto (js/tv/buzzer.js), s.n il posto, s.q quanto dopo il primo, s.s una riga sotto.
    Un tasto con classe «buz» in s.b è il buzzer stesso; gli altri stanno sotto */
 V.buzzer = s => {
-  m.className = 'buz';
+  m.className = s.tb ? 'buz contv' : 'buz';
   if (!paginaOra.startsWith('buzzer')) Buz.azione = 0; // è tornato: si può premere di nuovo
   Buz.batti();
   const suo = (s.b || []).find(b => b[3] === 'buz'),

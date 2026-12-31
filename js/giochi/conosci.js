@@ -64,7 +64,7 @@ const conBuzView = (R, testa) => {
     x = Buzzer.ora(R),
     pronte = R.i != null,
     auto = R.giu != null,
-    qui = auto && x && !attivo(P(x.id)) && !P(x.id)?.f;
+    qui = auto && x && Buzzer.aVoce(x.id);
   return `${testa}${
     pronte
       ? `<div class="opts">${tx(R)

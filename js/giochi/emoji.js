@@ -89,6 +89,7 @@ G.emoji = {
     return Buzzer.tel(R, id, { w: tx(R).c, etichetta: 'La so!' });
   },
   suo: R => (R.s === 0 && emoChi(R) ? [[emoChi(R), 'emoR']] : []),
+  fa: R => R.s === 0 && emoChi(R) && 'controlla il titolo',
 };
 // chi sta rispondendo adesso (se è uscito, nessuno)
 const emoChi = R => (R.pr && P(R.pr) && !P(R.pr).off ? R.pr : null);

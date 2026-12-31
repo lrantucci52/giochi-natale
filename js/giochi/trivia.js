@@ -265,7 +265,7 @@ G.trivia = {
       ora = buz && Buzzer.ora(R),
       no = buz && !ris ? triSbagliate(R) : [],
       // chi ha premuto e non ha il telefono dice la lettera: si tocca qui
-      qui = ora && !attivo(P(ora.id)) && !P(ora.id)?.f;
+      qui = ora && Buzzer.aVoce(ora.id);
     return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}${R.per === 2 ? ', <b>vale doppio</b>' : ''}</p>${big(d.t, 'l domanda')}
       <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<${qui && !no.includes(k) ? `button data-a="triB" data-v="${k}"` : 'div'} class="${ris && !x ? 'giusta' : no.includes(k) ? 'esclusa' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot && !buz ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</${qui && !no.includes(k) ? 'button' : 'div'}>`).join('')}</div>${
         ris

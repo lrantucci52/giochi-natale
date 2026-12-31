@@ -109,12 +109,20 @@
   outline: 4px solid var(--tx);
   outline-offset: 5px;
 }
+#m.buz .bzs {
+  margin-top: 0.8rem;
+}
 .bztasto + .bzs {
   margin-bottom: auto;
 }
 #m.buz {
   align-items: center;
   text-align: center;
+}
+/* senza TV, sotto c’è quello che si vedrebbe là: il pulsante lascia il posto */
+.contv .bztasto {
+  font-size: min(56vw, 14rem, 31vh);
+  margin-block: 0.4rem;
 }
 .bzw {
   font-size: 24px;

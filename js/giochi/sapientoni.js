@@ -184,6 +184,7 @@ G.sapientoni = {
   ],
   buz: {
     vale: R => ['dom', 'spa'].includes(R.s),
+    tv: R => (R.s === 'spa' ? 'sapSp' : 'sapPr'),
     chi: R => (R.s === 'spa' ? R.spa.L : R.sq.filter(i => !R.d.no.includes(i))),
     lato: latoDi,
     primo: (R, x) => {
@@ -242,7 +243,8 @@ G.sapientoni = {
       ),
     ],
   ],
-  fa: R => R.s === 'tab' && 'sceglie la domanda',
+  fa: R => (R.s === 'tab' ? 'sceglie la domanda' : R.bz && ['dom', 'spa'].includes(R.s) && 'si prenota'),
+  inTanti: R => R.bz && ['dom', 'spa'].includes(R.s) && 'Prenotatevi',
   pulisci: sapPulisci,
   suo: R => (R.s === 'tab' && S.sapM !== 'uno' ? [[capo(R.sq[R.t]), 'sapQ']] : []),
   view: R => {
@@ -303,7 +305,7 @@ G.sapientoni = {
         return `${sopra}${card1}${
           d.prn
             ? `<div class="row"><span class="chip nudo t pieno grosso" style="--h:${col(d.prn)}">${N(d.prn)}</span></div>${R.end || R.rest != null ? time('breve') : mid('Tempo scaduto!')}${mid(`${N(R.pres)} ha la risposta e decide`, 'mu')}${row(btn('sapG', 'Giusta', 'ok', 1), btn('sapG', R.bz && Buzzer.coda(R)[0] ? `Sbagliata, tocca a ${N(Buzzer.coda(R)[0].id)}` : 'Sbagliata', '', 0))}${R.bz?.L.length > 1 ? Buzzer.fila(R, 5, true) : ''}`
-            : `${mid(d.no.length ? `${NN(d.no)} ha sbagliato. Chi si prenota?` : 'Prenotatevi dal telefono: vale chi tocca per primo')}<div class="row">${R.sq.map(i => `<button class="chip nudo t" style="--h:${col(i)}" data-a="sapPr" data-v="${i}" ${liberi.includes(i) ? '' : 'disabled'}>${N(i)}<b>${sapPt(R.pt[i])}</b></button>`).join('')}</div>${btn('sapN', 'Non la sa nessuno', 'sm')}`
+            : `${mid(d.no.length ? `${NN(d.no)} ha sbagliato. Chi si prenota?` : 'Vale chi preme per primo')}<div class="row">${R.sq.map(i => `<button class="chip nudo t" style="--h:${col(i)}" data-a="sapPr" data-v="${i}" ${liberi.includes(i) ? '' : 'disabled'}>${N(i)}<b>${sapPt(R.pt[i])}</b></button>`).join('')}</div>${btn('sapN', 'Non la sa nessuno', 'sm')}`
         }`;
       const a = R.sq[R.t];
       return `${sopra}${card1}${mid(`Risponde <b>${N(a)}</b>`)}${time('breve')}${btn('sapM', 'Mostra la risposta', 'pri')}${sapPunti(R)}`;
@@ -326,7 +328,7 @@ G.sapientoni = {
         vista
           ? `${mid(`<b>${N(prn)}</b> l’ha detta giusta?`)}${row(btn('sapSg', 'Sì, vince', 'ok', 1), btn('sapSg', 'No, un’altra domanda', '', 0))}`
           : prn
-            ? `${mid(`Risponde <b>${N(prn)}</b>`)}${btn('sapSv', 'Mostra la risposta', 'pri')}`
+            ? `${mid(`Risponde <b>${N(prn)}</b>`)}${R.bz?.L.length > 1 ? Buzzer.fila(R, 5, true) : ''}${btn('sapSv', 'Mostra la risposta', 'pri')}`
             : `<div class="row">${L.map(a => `<button class="chip nudo t" style="--h:${col(a)}" data-a="sapSp" data-v="${a}">${N(a)}</button>`).join('')}</div>${row(btn('sapSn', 'Nessuno la sa, un’altra', 'sm'), btn('sapX', 'Vincete insieme', 'sm'))}`
       }`;
     }

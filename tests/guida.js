@@ -120,7 +120,7 @@ const MOMENTI = {
     [`R.s===3&&/maggioranza/.test(app.innerText)`, null],
   ],
   ovvia: [
-    [`R.s==='sfida'&&!R.d.tur`, `/Prenota/.test(m.innerText)`],
+    [`R.s==='sfida'&&!R.d.tur`, `!!m.querySelector('.bztasto.su')`],
     [`R.s==='gioca'&&R.d.tro.length>1&&R.d.tro.length<5&&R.d.x>0&&ovvQ(R).r.length>6`, `!!m.querySelector('.ovvl button')`],
     [`R.s==='furto'&&R.d.tro.length>1&&ovvQ(R).r.length>5`, null],
   ],

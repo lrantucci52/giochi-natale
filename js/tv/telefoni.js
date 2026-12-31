@@ -124,7 +124,13 @@ const Tel = {
       if (m.t === 'mir') return Pedana.arriva(o.id, m);
       if (m.t === 'let') return letViva(o.id, m);
       if (m.t === 'lan') return Lancetta.arriva(o.id, m);
-      if (m.t === 'oro') return Number.isFinite(m.a) && Tel.nota(o.id, { oro: [m.a, ora, Date.now()] });
+      if (m.t === 'oro') {
+        if (!ph.con !== !m.c) {
+          ph.con = m.c ? 1 : 0;
+          aggiorna();
+        }
+        return Number.isFinite(m.a) && Tel.nota(o.id, { oro: [m.a, ora, Date.now()] });
+      }
       if (m.t === 'buz') return Buzzer.arriva(o.id, m);
       if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {

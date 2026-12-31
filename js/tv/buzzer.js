@@ -5,7 +5,8 @@
    non cambia più; gli altri restano in coda, e se il primo sbaglia tocca al secondo.
    R.bz = { k chiave del giro, da quando è aperto, e epoca, st, i chi risponde adesso (posto in L), L: [{ id, p persona, o ora, x 1 ha sbagliato }] }
    st: 'su' si può premere, 'racc' un attimo per sentire tutti, 'chi' qualcuno risponde, 'fine'.
-   Il gioco dice G[g].buz = { vale: R => adesso si preme, chi: R => chi può premere, lato: (R, id) => per chi preme quella persona, primo: (R, x) => tocca a x }. */
+   Il gioco dice G[g].buz = { vale: R => adesso si preme, chi: R => chi può premere, lato: (R, id) => per chi preme quella persona, primo: (R, x) => tocca a x,
+   tv: R => l'azione dei nomi da toccare sulla TV, se non sono quelli di Buzzer.nomi }. */
 const Buzzer = {
   ATTESA: 900,
   MUTO: 7000, // un telefono che tace da più di così non si aspetta
@@ -162,13 +163,16 @@ const Buzzer = {
             R.bz.L.slice(0, 8).map((x, k) => [
               Tavola.faccia(x.id),
               x.x ? 'ha sbagliato' : k ? Buzzer.dopo(R, x) : 'primo',
-              R.bz.st === 'chi' && k === R.bz.i ? 1 : 0,
+              R.bz.st === 'chi' && k === R.bz.i ? 2 : 0,
             ]),
           ],
         ]
       : [],
   // per chi gioca senza telefono: si tocca il nome sulla TV
-  senza: R => Buzzer.puo(R).filter(i => !P(i)?.f && !tel(i) && !Buzzer.gia(R, i)),
+  // anche chi divide il telefono con un altro: intanto che se lo passano, alza la mano
+  divide: id => !!S.phones[P(id)?.tel]?.con,
+  aVoce: id => !P(id)?.f && (!attivo(P(id)) || Buzzer.divide(id)),
+  senza: R => Buzzer.puo(R).filter(i => !P(i)?.f && (!tel(i) || Buzzer.divide(i)) && !Buzzer.gia(R, i)),
   nomi(R) {
     const L = Buzzer.senza(R);
     return L.length && Buzzer.aperto(R)

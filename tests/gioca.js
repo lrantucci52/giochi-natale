@@ -586,6 +586,11 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await att(250);
       return 'attesa';
     }
+    // il buzzer: si dà il tempo di premere, prima di toccare «Nessuno la sa»
+    if ((g === 'buzzer' || (g === 'conosci' && st.s === 5)) && NT && Math.random() < 0.85 && (await p.evaluate(() => S.R?.bz?.st === 'su'))) {
+      await att(250);
+      return 'attesa';
+    }
     // Nomi, cose e città: chi ha il telefono scrive e vota da solo; per gli altri si segnano i punti sulla TV
     if (
       g === 'nomi' &&

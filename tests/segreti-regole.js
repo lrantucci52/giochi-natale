@@ -340,7 +340,9 @@ module.exports = () => {
           ]
         : [],
     conosci: R =>
-      R.s === 3 && R.gr?.length > 1
+      R.f === 'b' && R.s === 5 && R.giu != null
+        ? [{ che: 'la risposta di chi è estratto', vede: [R.ps[0]], fa: r => (r.giu = (r.giu + 1) % 4) }]
+        : R.s === 3 && R.gr?.length > 1
         ? [
             {
               che: 'chi ha scritto la frase',
@@ -349,7 +351,8 @@ module.exports = () => {
             },
           ]
         : [],
-    trivia: R => (R.s === 'dom' ? quiz(R) : []),
+    // col buzzer chi ha premuto risponde davanti a tutti: la sua risposta sbagliata si vede
+    trivia: R => (R.s === 'dom' ? quiz(R).slice(0, R.m === 'buzzer' ? 1 : 9) : []),
     // vera o falsa, e da dove viene, si sa solo dopo che hanno risposto tutti
     fake: R =>
       R.s === 'dom'

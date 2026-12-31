@@ -269,6 +269,9 @@ const premi = async (p, a, v) => {
         for (const t in S.phones) {
           const s = Tel.schermo(t),
             b = tastiDi(s).find(x => x[0] === a && (v == null || String(x[1]) === v));
+          // il pulsante del buzzer: come se quel telefono avesse premuto adesso, e gli altri avessero già risposto
+          if (Buzzer.aperto(S.R) && G[S.R.g].buz.tv?.(S.R) === a && s.v === 'buzzer' && Buzzer.chi(S.R, t)?.[0] === v)
+            return (Buzzer.arriva(t, { k: s.k, o: Date.now() }), Buzzer.chiama(S.R), render({}), true);
           if (b) return (Tel.fai(t, S.phones[t], { t: 'act', k: s.k, a, v: b[1] }), render({}), true);
         }
       },

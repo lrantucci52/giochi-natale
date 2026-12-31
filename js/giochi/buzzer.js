@@ -138,9 +138,9 @@ G.buzzer = {
       ...(g && x ? { b: giudizi } : {}),
     });
   },
-  // senza TV: l'ordine con i tempi e, tra una domanda e l'altra, i punti
+  // senza TV: l'ordine con i tempi. I punti li aggiunge js/tv/tavola.js
   tavola: R =>
-    R.s === 'fine' || R.cambio ? null : [...Buzzer.tavola(R), ...(R.s === 'ok' ? [['cl', Tavola.graduatoria(R)]] : [])],
+    R.s === 'fine' || R.cambio ? null : Buzzer.tavola(R),
   fa: R => R.s === 'gioca' && Buzzer.ora(R) && 'dice se è giusta',
   uscito: (R, via) => {
     if (R.s === 'fine') return;

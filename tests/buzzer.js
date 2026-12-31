@@ -1,7 +1,7 @@
 // Il buzzer (js/tv/buzzer.js, js/telefono/buzzer.js): chi preme per primo vince anche con la rete lenta e l'orologio sbagliato; coda,
 // tocchi doppi e in ritardo, chi non ha il telefono, chi va via, capitani. Poi i giochi che lo usano: Buzzer, Trivia, Quanto mi conosci?,
 // Jeopardy, La più ovvia, Emoji, L'intesa vincente. I risultati attesi vengono dalle regole scritte, non dal codice.
-// node tests/buzzer.js [parte,parte]   parti: ordine buzzer trivia dito conosci altri intesa misure
+// node tests/buzzer.js [parte,parte]   parti: ordine buzzer pausa trivia dito conosci altri intesa due solo misure
 const L = require('./lib'),
   OUT = (process.env.OUT || __dirname + '/out') + '/',
   SOLO = process.argv[2]?.split(','),
@@ -225,6 +225,24 @@ const adesso = () => performance.timeOrigin + performance.now();
     await L.att(1500);
   }
 
+  if (parte('pausa')) {
+    await via('trivia', () => Object.assign(S.tri, { m: 'buzzer', t: 20 }));
+    await J(() => (basta(S.R), triAvanti(S.R), render()));
+    await pronti();
+    await J(() => (ACT.pausa(), render()));
+    await L.att(300);
+    await premeAlle(tt.Ada, adesso() + 50);
+    await L.att(1300);
+    T('in pausa il pulsante non fa niente', await J(() => inPausa() && !S.R.bz.L.length && S.R.s === 'dom'));
+    await J(() => (ACT.pausa(), render()));
+    T('finita la pausa si preme', (await fino(() => !schermo.pa && !document.querySelector('#velo:not([hidden])'), 0, tt.Bea)) && !!(await gara({ Bea: 0 })) && (await fino(i => Buzzer.ora(S.R)?.id === i, id.Bea)));
+    const t = await J(() => (ACT.pausa(), render(), S.R.rest));
+    await L.att(500);
+    T('in pausa il tempo di chi risponde è fermo', (await J(() => S.R.rest)) === t && t > 0, t);
+    await J(() => (ACT.pausa(), render()));
+    await J(() => (ACT.go('home'), render()));
+  }
+
   if (parte('trivia')) {
     const inizio = () =>
       via('trivia', () => {
@@ -384,6 +402,9 @@ const adesso = () => performance.timeOrigin + performance.now();
       render();
     }, id);
     T('Jeopardy: pulsante a chi gioca, non a chi presenta', (await pronti(['Ada', 'Bea', 'Ciro'])) && (await tt.Dino.evaluate(() => schermo.v === 'parola')));
+    await L.att(150);
+    await p.screenshot({ path: OUT + 'bz-tv-jeopardy0.png' });
+    T('Jeopardy: il nome di chi ha il telefono si tocca solo dal computer', await J(() => [...app.querySelectorAll('[data-a=sapPr]')].every(e => e.dataset.pc)));
     await gara({ Bea: 0, Ada: 45, Ciro: 110 });
     await fino(() => S.R.d.prn && S.R.bz.L.length > 2);
     T('risponde chi ha premuto prima', (await J(() => S.R.d.prn)) === id.Bea);
@@ -447,6 +468,77 @@ const adesso = () => performance.timeOrigin + performance.now();
     await gara({ Bea: 0 });
     T('e si può premere di nuovo', await fino(() => !!S.R.hold));
     await J(() => (ACT.go('home'), render()));
+  }
+
+  if (parte('due')) {
+    // Fede gioca dal telefono di Ada: può alzare la mano
+    await tt.Dino.evaluate(() => spedisci({ t: 'oro', a: performance.now(), c: 1 }));
+    await via('buzzer');
+    T('chi divide il telefono si può toccare anche sulla TV', await fino(i => app.querySelector(`[data-a=bzT][data-v="${i}"]`), id.Dino));
+    await J(() => (ACT.go('home'), render()));
+  }
+
+  if (parte('solo')) {
+    // la serata senza TV: la partita è nel telefono di Ada, gli altri hanno reti e orologi diversi
+    const F = {};
+    let c2 = '';
+    for (const [n, rete, ora] of [['Ada', 0, 0], ['Bea', 220, 90000], ['Ciro', 40, -4000]]) {
+      const c = await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      if (rete)
+        await c.routeWebSocket(/.*/, ws => {
+          const s = ws.connectToServer();
+          ws.onMessage(m => setTimeout(() => s.send(m), rete));
+          s.onMessage(m => setTimeout(() => ws.send(m), rete));
+        });
+      const f = (F[n] = await c.newPage());
+      L.spia(f, 'SOLO ' + n);
+      if (ora) await f.addInitScript(o => { const v = Date.now.bind(Date); Date.now = () => v() + o; }, ora);
+      await f.goto(`${L.B}t.html?solo&${L.Q.slice(1)}${c2 && '#' + c2}`);
+      if (!c2) await f.click('text=Cominciamo');
+      await f.waitForSelector('#nome');
+      await f.fill('#nome', n);
+      await f.click('form .btn');
+      await f.click('.edav .pri');
+      c2 = await f.evaluate(() => codice);
+    }
+    const casa = F.Ada.frames().find(f => /index\.html\?casa/.test(f.url())),
+      C = (f, a) => casa.evaluate(f, a);
+    await casa.waitForFunction(() => S.people.length === 3);
+    await C(() => (apri('buzzer'), partenza('buzzer'), render()));
+    const Id = await C(() => Object.fromEntries(S.people.map(q => [q.name, q.id])));
+    let bene = 0;
+    const giri = [['Bea', 'Ada', 'Ciro'], ['Ciro', 'Bea', 'Ada'], ['Bea', 'Ciro', 'Ada'], ['Ada', 'Bea', 'Ciro']];
+    for (const o of giri) {
+      for (const n in F) await fino(() => schermo?.v === 'buzzer' && schermo.st === 'su' && Buz.L.length > 2, 0, F[n]);
+      const t0 = adesso() + 500;
+      await Promise.all(o.map((n, i) => premeAlle(F[n], t0 + i * 45)));
+      await casa.waitForFunction(() => S.R.bz.st === 'chi' && S.R.bz.L.length === 3, 0, { timeout: 5000 }).catch(() => {});
+      const v = await C(() => S.R.bz.L.map(x => x.id));
+      if (v.join() === o.map(n => Id[n]).join()) bene++;
+      else console.log('   solo', o, v);
+      if (bene === 1) {
+        await L.att(900);
+        for (const n in F) await F[n].screenshot({ path: OUT + `bz-solo-${n}.png` });
+        T('senza TV ogni telefono vede l’ordine con i tempi', /Bea/.test(await F.Ciro.evaluate(() => m.innerText)) && /\+0,\d\d s/.test(await F.Ciro.evaluate(() => m.innerText)), await F.Ciro.evaluate(() => m.innerText));
+      }
+      await C(() => (ACT.buzG(1), render()));
+      await L.att(700);
+      if (bene === 1) for (const n in F) await F[n].screenshot({ path: OUT + `bz-solo-ok-${n}.png` });
+      await C(() => (ACT.buzN(), render()));
+    }
+    T(`senza TV l’ordine è giusto (${bene} gare su ${giri.length})`, bene === giri.length);
+    // Trivia senza TV
+    await C(() => (Object.assign(S.tri, { m: 'buzzer' }), apri('trivia'), partenza('trivia'), basta(S.R), triAvanti(S.R), render()));
+    await fino(() => schermo?.v === 'buzzer', 0, F.Bea);
+    await L.att(700);
+    await F.Bea.screenshot({ path: OUT + 'bz-solo-trivia1.png' });
+    await premeAlle(F.Bea, adesso() + 50);
+    T('senza TV, Trivia: chi preme ha le risposte', await fino(() => m.querySelectorAll('.q4 button').length === 4, 0, F.Bea));
+    await L.att(700);
+    await F.Ciro.screenshot({ path: OUT + 'bz-solo-trivia2.png' });
+    const senzaTv = await F.Ciro.evaluate(() => !/\bTV\b/.test(document.body.innerText));
+    T('nessuno è mandato a guardare la TV', senzaTv);
+    for (const n in F) await F[n].context().close();
   }
 
   if (parte('misure')) {

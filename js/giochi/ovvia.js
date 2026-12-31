@@ -320,6 +320,7 @@ G.ovvia = {
   // la sfida: preme uno per squadra
   buz: {
     vale: R => R.s === 'sfida' && !R.d.tur,
+    tv: () => 'ovvP',
     chi: R => R.sq,
     lato: (R, id) => R.sq.find(t => R.d.sf[t] === id),
     primo: (R, x) => {
