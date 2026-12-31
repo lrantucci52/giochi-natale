@@ -63,7 +63,7 @@ const FRASI_G = {
   navale: 'Trovate e affondate le navi dell’altra squadra',
   cavalli: 'Puntate su un cavallo e fate il tifo: chi perde beve un sorso',
   schedina: 'Pronosticate le partite dal telefono, poi guardatele sulla TV',
-  ruotone: 'Una ruota gigante con numeri e bonus: puntate dove volete',
+  ruotone: 'Una ruota gigante: puntate su numeri e bonus',
   roulette: 'La roulette del casinò, con tutte le puntate. Oppure alcolica',
   sicbo: 'Tre dadi: puntate su somma, coppie, tris, o solo grande e piccolo',
   slot: 'Puntate su un simbolo e tirate la leva: a turno, o un giro per tutti',
