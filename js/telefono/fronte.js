@@ -247,7 +247,7 @@ V.fronte = s => {
       },
     }),
     ritratto = x => {
-      const f = el('span', { class: 'av foto' }),
+      const f = el('span', { class: 'av foto ritratto' }),
         c = x[4] >= 0 && chiPronti() && TESTI.chi[x[4]];
       if (c) f.innerHTML = Ritratto.svg(c.z, c.c);
       else {

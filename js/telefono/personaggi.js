@@ -20,7 +20,7 @@ const chiPronti = () => {
   return false;
 };
 const persona = (t, z, c, x) => {
-  const f = el('span', { class: 'av foto' });
+  const f = el('span', { class: 'av foto ritratto' });
   if (chiPronti()) f.innerHTML = Ritratto.svg(z, c);
   else f.textContent = t[0];
   return el('button', { class: 'faccia', ...x }, f, el('b', {}, t));

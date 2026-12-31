@@ -1322,14 +1322,14 @@ body:has(#mis.giu:not([hidden])) main {
 .facce {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .faccia {
   display: grid;
   justify-items: center;
   align-content: start;
   gap: 6px;
-  padding: 8px 4px;
+  padding: 10px 4px 8px;
   border-radius: var(--r-m);
   background: var(--card);
   font-size: 13.5px;
@@ -1337,6 +1337,7 @@ body:has(#mis.giu:not([hidden])) main {
   text-align: center;
   overflow-wrap: anywhere;
   touch-action: manipulation;
+  box-shadow: 0 0 0 2px var(--ink), 0 4px 0 var(--ink);
 }
 .faccia[hidden] {
   display: none;
@@ -1353,7 +1354,9 @@ body:has(#mis.giu:not([hidden])) main {
   opacity: 0.3;
 }
 .faccia.scelta {
-  box-shadow: 0 0 0 3px var(--tx);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink);
+  background: var(--pri);
+  color: var(--ink);
 }
 .faccione {
   display: grid;
@@ -1362,6 +1365,7 @@ body:has(#mis.giu:not([hidden])) main {
 .faccione .faccia {
   background: none;
   font-size: 24px;
+  box-shadow: none;
 }
 .faccione .av {
   width: 150px;

@@ -26,7 +26,7 @@ const froChi = (R, id) => {
 };
 const froFaccia = (R, id) => {
   const x = froChi(R, id);
-  return `<span class="av foto">${Ritratto.svg(x.z || `|||||${[...x.t][0].toUpperCase()}`, x.c ?? -1)}</span>`;
+  return `<span class="av foto ritratto">${Ritratto.svg(x.z || `|||||${[...x.t][0].toUpperCase()}`, x.c ?? -1)}</span>`;
 };
 const froDai = (R, id, c) => {
   if (R.ch[id] != null) R.visti.push(R.ch[id]);

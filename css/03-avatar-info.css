@@ -59,6 +59,14 @@
 .av.foto {
   background: none;
 }
+/* i personaggi famosi: un quadretto col contorno (js/comune/ritratto.js) */
+.av.ritratto,
+.av.ritratto > .vis {
+  border-radius: 14%;
+}
+.av.ritratto[class] {
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+}
 .edav {
   display: grid;
   gap: 14px;
