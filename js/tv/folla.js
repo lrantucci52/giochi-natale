@@ -23,7 +23,7 @@ const Folla = (() => {
   const gente = (L, extra = () => '') => {
     const n = L.length;
     for (const id of [...arrivati]) if (!L.some(p => p.id === id)) arrivati.delete(id);
-    return `<div class="gente q${n > 20 ? 4 : n > 12 ? 3 : n > 7 ? 2 : 1}">${L.map((p, i) => {
+    return `<div class="gente q${n > 14 ? 4 : n > 10 ? 3 : n > 7 ? 2 : 1}">${L.map((p, i) => {
       const nuovo = !arrivati.has(p.id);
       arrivati.add(p.id);
       return `<div class="uno">${una(p.av, nuovo ? 'esulta' : VIVE[(i * 3) % 3], `--k:${i}`, nuovo ? 'arriva' : '')}<span class="nastro"><b>${N(p.id)}</b>${extra(p)}</span></div>`;

@@ -133,9 +133,15 @@
 #shot.mis .chip {
   background: #fffaf0;
 }
+/* accanto al tasto per andare ai giochi */
 .lista.serata {
-  width: min(100%, 46rem);
+  width: auto;
+  max-width: 100%;
   text-align: left;
+}
+.lista.serata > div {
+  gap: 1.6rem;
+  padding-block: 0.7rem;
 }
 #msg {
   position: fixed;
@@ -420,10 +426,6 @@ h3 small {
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--mu);
-}
-.podioS {
-  width: min(100%, 40rem);
-  text-align: left;
 }
 /* una scelta con tante voci va sotto la sua scritta */
 #side .larga {

@@ -204,7 +204,7 @@ const scheda = (k, piccola, vetrina) => {
       G[k] && n >= minimo(k) && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c};--cop:${Tinte.copertina(t.c)};--cop1:${Tinte.raggio(t.c)}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<span class="testo"><b ${t.n.length > 22 ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></span></button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c};--cop:${Tinte.copertina(t.c)};--cop1:${Tinte.raggio(t.c)}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<span class="testo"><b ${t.n.length > (vetrina ? 22 : 15) ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></span></button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));

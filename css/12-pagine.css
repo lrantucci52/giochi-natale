@@ -17,6 +17,11 @@
   flex: none;
   white-space: nowrap;
 }
+@media (min-width: 1000px) {
+  .fascia {
+    flex-wrap: nowrap;
+  }
+}
 /* i tipi di gioco: su schermi stretti scorrono di lato */
 .scorri {
   flex: 0 1 auto;

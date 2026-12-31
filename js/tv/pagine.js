@@ -114,9 +114,9 @@ Object.assign(VIEW, {
           : `${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${btn('go', 'Dai un’occhiata', '', 'home')}${guidaTasto('come', 'Come funziona')}${PICCOLO.matches ? btn('riscegli', 'Indietro', 'sm') : btn('senzaTv', 'Senza TV', 'sm')}</div>`
       }</div></div>`;
     return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
-    ${Folla.gente(presenti(), p => (p.tel ? ico('smartphone') : ''))}${n > 1 ? `<div class="lista serata"><div><span class="g">Sfida segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div></div>` : ''}${
+    ${Folla.gente(presenti(), p => (p.tel ? ico('smartphone') : ''))}${
       n > 1
-        ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
+        ? `<div class="row">${btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')}<div class="lista serata"><div><span class="g">Sfida segreta<small>Una sorpresa sul telefono di uno a caso</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div></div></div>`
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`
     }</div>`;
   },
@@ -156,9 +156,26 @@ Object.assign(VIEW, {
           L.filter(p => p.pts === lv[i]).map(p => p.id),
           punti(lv[i]),
         );
-    return `<div class="stage ${Podio.classe()}"><h2>${lv.length < 2 ? 'Pareggio generale!' : `Vince ${NN(L.filter(p => p.pts === lv[0]).map(p => p.id))}`}</h2><div class="podio">${c(1)}${c(0)}${c(2)}</div>${v.length ? mid(`Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`) : ''}
-    ${S.teams.length ? `<div class="podioS">${righeS()}</div>` : ''}
-    ${F ? `${mid(F.tie ? 'Parità in fondo: ha deciso la sorte. Penitenza per' : 'In fondo alla classifica, penitenza per', 'mu')}<p class="big draw">${N(F.id)}</p>${F.ch != null ? card(TESTI.finale[F.ch].t, '', 'l') + btn('rifiuta', 'Non mi va, cambia') : `<div class="opts">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${row('<span class="mid mu">Scegline una, oppure</span>', btn('altre', 'Pescane altre tre'))}`}` : ''}${btn('go', 'Torna alla classifica', 'sm', 'score')}</div>`;
+    const titolo = lv.length < 2 ? 'Pareggio generale!' : `Vince ${NN(L.filter(p => p.pts === lv[0]).map(p => p.id))}!`;
+    // chi paga pegno sta accanto al podio, così si vede tutto insieme; delle squadre qui basta la prima, il resto è nella classifica
+    const sq = S.teams
+        .map(x => [x, puntiS(x.id)])
+        .filter(([x]) => team(x.id).length)
+        .sort((x, y) => y[1] - x[1]),
+      prime = sq.filter(x => x[1] === sq[0][1]).map(x => esc(x[0].name)),
+      sotto = [
+        prime.length && prime.length < sq.length && `${prime.length > 1 ? 'Prime squadre' : 'Prima squadra'}: <b>${prime.join(', ')}</b>`,
+        v.length &&
+          `Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`,
+      ].filter(Boolean);
+    const pena =
+      F &&
+      `<div class="accanto"><div class="ultimo">${inPiedi(F.id, 'triste')}<div>${mid(F.tie ? 'Parità in fondo, ha deciso la sorte: penitenza per' : 'Penitenza per chi è ultimo')}<p class="big draw">${N(F.id)}</p></div></div>${
+        F.ch != null
+          ? card(TESTI.finale[F.ch].t, '', 'l') + btn('rifiuta', 'Non mi va, cambia')
+          : `<div class="opts">${F.p.map(i => `<button class="opt" data-a="pena" data-v="${i}">${TESTI.finale[i].t}</button>`).join('')}</div>${btn('altre', 'Pescane altre tre')}`
+      }</div>`;
+    return `<div class="stage serafine ${Podio.classe()}">${titolo.length < 23 ? insegna(titolo) : big(titolo)}<div class="podiosq ${pena ? 'conpena' : ''}"><div class="podio">${c(1)}${c(0)}${c(2)}</div>${pena || ''}</div>${sotto.map(x => mid(x)).join('')}</div>`;
   },
   santa: () => santaView(),
   game: () =>

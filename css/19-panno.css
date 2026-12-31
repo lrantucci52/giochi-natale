@@ -288,6 +288,19 @@
 .attorno + .tavlato .tavturno p b {
   font-size: 2.6rem;
 }
+.attorno + .tavlato .tavturno.breve .lungo {
+  font-size: 1.7rem;
+}
+/* sotto ci deve stare il codice per collegare un telefono */
+.attorno + .tavlato .tavturno.breve {
+  flex-wrap: nowrap;
+}
+.tavturno.breve .fg {
+  --fw: 5rem;
+}
+.attorno + .tavlato .tavturno.breve p {
+  flex: 1;
+}
 .tavturno p {
   flex: 1;
 }

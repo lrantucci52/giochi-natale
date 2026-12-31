@@ -63,7 +63,7 @@ const nota = (x, y, c) => m(x, y, 1, 0, riga('M10 20L10 -34L40 -42L40 12', 9, I)
 const D = {
   // --- fuori dai giochi ---
   gruppo: () => p('gatto', 150, 400, 0.62, B, { posa: 'saluta', gira: 1 }) + p('birra', 420, 400, 0.62, V, { posa: 'saluta' }) + p('dado', 285, 408, 0.74, W, { posa: 'esulta' }),
-  coppa: () => p('trofeo', 280, 400, 0.86, R, { posa: 'esulta' }) + m(110, 120, 0.8, -10, forma(stella(40, 18, 5), G, 9)) + m(456, 150, 0.6, 14, forma(stella(40, 18, 5), G, 9)),
+  coppa: () => p('trofeo', 280, 404, 0.68, R, { posa: 'esulta' }) + m(110, 120, 0.8, -10, forma(stella(40, 18, 5), G, 9)) + m(456, 150, 0.6, 14, forma(stella(40, 18, 5), G, 9)),
   // --- da ridere ---
   oca: () => p('birra', 455, 398, 0.44, R, { posa: 'esulta' }) + p('oca', 270, 408, 0.82, R, { posa: 'esulta' }) + m(116, 338, 1.06, -14, dado(5)) + m(190, 382, 0.6, 12, dado(3, R)),
   meme: () => m(250, 230, 1, -5, rett(-150, -118, 300, 236, 14, G, 9) + rett(-122, -90, 244, 180, 6, C, 7)) + m(250, 392, 0.62, -5, `<g style="--s:${R}">${P.CORPI.gatto.d()}</g>` + occhioni(0, -238, 44, 46) + m(0, -186, 0.86, 0, P.BOCCHE.urla)) + t('AHAH!', 250, 150, 56, N, 6, -5) + p('uovo', 452, 408, 0.52, W, { posa: 'esulta', chiusi: 'su' }),
@@ -119,7 +119,7 @@ const D = {
   schedina: () => m(170, 236, 1.05, -8, rett(-104, -140, 208, 280, 10, N, 8) + pieno(-88, -124, 176, 44, 6, V) + t('1 X 2', 0, -102, 32, N) + [0, 1, 2, 3].map(y => [0, 1, 2].map(x => rett(-78 + x * 56, -62 + y * 50, 42, 38, 6, [1, 0, 2, 0][y] === x ? G : N, 5)).join('')).join('')) + m(400, 278, 1.18, 0, tondo(0, 0, 102, N, 9) + m(0, 0, 1, 0, forma(stella(40, 32, 5), I, 4)) + [0, 72, 144, 216, 288].map(r => `<g transform="rotate(${r})">${riga('M0 -36L0 -66', 7)}${piena('M-24 -96Q0 -104 24 -96L16 -68L-16 -68z', I)}</g>`).join('')),
   ruotone: () => m(280, 262, 1, 0, tondo(0, 0, 178, G, 10) + spicchi(154, 14, [R, N, B, G, V, K, W]) + Array.from({ length: 14 }, (_, i) => `<circle cx="${f1(Math.cos(i * 0.4488) * 166)}" cy="${f1(Math.sin(i * 0.4488) * 166)}" r="6" fill="#fff"/>`).join('') + tondo(0, 0, 46, G, 9) + m(0, 0, 0.8, 0, forma(stella(40, 18, 5), N, 7))) + m(280, 74, 1, 0, forma('M-28 -34L28 -34L0 34z', R, 9)),
   slot: () => m(260, 262, 1.1, 0, rett(-150, -130, 300, 262, 30, R, 9) + rett(-126, -84, 252, 112, 12, N, 8) + riga('M-42 -80L-42 24M42 -80L42 24', 7) + t('7', -84, -28, 84, R) + t('7', 0, -28, 84, R) + t('7', 84, -28, 84, R) + rett(-96, 56, 192, 40, 10, G, 7) + riga('M152 -10L190 -10L190 -96', 24) + riga('M152 -10L190 -10L190 -96', 9, '#cfd6ea') + tondo(190, -108, 26, G, 8)),
-  cavalli: () => p('cavallo', 408, 398, 0.62, B, { m: [[-190, -250], [180, -200]], r: -6 }) + p('cavallo', 196, 408, 0.86, R, { m: [[-200, -300], [190, -180]], r: -8, bocca: 'urla' }) + riga('M470 180L548 180M450 230L520 230M476 280L552 280', 12, '#ffffffb0'),
+  cavalli: () => p('cavallo', 430, 402, 0.5, B, { m: [[-190, -250], [180, -200]], r: -6 }) + p('cavallo', 236, 408, 0.7, R, { m: [[-200, -300], [190, -180]], r: -8, bocca: 'urla' }) + riga('M486 200L550 200M500 250L556 250', 12, '#ffffffb0'),
   roulette: () => m(250, 250, 1, 0, tondo(0, 0, 170, M, 10) + spicchi(142, 18, [R, I]) + tondo(0, 0, 88, G, 8) + tondo(0, 0, 56, M, 7) + riga('M-40 0L40 0M0 -40L0 40', 15) + riga('M-40 0L40 0M0 -40L0 40', 6, G) + tondo(76, -84, 16, N, 6)) + p('pallina', 474, 408, 0.42, R, { posa: 'esulta' }),
   sicbo: () => m(140, 300, 1.5, -12, dado(4)) + m(420, 300, 1.5, 12, dado(6)) + p('dado', 284, 400, 0.78, G, { posa: 'esulta' }),
   // --- carte ---

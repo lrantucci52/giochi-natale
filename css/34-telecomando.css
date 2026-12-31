@@ -29,11 +29,12 @@
 #scorri .tondo {
   width: 4rem;
   height: 4rem;
-  background: var(--c3);
-  box-shadow: 0 0.3rem 1.2rem #0006;
+  background: var(--pri);
+  color: var(--supri);
 }
 #scorri .tondo:disabled {
-  opacity: 0.35;
+  background: var(--card);
+  opacity: 0.5;
 }
 #scorri [data-su="-1"] .i {
   transform: rotate(-90deg);

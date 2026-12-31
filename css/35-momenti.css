@@ -2,7 +2,7 @@
    Si muovono solo spostamenti, grandezza e trasparenza: le TV vecchie reggono. */
 /* il podio: tre gradini col contorno, sopra chi ha vinto in piedi, sulla fronte il nome, i punti e il numero */
 .podio {
-  --l: min(16.5rem, 32vh, 30vw);
+  --l: min(15.6rem, 29vh, 30vw);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -191,6 +191,59 @@
 #app.fitto .vincitori .coppa {
   width: 20vh;
 }
+#app.fitto .vincitori > div {
+  gap: 0.3rem;
+}
+#app.fitto .vincitori .big {
+  font-size: 3.2rem;
+}
+#app.fitto .vincitori .facce {
+  --fw: 3.4rem;
+}
+/* a fine serata: il podio da una parte, accanto chi paga pegno */
+.serafine > .insegna {
+  font-size: min(4.6rem, 8vh);
+}
+.podiosq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem 3.4rem;
+}
+/* con qualcuno accanto il podio è un po’ più piccolo */
+.conpena .podio {
+  --l: min(13.4rem, 25vh, 30vw);
+}
+.accanto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 36rem;
+  max-width: 100%;
+}
+.accanto .opts {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.accanto .card .big.big {
+  font-size: 1.9rem;
+}
+.ultimo {
+  --fw: 7rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: left;
+}
+.ultimo .big {
+  font-size: 3rem;
+}
+@media (max-width: 1000px) {
+  .podiosq {
+    flex-direction: column;
+  }
+}
 /* il verdetto: un timbro su un cartoncino */
 .timbrata {
   padding: 0.16em 0.5em 0.22em;
@@ -248,8 +301,8 @@
   font-variant-numeric: tabular-nums;
 }
 .gradu .primo {
-  background: linear-gradient(170deg, #ffcc33, #f29f05);
-  color: #241700;
+  background: var(--pri);
+  color: var(--supri);
 }
 .gradu .primo .posto {
   color: inherit;

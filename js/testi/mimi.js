@@ -775,6 +775,8 @@ TESTI.mimi = [
   {"k": 7, "t": "Lucine tutte aggrovigliate", "l": "s", "f": 3},
   {"k": 7, "t": "Tacchino nel forno", "l": "s", "f": 3},
   {"k": 7, "t": "Spogliarello all’addio al nubilato", "l": "h", "f": 3},
+  {"k": 7, "t": "Mettersi la maschera di Carnevale", "l": "s", "f": 1},
+  {"k": 7, "t": "Soffiare in una trombetta", "l": "s", "f": 1},
   {"k": 7, "t": "Tagliare la torta", "l": "s", "f": 1},
   {"k": 7, "t": "Lanciare i coriandoli", "l": "s", "f": 1},
   {"k": 7, "t": "Lanciare il riso agli sposi", "l": "s", "f": 2},
