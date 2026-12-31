@@ -54,6 +54,7 @@ const ricevi = async o => {
   } catch {
     return; // non era per questo telefono
   }
+  if (x.e && !SOLO && !dentro) return Casa.eSolo();
   if (x.e && !Vice.epoca(x.e)) return; // la partita è passata a un altro telefono: chi la teneva prima non conta più
   const zitta = visto && Date.now() - visto;
   visto = Date.now();

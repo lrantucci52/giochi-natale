@@ -65,6 +65,13 @@ const Casa = {
     try {
       c = localStorage.getItem(Casa.posto) || '';
     } catch {}
+    // chi ha già scelto «Solo con i telefoni» nella prima pagina comincia subito
+    const q = new URLSearchParams(location.search);
+    if (q.has('via')) {
+      q.delete('via');
+      history.replaceState(null, '', `?${String(q).replace('solo=', 'solo')}`);
+      if (!c) return Casa.nuova();
+    }
     const tasto = (t, k, f) => el('button', { class: `btn ${k}`, on: { click: f } }, t);
     m.className = 'c';
     m.replaceChildren(
@@ -75,6 +82,11 @@ const Casa = {
         : [tasto('Cominciamo', 'pri', Casa.nuova)]),
     );
   },
+};
+// il codice scritto a mano era di una serata senza TV: si riapre la pagina giusta, con lo stesso posto
+Casa.eSolo = () => {
+  const q = new URLSearchParams(location.search);
+  location.replace(`${location.pathname}?solo${String(q) && '&' + q}#${codice}`);
 };
 self.ospite = Casa; // lo chiama anche la pagina di una persona, dal suo riquadro (js/telefono/profili.js)
 // quello che è scritto per chi guarda la TV, qui si toglie: le frasi intere, e basta

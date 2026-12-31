@@ -79,6 +79,23 @@ const consiglio = () =>
   S.consiglio
     ? ''
     : `<div class="fascia consiglio"><span>Questo è lo schermo della TV. <span class="dritto">Si può usare anche da qui: meglio girato di lato.</span><span class="girato">Va bene anche da qui.</span></span><span class="row">${btn('sullaTv', 'Mettilo sulla TV', 'pri sm')}${btn('consiglio', 'Resto qui', 'sm')}</span></div>`;
+// aperto dal telefono, prima di tutto si sceglie: solo coi telefoni si va su t.html, con la TV si spiega come metterlo là (js/tv/sulla-tv.js)
+const PICCOLO = matchMedia('(max-width: 1000px) and (orientation: portrait), (max-height: 500px)');
+PICCOLO.addEventListener?.('change', () => S.view === 'entra' && aggiorna());
+const inCorso = () => {
+  try {
+    return !!localStorage.getItem('giochi-natale-ospite'); // questo telefono tiene una serata senza TV: js/telefono/casa.js
+  } catch {
+    return false;
+  }
+};
+const sceltaTv = () => {
+  const c = inCorso();
+  return `<p class="come">Come giocate stasera?</p>
+    <a class="opt oro modo" href="${soloUrl(!c)}">${ico('smartphone')}<span><b>${c ? 'Torna alla serata coi telefoni' : 'Solo con i telefoni'}</b>Niente TV. Qui appare un codice, gli altri lo inquadrano.</span></a>
+    <button class="opt modo" data-a="sullaTv" data-v="">${ico('tv')}<span><b>Con la TV</b>I giochi sulla TV, ognuno risponde dal suo telefono.</span></button>
+    <div class="row"><a class="btn sm" href="t.html${Tel.prova}">Ho un codice</a>${guidaTasto('come', 'Come funziona')}</div>`;
+};
 // il codice è già nella prima pagina: chi ha il telefono in mano entra senza toccare la TV. Il primo che entra porta tutti a «Chi gioca stasera?»
 const giocaQui = () =>
   S.net
@@ -90,7 +107,11 @@ Object.assign(VIEW, {
   entra: () => {
     const n = presenti().length;
     if (primaVolta())
-      return `<div class="primascena" aria-hidden="true"></div>${tvVecchia()}<div class="stage"><div class="benvenuto">${big('Giochi di Natale')}${consiglio()}${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${btn('go', 'Dai un’occhiata', '', 'home')}${guidaTasto('come', 'Come funziona')}${btn('sullaTv', ico('tv') + 'Mettilo sulla TV', 'sm solopiccolo')}</div></div></div>`;
+      return `<div class="primascena" aria-hidden="true"></div>${tvVecchia()}<div class="stage"><div class="benvenuto">${big('Giochi di Natale')}${
+        PICCOLO.matches && !S.consiglio && !SOLO
+          ? sceltaTv()
+          : `${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${btn('go', 'Dai un’occhiata', '', 'home')}${guidaTasto('come', 'Come funziona')}${PICCOLO.matches ? btn('riscegli', 'Indietro', 'sm') : btn('senzaTv', 'Senza TV', 'sm')}</div>`
+      }</div></div>`;
     return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
     <div class="row many" style="max-width:80rem">${presenti()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
@@ -151,6 +172,10 @@ Object.assign(VIEW, {
 Object.assign(ACT, {
   consiglio: () => {
     S.consiglio = 1;
+    $('#regole').close();
+  },
+  riscegli: () => {
+    S.consiglio = 0;
   },
   ricarica: () => {
     location.reload();
