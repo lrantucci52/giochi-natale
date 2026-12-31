@@ -10,6 +10,7 @@ const { att } = L;
         ...process.env,
         DISPLAY: ':77',
         WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: '1',
+        WEBKIT_SKIA_ENABLE_CPU_RENDERING: '1', // vedi senza-tv-safari.js
         no_proxy: 'localhost,127.0.0.1',
         LIBGL_ALWAYS_SOFTWARE: '1',
       },

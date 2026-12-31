@@ -111,7 +111,6 @@ const parti = (process.env.PARTI || 'partita,correggi,ricarica,chiuso,doppio,dor
       app.querySelector('.btn.pri').click();
     });
     await fino(() => S(A, () => S.R?.s === 'dom'));
-    await S(A, () => (S.R.pt = Object.fromEntries(S.people.map(p => [p.id, 0]))));
     await att(900);
     T('la pagina invisibile non va mai a schermo intero', await A.evaluate(() => !document.fullscreenElement));
     await A.locator('.apricm').click({ timeout: 4000 });

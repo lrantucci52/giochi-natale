@@ -7,9 +7,17 @@
      G[g].corrNota = che cosa vuol dire il numero, in una frase
    Annullare è rimettere il valore di prima con la stessa corrFa. I giochi con i punti in R.pt non devono scrivere niente.
    R.corr le correzioni fatte, dalla più vecchia: [k, id, valore di prima, 'testo']. */
+// in questi giochi chi non ha ancora preso punti non è in R.pt: vale zero, e il primo punto gli si può dare anche da qui
+const CORR_ZERI = ['trivia', 'disegna', 'carte', 'meme', 'fake', 'lingua'];
+const corrVale = (R, id) => R.pt?.[id] ?? (CORR_ZERI.includes(R.g) && here().some(p => p.id === id) ? 0 : undefined);
 const corrPunti = R => {
-  const L = R.sq?.length ? R.sq : Object.keys(R.pt);
-  return L.filter(i => (P(i) || T(i)) && typeof R.pt[i] === 'number').map(id => ({ k: 'pt', id, v: R.pt[id], cosa: 'punti' }));
+  const L = R.sq?.length ? R.sq : [...new Set([...Object.keys(R.pt), ...here().map(p => p.id)])];
+  return L.filter(i => (P(i) || T(i)) && typeof corrVale(R, i) === 'number').map(id => ({
+    k: 'pt',
+    id,
+    v: corrVale(R, id),
+    cosa: 'punti',
+  }));
 };
 const corrRighe = R => {
   const o = G[R.g];
@@ -18,8 +26,8 @@ const corrRighe = R => {
 };
 const corrMetti = (R, k, id, v) => {
   if (k !== 'pt') return G[R.g].corrFa?.(R, k, id, v);
-  if (typeof R.pt?.[id] !== 'number' || !Number.isFinite(+v)) return;
-  const prima = R.pt[id];
+  const prima = corrVale(R, id);
+  if (typeof prima !== 'number' || !Number.isFinite(+v)) return;
   R.pt[id] = Math.round(+v);
   return prima;
 };
