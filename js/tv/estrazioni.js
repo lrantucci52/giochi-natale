@@ -73,7 +73,7 @@ const adatti = (key, ogni) => {
 };
 const deal = key => {
   // pesca un testo mai uscito, del livello scelto. Finiti quelli passa alla difficoltà più vicina, e ricomincia solo quando sono finiti tutti
-  const ok = adatti(key),
+  const ok = OCCHIO ? occhioPesca(key) : adatti(key),
     last = S.used[key]?.at(-1),
     nuovi = L => L.filter(i => !S.used[key].includes(i));
   S.used[key] ||= [];

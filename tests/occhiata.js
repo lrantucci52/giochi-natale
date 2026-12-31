@@ -4,6 +4,7 @@ const L = require('./lib'),
 const { err, note, att } = L;
 const GIOCHI = (process.env.G || '').split(',').filter(Boolean),
   SEC = +process.env.SECONDI || 45,
+  LENTO = +process.env.LENTO || 11, // mezzi secondi tutto fermo prima di premere sulla TV
   OUT = process.env.OUT || __dirname + '/out/occhiata';
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
@@ -42,17 +43,27 @@ fs.mkdirSync(OUT, { recursive: true });
       });
       if (!s) break;
       if (s.f !== prima) { prima = s.f; fermo = 0; if (process.env.FOTO && foto < +process.env.FOTO) await p.screenshot({ path: `${OUT}/${g}_${++foto}.png` }); continue; }
-      if (++fermo < 5) continue;
+      if (++fermo < LENTO) continue;
       // tutto fermo: chi prova va avanti con il tasto della TV
       const fatto = await tv.evaluate(() => {
-        const no = ['go', 'side', 'impo', 'regole', 'pausa', 'qui', 'guarda', 'corr', 'caso', 'undo', 'ritocca', 'full'];
+        const no = ['go', 'side', 'impo', 'regole', 'pausa', 'qui', 'guarda', 'corr', 'caso', 'undo', 'ritocca', 'full', 'altroA', 'bombaX', 'altreS', 'info', 'reg'];
         const B = [...document.querySelectorAll('#app [data-a]:not([disabled]),#shot [data-a]')].filter(e => !no.includes(e.dataset.a) && e.offsetParent);
         const pri = B.filter(e => e.matches('.pri')), L = pri.length ? pri : B, e = L[Math.floor(Math.random() * L.length)];
         if (e) e.click();
         return e ? e.dataset.a + '|' + (e.dataset.v || '').slice(0, 12) : '';
       });
       if (fatto) { passi++; mosse.push(`TV ${s.s} ${fatto}`); fermo = 0; }
-      else if (fermo > 24) { mosse.push(`FERMO in ${s.s} ${s.v} ${s.k} tocca ${s.tocca} tempo ${s.fine}`); break; }
+      else if (fermo === LENTO + 3) {
+        // non c’è niente sulla TV: tocca a chi prova, sul suo telefono
+        const io = await tv.evaluate(() => {
+          const p = occhioIo(), s = Tel.schermo(p.tel), b = tastiDi(s)[0];
+          if (!b) return Finti.muovi(p, s) === true ? 'mossa' : '';
+          Tel.fai(p.tel, S.phones[p.tel], { t: 'act', k: s.k, a: b[0], v: b[1] });
+          aggiorna();
+          return b[0];
+        });
+        if (io) mosse.push(`TEL ${s.s} ${io}`);
+      } else if (fermo > LENTO + 20) { mosse.push(`FERMO in ${s.s} ${s.v} ${s.k} tocca ${s.tocca} tempo ${s.fine}`); break; }
     }
     const R = await tv.evaluate(() => ({ f: __finti, s: S.R?.s, vista: S.view, L: S.log.length }));
     const conta = {};

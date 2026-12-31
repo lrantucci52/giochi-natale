@@ -453,7 +453,8 @@
     "css": [],
     "js": [
       "js/testi/finti.js",
-      "js/tv/finti.js"
+      "js/tv/finti.js",
+      "js/tv/finti-voci.js"
     ]
   },
   "chi": {

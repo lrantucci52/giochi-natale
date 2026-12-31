@@ -94,3 +94,22 @@ setInterval(() => {
   cell.classList.toggle('tocca', tocca);
   cartello.textContent = tocca ? 'Tocca a te' : 'Il tuo telefono';
 }, 400);
+
+// quello che i giocatori finti dicono a voce (js/tv/finti-voci.js): un fumetto sotto la TV, che resta finché non parla un altro
+const fumetto = document.querySelector('#fumetto');
+let zitto;
+self.Fumetto = (chi, t) => {
+  clearTimeout(zitto);
+  fumetto.textContent = '';
+  const b = document.createElement('b');
+  b.textContent = chi;
+  fumetto.append(b, ` ${t}`);
+  fumetto.classList.remove('su');
+  void fumetto.offsetWidth; // l'animazione riparte
+  fumetto.classList.add('su');
+  tele.classList.add('parla');
+  zitto = setTimeout(() => {
+    fumetto.classList.remove('su');
+    tele.classList.remove('parla');
+  }, 7000);
+};

@@ -53,7 +53,17 @@ const occhioTocca = () => {
   if (s.v === 'attesa' || s.calmo) return false;
   return s.my === null || (s.my === undefined && !s.lib && !!s.b?.length);
 };
-const occhioFermo = () => OCCHIO && S.view === 'game' && !!S.R && !OCCHIO_CORRE.includes(S.R.g) && occhioTocca();
+// dove, dopo il risultato, il sito andrebbe avanti da solo: qui si aspetta un tocco
+const OCCHIO_ASPETTA = { trivia: ['ris'], lupus: ['alba', 'rogo'], poker: ['vince'], blackjack: ['paga'] };
+const occhioFermo = () => {
+  const R = OCCHIO && S.view === 'game' && S.R;
+  if (!R) return false;
+  return (
+    R.p === 'dopo' ||
+    !!OCCHIO_ASPETTA[R.g]?.some(x => x === R.s || x === R.p) ||
+    (!OCCHIO_CORRE.includes(R.g) && occhioTocca())
+  );
+};
 let occhioPrima = 0;
 const occhioTempo = () => {
   const ora = Date.now(),
@@ -62,5 +72,37 @@ const occhioTempo = () => {
   if (S.R?.end && occhioFermo()) S.R.end += dt;
 };
 // i tasti che un finto preme da sé: quelli del suo turno. Gli altri, che portano avanti la partita, restano sulla TV e nei comandi di chi prova
-const FINTO_NO = ['next'];
-const fintoFa = a => !FINTO_NO.includes(a);
+const FINTO_SI = new Set(
+  (
+    'fraV beviV voti conosciT conosciM beviC beviK beviR beviB impL bombaP rulT rulP tavT tavQ emoV emoR chiR chiP stressP rafC tabuE mimE ' +
+    'fermaI ocaL ocaS trisT binL sinVia sinDetta sinConf sinLato sinPos sapM ovvG slotT bugT bugE bugD'
+  ).split(' '),
+);
+// dare il via al proprio turno e dire che è finito: resta sulla TV anche dove il gioco lo lascia solo a chi è di turno
+const FINTO_TV = ['timer', 'disOk', 'disN'];
+// e quelli con cui dà l’ok a chi ha risposto a voce. Se ha risposto chi prova, che nessuno può sentire, l’ok se lo dà da sé sulla TV
+const FINTO_OK = new Set('cinque stress rafE1 rovE hit beviG impW conG sapS sapG'.split(' '));
+const occhioParla = R => {
+  const io = occhioIo()?.id,
+    sq = P(io)?.team;
+  return (
+    {
+      stress: () => R.ps[0],
+      cinque: () => R.ps[0],
+      raffica: () => (R.aSq && R.chi === sq ? io : R.chi),
+      rovescio: () => R.chi,
+      intesa: () => R.ps[2],
+      bevi: () => R.ps[1],
+      impostore: () => R.top,
+      conosci: () => Buzzer.ora(R)?.id,
+      sapientoni: () => (R.d?.prn || R.sq?.[R.t]) === (T(R.sq?.[R.t]) ? sq : io) && io,
+    }[R.g]?.() === io
+  );
+};
+const fintoFa = a => FINTO_SI.has(a) || (FINTO_OK.has(a) && !(S.R && occhioParla(S.R)));
+// certe parole hanno bisogno di indizi e di risposte sensate: nell’occhiata escono solo quelle preparate in js/testi/finti.js
+const occhioPesca = key => {
+  const solo = self.Finti_solo?.[key],
+    ok = L => L.filter(i => solo.has(TESTI[key][i].t ?? `${TESTI[key][i].a}|${TESTI[key][i].b}`));
+  return (solo && [ok(adatti(key)), ok(adatti(key, 1))].find(L => L.length > 2)) || adatti(key);
+};

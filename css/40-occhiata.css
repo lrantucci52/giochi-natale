@@ -108,6 +108,47 @@ iframe {
 .tocca .vetro {
   box-shadow: 0 0 0 5px #ffc51f;
 }
+/* quello che dicono a voce i giocatori finti */
+#fumetto {
+  display: none;
+  position: absolute;
+  top: calc(100% - 1.9em);
+  left: 50%;
+  width: max-content;
+  max-width: 96%;
+  margin: 0;
+  padding: 0.3em 1em;
+  overflow: hidden;
+  border: 3px solid #0d0726;
+  border-radius: 1em;
+  background: #fffaf0;
+  color: #1d1545;
+  font-size: 1.25em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translate(-50%);
+}
+#fumetto.su {
+  display: block;
+  animation: dice 0.25s ease-out;
+}
+#fumetto b {
+  margin-right: 0.35em;
+  color: #d3361f;
+}
+.parla .nome {
+  visibility: hidden;
+}
+@keyframes dice {
+  from {
+    transform: translate(-50%, 0.6em) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fumetto.su {
+    animation: none;
+  }
+}
 /* in piedi: la TV in alto e sotto il telefono, senza cornici */
 .inpiedi #stanza {
   flex-direction: column;
@@ -128,6 +169,12 @@ iframe {
 }
 .inpiedi #cell {
   margin-top: 6px;
+}
+.inpiedi #fumetto {
+  top: auto;
+  bottom: 0.3em;
+  z-index: 2;
+  font-size: 1em;
 }
 .inpiedi .tocca .vetro {
   box-shadow: none;

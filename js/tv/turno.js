@@ -36,7 +36,7 @@ const turno = () => {
   for (const [id, sue, altre] of G[R.g].suo?.(R) || []) {
     const p = P(id) && vero(P(id));
     if (!attivo(p)) continue;
-    sue.split(' ').forEach(a => a && dai(a + '|*', p.id));
+    sue.split(' ').forEach(a => a && !(p.finto && FINTO_TV.includes(a)) && dai(a + '|*', p.id));
     (altre || '').split(' ').forEach(a => a && pc.add(a));
   }
   return { mio, pc };
