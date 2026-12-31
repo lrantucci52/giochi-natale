@@ -358,7 +358,12 @@ const T = (n, c, x = '') => {
     'nella prima pagina c’è un solo tasto principale, con il codice da inquadrare',
     (await q.locator('.benvenuto .opt.oro .qr').count()) === 1 && !(await q.locator('.benvenuto .btn.pri:visible').count()),
   );
-  await q.click('text=Dai un’occhiata');
+  // la prova con il telefono accanto è una pagina a parte (tests/occhiata.js)
+  T(
+    '«Dai un’occhiata» apre la prova con il telefono accanto',
+    await K(() => /^occhiata\.html/.test([...document.querySelectorAll('.benvenuto a')].find(e => e.textContent === 'Dai un’occhiata')?.getAttribute('href'))),
+  );
+  await K(() => (ACT.go('home'), render()));
   T(
     'si entra anche con zero persone',
     await K(() => S.view === 'home' && !S.people.length && document.querySelectorAll('.tile').length === 7),

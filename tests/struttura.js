@@ -14,7 +14,11 @@ const bin = n =>
 const leggi = f => fs.readFileSync(path.join(R, f), 'utf8'),
   usati = new Set();
 const elenco = JSON.parse(leggi('js/elenco.json')),
-  pagine = { 'index.html': [...elenco.tv.css, ...elenco.tv.js], 't.html': [...elenco.telefono.css, ...elenco.telefono.js] };
+  pagine = {
+    'index.html': [...elenco.tv.css, ...elenco.tv.js, ...elenco.finti.js], // i giocatori finti si caricano dentro questa pagina
+    't.html': [...elenco.telefono.css, ...elenco.telefono.js],
+    'occhiata.html': [...elenco.occhiata.css, ...elenco.occhiata.js],
+  };
 for (const p in pagine)
   for (const f of pagine[p]) {
     if (!fs.existsSync(path.join(R, f))) no.push(`${p}: manca ${f}`);
@@ -70,7 +74,7 @@ try {
       bin('html-validate'),
       '-c',
       path.join(__dirname, '.htmlvalidate.json'),
-      ...['index.html', 't.html', 'visite/tv.html', 'visite/telefono.html'].map(x => path.join(R, x)),
+      ...['index.html', 't.html', 'occhiata.html', 'visite/tv.html', 'visite/telefono.html'].map(x => path.join(R, x)),
     ],
     { stdio: 'pipe' },
   );

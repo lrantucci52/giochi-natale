@@ -30,6 +30,13 @@ const occhioParte = () => {
     // da soli davanti allo schermo nessuno ha fretta
     Object.assign(S.tvl, { dama: 0, scacchi: 0 });
   }
+  // chi muove le frecce passa dalla TV al telefono e torna indietro (js/occhiata/pagina.js)
+  top.Verso = Frecce.verso;
+  top.AllaTv = () => {
+    self.focus();
+    Frecce.accendi(true);
+    Frecce.dopo();
+  };
   const js = document.createElement('script');
   js.src = top.document.querySelector('#pfinti').href;
   document.head.append(js);

@@ -63,7 +63,7 @@ const sideView = () =>
       : side === 'corr'
         ? corrView()
         : `<div class="head"><h2>Persone</h2><button class="tondo" data-a="side" data-v="" aria-label="${S.view === 'game' ? 'Torna al gioco' : 'Chiudi'}">${ico('x')}</button></div>
-  ${S.net ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome, anche a metà gioco. Chi si è scollegato tocca il suo nome e ritrova tutto.</p><p>${codice()}</p></div></div>` : ''}<p class="mu">${telStato()}</p>${addForm()}${Comando.riga()}
+  ${S.net && !OCCHIO ? `<div class="entra" style="gap:1.1rem;margin-top:1rem;grid-template-columns:9.5rem minmax(0,1fr)"><div>${qr()}</div><div><b>Entra con il telefono</b><p class="mu">Inquadra il codice e scrivi il nome, anche a metà gioco. Chi si è scollegato tocca il suo nome e ritrova tutto.</p><p>${codice()}</p></div></div>` : ''}${OCCHIO ? '' : `<p class="mu">${telStato()}</p>`}${addForm()}${Comando.riga()}
   ${
     veri().length
       ? `<div class="lista">${veri()
@@ -95,12 +95,14 @@ const inCorso = () => {
     return false;
   }
 };
+// la prova con un telefono finto accanto e i giocatori mossi dal computer (js/comune/occhio.js): una pagina a parte, la serata resta com’è
+const occhiataLink = (t, c = 'sm') => `<a class="btn ${c}" href="occhiata.html${Tel.prova}">${t}</a>`;
 const sceltaTv = () => {
   const c = inCorso();
   return `<p class="come">Come giocate stasera?</p>
     <a class="opt oro modo" href="${soloUrl(!c)}">${ico('smartphone')}<span><b>${c ? 'Torna alla serata coi telefoni' : 'Solo con i telefoni'}</b>${c ? 'Riprendi il tuo posto, da dove eravate.' : 'Niente TV. Qui appare un codice, gli altri lo inquadrano.'}</span></a>
     <button class="opt modo" data-a="sullaTv" data-v="">${ico('tv')}<span><b>Con la TV</b>I giochi sulla TV, ognuno risponde dal suo telefono.</span></button>
-    <div class="row"><a class="btn sm" href="t.html${Tel.prova}">Ho un codice</a>${guidaTasto('come', 'Come funziona')}</div>`;
+    <div class="row"><a class="btn sm" href="t.html${Tel.prova}">Ho un codice</a>${occhiataLink('Dai un’occhiata')}${guidaTasto('come', 'Come funziona')}</div>`;
 };
 // il codice è già nella prima pagina: chi ha il telefono in mano entra senza toccare la TV. Il primo che entra porta tutti a «Chi gioca stasera?»
 const giocaQui = () =>
@@ -116,13 +118,13 @@ Object.assign(VIEW, {
       return `${Folla.banda()}${tvVecchia()}<div class="stage"><div class="benvenuto">${insegna(NOME)}${
         PICCOLO.matches && !S.consiglio && !SOLO
           ? sceltaTv()
-          : `${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${btn('go', 'Dai un’occhiata', '', 'home')}${guidaTasto('come', 'Come funziona')}${PICCOLO.matches ? btn('riscegli', 'Indietro', 'sm') : btn('senzaTv', 'Senza TV', 'sm')}</div>`
+          : `${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${occhiataLink('Dai un’occhiata', '')}${guidaTasto('come', 'Come funziona')}${PICCOLO.matches ? btn('riscegli', 'Indietro', 'sm') : btn('senzaTv', 'Senza TV', 'sm')}</div>`
       }</div></div>`;
     return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
     ${Folla.gente(presenti(), p => (p.tel ? ico('smartphone') : ''))}${
       n > 1
         ? `<div class="row">${btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')}<div class="lista serata"><div><span class="g">Sfida segreta<small>Una sorpresa sul telefono di uno a caso</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div></div></div>`
-        : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`
+        : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${occhiataLink('Dai solo un’occhiata ai giochi')}`
     }</div>`;
   },
   home: () =>

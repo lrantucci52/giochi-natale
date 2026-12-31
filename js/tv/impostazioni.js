@@ -57,8 +57,13 @@ IMPO.altro = [
   () => `<div class="lista">
   <div><span class="g">Reazioni dai telefoni<small>Chi aspetta manda una faccina in TV</small></span>${sw('noRe', !S.noRe, 'Reazioni dai telefoni')}</div>
   <div><span class="g">Grafica leggera<small>Senza animazioni né 3D: per una TV che va a scatti</small></span>${sw('leggera', leggera, 'Grafica leggera')}</div>
-  ${impoVoce('reg', 'smartphone', 'Collegamento', 'Chi si è scollegato, quando e perché', '')}
-  ${impoVoce('dati', 'download', SOLO ? 'Azzera i punti' : 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}</div>`,
+${
+    // nella prova non c’è niente da salvare né da scollegare: si chiude la pagina
+    OCCHIO
+      ? ''
+      : `${impoVoce('reg', 'smartphone', 'Collegamento', 'Chi si è scollegato, quando e perché', '')}
+  ${impoVoce('dati', 'download', SOLO ? 'Azzera i punti' : 'Punti e salvataggio', 'Azzerare, ricominciare, copiare su file', '')}`
+  }</div>`,
 ];
 const IMPO_IN = ['reg', 'dati']; // le pagine che stanno dentro «Altro»
 const impoView = () => {

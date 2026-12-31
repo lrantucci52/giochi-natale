@@ -113,3 +113,42 @@ self.Fumetto = (chi, t) => {
     tele.classList.remove('parla');
   }, 7000);
 };
+
+// IL TELECOMANDO CON LE FRECCE (js/tv/telecomando.js): dove sulla TV non c’è più niente verso il telefono si passa di là, e viceversa
+const PASSI = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1] };
+const versoTel = ([dx, dy]) => (document.body.classList.contains('inpiedi') ? dy > 0 : dx > 0);
+const tastiTel = () =>
+  [...fTel.contentDocument.querySelectorAll('button,a[href],input,select,summary,[data-a]')].filter(e => {
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && !e.disabled && !e.closest('[hidden]');
+  });
+const primoTel = L => L.find(x => x.matches('.pri')) || L.find(x => !x.closest('header')) || L[0];
+const mettiTel = e => {
+  if (e.tabIndex < 0) e.setAttribute('tabindex', '-1');
+  e.focus({ preventScroll: true });
+  e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+};
+self.Passa = passo => {
+  const L = versoTel(passo) ? tastiTel() : [],
+    e = primoTel(L);
+  if (!e) return;
+  fTel.contentWindow.focus();
+  mettiTel(e);
+};
+fTel.addEventListener('load', () =>
+  fTel.contentWindow.addEventListener('keydown', e => {
+    const t = e.target,
+      passo = PASSI[e.keyCode];
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.keyCode === 13 && t.dataset?.a && !/^(BUTTON|A|INPUT|SELECT)$/.test(t.tagName)) t.click();
+    // dentro una scritta le frecce di lato spostano il cursore
+    if (!passo || (passo[0] && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && t.value)) return;
+    const L = tastiTel(),
+      ora = L.includes(t) && t,
+      dopo = ora ? self.Verso?.(ora, passo, L) : primoTel(L);
+    e.preventDefault();
+    if (dopo) mettiTel(dopo);
+    else if (versoTel([-passo[0], -passo[1]])) self.AllaTv?.();
+    else fTel.contentDocument.scrollingElement.scrollBy(0, passo[1] * 120);
+  }),
+);

@@ -78,7 +78,7 @@ const Frecce = {
   },
   // dopo ogni disegno: chi usa le frecce non resta mai senza un tasto scelto
   dopo() {
-    if (!Frecce.su) return;
+    if (!Frecce.su || (OCCHIO && !document.hasFocus())) return; // nella prova le frecce possono essere sul telefono accanto
     const box = Frecce.box(),
       a = document.activeElement;
     if (a && a !== document.body && a !== app && box.contains(a)) return;
@@ -129,6 +129,7 @@ const Frecce = {
       if (!e || lontano || (!s.contains(e) && !s.contains(a))) return Scorri.di(s, passo[1]);
     }
     if (e) Frecce.metti(e);
+    else if (OCCHIO) top.Passa?.(passo); // il telefono della prova è lì accanto
   },
 };
 addEventListener('keydown', e => {
