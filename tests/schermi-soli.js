@@ -1,6 +1,7 @@
 /* La serata senza TV, gioco per gioco: G=trivia,oca N=4 SEC=25 node tests/schermi-soli.js
    Si gioca davvero da N telefoni, e a ogni passo: nessun errore; niente di segreto arriva a chi non lo deve sapere (segreti-regole.js, che
    guarda anche le cose lette dalla pagina di tutti); nessuna frase manda a guardare la TV; niente esce di lato dallo schermo.
+   OPZ='S.proM=1': le scelte del gioco, come in gioca.js.
    FALLA=1: fa scappare apposta tutta la partita verso i telefoni, per vedere che la prova se ne accorga (deve fallire).
    FOTO=cartella: una foto per ogni momento, dal telefono di chi comanda (a) e da un altro (b). PARTI=disegno: il disegno dal vivo; PARTI=pagine: quelle fuori dai giochi. */
 const L = require('./lib'),
@@ -212,6 +213,7 @@ const L = require('./lib'),
   for (const g of (process.env.G || '').split(',').filter(Boolean)) {
     const e0 = L.err.length,
       viste = {};
+    if (process.env.OPZ) await casa.evaluate(x => (0, eval)(x), process.env.OPZ);
     await casa.evaluate(g => {
       shotOn = null;
       ACT.go('home');
