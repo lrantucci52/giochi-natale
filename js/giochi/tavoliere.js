@@ -213,7 +213,7 @@ const tvlPresi = (R, k) => {
     ora = ha(R.pos);
   if (R.g === 'dama') {
     const n = 12 - ora.length;
-    return `<div class="tvlpresi" aria-label="${n} mangiati">${n ? `<span>${Tavoliere.icona('dama', 'bn'[1 - k]).repeat(n)}</span>` : ''}</div>`;
+    return `<div class="tvlpresi ${n > 8 ? 'tanti' : ''}" aria-label="${n} mangiati">${n ? `<span>${Tavoliere.icona('dama', 'bn'[1 - k]).repeat(n)}</span>` : ''}</div>`;
   }
   const L = ha(R.storia[0] || R.pos);
   // un pedone promosso non è stato mangiato: si contano i tipi, e mai meno di zero
@@ -225,7 +225,7 @@ const tvlPresi = (R, k) => {
     vale = Y => [...Y].reduce((s, x) => s + ({ q: 9, r: 5, b: 3, n: 3, p: 1 }[x.toLowerCase()] || 0), 0),
     miei = [...E.celle(R.pos)].filter(x => E.lato(x) === k),
     piu = vale(miei) - vale(ora);
-  return `<div class="tvlpresi">${presi.length ? `<span>${presi.map(z => Tavoliere.icona('scacchi', k ? z.toUpperCase() : z)).join('')}</span>` : ''}${piu > 0 ? `<b>+${piu}</b>` : ''}</div>`;
+  return `<div class="tvlpresi ${presi.length > 8 ? 'tanti' : ''}">${presi.length ? `<span>${presi.map(z => Tavoliere.icona('scacchi', k ? z.toUpperCase() : z)).join('')}</span>` : ''}${piu > 0 ? `<b>+${piu}</b>` : ''}</div>`;
 };
 const tvlPromossi = (prima, ora) =>
   [...'qrbn'].reduce((s, z) => {

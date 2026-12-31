@@ -328,13 +328,19 @@ const PARTI = {
       [390, 760],
     ];
     const { p, J, F, via } = await serata(b, ['Annalisa', 'Massimiliano']);
+    // 2: quasi tutti i pezzi già mangiati, a tempo: la colonna di chi gioca è la più alta
     for (const g of ['forza4', 'dama', 'scacchi'])
-      for (const fine of [0, 1]) {
+      for (const fine of g === 'forza4' ? [0, 1] : [0, 1, 2]) {
         await via(g);
         await J(
           ([g, fine]) => {
             for (let i = 0; i < 14 && S.R.s === 'gioco'; i++) tvlMossa(S.R, tvlL(S.R)[(i * 5) % tvlL(S.R).length].id);
-            if (fine && S.R.s !== 'fine') tvlFinita(S.R, 0, 'Bloccati tutti i pezzi');
+            if (fine === 2) {
+              const vuota = g === 'dama' ? /[a-z]/gi : /[qrbnp]/gi,
+                restano = [0, 0];
+              S.R.pos =
+                S.R.pos.slice(0, 64).replace(vuota, x => (restano[+(x === x.toUpperCase())]++ < 1 ? x : '.')) + S.R.pos.slice(64);
+            } else if (fine && S.R.s !== 'fine') tvlFinita(S.R, 0, 'Bloccati tutti i pezzi');
             S.R.da = 0;
             render({});
           },
@@ -355,7 +361,7 @@ const PARTI = {
               Math.round(q.width),
             ];
           });
-          T(`${g} ${fine ? 'fine' : 'gioco'} ${w}×${h}: ci sta tutto`, r[0] <= 0 && r[1] <= 1 && r[2] <= 0, r);
+          T(`${g} ${['gioco', 'fine', 'mangiati'][fine]} ${w}×${h}: ci sta tutto`, r[0] <= 0 && r[1] <= 1 && r[2] <= 0, r);
           await p.screenshot({ path: `${OUT}tavoliere_${g}_${fine}_${w}.png` });
         }
         for (const f of Object.values(F)) {

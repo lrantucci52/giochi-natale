@@ -430,6 +430,10 @@
 .tvlpresi .tvli-dama {
   font-size: 2.2em;
 }
+/* quasi tutti mangiati: più stretti, così restano su una riga e la pagina non si allunga */
+.tvlpresi.tanti .tvli {
+  margin-left: -0.42em;
+}
 .tvlchi .av + b {
   margin-top: 0.1em;
 }
@@ -470,7 +474,7 @@
   justify-content: center;
   min-height: 2.9em;
 }
-.tvlpresi span {
+.tvlpresi > span {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -511,17 +515,14 @@
     padding: 1em 0.6em;
     font-size: calc(var(--tvl) / 34);
   }
-  .tvllato .tvlchi {
-    grid-template-columns: auto auto minmax(0, auto);
-    align-items: center;
-    justify-content: center;
+  .tvllato .tvlchi .fg {
+    --fw: 7em;
   }
   .tvllato .tvlchi .av {
     font-size: 2.4em;
   }
   .tvllato .tvlchi b {
     font-size: 1.7em;
-    text-align: left;
   }
   .tvllato .tvlmio {
     font-size: 0.7em;

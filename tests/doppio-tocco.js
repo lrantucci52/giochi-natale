@@ -40,7 +40,7 @@ const T = (n, c, x = '') => {
           await att(450);
           return p.evaluate(() => ev.splice(0).join());
         };
-      return { tocca, dopo, spegni: si => p.evaluate(si => void (document.querySelector('#a').disabled = si), si) };
+      return { p, tocca, dopo, spegni: si => p.evaluate(si => void (document.querySelector('#a').disabled = si), si) };
     };
   const { tocca, dopo, spegni } = await apri(true);
   await tocca(90, 70);
@@ -75,6 +75,21 @@ const T = (n, c, x = '') => {
   await altro.tocca(90, 70);
   x = await altro.dopo();
   T('su Android non cambia niente', !x.includes('fermato') && x.split('click').length === 3, x);
+  /* dopo un tocco la pagina aspetta il click, che su un telefono lento arriva tardi. Se i click non arrivano proprio, chi continua a
+     toccare in fretta non deve tenerla ferma per sempre: la domanda nuova non apparirebbe più */
+  x = await altro.p.evaluate(async () => {
+    const e = document.querySelector('#a'),
+      L = [];
+    for (let i = 0; i < 6; i++) {
+      for (const t of ['pointerdown', 'pointerup'])
+        e.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 90, clientY: 70 }));
+      await new Promise(s => setTimeout(s, 200));
+      L.push(dito);
+    }
+    return L;
+  });
+  T('il primo tocco aspetta il suo click', x[0], x);
+  T('se i click non arrivano, dal secondo la pagina non resta ferma', !x.slice(1).includes(true), x);
   await b.close();
   console.log(`doppio-tocco: ${ok} giuste, errori ${L.err.length}`);
   process.exit(L.err.length ? 1 : 0);

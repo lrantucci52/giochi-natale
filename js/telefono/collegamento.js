@@ -168,9 +168,11 @@ const riprendi = () =>
 let toccato = null, // dove si è appoggiato il dito
   sceso = [0, 0],
   strisciato = false,
-  clic = 0;
+  clic = 0, // si aspetta il click dell'ultimo tocco
+  muto = false; // un tocco non ne ha avuto nessuno: chi continua a toccare terrebbe ferma la pagina, e non si aspetta finché non ne arriva uno
 const alzato = () => {
   clearTimeout(clic);
+  clic = 0;
   dito = false;
   riprendi();
 };
@@ -179,13 +181,15 @@ const alzato = () => {
 // di Indovina la parola, i pezzi della dama), e chi ha trascinato non ha toccato un tasto. Lì la pagina cambia subito
 const aspettaClic = () => {
   const b = !strisciato && toccato?.isConnected && toccato.closest('button,a,label');
-  if (!b || b.disabled) return alzato();
+  if (!b || b.disabled || muto) return alzato();
   clic = setTimeout(alzato, 600);
 };
 addEventListener(
   'pointerdown',
   e => {
+    if (clic) muto = true;
     clearTimeout(clic);
+    clic = 0;
     dito = true;
     toccato = e.target;
     sceso = [e.clientX, e.clientY];
@@ -208,6 +212,7 @@ for (const x of ['pointerup', 'touchend'])
     true,
   );
 for (const x of ['click', 'pointercancel', 'touchcancel', 'blur']) addEventListener(x, alzato, true);
+addEventListener('click', () => (muto = false), true);
 addEventListener('focusout', riprendi);
 const stato = () => {
   const r = $('#rete'),
