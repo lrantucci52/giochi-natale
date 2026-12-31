@@ -8,15 +8,21 @@
   bottom: 0;
   left: 0;
   background: #7d0713 url(../figure/prima.webp) 62% 60% / cover no-repeat;
-  animation: accendi 0.9s both;
+  animation: accendi 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  transform-origin: 100% 60%;
 }
 [data-theme="light"] .primascena {
   background-color: #cdb19a;
   background-image: url(../figure/prima-chiara.webp);
 }
+/* si accende la luce e ci si avvicina di un passo */
 @keyframes accendi {
   from {
     opacity: 0;
+    transform: scale(1.07);
+  }
+  30% {
+    opacity: 1;
   }
 }
 .benvenuto {
