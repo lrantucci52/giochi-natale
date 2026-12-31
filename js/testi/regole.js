@@ -8,7 +8,7 @@ REGOLE.comuni = {
   scelte: [
     { t: 'Difficoltà', o: [['Facile', 'per scaldarsi'], ['Media', 'serve pensarci un po’'], ['Difficile', 'per chi non ha paura di sbagliare']] },
     { t: 'Punti', o: [['In gara', 'i punti contano per la classifica della serata'], ['Per svago', 'la classifica non cambia']] },
-    { t: 'Chi risponde', o: [['Tutti', 'ognuno risponde per sé'], ['Solo i capitani', 'risponde solo il telefono del capitano, per tutta la squadra']] },
+    { t: 'Chi risponde', o: [['Tutti', 'ognuno risponde per sé'], ['Solo i capitani', 'risponde solo il telefono del capitano, per tutta la squadra. Nei quiz e nei numeri i compagni gli propongono la risposta dal loro']] },
     { t: 'Tono delle frasi', o: [['Soft', 'le può leggere anche la nonna'], ['Hard', 'sconce e scomode'], ['Tutte e due', 'un po’ e un po’']] },
     { t: 'Le frasi', o: [['Pronte', 'le propone la TV e si possono cambiare'], ['Inventate da voi', 'le inventate al momento. Se non vi viene niente, la TV suggerisce']] },
   ],

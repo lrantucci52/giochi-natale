@@ -234,6 +234,35 @@
   font-style: italic;
   quotes: "«" "»";
 }
+/* nei quiz: chi l'ha proposta, in un angolo della risposta */
+.prfacce {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  display: flex;
+  align-items: center;
+  max-width: 80%;
+  padding: 2px 8px 2px 2px;
+  border-radius: 99px;
+  color: #1d1545;
+  background: #fffaf0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.prfacce .av {
+  width: 22px;
+  height: 22px;
+  margin-right: -6px;
+  font-size: 12px;
+}
+.prfacce small {
+  margin-left: 11px;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* la mini scheda, dal basso */
 .prfoglio {
   position: fixed;

@@ -1,5 +1,6 @@
 // LE PROPOSTE DEI COMPAGNI. Quando per una squadra gioca uno solo (il capitano), gli altri possono suggerirgli che cosa fare dal loro
-// telefono, senza dirlo ad alta voce: lui vede i nomi, tocca, legge e decide. Le usano Binario morto e tutti i giochi con «Solo i capitani».
+// telefono, senza dirlo ad alta voce: lui vede i nomi, tocca, legge e decide. Le usano Binario morto e, con «Solo i capitani»
+// (js/tv/capitani.js), i quiz e i numeri.
 // R.pro = { schermata: { persona: proposta } }: una a testa, l'ultima vale. Sul telefono: js/telefono/proposte.js.
 const Proposte = {
   NOTA: 60, // quanto può essere lunga la nota

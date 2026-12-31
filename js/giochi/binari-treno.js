@@ -84,7 +84,7 @@ const binTreniView = R => {
 };
 const binSquadreView = R => {
   const scelta = S.bin.c === 'voi';
-  return `<div class="binsq"><div class="binguida">${Treno.html(R)}<div><p class="mid mu">Turno ${R.n}. Guida il treno</p><p class="big">${N(R.mac)}</p></div></div><div class="bindue">${[0, 1]
+  return `<div class="binsq"><div class="binguida ${R.sq[0].length > 7 ? 'tanti' : ''}">${Treno.html(R)}<div><p class="mid mu">Turno ${R.n}. Guida il treno</p><p class="big">${N(R.mac)}</p></div></div><div class="bindue">${[0, 1]
     .map(
       a =>
         `<section class="binteam l${a}"><h3>Squadra ${Passeggeri.SQ[a].toLowerCase()}</h3><div class="row ${R.sq[a].length > 7 ? 'many' : ''}">${R.sq[a]

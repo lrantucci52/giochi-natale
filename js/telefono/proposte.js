@@ -1,5 +1,5 @@
 // Telefono: le proposte dei compagni a chi decide per la squadra (che cosa sono: js/tv/proposte.js). Servono a Binario morto e, nei giochi
-// con «Solo i capitani», a ogni domanda: il compagno risponde come se toccasse a lui, il capitano vede il nome e che cosa direbbe.
+// con «Solo i capitani», quiz e numeri: il compagno risponde come se toccasse a lui, il capitano vede il nome e che cosa direbbe.
 const Proposte = {
   NOTA: 60,
   // il foglio che si apre dal basso con una carta o una proposta, per leggerla bene prima di decidere
@@ -28,6 +28,39 @@ const Proposte = {
       el('span', {}, el('b', {}, n), el('span', {}, che), nota ? el('q', {}, nota) : null),
       tocca ? freccia() : null,
     ),
+  // sotto la domanda, sul telefono di chi propone
+  nota: s =>
+    el(
+      'p',
+      { class: s.my == null ? 's' : 'f', role: 'status' },
+      s.my == null ? `Risponde ${s.a}. Tu proponi: lo vede solo chi risponde.` : attesa ? 'Invio…' : `Proposta a ${s.a}. Puoi cambiarla.`,
+    ),
+  // nei quiz chi ha proposto sta dentro la risposta: arrivando non sposta niente sotto il dito
+  facce(s, k) {
+    const L = (s.pr || []).filter(x => x[2] === k).map(x => x[0]);
+    if (!L.length || s.giu != null) return null;
+    return el('span', { class: 'prfacce' }, ...L.slice(0, 3).map(x => av(...x)), el('small', {}, L.length > 2 ? `${L[0][0]} e altri ${L.length - 1}` : L.map(x => x[0]).join(' e ')));
+  },
+  // le proposte sul telefono del capitano; un numero si tocca e finisce nella casella
+  lette: s =>
+    s.pr?.length && s.my == null
+      ? Proposte.gruppo(
+          s.pr.map(([chi, che, v]) =>
+            Proposte.riga(
+              chi,
+              che,
+              '',
+              s.v === 'numero' &&
+                (() => {
+                  const n = $('#num');
+                  n.value = v;
+                  n.dispatchEvent(new Event('input', { bubbles: true }));
+                  n.focus();
+                }),
+            ),
+          ),
+        )
+      : null,
   // «Le proposte della squadra», sotto le proprie scelte
   gruppo: (L, vuoto) =>
     el(

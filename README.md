@@ -22,6 +22,7 @@ css/                   stile, caricato in ordine numerico
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
   19 23 24 25          solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches, Mimi e Parole a caso; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   37                   il pulsante del buzzer, TV e telefono
+  38                   Binario morto (TV) e, nel file del telefono, anche le proposte dei compagni al capitano
   28 29                solo TV: La più ovvia; reazioni ed errori grandi
   30                   Roulette russa, TV e telefono
   35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
@@ -56,6 +57,7 @@ js/tv/                 la TV
   prova                partite di prova con persone d'esempio, quando si è in meno del minimo
   panno tavolo         i giochi di carte: il tavolo dove le carte volano da sole al loro posto; chi si siede, il computer al posto di chi manca, il tifo
   sfidanti premi festa chi gioca squadra contro squadra, l'unico strumento dei premi, coriandoli
+  proposte             i compagni propongono, il capitano legge e decide: in Binario morto le carte con una nota, con «Solo i capitani» le risposte di Trivia, Lingua, Fake news e Numero (js/tv/capitani.js)
   buzzer               chi preme per primo: ordine secondo l'ora del tocco, non della rete; coda, chi non ha il telefono. Lo usano Buzzer, Trivia, Quanto mi conosci?, Jeopardy, La più ovvia, Emoji e lo Stop dell'Intesa
   capitani             «Solo i capitani»: una risposta per squadra, e chi risponde se il capitano si scollega
   comando              admin e co-admin: comandano la TV dal loro telefono e vedono gli stessi pulsanti
@@ -182,6 +184,8 @@ node tests/arbitro-voti.js 100                i giochi a voto e a punti: 20 gioc
 node tests/tressette.js                      Tressette: ogni regola e variante, 800 partite in 2, 3, 4 e 5, telefoni, misure
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
 node tests/reazioni.js                       reazioni dai telefoni e podio: chi può mandarle, quante, niente vincitore in anticipo sul telefono, misure
+node tests/binari.js                          Binario morto: carte, regole rifatte a parte da 3 a 30 persone, proposte e note, telefono in prestito, chi se ne va, misure, proposte nei quiz (node tests/binari.js carte,regole solo quelle)
+node tests/figura-binari.js                   rifà figure/binari.webp con i disegni del gioco
 node tests/buzzer.js                          il buzzer: ordine giusto con reti lente e orologi sbagliati, coda, pausa, dito tenuto giù, senza TV, e ogni gioco che lo usa (node tests/buzzer.js ordine,solo per una parte)
 node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
 node tests/russa.js                           Roulette russa: 3000 partite rifatte a parte, il rischio vero contro quello scritto, telefoni, misure (SOLO=conti,telefoni)

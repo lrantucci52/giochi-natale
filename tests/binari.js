@@ -1,5 +1,5 @@
 // Binario morto (js/giochi/binari.js) e le proposte dei compagni (js/tv/proposte.js). I risultati attesi vengono dal regolamento scritto.
-// node tests/binari.js [parte,parte]   parti: carte regole telefoni prestito senza via misure
+// node tests/binari.js [parte,parte]   parti: carte regole telefoni prestito via misure capitani
 const L = require('./lib'),
   fs = require('fs'),
   OUT = (process.env.OUT || __dirname + '/out') + '/',
@@ -139,7 +139,7 @@ const fino = (pagina, f, a, ms = 6000) =>
     await J(() => ((S.people = []), (S.view = 'home'), (S.R = null), render()));
   }
 
-  if (['telefoni', 'prestito', 'via', 'misure'].some(parte)) {
+  if (['telefoni', 'prestito', 'via', 'misure', 'capitani'].some(parte)) {
     const cod = await J(() => S.net.codice),
       nomi = ['Ada', 'Bea', 'Ciro', 'Dino', 'Elio'],
       tt = {};
@@ -321,6 +321,54 @@ const fino = (pagina, f, a, ms = 6000) =>
       });
       T('chi arriva parte dalla media, e gioca', m0[0] === m0[1] && m0[2] === 6, m0);
       await J(() => ((S.people = S.people.filter(q => q.name !== 'Fede')), fixup(), render()));
+    }
+
+    // «Solo i capitani» negli altri giochi: i compagni propongono, il capitano legge e decide
+    if (parte('capitani')) {
+      await J(() => {
+        makeTeams(2);
+        S.capi = 1;
+        S.tri.m = 'tutti';
+        apri('trivia');
+        partenza('trivia');
+        render();
+      });
+      await J(() => ((S.R.sqv = null), render()));
+      const chi = await J(() => S.teams.map(t => [risponde(t).name, team(t.id).filter(x => x.id !== risponde(t).id)[0].name]));
+      const [[capo, comp], [altro]] = chi;
+      T('Trivia: il compagno ha le stesse risposte del capitano', await fino(tt[comp], () => schermo.v === 'quiz' && schermo.a && m.querySelectorAll('.q4 button').length > 1, null, 25000), chi);
+      await tt[comp].locator('.q4 button').nth(1).click();
+      T('e vede che cosa ha proposto', await fino(tt[comp], () => /Proposta a .*Puoi cambiarla/.test(m.innerText)));
+      T('il capitano legge nome e risposta', await fino(tt[capo], n => m.querySelectorAll('.q4 button')[1].querySelector('.prfacce')?.innerText.includes(n), comp));
+      if (process.env.FOTO1) await tt[capo].screenshot({ path: OUT + 'bin-trivia-capo.png', fullPage: true });
+      if (process.env.FOTO1) await tt[comp].screenshot({ path: OUT + 'bin-trivia-comp.png', fullPage: true });
+      T('una proposta non sposta le risposte', await tt[capo].evaluate(() => {
+        const q = () => JSON.stringify([...m.querySelectorAll('.q4 button')].map(e => e.getBoundingClientRect())),
+          ora = q();
+        document.querySelectorAll('.prfacce').forEach(e => e.remove());
+        const senza = q();
+        disegna();
+        return ora === senza;
+      }));
+      T('l’altro capitano non sa niente', await tt[altro].evaluate(() => !schermo.pr?.length && !m.querySelector('.prfacce')));
+      T('la proposta non è una risposta', await J(() => !Object.keys(S.R.v).length));
+      await tt[comp].locator('.q4 button').nth(0).click();
+      T('la può cambiare', await fino(tt[capo], () => !!m.querySelector('.q4 button:first-child .prfacce') && m.querySelectorAll('.prfacce').length === 1));
+      await tt[capo].locator('.q4 button').nth(1).click();
+      T('vale solo quella del capitano', await fino(p, () => Object.values(S.R.v).join() === '1'));
+      T('e il compagno lo sa', await fino(tt[comp], c => m.innerText.includes(c + ' ha risposto'), capo));
+      await J(() => (apri('numero'), partenza('numero'), render()));
+      await J(() => ((S.R.sqv = null), ACT.numeroV(), render()));
+      T('Numero: propone anche lì', await fino(tt[comp], () => schermo.v === 'numero' && schermo.a && !!$('#num'), null, 15000), await tt[comp].evaluate(() => JSON.stringify(schermo).slice(0, 400)));
+      await tt[comp].fill('#num', '1234');
+      await tt[comp].click('text=Proponi a');
+      await fino(tt[capo], () => !!m.querySelector('button.prriga'));
+      await tt[capo].click('button.prriga');
+      T('il capitano la tocca e il numero è già scritto', (await tt[capo].inputValue('#num')) === '1234');
+      if (process.env.FOTO1) await tt[capo].screenshot({ path: OUT + 'bin-numero-capo.png' });
+      await tt[capo].click('text=Invia');
+      T('e lo manda lui', await fino(p, () => Object.values(S.R.b?.v || {}).join() === '1234'));
+      await J(() => ((S.capi = 0), (S.teams = []), S.people.forEach(q => (q.team = null)), (S.view = 'home'), (S.R = null), render()));
     }
 
     if (parte('misure')) {

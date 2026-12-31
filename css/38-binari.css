@@ -418,6 +418,15 @@
   width: 23rem;
   max-width: 38vh;
 }
+.binguida.tanti .bintreno {
+  max-width: 15vh;
+}
+.binguida.tanti ~ * {
+  margin-top: -0.6rem;
+}
+.binguida.tanti ~ .bindue {
+  width: 100%;
+}
 .bindue {
   display: grid;
   grid-template-columns: 1fr 1fr;
