@@ -162,10 +162,17 @@ const riprendi = () =>
   setTimeout(() => {
     if (rimandato && !premuto && !dito && (rimandato > 1 || !scrive())) disegna();
   }, 80);
-let toccato = null; // dove si è appoggiato il dito
+let toccato = null, // dove si è appoggiato il dito
+  clic = 0;
+const alzato = () => {
+  clearTimeout(clic);
+  dito = false;
+  riprendi();
+};
 addEventListener(
   'pointerdown',
   e => {
+    clearTimeout(clic);
     dito = true;
     toccato = e.target;
   },
@@ -173,20 +180,19 @@ addEventListener(
 );
 // se il pezzo toccato sparisce sotto al dito («Chi sono io?» che si copre), il telefono può non dire che il dito si è alzato:
 // senza questo la pagina resterebbe ferma fino al tocco dopo
-setInterval(() => {
-  if (!dito || toccato?.isConnected) return;
-  dito = false;
-  riprendi();
-}, 1000);
-for (const x of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'])
+setInterval(() => dito && !toccato?.isConnected && alzato(), 1000);
+for (const x of ['pointerup', 'touchend'])
   addEventListener(
     x,
     () => {
-      dito = false;
-      riprendi();
+      // su un telefono lento il click arriva un po' dopo che il dito si è alzato: se intanto il tasto si ridisegna, il tocco va perso
+      if (!toccato?.closest?.('button,a,label')) return alzato();
+      clearTimeout(clic);
+      clic = setTimeout(alzato, 600);
     },
     true,
   );
+for (const x of ['click', 'pointercancel', 'touchcancel', 'blur']) addEventListener(x, alzato, true);
 addEventListener('focusout', riprendi);
 const stato = () => {
   const r = $('#rete'),

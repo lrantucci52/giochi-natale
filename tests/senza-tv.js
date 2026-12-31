@@ -157,6 +157,22 @@ const parti = (process.env.PARTI || 'partita,correggi,nome,ricarica,chiuso,doppi
     );
     T('una volta sola', await S(A, () => S.people.filter(p => p.name === 'Bea').length === 1));
     await B.click('.edav .pri');
+    // su un telefono lento il click arriva dopo che il dito si è alzato: intanto il tasto non si ridisegna
+    const C = await c.newPage();
+    C.on('pageerror', e => note('TEL nome', e.stack));
+    await C.goto(`${L.B}t.html?solo&${L.Q.slice(1)}#${cod}`);
+    await fino(() => C.evaluate(() => !!host && !!schermo));
+    const dopo = ms =>
+      C.evaluate(async ms => {
+        const x = document.querySelector('#m button');
+        rimandato = 2;
+        for (const t of ['pointerdown', 'pointerup'])
+          x.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: 'touch' }));
+        await new Promise(r => setTimeout(r, ms));
+        return x.isConnected;
+      }, ms);
+    T('tra il dito che si alza e il click il tasto resta quello', await dopo(300));
+    T('se il click non arriva la pagina si aggiorna lo stesso', !(await dopo(900)));
     await chiudi([A, B]);
   }
   if (parti.includes('partita')) {
