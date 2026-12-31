@@ -1632,15 +1632,21 @@ dialog .carta {
   font-size: clamp(24px, 3rem, 140px);
 }
 #app.fitto .boom {
-  width: 38vh;
-  height: 17vh;
+  width: 32vh;
+  height: 13.5vh;
   margin: -1.6rem 0;
 }
 #app.fitto .boom span {
-  font-size: 8vh;
+  font-size: 7.4vh;
+}
+#app.fitto .miccia img {
+  height: 17vh;
+}
+#app.fitto .mano.viva .av {
+  font-size: 1.7rem;
 }
 #app.fitto .boom ~ .mano .av {
-  font-size: 2rem;
+  font-size: 1.5rem;
 }
 #app.fitto .boom ~ .frase {
   padding-block: 0.9rem 1.3rem;
