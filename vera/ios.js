@@ -32,7 +32,7 @@ http.createServer((q, r) => {
 const sim = (...a) => cmd('xcrun', ['simctl', ...a]), prova = async (f, k = 14) => { for (; ; ) try { return await f(); } catch (e) { if (!--k) throw e; log('riprovo', e.message.replace(/\s+/g, ' ').slice(0, 200)); await att(9000); } };
 class Io extends Tel {
   constructor(i, t) { super(i, t); this.u = t.slice(3); }
-  js(s, ms = 8000) { const id = ++n; return new Promise((si, no) => { attese[id] = [si, no]; (coda[this.nome] ||= []).push({ id, js: s }); setTimeout(() => { if (!attese[id]) return; delete attese[id]; coda[this.nome] = coda[this.nome].filter(c => c.id !== id); no(Error('nessuna risposta da ' + this.nome)); }, ms); }); }
+  js(s, ms = 20000) { const id = ++n; return new Promise((si, no) => { attese[id] = [si, no]; (coda[this.nome] ||= []).push({ id, js: s }); setTimeout(() => { if (!attese[id]) return; delete attese[id]; coda[this.nome] = coda[this.nome].filter(c => c.id !== id); no(Error('nessuna risposta da ' + this.nome)); }, ms); }); }
   async nasce() {
     // la prima apertura di Safari appena acceso può andare persa
     for (let k = 0; k < 8 && !visti[this.nome]; k++) { await prova(() => sim('openurl', this.u, `${B}ciao?chi=${this.nome}`)); await fino(() => visti[this.nome], 30000); }
