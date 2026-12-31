@@ -32,7 +32,7 @@ for (const c of colori) {
       tx = chiaro ? '#1d1545' : '#ffffff';
     for (const s of ['--bg', '--luce', '--card', '--c2']) {
       almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo ${s}`, tx, t[s], chiaro ? 6 : 7);
-      almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo tenue ${s}`, chiaro ? '#4b4172' : t['--mu'], t[s], 3.6);
+      almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo tenue ${s}`, chiaro ? '#392d64' : t['--mu'], t[s], 4.5);
     }
   }
   almeno(`${c} copertina`, '#1d1545', Tinte.copertina(c), 5);

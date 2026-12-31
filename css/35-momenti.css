@@ -146,6 +146,10 @@
   gap: 0.7rem;
   min-width: 0;
 }
+/* il nome non va mai a capo a metà: --n è la sua parola più lunga */
+.vincitori .big {
+  font-size: min(clamp(30px, 4rem, 190px), calc(var(--vince, 60vw) / var(--n)));
+}
 .vincitori .facce {
   display: flex;
   flex-wrap: wrap;

@@ -145,7 +145,7 @@ Object.assign(V, {
           ...(giochi.length ? giochi.map(g => tesseraBur(s, g, dove.includes(g))) : [el('p', { class: 'f' }, 'Ancora niente')]),
         ),
       ),
-      Mano.ventaglio({ ...s, h: H }, W, Math.max(120, innerHeight - sopra - 76), 124),
+      Mano.ventaglio({ ...s, h: H }, W, Math.max(120, innerHeight - sopra - 86), 124),
       el('p', { class: 'f avvisom burfrase' }, frase),
       el(
         'div',

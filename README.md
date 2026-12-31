@@ -24,11 +24,15 @@ css/                   stile, caricato in ordine numerico
   28 29                solo TV: La più ovvia; reazioni ed errori grandi
   30                   Roulette russa, TV e telefono
   35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
+  06                   il Cartone: insegne, personaggi in piedi, nastro col nome, pista, contorno di schede e pulsanti
+  37                   solo TV: chi gioca, in piedi in fondo allo schermo
   21 22                solo telefono; 22 le carte in mano
 reazioni/              le faccine da mandare in TV, disegnate da tests/disegni.js
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi li disegna `tests/disegni.js`)
 tavoliere/             le tavole, i gettoni e i pezzi con la faccia di Forza 4, dama e scacchi e la tavola del Tris, disegnati da tests/disegni-tavoliere.js; -tel è la tavola del telefono, vista più da sopra
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
+cavalli/ slot/ ruotone/   cavalli, pista e tribuna; simboli della slot; bonus del Ruotone: disegnati da tests/disegni.js
+video/                 un filmato nero che gira in un angolo per non far addormentare la TV
 figure/                la figura di ogni gioco e la coppa, disegnate da tests/disegni.js coi personaggi del sito (js/comune/personaggi.js)
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
@@ -44,6 +48,8 @@ js/comune/             quello che serve sia alla TV sia al telefono
   sicbo                i 52 posti del tavolo, quando vincono e quanto pagano
   slot                 simboli, rulli e vincite: gli stessi conti sulla TV e sul telefono
   bersaglio            le Freccette: misure ufficiali, quanto vale ogni punto, dove arriva un lancio, e il disegno di bersaglio e freccette
+  quadrante            il quadrante di Sintonia, lo stesso sulla TV e sul telefono
+  bugiardo             carte, dadi, bussolotti e naso dei due Bugiardo
   revolver             la rivoltella della Roulette russa: lo stesso disegno sulla TV e sul telefono
 guida/                 le immagini di «Come funziona» e «Guarda un turno»: partite vere fotografate da tests/guida.js
 js/testi/              le frasi: un file per gioco, una frase per riga; regole e regole-carte sono i regolamenti; guida le frasi sotto le immagini
@@ -62,12 +68,13 @@ js/tv/                 la TV
   correggi             correggere la partita dallo schermo principale: si apre tenendo premuto il nome del gioco
   squadre-gioco        prima di un gioco a squadre le squadre si vedono, si cambiano o si creano
   scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, dalla scheda alla pagina del gioco e l’inizio della partita
-  scena dadi           il 3D scritto da noi (WebGL2, senza librerie) e i dadi
+  scena dadi           il 3D scritto da noi (WebGL2, senza librerie), a colori pieni e col contorno come i disegni, e i dadi
   scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
   pari                 la parità in un voto: ci si mette d’accordo, oppure decide la moneta (uguale in tutti i giochi)
   segreti rivela gara  parole segrete solo sul telefono giusto, voti svelati piano, punti dentro le partite lunghe
   podio                il podio si scopre dal terzo al primo: solo a vedersi, i punti sono già dati
+  platea               chi gioca sta in piedi in fondo alla TV e reagisce a quello che succede
   reazioni             le faccine di chi aspetta salgono ai lati della TV (telefono/reazioni i pulsanti, comune/faccine i nomi, reazioni/ le immagini)
   missione ruota foto  sfida segreta, ruota, foto dei meme
   parole-caso          Parole a caso: una o più parole per i giochi a voce, sulla TV o su un telefono solo

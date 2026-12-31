@@ -432,6 +432,12 @@
 .squadre.folla {
   gap: 0.9rem;
 }
-.squadre.folla .chip {
-  font-size: max(15px, 1.05rem);
+.squadre.folla .team {
+  gap: 0.45rem;
+  padding: 1.4rem 0.8rem 0.9rem;
+}
+.squadre.folla .team .chip {
+  min-height: 0;
+  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+  font-size: max(14px, 0.95rem);
 }
