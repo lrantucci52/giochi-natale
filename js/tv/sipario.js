@@ -10,7 +10,8 @@ const Volo = {
   },
   // dopo: la pagina nuova parte da lì
   a(da) {
-    const c = da && $('.prima .copertina'),
+    if (!da) return;
+    const c = $('.prima .copertina'),
       f = c?.querySelector('.disegno');
     if (!f) return;
     const parti = (e, r, fondo) => {

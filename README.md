@@ -28,7 +28,7 @@ css/                   stile, caricato in ordine numerico
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
-tavoliere/             il legno, i gettoni e i pezzi di Forza 4, dama e scacchi: disegnati da noi, le sagome degli scacchi sono di Maurizio Monge (MIT); vedi LICENZA.txt
+tavoliere/             il legno, i gettoni e i pezzi con la loro ombra di Forza 4, dama e scacchi, in 3D fatti da noi (la testa del cavallo parte da una sagoma di Maurizio Monge, MIT); -tel è la tavola del telefono, vista più da sopra; vedi LICENZA.txt
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
 figure/                la figura di ogni gioco, la scena della prima pagina, la stanza, il podio e la coppa: disegnate da noi in 3D con Blender (programmi fuori dal sito, in strumenti-grafica del progetto). Oca e cavalli vengono dal sito (tests/figure-vere.js); tests/figure.js è il vecchio disegno piatto: rifà tutto da capo, non lanciarlo
 js/comune/             quello che serve sia alla TV sia al telefono

@@ -2,6 +2,7 @@
 // colonna e il gettone cade quando si alza il dito. La mossa si vede subito, senza aspettare la TV. Il disegno: js/comune/tavoliere.js.
 // s: c le caselle, u l'ultima mossa, o le mosse che si possono fare [id, '', caselle, mangiati, torre], io il mio lato, gi 1 dal lato del Nero,
 // or gli orologi { t: secondi a testa, k: quello che va, e: quando finisce, ora della TV }, nm i nomi, pt le partite vinte.
+Tavoliere.telefono = true;
 const Mossa = {
   k: '', // la schermata a cui si riferisce quello che segue
   presa: [],
@@ -71,6 +72,7 @@ const Mossa = {
       u,
       sc: M.mia ? undefined : s.sc,
       li: M.mia ? undefined : s.li,
+      matto: M.mia ? undefined : s.matto,
       ob: M.mia ? undefined : s.o && s.ob,
       chi: s.io,
       presa: M.presa,
@@ -106,7 +108,11 @@ const Mossa = {
     e.addEventListener('pointerdown', ev => {
       if (d || !M.mosse().length || M.prom) return;
       ev.preventDefault();
-      const i = punto(ev);
+      let i = punto(ev);
+      // la testa di un pezzo alto copre la casella dietro: se lì non c'è niente da muovere, vale il pezzo
+      const giu = i < 0 ? -1 : i + (M.s.gi ? -8 : 8);
+      if (M.s.tg === 'scacchi' && !M.presa.length && !M.mosse().some(m => m.p[0] === i) && M.mosse().some(m => m.p[0] === giu))
+        i = giu;
       d = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, i };
       try {
         e.setPointerCapture(ev.pointerId);
@@ -134,11 +140,12 @@ const Mossa = {
         if (!d.p) return;
         d.p.classList.add('preso');
       }
-      d.p.style.transform = `translate(${dx}px,${dy}px) scale(1.5)`;
+      d.p.style.transform = `translate(${dx}px,${dy - 26}px) scale(1.35)`;
       const i = punto(ev);
       if (i === d.su) return;
       d.su = i;
       e.querySelectorAll('.tvlc.sopra').forEach(x => x.classList.remove('sopra'));
+      // l'ombra segue il pezzo sulla tavola
       if (Tavoliere.arrivi(M.mosse(), M.presa).includes(i))
         e.firstChild.insertAdjacentHTML('afterbegin', `<i class="tvlc sopra" style="${Tavoliere.posto(M.s.tg, i, M.s.gi)}"></i>`);
     });
@@ -211,8 +218,8 @@ V.tavoliere = s => {
         s.pt ? el('b', { class: 'cifre' }, String(s.pt[k])) : null,
         s.or ? el('b', { class: 'cifre', 'data-ora': k }, M.ora(k)[0]) : null,
       );
-      e.insertAdjacentHTML('afterbegin', Tavoliere.img(s.tg, { forza4: '01', dama: 'bn', scacchi: 'Kk' }[s.tg][k]));
-      if (s.tg !== 'forza4') e.firstChild.className = 'tvllegno';
+      e.insertAdjacentHTML('afterbegin', Tavoliere.icona(s.tg, { forza4: '01', dama: 'bn', scacchi: 'Kk' }[s.tg][k]));
+      if (s.tg !== 'forza4') e.firstChild.className += ' tvllegno';
       return e;
     },
     // arrendersi si conferma: il primo tocco cambia la scritta
@@ -246,10 +253,7 @@ V.tavoliere = s => {
   const nota = s.pp ? `${s.pp} propone la patta.` : s.pa ? 'Patta proposta: aspetta la risposta.' : s.s;
   // il tavoliere è grande quanto si può senza dover scorrere
   const alto = innerHeight - (libero ? 240 : 354) - (nota ? 36 : 0) - (b.length ? 68 : 0);
-  m.style.setProperty(
-    '--tvl',
-    `${Math.floor(Math.max(200, Math.min(innerWidth - 20, 620, s.tg === 'forza4' ? alto / 0.8669 : alto)))}px`,
-  );
+  m.style.setProperty('--tvl', `${Math.floor(Math.max(200, Math.min(innerWidth - 20, 620, alto / Tavoliere.tipo(s.tg).a)))}px`);
   return [
     el('h1', { role: 'status' }, s.t),
     nota ? el('p', { class: 's' }, nota) : null,

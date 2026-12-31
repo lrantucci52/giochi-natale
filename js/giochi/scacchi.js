@@ -10,7 +10,7 @@ G.scacchi = tvlGioco({
   sub: 'Scacco matto, uno contro uno',
   cerca: 'scacco matto re regina donna torre alfiere cavallo pedone chess scacchiera da tavolo',
   ic: 'cavallo-scacchi',
-  c: '#6f5a46',
+  c: '#3c4c78',
   tv: 'Date scacco matto al re dell’altro.',
   how: [
     'Giocano due persone o due squadre, con le regole ufficiali: arrocco, presa al varco e promozione compresi.',

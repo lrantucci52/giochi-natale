@@ -2,19 +2,14 @@
    Le misure sono in centesimi del tavoliere, quindi basta decidere quanto è largo (--tvl). Niente aspect-ratio: le TV fino al 2021 non lo sanno */
 .tvl {
   position: relative;
+  z-index: 0;
   width: var(--tvl);
-  height: var(--tvl);
+  height: calc(var(--tvl) * var(--a));
   flex: none;
   font-size: calc(var(--tvl) / 100);
   background-size: 100% 100%;
   user-select: none;
   -webkit-user-select: none;
-}
-.tvl:not(.tvl-forza4) {
-  border-radius: 1.3em;
-  box-shadow:
-    0 0.4em 0.9em rgba(0, 0, 0, 0.35),
-    0 1.8em 4em rgba(0, 0, 0, 0.4);
 }
 .tvl-scacchi {
   background-image: url(../tavoliere/scacchi.webp);
@@ -22,8 +17,32 @@
 .tvl-dama {
   background-image: url(../tavoliere/dama.webp);
 }
+.tvl-scacchi.tvl-tel {
+  background-image: url(../tavoliere/scacchi-tel.webp);
+}
+.tvl-dama.tvl-tel {
+  background-image: url(../tavoliere/dama-tel.webp);
+}
+/* la tavola è appoggiata: l'ombra larga sotto */
+.tvl::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 1%;
+  bottom: -2.2em;
+  left: 1%;
+  height: 12em;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 50% 50%,
+    rgba(0, 0, 0, 0.6),
+    rgba(0, 0, 0, 0.34) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+/* forza 4: il pannello di dietro, i gettoni, il pannello con i fori */
 .tvl-forza4 {
-  height: calc(var(--tvl) * 0.8669);
+  background-image: url(../tavoliere/forza4-dietro.webp);
 }
 .tvlfronte {
   position: absolute;
@@ -31,34 +50,24 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 2;
+  z-index: 10;
   background: url(../tavoliere/forza4.webp) center / 100% 100%;
 }
-/* dietro ai fori c'è il buio della scatola */
-.tvl-forza4::before {
-  content: "";
+.tvlp,
+.tvlc,
+.tvl .tvlo {
   position: absolute;
-  top: 3%;
-  left: 3%;
-  width: 94%;
-  height: 94%;
-  border-radius: 2em;
-  background: #0b1a33;
+  width: var(--cw);
+  height: var(--ch);
 }
 .tvlp,
-.tvlc {
-  position: absolute;
-  width: 11.172%;
-  height: 11.172%;
-}
-.tvl-forza4 .tvlp,
-.tvl-forza4 .tvlc {
-  width: 13.314%;
-  height: 15.358%;
-}
-.tvlp {
+.tvl .tvlo {
   z-index: 1;
   pointer-events: none;
+}
+.tvl img,
+.tvli img {
+  max-width: none; /* sul telefono le figure si fermano al bordo di chi le contiene */
 }
 .tvl img {
   display: block;
@@ -66,76 +75,157 @@
   height: 100%;
   pointer-events: none;
 }
-.tvlp.su {
-  z-index: 4;
-  transform: translateY(-5%) scale(1.09);
+/* le figure dei pezzi sono larghe una casella e mezza e alte 1,9: il piede sta in mezzo alla casella */
+.tvl:not(.tvl-forza4) .tvlp img {
+  position: absolute;
+  bottom: calc(50% - 6.5em);
+  left: calc(50% - 7.82em);
+  width: 15.64em;
+  height: 19.81em;
+  transform-origin: 50% 67.4%;
 }
-.tvlp.preso {
-  z-index: 6;
-}
-.tvlp.vince {
+.tvlterra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 97%;
   z-index: 1;
+  pointer-events: none;
+}
+.tvl .tvldue {
+  margin-bottom: 1.4em;
+}
+.tvl .tvlo img {
+  position: absolute;
+  top: calc(50% - 14.58em);
+  left: calc(50% - 20.18em);
+  width: 40.36em;
+  height: 29.15em;
+}
+/* scelto: si alza, e l'ombra gli resta sotto */
+.tvlp.su img {
+  transform: translateY(-13%) scale(1.07);
+  transition: transform 0.16s ease-out;
+}
+.tvlp.su,
+.tvlp.cade,
+.tvlp.preso {
+  z-index: 13 !important;
 }
 .tvlp.tvlspento {
-  filter: brightness(0.45) saturate(0.7);
+  opacity: 0.3;
+}
+/* il re sotto matto cade */
+.tvlp.cade img {
+  animation: tvlcade 0.75s 0.55s cubic-bezier(0.6, 0, 0.9, 0.6) both;
+}
+.tvlo.cade {
+  opacity: 0.5;
+}
+@keyframes tvlcade {
+  70% {
+    transform: rotate(80deg);
+    animation-timing-function: ease-out;
+  }
+  85% {
+    transform: rotate(73deg);
+    animation-timing-function: ease-in;
+  }
+  to {
+    transform: rotate(78deg);
+  }
 }
 /* i segni sulle caselle, sotto ai pezzi: l'ultima mossa, quello scelto, dove si può andare */
 .tvlc.ult {
-  background: rgba(255, 205, 40, 0.42);
+  background: rgba(255, 199, 60, 0.38);
 }
 .tvlc.presa {
-  background: rgba(70, 190, 90, 0.55);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 232, 150, 0.95),
+    rgba(255, 190, 40, 0.8)
+  );
 }
 .tvlc.sopra {
-  background: rgba(70, 190, 90, 0.8);
+  background: rgba(255, 205, 70, 0.75);
 }
 .tvlc.deve {
-  box-shadow: inset 0 0 0 0.55em #ffcf33;
+  box-shadow: inset 0 0 0 0.5em #ffcf33;
+  background: rgba(255, 207, 51, 0.3);
 }
 .tvlc.scacco {
-  background: radial-gradient(circle, #ff2a1f 22%, rgba(230, 20, 10, 0.75) 45%, rgba(200, 0, 0, 0) 74%);
+  background: radial-gradient(
+    ellipse,
+    #ff2a1f 30%,
+    rgba(230, 20, 10, 0.75) 55%,
+    rgba(200, 0, 0, 0.2) 100%
+  );
 }
+/* dove si può andare: la casella si accende e ci sta sopra una borchia d'ottone; chi si può mangiare è cerchiato di rosso */
 .tvlc.puoi {
-  z-index: 3;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 224, 130, 0.72),
+    rgba(255, 205, 80, 0.2) 72%
+  );
   pointer-events: none;
+  animation: tvlpuoi 0.2s ease-out backwards;
 }
 .tvlc.puoi::before {
   content: "";
   position: absolute;
-  top: 33%;
-  left: 33%;
-  width: 34%;
-  height: 34%;
+  top: calc(50% - 1.75em);
+  left: calc(50% - 1.75em);
+  width: 3.5em;
+  height: 3.5em;
   border-radius: 50%;
-  background: #37b558;
+  background: radial-gradient(
+    circle at 36% 28%,
+    #fffbe6,
+    #ffdf7e 22%,
+    #e6a628 52%,
+    #9a6410 84%,
+    #6e4508
+  );
   box-shadow:
-    0 0 0 0.22em rgba(255, 255, 255, 0.85),
-    0 0.2em 0.7em rgba(0, 0, 0, 0.55);
+    0.25em 0.75em 0.9em rgba(0, 0, 0, 0.5),
+    0 0 0 0.16em rgba(80, 45, 0, 0.55);
+}
+.tvlc.mangia {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 60, 40, 0.9) 35%,
+    rgba(225, 25, 20, 0.72) 100%
+  );
 }
 .tvlc.mangia::before {
-  top: 4%;
-  left: 4%;
-  width: 92%;
-  height: 92%;
-  background: none;
-  box-shadow:
-    inset 0 0 0 0.75em #37b558,
-    inset 0 0 0 0.95em rgba(255, 255, 255, 0.85);
+  display: none;
 }
+@keyframes tvlpuoi {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* le quattro in fila: si accendono una dopo l'altra */
 .tvlc.fila {
-  z-index: 3;
+  z-index: 11;
 }
 .tvlc.fila::before {
   content: "";
   position: absolute;
-  top: 8%;
-  left: 8%;
-  width: 84%;
-  height: 84%;
+  top: calc(50% - 5.5em);
+  left: calc(50% - 5.5em);
+  width: 11em;
+  height: 11em;
   border-radius: 50%;
   box-shadow:
-    0 0 0 0.6em #fff,
-    0 0 2.4em 0.8em rgba(255, 255, 255, 0.6);
+    inset 0 0 0 0.75em #fff,
+    0 0 0 0.2em rgba(0, 20, 70, 0.4),
+    0 0 3em 1em rgba(255, 255, 255, 0.65);
   animation: tvlfila 0.45s 0.35s both cubic-bezier(0.3, 1.5, 0.6, 1);
 }
 .tvlc.fila + .tvlc.fila::before {
@@ -165,16 +255,15 @@
 }
 .tvlb {
   position: absolute;
-  z-index: 5;
-  width: 11.172%;
-  height: 11.172%;
+  z-index: 20;
+  width: var(--cw);
+  height: var(--ch);
   padding: 0;
   background: none;
   border-radius: 0.6em;
 }
 .tvl-forza4 .tvlb {
-  width: 13.314%;
-  height: 92.15%;
+  height: 90.115%;
 }
 .tvlombra {
   position: absolute;
@@ -184,9 +273,6 @@
   opacity: 0;
   transition: opacity 0.12s;
 }
-.tvlombra img {
-  transform: scale(0.88);
-}
 .tvlb.su .tvlombra,
 .tvlb:focus .tvlombra {
   opacity: 0.55;
@@ -195,6 +281,17 @@
   outline: 0.6em solid #fff;
   outline-offset: -0.3em;
   box-shadow: 0 0 0 0.9em rgba(0, 0, 0, 0.6);
+}
+/* la testa del pezzo */
+.tvlb > i {
+  position: absolute;
+  right: 14%;
+  bottom: 100%;
+  left: 14%;
+  height: 52%;
+}
+.tvlb > i.basso {
+  height: 22%;
 }
 @media (hover: hover) {
   .tvlb:hover .tvlombra {
@@ -229,7 +326,7 @@
 /* il pedone arrivato in fondo */
 .tvlprom {
   position: absolute;
-  z-index: 8;
+  z-index: 40;
   top: 50%;
   left: 50%;
   display: grid;
@@ -240,6 +337,9 @@
   background: rgba(28, 28, 30, 0.94);
   box-shadow: 0 1em 6em rgba(0, 0, 0, 0.6);
   transform: translate(-50%, -50%);
+}
+.tvlprom .tvli {
+  font-size: 11.5em;
 }
 .tvlprom button {
   width: 17em;
@@ -255,7 +355,7 @@
 
 /* TV: il tavoliere in mezzo, ai lati chi gioca */
 .tvlscena {
-  --tvl: calc(100vh - 18.4rem);
+  --tvl: calc(122vh - 22.7rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--tvl) minmax(0, 1fr);
   grid-gap: clamp(1rem, 3vw, 4rem);
@@ -263,11 +363,11 @@
   width: min(100%, 104rem);
 }
 .tvlscena-f {
-  --tvl: calc(114vh - 21rem);
+  --tvl: calc(122vh - 22.7rem);
 }
 /* chi gioca è alto quanto il tavoliere: le sue misure vengono da lì */
 .tvllato {
-  font-size: calc(var(--tvl) / 30);
+  font-size: calc(var(--tvl) / 37);
   display: grid;
   justify-items: center;
   grid-gap: 0.9em;
@@ -302,18 +402,63 @@
   hyphens: auto;
 }
 /* fuori dal tavoliere i pezzi stanno su un pezzetto di legno chiaro: il nero si vede anche sul fondo scuro */
-.tvlmio img,
-.tvlriga img {
-  display: block;
-  border-radius: 22%;
+.tvli {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+  width: 1em;
+  height: 1.3em;
 }
-.tvllegno img,
-img.tvllegno {
-  background: linear-gradient(#dcb98a, #c79f6b);
+.tvli img {
+  position: absolute;
+  top: -0.05em;
+  left: -0.1em;
+  width: 1.2em;
+  height: 1.52em;
 }
-.tvlmio img {
-  width: 3.6em;
-  height: 3.6em;
+.tvli-dama {
+  height: 0.8em;
+}
+.tvli-dama img {
+  top: -0.9em;
+  left: -0.325em;
+  width: 1.65em;
+  height: 2.09em;
+}
+.tvli-forza4 {
+  height: 1em;
+}
+.tvli-forza4 img {
+  top: 0;
+  left: 0;
+  width: 1em;
+  height: 1em;
+}
+.tvllegno {
+  border-radius: 0.24em;
+  background: linear-gradient(#ecd9b6, #cfa974);
+}
+.tvlmio {
+  display: grid;
+  place-items: center;
+  width: 4.4em;
+  height: 4.4em;
+  border-radius: 0.9em;
+}
+.tvlmio .tvli {
+  font-size: 3.2em;
+}
+.tvlmio .tvli-dama,
+.tvlmio .tvli-forza4 {
+  font-size: 3.9em;
+}
+.tvlpresi .tvli {
+  margin-left: -0.32em;
+  font-size: 1.9em;
+}
+.tvlpresi .tvli-dama {
+  font-size: 2.2em;
 }
 .tvlchi .av + b {
   margin-top: 0.1em;
@@ -364,11 +509,6 @@ img.tvllegno {
   border-radius: 1em;
   background: linear-gradient(#dcb98a, #c79f6b);
 }
-.tvlpresi img {
-  width: 2.3em;
-  height: 2.3em;
-  margin-left: -0.75em;
-}
 .tvlpresi b {
   margin-left: 0.4em;
   color: var(--mu);
@@ -387,7 +527,7 @@ img.tvllegno {
 /* uno schermo in piedi: il tavoliere sopra, chi gioca sotto */
 @media (max-width: 1000px) and (orientation: portrait) {
   .tvlscena.tvlscena {
-    --tvl: min(94vw, 54vh);
+    --tvl: min(94vw, 55vh);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tvlscena > .tvl {
@@ -406,15 +546,15 @@ img.tvllegno {
     align-items: center;
     justify-content: center;
   }
-  .tvllato .tvlmio img {
-    font-size: 0.7em;
-  }
   .tvllato .tvlchi .av {
     font-size: 2.4em;
   }
   .tvllato .tvlchi b {
     font-size: 1.7em;
     text-align: left;
+  }
+  .tvllato .tvlmio {
+    font-size: 0.7em;
   }
   .tvllato .tvlora {
     font-size: 2.8em;
@@ -446,7 +586,11 @@ img.tvllegno {
 .tvltel.libero {
   padding-bottom: 0;
 }
+/* le teste dei pezzi escono un po' in alto; ai lati le ombre si fermano, se no la pagina diventa più larga del telefono */
 .tvlcampo {
+  overflow: hidden;
+  margin: -14px 0 -8px;
+  padding: 14px 0 8px;
   touch-action: pan-y;
 }
 .tocca .tvlcampo {
@@ -464,14 +608,16 @@ img.tvllegno {
   color: var(--mu);
   font-size: 17px;
 }
-.tvlriga > img {
-  width: 30px;
-  height: 30px;
-}
 .tvlriga span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.tvlriga > .tvli {
+  font-size: 26px;
+}
+.tvlriga > .tvli-scacchi {
+  font-size: 24px;
 }
 .tvlriga b {
   font-size: 21px;
@@ -496,14 +642,14 @@ img.tvllegno {
 /* le TV fino al 2019 non conoscono min(): lì vale la misura presa dall'altezza */
 @supports (width: min(1px, 2px)) {
   .tvlscena {
-    --tvl: min(44vw, 100vh - 18.4rem);
+    --tvl: min(47vw, 122vh - 22.7rem);
   }
   .tvlscena-f {
-    --tvl: min(48vw, 114vh - 21rem);
+    --tvl: min(50vw, 122vh - 22.7rem);
   }
 }
 @media (max-height: 600px) and (orientation: landscape) {
   .tvlscena:not(.tvlscena-f) {
-    --tvl: calc(100vh - 21rem);
+    --tvl: calc(120vh - 25rem);
   }
 }

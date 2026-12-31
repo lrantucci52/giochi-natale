@@ -1,6 +1,6 @@
-Tavolieri di legno, pannello, gettoni e pezzi della dama: disegnati da noi con un programma, nessun materiale di altri.
+Tavolieri di legno, pannello, gettoni, pezzi della dama e degli scacchi: modellati in 3D da noi con Blender, nessun materiale di altri.
 
-Pezzi degli scacchi: scolpiti da noi partendo dalle sagome «celtic» di Maurizio Monge (https://github.com/maurimo/chess-art), licenza MIT:
+Solo la testa del cavallo degli scacchi parte dalla sagoma «celtic» di Maurizio Monge (https://github.com/maurimo/chess-art), licenza MIT:
 
 MIT License
 
