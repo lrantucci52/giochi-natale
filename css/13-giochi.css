@@ -713,22 +713,22 @@
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 0.4rem;
 }
-/* il cartellone: caselle scavate, i numeri usciti sono tessere chiare */
+/* il cartellone: caselle vuote, i numeri usciti sono tessere chiare */
 .tabellone span {
   display: grid;
   place-items: center;
   min-height: min(3.7rem, 5.7vh);
   border-radius: 0.5rem;
-  background: #00000033;
-  box-shadow: inset 0 0.12rem 0.3rem #0000004d;
+  background: #1d154538;
+  box-shadow: inset 0 0 0 0.12rem #1d154559;
   color: var(--mu);
   font-weight: 600;
   font-size: 1.35rem;
   font-variant-numeric: tabular-nums;
 }
 [data-theme="light"] .tabellone span {
-  background: #00000012;
-  box-shadow: inset 0 0.1rem 0.25rem #0000002e;
+  background: #1d15451c;
+  box-shadow: inset 0 0 0 0.12rem #1d154540;
 }
 .tabellone .si,
 [data-theme="light"] .tabellone .si {
@@ -754,10 +754,12 @@
   border-radius: var(--r-s);
   padding: 0.6rem 1rem;
   text-align: left;
-  box-shadow: inset 0 0 0 0.14rem transparent;
+  box-shadow: 0 0 0 var(--tratto) var(--ink), 0 calc(var(--tratto) + 0.16rem) 0 var(--ink);
 }
 .tappe .ora {
-  box-shadow: inset 0 0 0 0.16rem var(--g);
+  --mu: #4b3d10;
+  background: var(--pri);
+  color: #1d1545;
 }
 .tappe b {
   display: flex;
@@ -893,7 +895,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 2.6rem;
-  width: min(100%, 100vh, 90rem);
+  width: min(100%, 114vh, 104rem);
 }
 .mari.n3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -904,8 +906,11 @@
   width: 100%;
 }
 .mari > div {
-  opacity: 0.45;
+  opacity: 0.6;
   transition: opacity 0.25s;
+}
+.mari:not(:has(.mira)) {
+  width: min(100%, 96vh, 90rem);
 }
 .mari > .mira,
 .mari:not(:has(.mira)) > div {
@@ -2073,13 +2078,15 @@ dialog .carta {
   justify-items: center;
   gap: 0.3rem;
   padding: 1.4rem 1rem;
-  border: var(--tratto) solid transparent;
+  border: var(--tratto) solid var(--ink);
   border-radius: var(--r-l);
-}
-.trisboard .tocca {
-  border-color: var(--ink);
   background: var(--card);
   box-shadow: 0 var(--spesso) 0 var(--ink);
+}
+.trisboard .tocca {
+  --mu: #4b3d10;
+  background: var(--pri);
+  color: #1d1545;
 }
 .trisboard .lato .segno {
   width: 4.5rem;

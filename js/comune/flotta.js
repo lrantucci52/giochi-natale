@@ -53,86 +53,75 @@ const Flotta = (() => {
     for (const i of tiri) if (g[i] === '.') g[i] = 'a';
     return g.join('');
   };
-  // le cinque navi, viste dall'alto con la prua a destra: 20 unità a casella
-  const f = (d, c, altro = '') => `<path d="${d}" fill="${c}" ${altro}/>`,
-    tondo = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,
-    casa = (x, y, w, h, c, r = 1) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,
-    BORDO = 'stroke="#1f2733" stroke-width=".9" stroke-linejoin="round"',
-    aereo = (x, y) => f(`M${x} ${y}l5 1.1v.8l-5 1.1 1-1.5zM${x + 1.5} ${y - 1}l1.8 2.5-1.8 2.5h1l2.6-2.5-2.6-2.5z`, '#f1f4f8'),
+  // le cinque navi, viste dall'alto con la prua a destra: 20 unità a casella. Tinte piatte e contorno blu notte, come tutto il resto
+  const INK = '#1d1545',
+    f = (d, c, w = 1.7) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>`,
+    riga = (d, c = INK, w = 1.1, altro = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${altro}/>`,
+    tondo = (x, y, r, c, w = 1.1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="${w}"/>`,
+    casa = (x, y, w, h, c, r = 1, b = 1.2) =>
+      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${INK}" stroke-width="${b}"/>`,
+    aereo = (x, y) => f(`M${x} ${y - 0.7}h2l-1-2.4h1.6l2.2 2.4h2.6q1.4.7 0 1.4h-2.6l-2.2 2.4h-1.6l1-2.4h-2z`, '#fffaf0', 0.7),
     // torretta con le canne: dir 1 verso prua, -1 verso poppa
-    torre = (x, dir, r = 2.9) =>
-      [-1.5, 0, 1.5].map(y => casa(dir > 0 ? x : x - 8, 9.6 + y, 8, 0.8, '#2f3947', 0.3)).join('') +
-      casa(x - r, 10 - r, r * 2, r * 2, '#5c6878', 1.4) +
-      casa(x - r + 0.9, 10 - r + 0.9, r * 2 - 1.8, r * 2 - 1.8, '#8390a1', 0.9);
+    torre = (x, dir, c = '#ff6a58') =>
+      riga(`M${x} 8.7h${dir * 8.5}M${x} 11.3h${dir * 8.5}`, INK, 1.7) + tondo(x, 10, 3.3, c, 1.3) + tondo(x - dir * 0.6, 10, 1, INK, 0);
   const TIPI = [
     [
       'la portaerei',
       5,
-      f(
-        'M2 6.5Q2 3.5 5 3.3L72 1.6Q77 1.5 81 3.2L96 8.2Q99.5 10 96 11.8L87 16.8Q84.5 18.2 80 18.2H9Q2 18.2 2 13.5z',
-        '#697586',
-        BORDO,
-      ) +
-        f('M5 7Q5 5.3 7 5.2L72 3.7Q76 3.7 79.5 5L92 9.2Q93.5 10 92 10.9L85 15Q83 16.1 79 16.1H10Q5 16 5 13z', '#454f5d') +
-        '<path d="M8 13.6 84 6.2M8 9.8 74 4.8" stroke="#fff" stroke-width=".6" fill="none"/><path d="M9 11.7 80 5.5" stroke="#ffd54a" stroke-width=".8" stroke-dasharray="4 3" fill="none"/>' +
-        aereo(14, 14) +
-        aereo(23, 13.5) +
-        aereo(80, 8.5) +
-        aereo(72, 10.3) +
-        casa(46, 12.8, 18, 4.4, '#dfe5ec', 1.2) +
-        casa(49, 13.7, 6, 2.6, '#8c99aa', 0.6) +
-        tondo(59.5, 15, 1.3, '#c8323a'),
+      f('M2.5 6.5Q2.5 2.6 6 2.4L72 1.8Q79 1.8 84 4L96 8.6Q98.5 10 96 11.4L87 16.6Q84 18.2 79 18.2H7Q2.5 18 2.5 14z', '#8d96c8') +
+        f('M6 5.6H74Q79 5.6 84 8L89 10 84 12.4Q80 14.4 75 14.4H6z', '#4b5488', 0) +
+        riga('M9 10H84', '#ffc51f', 1, 'stroke-dasharray="5 4"') +
+        aereo(13, 7.6) +
+        aereo(24, 12.6) +
+        aereo(70, 8) +
+        casa(42, 10.6, 20, 6, '#fffaf0', 1.6) +
+        casa(45, 12, 6, 3.2, '#4db8ff', 0.8, 0.9) +
+        tondo(57, 13.6, 1.8, '#ff3d2e'),
     ],
     [
       'la corazzata',
       4,
-      f('M2.5 10Q2.5 4 8 3.6L46 2.2Q65 3 78.5 10 65 17 46 17.8L8 16.4Q2.5 16 2.5 10z', '#7d8a9b', BORDO) +
-        f('M5 10Q5 5.9 9 5.6L46 4.4Q62 5 73 10 62 15 46 15.6L9 14.4Q5 14.1 5 10z', '#d0a874') +
-        '<path d="M7 8h61M7 12h61" stroke="#a9824f" stroke-width=".35"/>' +
-        torre(15, -1) +
-        casa(21, 5.6, 20, 8.8, '#eef2f6', 2) +
-        casa(23, 7.2, 9, 5.6, '#b6c1ce', 1) +
-        tondo(27.5, 10, 1.9, '#3b4553') +
-        tondo(36, 10, 2.5, '#8c99aa') +
-        tondo(36, 10, 1.2, '#3b4553') +
-        torre(47, 1) +
-        torre(57, 1, 2.6),
+      f('M2.5 10Q2.5 3.4 9 3L45 2Q65 2.6 78 10 65 17.4 45 18L9 17Q2.5 16.6 2.5 10z', '#ff6a58') +
+        f('M6 10Q6 6 10 5.8L45 4.9Q60 5.4 70.5 10 60 14.6 45 15.1L10 14.2Q6 14 6 10z', '#f3c88f', 0) +
+        torre(16, -1, '#aeb5d6') +
+        casa(22, 5.4, 19, 9.2, '#fffaf0', 2.2) +
+        tondo(28, 10, 2.4, '#ffc51f') +
+        tondo(35.5, 10, 2.4, '#4db8ff') +
+        torre(47, 1, '#aeb5d6') +
+        torre(58, 1, '#aeb5d6'),
     ],
     [
       'l’incrociatore',
       3,
-      f('M2.5 10Q2.5 4.5 7 4.2L33 3.2Q48 3.8 58.5 10 48 16.2 33 16.8L7 15.8Q2.5 15.5 2.5 10z', '#5b7690', BORDO) +
-        f('M4.8 10Q4.8 6.3 8 6L33 5.2Q45 5.7 53.5 10 45 14.3 33 14.8L8 14Q4.8 13.7 4.8 10z', '#c9d5e1') +
-        tondo(11, 10, 3.7, '#7f93a7') +
-        '<circle cx="11" cy="10" r="2.7" fill="none" stroke="#fff" stroke-width=".6"/><path d="M10 8.5v3M12 8.5v3M10 10h2" stroke="#fff" stroke-width=".7"/>' +
-        casa(17, 6.4, 17, 7.2, '#fff', 1.6) +
-        casa(19, 7.8, 5, 4.4, '#c8323a', 1) +
-        tondo(21.5, 10, 1.2, '#2f3947') +
-        casa(27, 7.6, 5, 4.8, '#46688a', 1) +
-        torre(39, 1, 2.4),
+      f('M2.5 10Q2.5 3.8 8 3.5L33 2.6Q48 3.2 58 10 48 16.8 33 17.4L8 16.5Q2.5 16.2 2.5 10z', '#b48aff') +
+        f('M6 10Q6 6.4 9 6.2L33 5.4Q43 5.8 50.5 10 43 14.2 33 14.6L9 13.8Q6 13.6 6 10z', '#ecdfff', 0) +
+        tondo(11.5, 10, 3.6, '#fffaf0') +
+        riga('M10.2 8.2v3.6M12.8 8.2v3.6M10.2 10h2.6', '#ff3d2e', 1) +
+        casa(18.5, 5.8, 15, 8.4, '#fffaf0', 2) +
+        casa(21, 7.8, 4.4, 4.4, '#ff6a58', 1, 1) +
+        casa(27.6, 7.8, 3.6, 4.4, '#4db8ff', 1, 1) +
+        torre(39.5, 1, '#ffc51f'),
     ],
     [
       'il sottomarino',
       3,
-      f('M4 4.5h3l2 3.5v4l-2 3.5H4zM44 5.2h2.6v9.6H44z', '#3a4757', BORDO) +
-        f('M2 10Q6 5.2 15 5H44Q57 5.4 58.5 10 57 14.6 44 15H15Q6 14.8 2 10z', '#33404f', BORDO) +
-        f('M7 8.8Q11 6.6 17 6.5H43Q51 6.7 54 8.4 48 7.9 43 7.9H17Q11 7.9 7 8.8z', '#6f8296') +
-        '<path d="M14 10h12" stroke="#1d2733" stroke-width=".6" stroke-dasharray="1.5 1"/>' +
-        f('M27 10Q28 7.3 33 7.3T41 10Q38 12.7 33 12.7T27 10z', '#1d2733') +
-        tondo(36.5, 10, 1.2, '#ffd54a') +
-        tondo(32, 10, 0.9, '#9fb0c2'),
+      f('M3 3.6h4l3 4.4v4l-3 4.4H3l1.6-6.4z', '#d99400') +
+        f('M7 10Q9 4 18 3.6H42Q56 4.2 58 10 56 15.8 42 16.4H18Q9 16 7 10z', '#ffc51f') +
+        riga('M14 6.4Q28 5.2 45 6.4', '#ffe48a', 1.4) +
+        f('M24 10Q25 6.6 32 6.6T40.5 10Q39 13.4 32 13.4T24 10z', '#ff9636', 1.2) +
+        tondo(35, 10, 1.8, '#4db8ff', 1) +
+        tondo(28.5, 10, 1.2, INK, 0) +
+        tondo(48.5, 10, 1.5, '#4db8ff', 1),
     ],
     [
       'il cacciatorpediniere',
       2,
-      f('M2.5 10Q2.5 5.4 6 5.2L20 4.5Q31 5 38.5 10 31 15 20 15.5L6 14.8Q2.5 14.6 2.5 10z', '#8a5560', BORDO) +
-        f('M4.6 10Q4.6 7 7 6.8L20 6.3Q28.5 6.7 34 10 28.5 13.3 20 13.7L7 13.2Q4.6 13 4.6 10z', '#e3d9d3') +
-        casa(6.5, 7.3, 4, 1.5, '#ff8a2a', 0.7) +
-        casa(6.5, 11.2, 4, 1.5, '#ff8a2a', 0.7) +
-        casa(11.5, 7.4, 9, 5.2, '#fff', 1.2) +
-        casa(16.5, 8.4, 2.8, 3.2, '#46688a', 0.7) +
-        tondo(13.7, 10, 1.1, '#2f3947') +
-        torre(24, 1, 2),
+      f('M2.5 10Q2.5 4.6 7 4.3L20 3.7Q31 4.2 38 10 31 15.8 20 16.3L7 15.7Q2.5 15.4 2.5 10z', '#3fc46a') +
+        f('M5.6 10Q5.6 7 8 6.8L20 6.3Q27 6.6 32 10 27 13.4 20 13.7L8 13.2Q5.6 13 5.6 10z', '#d6f6e0', 0) +
+        casa(9, 6.4, 9.5, 7.2, '#fffaf0', 1.8) +
+        casa(14.2, 8, 2.4, 4, '#4db8ff', 0.7, 0.9) +
+        tondo(11.4, 10, 1.1, '#ff3d2e', 0.8) +
+        torre(24.5, 1, '#ff6a58'),
     ],
   ];
   const svg = (k, v) => {

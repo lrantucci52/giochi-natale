@@ -20,6 +20,8 @@ const Platea = (() => {
     return null;
   };
   const una = (R, id, i, d) => {
+    const sua = G[R.g].platea?.(R, id, i);
+    if (sua) return sua;
     const p = P(id),
       calmo = p.beve ? 'brinda' : 'fianchi';
     // chi deve ancora rispondere: al voto, a una domanda, o con le carte in mano
@@ -50,7 +52,7 @@ const Platea = (() => {
         n = presenti().length;
       app.classList.remove('fitto');
       // da qui in poi chi non mette le figure risponde «no», e la pagina si stringe come sa fare da sola (entraTutto)
-      if (S.view !== 'game' || !R || !CON.has(R.g) || R.s === 'prima' || R.sqv || R.man || innerWidth < 1000 || n < 2 || n > TANTI || R.b?.st) return via(e);
+      if (S.view !== 'game' || !R || !(CON.has(R.g) || G[R.g].platea) || R.s === 'prima' || R.sqv || R.man || innerWidth < 1000 || n < 2 || n > TANTI || R.b?.st) return via(e);
       const ora = `${momento(R)},${R.b?.k}`;
       if (ora !== quando || (presa === MISURE.length && Date.now() > riprova)) presa = 0;
       quando = ora;
