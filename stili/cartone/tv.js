@@ -1,7 +1,7 @@
 const TIPO = ['dado', 'oca', 're', 'palla'], P = TEMPI.passa, BO = TEMPI.boom;
 Promise.all([document.fonts.load('40px Chango'), document.fonts.load('900 40px Grand')]).then(() => {
   const s = $('#s'), cielo = raggi($('#fondo'), 1920, 1080, 960, 640); const TM = 5.62; // l'istante in cui si cambia scena
-  O(t => cielo(t, t < TM ? 0 : t > BO + .6 ? 0 : tra(t, 6.2, BO - .3, .6, 3, 'lin')));
+  O(t => cielo(t, t < TM ? 0 : t > BO + .6 ? 0 : tra(t, 6.2, BO - .3, 1, 3, 'lin')));
   const fiocchi = el('', s); neve(fiocchi, 1920, 1080, 46, 9);
   const suolo = el(forma('M-40 900Q300 800 760 842T1500 830T1960 862L1960 1120L-40 1120z', '#fff', 12) + `<g opacity=".9">${''}</g><path d="M-40 1010Q500 940 1000 985T1960 960L1960 1120L-40 1120z" fill="#dfe6fb"/>`, s);
   // — prima pagina —

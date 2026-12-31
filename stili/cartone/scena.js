@@ -29,9 +29,9 @@ function scoppio(dove, cx, cy, R, corpo, t0) {
   const e = el('', dove), st = document.createElementNS(NS, 'g'), sc = document.createElementNS(NS, 'g'); e.appendChild(st); e.appendChild(sc); const L = scritta(sc, 'BOOM!', cx, cy + corpo * .36, corpo, { ombra: ROSSO, fill: GIALLO, arco: corpo * .12 });
   O(t => { const q = t - t0; vedi(e, q >= 0 && q < 1.75); if (q < 0 || q > 1.75) return; const k = Math.floor(q * 14), via = tra(q, 1.25, 1.7, 0, 1, 'in');
     if (q < .07) { st.innerHTML = `<path d="M-200 -200H4000V4000H-200z" fill="${I}"/><path d="${stella(cx, cy, R * .7, R * .3, 13, 3)}" fill="#fff"/>`; vedi(sc, 0); return; }
-    vedi(sc, 1); const s = tra(q, .07, .4, .25, 1, 'back') * (1 + via * 1.4), o = 1 - via; st.setAttribute('opacity', o); sc.setAttribute('opacity', tra(q, 1.35, 1.6, 1, 0));
+    vedi(sc, 1); const s = tra(q, .07, .4, .25, 1, 'back') * (1 - via);
     st.innerHTML = [[1.5, '#fff', 0], [1.24, ROSSO, 10], [.98, ARANCIO, 20], [.74, GIALLO, 30], [.5, '#fff', 40]].map(([m, c, a]) => forma(stella(cx, cy, R * m * s, R * m * s * .66, 15, (k % 5) + a, a), c, R * .018)).join('');
-    L.forEach((l, i) => l.pos((caso(k + i) - .5) * corpo * .06, (caso(k + i + 9) - .5) * corpo * .06, tra(q, .1 + i * .035, .5 + i * .035, 0, 1, 'el') * (1 + via * .5), (caso(k * 3 + i) - .5) * 9)); });
+    L.forEach((l, i) => l.pos((caso(k + i) - .5) * corpo * .06, (caso(k + i + 9) - .5) * corpo * .06, tra(q, .1 + i * .035, .5 + i * .035, 0, 1, 'el') * (1.001 - via), (caso(k * 3 + i) - .5) * 9)); });
 }
 // nuvolette di fumo
 function sbuffi(dove, cx, cy, t0, s = 1, n = 7) { const E = [...Array(n)].map(() => el(fuse([ov(-30, 6, 34, 30), ov(8, -14, 40, 38), ov(40, 10, 30, 27)], '#fff', 8), dove)); O(t => E.forEach((e, i) => { const q = (t - t0 - i * .12) / (1 + caso(i) * .9); vedi(e, q > 0 && q < 1); if (q <= 0 || q >= 1) return; const a = -Math.PI * (.12 + .76 * caso(i + 3)); e.setAttribute('transform', `translate(${cx + Math.cos(a) * 210 * s * q} ${cy + Math.sin(a) * 330 * s * q}) scale(${s * (.6 + q * .9) * (q > .75 ? (1 - q) * 4 : 1)}) rotate(${i * 40 + q * 60})`); })); }
