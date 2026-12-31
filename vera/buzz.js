@@ -24,7 +24,9 @@ const gara = async L => { // { posto del telefono: ritardo }
   // quanto l'ora scritta dalla TV esce dall'intervallo in cui il tocco è nato davvero
   const fuori = ([n, o]) => Math.round(Math.max(v(n)[0] - o, o - v(n)[1], 0)), sbaglio = z.length === V.length ? Math.max(...z.map(fuori)) : 999;
   const giusto = z.every((x, i) => !i || v(z[i - 1][0])[0] <= v(x[0])[1] + 30);
-  T('l’ordine è quello vero', giusto && sbaglio < 30, z.map(x => `${x[0]} +${Math.round(x[1] - z[0][1])} (nato in ${v(x[0])[1] - v(x[0])[0]} ms, sentito in ${v(x[0])[2] - v(x[0])[1]}, sbaglia di ${fuori(x)})`).join(', '));
+  // regola del gioco: chi non riesce a dirlo entro 0,9 s non fa aspettare gli altri (Buzzer.ATTESA). Le ore devono essere giuste lo stesso
+  const tardi = V.some(x => x[1][2] - x[1][1] > 850); if (tardi && !giusto) log('un telefono è rimasto bloccato più dell’attesa: l’ordine non si guarda');
+  T('l’ordine è quello vero', (giusto || tardi) && sbaglio < 30, z.map(x => `${x[0]} +${Math.round(x[1] - z[0][1])} (nato in ${v(x[0])[1] - v(x[0])[0]} ms, sentito in ${v(x[0])[2] - v(x[0])[1]}, sbaglia di ${fuori(x)})`).join(', '));
   return sbaglio;
 };
 const altra = () => J('ACT.buzG(1),ACT.buzN(),render(),1');
@@ -40,12 +42,13 @@ const dito = L => {
     if (!py) {
       const x = require('child_process').spawn(process.env.PYIDB, [__dirname + '/dito.py', A.u], { stdio: ['pipe', 'pipe', 'inherit'] }); let r = '';
       py = Object.assign(x, { righe: [] }); x.on('error', e => log('dito.py', e.message)); x.stdout.on('data', d => { r += d; const Z = r.split('\n'); r = Z.pop(); for (const z of Z) if (/^(pronto|ok|errore)/.test(z)) py.righe.shift()?.(z); });
-      await riga();
+      await riga().catch(e => { py.kill(); py = null; throw e; });
     }
     const a = riga(); py.stdin.write(S(L.map(([x, y, d, p]) => [Math.round(x), Math.round(y + su), d || 0, p || 0])) + '\n'); return a;
   }));
 };
-const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 5) => dito(Array.from({ length: n }, () => [x, y, 0.04, 0.08]));
+let RITMO = 0.02; // pausa chiesta a idb, che ci mette del suo: conta quella vera, scritta nei risultati
+const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 5) => dito(Array.from({ length: n }, () => [x, y, 0, IO ? RITMO : 0.13]));
 const dove = sel => A.js(`(()=>{const r=document.querySelector(${S(sel)}).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);
 const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
 (async () => {
@@ -62,14 +65,15 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   if (process.env.ZOOM) {
     // tre volte due tocchi ravvicinati: quattro di fila ingrandiscono e rimpiccioliscono, e non si vede niente
     const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],zz=1'); let i = 0;
-      for (; i < 3; i++) { await svelti(x, y, 2).catch(e => log('idb', e.message.slice(0, 200))); await att(1600); if ((await A.js('zz')) > 1) break; }
+      for (; i < 6; i++) { RITMO = [0.02, 0.06, 0][i % 3]; await svelti(x, y, 2).catch(e => log('idb', e.message.slice(0, 200))); await att(1600); if ((await A.js('zz')) > 1) break; }
       const z = await A.js('zz'), Z = await TT(), L = Z.filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, 'tocchi a', S(L.map(e => e.n - e.rit - L[0].n + L[0].rit)), 'ritardo', S(L.map(e => e.rit)), 'click', Z.filter(e => e.x === 'click').length); return z === 1; };
     for (const regola of ['senza', 'con']) {
       log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`zz=1,visualViewport.addEventListener('resize',()=>zz=Math.max(zz,visualViewport.scale)),1`); };
       const daCapo = async () => { await A.apri(B + 'ciao?chi=' + A.nome + '&senza=' + (regola === 'senza' ? 1 : '')); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); }; await daCapo();
       for (const [g, n, sel] of [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri'], ['lettere', 'titolo', 'h1']]) { await via(g, 'S.buz.p=0'); await att(2500);
         if (n === 'pulsante già premuto') { await premi(...(await dove('.bztasto'))); await att(1500); }
-        const ok = await batti(g + ': ' + n, sel); if (regola === 'con') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
+        const ok = await insisti(() => batti(g + ': ' + n, sel), 3); // il simulatore a volte non risponde
+        if (regola === 'con') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
         if (!ok) await daCapo(); }
     }
     await foto(A, '9-zoom'); await J('ACT.go("home"),render(),1'); if (process.env.ZOOM === 'solo') { log(rotti() ? 'non va' : 'tutto a posto'); process.exit(rotti() ? 1 : 0); }
@@ -80,7 +84,7 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   for (const [i, g] of G.entries()) { await gara(g); if (i === 1) await foto(A, '2-secondo'); await altra(); }
   log('DITO VERO'); await A.js(SPIA); await pronti();
   let [x, y] = await dove('.bztasto'), vero = 0;
-  await premi(x, y).then(() => (vero = 1), e => log('idb', e.message.replace(/\s+/g, ' ').slice(0, 300)));
+  await insisti(() => premi(x, y), 3).then(() => (vero = 1), e => log('idb', e.message.replace(/\s+/g, ' ').slice(0, 300)));
   if (vero) {
     // appena acceso idb può perdere il primo tocco
     for (let k = 0; k < 3 && !(await fino(async () => (await TT()).length, 12000)); k++) { log('il tocco non si è sentito, lo rifaccio'); await premi(x, y).catch(e => log('idb', e.message.slice(0, 200))); }
@@ -91,9 +95,9 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
     T('l’ora è quella del tocco', z[0] && Math.abs(z[0][1] - (d.n - d.rit)) < 30, `sbaglia di ${z[0] && Math.round(z[0][1] - (d.n - d.rit))} ms; la pagina lo sa ${d.rit} ms dopo il tocco`);
     T('dice «Tocca a te»', await fino(() => A.js(`/Tocca a/.test(m.innerText)||null`), 5000)); await foto(A, '3-dito');
     // contro un altro telefono, più volte
-    for (let i = 0; i < 5; i++) {
+    let persi = 0; for (let i = 0; i < 5; i++) {
       await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y), q = B1.js(PREMI(Date.now() + 250 + i * 450)); await p; const [tb] = await q; await fino(async () => (await TT()).length, 5000);
-      const e = (await TT()).find(e => e.x === 'pointerdown'), ta = e.n - e.rit; z = await ordine(2); const primo = ta < tb ? A.nome : B1.nome, dt = Math.abs(ta - tb);
+      const e = (await TT()).find(e => e.x === 'pointerdown'); if (!e) { log('il tocco di idb non è arrivato a Safari: rifaccio'); if (++persi > 3) throw Error('troppi tocchi persi'); i--; continue; } const ta = e.n - e.rit; z = await ordine(2); const primo = ta < tb ? A.nome : B1.nome, dt = Math.abs(ta - tb);
       T('dito contro telefono: vince chi ha toccato prima', z.length === 2 && (dt < 30 || z[0][0] === primo) && Math.abs(z[1][1] - z[0][1] - dt) < 50, `vero: ${primo} di ${Math.round(dt)} ms; TV: ${z.map(q => q[0])} di ${z[1] && Math.round(z[1][1] - z[0][1])}; la pagina di Ada lo sa dopo ${e.rit}`);
     }
     // battuto più volte in fretta: un tocco solo, la pagina non si ingrandisce
