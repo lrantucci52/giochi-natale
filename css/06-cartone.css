@@ -1,4 +1,4 @@
-/* Il Cartone: l’insegna a lettere ballerine, i personaggi in piedi, il nastro col nome, il prato. Le figure: js/comune/personaggi.js */
+/* Il Cartone: l’insegna a lettere ballerine, i personaggi in piedi, il nastro col nome, la pista da ballo. Le figure: js/comune/personaggi.js */
 .insegna {
   font-family: var(--insegna);
   font-size: 7rem;
@@ -152,24 +152,17 @@
   --fw: min(4.8rem, 8.1vh);
   gap: 0.3rem 0.6rem;
 }
-/* il prato: una collina larga in fondo alla pagina */
-.prato {
+/* la pista: un pavimento a scacchi che viene avanti, in fondo alla pagina */
+.pavimento {
   position: absolute;
-  right: -12vw;
-  bottom: -26vh;
-  left: -12vw;
-  height: 52vh;
-  border-radius: 50% 50% 0 0;
-  background: #8fd12f;
-  box-shadow:
-    0 0 0 0.3rem var(--ink),
-    inset 0 1.1rem 0 #b4ea58;
-}
-[data-theme="dark"] .prato {
-  background: #1f6b3a;
-  box-shadow:
-    0 0 0 0.3rem var(--ink),
-    inset 0 1.1rem 0 #2c8a4d;
+  right: -30vw;
+  top: calc(100% - 25vh);
+  left: -30vw;
+  height: 90vh;
+  background: repeating-conic-gradient(#3b2e85 0 25%, #2a1f63 0 50%) 50% 0 / 11rem 11rem;
+  box-shadow: 0 0 0 0.3rem var(--ink), inset 0 0.7rem 0 #6a58c8;
+  transform: perspective(46rem) rotateX(58deg);
+  transform-origin: 50% 0;
 }
 /* una parola che scoppia in mezzo alla TV (colpo in js/tv/folla.js) */
 #colpo {

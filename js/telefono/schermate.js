@@ -162,7 +162,7 @@ const V = {
       },
       apri = !nuovo || scelgoAv,
       palco = el('div', { class: `palcoav ${apri ? 'basso' : ''}` });
-    palco.innerHTML = `<i class="collina"></i>${Avatar.figura(mioAv, { posa: 'saluta' }, 'scatto')}`;
+    palco.innerHTML = `<i class="palchetto"></i>${Avatar.figura(mioAv, { posa: 'saluta' }, 'scatto')}`;
     const scelta = apri
       ? [
           el(

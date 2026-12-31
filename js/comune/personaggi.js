@@ -106,16 +106,15 @@ const Personaggi = (() => {
         piena('M-96 -86Q-112 -206 0 -212Q112 -206 96 -86Q0 -62 -96 -86z', '#fffaf0') +
         riga('M-122 -196L-102 -190M-122 -172L-102 -168M122 -196L102 -190M122 -172L102 -168', 7),
     },
-    coniglio: {
-      o: [0, -236, 40, 42],
-      b: [0, -174, 0.7],
-      t: [0, -330, 96],
+    toro: {
+      o: [0, -266, 36, 46],
+      b: [0, -138, 0.7],
+      t: [0, -344, 100],
       d: () =>
-        fuse([UOVO, 'M-20 -320Q-100 -330 -96 -450Q-88 -506 -52 -486Q-2 -440 -6 -324z', 'M20 -320Q74 -330 88 -396Q150 -404 158 -440Q150 -478 98 -470Q22 -450 6 -324z'], '#ffc4dc') +
-        piena('M-30 -336Q-78 -350 -74 -444Q-66 -472 -50 -456Q-22 -420 -24 -340z', '#ff8db4') +
-        piena('M-60 -98Q-58 -156 0 -156Q58 -156 60 -98Q30 -78 0 -78Q-30 -78 -60 -98z', '#fff') +
-        riga('M88 -396Q116 -412 128 -440', 7),
-      naso: forma('M-13 -196Q0 -204 13 -196Q8 -182 0 -180Q-8 -182 -13 -196z', '#ff5c93', 6),
+        [1, -1].map(k => `<g transform="scale(${k} 1)">${forma('M78 -316Q150 -314 158 -396Q196 -336 158 -286Q128 -262 84 -274z', '#ffe9c2')}${forma('M112 -262Q170 -276 188 -244Q160 -206 112 -222z', '#6b3422')}</g>`).join('') +
+        forma('M-124 -200Q-128 -346 0 -346Q128 -346 124 -200Q124 -70 0 -70Q-124 -70 -124 -200z', '#8c4a2f') + piena('M-34 -340Q-40 -300 -14 -308Q-6 -280 10 -306Q38 -298 34 -340Q0 -352 -34 -340z', '#4b2217') +
+        forma('M-98 -166Q-98 -220 0 -220Q98 -220 98 -166Q98 -88 0 -88Q-98 -88 -98 -166z', '#e8b48c', 9) + piena(ov(-44, -182, 13, 10), I) + piena(ov(44, -182, 13, 10), I),
+      naso: riga('M-22 -178Q-30 -142 0 -140Q30 -142 22 -178', 17) + riga('M-22 -178Q-30 -142 0 -140Q30 -142 22 -178', 7, '#ffc51f'),
     },
     dado: {
       o: [0, -232, 40, 34],
@@ -143,15 +142,14 @@ const Personaggi = (() => {
       capo: () => forma('M-72 -388L-86 -470L-42 -430L0 -486L42 -430L86 -470L72 -388Q0 -404 -72 -388z', '#ffc51f') + tondo(0, -488, 13, '#ff3d2e', 8) + tondo(-88, -474, 11, '#ff3d2e', 8) + tondo(88, -474, 11, '#ff3d2e', 8),
       naso: forma('M0 -214Q-20 -236 -48 -222Q-70 -210 -88 -228Q-84 -186 -44 -186Q-14 -188 0 -206Q14 -188 44 -186Q84 -186 88 -228Q70 -210 48 -222Q20 -236 0 -214z', '#8a4a22', 8),
     },
-    pallina: {
-      o: [0, -262, 40, 35],
-      b: [0, -214, 0.74],
-      t: [0, -338, 110],
+    fiche: {
+      o: [0, -244, 38, 36],
+      b: [0, -190, 0.78],
+      t: [0, -350, 100],
       d: () =>
-        tondo(0, -210, 136, '#ffc51f') + piena('M-128 -180Q-80 -92 24 -100Q100 -112 130 -190Q124 -84 0 -79Q-104 -84 -128 -180z', '#f29a12') +
-        luce('M-96 -262Q-84 -306 -42 -324Q-30 -318 -40 -306Q-70 -290 -80 -256Q-90 -246 -96 -262z') + tondo(0, -126, 44, '#fff', 8) +
-        riga('M-2 -122Q-28 -118 -28 -134Q-28 -148 -15 -148Q-2 -148 -2 -134Q-2 -110 -20 -106M20 -148Q8 -148 8 -127Q8 -106 20 -106Q32 -106 32 -127Q32 -148 20 -148z', 9),
-      capo: () => forma('M-62 -330L6 -470L72 -330Q4 -306 -62 -330z', S) + riga('M-38 -372L34 -396M-18 -416L18 -430', 13, '#fff') + forma('M-62 -330L6 -470L72 -330Q4 -306 -62 -330z', 'none') + tondo(6, -474, 20, ROSA, 9),
+        tondo(0, -212, 142, '#b3202c') +
+        `<circle cx="0" cy="-212" r="121" fill="none" stroke="#fffaf0" stroke-width="32" stroke-dasharray="63.4 63.4" transform="rotate(-15 0 -212)"/><circle cx="0" cy="-212" r="137" fill="none" stroke="${I}" stroke-width="0"/>` +
+        tondo(0, -212, 96, '#fffaf0', 8) + `<circle cx="0" cy="-212" r="80" fill="none" stroke="#b3202c" stroke-width="5"/>`,
     },
     cavallo: {
       o: [-8, -324, 36, 30],
@@ -225,14 +223,16 @@ const Personaggi = (() => {
         forma('M-146 -176Q-120 -132 -92 -158Q-62 -128 -34 -158Q0 -126 32 -158Q62 -128 92 -158Q122 -134 146 -176z', '#5ccf3f', 9) +
         forma('M-138 -176Q-150 -356 0 -356Q150 -356 138 -176Q0 -160 -138 -176z', '#ffb347') + [[-86, -300, -30], [-40, -330, 10], [40, -332, -10], [92, -296, 30]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r})">${piena(ov(0, 0, 10, 6), '#fff3d0')}</g>`).join(''),
     },
-    ciambella: {
-      o: [0, -296, 38, 40],
-      t: [0, -350, 110],
-      d: b =>
-        tondo(0, -214, 142, '#e0a050') +
-        forma('M-128 -214Q-128 -346 0 -346Q128 -346 128 -214Q126 -160 104 -168Q88 -178 80 -146Q66 -112 40 -128Q16 -146 0 -118Q-22 -90 -46 -124Q-60 -148 -84 -140Q-122 -130 -128 -214z', '#ff7fb4', 9) +
-        [[-100, -236, 30, '#fff'], [-84, -180, -20, '#ffc51f'], [94, -262, 60, '#ffc51f'], [104, -200, 0, '#fff'], [70, -166, 40, '#3ec6e8'], [-56, -330, 80, '#3ec6e8'], [52, -334, 10, '#fff']].map(([x, y, r, c]) => `<g transform="translate(${x} ${y}) rotate(${r})">${riga('M-9 0L9 0', 10, c)}</g>`).join('') +
-        forma(ov(0, -204, b === 'boh' ? 26 : 38, b === 'boh' ? 20 : b === 'urla' ? 50 : 36), GOLA, 9) + (b === 'boh' ? '' : piena(ov(0, -186, 22, 13), ROSA)),
+    peperoncino: {
+      o: [-4, -286, 40, 40],
+      b: [-2, -224, 0.86],
+      t: [0, -356, 110],
+      s: [[-104, -220], [98, -200]],
+      a: [[-30, -92], [34, -104]],
+      d: () =>
+        forma('M-108 -300Q-104 -372 0 -366Q108 -372 110 -286Q112 -190 66 -130Q24 -82 -60 -60Q-98 -52 -88 -72Q-44 -98 -66 -146Q-112 -214 -108 -300z', '#e3242b') +
+        piena('M92 -282Q92 -196 50 -146Q16 -108 -34 -88Q44 -100 78 -150Q106 -196 100 -300z', '#a8121f') + luce('M-84 -300Q-80 -336 -50 -344Q-40 -338 -50 -328Q-66 -318 -68 -296Q-78 -288 -84 -300z'),
+      capo: () => forma('M-92 -344Q-54 -386 -12 -376Q-10 -424 34 -440Q50 -430 42 -416Q18 -404 20 -374Q64 -384 94 -340Q58 -352 36 -330Q4 -352 -24 -328Q-54 -352 -92 -344z', '#2f8f3f'),
     },
     avocado: {
       o: [0, -286, 38, 32],
@@ -252,18 +252,19 @@ const Personaggi = (() => {
         forma('M-112 -320L100 -320L94 -84Q94 -70 80 -70L-92 -70Q-106 -70 -106 -84z', '#ffb81f') + piena('M-94 -300L-70 -300L-66 -100L-90 -100z', '#ffd873') + [[62, -130, 9], [44, -104, 6], [70, -164, 6]].map(x => punto(x[0], x[1], x[2], '#fff0b8')).join('') +
         fuse([ov(-76, -334, 48, 36), ov(-10, -350, 56, 42), ov(66, -334, 50, 36), 'M-112 -330L104 -330L100 -304Q70 -296 60 -270Q48 -258 42 -280Q36 -302 -112 -302z'], '#fffaf0'),
     },
-    gelato: {
-      o: [0, -310, 42, 38],
-      b: [0, -254, 0.78],
-      t: [0, -404, 110],
-      s: [[-90, -220], [90, -220]],
-      a: [[-20, -84], [20, -84]],
-      c: [0, -262, 0.9],
+    cocktail: {
+      o: [0, -322, 38, 42],
+      b: [0, -264, 0.78],
+      t: [-10, -392, 120],
+      s: [[-78, -282], [78, -282]],
+      a: [[-34, -82], [34, -82]],
+      c: [0, -290, 0.92],
       d: () =>
-        forma('M-100 -230L100 -230L20 -72Q0 -52 -20 -72z', '#e8a24a') + riga('M-70 -196L40 -104M-20 -214L58 -140M70 -196L-40 -104M20 -214L-58 -140', 7, '#b56f22') +
-        fuse([ov(0, -304, 124, 106), 'M-124 -262Q-124 -204 -92 -208Q-70 -212 -62 -194Q-40 -166 -20 -196Q0 -222 24 -196Q44 -160 66 -200Q80 -220 100 -210Q126 -210 124 -262z'], '#7ee0c0') +
-        [[-84, -332], [-66, -262], [78, -350], [92, -290], [-22, -382]].map(([x, y], i) => `<g transform="translate(${x} ${y}) rotate(${i * 50})">${piena('M-10 -6L10 -8L8 8L-8 8z', '#5a2f1c')}</g>`).join(''),
-      capo: () => riga('M10 -424Q20 -470 56 -474', 9) + tondo(0, -422, 28, '#ff3d2e', 9) + luce(ov(-9, -431, 7, 5)),
+        riga('M0 -190L0 -96', 30) + riga('M0 -190L0 -96', 12, '#dff3ff') + forma('M-84 -84Q0 -124 84 -84Q88 -66 0 -66Q-88 -66 -84 -84z', '#dff3ff') +
+        riga('M58 -300L132 -452', 14) + riga('M58 -300L132 -452', 5, '#ffe08a') +
+        forma('M-164 -392L164 -392L18 -184Q0 -170 -18 -184z', '#dff3ff') + piena('M-134 -366L134 -366L16 -198Q0 -186 -16 -198z', '#f2683c') + piena('M-134 -366L134 -366L120 -346L-120 -346z', '#ffa35c') +
+        luce('M-144 -384L-126 -384L-66 -298L-74 -290z'),
+      capo: () => tondo(122, -424, 27, '#7fae2e', 9) + punto(130, -428, 9, '#e3242b'),
     },
     patatine: {
       o: [0, -206, 40, 38],
@@ -323,17 +324,17 @@ const Personaggi = (() => {
       g: 1,
       d: () => forma('M-122 -60Q-130 -380 0 -382Q130 -380 122 -60Q122 -26 94 -44Q70 -66 48 -36Q24 -4 0 -36Q-24 -66 -48 -36Q-74 -4 -96 -36Q-122 -60 -122 -60z', '#ece6ff') + piena('M-108 -90Q-60 -120 20 -100Q90 -90 114 -200L112 -70Q100 -40 72 -66Q46 -58 34 -34Q10 -14 -12 -54Q-40 -70 -60 -36Q-86 -20 -104 -50z', '#cfc4f5'),
     },
-    robot: {
-      o: [0, -262, 40, 44],
-      b: [0, -150, 0.8],
-      m: 'ansia',
-      t: [0, -342, 120],
-      s: [[-124, -180], [124, -180]],
-      a: [[-50, -80], [50, -80]],
+    teschio: {
+      o: [0, -258, 34, 52],
+      b: [0, -142, 0.9],
+      m: 'denti',
+      t: [0, -372, 116],
+      s: [[-96, -150], [96, -150]],
+      a: [[-40, -78], [40, -78]],
       d: () =>
-        tondo(-128, -250, 26, S) + tondo(128, -250, 26, S) + forma('M-96 -346L96 -346Q126 -346 126 -316L126 -104Q126 -74 96 -74L-96 -74Q-126 -74 -126 -104L-126 -316Q-126 -346 -96 -346z', '#a9bfe0') +
-        forma('M-82 -318L82 -318Q100 -318 100 -300L100 -224Q100 -206 82 -206L-82 -206Q-100 -206 -100 -224L-100 -300Q-100 -318 -82 -318z', '#33296e', 8) + punto(-104, -96, 7, I) + punto(104, -96, 7, I),
-      capo: () => riga('M0 -350L0 -404', 12) + tondo(0, -414, 20, '#ff3d2e', 9),
+        fuse(['M-134 -256Q-134 -382 0 -382Q134 -382 134 -256Q134 -192 92 -170L-92 -170Q-134 -192 -134 -256z', 'M-84 -190L84 -190L78 -92Q74 -72 52 -72L-52 -72Q-74 -72 -78 -92z'], '#fff6e0') +
+        piena('M108 -330Q122 -236 60 -186L92 -176Q130 -200 128 -262Q126 -304 108 -330z', '#e2d3b4') + piena('M-18 -196L0 -230L18 -196Q0 -186 -18 -196z', I) +
+        piena(ov(-52, -256, 45, 48), I) + piena(ov(52, -256, 45, 48), I) + riga('M-60 -356L-40 -334L-52 -318', 6, '#b9a98a'),
     },
     alieno: {
       o: [0, -250, 72, 0],
@@ -354,6 +355,39 @@ const Personaggi = (() => {
         forma('M-104 -150L104 -150L86 -80Q84 -70 72 -70L-72 -70Q-84 -70 -86 -80z', '#e0703c') + forma('M-114 -172L114 -172L114 -140L-114 -140z', '#f08a52'),
       capo: () => [0, 72, 144, 216, 288].map(r => `<g transform="rotate(${r} 40 -398)">${forma(ov(40, -420, 13, 18), ROSA, 7)}</g>`).join('') + tondo(40, -398, 11, '#ffc51f', 6),
     },
+    diavolo: {
+      o: [0, -254, 40, 40],
+      b: [0, -190, 0.9],
+      t: [0, -338, 100],
+      d: () =>
+        riga('M100 -110Q190 -80 204 -170Q210 -214 184 -232', 24) + riga('M100 -110Q190 -80 204 -170Q210 -214 184 -232', 9, '#d8232e') + forma('M184 -276L214 -222L158 -222z', '#d8232e', 9) +
+        forma(UOVO, '#d8232e') + piena('M96 -290Q112 -170 40 -92Q116 -110 118 -204Q118 -258 96 -290z', '#a01222') +
+        [1, -1].map(k => `<g transform="scale(${k} 1)">${forma('M34 -336Q54 -352 84 -350Q112 -376 104 -424Q150 -372 118 -316Q104 -296 78 -300z', '#ffe9c2')}</g>`).join(''),
+      naso: forma('M-20 -146Q0 -154 20 -146Q22 -104 0 -88Q-22 -104 -20 -146z', I, 4),
+    },
+    // da qui in poi: solo nelle copertine, non si scelgono
+    pallina: {
+      o: [0, -262, 40, 35],
+      b: [0, -214, 0.74],
+      t: [0, -338, 110],
+      d: () =>
+        tondo(0, -210, 136, '#ffc51f') + piena('M-128 -180Q-80 -92 24 -100Q100 -112 130 -190Q124 -84 0 -79Q-104 -84 -128 -180z', '#f29a12') +
+        luce('M-96 -262Q-84 -306 -42 -324Q-30 -318 -40 -306Q-70 -290 -80 -256Q-90 -246 -96 -262z') + tondo(0, -126, 44, '#fff', 8) +
+        riga('M-2 -122Q-28 -118 -28 -134Q-28 -148 -15 -148Q-2 -148 -2 -134Q-2 -110 -20 -106M20 -148Q8 -148 8 -127Q8 -106 20 -106Q32 -106 32 -127Q32 -148 20 -148z', 9),
+      capo: () => forma('M-62 -330L6 -470L72 -330Q4 -306 -62 -330z', S) + riga('M-38 -372L34 -396M-18 -416L18 -430', 13, '#fff') + forma('M-62 -330L6 -470L72 -330Q4 -306 -62 -330z', 'none') + tondo(6, -474, 20, ROSA, 9),
+    },
+    robot: {
+      o: [0, -262, 40, 44],
+      b: [0, -150, 0.8],
+      m: 'ansia',
+      t: [0, -342, 120],
+      s: [[-124, -180], [124, -180]],
+      a: [[-50, -80], [50, -80]],
+      d: () =>
+        tondo(-128, -250, 26, S) + tondo(128, -250, 26, S) + forma('M-96 -346L96 -346Q126 -346 126 -316L126 -104Q126 -74 96 -74L-96 -74Q-126 -74 -126 -104L-126 -316Q-126 -346 -96 -346z', '#a9bfe0') +
+        forma('M-82 -318L82 -318Q100 -318 100 -300L100 -224Q100 -206 82 -206L-82 -206Q-100 -206 -100 -224L-100 -300Q-100 -318 -82 -318z', '#33296e', 8) + punto(-104, -96, 7, I) + punto(104, -96, 7, I),
+      capo: () => riga('M0 -350L0 -404', 12) + tondo(0, -414, 20, '#ff3d2e', 9),
+    },
     trofeo: {
       o: [0, -290, 40, 38],
       b: [0, -230, 0.84],
@@ -367,12 +401,65 @@ const Personaggi = (() => {
     },
   };
   const NOMI = Object.keys(CORPI);
+  // il carattere di ognuno. p: colore delle palpebre; e: come le tiene (vedi SGUARDI); m: la bocca quando non succede niente
+  for (const [k, p, e, m] of [
+    ['oca', '#fffaf0', 'duro'],
+    ['gatto', '#ff9d3c', 'sornione', 'ghigno'],
+    ['cane', '#e0a566', 'stanco', 'stecchino'],
+    ['panda', '#2b2256', 'stanco', 'boh'],
+    ['rana', '#5ccf3f', 'sornione', 'ghigno'],
+    ['polpo', '#a855e8', 'scettico', 'ghigno'],
+    ['squalo', '#6ab0f0', 'duro', 'cattiva'],
+    ['toro', '#8c4a2f', 'duro', 'ghigno'],
+    ['dado', '#ff3d2e', 'scettico', 'ghigno'],
+    ['carta', '#fffaf0', 'sornione', 'ghigno'],
+    ['fiche', '#fffaf0', 'duro', 'stecchino'],
+    ['cavallo', '#ffe0ad', 'stanco', 'ghigno'],
+    ['pedone', '#8a5cf6', 'scettico', 'ghigno'],
+    ['bersaglio', '#ffe08a', 'stanco', 'ansia'],
+    ['domino', '#4b3fb0', 'sornione', 'ghigno'],
+    ['joypad', '#3ec6e8', 'duro', 'cattiva'],
+    ['pizza', '#ffd24a', 'sornione', 'ride'],
+    ['hamburger', '#ffb347', 'scettico', 'ghigno'],
+    ['peperoncino', '#e3242b', 'duro', 'cattiva'],
+    ['avocado', '#d5ee7f', 'stanco', 'ghigno'],
+    ['birra', '#ffb81f', 'sornione', 'ride'],
+    ['cocktail', '#f2683c', 'sornione', 'ghigno'],
+    ['patatine', '#ff3d2e', 'scettico', 'stecchino'],
+    ['uovo', '#ffc51f', 'stanco', 'boh'],
+    ['discoteca', '#6f86d6', 'sornione', 'ghigno'],
+    ['vinile', '#574b99', 'sornione', 'stecchino'],
+    ['radio', '#ffe6c4', 'duro', 'ghigno'],
+    ['fantasma', '#ece6ff', 'stanco', 'o'],
+    ['teschio', '#fff6e0', 'sornione', 'denti'],
+    ['alieno', '#b9e62e', 'stanco', 'ghigno'],
+    ['cactus', '#35b06a', 'scettico', 'stecchino'],
+    ['diavolo', '#d8232e', 'duro', 'cattiva'],
+    ['pallina', '#ffc51f', 'scettico', 'ghigno'],
+    ['trofeo', '#ffc51f', 'sornione', 'ride'],
+    ['robot', '#4d4396', 'stanco', 'ansia'],
+  ])
+    Object.assign(CORPI[k], { p, e, m: m || CORPI[k].m });
 
-  // le facce: occhi a spicchio, come nei cartoni degli anni Trenta
-  const occhio = (x, y, r, [gx, gy], chiusi) =>
-      chiusi
-        ? riga(`M${x - r * 0.62} ${y + 4}Q${x} ${y + (chiusi === 'su' ? -r * 0.75 : r * 0.6)} ${x + r * 0.62} ${y + 4}`, 11)
-        : `<g transform="translate(${x} ${y})">${forma(ov(0, 0, r * 0.68, r), '#fff', 8)}<g transform="translate(${gx * r * 0.22} ${gy * r * 0.28})">${piena(ov(0, r * 0.18, r * 0.4, r * 0.62), I)}${piena(`M0 ${r * 0.1}L${r * 0.5} ${-r * 0.55}L${r * 0.62} ${-r * 0.02}z`, '#fff')}</g></g>`,
+  // le facce: occhi a spicchio, come nei cartoni degli anni Trenta, ma con le palpebre: è gente che ha fatto tardi.
+  // Per ogni occhio (sinistro, destro) dove arriva la palpebra, da -1 (tutto aperto) a 1: [esterno, interno]. b: sopracciglia; o: occhiaie
+  const SGUARDI = {
+      sornione: { l: [[-0.05, -0.3], [-0.05, -0.3]] },
+      duro: { l: [[-0.72, 0], [-0.72, 0]], b: [[-10, 12], [-10, 12]] },
+      stanco: { l: [[0.12, -0.08], [0.12, -0.08]], o: 1 },
+      scettico: { l: [[0, -0.02], [-1, -1]], b: [[4, 6], [-6, -26]] },
+    },
+    occhio = (x, y, r, [gx, gy], chiusi, p, l, b, borsa, verso) => {
+      if (chiusi) return riga(`M${x - r * 0.62} ${y + 4}Q${x} ${y + (chiusi === 'su' ? -r * 0.75 : r * 0.6)} ${x + r * 0.62} ${y + 4}`, 11);
+      const w = r * 0.68,
+        // la palpebra è il pezzo di occhio sopra una corda, storta da fuori a dentro
+        [ya, yb] = l ? (verso > 0 ? [l[1], l[0]] : l) : [-1, -1],
+        X = v => w * Math.sqrt(Math.max(0, 1 - v * v)),
+        c = v => v.toFixed(1),
+        palpebra = l && Math.max(ya, yb) > -0.95 ? forma(`M${c(-X(ya))} ${c(ya * r)}A${w} ${r} 0 ${ya + yb > 0 ? 1 : 0} 1 ${c(X(yb))} ${c(yb * r)}Q0 ${c(((ya + yb) / 2) * r + r * 0.12)} ${c(-X(ya))} ${c(ya * r)}z`, p, 8) : '',
+        [ba, bb] = b ? (verso > 0 ? [b[1], b[0]] : b) : [0, 0];
+      return `<g transform="translate(${x} ${y})">${borsa ? riga(`M${c(-w * 0.7)} ${c(r + 9)}Q0 ${c(r + 19)} ${c(w * 0.7)} ${c(r + 9)}`, 5) : ''}${forma(ov(0, 0, w, r), '#fff', 8)}<g transform="translate(${gx * r * 0.22} ${gy * r * 0.28})">${piena(ov(0, r * 0.18, r * 0.4, r * 0.62), I)}${piena(`M0 ${r * 0.1}L${r * 0.5} ${-r * 0.55}L${r * 0.62} ${-r * 0.02}z`, '#fff')}</g>${palpebra}${b ? riga(`M${c(-w - 2)} ${c(-r - 12 + ba)}L${c(w + 2)} ${c(-r - 12 + bb)}`, 13) : ''}</g>`;
+    },
     BOCCHE = {
       ride: forma('M-46 0Q0 14 46 0Q40 50 0 52Q-40 50 -46 0z', GOLA, 8) + piena('M-24 40Q0 18 26 38Q12 48 0 48Q-14 48 -24 40z', ROSA),
       o: forma(ov(0, 22, 19, 25), GOLA, 8) + piena(ov(0, 36, 11, 8), ROSA),
@@ -380,28 +467,42 @@ const Personaggi = (() => {
       urla: forma('M-52 -4Q0 -30 52 -4Q62 70 0 78Q-62 70 -52 -4z', GOLA, 8) + piena('M-30 58Q0 26 32 56Q16 72 0 72Q-18 72 -30 58z', ROSA) + luce('M-42 -4Q0 -22 42 -4L38 8Q0 -6 -38 8z'),
       cattiva: forma('M-62 0Q-20 26 62 -16Q56 46 4 54Q-44 52 -62 0z', '#fff', 8) + riga('M-32 12L-26 42M0 14L4 52M32 2L38 34', 6),
       boh: riga('M-26 26Q0 8 26 26', 10),
+      ghigno: riga('M-40 14Q-2 34 38 4M30 -6Q44 0 46 14', 10),
+      stecchino: riga('M20 20L78 -4', 13) + riga('M20 20L78 -4', 5, '#ffe0ad') + riga('M-40 14Q-2 34 38 8', 10),
+      denti: forma('M-52 0Q0 14 52 0L50 34Q0 48 -50 34z', '#fff', 8) + riga('M-26 6L-25 38M0 8L0 42M26 6L25 38', 6),
     },
+    // quando si spaventa o fa festa spalanca gli occhi
+    SVEGLIO = ['urla', 'ansia', 'o'],
     viso = (C, { bocca, guarda = [0, 0], chiusi }) => {
       const [x, y, r, d] = C.o,
-        b = bocca || C.m || 'ride';
+        b = bocca || C.m || 'ride',
+        g = bocca && SVEGLIO.includes(bocca) ? {} : SGUARDI[C.e] || {},
+        uno = (i, X) => occhio(X, y, r, guarda, chiusi, C.p, g.l?.[i], g.b?.[i], g.o, i ? 1 : -1);
       return (
-        (d ? occhio(x - d, y, r, guarda, chiusi) : '') + occhio(x + d, y, r, guarda, chiusi) +
+        (d ? uno(0, x - d) : '') + uno(1, x + d) +
         (C.viso ? C.viso(b) : C.b ? `<g transform="translate(${C.b[0]} ${C.b[1]}) scale(${C.b[2]})">${BOCCHE[b]}</g>` : '') + (C.naso || '')
       );
     };
   // i cappelli che si possono scegliere: disegnati largo 100 e appoggiati in (0,0)
   const CAPPELLI = {
     corona: forma('M-52 4L-62 -64L-30 -30L0 -76L30 -30L62 -64L52 4Q0 -10 -52 4z', '#ffc51f') + tondo(0, -78, 9, '#ff3d2e', 7) + tondo(-63, -67, 8, '#ff3d2e', 7) + tondo(63, -67, 8, '#ff3d2e', 7),
-    festa: forma('M-48 6L4 -104L52 6Q2 22 -48 6z', '#ff5c93') + riga('M-30 -28L26 -44M-14 -62L14 -70', 11, '#fff') + forma('M-48 6L4 -104L52 6Q2 22 -48 6z', 'none') + tondo(4, -106, 15, '#ffc51f', 8),
-    cilindro: forma('M-44 -4L-50 -104Q0 -118 50 -104L44 -4z', '#3a2f8f') + piena('M-42 -20L-44 -44Q0 -34 44 -44L42 -20Q0 -10 -42 -20z', '#ff3d2e') + forma(ov(0, 0, 74, 14), '#3a2f8f'),
-    aureola: `<ellipse cx="0" cy="-34" rx="50" ry="15" fill="none" stroke="${I}" stroke-width="26"/><ellipse cx="0" cy="-34" rx="50" ry="15" fill="none" stroke="#ffd95c" stroke-width="10"/>`,
+    occhiali: { d: forma('M-66 -20L66 -20L62 4Q56 26 32 26Q10 24 6 -2L-6 -2Q-10 24 -32 26Q-56 26 -62 4z', I, 8) + riga('M-50 -8L-34 10M22 -8L38 10', 6, '#8f86c9') },
+    cravatta: forma('M36 -22L70 -34L92 34L66 74L48 40z', '#c81f2b', 9) + riga('M50 6L78 -6M60 34L86 18', 7, '#ffc51f') + forma('M-60 -10Q0 -38 60 -20L56 6Q0 -10 -56 14z', '#c81f2b', 9) + forma('M28 -30L58 -32L56 2L34 2z', '#e84a4a', 8),
+    paralume: forma('M-34 -96L34 -96L70 2Q0 22 -70 2z', '#ffd95c') + riga('M-18 -90L-34 2M18 -90L34 2', 6, '#e39a00') + riga('M-66 -4Q0 14 66 -4', 8, '#c81f2b') + forma('M-34 -96L34 -96L70 2Q0 22 -70 2z', 'none'),
+    ghiaccio: forma('M-58 2Q-74 -46 -20 -58L20 -58Q74 -46 58 2Q0 20 -58 2z', '#7cc4ea') + luce('M-44 -14Q-46 -36 -26 -42Q-18 -38 -26 -30Q-34 -26 -34 -12Q-40 -6 -44 -14z') + forma('M-24 -58L24 -58L20 -78L-20 -78z', '#e8f3ff', 9),
     corna: [1, -1].map(k => `<g transform="scale(${k} 1)">${forma('M22 6Q26 -30 58 -40Q66 -60 60 -82Q92 -54 78 -14Q68 8 54 14z', '#ff3d2e')}</g>`).join(''),
-    fiocco: forma('M0 -14Q-34 -54 -62 -44Q-72 -14 -58 14Q-32 18 0 -14z', '#ff5c93') + forma('M0 -14Q34 -54 62 -44Q72 -14 58 14Q32 18 0 -14z', '#ff5c93') + tondo(0, -14, 15, '#ff8db4', 9),
+  };
+  const occhiali = (C, h) => {
+    if (!CAPPELLI[h]?.d) return '';
+    const [x, y, r, d] = C.o;
+    return `<g transform="translate(${x} ${y}) scale(${(Math.max(60, d + r) / 56).toFixed(2)})">${CAPPELLI[h].d}</g>`;
   };
   const testa = (C, h) => {
     const c = CAPPELLI[h];
     if (!c) return C.capo?.() || '';
     const [x, y, w] = C.t;
+    // gli occhiali vanno sugli occhi, il resto sulla testa (e quello che ha già in testa resta)
+    if (c.d) return C.capo?.() || '';
     return `<g transform="translate(${x} ${y}) scale(${Math.max(0.8, w / 100)})">${c}</g>`;
   };
 
@@ -417,6 +518,8 @@ const Personaggi = (() => {
     pugno = fuse([ov(0, 0, 30, 27)], '#fffaf0', 8) + riga('M-10 -20L-9 -4M8 -21L8 -5', 6),
     scarpa = forma('M-20 -6Q-22 -36 4 -36Q22 -34 28 -20Q58 -20 60 0Q60 6 52 6L-14 6Q-22 6 -20 -6z', S, 9) + riga('M-18 -4L58 -4', 6),
     zampa = forma('M-14 -12L10 -12Q48 -14 62 8Q30 14 -18 8z', '#ff8a1c', 9);
+  // il boccale nella mano destra, dietro alle dita
+  const boccale = riga('M30 -58Q66 -62 62 -26Q58 2 28 -4', 18) + riga('M30 -58Q66 -62 62 -26Q58 2 28 -4', 7, '#e8f3ff') + forma('M-36 -78L34 -78L30 22L-32 22z', '#ffb81f', 8) + fuse([ov(-24, -82, 18, 14), ov(2, -88, 20, 16), ov(26, -82, 16, 13)], '#fffaf0', 7);
   // le pose: dove vanno le mani (sinistra e destra), quanto si piega il braccio, quanto gira il guanto, che faccia fa
   const POSE = {
     fermo: { m: [[-176, -120], [176, -120]], p: [26, -26], g: [-150, 150] },
@@ -426,6 +529,7 @@ const Personaggi = (() => {
     paura: { m: [[-92, -190], [92, -190]], p: [70, -70], g: [-20, 20], bocca: 'ansia' },
     triste: { m: [[-150, -64], [150, -64]], p: [14, -14], g: [-170, 170], bocca: 'boh', guarda: [0, 1] },
     indica: { m: [[-250, -230], [150, -120]], p: [-14, -60], g: [-80, 150] },
+    brinda: { m: [[-122, -130], [186, -330]], p: [90, 40], g: [-130, 8], tiene: 'boccale', bocca: 'ride' },
     fianchi: { m: [[-122, -130], [122, -130]], p: [90, -90], g: [-130, 130] },
   };
   // la figura intera, come stringa SVG. tipo: numero o nome; o: { posa, bocca, guarda, chiusi, cappello }
@@ -447,15 +551,15 @@ const Personaggi = (() => {
       braccia = sp
         .map((a, i) => {
           const d = curva(a, A.m[i], A.p[i]);
-          return `<g class="br${i}" style="transform-origin:${a[0]}px ${a[1]}px">${C.ala ? riga(d, 56) + riga(d, 36, '#fffaf0') : `${riga(d, 20)}<g transform="translate(${A.m[i]}) rotate(${A.g[i]}) scale(${i ? 1.25 : -1.25} 1.25)">${A.pugni ? pugno : guanto}</g>`}</g>`;
+          return `<g class="br${i}" style="transform-origin:${a[0]}px ${a[1]}px">${C.ala ? riga(d, 56) + riga(d, 36, '#fffaf0') : `${riga(d, 20)}<g transform="translate(${A.m[i]}) rotate(${A.g[i]}) scale(${i ? 1.25 : -1.25} 1.25)">${i && A.tiene ? boccale : ''}${A.pugni || (i && A.tiene) ? pugno : guanto}</g>`}</g>`;
         })
         .join('');
-    return `<ellipse cx="0" cy="4" rx="${150 - su}" ry="${20 - su / 6}" fill="${I}" opacity=".22"/><g class="figsu">${gambe}<g transform="translate(0 ${-su})">${C.g ? '<g class="aria">' : ''}<g class="corpo">${C.d(A.bocca || C.m || 'ride')}${testa(C, o.cappello)}${viso(C, A)}</g>${braccia}${C.g ? '</g>' : ''}</g></g>`;
+    return `<ellipse cx="0" cy="4" rx="${150 - su}" ry="${20 - su / 6}" fill="${I}" opacity=".22"/><g class="figsu">${gambe}<g transform="translate(0 ${-su})">${C.g ? '<g class="aria">' : ''}<g class="corpo">${C.d(A.bocca || C.m || 'ride')}${testa(C, o.cappello)}${viso(C, A)}${occhiali(C, o.cappello)}</g>${braccia}${C.g ? '</g>' : ''}</g></g>`;
   };
   // solo il busto, per i bolli: c è il centro e la misura dell'inquadratura
   const busto = (tipo, h) => {
     const C = CORPI[NOMI[tipo % NOMI.length]];
-    return C.d(C.m || 'ride') + testa(C, h) + viso(C, {});
+    return C.d(C.m || 'ride') + testa(C, h) + viso(C, {}) + occhiali(C, h);
   };
   const quadro = tipo => CORPI[NOMI[tipo % NOMI.length]].c || [0, -218, 1];
   return { NOMI, CORPI, CAPPELLI, POSE, BOCCHE, intero, busto, quadro, forma, riga, piena, tondo, ov, fuse, curva, I, guanto };

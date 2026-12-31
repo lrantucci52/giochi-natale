@@ -1,5 +1,5 @@
-/* Chi gioca, in piedi sul prato in fondo alla pagina (Folla.ritti in js/tv/folla.js). E La bomba, che ci vola sopra. */
-/* la collina prende il posto dei puntini */
+/* Chi gioca, in piedi sulla pista in fondo alla pagina (Folla.ritti in js/tv/folla.js). E La bomba, che ci vola sopra. */
+/* la pista prende il posto dei puntini */
 body.prateria::after {
   display: none;
 }
@@ -7,24 +7,17 @@ body.prateria::after {
   content: "";
   position: fixed;
   z-index: -1;
-  right: -14vw;
-  bottom: -40vh;
-  left: -14vw;
-  height: calc(40vh + 3.2rem + var(--fw) * 0.85);
-  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
-  background: #8fd12f;
-  box-shadow:
-    0 0 0 0.3rem var(--ink),
-    inset 0 1rem 0 #b4ea58;
+  right: -30vw;
+  top: calc(100vh - 3.2rem - var(--fw) * 0.75);
+  left: -30vw;
+  height: 90vh;
+  background: repeating-conic-gradient(#3b2e85 0 25%, #2a1f63 0 50%) 50% 0 / 11rem 11rem;
+  box-shadow: 0 0 0 0.3rem var(--ink), inset 0 0.7rem 0 #6a58c8;
+  transform: perspective(46rem) rotateX(58deg);
+  transform-origin: 50% 0;
 }
 .ritti.file2::before {
-  height: calc(40vh + 4.4rem + var(--fw) * 1.9);
-}
-[data-theme="dark"] .ritti::before {
-  background: #1f6b3a;
-  box-shadow:
-    0 0 0 0.3rem var(--ink),
-    inset 0 1rem 0 #2c8a4d;
+  top: calc(100vh - 4.4rem - var(--fw) * 1.8);
 }
 .prateria main {
   padding-bottom: 1.6rem;

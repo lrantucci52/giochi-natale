@@ -5,14 +5,21 @@ const Avatar = (() => {
     COLORI = ['rosso', 'arancione', 'giallo', 'verde chiaro', 'verde', 'turchese', 'celeste', 'blu', 'viola', 'fucsia', 'rosa', 'panna'];
   // otto per gruppo, nell'ordine di Personaggi.NOMI
   const GRUPPI = [
-    ['Animali', ['oca', 'gatto', 'cane', 'panda', 'rana', 'polpo', 'squalo', 'coniglio']],
-    ['Giochi', ['dado', 're di cuori', 'pallina del 90', 'cavallo degli scacchi', 'pedone', 'bersaglio', 'domino', 'joypad']],
-    ['Cibo', ['pizza', 'hamburger', 'ciambella', 'avocado', 'birra', 'gelato', 'patatine', 'uovo']],
-    ['Strani', ['palla da discoteca', 'vinile', 'radio', 'fantasma', 'robot', 'alieno', 'cactus', 'trofeo']],
+    ['Animali', ['oca', 'gatto', 'cane', 'panda', 'rana', 'polpo', 'squalo', 'toro']],
+    ['Giochi', ['dado', 're di cuori', 'fiche', 'cavallo degli scacchi', 'pedone', 'bersaglio', 'domino', 'joypad']],
+    ['Al bar', ['pizza', 'hamburger', 'peperoncino', 'avocado', 'birra', 'cocktail', 'patatine', 'uovo']],
+    ['Strani', ['palla da discoteca', 'vinile', 'radio', 'fantasma', 'teschio', 'alieno', 'cactus', 'diavolo']],
   ];
   const QUANTI = 8,
     NOMI = GRUPPI.flatMap(x => x[1]);
-  const CAPPELLI = Object.keys(Personaggi.CAPPELLI).map(k => [k === 'festa' ? 'cappellino' : k, k]);
+  const CAPPELLI = [
+    ['corona', 'corona'],
+    ['occhiali da sole', 'occhiali'],
+    ['cravatta in testa', 'cravatta'],
+    ['paralume', 'paralume'],
+    ['borsa del ghiaccio', 'ghiaccio'],
+    ['corna', 'corna'],
+  ];
   const intero = (v, n) => Number.isInteger(v) && v >= 0 && v < n;
   const ok = a =>
     Array.isArray(a) &&
@@ -56,7 +63,10 @@ const Avatar = (() => {
   // la figura intera, in piedi: o come in Personaggi.intero
   const figura = ([i, c, h], o = {}, classe = '') =>
     `<svg class="fig ${classe}" viewBox="-250 -640 500 670" aria-hidden="true" style="--s:${SFONDI[c]}">${Personaggi.intero(i, { ...o, cappello: CAPPELLI[h]?.[1] })}</svg>`;
-  const cappello = h => `<svg viewBox="-84 -128 168 156" aria-hidden="true">${Personaggi.CAPPELLI[CAPPELLI[h][1]]}</svg>`;
+  const cappello = h => {
+    const c = Personaggi.CAPPELLI[CAPPELLI[h][1]];
+    return `<svg viewBox="-96 -112 192 190" aria-hidden="true">${c.d ? `<g transform="scale(1.35)">${c.d}</g>` : c}</svg>`;
+  };
   const gruppo = i => Math.floor(i / QUANTI);
   return { SFONDI, COLORI, GRUPPI, QUANTI, CAPPELLI, NOMI, ok, caso, svg, figura, cappello, gruppo };
 })();
