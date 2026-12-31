@@ -110,7 +110,6 @@ const render = (from, leggero) => {
 // mentre si vota le risposte possono essere lunghe: se la pagina è più alta della TV si stringe un passo alla volta
 // (foto e nomi più piccoli, via le barre, nomi ancora più piccoli, solo le facce), così «Chiudi il voto» resta sempre in vista
 const entraTutto = (R, leggero) => {
-  app.classList.remove('fitto');
   if (S.view !== 'game' || !R || innerWidth < 1000) return;
   const alta = () => {
     Spazi.metti(); // sui browser vecchi: se no si misura una pagina più bassa di quella che si vedrà
@@ -139,6 +138,7 @@ const ridisegna = (from, leggero) => {
   const tinta = S.view === 'game' ? tintaDi(R) : Tinte.CASA;
   document.documentElement.style.setProperty('--g', tinta);
   Tinte.vesti(tinta, S.tema === 'light');
+  // la platea si toglie e si rimette dopo aver misurato la pagina: Platea.metti
   document.body.className = `${{ game: 'gioco partita', entra: 'gioco', home: 'inizio' }[S.view] || ''} ${ambiente}`;
   const nav = [
     ['home', 'Giochi', 'dices'],
@@ -164,7 +164,7 @@ const ridisegna = (from, leggero) => {
   metti($('#top'), topView(), leggero);
   msgPosto();
   metti($('#occhio'), occhioView(), leggero);
-  entraTutto(R, leggero);
+  if (!Platea.metti(R, leggero)) entraTutto(R, leggero);
   const ferma = pausaView();
   $('#inpausa').hidden = !ferma;
   metti($('#inpausa'), ferma, leggero);

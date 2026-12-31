@@ -142,7 +142,8 @@
   padding: 0.18rem;
   border-radius: 2rem;
   background: var(--h);
-  color: #fff;
+  box-shadow: 0 0 0 0.14rem var(--ink);
+  color: #1d1545;
   font-size: 0.95rem;
   font-weight: 700;
   white-space: nowrap;
@@ -217,7 +218,8 @@
   align-items: center;
   gap: 0.5rem;
   background: var(--h);
-  color: #fff;
+  box-shadow: 0 0 0 0.16rem var(--ink);
+  color: #1d1545;
   font-weight: 700;
   border-radius: 2rem;
   padding: 0.4rem 1rem;

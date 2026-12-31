@@ -53,8 +53,7 @@
 .unogiro.anti svg {
   transform: translate(-50%, -50%) scaleX(-1);
 }
-.panno-uno,
-.panno.attorno {
+.panno-uno {
   --feltro: #3a2f8f;
 }
 .chi .cifre {

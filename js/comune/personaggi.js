@@ -520,6 +520,8 @@ const Personaggi = (() => {
     zampa = forma('M-14 -12L10 -12Q48 -14 62 8Q30 14 -18 8z', '#ff8a1c', 9);
   // il boccale nella mano destra, dietro alle dita
   const boccale = riga('M30 -58Q66 -62 62 -26Q58 2 28 -4', 18) + riga('M30 -58Q66 -62 62 -26Q58 2 28 -4', 7, '#e8f3ff') + forma('M-36 -78L34 -78L30 22L-32 22z', '#ffb81f', 8) + fuse([ov(-24, -82, 18, 14), ov(2, -88, 20, 16), ov(26, -82, 16, 13)], '#fffaf0', 7);
+  // il telefono tenuto con due mani: si vede il dietro
+  const telefono = forma('M-34 -186L34 -186Q46 -186 46 -174L46 -66Q46 -54 34 -54L-34 -54Q-46 -54 -46 -66L-46 -174Q-46 -186 -34 -186z', '#4a3fa0', 9) + tondo(-26, -166, 8, '#8f86c9', 5);
   // le pose: dove vanno le mani (sinistra e destra), quanto si piega il braccio, quanto gira il guanto, che faccia fa
   const POSE = {
     fermo: { m: [[-176, -120], [176, -120]], p: [26, -26], g: [-150, 150] },
@@ -530,6 +532,7 @@ const Personaggi = (() => {
     triste: { m: [[-150, -64], [150, -64]], p: [14, -14], g: [-170, 170], bocca: 'boh', guarda: [0, 1] },
     indica: { m: [[-250, -230], [150, -120]], p: [-14, -60], g: [-80, 150] },
     brinda: { m: [[-122, -130], [186, -330]], p: [90, 40], g: [-130, 8], tiene: 'boccale', bocca: 'ride' },
+    scrive: { m: [[-50, -116], [50, -116]], p: [56, -56], g: [-20, 20], pugni: 1, davanti: 1, guarda: [0, 1] },
     fianchi: { m: [[-122, -130], [122, -130]], p: [90, -90], g: [-130, 130] },
   };
   // la figura intera, come stringa SVG. tipo: numero o nome; o: { posa, bocca, guarda, chiusi, cappello }
@@ -554,7 +557,7 @@ const Personaggi = (() => {
           return `<g class="br${i}" style="transform-origin:${a[0]}px ${a[1]}px">${C.ala ? riga(d, 56) + riga(d, 36, '#fffaf0') : `${riga(d, 20)}<g transform="translate(${A.m[i]}) rotate(${A.g[i]}) scale(${i ? 1.25 : -1.25} 1.25)">${i && A.tiene ? boccale : ''}${A.pugni || (i && A.tiene) ? pugno : guanto}</g>`}</g>`;
         })
         .join('');
-    return `<ellipse cx="0" cy="4" rx="${150 - su}" ry="${20 - su / 6}" fill="${I}" opacity=".22"/><g class="figsu">${gambe}<g transform="translate(0 ${-su})">${C.g ? '<g class="aria">' : ''}<g class="corpo">${C.d(A.bocca || C.m || 'ride')}${testa(C, o.cappello)}${viso(C, A)}${occhiali(C, o.cappello)}</g>${braccia}${C.g ? '</g>' : ''}</g></g>`;
+    return `<ellipse cx="0" cy="4" rx="${150 - su}" ry="${20 - su / 6}" fill="${I}" opacity=".22"/><g class="figsu">${gambe}<g transform="translate(0 ${-su})">${C.g ? '<g class="aria">' : ''}<g class="corpo">${C.d(A.bocca || C.m || 'ride')}${testa(C, o.cappello)}${viso(C, A)}${occhiali(C, o.cappello)}</g>${A.davanti ? telefono : ''}${braccia}${C.g ? '</g>' : ''}</g></g>`;
   };
   // solo il busto, per i bolli: c è il centro e la misura dell'inquadratura
   const busto = (tipo, h) => {

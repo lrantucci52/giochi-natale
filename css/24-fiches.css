@@ -81,6 +81,21 @@
 .chi.banco {
   padding: 0.5rem 1.1rem;
 }
+.banco .fg {
+  position: absolute;
+  bottom: 88%;
+  left: 50%;
+  --fw: 6.6rem;
+  width: var(--fw);
+  margin-left: calc(var(--fw) / -2);
+}
+/* con le fiches: il volto esce dalla targhetta */
+.pokchi .av,
+.bjchi .av {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -0.9rem 0 -0.7rem -0.5rem;
+}
 .chi.stretta {
   flex-direction: column;
   gap: 0;

@@ -373,7 +373,7 @@ const unoScena = (R, t) => {
     // su un telefono in verticale, tra i due ai lati ci stanno solo il mazzo e gli scarti: di loro resta il numero di carte
     stretto = t.w < 420 && t.w < t.h && n < 5,
     ch = Math.min(t.h * (n > 6 ? 0.21 : 0.22), t.w * (t.w < 420 && !stretto ? 0.125 : 0.17)),
-    piedi = t.w < 420 ? 2.6 : n > 8 ? 4.1 : n > 6 ? 5 : 5.2,
+    piedi = piediT(t, n),
     c = ch * Mazzo.FORMA.u,
     sm = n > 6 ? 0.52 : 0.62,
     cx = t.w / 2,

@@ -205,22 +205,34 @@ const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5, piedi =
 // chi è seduto: il personaggio in piedi, che guarda il centro, e il cartellino col nome. o come in Personaggi.intero
 const chiSiede = (id, q, dopo = '', o = {}) =>
   `<span class="chi piedi"><span class="fg">${P(id)?.av ? Avatar.figura(P(id).av, { guarda: [q.nx, q.ny], ...o }) : av(id)}</span><span class="nastro"><b>${N(id)}</b>${dopo}</span></span>`;
+// quanto è larga la figura di chi è seduto, in rem, e il pezzo da mettere al posto i. o la posa, dopo quello che sta accanto al nome
+const piediT = (t, n) => (t.w < 420 ? 2.6 : n > 8 ? 4.1 : n > 6 ? 5 : 5.2);
+const inSedia = (R, n, i, q, { tocca, prende, k = '', dopo, o } = {}) => ({
+  id: 's' + i,
+  x: q.px,
+  y: q.py,
+  k: `sedia s${n > 8 ? 3 : n > 6 ? 2 : 1} ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${prende ? 'prende' : ''} ${k}`,
+  h: chiSiede(R.po[i], q, dopo, o || (prende ? { posa: 'esulta', bocca: 'ride' } : { posa: tocca ? 'indica' : 'fermo' })),
+  z: 60,
+});
 // fine di una mano: ogni lato mette in fila le carte che valgono (val), dalla più preziosa, e i punti di R.punti salgono
 const filePunti = (R, t, c, ch, val) => {
   const n = lati(R),
-    alta = t.h / n,
+    // il tavolo con le persone intorno è più piccolo, con gli angoli tondi
+    tondo = !!G[R.g].posti,
+    alta = (t.h - (tondo ? 8 * t.rem : 0)) / n,
     s = Math.min(0.92, (alta * 0.62) / ch),
     carte = [],
     pezzi = [];
   for (let l = 0; l < n; l++) {
     const L = [...R.prese[l]].filter(val).sort((a, b) => val(b) - val(a) || a - b),
-      y = (t.h * (l + 0.5)) / n,
-      sx = t.rem * 17.4,
-      dx = t.w - sx - t.rem * 1.5 - c * s,
+      y = (tondo ? 4.5 * t.rem : 0) + alta * (l + 0.5),
+      sx = t.rem * (tondo ? 20.4 : 17.4),
+      dx = t.w - sx - t.rem * (tondo ? 5.2 : 1.5) - c * s,
       passo = Math.min(c * s * 0.78, dx / Math.max(1, L.length - 1));
     pezzi.push({
       id: 'l' + l,
-      x: t.rem * 1.8,
+      x: t.rem * (tondo ? 5 : 1.8),
       y,
       k: `conto ${R.p === 'dopo' && [R.vinta].flat().includes(l) ? 'su' : ''}`,
       h: `<span><span class="facce">${delLato(R, l).map(av).join('')}</span><b>${esc(chiLato(R, l))}</b></span><strong class="cifre" data-conta="${R.punti[l]}">${R.punti[l]}</strong>`,

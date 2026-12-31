@@ -304,19 +304,10 @@ const treScena = (R, t) => {
     apre = !R.mosse,
     daMazzo = n === 2 ? { x: mx, y: cy, r: 0, s: 0.86, giu: 1 } : { x: cx, y: cy, r: 0, s: 0.86, giu: 1 },
     S0 = Array.from({ length: n }, (_, i) =>
-      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length), stretta: n === 2 ? 0.42 : 0.27 }),
+      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length), stretta: n === 2 ? 0.42 : 0.27, piedi: piediT(t, n) }),
     );
   S0.forEach((q, i) => {
-    const id = R.po[i],
-      tocca = R.p !== 'presa' && R.t === i;
-    pezzi.push({
-      id: 's' + i,
-      x: q.px,
-      y: q.py,
-      k: `sedia ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${R.p === 'presa' && R.ult[0] === i ? 'prende' : ''}`,
-      h: `<span class="chi">${av(id)}<b>${N(id)}</b></span>`,
-      z: 60,
-    });
+    pezzi.push(inSedia(R, n, i, q, { tocca: R.p !== 'presa' && R.t === i, prende: R.p === 'presa' && R.ult[0] === i }));
     R.mani[i].forEach((x, j) => {
       // la carta appena pescata si fa vedere a tutti, finché non si gioca
       const nuova = R.nuova?.[i] === x,
@@ -746,6 +737,7 @@ G.tressette = {
     treMano(R);
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, treLato(R))),
+  posti: 1, // chi gioca sta in piedi intorno al tavolo
   scena: treScena,
   dopo: R => {
     Panno.monta(R);

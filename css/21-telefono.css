@@ -586,9 +586,7 @@ main.c > .reaz:last-child {
   padding: 9px 9px 14px;
   border-radius: 12px;
   background: linear-gradient(#fffaf0, #f3e7d0);
-  box-shadow:
-    inset 0 -5px 0 #cdb48a,
-    0 10px 20px #00000040;
+  box-shadow: 0 0 0 3px var(--ink), 0 7px 0 var(--ink);
 }
 .cartella span {
   display: grid;
@@ -965,8 +963,8 @@ h1.dom {
 }
 .o.q4 button:not(.btn) {
   background: var(--h);
-  box-shadow: inset 0 -5px 0 #00000038;
-  color: #fff;
+  box-shadow: 0 0 0 3px var(--ink), 0 7px 0 var(--ink);
+  color: #1d1545;
   min-height: 78px;
   min-height: max(74px, min(11.5vh, 104px));
   padding-bottom: 16px;
@@ -1004,10 +1002,7 @@ h1.dom {
 }
 .o.q4 .mia:not(.btn),
 .o.q4 .giusta:not(.btn) {
-  box-shadow:
-    inset 0 -5px 0 #00000038,
-    0 0 0 3px var(--bg),
-    0 0 0 6px var(--tx);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px #fffaf0, 0 0 0 10px var(--ink);
 }
 .o.q4 button.sbagliata {
   opacity: 0.55;
@@ -1150,11 +1145,8 @@ main.dis {
 .frase {
   padding: 18px;
   border-radius: 16px;
-  background: linear-gradient(168deg, #2b2a2e, #141316 62%);
-  box-shadow:
-    inset 0 1px 0 #ffffff2e,
-    inset 0 -6px 0 #050506,
-    0 10px 22px #00000047;
+  background: #1d1545;
+  box-shadow: 0 0 0 3px #fffaf0, 0 0 0 6px var(--ink), 0 10px 0 var(--ink);
   color: #fff;
   font-size: 21px;
   font-weight: 600;
@@ -1188,10 +1180,8 @@ main.dis {
   min-height: 74px;
   padding: 10px 12px 15px;
   border-radius: 12px;
-  background: #fffdf9;
-  box-shadow:
-    inset 0 -4px 0 #ddd2c4,
-    0 4px 10px #0000002e;
+  background: #fffaf0;
+  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 var(--ink);
   --mu: #6a5b55;
   color: #17130d;
   font-size: 15.5px;
@@ -2276,12 +2266,13 @@ main.largo {
   display: grid;
   place-items: center;
   padding: 0;
-  background: #4a4fe0;
-  color: #fff;
+  background: #3148e8;
+  box-shadow: 0 0 0 2px var(--ink), 0 5px 0 var(--ink);
+  color: #ffd84d;
   font-style: normal;
+  font-family: var(--titoli);
   font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   transition: transform 0.12s;
 }

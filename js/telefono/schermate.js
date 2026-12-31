@@ -545,7 +545,7 @@ const V = {
         el(
           'button',
           {
-            style: `--h:${(s.vf ? ['#1f7a35', '#c42b30'] : ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1'])[k]}`,
+            style: `--h:${(s.vf ? ['#3fc46a', '#ff6a58'] : ['#ff6a58', '#4db8ff', '#ffc51f', '#3fc46a', '#b48aff'])[k]}`,
             class:
               s.giu === k
                 ? 'giusta'

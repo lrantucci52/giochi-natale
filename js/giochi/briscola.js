@@ -134,7 +134,7 @@ const briContati = R => {
 /* il tavolo */
 const briScena = (R, t) => {
   const n = R.po.length,
-    ch = Math.min(t.h * 0.235, t.w * 0.2),
+    ch = Math.min(t.h * 0.22, t.w * 0.2),
     c = ch * Mazzo.FORMA[mazzoIt()],
     sm = n > 4 ? 0.62 : 0.7, // le carte in mano sono più piccole di quelle giocate
     cx = t.w / 2,
@@ -148,19 +148,10 @@ const briScena = (R, t) => {
     apre = R.mosse === 0,
     daMazzo = { x: mx, y: my, r: 0, s: 0.86, giu: 1 },
     S0 = Array.from({ length: n }, (_, i) =>
-      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length) }),
+      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length), piedi: piediT(t, n) }),
     );
   S0.forEach((q, i) => {
-    const id = R.po[i],
-      tocca = R.p === 'tira' && R.t === i;
-    pezzi.push({
-      id: 's' + i,
-      x: q.px,
-      y: q.py,
-      k: `sedia ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${R.p === 'presa' && R.ult[0] === i ? 'prende' : ''}`,
-      h: `<span class="chi">${av(id)}<b>${N(id)}</b></span>`,
-      z: 60,
-    });
+    pezzi.push(inSedia(R, n, i, q, { tocca: R.p === 'tira' && R.t === i, prende: R.p === 'presa' && R.ult[0] === i }));
     R.mani[i].forEach((x, j) => {
       const nuova = R.pesca?.indexOf(x) ?? -1;
       carte.push({
@@ -421,6 +412,7 @@ G.briscola = {
     briMano(R);
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, briLato(R))),
+  posti: 1, // chi gioca sta in piedi intorno al tavolo
   scena: briScena,
   dopo: R => {
     Panno.monta(R);

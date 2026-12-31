@@ -7,7 +7,7 @@ const OCA_FISSO = {
   30: { oca: [5, 14, 22], taxi: [6], after: [12], fila: [17], auto: [21], posto: [26], ex: [28], arrivo: [30] },
 };
 const OCA_VA = { 50: { taxi: 12, auto: 30, ex: 0 }, 30: { taxi: 10, auto: 16, ex: 0 } };
-const OCA_COLORI = ['#e8483f', '#0a84ff', '#30b158', '#f4f4f6', '#bf5af2', '#ff8a1f', '#22b8c4', '#ff5fa2', '#ffe14d', '#8a5a34'];
+const OCA_COLORI = ['#ff6a58', '#4db8ff', '#3fc46a', '#fffaf0', '#b48aff', '#ff9636', '#2ecbc0', '#ff7fb8', '#ffe14d', '#c08a5a'];
 const OCA_PERSONE = 10; // oltre, un’oca a testa sarebbe troppo lunga
 const ocaTesta = () => here().length <= OCA_PERSONE && (S.oca.p || (here().length < 7 ? 'uno' : 'sq')) === 'uno';
 const ocaMinuti = () => {

@@ -50,22 +50,23 @@ if (leggera) Leggera.mostra('leggera');
 if (senzaVetro) Leggera.mostra();
 const calm = leggera || matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORI = ['#e8483f', '#d96b00', '#b8860b', '#2f9e4f', '#0f8f8c', '#0a7fd6', '#5856d6', '#a03fc4', '#d13a78', '#7a6a58'];
+// le squadre: colori pieni, chiari quanto basta per scriverci sopra in blu notte
 const COL = [
-    '#0a84ff',
-    '#ff453a',
-    '#30b158',
-    '#bf5af2',
-    '#ff9f0a',
-    '#14a3a0',
-    '#e0558f',
-    '#8a7a2f',
-    '#5e5ce6',
-    '#a2684a',
-    '#5a8f3c',
-    '#c93a5e',
-    '#4a86a8',
-    '#9a6fd0',
-    '#7d7d86',
+    '#4db8ff',
+    '#ff6a58',
+    '#3fc46a',
+    '#b48aff',
+    '#ffc51f',
+    '#2ecbc0',
+    '#ff7fb8',
+    '#a8d630',
+    '#ff9636',
+    '#d9a066',
+    '#8fdcb0',
+    '#ff9d9d',
+    '#7fb4d6',
+    '#d79bff',
+    '#c9c3d6',
   ],
   TN = [
     'Procioni',

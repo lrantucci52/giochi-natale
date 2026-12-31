@@ -39,11 +39,13 @@ const TAVOLE =
   '.casella,.lista .sm,.quiz button,.provini button,.risp button,.mari button,.tris button,.ovv-tab button,.rafcat button,.lettast button,.tvl button';
 const soloSuo = html => {
   const t = turno();
+  Platea.turno = null;
   if (!t.mio.size) return html;
   const q = document.createElement('template'),
     chi = new Set(),
     R = S.R;
   q.innerHTML = html;
+  Platea.turno = chi;
   const suoi = [...q.content.querySelectorAll('[data-a]')].filter(e => {
     const L = turnoDi(t, e.dataset.a, e.dataset.v);
     L?.forEach(i => chi.add(i));

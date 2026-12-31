@@ -50,7 +50,8 @@ body {
   line-height: 1.05;
   color: var(--titC);
   text-shadow: var(--titS);
-  margin-right: auto;
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 .top h1.muto {
   visibility: hidden;

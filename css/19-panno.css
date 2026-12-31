@@ -16,6 +16,23 @@
   position: relative;
   --feltro: #1b9a56;
 }
+/* il panno prende un colore che stacca da quello della stanza */
+.panno-briscola,
+.panno-blackjack {
+  --feltro: #3a2f8f;
+}
+.panno-scopa {
+  --feltro: #12806f;
+}
+.panno-scopone {
+  --feltro: #2452b8;
+}
+.panno-tressette {
+  --feltro: #a3283f;
+}
+.panno-burraco {
+  --feltro: #1b9a56;
+}
 /* il tavolo: bordo di legno e panno, a tinte piatte col contorno. Con le persone in piedi intorno (attorno) è più piccolo */
 .panno::before {
   content: "";

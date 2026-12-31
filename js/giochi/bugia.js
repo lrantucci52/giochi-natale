@@ -152,7 +152,7 @@ const bugScena = (R, t) => {
     giro = [...vivi.filter(j => j >= R.t), ...vivi.filter(j => j < R.t)];
   R.po.forEach((_, i) => {
     const H = R.mani[i],
-      q = sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, H.length), orario: 1, stretta: 0.42 }),
+      q = sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, H.length), orario: 1, stretta: 0.42, piedi: piediT(t, n) }),
       tocca = R.p === 'tira' ? R.t === i : pena ? R.pen.some(x => x.k === i && !x.ok) : svela ? R.sv.da === i : false;
     pezzi.push({ ...bugNome(R, i, q, tocca && R.s !== 'fine', t.w < 420 && n > 5), o: folla && t.w < 420 ? 0 : 1 });
     if (R.s === 'fine') return;
@@ -414,6 +414,7 @@ G.bugia = {
     bugMano(R, R.primo);
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, bugLatoV(R), 'bugbar')),
+  posti: 1, // chi gioca sta in piedi intorno al tavolo
   scena: bugScena,
   tavola: (R, id) =>
     R.s !== 'gioco'

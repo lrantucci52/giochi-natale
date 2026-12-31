@@ -47,7 +47,7 @@ const cast = roles => {
   const R = S.R,
     c = R.cam;
   return c == null
-    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div>${av(R.ps[i])}<p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p><button class="btn sm" data-a="cambia" data-v="${i}" aria-label="Cambia ${N(R.ps[i])}">Cambia</button></div>`).join('')}</div>`
+    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div><span class="chifa">${inPiedi(R.ps[i], i ? 'fianchi' : 'indica', i)}</span><p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p><button class="btn sm" data-a="cambia" data-v="${i}" aria-label="Cambia ${N(R.ps[i])}">Cambia</button></div>`).join('')}</div>`
     : `<div class="cambia"><p class="mid"><b>${roles[c]}</b>: chi mettete al posto di ${N(R.ps[c])}?</p>${pick(cambiabili(R, c), 'scambia', [])}${row(btn('swap', ico('dices') + 'A caso', 'sm', c), btn('cambia', 'Lascia così', 'sm'))}</div>`;
 };
 // le parole uscite nel turno (Taboo, L’intesa vincente): { i, e: esito }. Si toccano per correggere: esiti { chiave: [testo, icona] }

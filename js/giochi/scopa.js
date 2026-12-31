@@ -324,7 +324,7 @@ const scoScena = (R, t) => {
   const n = R.po.length,
     ch = Math.min(t.h * 0.215, t.w * 0.165),
     c = ch * Mazzo.FORMA[mazzoIt()],
-    sm = n > 4 ? 0.56 : 0.62,
+    sm = n > 4 ? 0.52 : n > 3 ? 0.46 : 0.62, // in quattro contano le carte in tavola: quelle in mano sono coperte
     cx = t.w / 2,
     cy = t.h / 2,
     carte = [],
@@ -345,20 +345,12 @@ const scoScena = (R, t) => {
     gi = R.p === 'presa' ? R.gi : null,
     tanti = scoTanti(R),
     S0 = Array.from({ length: n }, (_, i) =>
-      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length), stretta: tanti > 3 ? 0.27 : 0.5 }),
+      sedia(t, n, i, { alta: ch * sm, larga: c * sm, carte: Math.max(1, R.mani[i].length), stretta: tanti > 3 ? 0.27 : 0.5, piedi: piediT(t, n) }),
     );
   S0.forEach((q, i) => {
-    const id = R.po[i],
-      tocca = R.p === 'tira' && R.t === i,
+    const tocca = R.p === 'tira' && R.t === i,
       prende = gi?.k === i || (R.p === 'resto' && R.ult === i);
-    pezzi.push({
-      id: 's' + i,
-      x: q.px,
-      y: q.py,
-      k: `sedia ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${prende ? 'prende' : ''}`,
-      h: `<span class="chi">${av(id)}<b>${N(id)}</b></span>`,
-      z: 60,
-    });
+    pezzi.push(inSedia(R, n, i, q, { tocca, prende }));
     R.mani[i].forEach((x, j) =>
       carte.push({ id: x, ...q.mano(j), s: sm, giu: 1, z: 10 + j, da: daMazzo, rit: R.nuove?.[x] ?? 0 }),
     );
@@ -374,7 +366,7 @@ const scoScena = (R, t) => {
     alta = t.w < t.h * 0.9,
     s = alta
       ? Math.min(1.4, (t.w * (n > 2 ? 0.55 : 0.66)) / (larghe * c * 1.1))
-      : Math.min(1, n === 2 ? 1 : libera / (larghe * c * 1.1)),
+      : Math.min(1, n === 2 ? 1 : libera / (larghe * c * 1.1), n > 3 ? (S0[0].mano(0).y - cy - (ch * sm) / 2 - 0.4 * t.rem) / (ch * 1.06) : 1), // tra chi sta sopra e chi sta sotto
     dove = x => {
       const [a, b] = SCO_POSTI[R.sl[x]];
       return [cx + (a - mezzo) * c * 1.1 * s, cy + (b - 0.5) * (alta && n > 2 ? t.h * 0.39 : ch * 1.06 * s)];
@@ -617,6 +609,7 @@ const scoGioco = {
     scoMano(R);
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, scoLato(R))),
+  posti: 1, // chi gioca sta in piedi intorno al tavolo
   scena: scoScena,
   dopo: R => Panno.monta(R),
   tel: (R, id) => prestito(R, id, i => scoTel(R, i)),

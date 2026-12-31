@@ -235,8 +235,8 @@ G.fake = {
             ris
               ? ''
               : `<div class="quattro verafalsa">${[
-                  ['check', 'Vera', '#1f7a35'],
-                  ['x', 'Fake', '#c42b30'],
+                  ['check', 'Vera', '#3fc46a'],
+                  ['x', 'Fake', '#ff6a58'],
                 ]
                   .map(([i, t, c]) => `<div style="--h:${c}">${ico(i)}<span>${t}</span></div>`)
                   .join('')}</div>`

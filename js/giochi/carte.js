@@ -129,7 +129,7 @@ G.carte = {
   sub: 'Riempi il buco con il peggio',
   cerca: 'cards against humanity frasi buchi black humor completare',
   ic: 'layers',
-  c: '#30343f',
+  c: '#c2185b',
   tv: 'Riempite il buco con la carta peggiore che avete.',
   telefoni: 1,
   squadre: 3,
