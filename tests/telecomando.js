@@ -107,7 +107,7 @@ const vai = async (p, sel) => {
     await att(300);
     T(m + '«Indietro» chiude il pannello', await J(() => !side && S.view === 'home'));
     // il gioco
-    await passi('Trivia', '#elenco .tile:nth-of-type(5)', 14);
+    await passi('Corsa dei cavalli', '#elenco .tile[data-v=cavalli]', 14); // un gioco che parte anche senza telefoni
     await p.keyboard.press('Enter');
     await att(400);
     await passi('via', '#app .stage .pri', 4);
