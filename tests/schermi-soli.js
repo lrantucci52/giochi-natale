@@ -249,7 +249,12 @@ const L = require('./lib'),
           })
           .catch(() => ['', '']);
         if (y[0]) dillo('TV', `${g} ${x.s}: ${y[0]}`);
-        if (y[1]) dillo('LARGO', `${y[1]} ${x.s}`);
+        // le carte che entrano passano fuori dallo schermo per un attimo (la pagina non scorre di lato): conta quello che ci resta
+        if (
+          y[1] &&
+          (await att(700), await f.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1).catch(() => 0))
+        )
+          dillo('LARGO', `${y[1]} ${x.s}`);
       }
       if (x.s !== 'prima' && !viste[x.s]) {
         viste[x.s] = 1;
