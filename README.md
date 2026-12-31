@@ -79,6 +79,7 @@ js/tv/                 la TV
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
 js/telefono/           il telefono (mano: le carte in mano; aiuto-carte: valori e regole in breve): base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
 lib/ font/ icone/      qrcode-generator, caratteri Inter (testi) e Archivo stretto (titoli), icona (con le licenze, anche delle figure di Lupus da game-icons.net)
+stili/                 tre prove di stile sullo stesso gioco (La bomba): cartone, film, manifesto. Stanno da sole, il sito non le usa: si aprono tv.html e tel.html, con ?t=7.6 ci si ferma a un istante
 tests/                 le prove
 ```
 
