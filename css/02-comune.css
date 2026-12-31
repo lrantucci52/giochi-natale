@@ -477,3 +477,10 @@ input[type="checkbox"]:not(.sw):checked {
 .segno.via {
   opacity: 0.3;
 }
+/* una frase con lettere che il carattere delle insegne non ha (js/comune/parole.js) */
+.big.forestiera,
+h1.dom.forestiera {
+  font-family: "Arial Black", "Segoe UI", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: 0;
+}

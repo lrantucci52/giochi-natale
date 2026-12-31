@@ -537,7 +537,7 @@ const V = {
     s.giu == null
       ? null
       : el('p', { class: `verd ${(s.vo ?? s.my === s.giu) ? 'si' : s.vo === 0 ? '' : 'no'}`, role: 'status' }, s.es),
-    el('h1', { class: 'dom', dir: 'auto' }, s.t),
+    el('h1', { class: `dom${forestiera(s.t)}`, dir: 'auto' }, s.t),
     el(
       'div',
       { class: `o q4 ${s.vf ? 'vf' : s.o.length < 4 ? 'lunghe' : ''}` },

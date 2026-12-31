@@ -130,7 +130,7 @@ G.lingua = {
     const d = linFrase(R),
       tot = triVotano().length,
       n = Object.keys(R.v).length,
-      testa = `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${['facile', 'media', 'difficile'][d.f - 1]}</p><p class="big l domanda" lang="${d.v}" dir="${d.d ? 'rtl' : 'ltr'}">${esc(linNome(R, d.t))}</p>`;
+      testa = `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${['facile', 'media', 'difficile'][d.f - 1]}</p><p class="big l domanda${forestiera(d.t)}" lang="${d.v}" dir="${d.d ? 'rtl' : 'ltr'}">${esc(linNome(R, d.t))}</p>`;
     if (R.s === 'trad')
       return `${testa}${mid(`${d.c}. Vuol dire:`, 'mu')}${card(esc(linNome(R, d.x)), '', 'l')}${mid('Qualcuno l’aveva indovinata?', 'mu')}${pick(here())}${row(btn('linA', R.q + 1 < R.L.length ? 'Avanti' : 'Chi ha vinto?', 'pri'), linAscolta(d))}`;
     const ris = R.s === 'ris';

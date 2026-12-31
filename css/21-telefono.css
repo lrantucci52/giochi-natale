@@ -1024,11 +1024,23 @@ h1.dom {
   font-weight: 800;
   line-height: 1.05;
 }
-.verd.si {
-  color: var(--gn);
+/* giusta o sbagliata: un bollo colorato, si legge su ogni sfondo */
+.verd.si,
+.verd.no {
+  justify-self: start;
+  align-self: start;
+  padding: 0.28em 0.65em 0.32em;
+  border-radius: 14px;
+  background: var(--gnf);
+  color: #fff;
+  font-size: 23px;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 3px) 0 var(--ink);
+  transform: rotate(-1.5deg);
 }
 .verd.no {
-  color: var(--ac);
+  background: #cf2c24;
 }
 /* Riconosci la fake news: due risposte grandi, oppure tre titoli da leggere; poi il link all’articolo */
 .vf {

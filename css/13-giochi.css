@@ -2231,9 +2231,9 @@ dialog .carta {
   top: 2.05rem;
   left: 2%;
   right: 2%;
-  height: 0.3rem;
+  height: 0.4rem;
   border-radius: 1rem;
-  background: var(--c3);
+  background: var(--ink);
 }
 .riganum > div {
   position: relative;
@@ -2261,11 +2261,14 @@ dialog .carta {
 }
 .riganum .si .av {
   box-shadow:
-    0 0 0 0.3rem var(--bg),
-    0 0 0 0.6rem var(--gn);
+    0 0 0 0.3rem #fffaf0,
+    0 0 0 0.6rem var(--gnf);
 }
 .riganum .si b {
-  color: var(--gn);
+  padding: 0 0.6rem;
+  border-radius: 99px;
+  background: var(--gnf);
+  color: #fff;
 }
 /* «Senza superare»: chi è andato oltre */
 .riganum .oltre,
@@ -2281,6 +2284,7 @@ dialog .carta {
   border-radius: 99px;
   background: var(--pri);
   color: var(--supri);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .vince .av {
   font-size: 3rem;

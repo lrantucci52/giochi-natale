@@ -446,6 +446,9 @@
   background: #ffc51f;
   color: var(--ink);
 }
+.puntate button[aria-pressed="true"] small {
+  color: inherit;
+}
 .puntate .quota {
   text-align: right;
 }

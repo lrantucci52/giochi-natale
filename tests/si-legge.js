@@ -10,13 +10,14 @@ module.exports = () => {
     r = new Set();
   document.querySelectorAll('body *').forEach(e => {
     if (e.ownerSVGElement || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    if (e.closest('#panno')) return; // sul tavolo da gioco lo sfondo è un altro foglio
     const s = getComputedStyle(e),
       q = e.getBoundingClientRect();
     if (!q.width || s.visibility === 'hidden' || s.textShadow !== 'none' || e.closest(':disabled')) return;
     for (let x = e; x; x = x.parentElement) {
       const f = getComputedStyle(x),
         b = num(f.backgroundColor);
-      if (+f.opacity < 0.95 || f.backgroundImage !== 'none') return;
+      if (+f.opacity < 0.95 || f.backgroundImage !== 'none' || getComputedStyle(x, '::before').position === 'absolute') return; // lo sfondo è un disegno
       if (b.length < 4 || b[3] > 0.95) {
         const [a, c] = [luce(num(s.color)), luce(b)].sort((m, n) => n - m),
           k = (a + 0.05) / (c + 0.05);

@@ -36,3 +36,5 @@ const largaParola = t =>
       .split(/\s+/)
       .map(x => x.length),
   );
+// il carattere delle insegne ha solo le lettere dell'Europa occidentale: una frase con altri segni cambia carattere tutta, non lettera per lettera
+const forestiera = t => (/[\u0100-\u1fff\u2e80-\uffff]/.test(t) ? ' forestiera' : '');
