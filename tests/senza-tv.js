@@ -11,7 +11,7 @@ const T = (n, c, x = '') => {
   } else note('FALLITO', `${n} ${x}`);
   return c;
 };
-const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili').split(',');
+const parti = (process.env.PARTI || 'partita,ricarica,chiuso,doppio,dorme,rete,segreti,nascosto,due,profili').split(',');
 (async () => {
   const b = await L.chromium.launch();
   // un telefono: per il primo cod è vuoto, e la serata la comincia lui
@@ -26,7 +26,7 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti,
     const p = await c.newPage();
     if (parti.length > 1 || parti[0] !== 'rete') spia(p, 'TEL ' + nome);
     else p.on('pageerror', e => note('TEL ' + nome, e.stack)); // senza rete il browser si lamenta: è giusto
-    p.setDefaultTimeout(12000);
+    p.setDefaultTimeout(+process.env.PAZIENZA || 12000);
     p.nome = nome;
     await p.goto(`${L.B}t.html?solo&${L.Q.slice(1)}${cod && '#' + cod}`);
     if (!cod) {
@@ -179,7 +179,8 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti,
     await fino(() => S(A, () => S.R.fila.length === 1));
     await coperti(A);
     const q = await S(A, () => [S.R.q, S.R.L.join(), left(), JSON.stringify(S.R.v), S.net.pub]),
-      t0 = Date.now();
+      t0 = Date.now(),
+      sentita = await Promise.all([B, C, D].map(f => f.evaluate(() => (Date.now() - visto) / 1000))); // da quanto, a ognuno
     await A.context().close();
     const resto = [B, C, D];
     const X = await fino(async () => (await tiene(resto)).length && (await tiene(resto))[0], 45000);
@@ -187,9 +188,13 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti,
     if (X) {
       await fino(() => S(X, () => !!S.R));
       const r = await S(X, () => [S.R.q, S.R.L.join(), left(), JSON.stringify(S.R.v), S.net.pub]);
-      console.log(`    dopo ${Math.round((Date.now() - t0) / 1000)} s; il tempo era ${q[2]}, riparte da ${r[2]}`);
+      console.log(
+        `    dopo ${Math.round((Date.now() - t0) / 1000)} s; il tempo era ${q[2]}, riparte da ${r[2]}; l’ultimo messaggio era di ${sentita[resto.indexOf(X)].toFixed(1)} s prima`,
+      );
       T('stessa domanda, stesse risposte', r[0] === q[0] && r[1] === q[1] && r[3] === q[3], `${q} ${r}`);
-      T('il tempo non è scaduto intanto', r[2] >= q[2] - 7 && r[2] <= q[2] + 1, `${q[2]} ${r[2]}`);
+      // si riparte dall'ultimo messaggio arrivato: se gli ultimi si sono persi, quei secondi tornano a chi gioca
+      const dopo = r[2] - q[2];
+      T('il tempo non è scaduto intanto', dopo >= -7 && dopo <= 1 + sentita[resto.indexOf(X)], `${q[2]} ${r[2]}`);
       T('gli altri seguono il telefono nuovo', await insieme(resto));
       await att(12000);
       T('una partita sola', (await tiene(resto)).length === 1);
@@ -207,6 +212,36 @@ const parti = (process.env.PARTI || 'partita,ricarica,chiuso,dorme,rete,segreti,
       T('in due non ci sono più copie', await fino(() => S(Y, () => !Casa.vice.length)));
       await chiudi(T2);
     }
+  }
+
+  // chi prende la partita si spegne subito, prima di avere dato le copie sue: si riparte da quella di prima
+  if (parti.includes('doppio')) {
+    const F = await apre(5),
+      [A, ...R] = F;
+    await trivia(A);
+    await coperti(A);
+    const q = await S(A, () => S.R.L.join());
+    await A.context().close();
+    const X = await fino(async () => (await tiene(R))[0], 45000);
+    // via appena gli altri lo seguono: le sue copie non le ha ancora nessuno
+    const resto = R.filter(f => f !== X);
+    await fino(() => Promise.all(resto.map(f => f.evaluate(() => Vice.e > 20))).then(l => l.every(Boolean)), 10000, 30);
+    const nude = (await Promise.all(resto.map(f => f.evaluate(() => Vice.r && Vice.intera)))).every(x => !x);
+    await X.context().close();
+    const Y = await fino(async () => (await tiene(resto))[0], 45000);
+    T('si spegne subito anche il secondo: la partita va avanti lo stesso', Y, nude ? '(senza copie nuove)' : '');
+    if (!nude) console.log('    le copie nuove c’erano già: il caso non è questo');
+    if (Y) {
+      T('è la stessa partita', (await fino(() => S(Y, () => S.R?.L.join()))) === q);
+      T('la seguono tutti', await insieme(resto));
+      T('le copie si rifanno', await coperti(Y));
+      T(
+        'e quelle di prima si buttano',
+        await fino(() => Promise.all(resto.map(f => f.evaluate(() => !Vice.scorta))).then(l => l.every(Boolean)), 30000),
+      );
+      T('una partita sola', (await tiene(resto)).length === 1);
+    }
+    await chiudi(resto);
   }
 
   // lo schermo si spegne: la pagina si ferma di colpo, e dopo riparte
