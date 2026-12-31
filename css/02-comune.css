@@ -122,6 +122,9 @@ main:focus {
   background: var(--gnf);
   color: #fff;
 }
+.btn.ok {
+  box-shadow: inset 0 -0.28rem 0 #00000047;
+}
 .av {
   display: inline-grid;
   place-items: center;

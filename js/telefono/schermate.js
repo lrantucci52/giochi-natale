@@ -728,8 +728,13 @@ const V = {
     (m.className = 'c'),
     [
       el('p', { class: 's' }, s.t),
-      el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
-      s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
+      // la parola è una carta pescata; in Taboo sotto ci sono le vietate, come sulla carta vera
+      el(
+        'div',
+        { class: `pescata ${s.no ? 'conno' : ''}` },
+        el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
+        s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
+      ),
       s.s ? el('p', { class: 's' }, s.s) : null,
       ...info(s),
       ...pulsanti(s),
