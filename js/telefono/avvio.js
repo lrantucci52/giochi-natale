@@ -29,7 +29,7 @@ const avvio = async () => {
     stato();
     if (!n) return;
     manda();
-    if (!guardata) Versione.aggiorna(() => !scrive());
+    if (!guardata) Versione.aggiorna(() => !scrive() && !bozza.nome && !nuovo); // chi sta entrando perderebbe il nome, o la scelta della faccia
     guardata = true;
   });
   let provato = 0;

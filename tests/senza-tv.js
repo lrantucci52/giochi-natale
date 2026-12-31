@@ -182,6 +182,25 @@ const parti = (process.env.PARTI || 'partita,correggi,nome,ricarica,chiuso,doppi
     await att(300);
     T('e dopo il tasto è ancora allo stesso posto', (await dove())[1] === prima[1], `${prima} ${await dove()}`);
     await E.context().close();
+    // il sito è cambiato da poco e il telefono aveva ancora la pagina di prima: non si ricarica con il nome appena scritto
+    const V = await (await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true })).newPage();
+    let chiesta = 0;
+    await V.route(/t\.html/, async r => {
+      if (r.request().resourceType() !== 'fetch') return r.continue();
+      const x = await r.fetch();
+      await att(500);
+      chiesta++;
+      await r.fulfill({ response: x, body: (await x.text()).replace(/telefono\.js\?v=\w+/, 'telefono.js?v=nuova') });
+    });
+    await V.goto(`${L.B}t.html?solo&${L.Q.slice(1)}#${cod}`);
+    await V.evaluate(() => (window.segno = 1));
+    await V.fill('#nome', 'Vera');
+    await V.click('form .btn');
+    await fino(() => chiesta);
+    await att(800);
+    T('con una versione nuova del sito il nome non si perde', await V.evaluate(() => window.segno === 1), `chiesta ${chiesta}`);
+    T('ed entra', await fino(() => V.evaluate(() => schermo?.me?.n === 'Vera'), 8000));
+    await V.context().close();
     // su un telefono lento il click arriva dopo che il dito si è alzato: intanto il tasto non si ridisegna
     const C = await c.newPage();
     C.on('pageerror', e => note('TEL nome', e.stack));
