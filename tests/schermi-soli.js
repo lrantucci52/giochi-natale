@@ -2,7 +2,7 @@
    Si gioca davvero da N telefoni, e a ogni passo: nessun errore; niente di segreto arriva a chi non lo deve sapere (segreti-regole.js, che
    guarda anche le cose lette dalla pagina di tutti); nessuna frase manda a guardare la TV; niente esce di lato dallo schermo.
    FALLA=1: fa scappare apposta tutta la partita verso i telefoni, per vedere che la prova se ne accorga (deve fallire).
-   FOTO=cartella: una foto per ogni momento, dal telefono di chi comanda (a) e da un altro (b). PARTI=disegno: solo il disegno dal vivo. */
+   FOTO=cartella: una foto per ogni momento, dal telefono di chi comanda (a) e da un altro (b). PARTI=disegno: il disegno dal vivo; PARTI=pagine: quelle fuori dai giochi. */
 const L = require('./lib'),
   { att, NOMI, note } = L,
   N = +process.env.N || 4,
@@ -113,6 +113,90 @@ const L = require('./lib'),
         await f.screenshot({ path: `${FOTO}/disegno-${n}.png` });
   };
   if (process.env.PARTI === 'disegno') await disegno();
+
+  /* fuori dai giochi: ogni pagina si vede su tutti i telefoni, e il Secret Santa e la parola di uno solo restano segreti */
+  const pagine = async () => {
+    const T = (n, si, x = '') => (console.log(si ? ' ok' : '!!', n, si ? '' : x), si || note('FALLITO', n)),
+      va = (f, x) => casa.evaluate(`(() => { (${f})(${JSON.stringify(x)}); render({}); })()`),
+      testi = async () => {
+        await att(900);
+        return Promise.all(F.map(f => f.evaluate(() => document.querySelector('#m').innerText)));
+      },
+      tutti = async (n, r) => {
+        const L = await testi();
+        T(n, L.every(t => r.test(t)) && !L.some(t => /\bTV\b/.test(t)), L.join(' | ').slice(0, 400));
+        const larghi = await Promise.all(F.map(f => f.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
+        T(`${n}: niente esce di lato`, !larghi.includes(true));
+        if (FOTO) for (const i of [0, 1]) await F[i].screenshot({ path: `${FOTO}/pag_${n.replace(/\W+/g, '-')}${i}.png` });
+      };
+    await va(() => S.people.forEach((p, i) => ((p.pts = [7, 4, 9, 2, 5, 1][i] || 0), (p.beve = true))));
+    await va(() => (ACT.go('ruota'), giraVia()));
+    await tutti('ruota', new RegExp(await casa.evaluate(() => S.gir.e.t)));
+    await va(() => (ACT.go('dadi'), (S.dadi.n = 3), Dadi.lancia(() => 0)));
+    await tutti('dadi', new RegExp(await casa.evaluate(() => `\\b${S.dadi.e.reduce((a, x) => a + x)}\\b`)));
+    await va(() => (ACT.go('parole'), ACT.parN()));
+    const parola = () => casa.evaluate(() => S.par.L[0]);
+    const p1 = await parola();
+    T(
+      'parole a caso',
+      (await testi()).every(t => t.includes(p1)),
+    );
+    await va(() => (ACT.parV('uno'), ACT.parP(S.people[1].id), ACT.parN()));
+    const p2 = await parola();
+    await testi();
+    T(
+      'la parola di uno solo non arriva agli altri',
+      (await Promise.all(F.map(f => f.evaluate(() => JSON.stringify(schermo))))).every((t, i) => t.includes(p2) === (i === 1)),
+    );
+    await va(() => ACT.go('premi'));
+    await tutti('premi', /in palio/);
+    await va(() => ((S.santa = null), ACT.go('santa')));
+    await tutti('Secret Santa da preparare', /prepara il Secret Santa|Come fate|Chi scarta/);
+    // chi l'ha portato si sa solo dopo il voto: cambiando gli abbinamenti nessun telefono deve cambiare
+    const uguali = () =>
+      casa.evaluate(() => {
+        const L = () =>
+            Object.keys(S.phones)
+              .map(t => Tel.foto(t)[0])
+              .map(({ cm, ...s }) => JSON.stringify(s)),
+          prima = L(),
+          vero = S.santa.from,
+          k = Object.keys(vero);
+        S.santa.from = Object.fromEntries(k.map((x, i) => [x, vero[k[(i + 1) % k.length]]]));
+        const dopo = L();
+        S.santa.from = vero;
+        return prima.map((x, i) => x === dopo[i]);
+      });
+    await va(() => ACT.santa('segreto'));
+    T(
+      'abbinamenti segreti: sul telefono resta coperto finché non lo si guarda',
+      !(await testi()).some(t => /regalo è per \w/.test(t)),
+    );
+    await va(() => (S.santa.o.forEach(i => (S.santa.vis[i] = true)), 0));
+    await tutti('abbinamenti letti', /Tutti sanno a chi fare il regalo/);
+    await va(() => (ACT.santaOpen(), ACT.santaNext()));
+    await tutti('chi va sotto l’albero', /albero/);
+    T('chi ha portato il pacco non si capisce prima', !(await uguali()).includes(false));
+    await va(() => ACT.santaSt(1));
+    T('neanche mentre si vota', !(await uguali()).includes(false));
+    await va(() => ACT.santaVoto());
+    await tutti('voto al regalo', /50 su 100/);
+    await va(() => ((S.santa.k = S.santa.o.length), 0));
+    await tutti('classifica dei regali', /Miglior regalo/);
+    await va(() => ACT.fine());
+    await tutti('fine della serata', /Vince la serata\s+Luca/i);
+    await va(() => (ACT.play('vero'), (S.R.s = 0), shot()));
+    await tutti('shottino', new RegExp(await casa.evaluate(() => name(shotOn.ids[0]))));
+    // quello che non cambia niente («Scegliete…») lo legge chi ha toccato, il resto tutti
+    await casa.evaluate(() => say('Prova di avviso'));
+    await att(500);
+    T(
+      'gli avvisi arrivano a tutti',
+      (await Promise.all(F.map(f => f.evaluate(() => $('#avviso.su')?.textContent)))).every(t => t === 'Prova di avviso'),
+    );
+    await va(() => ((shotOn = null), (S.santa = null), ACT.go('home')));
+  };
+  if (process.env.PARTI === 'pagine') await pagine();
 
   await casa.evaluate(() => S.people.forEach(p => (p.beve = true)));
   await casa.evaluate(`(${require('./segreti-regole')})()`);

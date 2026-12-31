@@ -86,7 +86,7 @@ const giraEsito = () => {
   const e = S.gir.e;
   if (giro) return `<p class="big l mu">Gira…</p>`;
   if (!e) return '';
-  return `<div class="esito" role="status">${e.id ? av(e.id) : ''}<p class="big">${esc(e.t)}</p></div>`;
+  return `<div class="giresito" role="status">${e.id ? av(e.id) : ''}<p class="big">${esc(e.t)}</p></div>`;
 };
 Object.assign(VIEW, {
   ruota: () => {
@@ -94,7 +94,7 @@ Object.assign(VIEW, {
       L = giraLista(),
       pronta = L.length > 1,
       e = S.gir.e;
-    return `<div class="girella"><button class="disco" data-a="gira" data-v="disco" aria-label="Gira la ruota" ${pronta && !giro ? '' : 'disabled'}><svg viewBox="-100 -100 200 200" id="disco" aria-hidden="true" style="transform:rotate(${S.gir.a}deg)">${pronta ? giraDisegno(L, giro || !e ? null : S.gir.a) : '<circle r="96" fill="var(--c3)"/>'}</svg>${GIRA_FERMO}<svg viewBox="-100 -100 200 200" class="freccia" id="girlingua" aria-hidden="true" style="transform:rotate(${giro ? 0 : -(S.gir.l || 0)}deg)"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg></button>
+    return `<div class="girella"><button class="disco" data-a="gira" data-v="disco" aria-label="Gira la ruota" ${pronta && !giro ? '' : 'disabled'}><svg viewBox="-100 -100 200 200" id="disco" aria-hidden="true" style="transform:rotate(${S.gir.a}deg)">${pronta ? giraDisegno(L, giro || !e ? null : S.gir.a) : '<circle r="96" fill="var(--c3)"/>'}</svg>${GIRA_FERMO}<svg viewBox="-100 -100 200 200" class="linguetta" id="girlingua" aria-hidden="true" style="transform:rotate(${giro ? 0 : -(S.gir.l || 0)}deg)"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg></button>
     <div>${
       giro
         ? ''

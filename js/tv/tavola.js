@@ -233,8 +233,8 @@ const Tavola = {
           .toLowerCase()
           .replace(/[^\p{L}\p{N}]+/gu, ' ')
           .trim()} `,
-      { me, cm, inv, tb, ...suo } = s,
-      tutto = JSON.stringify(suo).replace(/\\n/g, ' '),
+      // quello che si legge già sulla pagina: non chi è, non i comandi
+      tutto = JSON.stringify({ ...s, me: 0, cm: 0, inv: 0, tb: 0 }).replace(/\\n/g, ' '),
       gia = piatto(tutto),
       // le emoji non hanno lettere: si confrontano così come sono
       detto = t => (piatto(t).trim() ? gia.includes(piatto(t)) : tutto.includes(t)),
@@ -276,10 +276,9 @@ const Tavola = {
       s.inv = S.people.filter(p => p.tel).length; // da qui si fanno entrare gli altri: quanti sono già dentro
       const v = S.view,
         L = !Podio.sale() && ['home', 'fine', 'score', 'libero'].includes(v) ? Tavola.serata() : [],
-        righe =
-          v === 'fine' ? Tavola.leggi() : ['ruota', 'dadi', 'parole', 'premi', 'santa'].includes(v) ? TavolaPagine[v](id) : [];
+        righe = Podio.sale() ? [] : ['fine', 'ruota', 'dadi', 'parole', 'premi', 'santa'].includes(v) ? TavolaPagine[v](id) : [];
       // il saluto, la faccia grande e l'invito lasciano il posto a quello che succede
-      if (s.v === 'attesa' && righe.length && v !== 'fine') {
+      if (s.v === 'attesa' && righe.length) {
         s.inv = undefined;
         s.pag = 1;
         if (/^Ciao /.test(s.t)) s.t = s.s = '';

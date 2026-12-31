@@ -1,4 +1,3 @@
-/* global COLORI_T, SPESSORI */
 // Telefono, serata senza TV: quello che si muove dal vivo. Il disegno degli altri e la corsa dei cavalli (js/tv/viva.js).
 const Viva = {
   arriva(k, v) {
@@ -148,7 +147,7 @@ const Viva = {
     const k = JSON.stringify([L, a, t]);
     if (Viva.r?.k === k) return Viva.r.e;
     const da = Viva.r?.a,
-      disco = el('span', { class: 'gira' }),
+      disco = el('span', { class: 'tbgira' }),
       ferma = el('span', {}),
       nome = el('p', { class: 'tbt', role: 'status' }, ' '),
       e = el('div', { class: 'tbruota' }, el('div', { class: 'disco' }, disco, ferma), nome),
@@ -161,7 +160,7 @@ const Viva = {
       };
     ferma.innerHTML =
       GIRA_FERMO +
-      '<svg viewBox="-100 -100 200 200" class="freccia" aria-hidden="true"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg>';
+      '<svg viewBox="-100 -100 200 200" class="linguetta" aria-hidden="true"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg>';
     disco.style.transform = `rotate(${a}deg)`;
     Viva.r = { k, a, e };
     const x =

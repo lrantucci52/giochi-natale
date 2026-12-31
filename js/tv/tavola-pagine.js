@@ -16,6 +16,36 @@ const TavolaPagine = {
           ],
         ]
       : [],
+  // la fine della serata: chi ha vinto, la penitenza, i punti delle squadre
+  fine: () => {
+    const m = Math.max(...S.people.map(p => p.pts)),
+      primi = S.people.filter(p => p.pts === m).map(p => p.id),
+      F = S.fin,
+      sq = S.teams.map(t => [
+        t.name,
+        puntiS(t.id),
+        volti(
+          presenti()
+            .filter(p => p.team === t.id)
+            .map(p => p.id),
+        ),
+      ]);
+    return [
+      primi.length === S.people.length ? ['t', 'Pareggio generale!'] : ['vince', 'Vince la serata', names(primi), volti(primi)],
+      ...(F
+        ? [
+            ['chi', F.tie ? 'Pari in fondo, la sorte dà la penitenza a' : 'Ultimo posto, penitenza per', volti([F.id])],
+            ...(F.ch != null
+              ? [['carta', [['t', TESTI.finale[F.ch].t]]]]
+              : [
+                  ['voci', F.p.map(i => TESTI.finale[i].t)],
+                  ['m', `${name(F.id)} ne sceglie una`],
+                ]),
+          ]
+        : []),
+      ...(sq.length ? [['voti', sq.sort((a, b) => b[1] - a[1]).map(x => [x[0], punti(x[1]), x[2]])]] : []),
+    ];
+  },
   // si manda dov'è ferma la ruota: ogni telefono la fa girare da solo, e il nome si legge alla fine
   ruota: () => {
     const L = giraLista(),

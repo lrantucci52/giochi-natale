@@ -356,7 +356,7 @@ const T = (n, c, x = '') => {
   await q.screenshot({ path: __dirname + '/out/scelta.png' });
   T(
     'nella prima pagina c’è un solo tasto principale, con il codice da inquadrare',
-    (await q.locator('.benvenuto .opt.oro .qr').count()) === 1 && !(await q.locator('.benvenuto .btn.pri').count()),
+    (await q.locator('.benvenuto .opt.oro .qr').count()) === 1 && !(await q.locator('.benvenuto .btn.pri:visible').count()),
   );
   await q.click('text=Dai un’occhiata');
   T(

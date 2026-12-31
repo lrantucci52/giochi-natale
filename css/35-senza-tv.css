@@ -826,7 +826,7 @@
   position: absolute;
   inset: 0;
 }
-.tbruota .gira {
+.tbruota .tbgira {
   display: block;
   will-change: transform;
 }

@@ -67,16 +67,16 @@
   fill: #e9ebf0;
 }
 /* la linguetta gira attorno al suo perno, a destra */
-.disco .freccia {
+.disco .linguetta {
   transform-origin: 100.5% 50%;
   will-change: transform;
 }
-.disco .freccia path {
+.disco .linguetta path {
   fill: #f4f5f8;
   stroke: #0006;
   stroke-width: 0.6;
 }
-.disco .freccia circle {
+.disco .linguetta circle {
   fill: #8b909c;
 }
 .girella .chip[aria-pressed="true"] {
@@ -105,14 +105,14 @@
 .girella .chip.fuori .av {
   opacity: 0.35;
 }
-.esito {
+.giresito {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1.2rem;
   animation: esito 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
-.esito .av {
+.giresito .av {
   width: 5rem;
   height: 5rem;
 }
@@ -153,10 +153,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .esito {
+  .giresito {
     animation: none;
   }
 }
-.leggera .esito {
+.leggera .giresito {
   animation: none;
 }
