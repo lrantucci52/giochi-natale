@@ -24,14 +24,14 @@ const Cilindro = {
     const b = (Cilindro.box = document.createElement('div'));
     b.className = 'rocil';
     b.setAttribute('aria-hidden', 'true');
-    b.innerHTML = `<div class="roscena"><div class="ropiano"><canvas class="rolegno"></canvas><canvas class="rodisco"></canvas><div class="roluce"></div><div class="roballo"><i></i></div></div></div>`;
+    b.innerHTML = `<div class="roscena"><div class="ropiano"><canvas class="rolegno"></canvas><canvas class="rodisco"></canvas><div class="roballo"><i></i></div></div></div>`;
     new ResizeObserver(() => Cilindro.disegna()).observe(b);
   },
   async disegna() {
     const w = Math.min(1700, Math.round(Cilindro.box.clientWidth * 1.5 * Math.min(2, devicePixelRatio || 1)));
     if (!w || Math.abs(w - (Cilindro.w || 0)) < 8) return;
     Cilindro.w = w;
-    await document.fonts?.load?.('750 40px Inter').catch(() => {});
+    await document.fonts?.load?.('40px Insegna').catch(() => {});
     if (Cilindro.w !== w) return;
     Roulette.cornice(Cilindro.q('.rolegno'), w);
     Roulette.disco(Cilindro.q('.rodisco'), w);

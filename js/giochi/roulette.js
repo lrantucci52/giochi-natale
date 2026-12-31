@@ -432,7 +432,6 @@ G.roulette = {
     const v = Roulette.unisci(L);
     return Roulette.somma(v) <= roHa(R, i) ? v : [[153, 10]];
   },
-  ambiente: () => 'rosala',
   view: R => {
     if (R.s === 'fine') return R.alc ? roFinale(R) : garaFine(R, 'Altra partita');
     const netti = Object.fromEntries(

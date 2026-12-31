@@ -1,14 +1,14 @@
-// Il tabellone dell’oca in 3D: caselle, oche, dadi e ripresa. Le regole stanno in js/giochi/oca.js, il 3D di base in js/tv/scena.js.
-// Oca.box resta sempre lo stesso anche se la pagina si ridisegna. Se il computer non sa disegnare in 3D c’è una versione piatta.
+// Il tabellone dell’oca: caselle, oche, dadi e ripresa. Le regole stanno in js/giochi/oca.js, il disegno di base in js/tv/scena.js.
+// Oca.box resta sempre lo stesso anche se la pagina si ridisegna. Se il computer non ce la fa c’è una versione piatta.
 const OCA_TIPI = {
   // colore della casella, icona, come si chiama il tipo
-  beve: ['#c07a14', 'beer', 'Si beve'],
-  scegli: ['#2f78bd', 'megaphone', 'Decidi tu'],
-  sfida: ['#c2403a', 'swords', 'Sfida'],
-  confessa: ['#9a48ad', 'message-circle', 'Confessa'],
-  regola: ['#566176', 'gavel', 'Nuova regola'],
-  muovi: ['#2b8f64', 'footprints', 'Ci si muove'],
-  fissa: ['#2b3f63', 'flag', 'Casella speciale'],
+  beve: ['#ffa92e', 'beer', 'Si beve'],
+  scegli: ['#4db8ff', 'megaphone', 'Decidi tu'],
+  sfida: ['#ff6a58', 'swords', 'Sfida'],
+  confessa: ['#c79bff', 'message-circle', 'Confessa'],
+  regola: ['#fffaf0', 'gavel', 'Nuova regola'],
+  muovi: ['#3fd077', 'footprints', 'Ci si muove'],
+  fissa: ['#ff8db4', 'flag', 'Casella speciale'],
 };
 const OCA_FISSE = {
   oca: 'bird',
@@ -20,7 +20,7 @@ const OCA_FISSE = {
   ex: 'smartphone',
   arrivo: 'house',
 };
-const ocaColore = x => (x.p === 'oca' || x.p === 'arrivo' ? '#d09a17' : OCA_TIPI[x.k][0]),
+const ocaColore = x => (x.p === 'oca' || x.p === 'arrivo' ? '#ffd84d' : OCA_TIPI[x.k][0]),
   ocaIcona = x => (x.p ? OCA_FISSE[x.p] : OCA_TIPI[x.k][1]);
 /* DOVE STANNO LE CASELLE: una spirale che parte in basso a sinistra e finisce al centro. L’arrivo occupa tutto il posto che resta. */
 const OCA_LATI = { 50: [9, 6], 30: [8, 4] },
@@ -52,10 +52,9 @@ const OCA_H = 0.2; // quanto è alta una casella
 // l’oca: corpo, collo e testa del colore di chi gioca; becco, zampe e occhi sempre uguali
 const ocaForma = cappello => {
   const mio = [1, 1, 1, 1],
-    becco = [0.86, 0.33, 0.03, 0],
-    nero = [0.01, 0.01, 0.012, 0],
-    rosso = [0.6, 0.015, 0.02, 0],
-    bianco = [0.88, 0.87, 0.85, 0],
+    becco = [1, 0.25, 0.01, 0],
+    nero = [0.012, 0.0075, 0.06, 0],
+    rosso = [1, 0.07, 0.045, 0],
     di = (f, z) => {
       for (let i = 2; i < f.p.length; i += 3) f.p[i] += z;
       return f;
@@ -137,28 +136,37 @@ const ocaForma = cappello => {
         s * 0.11,
       ),
     );
+  // la bombetta
   if (cappello)
     pezzi.push(
       Forma.tubo(
         [
-          [0.3, 1.0, 0.155],
-          [0.29, 1.03, 0.16],
-          [0.28, 1.06, 0.15],
+          [0.31, 1.0, 0.15],
+          [0.305, 1.02, 0.24],
+          [0.3, 1.045, 0.23],
+          [0.3, 1.055, 0.1],
         ],
-        bianco,
-        { passi: 10 },
+        nero,
+        { giri: 24, passi: 10 },
       ),
       Forma.tubo(
         [
-          [0.28, 1.04, 0.135],
-          [0.25, 1.16, 0.1],
-          [0.17, 1.27, 0.05],
-          [0.06, 1.27, 0.02],
+          [0.3, 1.04, 0.158],
+          [0.29, 1.12, 0.156],
         ],
         rosso,
-        { giri: 14, passi: 14 },
+        { giri: 24, passi: 6 },
       ),
-      Forma.palla([0.04, 1.26, 0], 0.045, bianco, 10),
+      Forma.tubo(
+        [
+          [0.295, 1.1, 0.15],
+          [0.285, 1.2, 0.14],
+          [0.275, 1.27, 0.09],
+          [0.27, 1.29, 0.01],
+        ],
+        nero,
+        { giri: 24, passi: 12 },
+      ),
     );
   return Forma.insieme(...pezzi);
 };
@@ -177,21 +185,30 @@ const ocaFoglio = async R => {
       i.src =
         'data:image/svg+xml,' +
         encodeURIComponent(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`,
+          `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1d1545" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`,
         );
       await i.decode().catch(() => {});
       foto[k] = i;
     }),
   );
-  const F = (g, s) => `${g} ${s}px ${getComputedStyle(document.body).fontFamily}`;
-  x.fillStyle = '#fff';
+  await document.fonts?.load?.('40px Insegna').catch(() => {});
+  const F = (g, s) => `${g} ${s}px ${getComputedStyle(document.body).fontFamily}`,
+    // le scritte dell’insegna: bianche col contorno
+    grossa = (testo, px, py, s) => {
+      x.font = `${s}px Insegna, sans-serif`;
+      x.lineJoin = 'round';
+      x.lineWidth = s * 0.26;
+      x.strokeStyle = '#1d1545';
+      x.strokeText(testo, px, py);
+      x.fillStyle = '#fff';
+      x.fillText(testo, px, py);
+      x.fillStyle = '#1d1545';
+    };
+  x.fillStyle = '#1d1545';
   const pezzo = (px, py, w, h, num, ic, nome) => {
     x.textAlign = 'left';
     x.textBaseline = 'alphabetic';
-    x.font = F(800, 58);
-    x.globalAlpha = 0.95;
-    x.fillText(num, px + 22, py + 66);
-    x.globalAlpha = 1;
+    grossa(num, px + 24, py + 72, 62);
     if (foto[ic]?.width) x.drawImage(foto[ic], px + w / 2 - 52 + (num ? 14 : 0), py + (num ? 82 : 64), 104, 104);
     x.textAlign = 'center';
     let s = 37;
@@ -211,11 +228,10 @@ const ocaFoglio = async R => {
     if (k + 1 < R.n)
       pezzo((k % FOGLIO.col) * FOGLIO.w, Math.floor(k / FOGLIO.col) * FOGLIO.h, FOGLIO.w, FOGLIO.h, k + 1, ocaIcona(t), t.n);
   });
-  // l’arrivo è più largo: sta da solo nell’ultima riga. A destra c’è l’oca di pietra
+  // l’arrivo è più largo: sta da solo nell’ultima riga. A destra c’è l’oca con la bombetta
   const lw = Math.round((posti[R.n].w / CASA[0]) * FOGLIO.w);
   x.textAlign = 'left';
-  x.font = F(800, 96);
-  x.fillText('Arrivo', 60, FOGLIO.righe * FOGLIO.h + 198);
+  grossa('Arrivo', 60, FOGLIO.righe * FOGLIO.h + 200, 110);
   // la partenza
   pezzo(FOGLIO.w * 6, FOGLIO.righe * FOGLIO.h, FOGLIO.w, FOGLIO.h, '', 'flag', 'Partenza');
   return [c, lw];
@@ -370,10 +386,9 @@ const Oca = {
     typeof k === 'object' ? k : { x: Oca.posti[k].x, y: k === R.n ? OCA_H + 0.12 : OCA_H, z: Oca.posti[k].z, s: 1 },
   disegna(R, ora, dt) {
     if (!Oca.s.misura() || !Oca.lw) return false;
-    const chiaro = S.tema === 'light',
-      cose = [],
+    const cose = [],
       m = (x, y, z, f, c, q) => cose.push({ f, m: Mat.da(FERMO3, [x, y, z]), c: lineare(c), q });
-    const fondo = chiaro ? '#efe9df' : '#33343c';
+    const fondo = '#7a5ae0';
     m(0, -0.15, 0, Oca.f.base, fondo);
     m(Oca.posti[0].x + 0.075, -0.16, Oca.posti[0].z, Oca.f.via, fondo);
     Oca.posti.forEach((p, k) => {
@@ -384,17 +399,17 @@ const Oca = {
         k === R.n ? 0.16 : 0.1,
         p.z,
         k === R.n ? Oca.f.arrivo : Oca.f.casa,
-        k ? ocaColore(t) : chiaro ? '#8d8f98' : '#5a5c66',
+        k ? ocaColore(t) : '#fffaf0',
         ocaQ(k, R.n, Oca.lw),
       );
       // il ponticello che porta alla casella dopo
-      if (q && k + 1 < R.n) m((p.x + q.x) / 2, 0.04, (p.z + q.z) / 2, Oca.f.ponte, chiaro ? '#cfc7b8' : '#6a6c78');
+      if (q && k + 1 < R.n) m((p.x + q.x) / 2, 0.04, (p.z + q.z) / 2, Oca.f.ponte, '#fffaf0');
     });
     const a = Oca.posti[R.n];
     cose.push({
       f: Oca.f.statua,
       m: Mat.da(Mat.giro([0, 1, 0], 2.7), [a.x + a.w / 2 - 0.75, OCA_H + 0.12, a.z], [1.55, 1.55, 1.55]),
-      c: lineare('#f4f1ea'),
+      c: lineare('#ffffff'),
     });
     const punti = [];
     for (const p of R.ped) {
@@ -416,7 +431,7 @@ const Oca = {
         cose.push({
           f: Oca.f.dado,
           m: Dado.dove(d, Oca.tiro ? ora - Oca.tiro.t0 : 1e6, 0.78, OCA_H),
-          c: [0.8, 0.78, 0.74],
+          c: DADO_TINTA,
           t: 1,
         });
     cose.push({ f: Oca.f.piano, m: Mat.da(FERMO3, [0, -0.31, 0]), t: 2 });
@@ -445,7 +460,7 @@ const Oca = {
       mira: [c.x, 0, c.z],
       raggio: W + 1.2,
       centro: [-PASSO[0] / 2, 0, 0],
-      buio: chiaro ? 0.2 : 0.55,
+      buio: 0.35,
     });
     Oca.etichette(R, punti, V);
     return resta > 0.004;
@@ -552,7 +567,7 @@ const Oca = {
   },
 };
 addEventListener('resize', () => S.view === 'game' && S.R?.g === 'oca' && Oca.s && Oca.box?.isConnected && Oca.muovi());
-// senza 3D: le stesse caselle, viste dall’alto
+// la versione piatta: le stesse caselle, viste dall’alto
 const ocaPiatta = R => {
   const [w, h] = OCA_LATI[R.n],
     L = (w + 1) * PASSO[0],
@@ -562,7 +577,7 @@ const ocaPiatta = R => {
   Oca.box.innerHTML = `<div class="ocapiatta" style="--l:${(L / A).toFixed(3)}">${ocaPosti(R.n)
     .map((q, k) => {
       const t = k && TESTI.oca[R.tab[k - 1]];
-      return `<div style="${dove(q)};background:${t ? ocaColore(t) : '#5a5c66'}"><b>${k || ''}</b>${ico(t ? ocaIcona(t) : 'flag')}<span>${R.ped
+      return `<div style="${dove(q)};background:${t ? ocaColore(t) : '#fffaf0'}"><b>${k || ''}</b>${ico(t ? ocaIcona(t) : 'flag')}<span>${R.ped
         .filter(p => p.pos === k)
         .map(p => (T(p.id) ? `<i style="background:${p.c}"></i>` : av(p.id)))
         .join('')}</span></div>`;

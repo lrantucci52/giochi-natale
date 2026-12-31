@@ -131,7 +131,8 @@ const Roulette = {
       if (t === 'pieno')
         out.push(pezzo(k, `ron ${Roulette.colore(n[0])}`, n[0] ? box(x - 0.5, y - 0.5, 1, 1) : box(0, 0, 1, 3), `<b>${n[0]}</b>${dentro(k)}`)); // prettier-ignore
       else if (t === 'dozzina') out.push(pezzo(k, 'rof', box(x - 2, 3, 4, 1), dentro(k) || `<b>${n[0]}-${n[11]}</b>`));
-      else if (t === 'colonna') out.push(pezzo(k, 'rof', box(13, y - 0.5, 1, 1), dentro(k) || '<b>2:1</b>'));
+      else if (t === 'colonna')
+        out.push(pezzo(k, `rof ${n[0] === 3 ? 'roang' : ''}`, box(13, y - 0.5, 1, 1), dentro(k) || '<b>2:1</b>'));
       else if (t === 'semplice')
         out.push(
           pezzo(
@@ -168,78 +169,69 @@ const Roulette = {
     x.fillStyle = colore;
     x.fill();
   },
-  // un metallo o un legno lucido: la luce gira intorno (dove il browser è vecchio, di traverso)
-  lucido(x, r, L) {
-    const g = x.createConicGradient ? x.createConicGradient(0.6, 0, 0) : x.createLinearGradient(-r, -r, r, r);
-    L.concat(L[0]).forEach((c, i) => g.addColorStop(i / L.length, c));
-    return g;
+  // il contorno blu notte di ogni pezzo
+  INK: '#1d1545',
+  riga(x, r, w) {
+    x.beginPath();
+    x.arc(0, 0, r, 0, 2 * Math.PI);
+    x.lineWidth = w;
+    x.strokeStyle = Roulette.INK;
+    x.stroke();
   },
-  // la parte ferma: il bordo di legno, la pista della pallina e i rombi
+  // la parte ferma: il bordo di legno, la pista della pallina e i rombi. Colori pieni: niente sfumature
   cornice(c, px) {
     const x = c.getContext('2d'),
       S0 = px / 2,
       r = Roulette.R,
-      { tondo, lucido } = Roulette;
+      w = S0 * 0.014,
+      { tondo, riga, INK } = Roulette;
     c.width = c.height = px;
     x.translate(S0, S0);
-    tondo(x, S0 * 0.998, lucido(x, S0, ['#6b3514', '#a35a26', '#5a2a0f', '#8b4a1e', '#4b220b', '#9a5424']));
-    // le venature
-    x.globalAlpha = 0.16;
-    for (let i = 0; i < 26; i++) {
-      x.beginPath();
-      x.arc(
-        Math.sin(i * 7) * S0 * 0.012,
-        Math.cos(i * 5) * S0 * 0.012,
-        S0 * (r.pista + 0.012 + (i / 26) * 0.12),
-        i,
-        i + 2.4 + (i % 4),
-      );
-      x.lineWidth = S0 * 0.0028;
-      x.strokeStyle = i % 2 ? '#2a1004' : '#f1b172';
-      x.stroke();
+    tondo(x, S0 * 0.998, INK);
+    tondo(x, S0 * 0.978, '#c8643a');
+    // la metà in ombra, tagliata netta
+    x.save();
+    x.beginPath();
+    x.arc(0, 0, S0 * 0.978, 0, 2 * Math.PI);
+    x.clip();
+    x.beginPath();
+    x.arc(0, 0, S0 * 0.978, 0, 2 * Math.PI);
+    x.arc(-S0 * 0.035, -S0 * 0.045, S0 * 0.955, 2 * Math.PI, 0, true);
+    x.fillStyle = '#93402a';
+    x.fill();
+    x.restore();
+    // le borchie
+    for (let i = 0; i < 16; i++) {
+      x.save();
+      x.rotate(((i + 0.5) * Math.PI) / 8);
+      x.translate(0, -S0 * 0.925);
+      tondo(x, S0 * 0.02, INK);
+      tondo(x, S0 * 0.0125, '#ffd84d');
+      x.restore();
     }
-    x.globalAlpha = 1;
-    let g = x.createRadialGradient(0, 0, S0 * r.pista, 0, 0, S0);
-    g.addColorStop(0, '#0009');
-    g.addColorStop(0.18, '#0000');
-    g.addColorStop(0.62, '#ffffff2e');
-    g.addColorStop(0.86, '#0000');
-    g.addColorStop(1, '#000a');
-    tondo(x, S0 * 0.998, g, S0 * r.pista);
-    const oro = ['#fff0bd', '#b57d24', '#f2c661', '#8c5a12', '#f9dc92', '#a06c1a'];
-    tondo(x, S0 * (r.pista + 0.008), lucido(x, S0, oro), S0 * (r.pista - 0.004));
-    // la pista e lo scivolo
-    g = x.createRadialGradient(0, 0, S0 * r.numeri, 0, 0, S0 * r.pista);
-    g.addColorStop(0, '#2c1306');
-    g.addColorStop(0.36, '#7a4019');
-    g.addColorStop(0.42, '#3d1b08');
-    g.addColorStop(0.72, '#6d3613');
-    g.addColorStop(1, '#2a1105');
-    tondo(x, S0 * (r.pista - 0.004), g);
-    // otto rombi d'oro sullo scivolo
+    tondo(x, S0 * (r.pista + 0.012), INK);
+    tondo(x, S0 * (r.pista - 0.002), '#7a3324');
+    tondo(x, S0 * (r.scende + 0.008), INK);
+    tondo(x, S0 * (r.scende - 0.004), '#ffc51f');
+    riga(x, S0 * (r.numeri + 0.012), w * 1.4);
+    // otto rombi tra la pista e i numeri
     for (let i = 0; i < 8; i++) {
       x.save();
       x.rotate(((i + 0.5) * Math.PI) / 4);
-      x.translate(0, -S0 * 0.742);
-      const l = S0 * (i % 2 ? 0.03 : 0.018),
-        a = S0 * (i % 2 ? 0.011 : 0.026);
+      x.translate(0, -S0 * 0.768);
+      const l = S0 * (i % 2 ? 0.05 : 0.026),
+        a = S0 * (i % 2 ? 0.021 : 0.044);
       x.beginPath();
       x.moveTo(0, -a);
       x.lineTo(l, 0);
       x.lineTo(0, a);
       x.lineTo(-l, 0);
       x.closePath();
-      x.shadowColor = '#000b';
-      x.shadowBlur = S0 * 0.012;
-      x.fillStyle = '#f2c661';
-      x.fill();
-      x.shadowBlur = 0;
-      x.fillStyle = '#fff3cf';
-      x.beginPath();
-      x.moveTo(0, -a);
-      x.lineTo(l, 0);
-      x.lineTo(0, 0);
-      x.closePath();
+      x.lineJoin = 'round';
+      x.lineWidth = w * 2;
+      x.strokeStyle = INK;
+      x.stroke();
+      x.fillStyle = '#fffaf0';
       x.fill();
       x.restore();
     }
@@ -250,9 +242,9 @@ const Roulette = {
       S0 = px / 2,
       r = Roulette.R,
       A = (2 * Math.PI) / 37,
-      { tondo, lucido } = Roulette,
-      TINTE = { rorosso: ['#d2222f', '#8d0f1a'], ronero: ['#26282e', '#0b0c0f'], roverde: ['#12935a', '#07502f'] },
-      oro = ['#fff0bd', '#b57d24', '#f2c661', '#8c5a12', '#f9dc92', '#a06c1a'],
+      w = S0 * 0.014,
+      { tondo, riga, INK } = Roulette,
+      TINTE = { rorosso: ['#ff4b3e', '#d92c2c'], ronero: ['#352a6b', '#241b50'], roverde: ['#3fc46a', '#23964c'] },
       spicchio = (da, a, colore) => {
         x.beginPath();
         x.arc(0, 0, S0 * a, -Math.PI / 2 - A / 2, -Math.PI / 2 + A / 2);
@@ -269,67 +261,50 @@ const Roulette = {
       const [chiaro, scuro] = TINTE[Roulette.colore(n)];
       x.save();
       x.rotate(k * A);
-      spicchio(r.caselle, r.numeri, chiaro);
-      // la casella è una conca: più scura verso il fondo
-      const g = x.createLinearGradient(0, -S0 * r.caselle, 0, -S0 * r.centro);
-      g.addColorStop(0, scuro);
-      g.addColorStop(0.55, chiaro);
-      g.addColorStop(1, scuro);
-      spicchio(r.centro, r.caselle, g);
+      spicchio(r.centro, r.numeri, chiaro);
+      spicchio(r.centro, r.caselle, scuro); // la casella dove cade la pallina
       x.fillStyle = '#fff';
-      x.font = `750 ${S0 * 0.074}px Inter, system-ui, sans-serif`;
-      x.fillText(String(n), 0, -S0 * 0.641);
+      x.font = `${S0 * 0.07}px Insegna, Inter, system-ui, sans-serif`;
+      x.fillText(String(n), 0, -S0 * 0.641, S0 * 0.1);
       x.restore();
     });
     // i divisori
+    x.fillStyle = INK;
     for (let k = 0; k < 37; k++) {
       x.save();
       x.rotate((k + 0.5) * A);
-      x.fillStyle = '#e9c678';
-      x.fillRect(-S0 * 0.0035, -S0 * r.caselle, S0 * 0.007, S0 * (r.caselle - r.centro));
-      x.fillStyle = '#ffffff66';
-      x.fillRect(-S0 * 0.0012, -S0 * r.numeri, S0 * 0.0024, S0 * (r.numeri - r.caselle));
+      x.fillRect(-w * 0.32, -S0 * r.numeri, w * 0.64, S0 * (r.numeri - r.centro));
       x.restore();
     }
-    tondo(x, S0 * (r.numeri + 0.007), lucido(x, S0, oro), S0 * (r.numeri - 0.004));
-    tondo(x, S0 * (r.caselle + 0.004), lucido(x, S0, oro), S0 * (r.caselle - 0.004));
-    // il cono di legno
-    x.shadowColor = '#000c';
-    x.shadowBlur = S0 * 0.04;
-    tondo(x, S0 * r.centro, lucido(x, S0, ['#7a3f19', '#b56a30', '#6a3212', '#a05a27', '#5a280d', '#a96329']));
-    x.shadowBlur = 0;
-    let g = x.createRadialGradient(0, 0, 0, 0, 0, S0 * r.centro);
-    g.addColorStop(0, '#ffd9a055');
-    g.addColorStop(0.55, '#0000');
-    g.addColorStop(1, '#0009');
-    tondo(x, S0 * r.centro, g);
-    tondo(x, S0 * (r.centro + 0.006), lucido(x, S0, oro), S0 * (r.centro - 0.008));
-    // la croce d'oro
-    x.shadowColor = '#000a';
-    x.shadowBlur = S0 * 0.03;
-    for (let i = 0; i < 4; i++) {
-      x.save();
-      x.rotate((i * Math.PI) / 2 + 0.3);
-      g = x.createLinearGradient(-S0 * 0.02, 0, S0 * 0.02, 0);
-      g.addColorStop(0, '#8c5a12');
-      g.addColorStop(0.4, '#fff0bd');
-      g.addColorStop(1, '#a06c1a');
-      x.fillStyle = g;
-      x.fillRect(-S0 * 0.014, -S0 * 0.245, S0 * 0.028, S0 * 0.245);
-      x.translate(0, -S0 * 0.255);
-      g = x.createRadialGradient(-S0 * 0.012, -S0 * 0.014, 0, 0, 0, S0 * 0.04);
-      g.addColorStop(0, '#fffbe6');
-      g.addColorStop(0.5, '#e8b549');
-      g.addColorStop(1, '#8c5a12');
-      tondo(x, S0 * 0.036, g);
-      x.restore();
+    riga(x, S0 * r.numeri, w);
+    riga(x, S0 * r.caselle, w * 0.8);
+    // il cono di legno, a spicchi di due tinte: girando si vede
+    for (let i = 0; i < 8; i++) {
+      x.beginPath();
+      x.moveTo(0, 0);
+      x.arc(0, 0, S0 * r.centro, (i * Math.PI) / 4, ((i + 1) * Math.PI) / 4);
+      x.fillStyle = i % 2 ? '#c8643a' : '#e07a48';
+      x.fill();
     }
-    tondo(x, S0 * 0.115, lucido(x, S0, oro));
-    x.shadowBlur = 0;
-    g = x.createRadialGradient(-S0 * 0.03, -S0 * 0.035, 0, 0, 0, S0 * 0.09);
-    g.addColorStop(0, '#fffbe6');
-    g.addColorStop(0.45, '#f2c661');
-    g.addColorStop(1, '#8c5a12');
-    tondo(x, S0 * 0.085, g);
+    riga(x, S0 * r.centro, w * 1.3);
+    // la croce, col contorno
+    for (const [largo, tinta] of [
+      [1, INK],
+      [0, '#ffc51f'],
+    ])
+      for (let i = 0; i < 4; i++) {
+        x.save();
+        x.rotate((i * Math.PI) / 2 + 0.3);
+        x.fillStyle = tinta;
+        const b = S0 * 0.02 + largo * w;
+        x.fillRect(-b, -S0 * 0.25, b * 2, S0 * 0.25);
+        x.translate(0, -S0 * 0.265);
+        tondo(x, S0 * 0.045 + largo * w, tinta);
+        x.restore();
+      }
+    tondo(x, S0 * 0.125 + w, INK);
+    tondo(x, S0 * 0.125, '#ffc51f');
+    tondo(x, S0 * 0.075 + w * 0.8, INK);
+    tondo(x, S0 * 0.075, '#fffaf0');
   },
 };
