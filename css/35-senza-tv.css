@@ -337,6 +337,13 @@
   grid-column: 1;
   text-align: center;
 }
+/* al tavolo di carte: di chi è il turno */
+.tbrighe > .tocca {
+  margin: -6px -10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--fill);
+}
 .tbvoci p + p {
   padding-top: 12px;
   border-top: 1px solid var(--sep);

@@ -14,7 +14,7 @@
      ['cl', righe, titolo]      una classifica: Tavola.graduatoria(R) o Tavola.serata()
      ['vince', titolo, nomi, facce]  chi ha vinto
      ['timbro', testo, 1 bene 0 male]
-     ['righe', [[faccia, testo, 1 se in evidenza, nota], …]]  di ognuno che cosa ha detto o fatto
+     ['righe', [[faccia, testo, 1 se in evidenza o 2 se tocca a lui, nota], …]]  di ognuno che cosa ha detto o fatto
      ['passi', ['si' | 'no' | 'ora' | '', …]]  a che punto si è, un pallino per volta
      ['tab', [[numero, testo, punti, 'su' | 'persa' | 'ora' | ''], …]]  un tabellone da scoprire
      ['meme', foto, battuta]    la foto con le scritte
@@ -50,6 +50,8 @@ const Tavola = {
     return e.textContent.trim();
   },
   faccia: i => [name(i), i, P(i)?.av],
+  // a un tavolo di carte: i posti degli altri, in ordine di turno a partire da chi viene dopo; chi guarda li vede tutti
+  altri: (R, io) => R.po.map((_, k) => (Math.max(io, -1) + 1 + k) % R.po.length).filter(i => i !== io),
   // i lati che si sfidano (squadre o persone), con un numero o un segno, e chi è di turno
   lati: (R, f, su) => ['punti', R.sq.map(i => [name(i), String(f(i)), col(i), su === i ? 1 : 0, ''])],
   /* LA PAGINA, LETTA. Ogni pezzo di js/tv/pezzi.js diventa una riga; i pulsanti li ha già chi comanda, il tempo c'è già in alto */

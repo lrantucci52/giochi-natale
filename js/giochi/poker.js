@@ -959,6 +959,47 @@ G.poker = {
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, pokLato(R))),
   scena: pokScena,
+  // senza TV: gli altri al tavolo, con le fiches e quello che hanno appena fatto. Le carte solo se sono scoperte per tutti
+  tavola: (R, id) => {
+    if (R.s !== 'gioco') return null;
+    const b = pokBui(R),
+      io = seduto(R, id),
+      fatto = i => {
+        if (!R.mani[i]) return R.fi[i] ? '' : 'Fuori';
+        if (R.lascia[i]) return 'Ha lasciato';
+        if (R.scop[i])
+          return [R.mani[i].map(Francese.breve).join(' '), R.val ? pokNome(R.val[i]) : ''].filter(Boolean).join(', ');
+        return R.p === 'vince' ? (R.cop[i] ? 'Non mostra' : '') : R.az[i] || '';
+      };
+    return [
+      ...(R.p === 'vince'
+        ? [
+            [
+              'h',
+              `${R.vinc.length > 1 || R.vinc[0].L.length > 1 ? 'Vincono' : 'Vince'} ${names([...new Set(R.vinc.flatMap(x => x.L))].map(i => R.po[i]))}`,
+            ],
+            [
+              'm',
+              R.vinc[0].solo
+                ? 'Gli altri hanno lasciato'
+                : [pokNome(R.val[R.vinc.at(-1).L[0]]), pokPerche(R, R.vinc.at(-1).L[0])].filter(Boolean).join(': '),
+            ],
+          ]
+        : R.presta.length && R.mosse < 3
+          ? [['p', `${names(R.presta.map(i => R.po[i]))}: rientra con ${R.dote} fiches`]]
+          : []),
+      [
+        'righe',
+        Tavola.altri(R, io).map(i => [
+          Tavola.faccia(R.po[i]),
+          R.p === 'vince' && R.vinti?.[i] ? `+${R.vinti[i]}` : String(R.fi[i]),
+          R.p === 'tira' && R.t === i ? 2 : 0,
+          fatto(i),
+        ]),
+      ],
+      ['m', `Bui ${b.p} e ${b.g}${b.a ? `, ante ${b.a}` : ''}`],
+    ];
+  },
   dopo: Panno.monta,
   tel: (R, id) => prestito(R, id, i => pokTel(R, i)),
   // correggere la partita (js/tv/correggi.js): il numero è quello che uno ha, compreso quanto ha messo in questa mano

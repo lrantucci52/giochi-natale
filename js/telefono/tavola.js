@@ -100,7 +100,7 @@ const Tavola = {
         ...L.map(([f, t, su, nota]) =>
           el(
             'div',
-            { class: su ? 'su' : '' },
+            { class: ['', 'su', 'tocca'][su || 0] },
             f ? av(...f) : null,
             f ? el('span', {}, f[0], nota ? el('small', {}, nota) : null) : null,
             t ? el('b', {}, ...Tavola.frase(t)) : null,

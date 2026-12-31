@@ -5,6 +5,8 @@ const Francese = {
   SEMI: ['picche', 'cuori', 'fiori', 'quadri'],
   NUM: ['Asso', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Otto', 'Nove', 'Dieci', 'Fante', 'Donna', 'Re'],
   SEGNI: ['A', 2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K'],
+  // una carta in una riga di testo: «10♥». Il segno in più evita che i telefoni ci mettano un’emoji
+  breve: c => Francese.SEGNI[(c % 54) % 13] + '♠♥♣♦'[Francese.seme(c)] + '\ufe0e',
   FORME: [
     'M0-33C9-19 31-8 31 9 31 19 24 24 17 24 11 24 6 21 3 16 4 24 7 29 12 33H-12C-7 29-4 24-3 16-6 21-11 24-17 24-24 24-31 19-31 9-31-8-9-19 0-33Z',
     'M0 32C-10 18-32 4-32-12-32-24-23-31-14-31-7-31-2-27 0-20 2-27 7-31 14-31 23-31 32-24 32-12 32 4 10 18 0 32Z',

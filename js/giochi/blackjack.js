@@ -757,6 +757,46 @@ G.blackjack = {
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, bjLato(R))),
   scena: bjScena,
+  // senza TV: gli altri al tavolo, con il totale e la puntata; a fine mano quanto hanno vinto e quante fiches hanno
+  tavola: (R, id) => {
+    if (R.s !== 'gioco') return null;
+    const io = seduto(R, id),
+      paga = R.p === 'paga' || R.p === 'via',
+      b = R.bn.length ? bjTot(R.bn).n : 0,
+      gioca = (R.p === 'tira' || R.p === 'vede') && R.mn[R.k]?.i,
+      detto = h =>
+        h.st === 'sballa' || h.es === 'sballa'
+          ? 'Sballa'
+          : h.st === 'resa' || h.es === 'resa'
+            ? 'Si arrende'
+            : bjNat(h)
+              ? 'Blackjack'
+              : `Ha ${bjScritto(h.c, h.st || paga)}`,
+      riga = (p, i) => {
+        const M = R.mn.filter(h => h.i === i && h.c.length),
+          s = paga ? R.saldo[i] : 0;
+        return [
+          Tavola.faccia(p),
+          paga && M.length ? (s > 0 ? `+${s}` : s < 0 ? `−${-s}` : 'Pari') : String(R.fi[i]),
+          gioca === i ? 2 : 0,
+          M.length
+            ? M.map(detto).join(', ').replace(/, Ha /g, ', ') +
+              (paga ? `, ${R.fi[i]} fiches` : `, puntata ${M.reduce((a, h) => a + h.b, 0)}`)
+            : R.bet[i]
+              ? `Punta ${R.bet[i]}`
+              : R.p === 'punta' && R.bet[i] === null
+                ? 'Sta puntando'
+                : '',
+        ];
+      };
+    return [
+      ...(paga ? [['h', b > 21 ? 'Il banco sballa!' : bjBanco21(R) ? 'Blackjack del banco' : `Il banco fa ${b}`]] : []),
+      ...(R.p === 'punta' && R.presta.length
+        ? [['p', `${names(R.presta.map(x => R.po[x]))}: altre ${R.dote / 2} fiches, da restituire alla fine`]]
+        : []),
+      ...(R.po.length > 1 || io < 0 ? [['righe', Tavola.altri(R, io).map(i => riga(R.po[i], i))]] : []),
+    ];
+  },
   dopo: Panno.monta,
   tel: (R, id) => {
     if (R.s === 'set')
