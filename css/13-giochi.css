@@ -477,6 +477,7 @@
 }
 /* con la penitenza sotto, uno scoppio più basso */
 .boom:has(~ .card) {
+  width: min(34rem, 100%);
   height: min(15rem, 25vh);
 }
 .boom:has(~ .card) span {
@@ -692,6 +693,7 @@
   transition: opacity 0.3s;
 }
 [data-theme="light"] body:has(.big.boom) {
+  transition: none;
   background: #b3121b;
 }
 [data-theme="light"] body:has(.big.boom)::before {
@@ -1630,7 +1632,8 @@ dialog .carta {
   font-size: clamp(24px, 3rem, 140px);
 }
 #app.fitto .boom {
-  height: 15vh;
+  width: 38vh;
+  height: 17vh;
   margin: -1.6rem 0;
 }
 #app.fitto .boom span {
