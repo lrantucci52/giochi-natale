@@ -433,7 +433,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           if (e) {
             const suo = turnoDi(turno(), a, e.dataset.v); // chi è di turno lo fa dalla sua schermata, che qui non si sa toccare
             e.click();
-            return suo || 'mouse';
+            return suo || (e.disabled ? 'spento' : 'mouse');
           }
           return false;
         },
