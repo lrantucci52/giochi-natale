@@ -779,7 +779,7 @@ REGOLE.impostore = {
   ],
   scelte: [
     { t: 'Categorie', s: 'Da dove si pescano le parole. Con «Un po’ di tutto» si mescolano tutte. Le categorie scelte le vede anche l’impostore.' },
-    { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come pandoro invece di panettone, e non sa di essere lui']] },
+    { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come cornetto invece di brioche, e non sa di essere lui']] },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
@@ -1272,7 +1272,7 @@ REGOLE.bomba = {
     ]],
   ],
   scelte: [
-    { t: 'La bomba', o: [['Sui telefoni', 'salta da uno all’altro e la TV mostra a chi tocca. Servono almeno 3 telefoni'], ['Solo sulla TV', 'la TV dà il tema e il tempo, voi vi passate un mandarino']] },
+    { t: 'La bomba', o: [['Sui telefoni', 'salta da uno all’altro e la TV mostra a chi tocca. Servono almeno 3 telefoni'], ['Solo sulla TV', 'la TV dà il tema e il tempo, voi vi passate un cuscino']] },
     { t: 'Si gioca', s: 'In più di 14 è già scelto A botti, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A botti', 'non esce nessuno, come nella scatola']] },
     { t: 'Vite', s: 'Quante volte può scoppiarti in mano prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo botto sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
     { t: 'Quanti botti', s: 'Quanto dura la partita. Nella scatola sono 13.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['13', 'come nella scatola']] },
@@ -1535,13 +1535,13 @@ REGOLE.ruotone = {
       'Uno di voi la lascia cadere tra i chiodi. La casella dove si ferma moltiplica i punti di tutti.',
       'Due caselle su dodici dicono «Doppio»: tutte le altre raddoppiano e la pallina si rilancia.',
     ]],
-    ['Renne', [
-      'Quattro renne corrono: Cometa, Fulmine, Freccia e Cupido. Ognuno sceglie la sua, anche la stessa di un altro.',
-      'La prima moltiplica per 20, la seconda per 8, la terza per 3, la quarta per 1. Hanno tutte la stessa probabilità di vincere.',
-      'Chi non sceglie prende una renna a caso.',
+    ['Tori', [
+      'Quattro tori corrono: Fulmine, Bistecca, Tornado e Gasolio. Ognuno sceglie il suo, anche lo stesso di un altro.',
+      'Il primo moltiplica per 20, il secondo per 8, il terzo per 3, il quarto per 1. Hanno tutti la stessa probabilità di vincere.',
+      'Chi non sceglie prende un toro a caso.',
     ]],
-    ['Slitta', [
-      'Si sale tutti sulla slitta, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
+    ['Razzo', [
+      'Si sale tutti sul razzo, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
       'Chi resta: metà delle volte sale a ×18, ×30, ×54, ×102 e ×198, metà delle volte cade e prende ×6. A ×198 scendono tutti.',
       'Chi non sceglie scende.',
     ]],
@@ -1561,7 +1561,7 @@ REGOLE.ruotone = {
   ],
   nostre: [
     'La ruota, i bonus e i premi sono nostri. Nelle ruote dei casinò si perde alla lunga; qui ogni posto rende in media quello che si è puntato, e i 10 punti della casa sono in più, uguali per tutti.',
-    'Gli spicchi: 12 per il 4, 6 per l’8, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 6 per le renne, 4 per la slitta.',
+    'Gli spicchi: 12 per il 4, 6 per l’8, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 6 per i tori, 4 per il razzo.',
     'Quando si prova il gioco senza punti, un giro sì e uno no esce un bonus ancora da vedere. In una partita vera decide solo il caso.',
   ],
   fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],

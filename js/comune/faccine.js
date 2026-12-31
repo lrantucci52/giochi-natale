@@ -1,2 +1,2 @@
-// Le reazioni, nell'ordine delle immagini reazioni/0.webp… (Fluent Emoji, licenza in lib/)
+// Le reazioni, nell'ordine dei disegni reazioni/0.svg… (li fa tests/disegni.js)
 const FACCINE = ['Risata', 'Applauso', 'Urlo', 'Pomodoro', 'Fuoco'];

@@ -4,13 +4,13 @@
   width: min(100%, 64rem);
   height: min(40vh, 36rem);
   padding: 0;
-  border: 0.8rem solid #6b3d1c;
+  border: 0.9rem solid #d9843b;
   border-radius: 2.4rem;
-  background: radial-gradient(ellipse at 50% 30%, #2a8a61, #0f4c34);
+  background: #1b9a56;
   box-shadow:
-    inset 0 0.3rem 1.4rem #0008,
-    0 0 0 0.12rem #d9a94e,
-    0 1.2rem 2.4rem #0005;
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.4rem) 0 var(--ink);
   overflow: hidden;
 }
 .tavolino canvas {
@@ -20,6 +20,9 @@
 }
 .dadipag {
   gap: 0.8rem;
+}
+.dadipag > .big.mu {
+  text-shadow: none;
 }
 .dadipag > .big {
   min-height: 1.1em;
@@ -97,6 +100,9 @@
 .tabufine.fitta .i {
   grid-row: auto;
 }
+.tabufine.fitta + .mid {
+  font-size: 1.15rem;
+}
 .tabufine .si .i {
   color: var(--gn);
 }
@@ -120,14 +126,18 @@
   height: 100%;
 }
 .ocacampo canvas {
-  /* ai bordi sfuma: quando la ripresa si avvicina il tabellone non è tagliato di netto */
-  mask-image:
-    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
-    linear-gradient(transparent, #000 5%, #000 95%, transparent);
-  mask-composite: intersect;
   display: block;
   width: 100%;
   height: 100%;
+}
+/* il piano del tavolo: quando la ripresa si avvicina il tabellone è tagliato dalla sua cornice */
+.ocacampo > div:not(:empty) {
+  overflow: hidden;
+  border-radius: 1.6rem;
+  background: #4530a0;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .ocanomi {
   position: absolute;
@@ -142,7 +152,8 @@
   padding: 0.18rem;
   border-radius: 2rem;
   background: var(--h);
-  color: #fff;
+  box-shadow: 0 0 0 0.14rem var(--ink);
+  color: #1d1545;
   font-size: 0.95rem;
   font-weight: 700;
   white-space: nowrap;
@@ -156,7 +167,9 @@
 }
 .ocanomi .tocca {
   z-index: 1;
-  box-shadow: 0 0 0 0.2rem var(--tx);
+  box-shadow:
+    0 0 0 0.2rem #fff,
+    0 0 0 0.38rem var(--ink);
 }
 .ocalato {
   display: grid;
@@ -165,7 +178,8 @@
   gap: 1.2rem;
   text-align: left;
   overflow: auto;
-  padding: 0.4rem;
+  padding: 0.5rem 0.5rem 0.9rem;
+  align-content: safe center;
 }
 .ocalato > .mid,
 .ocalato > .big {
@@ -173,7 +187,10 @@
 }
 /* la colonna è stretta: il nome di chi vince sta su una riga, --n è la sua parola più lunga */
 .ocalato > .vince {
-  font-size: min(4.4rem, calc(31rem / var(--n)));
+  font-size: min(3.8rem, calc(24rem / var(--n)));
+}
+.ocalato:has(> .vince) {
+  gap: 0.7rem;
 }
 .ocalato .grande {
   width: 100%;
@@ -192,10 +209,14 @@
 }
 .ocaturno b {
   display: block;
-  font-size: clamp(26px, 2.5rem, 110px);
-  letter-spacing: -0.03em;
+  font-size: min(2.5rem, calc(17rem / var(--n, 6)));
+  letter-spacing: 0;
   line-height: 1.1;
   overflow-wrap: anywhere;
+  font-family: var(--insegna);
+  font-weight: 400;
+  text-shadow: var(--titS);
+  color: #fff;
 }
 .ocaturno small {
   display: block;
@@ -208,8 +229,14 @@
 }
 .ocacarta {
   display: grid;
-  gap: 0.9rem;
+  gap: 0.7rem;
   animation: esito 0.4s cubic-bezier(0.2, 1.2, 0.4, 1);
+  padding: 1.2rem 1.3rem 1.3rem;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .ocacarta .tipo {
   justify-self: start;
@@ -217,17 +244,21 @@
   align-items: center;
   gap: 0.5rem;
   background: var(--h);
-  color: #fff;
+  box-shadow: 0 0 0 0.16rem var(--ink);
+  color: #1d1545;
   font-weight: 700;
   border-radius: 2rem;
   padding: 0.4rem 1rem;
 }
 .ocacarta .big {
+  font-size: clamp(22px, 2rem, 92px);
   text-align: left;
+  text-shadow: none;
+  color: var(--tx);
 }
 .ocacarta .t {
-  font-size: clamp(19px, 1.65rem, 75px);
-  line-height: 1.3;
+  font-size: clamp(18px, 1.5rem, 70px);
+  line-height: 1.25;
 }
 .ocacarta .alt {
   color: var(--mu);
@@ -244,6 +275,7 @@
   border-radius: var(--r-m);
   padding: 0.9rem 1.1rem;
   font-size: max(15px, 1.05rem);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .ocaregola .i {
   width: 1.4rem;
@@ -257,6 +289,12 @@
 .ocacorsa {
   display: grid;
   gap: 0.1rem 1.4rem;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .ocacorsa.due2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -273,7 +311,7 @@
   height: 0.85rem;
   border-radius: 50%;
   background: var(--h);
-  box-shadow: 0 0 0 1px #8886;
+  box-shadow: 0 0 0 0.16rem var(--ink);
   flex: none;
 }
 .ocacorsa .g {
@@ -304,12 +342,13 @@
 .ocapiatta > div {
   position: absolute;
   border-radius: var(--r-s);
-  color: #fff;
+  color: var(--ink);
   padding: 0.3rem 0.5rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem;
   align-items: center;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .ocapiatta .av {
   width: 1.7rem;
@@ -320,7 +359,7 @@
   width: 1.2rem;
   height: 1.2rem;
   border-radius: 50%;
-  border: 2px solid #fff;
+  border: 2px solid var(--ink);
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
   .oca {

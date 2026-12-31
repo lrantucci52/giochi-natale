@@ -37,12 +37,21 @@
   padding: 1.6rem 1.1rem;
   border-radius: var(--r-l);
   background: var(--card);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 var(--spesso) 0 var(--ink);
   text-align: center;
   transition: background 0.4s;
 }
 .mimsq.su {
-  background: color-mix(in srgb, var(--h) 26%, var(--card));
-  box-shadow: inset 0 0 0 0.2rem var(--h);
+  --tx: #1d1545;
+  --mu: #1d1545;
+  --c3: #1d154540;
+  background: var(--h);
+  color: var(--tx);
+}
+.mimsq.su .mimgiri .si {
+  background: var(--ink);
 }
 .mimsq h3 {
   margin: 0;
@@ -105,8 +114,9 @@
   white-space: nowrap;
 }
 .mimsq .ora {
-  background: var(--h);
-  color: #fff;
+  background: #fffaf0;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+  color: #1d1545;
   font-weight: 700;
 }
 .mimsq li {
@@ -136,6 +146,10 @@
   font-variant-numeric: tabular-nums;
 }
 /* a fine turno con tante parole, tutto più stretto: «Avanti» deve restare in vista */
+/* tra due colonne di squadre c’è meno posto per il nome di chi vince (css/35-momenti.css) */
+.mimi.piu {
+  --vince: 30vw;
+}
 .mimc:has(.fitta) {
   gap: 0.8rem;
 }
@@ -199,6 +213,11 @@
   gap: 1rem;
   text-align: center;
 }
+/* sul cartoncino chiaro la scritta è blu notte, senza contorno: si legge da lontano */
+.cartello .big {
+  color: var(--tx);
+  text-shadow: none;
+}
 .cartello .av {
   font-size: 3.1rem;
 }
@@ -220,8 +239,8 @@ div.pescate .pri {
   flex-wrap: wrap;
 }
 .pescate .chip[data-a="parC"][aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 @media (max-width: 1000px) {
   .mimi {

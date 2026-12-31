@@ -4,14 +4,9 @@
 .lettast,
 .letmini,
 .letgri.sola {
-  --lv: #2c9150;
-  --lg: #f0bd2d;
-  --ln: #505057;
-  --lb: #0000003d;
-}
-[data-theme="light"] .letgri,
-[data-theme="light"] .lettast {
-  --ln: #7d7d85;
+  --lv: #1f9e50;
+  --lg: #ffc51f;
+  --ln: #6a6390;
 }
 .letgri {
   display: grid;
@@ -30,8 +25,8 @@
   width: var(--u);
   height: var(--u);
   border-radius: calc(var(--u) * 0.16);
-  background: #00000033;
-  box-shadow: inset 0 0.14rem 0.35rem #00000052;
+  background: #1d154530;
+  box-shadow: inset 0 0 0 0.16rem #1d154566;
   color: var(--tx);
   font-family: var(--titoli);
   font-style: normal;
@@ -41,14 +36,14 @@
   letter-spacing: -0.02em;
 }
 .letriga.ora .let {
+  background: #fffaf0;
   box-shadow:
-    inset 0 0 0 0.12rem #ffffff4d,
-    inset 0 0.14rem 0.35rem #00000052;
+    0 0 0 0.16rem var(--ink),
+    0 calc(var(--u) * 0.07) 0 0.1rem var(--ink);
 }
 .letriga .let.su {
-  background: linear-gradient(#fffaf0, #f1e4cb);
-  box-shadow: inset 0 calc(var(--u) * -0.07) 0 #cdb48a;
-  color: #17130d;
+  background: #fffaf0;
+  color: #1d1545;
 }
 .letriga.ora .let.su {
   animation: letsu 0.12s;
@@ -58,7 +53,9 @@
 .let.n {
   background: var(--lc);
   color: var(--lt);
-  box-shadow: inset 0 calc(var(--u) * -0.07) 0 var(--lb);
+  box-shadow:
+    0 0 0 0.16rem var(--ink),
+    0 calc(var(--u) * 0.07) 0 0.1rem var(--ink);
 }
 .let.v,
 .lettast .v,
@@ -168,7 +165,9 @@
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1;
-  box-shadow: inset 0 -0.26rem 0 var(--lb);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0.3rem 0 var(--ink);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
@@ -391,7 +390,9 @@
   height: 54px;
   border-radius: 9px;
   font-size: 21px;
-  box-shadow: inset 0 -3px 0 var(--lb);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 var(--ink);
 }
 .lettel .lettast button:active {
   transform: translateY(1px);
@@ -407,8 +408,8 @@
   height: 24px;
 }
 .lettel .lettast .manda1:not(:disabled) {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 @media (max-height: 600px) {
   .lettel .lettast button {

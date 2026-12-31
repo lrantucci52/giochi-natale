@@ -1,4 +1,4 @@
-// Il Sic Bo: il vassoio in 3D dove cadono i tre dadi (js/tv/scena.js, js/tv/dadi.js) e, sotto, i dadi letti uno per uno.
+// Il Sic Bo: il vassoio dove cadono i tre dadi (js/tv/scena.js, js/tv/dadi.js) e, sotto, i dadi letti uno per uno.
 // Il risultato è già deciso: il lancio lo fa vedere. I dadi si fermano uno dopo l'altro, l'ultimo più tardi.
 // Vassoio.box resta sempre lo stesso anche se la pagina si ridisegna. Qui stanno anche i tempi: chi va avanti da solo e quando.
 const SB_DUR = [1500, 2200, 3100]; // quando si ferma ogni dado, in millesimi
@@ -43,21 +43,22 @@ const Vassoio = {
     }
     return f;
   },
-  // panno rosso con un filo d'oro, sponda di legno scuro, bordo d'oro
+  // panno rosso con un cerchio giallo, sponda viola, bordo giallo
   profilo: [
     [0, 0],
-    [2.62, 0, '#b01f2b'],
-    [2.7, 0, '#e8b84c'],
-    [3.0, 0, '#b01f2b'],
-    [3.12, 0.05, '#7d1420'],
-    [3.3, 0.55, '#4a2413'],
-    [3.42, 0.72, '#6b3820'],
-    [3.52, 0.79, '#f0c869'],
-    [3.64, 0.79, '#f7d98a'],
-    [3.75, 0.7, '#e0aa3e'],
-    [3.82, 0.5, '#7a431f'],
-    [3.86, 0.1, '#4a2413'],
-    [3.78, -0.25, '#2f160b'],
+    [2.5, 0, '#ff4b3e'],
+    [2.72, 0, '#ffc51f'],
+    [3.05, 0, '#ff4b3e'],
+    [3.12, 0.05, '#c92a2a'],
+    [3.3, 0.55, '#5a3fb8'],
+    [3.42, 0.72, '#7a5ae0'],
+    [3.52, 0.79, '#ffc51f'],
+    [3.72, 0.79, '#ffc51f'],
+    [3.82, 0.7, '#ffc51f'],
+    [3.88, 0.5, '#7a5ae0'],
+    [3.9, 0.1, '#7a5ae0'],
+    [3.8, -0.25, '#5a3fb8'],
+    [0, -0.25, '#5a3fb8'],
   ],
   crea() {
     const b = (Vassoio.box = document.createElement('div'));
@@ -101,13 +102,13 @@ const Vassoio = {
       d = 24 * Math.max(1, 1.12 / largo);
     s.disegna({
       cose: [
-        ...(L || []).map(x => ({ f: f.dado, m: Dado.dove(x, ms, LATO), c: [0.93, 0.91, 0.87], t: 1 })),
+        ...(L || []).map(x => ({ f: f.dado, m: Dado.dove(x, ms, LATO), c: DADO_TINTA, t: 1 })),
         { f: f.vassoio, m: Mat.da(FERMO3, [0, 0, 0]) },
         { f: f.piano, m: Mat.da(FERMO3, [0, -0.25, 0]), t: 2 },
       ],
       occhio: [0, d * 0.86, d * 0.51],
       mira: [0, 0, 0.1],
-      buio: S.tema === 'light' ? 0.25 : 0.5,
+      buio: 0.4,
     });
   },
   // quanti dadi si leggono già: il resto resta coperto

@@ -1,5 +1,5 @@
 // I PASSAGGI. Dalla scheda alla sua pagina: la scatola toccata si allarga e la figura vola al suo posto (Volo).
-// Dalla pagina alla partita: buio, si accende il faro, l'oggetto del gioco cade sul palco con il titolo (sipario).
+// Dalla pagina alla partita: i raggi del suo colore, la scena del gioco cade e rimbalza, arriva l'insegna (sipario).
 // Stanno sopra a tutto e non fermano niente: sotto si può già toccare. Solo transform e opacity, per le TV lente.
 const MOLLA = 'cubic-bezier(0.2, 0.9, 0.25, 1)';
 const Volo = {
@@ -65,41 +65,30 @@ const sipario = g => {
   const e = document.createElement('div');
   e.className = 'sipario';
   e.style.setProperty('--cop', Tinte.copertina(G[g].c));
-  e.style.setProperty('--bordo', Tinte.bordo(G[g].c));
+  e.style.setProperty('--cop1', Tinte.raggio(G[g].c));
   e.setAttribute('aria-hidden', 'true');
-  e.innerHTML = `<i class="faro"></i><i class="ombra"></i>${figura(g).replace('lazy', 'eager')}<b>${esc(G[g].n)}</b>`;
+  e.innerHTML = `<i class="raggi"></i>${figura(g).replace('lazy', 'eager')}<b>${esc(G[g].n)}</b>`;
   document.body.append(e);
-  const [faro, ombra, f, b] = e.children,
+  const [raggi, f, b] = e.children,
     su = (x, da, o) => x.animate(da, { fill: 'both', easing: MOLLA, ...o });
   e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
-  su(faro, [{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0.55, offset: 0.5 }, { opacity: 1 }], {
-    duration: 320,
-    delay: 90,
-    easing: 'linear',
-  });
+  su(raggi, [{ transform: 'rotate(0)' }, { transform: 'rotate(16deg)' }], { duration: 1600, easing: 'linear' });
   // cade, si schiaccia appena, si ferma
   su(
     f,
     [
       { transform: 'translateY(-90vh) rotate(-9deg)', easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
-      { transform: 'translateY(0) scale(1.05, 0.93)', offset: 0.5, easing: 'ease-out' },
-      { transform: 'translateY(-3.2vh) scale(0.99, 1.02)', offset: 0.72, easing: 'ease-in' },
+      { transform: 'translateY(0) scale(1.14, 0.8)', offset: 0.5, easing: 'ease-out' },
+      { transform: 'translateY(-3.2vh) scale(0.95, 1.07)', offset: 0.72, easing: 'ease-in' },
       { transform: 'none' },
     ],
     { duration: 640, delay: 120 },
   );
   su(
-    ombra,
-    [
-      { opacity: 0, transform: 'scale(0.5)' },
-      { opacity: 1, transform: 'none' },
-    ],
-    { duration: 320, delay: 120, easing: 'ease-in' },
-  );
-  su(
     b,
     [
-      { opacity: 0, transform: 'translateY(3rem) scale(1.25)' },
+      { opacity: 0, transform: 'scale(0.4) rotate(-7deg)' },
+      { opacity: 1, transform: 'scale(1.1) rotate(1.5deg)', offset: 0.6 },
       { opacity: 1, transform: 'none' },
     ],
     { duration: 300, delay: 430 },

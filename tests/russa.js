@@ -283,7 +283,8 @@ const partite = () => {
               if (innerWidth > 1000 && D.scrollHeight > innerHeight + 1) no.push(s + ' alto ' + (D.scrollHeight - innerHeight));
               const g = document.querySelector('.rulg'),
                 r = document.querySelector('.rulrosa');
-              if (g && r && g.getBoundingClientRect().bottom > r.getBoundingClientRect().top + 1) no.push(s + ' sopra i nomi');
+              if (g && r?.offsetHeight && g.getBoundingClientRect().bottom > r.getBoundingClientRect().top + 1)
+                no.push(s + ' sopra i nomi');
             };
           R.sq = S.people.slice(0, n).map(x => x.id);
           guarda(0);

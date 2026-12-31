@@ -1,0 +1,14 @@
+/* Cose uguali per le tre prove: il palco a misura fissa che si adatta allo schermo */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+#palco { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; -webkit-font-smoothing: antialiased; }
+.tv #palco { width: 1920px; height: 1080px; }
+.tel #palco { width: 390px; height: 844px; }
+#palco > *, .piano { position: absolute; left: 0; top: 0; }
+@font-face { font-family: League; src: url(font/league-gothic-400.woff2); }
+@font-face { font-family: Pennarello; src: url(font/caveat-brush-400.woff2); }
+@font-face { font-family: Chango; src: url(font/chango-400.woff2); }
+@font-face { font-family: Grand; src: url(font/grandstander-900.woff2); font-weight: 900; }
+@font-face { font-family: Grand; src: url(font/grandstander-700.woff2); font-weight: 700; }
+@font-face { font-family: Anton; src: url(font/anton-400.woff2); }
+@font-face { font-family: Dela; src: url(font/dela-gothic-one-400.woff2); }

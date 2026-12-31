@@ -16,7 +16,7 @@ TESTI.parole = [
   {"k": 3, "t": "Pinzimonio", "l": "s", "f": 3},
   {"k": 3, "t": "Cotoletta fredda", "l": "s", "f": 3},
   {"k": 3, "t": "Acqua di cocco", "l": "s", "f": 3},
-  {"k": 3, "t": "Avanzi del cenone", "l": "s", "f": 3},
+  {"k": 3, "t": "Avanzi del frigo", "l": "s", "f": 3},
   {"k": 3, "t": "Fondo di caffè", "l": "s", "f": 3},
   {"k": 3, "t": "Mollica", "l": "s", "f": 3},
   {"k": 3, "t": "Ripieno dei tortellini", "l": "s", "f": 3},

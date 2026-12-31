@@ -10,7 +10,7 @@
   --ac: #ffb27a;
   --acf: #c2410c;
   --glass: rgba(44, 26, 17, 0.85);
-  background: radial-gradient(90% 70% at 50% 108%, #5a2409 0, #2a1208 42%, #130a06 78%) fixed;
+  background: radial-gradient(90% 70% at 50% 108%, #7a3110 0 30%, #4a1d0b 30.3% 52%, #2a1208 52.3% 74%, #130a06 74.3%) fixed;
 }
 .fuoco #app {
   --g: #ff8a3c;
@@ -40,8 +40,8 @@
   top: -0.4rem;
   padding: 0.15rem 0.6rem;
   border-radius: 99px;
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
   font-size: max(13px, 1rem);
 }
 .lista .mini {
@@ -387,12 +387,16 @@ button.scheda:hover {
 }
 .arde .av {
   font-size: 5rem;
-  box-shadow: 0 0 4rem 0.6rem #ff7a1a88;
+  box-shadow:
+    0 0 0 0.5rem #ffc51f,
+    0 0 0 1.1rem #ff6a2d;
   animation: arde 1.5s ease-in-out infinite alternate;
 }
 @keyframes arde {
   to {
-    box-shadow: 0 0 6rem 1.6rem #ff9a3caa;
+    box-shadow:
+      0 0 0 0.9rem #ffc51f,
+      0 0 0 1.8rem #ff6a2d;
   }
 }
 .esce {
@@ -410,17 +414,14 @@ button.scheda:hover {
 .leggi {
   width: 100%;
   background: var(--card);
-  border-left: 0.35rem solid var(--g);
-  border-radius: 0.4rem 1.1rem 1.1rem 0.4rem;
+  border-radius: var(--r-m);
   padding: 1rem 1.4rem;
   text-align: left;
-  font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(18px, 1.6rem, 56px);
   line-height: 1.3;
 }
 .leggi small {
   display: block;
-  font-family: var(--font, inherit);
   font-size: max(13px, 0.9rem);
   font-weight: 600;
   color: var(--mu);
@@ -450,8 +451,9 @@ button.scheda:hover {
   width: 72vh;
   height: 72vh;
   transform: translateY(-50%);
-  background: radial-gradient(closest-side, var(--luce), transparent);
-  opacity: 0.55;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--luce) 58%, #0000 58.5% 72%, var(--luce) 72.5% 78%, #0000 78.5%);
+  opacity: 0.22;
 }
 .sveglia > div {
   display: grid;

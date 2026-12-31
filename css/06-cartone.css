@@ -1,0 +1,266 @@
+/* Il Cartone: l’insegna a lettere ballerine, i personaggi in piedi, il nastro col nome, la pista da ballo. Le figure: js/comune/personaggi.js */
+.insegna {
+  font-family: var(--insegna);
+  font-size: 7rem;
+  line-height: 1.1;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow:
+    0.045em 0 #1d1545,
+    -0.045em 0 #1d1545,
+    0 -0.045em #1d1545,
+    0.034em -0.034em #1d1545,
+    -0.034em -0.034em #1d1545,
+    0.045em 0.03em #1d1545,
+    -0.045em 0.03em #1d1545,
+    0.034em 0.04em #1d1545,
+    -0.034em 0.04em #1d1545,
+    0.02em 0.05em #ff3d2e,
+    0.03em 0.07em #ff3d2e,
+    0.04em 0.09em #ff3d2e,
+    0.075em 0.07em #1d1545,
+    0.085em 0.1em #1d1545,
+    0.08em 0.13em #1d1545,
+    0.04em 0.14em #1d1545,
+    0 0.12em #1d1545,
+    -0.02em 0.1em #1d1545;
+}
+.insegna span {
+  display: inline-block;
+  transform: rotate(-4deg) translateY(0.03em);
+}
+.insegna span:nth-child(2n) {
+  transform: rotate(3deg) translateY(-0.04em);
+}
+.insegna span:nth-child(3n) {
+  transform: rotate(-2deg) translateY(0.05em);
+}
+.nuova .insegna span {
+  animation: casca 0.55s calc(var(--i) * 0.055s) cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+@keyframes casca {
+  from {
+    opacity: 0;
+    transform: translateY(-1.2em) rotate(-24deg) scale(0.6, 1.4);
+  }
+}
+/* una figura in piedi: --m la misura, --k il posto nella fila */
+.fg {
+  position: relative;
+  width: calc(var(--fw, 9rem) * var(--m, 1));
+}
+.fg::before {
+  content: "";
+  display: block;
+  padding-top: 134%;
+}
+.fig {
+  display: block;
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 96%;
+  animation: molla 1.1s calc(var(--k, 0) * -0.37s) infinite ease-in-out alternate;
+}
+@keyframes molla {
+  from {
+    transform: scale(1.025, 0.97);
+  }
+  to {
+    transform: scale(0.985, 1.02);
+  }
+}
+/* cambia posa di scatto: si schiaccia e si rialza */
+.fig.scatto {
+  animation:
+    scatto 0.28s cubic-bezier(0.3, 1.7, 0.5, 1),
+    molla 1.1s 0.28s infinite ease-in-out alternate;
+}
+@keyframes scatto {
+  from {
+    transform: scale(1.14, 0.8);
+  }
+}
+.arriva {
+  animation: arriva 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes arriva {
+  from {
+    opacity: 0;
+    transform: translateY(40%) scale(0.5, 0.7);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+/* il nome sul cartellino, storto quanto basta */
+.nastro {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  max-width: 118%;
+  padding: 0.16em 0.7em 0.1em;
+  border-radius: 0.45em;
+  background: #fffaf0;
+  color: #1d1545;
+  font-weight: 800;
+  line-height: 1.35;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.16em) 0 var(--ink);
+  transform: rotate(-2deg);
+}
+.uno:nth-child(2n) .nastro {
+  transform: rotate(1.6deg);
+}
+.nastro b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* chi è entrato, in fila */
+.gente {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.9rem 1.7rem;
+  width: 100%;
+  padding-bottom: 0.4rem;
+}
+.gente .uno {
+  display: grid;
+  justify-items: center;
+  width: var(--fw);
+}
+.gente .nastro {
+  margin-top: -0.35rem;
+  font-size: calc(var(--fw) * 0.145);
+}
+.gente .nastro .i {
+  width: 0.9em;
+  height: 0.9em;
+}
+.gente.q1 {
+  --fw: min(9.6rem, 17.2vh);
+}
+.gente.q2 {
+  --fw: min(8rem, 14.4vh);
+  gap: 0.6rem 0.9rem;
+}
+.gente.q3 {
+  --fw: min(6rem, 10.4vh);
+  gap: 0.5rem 0.6rem;
+}
+.gente.q4 {
+  --fw: min(4.8rem, 8.1vh);
+  gap: 0.3rem 0.6rem;
+}
+/* la pista: un pavimento a scacchi che viene avanti, in fondo alla pagina */
+.pavimento {
+  position: absolute;
+  right: -30vw;
+  top: calc(100% - 25vh);
+  left: -30vw;
+  height: 90vh;
+  background: repeating-conic-gradient(#3b2e85 0 25%, #2a1f63 0 50%) 50% 0 / 11rem 11rem;
+  box-shadow:
+    0 0 0 0.3rem var(--ink),
+    inset 0 0.7rem 0 #6a58c8;
+  transform: perspective(46rem) rotateX(58deg);
+  transform-origin: 50% 0;
+}
+/* una parola che scoppia in mezzo alla TV (colpo in js/tv/folla.js) */
+#colpo {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44rem;
+  height: 32rem;
+  margin: -17rem 0 0 -22rem;
+  pointer-events: none;
+  animation: colpo 1.5s linear both;
+}
+#colpo .stella {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+#colpo .insegna {
+  font-size: 9rem;
+}
+#colpo .nastro {
+  font-size: 2.2rem;
+}
+@keyframes colpo {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-24deg);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+  18%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+/* le schede che non hanno un contorno loro: lo prendono da qui, se no sembrano appoggiate per caso */
+.risp p,
+.risp button,
+.rilanci > div,
+.provini button,
+.parole > button,
+.assenti,
+.rapido,
+.gradu > div,
+.scala > div,
+.riepilogo > div,
+.tabufine button,
+.estrai > div,
+.leggi,
+.giustaE,
+.catego button,
+.salta,
+.schede button:not(.btn),
+.nmno > *,
+.rnscelta button,
+.offerta,
+.posti > *,
+.scomodo,
+.coppie button,
+.sincoppie button,
+.cartello,
+.raflista > div,
+.ovv-duo > div,
+.ovvl > *,
+.sbmie > div,
+.froch,
+.frofac button,
+.tbpunti > div,
+.tbtab > div,
+.tbpista > div {
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.15rem) 0 var(--ink);
+}

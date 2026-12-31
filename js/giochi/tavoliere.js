@@ -199,9 +199,9 @@ const tvlLato = (R, k) => {
     ora = tvlT(R) === k && R.s === 'gioco',
     chi = tvlChi(R, k),
     poi = T(id) && R.chi !== 'capo' && team(id).length > 1 && tvlChi(R, k, 1);
-  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.icona(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
+  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.icona(R.g, TVL[R.g].pezzo[k])}</span>${inPiedi(T(id) ? chi : id, R.s === 'fine' || R.s === 'esito' ? (R.vince === k ? 'esulta' : R.vince == null ? 'fianchi' : 'triste') : ora ? 'indica' : 'fermo', k)}<b class="nastro">${N(id)}</b></div>${
     T(id)
-      ? `<p class="tvlsq">${av(chi)}<span>${ora ? 'Muove ' : ''}<b>${N(chi)}</b>${poi ? `<small>poi ${N(poi)}</small>` : ''}</span></p>`
+      ? `<p class="tvlsq"><span>${ora ? 'Muove ' : ''}<b>${N(chi)}</b>${poi ? `<small>poi ${N(poi)}</small>` : ''}</span></p>`
       : ''
   }${tvlOro(R) ? `<p class="tvlora cifre" data-tvl="${k}">${tvlMin(tvlOra(R, k))}</p>` : ''}${R.m > 1 ? `<p class="tvlpt cifre" aria-label="partite vinte">${R.pt[k]}</p>` : ''}${tvlPresi(R, k)}</div>`;
 };
@@ -281,7 +281,7 @@ const tvlTitolo = R => {
 };
 const tvlView = R => {
   if (R.s === 'set') return `${sfidaView(R)}${R.sel.length > 1 ? btn('tvlV', 'Si gioca', 'pri') : ''}`;
-  return `${tvlTitolo(R)}<div class="tvlscena ${tvlVeloce(R) ? 'tvlscena-f' : ''}">${tvlLato(R, 0)}${tvlCampo(R)}${tvlLato(R, 1)}</div>${tvlSotto(R)}`;
+  return `${tvlTitolo(R)}<div class="tvlscena ${tvlVeloce(R) ? 'tvlscena-f' : ''} ${R.s === 'fine' ? 'finita' : ''}">${tvlLato(R, 0)}${tvlCampo(R)}${tvlLato(R, 1)}</div>${tvlSotto(R)}`;
 };
 const tvlTel = (R, id) => {
   if (R.s === 'set') return null;

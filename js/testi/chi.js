@@ -308,8 +308,6 @@ TESTI.chi = [
   {"l": "s", "t": "Il mostro di Frankenstein", "c": 8, "r": 0, "d": 0, "i": 0, "z": "corti|nero||giacca|#1f2937|⚡|#84cc16||cicatrice"},
   {"l": "s", "t": "Zorro", "c": 8, "r": 0, "d": 0, "i": 0, "z": "corti|nero|cappello|mantello|#111111|⚔️|chiara|baffi|maschera-occhi"},
   {"l": "s", "t": "Robin Hood", "c": 11, "r": 0, "d": 0, "i": 0, "z": "corti|castano|berretto|tunica|#15803d|🏹|chiara|pizzetto"},
-  {"l": "s", "t": "Babbo Natale", "c": 11, "r": 0, "d": 0, "i": 0, "z": "lunghi|bianco|natale|tunica|#dc2626|🎁|chiara|lunga||tondi"},
-  {"l": "s", "t": "La Befana", "c": 11, "r": 0, "d": 1, "i": 0, "z": "lunghi|grigio|bandana|tunica|#78350f|🧹|chiara||naso-grosso"},
   {"l": "s", "t": "Il Gabibbo", "c": 8, "r": 0, "d": 0, "i": 0, "z": "calvo|||papillon|#dc2626|📺|#dc2626"},
   {"l": "s", "t": "Zucchero", "c": 0, "r": 1, "d": 0, "i": 1, "v": 1, "z": "lunghi|castano|cappello|giacca|#7c2d12|🎤|chiara|corta"},
   {"l": "s", "t": "Claudio Baglioni", "c": 0, "r": 1, "d": 0, "i": 1, "v": 1, "z": "corti|bianco||giacca|#111827|🎤|chiara"},

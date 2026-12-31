@@ -22,7 +22,7 @@ const MOMENTI = {
     [`R.s==='casella'&&R.ped.some(x=>x.pos>12)`, tu],
   ],
   meme: [
-    [`${ORIZZ}&&${votano(3)}`, `!!m.querySelector('#txt')`, scrive('Io dopo il terzo pandoro')],
+    [`${ORIZZ}&&${votano(3)}`, `!!m.querySelector('#txt')`, scrive('Io dopo il terzo negroni')],
     [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
   ],
   carte: [
@@ -34,7 +34,7 @@ const MOMENTI = {
     [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
   ],
   disegna: [
-    [`R.s==='disegna'`, `!!m.querySelector('.foglio')`, 'casa'],
+    [`R.s==='disegna'&&R.w==='Casa'`, `!!m.querySelector('.foglio')`, 'casa'],
     [`R.s==='ris'&&R.win`, null],
   ],
   mai: [
@@ -47,7 +47,7 @@ const MOMENTI = {
     [`R.s===4`, null],
   ],
   completa: [
-    [`R.s===2&&${votano(2)}`, `!!m.querySelector('#txt')`, scrive('l’albero di Natale ancora montato ad agosto')],
+    [`R.s===2&&${votano(2)}`, `!!m.querySelector('#txt')`, scrive('le luminarie ancora appese ad agosto')],
     [`R.s===4&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
   ],
   lati: [
@@ -385,7 +385,7 @@ const scatta = async ({ p, tel }) => {
   await frasi(p, tel);
   const g = await p.evaluate(() => S.view === 'game' && !shotOn && S.R.g);
   if (!g) return;
-  // la Slitta esce 4 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
+  // il Razzo esce 4 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
   if (g === 'ruotone' && fatti.ruotone1) {
     ASPETTA.ruotone = `R.s==='volo'`;
     await p.evaluate(() => S.R.s === 'gira' && (S.R.f = Ruotone.SPICCHI.indexOf(7)));
@@ -441,7 +441,7 @@ const scatta = async ({ p, tel }) => {
 const BATTUTE = [
     'Io alle 7 del mattino',
     'Quando la zia chiede «e il fidanzato?»',
-    'Il gruppo di famiglia a Natale',
+    'Il gruppo di famiglia su WhatsApp',
     'Quando dicono «arrivo» e sono in doccia',
     'Io che dico «solo una fetta»',
     'Il lunedì mattina',

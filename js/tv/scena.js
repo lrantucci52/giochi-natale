@@ -1,5 +1,6 @@
-// Il 3D del sito, senza librerie: poche forme (scatole tonde, tubi, sfere), una luce con la sua ombra morbida, colori opachi.
-// Lo usano i dadi (js/tv/dadi.js), l’oca (js/giochi/oca-tavolo.js), i cavalli (js/giochi/cavalli-pista.js) e la Schedina (js/giochi/schedina-stadio.js). Si disegna solo quando qualcosa si muove.
+// Le cose che rotolano e corrono, senza librerie: poche forme (scatole tonde, tubi, sfere) disegnate come un cartone, cioè colori pieni,
+// un’ombra netta e il contorno blu notte. Lo usano i dadi (js/tv/dadi.js), l’oca (js/giochi/oca-tavolo.js), il Sic Bo e la Schedina
+// (js/giochi/schedina-stadio.js). Si disegna solo quando qualcosa si muove.
 // Scena(tela) risponde null se il computer non sa disegnare in 3D: chi la usa ha sempre una versione piatta.
 const Mat = {
   per: (a, b) => {
@@ -279,21 +280,22 @@ const lineare = h => {
   return [n >> 16, (n >> 8) & 255, n & 255].map(x => (x / 255) ** 2.2);
 };
 // una pelle: u dice le due ossa che muovono quel punto, la prima con la parte intera e quanto conta la seconda con i decimali.
-// J 2 sono i soffi di polvere: ogni punto è il centro, u l’angolo del quadratino, n.x quanto è grande
+// X è il contorno, in parti di schermo: la forma un po’ più grossa, disegnata solo dietro. J 2 sono i soffi di polvere: ogni punto è il centro, u l’angolo del quadratino, n.x quanto è grande
 const OSSA_MAX = 32;
 const VERTICI = `#version 300 es
 in vec3 p;in vec3 n;in vec2 u;in vec4 c;
-uniform mat4 M,V,L,Z[OSSA_MAX];uniform float J;uniform vec2 K;
+uniform mat4 M,V,L,Z[OSSA_MAX];uniform float J;uniform vec2 K,X;
 out vec3 vP,vN,vQ,vR;out vec2 vU;out vec4 vC,vL;
 void main(){
   if(J>1.5){vP=p;vN=vQ=vR=n;vU=u;vC=c;vL=vec4(0.);gl_Position=V*vec4(p,1.)+vec4(u*K*n.x,0.,0.);return;}
   mat4 m=M;
   if(J>.5){int a=int(u.x);m=M*(Z[a]*(1.-fract(u.x))+Z[int(u.y+.5)]*fract(u.x));}
-  vec4 w=m*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(m)*n);vQ=p;vR=n;vU=u;vC=c;vL=L*vec4(w.xyz+vN*.03,1.);gl_Position=V*w;}`;
+  vec4 w=m*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(m)*n);vQ=p;vR=n;vU=u;vC=c;vL=L*vec4(w.xyz+vN*.03,1.);gl_Position=V*w;
+  if(X.x>0.){vec2 d=(V*vec4(vN,0.)).xy;d.x*=X.y/X.x;d/=max(length(d),.0001);gl_Position.xy+=d*X*gl_Position.w;}}`;
 const COLORE = `#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vP,vN,vQ,vR;in vec2 vU;in vec4 vC,vL;
-uniform vec3 C,O,S,P[6],E,G,W;uniform vec4 Q,N;uniform float T,F,B,H;uniform sampler2D A;uniform sampler2DShadow D;
+uniform vec3 C,O,S,P[6],G,W;uniform vec4 Q,N;uniform float T,F,B;uniform vec2 X;uniform sampler2D A;uniform sampler2DShadow D;
 out vec4 o;
 float ombra(){
   vec3 q=vL.xyz/vL.w*.5+.5;
@@ -304,11 +306,12 @@ float ombra(){
 }
 float punto(vec2 q,vec2 a){return length(q-a);}
 void main(){
-  if(F>2.5){float a=vC.a*(1.-smoothstep(.1,1.,length(vU)));o=vec4(vC.rgb*a,a);return;}
+  const vec3 INK=vec3(.114,.082,.271);
+  if(F>2.5){float a=vC.a*(1.-smoothstep(.86,.94,length(vU)));o=vec4(vC.rgb*a,a);return;}
+  if(X.x>0.){if(dot(vN,O-vP)>0.)discard;o=vec4(INK,1.);return;}
   float l=ombra();
-  if(F>1.5){o=vec4(0.,0.,0.,(1.-l)*B);return;}
+  if(F>1.5){float a=(1.-smoothstep(.35,.6,l))*B;o=vec4(INK*a,a);return;}
   vec3 b=vC.a<-.5?P[int(.5-vC.a)-1]:mix(vC.rgb,C,vC.a),n=normalize(vN);
-  float lucido=H;
   if(F>.5){
     // i puntini del dado: la faccia è quella verso cui guarda la superficie
     vec3 a=abs(vR);vec2 q;float v;
@@ -321,21 +324,18 @@ void main(){
     if(v>3.5)d=min(d,min(punto(q,vec2(k,k)),punto(q,vec2(-k,-k))));
     if(v>5.5)d=min(d,min(punto(q,vec2(-k,0.)),punto(q,vec2(k,0.))));
     float r=v<1.5?.25:.18,e=length(fwidth(vQ))*1.1+.003,s=1.-smoothstep(r-e,r+e,d);
-    vec3 t=v<1.5?vec3(.62,.02,.02):vec3(.02);
-    b=mix(b,t*(.7+.6*smoothstep(0.,r,d)),s);lucido=.45;
+    vec3 t=v<1.5?vec3(1.,.047,.028):vec3(.012,.0075,.06);
+    b=mix(b,t,s);
   }
   if(T>1.5||(T>.5&&vR.y>.6)){vec4 t=texture(A,Q.xy+vU*Q.zw);b=mix(b,pow(t.rgb/max(t.a,.001),vec3(2.2)),t.a);}
-  vec3 w=normalize(O-vP),h=normalize(w+S);
-  float f=max(dot(n,S),0.);
-  vec3 z=b*(mix(G,E,n.y*.5+.5)+W*f*l);
-  z+=vec3(1.)*pow(max(dot(n,h),0.),48.)*lucido*l*step(.001,f);
-  z+=b*pow(1.-max(dot(n,w),0.),3.)*.25;
+  // due sole tinte: in luce e in ombra
+  vec3 z=b*mix(G,W,smoothstep(.3,.34,max(dot(n,S),0.)*l));
   if(N.a>0.)z=mix(z,N.rgb,1.-exp(-pow(length(O-vP)*N.a,2.)));
   o=vec4(pow(z,vec3(1./2.2)),1.);
 }`;
 const BUIO = `#version 300 es
 precision mediump float;out vec4 o;void main(){o=vec4(1.);}`;
-const LUCE = { sole: [0.74, 0.71, 0.66], cielo: [0.34, 0.355, 0.39], terra: [0.16, 0.155, 0.17] };
+const LUCE = { sole: [1, 1, 1], terra: [0.46, 0.4, 0.56] };
 const Scena = tela => {
   if (leggera) return null;
   const gl = tela.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
@@ -458,9 +458,9 @@ const Scena = tela => {
           Math.min(8, gl.getParameter(x.MAX_TEXTURE_MAX_ANISOTROPY_EXT)),
         );
     },
-    // cose: [{ f forma, m matrice, c colore, q posto sul foglio (su: anche sulle facce in piedi), t 1 dado, 2 solo ombra, piatto: non fa ombra,
-    // z le ossa di chi si muove e tinte i suoi altri colori, fino a sei, lucido quanto brilla, fo una forma più semplice per l’ombra }]; occhio e mira sono punti; raggio quanto è
-    // grande la scena; soffi è una nube, disegnata per ultima; luce { sole colore, cielo, terra } e nebbia [r, g, b, quanto è fitta]
+    // cose: [{ f forma, m matrice, c colore, q posto sul foglio (su: anche sulle facce in piedi), t 1 dado, 2 solo ombra, piatto: non fa ombra né contorno, liscio: solo il contorno in meno,
+    // z le ossa di chi si muove e tinte i suoi altri colori, fino a sei, fo una forma più semplice per l’ombra }]; occhio e mira sono punti; raggio quanto è
+    // grande la scena; soffi è una nube, disegnata per ultima; luce { sole: la tinta in luce, terra: quella in ombra }, tratto quanto è grosso il contorno in punti e nebbia [r, g, b, quanto è fitta]
     disegna: ({
       cose,
       occhio,
@@ -474,6 +474,7 @@ const Scena = tela => {
       nebbia = [0, 0, 0, 0],
       soffi = null,
       ombre: conOmbre = true,
+      tratto = Math.max(1.5, tela.height * 0.007),
       vicino = 0.5,
       profondo = 120,
     }) => {
@@ -487,7 +488,7 @@ const Scena = tela => {
             centro,
           ),
         );
-      const tutte = (p, ombre) => {
+      const tutte = (p, ombre, contorno = 0) => {
         gl.useProgram(p.p);
         gl.uniformMatrix4fv(p.u.V, false, ombre ? L : V);
         if (!ombre) {
@@ -496,9 +497,9 @@ const Scena = tela => {
           gl.uniform3fv(p.u.S, sole);
           gl.uniform1f(p.u.B, forza);
           gl.uniform3fv(p.u.W, luce.sole);
-          gl.uniform3fv(p.u.E, luce.cielo);
           gl.uniform3fv(p.u.G, luce.terra);
           gl.uniform4fv(p.u.N, nebbia);
+          gl.uniform2f(p.u.X, (2 * contorno) / w, (2 * contorno) / h);
           gl.uniform1i(p.u.A, 0);
           gl.uniform1i(p.u.D, 1);
           gl.activeTexture(gl.TEXTURE1);
@@ -507,14 +508,14 @@ const Scena = tela => {
           gl.bindTexture(gl.TEXTURE_2D, figura);
         }
         for (const x of cose) {
-          if (ombre && (x.t === 2 || x.piatto)) continue;
+          if ((ombre || contorno) && (x.t === 2 || x.piatto)) continue;
+          if (contorno && x.liscio) continue;
           gl.uniformMatrix4fv(p.u.M, false, x.m);
           gl.uniform1f(p.u.J, x.z ? 1 : 0);
           if (x.z) gl.uniformMatrix4fv(p.u['Z[0]'], false, x.z);
           if (!ombre) {
             gl.uniform3fv(p.u.C, x.c || [1, 1, 1]);
             gl.uniform1f(p.u.F, x.t || 0);
-            gl.uniform1f(p.u.H, x.lucido ?? 0.22);
             gl.uniform1f(p.u.T, x.q ? (x.su ? 2 : 1) : 0);
             if (x.tinte) gl.uniform3fv(p.u['P[0]'], x.tinte);
             if (x.q) gl.uniform4fv(p.u.Q, x.q);
@@ -523,7 +524,7 @@ const Scena = tela => {
           gl.bindVertexArray(f.a);
           gl.drawElements(gl.TRIANGLES, f.n, gl.UNSIGNED_INT, 0);
         }
-        if (!ombre && soffi?.n) {
+        if (!ombre && !contorno && soffi?.n) {
           gl.depthMask(false);
           gl.uniform1f(p.u.J, 2);
           gl.uniform1f(p.u.F, 3);
@@ -548,6 +549,7 @@ const Scena = tela => {
       gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (tratto) tutte(vero, false, tratto);
       tutte(vero, false);
       return V;
     },

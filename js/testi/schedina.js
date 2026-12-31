@@ -2,7 +2,7 @@
 TESTI.schedina = [
   {"t": "Atletico Divano", "c": 0, "l": "s"},
   {"t": "Real Pigiama", "c": 7, "l": "s"},
-  {"t": "Dinamo Cenone", "c": 0, "l": "s"},
+  {"t": "Dinamo Calcetto", "c": 0, "l": "s"},
   {"t": "Sporting Spritz", "c": 4, "l": "s"},
   {"t": "Virtus Pennichella", "c": 1, "l": "s"},
   {"t": "Lokomotiv Regionale", "c": 6, "l": "s"},
@@ -10,7 +10,7 @@ TESTI.schedina = [
   {"t": "Partizan Parcheggio", "c": 1, "l": "s"},
   {"t": "Fortitudo Peperonata", "c": 0, "l": "s"},
   {"t": "Union Suocere", "c": 3, "l": "s"},
-  {"t": "Audace Panettone", "c": 2, "l": "s"},
+  {"t": "Audace Parmigiana", "c": 2, "l": "s"},
   {"t": "Polisportiva Carboidrati", "c": 2, "l": "s"},
   {"t": "Real Ritardo", "c": 5, "l": "s"},
   {"t": "Sporting Sciatica", "c": 7, "l": "s"},

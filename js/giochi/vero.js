@@ -4,7 +4,7 @@ G.vero = {
   min: 2,
   sub: 'Smascherate chi racconta',
   ic: 'message-circle-question-mark',
-  c: '#ff453a',
+  c: '#ff6a58',
   tv: 'Racconta una cosa su di te: vera o inventata?',
   vostre: 'Che cosa raccontare',
   tempi: { s: 'Per fare domande a chi racconta', L: [30, 60, 90], base: 30 },

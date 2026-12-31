@@ -87,8 +87,9 @@ const votoView = R => {
   // dove lo schermo è già pieno di risposte, in tanti restano le facce senza nomi
   const st = b.st || 0, // quanto stringere perché tutto stia in una schermata: lo misura entraTutto (js/tv/disegno.js)
     folla = w.length > 11 || st > 2,
+    nome = i => (folla && largaParola(N(i)) > 10 ? `<span class="lungo">${N(i)}</span>` : N(i)),
     file = (st > 3 || (b.barre === 3 && w.length > 13)) && w.every(tel);
-  return `${b.corre ? time('breve') : ''}<div class="vota ${file ? 'folla file' : folla ? 'folla' : st ? 'stretta' : ''}">${w.map(i => (tel(i) || i === aspetta ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${file ? '' : N(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${N(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, folla || st > 1)}
+  return `${b.corre ? time('breve') : ''}<div class="vota ${file ? 'folla file' : folla ? 'folla' : st ? 'stretta' : ''}">${w.map(i => (tel(i) || i === aspetta ? `<div class="${i in b.v ? 'si' : ''}">${av(i)}${file ? '' : nome(i)}</div>` : `<button class="voce ${i in b.v ? 'si' : ''}" data-a="man" data-v="${i}" aria-pressed="${m === i}" aria-label="${N(i)}, senza telefono: segna il voto">${av(i)}${nome(i)}</button>`)).join('')}</div>${m ? '' : barreView(b, folla || st > 1)}
   ${
     m
       ? `<div class="card">${mid(`${N(m)} ${b.tanti ? `vota: ${b.tanti} nomi` : b.type === 'scegli' ? 'vota' : 'scrive qui: in TV si vedono solo pallini'}`)}${

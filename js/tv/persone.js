@@ -27,13 +27,14 @@ const say = m => {
     msgPosto();
   }, 3600);
 };
-// l’avviso sta tra il titolo e i pulsanti in alto, senza coprirli. Se lo spazio non basta lascia il posto la riga sotto il titolo, e poi va su due righe
+// l’avviso sta tra il titolo e i pulsanti in alto, senza coprirli. Se lo spazio non basta lascia il posto la riga sotto il titolo, e poi va su due righe.
+// Se accanto al titolo non c’è posto per davvero, scende sotto
 const msgPosto = () => {
   const m = $('#msg'),
     top = $('#top'),
     h = top.querySelector('h1'),
     tasto = top.querySelector('button');
-  m.style.left = m.style.maxWidth = '';
+  m.style.left = m.style.top = m.style.maxWidth = '';
   top.classList.remove('zitta');
   if (!m.textContent || side || !h || !tasto || innerWidth < 1000) return;
   const destra = n => {
@@ -45,6 +46,10 @@ const msgPosto = () => {
   let da = destra(h);
   if (da + m.offsetWidth > fine) {
     da = destra(h.firstChild);
+    if (fine - da < Math.min(300, m.offsetWidth)) {
+      m.style.top = `${top.offsetHeight}px`;
+      return;
+    }
     top.classList.add('zitta');
     m.style.maxWidth = `${fine - da}px`;
   }

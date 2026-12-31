@@ -134,7 +134,7 @@ const Viva = {
         {
           style: `${(Viva.lato ^= 1) ? 'left' : 'right'}:${2 + caso(7)}%;--dx:${caso(40) - 20}px;--r:${caso(24) - 12}deg;animation-delay:${k * 90}ms`,
         },
-        el('img', { src: `reazioni/${v}.webp`, alt: '' }),
+        el('img', { src: `reazioni/${v}.svg`, alt: '' }),
         av(n, i, a),
       );
       q.append(e);

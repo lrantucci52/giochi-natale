@@ -294,7 +294,7 @@ const roSotto = R => {
   if (R.s === 'via') return `${roUsciti(R)}${btn('roG', 'Lancia la pallina', 'pri')}`;
   if (R.s === 'gira') return roUsciti(R);
   if (R.s === 'dona') {
-    return `${time('breve')}${mid(roVoce(R) ? `${N(roVoce(R))} sceglie qui` : 'Si sceglie dal telefono', 'mu')}`;
+    return `${mid(roVoce(R) ? `${N(roVoce(R))} sceglie qui` : 'Si sceglie dal telefono', 'mu')}`;
   }
   if (R.s === 'esce') return `<p class="rodice">${roNumero(R.f)}<b>${roDice(R.f)}</b></p>`;
   const ultimo = R.q + 1 >= R.di,
@@ -432,7 +432,6 @@ G.roulette = {
     const v = Roulette.unisci(L);
     return Roulette.somma(v) <= roHa(R, i) ? v : [[153, 10]];
   },
-  ambiente: () => 'rosala',
   view: R => {
     if (R.s === 'fine') return R.alc ? roFinale(R) : garaFine(R, 'Altra partita');
     const netti = Object.fromEntries(
@@ -441,7 +440,7 @@ G.roulette = {
         .filter(x => x[1] > 0),
     );
     const stretta = conFascia();
-    return `<div class="rog ${R.alc ? 'roalc' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocero'} ${stretta ? 'strettaro' : ''}"><div id="roPosto"></div><div class="rodx">${R.b?.corre ? time('breve') : `<p class="mid mu">Giro ${R.q + 1} di ${R.di}</p>`}<p class="big l" role="status">${roTitolo(R)}</p>${
+    return `<div class="rog ${R.alc ? 'roalc' : ''} ${here().every(p => tel(p.id)) ? '' : 'avocero'} ${stretta ? 'strettaro' : ''}"><div id="roPosto"></div><div class="rodx">${R.b?.corre ? time('breve') : `<p class="mid mu">Giro ${R.q + 1} di ${R.di}</p>`}${unaRiga(roTitolo(R))}${
       R.s === 'esito' && !R.alc
         ? `<div class="rovetro">${graduatoria(R, 6 - !!roBeve(R).chi.length - roDentro(R) - (stretta ? 1 : 0), netti)}</div>`
         : R.s === 'esito'

@@ -329,7 +329,7 @@ G.frecce = {
   sub: 'Si lanciano dal telefono',
   cerca: 'freccette darts dardi bersaglio 301 501 cricket pub tiro mira centro bull',
   ic: 'target',
-  c: '#0b7a45',
+  c: '#d9730a',
   tv: 'Tre freccette a turno: prima la direzione, poi la potenza.',
   telefoni: 1,
   get teams() {
@@ -477,7 +477,6 @@ G.frecce = {
     });
     freLeg(R, 0);
   },
-  ambiente: R => (R.s === 'prima' ? '' : 'fresala'),
   stessa: { tira: 'x', vola: 'x', turno: 'x', leg: 'x' },
   view: R => {
     if (R.s === 'fine') return freFineV(R);

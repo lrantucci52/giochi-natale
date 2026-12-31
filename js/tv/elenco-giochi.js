@@ -11,7 +11,7 @@ const TIPI = {
   tavolo: ['Da tavolo', ['forza4', 'dama', 'scacchi', 'tris', 'navale']],
   scommesse: ['Scommesse', ['schedina', 'ruotone', 'slot', 'cavalli', 'roulette', 'sicbo']],
   carte: ['Carte', ['briscola', 'uno', 'blackjack', 'scopa', 'tressette', 'scopone', 'poker', 'burraco']],
-  natale: ['Natale e altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
+  natale: ['Altro', ['santa', 'tombola', 'ruota', 'dadi', 'parole', 'libero', 'premi']],
 };
 const FRASI_G = {
   oca: 'Tirate i dadi, muovete la vostra oca e fate quello che dice la casella',
@@ -188,9 +188,9 @@ const semplice = t =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/’/g, "'");
 const infoG = k => TINFO[k] || G[k];
-// la figura di un gioco, composta con tests/figure.js. Si scarica solo quando sta per vedersi
+// la copertina di un gioco, disegnata da tests/disegni.js. Si scarica solo quando sta per vedersi
 const figura = k =>
-  `<img class="disegno" src="figure/${k}.webp" alt="" width="560" height="420" loading="lazy" decoding="async" draggable="false">`;
+  `<img class="disegno" src="figure/${k}.svg" alt="" width="560" height="420" loading="lazy" decoding="async" draggable="false">`;
 // sette giochi per quanti siete: prima quelli non ancora fatti stasera. L’oca sta sempre in primo piano
 const perVoi = () => {
   const n = veri().filter(p => !p.off).length,
@@ -208,7 +208,7 @@ const scheda = (k, piccola, vetrina) => {
       G[k] && n >= minimo(k) && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${Tinte.copertina(t.c)};--bordo:${Tinte.bordo(t.c)}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<span class="testo"><b ${t.n.length > 22 ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></span></button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c};--cop:${Tinte.copertina(t.c)};--cop1:${Tinte.raggio(t.c)}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<span class="testo"><b ${t.n.length > (vetrina ? 22 : 15) ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></span></button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));

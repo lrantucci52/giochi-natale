@@ -1,0 +1,33 @@
+// Il telefono di Giulia: il suo personaggio è l'oca, e la bomba le arriva in mano grande così.
+const P0 = TEMPI.passa[0], P1 = TEMPI.passa[1], BO = TEMPI.boom;
+Promise.all([document.fonts.load('40px Chango'), document.fonts.load('900 40px Grand')]).then(() => {
+  const s = $('#s'), cielo = raggi($('#fondo'), 390, 844, 195, 430); O(t => cielo(t, t < 6.05 || t > BO + .6 ? 0 : t < P0 + .3 ? tra(t, 6.05, P0, .9, 2.1, 'lin') : t < BO ? tra(t, P0 + .3, P0 + .7, 2.1, 0) : 0));
+  neve(el('', s), 390, 844, 22, 4.6); el(forma('M-20 648Q100 610 210 636T410 628L410 870L-20 870z', '#fff', 5) + '<path d="M-20 730Q130 700 250 722T410 712L410 870L-20 870z" fill="#dfe6fb"/>', s);
+  const sotto = el('', s);
+  // il pulsante: un bottone di gomma che si schiaccia
+  const tasto = (testo, giu, t0, t1) => { const b = el(`<path d="${rett(-165, -28, 330, 88, 30)}" fill="${I}" stroke="${I}" stroke-width="7"/><g class="su"><path d="${rett(-165, -44, 330, 88, 30)}" fill="${ROSSO}" stroke="${I}" stroke-width="7"/><path d="M-138 -26Q-130 -34 -118 -34L70 -34" stroke="#ff9a8c" stroke-width="7" stroke-linecap="round" fill="none"/><text text-anchor="middle" y="13" font-size="36" fill="#fff">${testo}</text></g>`, s), su = b.querySelector('.su');
+    O(t => { vedi(b, t > t0 && t < t1); const p = t >= giu && t < giu + .2; su.setAttribute('transform', `translate(0 ${p ? 13 : 0})`); b.setAttribute('transform', `translate(195 ${754 + tra(t, t0, t0 + .45, 200, 0, 'back') + tra(t, t1 - .35, t1, 0, 220, 'in')})`); }); };
+  const rett = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+  // titoli in alto
+  const titolo = (righe, t0, t1, c, col = '#fff') => { const G = el('', s), L = righe.map((r, i) => scritta(G, r, 195, 92 + i * c * 1.08, c, { fill: col, arco: 6 })); let n = 0; const T = [].concat(...L).map(l => [l, n++]); O(t => { const v = t > t0 && t < t1; vedi(G, v); if (v) T.forEach(([l, i]) => { const k = tra(t, t0 + i * .025, t0 + .6 + i * .025, .001, 1, 'el') * tra(t, t1 - .2, t1, 1, .001, 'in'); l.pos(0, 0, k, (1 - k) * 30); }); }); };
+  titolo(['Come ti', 'chiami?'], .3, 2.75, 60); titolo(['Ci sei!'], 2.8, 5.7, 78); titolo(['Tocca a te!'], 6.15, P0 + .3, 49, GIALLO); titolo(['Ce l’ha', 'Luca'], P0 + .75, P1 + .3, 62); titolo(['Ce l’ha', 'Chiara'], P1 + .55, BO, 62); titolo(['Salva!'], BO + 1.55, 99, 82, GIALLO);
+  // la casella del nome, e poi il nastro
+  const oca = pers('oca', s, 195, 618, .62), cas = el(`<path d="${rett(-150, -40, 300, 80, 22)}" fill="#fff" stroke="${I}" stroke-width="7"/><text text-anchor="middle" y="17" style="font:900 46px Grand" fill="${I}"></text>`, s), tx = cas.querySelector('text');
+  O(t => { const q = Math.max(0, Math.min(6, Math.floor((t - 1.35) / .13))); tx.textContent = 'Giulia'.slice(0, q) + (t < 2.35 && Math.floor(t * 2.6) % 2 ? '|' : ''); vedi(cas, t < 2.75); cas.setAttribute('transform', `translate(195 664) scale(${tra(t, .6, 1, .001, 1, 'back') * tra(t, 2.6, 2.74, 1, .001, 'in')})`); });
+  const nm = nastro(s, 'Giulia', 195, 672, 44); O(t => { const v = (t > 2.75 && t < 6) || t > P0 + .6; vedi(nm.e, v); nm.pos(0, 0, t < 6 ? tra(t, 2.75, 3.2, .001, 1, 'el') : tra(t, P0 + .6, P0 + 1, .001, 1, 'el'), -2); });
+  tasto('Entra', 2.4, .75, 2.95); tasto('Detta! Passa', P0 - .16, 6.3, P0 + .55);
+  O(t => { const casa = t < 5.95, tua = t >= 5.95 && t < P0 + .45, dopo = t >= BO + 1.3; vedi(oca.el, !tua); if (tua) return; const u = casa ? t - .35 : t - P0 - .45, sq = u > .34 && u < 1.4 ? Math.exp(-(u - .34) * 7) * Math.cos((u - .34) * 24) : 0, cade = tra(u, 0, .34, 760, 0, 'in'), festa = (t > 2.75 && casa) || dopo;
+    const fugge = casa ? tra(t, 5.6, 5.95, 0, 1, 'in') : 0; vedi(oca.el, u > 0);
+    oca.posa({ t, y: 618 + fugge * 60, salta: cade + (festa ? Math.abs(Math.sin(t * 7)) * 46 : 0) + fugge * 1200, sx: 1 + sq * .3, sy: 1 - sq * .3, r: festa ? Math.sin(t * 7) * 6 : Math.sin(t * 3) * 1.5, bocca: festa ? 'ride' : casa ? 'boh' : 'ansia', sguardo: casa && !festa ? [0, 1] : festa ? [0, 0] : [Math.sin(t * 5), -.3], mani: festa ? [[-160, -330 + 40 * Math.sin(t * 14)], [170, -330 - 40 * Math.sin(t * 14)]] : casa ? [[-150, -100], [150, -100]] : [[-90, -330], [130, -330]], suda: casa || dopo ? 0 : 1 }); });
+  // la bomba in mano: due guanti la tengono, trema sempre di più
+  const bom = pers('bomba', s, 195, 640, .92); bom.el.querySelectorAll('.g0,.g1,.p0,.p1,.ombra,.m0,.m1,.h0,.h1').forEach(e => { e.style.display = 'none'; });
+  const mani = [-1, 1].map(l => el(`<path d="M0 0Q${l * 30} 90 ${l * 60} 260" fill="none" stroke="${I}" stroke-width="74" stroke-linecap="round"/><path d="M0 0Q${l * 30} 90 ${l * 60} 260" fill="none" stroke="${BIANCO}" stroke-width="58" stroke-linecap="round"/>`, sotto)); // le ali dell'oca
+  const ali = [-1, 1].map((l, k) => { const e = mani[k]; O(t => { const v = t > 6.05 && t < P0 + .5; vedi(e, v); const su = tra(t, 6.1, 6.55, 260, 0, 'back') + tra(t, P0 + .1, P0 + .45, 0, 300, 'in') - (t > P0 - .02 && t < P0 + .14 ? 60 : 0); e.setAttribute('transform', `translate(${195 + l * 128} ${600 + su}) rotate(${l * 14})`); }); });
+  O(t => { const v = t > 6.05 && t < P0 + .42; vedi(bom.el, v); if (!v) return; const a = tra(t, 6.5, P0, .15, .8, 'lin'), g = tra(t, 6.05, 6.5, 0, 1, 'lin'), sq = t > 6.5 && t < 7.2 ? Math.exp(-(t - 6.5) * 7) * Math.cos((t - 6.5) * 24) : 0, via = tra(t, P0, P0 + .4, 0, 1, 'in'), pul = Math.max(0, Math.sin(t * (7 + 9 * a)));
+    bom.posa({ t, x: 195 + (caso(Math.floor(t * 30)) - .5) * 9 * a, y: 668 - (1 - g * g) * 800 - via * 1000, s: .8 * (1 + .05 * a * pul), sx: 1 + sq * .2 - via * .2, sy: 1 - sq * .2 + via * .35, r: Math.sin(t * 40) * 2.4 * a, bocca: a > .6 ? 'urla' : 'cattiva', ira: a, sguardo: [Math.sin(t * 2) * .5, .1], suda: 0 }); });
+  // il tema, piccolo, sotto al titolo
+  const tema = el(forma('M-168 -34L166 -38L170 36L-170 34z', '#fff', 6) + `<text text-anchor="middle" y="-5" style="font:900 23px Grand" fill="${I}">Cose che trovi sotto</text><text text-anchor="middle" y="21" style="font:900 23px Grand" fill="${I}">un sedile dell’auto</text>`, s); O(t => { vedi(tema, t > 6.3 && t < P0 + .3); tema.setAttribute('transform', `translate(195 158) rotate(-1) scale(${tra(t, 6.3, 6.7, .001, 1, 'back')})`); });
+  scoppio(s, 195, 400, 420, 88, BO);
+  O(t => { const q = t - BO, a = q > 0 && q < .7 ? 12 * (1 - q / .7) : 0, k = Math.floor(t * 24); s.style.transform = a ? `translate(${(caso(k) - .5) * 2 * a}px,${(caso(k + 9) - .5) * 2 * a}px)` : ''; });
+  parti(); if (window.__t !== undefined) vai(window.__t);
+});

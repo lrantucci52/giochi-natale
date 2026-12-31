@@ -23,7 +23,12 @@ const T = (n, c, x = '') => {
     return false;
   };
   const foto = async (f, n) => {
-    await f.evaluate(() => (document.querySelector('.lampo')?.remove(), document.getAnimations().forEach(a => a.finish?.())));
+    await f.evaluate(
+      () => (
+        document.querySelector('.lampo')?.remove(),
+        document.getAnimations().forEach(a => a.effect?.getTiming().iterations !== Infinity && a.finish())
+      ),
+    );
     await f.screenshot({ path: `${OUT}${n}.png` });
   };
   await J(() => {
@@ -428,7 +433,12 @@ const T = (n, c, x = '') => {
               .filter(x => x[1].width);
         const E = R('#strato .chi, #strato .bugneon > span, #strato .bugpena > div, #strato .bugmano > div');
         for (const [n, r] of E)
-          if (r.left < t.left - 1 || r.right > t.right + 1 || r.top < t.top - 1 || r.bottom > t.bottom + 1)
+          // chi è seduto sta sul bordo del tavolo: basta che si veda tutto
+          if (
+            n.includes('piedi')
+              ? r.left < 0 || r.right > innerWidth || r.top < 0 || (innerWidth > 1000 && r.bottom > innerHeight)
+              : r.left < t.left - 1 || r.right > t.right + 1 || r.top < t.top - 1 || r.bottom > t.bottom + 1
+          )
             no.push('fuori: ' + n);
         // la scritta al centro non copre i dadi di nessuno
         for (const [, a] of R('#strato .bugneon > span'))

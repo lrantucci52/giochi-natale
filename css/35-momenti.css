@@ -1,102 +1,126 @@
 /* I momenti che si ricordano: l'inizio di un gioco (js/tv/sipario.js), il podio (js/tv/podio.js) e la festa (js/tv/festa.js).
    Si muovono solo spostamenti, grandezza e trasparenza: le TV vecchie reggono. */
-/* il podio: tre gradini veri (figure/podio*.webp), sopra le facce, sulla fronte il nome e i punti */
+/* il podio: tre gradini col contorno, sopra chi ha vinto in piedi, sulla fronte il nome, i punti e il numero */
 .podio {
-  --l: min(15.5rem, 30vh, 30vw);
+  --l: min(15.6rem, 29vh, 30vw);
   display: flex;
   justify-content: center;
   align-items: flex-end;
   text-align: center;
 }
+#app.fitto .podio {
+  --l: min(13.5rem, 26vh, 30vw);
+}
 .podio > div {
   position: relative;
   width: var(--l);
+  margin: 0 calc(var(--tratto) / -2);
 }
 .podio .p1 {
   z-index: 1;
 }
 .gradino {
-  display: grid;
-  grid-template-rows: auto auto;
-  align-content: start;
-  background: url(../figure/podio2.webp) center / 100% 100%;
-  color: #5d554a;
-  font-size: max(14px, 1.15rem);
-  font-weight: 600;
+  position: relative;
+  display: block;
+  height: calc(var(--l) * 0.78);
+  padding: calc(var(--l) * 0.1) 0.7rem 0;
+  border: var(--tratto) solid var(--ink);
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: #7cc6ff;
+  box-shadow:
+    inset 0 0.8rem 0 #b9e2ff,
+    0 var(--spesso) 0 var(--ink);
+  color: #1d1545;
+  font-size: max(14px, 1.2rem);
+  font-weight: 700;
   line-height: 1.25;
+  overflow: hidden;
   overflow-wrap: anywhere;
 }
-#app.fitto .podio {
-  --l: min(13.5rem, 26vh, 30vw);
-}
-/* tiene la forma del gradino: aspect-ratio manca sulle TV fino al 2021 */
-.gradino::before {
-  content: "";
-  grid-area: 1 / 1 / 9 / 2;
-  padding-top: 107.1%;
-}
 .p1 .gradino {
-  background-image: url(../figure/podio1.webp);
-  color: #ffffffd9;
-}
-.p1 .gradino::before {
-  padding-top: 128.6%;
+  height: calc(var(--l) * 1.02);
+  background: #ffc51f;
+  box-shadow:
+    inset 0 0.8rem 0 #ffe27a,
+    0 var(--spesso) 0 var(--ink);
 }
 .p3 .gradino {
-  background-image: url(../figure/podio3.webp);
-}
-.p3 .gradino::before {
-  padding-top: 89.6%;
+  height: calc(var(--l) * 0.6);
+  background: #ff9a3d;
+  box-shadow:
+    inset 0 0.8rem 0 #ffc48a,
+    0 var(--spesso) 0 var(--ink);
 }
 .gradino > span {
-  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+.gradino > i {
+  position: absolute;
+  right: 0;
+  bottom: -0.16em;
+  left: 0;
+  font-family: var(--insegna);
+  font-size: calc(var(--l) * 0.36);
+  font-style: normal;
+  line-height: 1;
+  color: #1d154526;
+}
+.p1 .gradino > i {
+  font-size: calc(var(--l) * 0.52);
 }
 .gradino b {
   display: block;
-  margin: calc(var(--l) * 0.215) 0.9rem 0.1rem;
-  font-size: max(15px, 1.6rem);
+  font-size: min(max(15px, 1.6rem), calc((var(--l) - 1.8rem) * 1.5 / var(--n, 8)));
+  font-weight: 800;
   line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: #1d1a16;
 }
 .p1 .gradino b {
-  font-family: var(--titoli);
-  font-size: max(18px, 2.3rem);
-  color: #fff;
+  font-size: min(max(18px, 2.2rem), calc((var(--l) - 1.8rem) * 1.5 / var(--n, 8)));
 }
 .podio .facce {
+  --fw: calc(var(--l) * 0.62);
   position: relative;
   z-index: 1;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  margin-bottom: calc(var(--l) * -0.075); /* i piedi sul ripiano */
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-bottom: calc(var(--l) * -0.03); /* i piedi sul ripiano */
   font-size: calc(var(--l) * 0.15);
 }
 .podio .p1 .facce {
-  font-size: calc(var(--l) * 0.22);
+  --fw: calc(var(--l) * 0.8);
 }
 .podio .facce.n2 {
-  font-size: calc(var(--l) * 0.13);
+  --fw: calc(var(--l) * 0.5);
 }
 .podio .facce.n3,
 .podio .facce.n4 {
-  font-size: calc(var(--l) * 0.112);
+  --fw: calc(var(--l) * 0.38);
 }
-.podio .facce.n3 .av + .av,
-.podio .facce.n4 .av + .av {
-  margin-left: -0.35em;
+.podio .facce .fg {
+  flex: none;
 }
 .podio .coppa {
-  width: calc(var(--l) * 0.5);
+  position: absolute;
+  right: calc(var(--l) * -0.02);
+  bottom: 0;
+  width: calc(var(--l) * 0.42);
   height: auto;
-  margin-left: calc(var(--l) * -0.05);
+}
+.podio .n1 .fg:first-child {
+  margin-right: calc(var(--l) * 0.16);
+}
+.podio :not(.p1) > .n1 .fg:first-child {
+  margin-right: 0;
 }
 .podio .n2 .coppa {
-  position: absolute;
-  bottom: calc(var(--l) * 0.2);
-  z-index: -1;
-  margin: 0;
+  right: 50%;
+  bottom: calc(var(--l) * 0.62);
+  margin-right: calc(var(--l) * -0.21);
 }
 /* chi vince, senza podio: la coppa cade e il nome le sta accanto; tra due colonne di squadra sta sopra */
 .vincitori {
@@ -116,12 +140,26 @@
   gap: 0.7rem;
   min-width: 0;
 }
+/* il nome non va mai a capo a metà: --n è la sua parola più lunga */
+.vincitori .big {
+  font-size: min(clamp(30px, 4rem, 190px), calc(var(--vince, 60vw) / var(--n)));
+}
 .vincitori .facce {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
   gap: 0.5rem;
   font-size: 1.7rem;
+  --fw: 5.4rem;
+}
+.vincitori > .fg {
+  --fw: var(--coppa, min(17rem, 26vh));
+  flex: none;
+}
+.vincitori > .fg + .coppa {
+  width: min(9rem, 14vh);
+  align-self: flex-end;
+  margin-left: -2.6rem;
 }
 .quadro .vincitori {
   flex-direction: column;
@@ -157,6 +195,70 @@
 #app.fitto .vincitori .coppa {
   width: 20vh;
 }
+#app.fitto .vincitori > div {
+  gap: 0.3rem;
+}
+#app.fitto .vincitori .big {
+  font-size: 3.2rem;
+}
+#app.fitto .vincitori .facce {
+  --fw: 3.4rem;
+}
+/* a fine serata: il podio da una parte, accanto chi paga pegno */
+.serafine > .insegna {
+  font-size: min(4.6rem, 8vh);
+}
+.podiosq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem 3.4rem;
+}
+.sulpodio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sulpodio > .mid {
+  margin-top: 1rem;
+}
+/* con qualcuno accanto il podio è un po’ più piccolo */
+.conpena .podio {
+  --l: min(13.4rem, 25vh, 30vw);
+}
+.accanto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: 36rem;
+  max-width: 100%;
+}
+.accanto .penite {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.accanto .card.card {
+  padding: 1.2rem 1.6rem;
+}
+.accanto .card .big.big {
+  font-size: 1.6rem;
+}
+.pagapegno {
+  --fw: 7rem;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: left;
+}
+.pagapegno .big {
+  font-size: 3rem;
+}
+@media (max-width: 1000px) {
+  .podiosq {
+    flex-direction: column;
+  }
+}
 /* il verdetto: un timbro su un cartoncino */
 .timbrata {
   padding: 0.16em 0.5em 0.22em;
@@ -165,7 +267,8 @@
   box-shadow:
     inset 0 0 0 0.05em #fffdf9,
     inset 0 0 0 0.12em currentColor,
-    0 0.18em 0.4em #00000059;
+    0 0 0 calc(0.05em + var(--tratto)) var(--ink),
+    0 0.14em 0 calc(0.05em + var(--tratto)) var(--ink);
   color: #12682c;
   font-family: var(--titoli);
   font-size: clamp(34px, 5rem, 220px);
@@ -214,8 +317,8 @@
   font-variant-numeric: tabular-nums;
 }
 .gradu .primo {
-  background: linear-gradient(170deg, #ffcc33, #f29f05);
-  color: #241700;
+  background: var(--pri);
+  color: var(--supri);
 }
 .gradu .primo .posto {
   color: inherit;
@@ -309,7 +412,9 @@
 }
 .da1 .gradu,
 .finale.da1 ~ *,
-.stage.da1 > :not(.podio) {
+.stage.da1 > :not(.podio):not(.podiosq),
+.da1 .accanto,
+.da1 .sulpodio > .mid {
   animation: dopopodio 0.5s 0.45s ease-out backwards;
 }
 @keyframes sulpodio {
@@ -322,19 +427,6 @@
   from {
     opacity: 0;
   }
-}
-/* il faro sul vincitore */
-.podio .p1::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 38%;
-  width: calc(var(--l) * 2.6);
-  height: calc(var(--l) * 2.2);
-  margin-left: calc(var(--l) * -1.3);
-  background: radial-gradient(ellipse 50% 50% at 50% 58%, #ffe9a0b3, #ffd45c4d 42%, #ffd45c00 100%);
-  z-index: -1;
-  pointer-events: none;
 }
 /* la carta lucida di chi vince */
 .festa {
@@ -358,11 +450,13 @@
   inset: 0;
   z-index: -1;
   border-radius: var(--r-l);
-  background: var(--cop);
-  box-shadow: inset 0 -0.6rem 0 var(--bordo);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--spesso) * 1.3) 0 var(--ink);
   transform-origin: 0 0;
 }
-/* l'inizio di un gioco: buio, si accende il faro, il suo oggetto cade sul palco */
+/* l'inizio di un gioco: i raggi del suo colore, la sua scena che cade, l'insegna */
 .sipario {
   position: fixed;
   inset: 0;
@@ -373,41 +467,35 @@
   gap: 1vh;
   padding: 7vh 4vw 9vh;
   overflow: hidden;
-  background: var(--bordo);
-  color: #fff;
+  background: var(--cop);
   pointer-events: none;
 }
 .sipario > * {
   position: relative;
 }
-.sipario .faro {
+/* più larghi dello schermo: girano piano intorno alla scena */
+.sipario .raggi {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 46vh 9vh at 50% 66%, #ffffff40, #fff0 100%),
-    radial-gradient(ellipse 95vh 78vh at 50% 46%, #ffffff47, #ffffff14 45%, #fff0 100%),
-    radial-gradient(ellipse 130vh 100vh at 50% 48%, var(--cop) 30%, #0000 100%);
-}
-.sipario .ombra {
-  position: absolute;
+  top: 44%;
   left: 50%;
-  top: 60vh;
-  width: 62vh;
-  height: 11vh;
-  margin-left: -31vh;
-  background: radial-gradient(ellipse 50% 50%, #0000006b, #0000 100%);
+  width: 240vmax;
+  height: 240vmax;
+  margin: -120vmax 0 0 -120vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(var(--cop1) 0 9deg, var(--cop) 9.1deg 17.9deg, var(--cop1) 18deg);
 }
 .sipario img {
   align-self: end;
-  width: min(84vh, 92vw);
+  width: min(88vh, 92vw);
   height: auto;
-  transform-origin: 50% 90%;
+  transform-origin: 50% 96%;
 }
 .sipario b {
-  font-family: var(--titoli);
-  font-weight: 800;
-  font-size: min(15vh, 11vw);
-  letter-spacing: -0.015em;
-  line-height: 0.95;
+  color: #fff;
+  font-family: var(--insegna);
+  font-weight: 400;
+  font-size: min(12.5vh, 9.4vw);
+  line-height: 1.1;
   text-align: center;
+  text-shadow: var(--titS);
 }

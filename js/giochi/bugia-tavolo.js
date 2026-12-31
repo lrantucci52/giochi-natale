@@ -164,14 +164,22 @@ const bugVita = (R, k) =>
 // che cosa si perde
 const bugUna = R => (R.re.meno ? 'un dado' : 'una vita');
 // il nome al tavolo, con quello che gli resta
-const bugNome = (R, i, q, tocca, poco) => ({
-  id: 's' + i,
-  x: q.px,
-  y: q.py,
-  k: `sedia ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${bugVivo(R, i) ? '' : 'bugfuori'} ${poco ? 'bugpoco' : ''}`,
-  h: `<span class="chi ${R.lt ? 'bugsq' : ''}" ${R.lt ? `style="--h:${T(P(R.po[i])?.team)?.col || 'transparent'}"` : ''}>${av(R.po[i])}<b>${N(R.po[i])}</b>${bugVivo(R, i) ? `<i class="bugvita">${bugVita(R, i)}</i>` : '<small>Fuori</small>'}</span>`,
-  z: 60,
-});
+const bugNome = (R, i, q, tocca, poco) => {
+  const vivo = bugVivo(R, i),
+    c = R.lt && T(P(R.po[i])?.team)?.col;
+  return inSedia(R, R.po.length, i, q, {
+    tocca,
+    k: `${vivo ? '' : 'bugfuori'} ${poco ? 'bugpoco' : ''}`,
+    dopo:
+      (c ? `<i class="pallino" style="--h:${c}"></i>` : '') +
+      (vivo ? `<i class="bugvita">${bugVita(R, i)}</i>` : '<small>Fuori</small>'),
+    o: !vivo
+      ? { posa: 'triste', guarda: undefined }
+      : R.p === 'colpo' && tocca
+        ? { posa: 'paura', bocca: 'urla' }
+        : { posa: tocca ? 'indica' : 'fermo' },
+  });
+};
 // alla fine: chi è rimasto in piedi
 const bugVincePezzo = (R, t, cx, cy) => {
   const L = R.vince == null ? [] : bugVivi(R).map(k => R.po[k]);
@@ -221,14 +229,14 @@ const bugPenaPezzo = (R, t, cx, cy) => {
           : x.b == null || (R.p === 'pena' && x.k !== x.b)
             ? av(R.po[x.k])
             : Bugia.cuori(R.vite[x.b], R.re.pe, R.p === 'colpo', R.re.meno)
-      }<b>${chi}</b><small>${cosa}</small></div>`;
+      }<b style="--n:${largaParola(chi)}">${chi}</b><small>${cosa}</small></div>`;
     };
   return {
     id: 'pena',
     x: cx,
     y: cy,
     k: 'bugpena',
-    h: `<div class="n${Math.min(n, 5)}" style="--l:${lato.toFixed(0)}px;--largo:${largo.toFixed(0)}px;--col:${col};--v:${(lato * Math.min(0.36, 1.25 / R.re.pe || 1)).toFixed(0)}px">${R.pen.map(una).join('')}</div>`,
+    h: `<div class="n${Math.min(n, 5)}" style="--l:${lato.toFixed(0)}px;--largo:${largo.toFixed(0)}px;--col:${col};--v:${(lato * Math.min(0.27, 1.25 / R.re.pe || 1)).toFixed(0)}px">${R.pen.map(una).join('')}</div>`,
     z: 70,
   };
 };

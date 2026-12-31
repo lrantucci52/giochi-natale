@@ -7,7 +7,7 @@ const OCA_FISSO = {
   30: { oca: [5, 14, 22], taxi: [6], after: [12], fila: [17], auto: [21], posto: [26], ex: [28], arrivo: [30] },
 };
 const OCA_VA = { 50: { taxi: 12, auto: 30, ex: 0 }, 30: { taxi: 10, auto: 16, ex: 0 } };
-const OCA_COLORI = ['#e8483f', '#0a84ff', '#30b158', '#f4f4f6', '#bf5af2', '#ff8a1f', '#22b8c4', '#ff5fa2', '#ffe14d', '#8a5a34'];
+const OCA_COLORI = ['#ff6a58', '#4db8ff', '#3fc46a', '#fffaf0', '#b48aff', '#ff9636', '#2ecbc0', '#ff7fb8', '#ffe14d', '#c08a5a'];
 const OCA_PERSONE = 10; // oltre, un’oca a testa sarebbe troppo lunga
 const ocaTesta = () => here().length <= OCA_PERSONE && (S.oca.p || (here().length < 7 ? 'uno' : 'sq')) === 'uno';
 const ocaMinuti = () => {
@@ -231,7 +231,9 @@ const ocaArrivo = R => {
   beep(620, 0.1);
 };
 const ocaChi = R =>
-  T(R.t) ? `<b>${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>` : `<small>Tocca a</small><b>${N(R.t)}</b>`;
+  T(R.t)
+    ? `<b style="--n:${largaParola(N(R.chi))}">${N(R.chi)}</b><small>per la squadra ${N(R.t)}</small>`
+    : `<small>Tocca a</small><b style="--n:${largaParola(N(R.t))}">${N(R.t)}</b>`;
 const ocaCorsa = R =>
   `<div class="ocacorsa ${R.ped.length > 6 ? 'due2' : ''}">${[...R.ped]
     .sort((a, b) => b.pos - a.pos)
@@ -363,15 +365,11 @@ G.oca = {
           : `<div class="ocaregola">${ico('gavel')}<p><b>${esc(TESTI.oca[R.reg].n)}</b>${esc(TESTI.oca[R.reg].t.replace('Nuova regola: ', '')).replace(/^./, c => c.toUpperCase())}</p></div>`;
     let lato = '';
     if (R.s === 'ordine')
-      lato = `<div class="ocaturno">${T(R.t) ? '' : av(R.t)}<p><small>${T(R.t) ? 'Comincia la squadra' : 'Comincia'}</small><b>${N(R.t)}</b></p></div>${ocaOrdLista(R)}${btn('ocaI', 'Si comincia', 'pri grande')}`;
+      lato = `<div class="ocaturno">${T(R.t) ? '' : av(R.t)}<p><small>${T(R.t) ? 'Comincia la squadra' : 'Comincia'}</small><b style="--n:${largaParola(N(R.t))}">${N(R.t)}</b></p></div>${ocaOrdLista(R)}${btn('ocaI', 'Si comincia', 'pri grande')}`;
     else if (R.ord)
       lato = `${mid(`Chi comincia? ${S.oca.o === 'basso' ? 'Il numero più basso' : 'Il numero più alto'}`, 'mu')}<div class="ocaturno">${T(R.t) ? av(R.chi) : av(R.t)}<p>${ocaChi(R)}</p></div>${R.s === 'tira' ? row(btn('ocaL', ico('dices') + 'Tira i dadi', 'pri grande'), btn('ocaU', 'Tira per tutti')) : '<p class="big ocaris">&nbsp;</p>'}${ocaOrdLista(R)}`;
     else if (R.s === 'fine')
-      lato = `${mid('Ha vinto', 'mu')}<p class="big vince" style="--n:${Math.max(
-        ...N(R.t)
-          .split(/\s+/)
-          .map(x => x.length),
-      )}">${N(R.t)}</p>${mid('Dà dieci sorsi, massimo tre a persona')}${ocaCorsa(R)}${again('Altra partita')}`;
+      lato = `${mid('Ha vinto', 'mu')}<p class="big vince" style="--n:${largaParola(N(R.t))}">${N(R.t)}</p>${mid('Dà dieci sorsi, massimo tre a persona')}${ocaCorsa(R)}${again('Altra partita')}`;
     else if (R.s === 'casella') {
       const x = ocaQui(R);
       lato = `${ocaCarta(R)}${

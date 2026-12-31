@@ -456,7 +456,7 @@ const fa = x => !SOLO || SOLO === x;
                 for (const x of app.querySelectorAll('.rosotto,.rodx > .big,.ron,.rof,.robevono > span'))
                   if (x.scrollWidth > x.clientWidth + 2 && x.clientWidth) r.push(`${d}: «${x.innerText.slice(0, 30)}» larga ${x.scrollWidth} in ${x.clientWidth}`); // prettier-ignore
                 const t = app.querySelector('.rodx > .big');
-                if (t && t.offsetHeight > parseFloat(getComputedStyle(t).fontSize) * 1.9) r.push(`${d}: titolo su due righe «${t.innerText}»`); // prettier-ignore
+                if (t && t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5) r.push(`${d}: titolo su due righe «${t.innerText}»`); // prettier-ignore
                 // il pulsante non sta sopra al resto
                 const pu = app.querySelector('.rosotto .btn.pri')?.getBoundingClientRect(),
                   so = app.querySelector('.rodx > :nth-child(3)')?.getBoundingClientRect();

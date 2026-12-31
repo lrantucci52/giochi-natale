@@ -1,0 +1,31 @@
+/* Film: la tavola della sera di Natale, l’insegna luminosa, i segnaposto. Il disegno è tutto nelle lastre; qui solo ciò che cambia. */
+.lastra { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#scena { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 40%; }
+#insegna { position: absolute; transform-origin: 0 0; overflow: hidden; font-family: Anton, Impact, sans-serif; color: #17110c; }
+.riga { position: absolute; left: 0; width: 100%; text-align: center; white-space: nowrap; visibility: hidden; }
+.riga span { display: inline-block; text-shadow: 0 0 9px rgba(60, 30, 0, .28); }
+.riga .sp { width: .24em; }
+.riga.rossa { color: #b3120f; }
+#qr { position: absolute; transform-origin: 0 0; text-align: center; font-family: League, Impact, sans-serif; color: #17110c; }
+#qr svg { display: block; }
+.segno { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.segno .c { position: absolute; transform-origin: 50% 100%; }
+.segno img { position: absolute; display: block; }
+.segno b { position: absolute; font: 400 122px/1 Pennarello, cursive; color: #22120b; text-align: center; white-space: nowrap; }
+.segno .om { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.72), rgba(0,0,0,0)); }
+#bagliore { position: absolute; width: 1200px; height: 760px; margin: -380px 0 0 -600px; background: radial-gradient(closest-side, rgba(255,150,40,.62), rgba(255,110,20,.22) 45%, rgba(255,90,10,0)); }
+#bomba, .fumo { position: absolute; left: 0; top: 0; }
+#scintille, #braci { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.tel #scintille { width: 390px; height: 844px; }
+#tenda { width: 100%; height: 100%; background: #050304; }
+#bianco { width: 100%; height: 100%; background: #fff6e2; opacity: 0; }
+#spente1 i, #spente2 i { position: absolute; width: 30px; height: 30px; margin: -15px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70,28,4,.93) 55%, rgba(60,24,4,0)); }
+
+.tel .tema { position: absolute; left: 24px; top: 26px; width: 342px; font: 400 25px/28px Pennarello, cursive; color: #ffe9cf; text-align: center; }
+.tel .cart { position: absolute; left: 35px; top: 372px; width: 320px; height: 190px; transform-origin: 50% 100%; }
+.tel .cart img { position: absolute; left: 0; bottom: 0; width: 320px; }
+.tel .cart b { position: absolute; left: 0; width: 320px; top: 70px; font: 400 92px/1 Pennarello, cursive; color: #22120b; text-align: center; white-space: nowrap; }
+.tasto { position: absolute; left: 20px; top: 662px; width: 350px; height: 136px; }
+.tasto img { position: absolute; left: 0; bottom: 0; width: 350px; }
+.tasto span { position: absolute; left: 0; width: 350px; text-align: center; font: 400 38px/1 Anton, sans-serif; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 0 rgba(80,0,0,.55); }
+.riga.largo span { margin: 0 .055em; }

@@ -89,6 +89,8 @@ const vista = () => {
     return VIEW.home();
   }
 };
+// il colore della stanza: quello del gioco, o quello che comanda adesso (a Uno)
+const tintaDi = R => (R.s !== 'prima' && G[R.g].tinta?.(R)) || G[R.g].c;
 let disegna = false;
 // togliere un campo in cui si sta scrivendo fa partire «change», che chiede un altro disegno: quello aspetta il suo turno
 const render = (from, leggero) => {
@@ -108,7 +110,6 @@ const render = (from, leggero) => {
 // mentre si vota le risposte possono essere lunghe: se la pagina è più alta della TV si stringe un passo alla volta
 // (foto e nomi più piccoli, via le barre, nomi ancora più piccoli, solo le facce), così «Chiudi il voto» resta sempre in vista
 const entraTutto = (R, leggero) => {
-  app.classList.remove('fitto');
   if (S.view !== 'game' || !R || innerWidth < 1000) return;
   const alta = () => {
     Spazi.metti(); // sui browser vecchi: se no si misura una pagina più bassa di quella che si vedrà
@@ -134,9 +135,10 @@ const ridisegna = (from, leggero) => {
   let R = S.R;
   const ambiente = (S.view === 'game' && G[R.g].ambiente?.(R)) || ''; // colori di un momento: la notte e il rogo di Lupus
   document.documentElement.dataset.theme = S.tema;
-  const tinta = (S.view === 'game' && G[R.g].c) || Tinte.CASA;
+  const tinta = S.view === 'game' ? tintaDi(R) : Tinte.CASA;
   document.documentElement.style.setProperty('--g', tinta);
   Tinte.vesti(tinta, S.tema === 'light');
+  // la platea si toglie e si rimette dopo aver misurato la pagina: Platea.metti
   document.body.className = `${{ game: 'gioco partita', entra: 'gioco', home: 'inizio' }[S.view] || ''} ${ambiente}`;
   const nav = [
     ['home', 'Giochi', 'dices'],
@@ -162,7 +164,7 @@ const ridisegna = (from, leggero) => {
   metti($('#top'), topView(), leggero);
   msgPosto();
   metti($('#occhio'), occhioView(), leggero);
-  entraTutto(R, leggero);
+  if (!Platea.metti(R, leggero)) entraTutto(R, leggero);
   const ferma = pausaView();
   $('#inpausa').hidden = !ferma;
   metti($('#inpausa'), ferma, leggero);
@@ -179,7 +181,7 @@ const ridisegna = (from, leggero) => {
   const shottino = q?.mis
     ? misView()
     : q
-      ? `<div class="stage"><svg class="b" viewBox="0 0 100 110" aria-hidden="true"><path d="M18 8H82L73 100Q72 106 66 106H34Q28 106 27 100Z" fill="#fff" opacity=".28"/><path d="${q.pen ? 'M26 84H74L73 94H27Z' : 'M21 34H79L73 94H27Z'}" fill="#fff"/></svg><p class="mid">${q.t}</p>${q.ids.length > 1 ? `<div class="facce">${q.ids.map(av).join('')}</div>` : ''}<p class="big draw ${q.ids.length > 3 ? 'l' : ''}">${NN(q.ids)}</p>${q.pen ? `<p class="mid">Scegli chi fa questa penitenza: <b>${q.pen}</b></p>` : ''}<div class="row">${btn('drank', q.pen ? 'Fatto, si continua' : 'Salute, si continua', '', q.pen ? 0 : 1)}${q.pen ? btn('penN', 'Cambia penitenza', 'due2') : btn('drank', 'Stavolta no', 'due2', 0)}</div></div>`
+      ? `<div class="stage"><svg class="b" viewBox="-4 -10 128 134" aria-hidden="true"><path d="M20 12H100L90 108Q89 116 81 116H39Q31 116 30 108Z" fill="#dff4ff"/><path d="${q.pen ? 'M29 84Q60 90 91 84L89 98H31Z' : 'M23 36Q40 28 60 36T97 36L89 98H31Z'}" fill="#ff9a1f"/><path d="M32 22H44L51 90H40Z" fill="#fff" opacity=".75"/><path d="M20 12H100L90 108Q89 116 81 116H39Q31 116 30 108ZM31 98H89" fill="none" stroke="#1d1545" stroke-width="7" stroke-linejoin="round"/>${q.pen ? '' : '<path d="M8 22L2 14M112 22L118 14M60 4V-4" stroke="#1d1545" stroke-width="6" stroke-linecap="round"/>'}</svg><p class="mid">${q.t}</p>${q.ids.length > 1 ? `<div class="facce">${q.ids.map(av).join('')}</div>` : ''}<p class="big draw ${q.ids.length > 3 ? 'l' : ''}">${NN(q.ids)}</p>${q.pen ? `<p class="mid">Scegli chi fa questa penitenza: <b>${q.pen}</b></p>` : ''}<div class="row">${btn('drank', q.pen ? 'Fatto, si continua' : 'Salute, si continua', '', q.pen ? 0 : 1)}${q.pen ? btn('penN', 'Cambia penitenza', 'due2') : btn('drank', 'Stavolta no', 'due2', 0)}</div></div>`
       : '';
   metti(o, shottino, leggero);
   if (S.view === 'game') G[S.R.g].dopo?.(S.R);

@@ -1,0 +1,40 @@
+/* La platea: chi gioca, in piedi sulla pista in fondo alla TV (js/tv/platea.js). --pf quanto è larga una figura: la sceglie chi misura la pagina */
+#platea {
+  position: fixed;
+  z-index: 0;
+  right: 0;
+  bottom: calc(0.7rem + var(--giu, 0rem)); /* --giu: in fondo c’è scritto qualcosa (in prova, o «Altro gioco a caso») */
+  left: 0;
+  pointer-events: none;
+}
+#platea .ritti {
+  --fw: var(--pf) !important;
+  flex-wrap: nowrap;
+  justify-content: space-evenly;
+  gap: 0;
+  padding: 0 4vw;
+}
+#platea .nastro {
+  max-width: calc(90vw / var(--quanti, 8)); /* un nome lungo si accorcia, non copre quello accanto */
+  font-size: calc(0.72rem + var(--pf) * 0.062);
+}
+.conplatea main {
+  position: relative;
+  z-index: 1;
+  padding-bottom: calc(var(--pf) * 1.62 + 2.6rem + var(--giu, 0rem));
+}
+#platea .fatto .nastro {
+  background: var(--gnf);
+  color: #fff;
+}
+#platea .fatto .nastro .i {
+  width: 1em;
+  height: 1em;
+  stroke-width: 4;
+}
+#platea .preso .nastro {
+  background: var(--pri);
+}
+#platea .ora .fg {
+  transform: scale(1.18);
+}

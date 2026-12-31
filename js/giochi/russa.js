@@ -85,7 +85,7 @@ const rulRosa = R => {
   }).join('')}</div>`;
 };
 const rulChi = (id, t, su = 'Tocca a') =>
-  `${mid(su, 'mu')}<div class="mano rulchi">${av(id)}<p class="big">${N(id)}</p></div>${t ? `<p class="mid rulcosa">${t}</p>` : ''}`;
+  `${mid(su, 'mu')}<div class="mano rulchi">${av(id)}<p class="big" style="--n:${largaParola(N(id))}">${N(id)}</p></div>${t ? `<p class="mid rulcosa">${t}</p>` : ''}`;
 const rulCarico = R => `${proiettili(R.p)[0].toUpperCase()}${proiettili(R.p).slice(1)} su ${R.n}`;
 const rulResta = R => {
   const v = R.vite - bomPerse(R, R.top);
@@ -270,6 +270,28 @@ G.russa = {
       mosse: 0,
     });
     R.ha = fair('russa', here());
+  },
+  // chi ha la rivoltella in mano trema, chi è fuori resta in fondo
+  platea: (R, id) => {
+    if (R.s === 'fine') return null;
+    const perse = bomPerse(R, id),
+      via = !R.sq.includes(id) || bomFuori(R, id),
+      sotto =
+        R.gara === 'botti'
+          ? perse
+            ? `<i class="cifre">${perse}</i>`
+            : ''
+          : R.vite > 1 && !via
+            ? `<i class="cifre">${R.vite - perse}</i>`
+            : '';
+    if (R.s === 4 && R.top === id) return { posa: 'triste', bocca: 'boh', c: 'ora', sotto };
+    if (via) return { posa: 'triste', c: 'via' };
+    if (R.s !== 4 && R.ha === id) return { posa: R.s === 3 ? 'esulta' : 'paura', c: 'ora', sotto };
+    return {
+      posa: ['fermo', P(id).beve ? 'brinda' : 'fianchi'][+id.slice(1) % 2 || 0],
+      bocca: R.s === 4 ? 'ride' : undefined,
+      sotto,
+    };
   },
   ambiente: R => (R.s === 'prima' || R.s === 'fine' ? '' : R.s === 4 ? 'rulsala rulrossa' : 'rulsala'),
   // la pagina resta la stessa per tutta la partita: cambia solo quello che succede

@@ -144,7 +144,14 @@ const posti = (L, err) => {
       : []),
   ];
 };
+let scelgoAv = false; // chi è appena entrato ha aperto la scelta del personaggio
+const tastoIco = (i, t, fa) => {
+  const e = el('button', { class: 'btn', on: { click: fa } });
+  e.innerHTML = ico(i) + t;
+  return e;
+};
 const V = {
+  // chi entra ha già il suo personaggio: lo tiene con un tocco, ne prende un altro a caso, o apre la scelta (pochi per volta, per tipo)
   avatar: s => {
     mioAv ||= Avatar.ok(s.me.av) ? s.me.av : Avatar.caso();
     const cambia = a => {
@@ -154,73 +161,77 @@ const V = {
         manda({ t: 'av', v: a });
         disegna();
       },
-      grande = faccia(mioAv);
-    grande.classList.add('max');
+      apri = !nuovo || scelgoAv,
+      palco = el('div', { class: `palcoav ${apri ? 'basso' : ''}` });
+    palco.innerHTML = `<i class="palchetto"></i>${Avatar.figura(mioAv, { posa: 'saluta' }, 'scatto')}`;
+    const scelta = apri
+      ? [
+          el(
+            'div',
+            { class: 'seg voci', role: 'group', 'aria-label': 'Tipo di personaggio' },
+            ...Avatar.GRUPPI.map((x, i) =>
+              el('button', { 'aria-pressed': voce === i, on: { click: () => ((voce = i), disegna()) } }, x[0]),
+            ),
+          ),
+          el(
+            'div',
+            { class: 'pezzi' },
+            ...Avatar.GRUPPI[voce][1].map((nome, k) => {
+              const i = voce * Avatar.QUANTI + k,
+                e = el('button', {
+                  'aria-pressed': mioAv[0] === i,
+                  'aria-label': nome,
+                  on: { click: () => cambia([i, ...mioAv.slice(1)]) },
+                });
+              e.innerHTML = Avatar.svg([i, mioAv[1]]);
+              return e;
+            }),
+          ),
+          el(
+            'div',
+            { class: 'tinte', role: 'group', 'aria-label': 'Colore' },
+            ...Avatar.SFONDI.map((c, i) =>
+              el('button', {
+                style: `--h:${c}`,
+                'aria-label': Avatar.COLORI[i],
+                'aria-pressed': mioAv[1] === i,
+                on: { click: () => cambia([mioAv[0], i, ...mioAv.slice(2)]) },
+              }),
+            ),
+          ),
+          el(
+            'div',
+            { class: 'cappelli', role: 'group', 'aria-label': 'Cappello' },
+            ...[null, ...Avatar.CAPPELLI].map((x, k) => {
+              const e = el('button', {
+                'aria-pressed': (mioAv[2] ?? -1) === k - 1,
+                'aria-label': x ? `Cappello: ${x[0]}` : 'Senza cappello',
+                on: { click: () => cambia([...mioAv.slice(0, 2), ...(x ? [k - 1] : [])]) },
+              });
+              e.innerHTML = x ? Avatar.cappello(k - 1) : ico('ban');
+              return e;
+            }),
+          ),
+        ]
+      : [
+          el(
+            'div',
+            { class: 'fianco' },
+            tastoIco('dices', 'Un altro', () => {
+              vibra(8);
+              mioAv = null;
+              manda({ t: 'av', v: 'caso' }); // lo sceglie la TV: sa quali sono già presi
+            }),
+            tastoIco('pencil', 'Scelgo io', () => ((scelgoAv = true), disegna())),
+          ),
+        ];
     return [
-      el('h1', {}, nuovo ? 'Questo sei tu' : 'La tua immagine'),
-      nuovo ? el('p', { class: 's' }, 'Tieni questa o scegline un’altra.') : null,
+      el('h1', {}, nuovo ? 'Questo sei tu' : 'Il tuo personaggio'),
       el(
         'div',
         { class: 'edav' },
-        grande,
-        el(
-          'div',
-          { class: 'tinte', role: 'group', 'aria-label': 'Colore' },
-          ...Avatar.SFONDI.map((c, i) =>
-            el('button', {
-              style: `--h:${c}`,
-              'aria-label': Avatar.COLORI[i],
-              'aria-pressed': mioAv[1] === i,
-              on: { click: () => cambia([mioAv[0], i, ...mioAv.slice(2)]) },
-            }),
-          ),
-        ),
-        el(
-          'div',
-          { class: 'cappelli', role: 'group', 'aria-label': 'Cappello' },
-          ...[null, ...Avatar.CAPPELLI].map((x, k) => {
-            const e = el('button', {
-              'aria-pressed': (mioAv[2] ?? -1) === k - 1,
-              'aria-label': x ? `Cappello: ${x[0]}` : 'Senza cappello',
-              on: { click: () => cambia([...mioAv.slice(0, 2), ...(x ? [k - 1] : [])]) },
-            });
-            e.innerHTML = x ? `<img src="avatar/${x[1]}.webp" alt="">` : ico('ban');
-            return e;
-          }),
-        ),
-        el(
-          'div',
-          { class: 'voci' },
-          ...Avatar.GRUPPI.map((x, i) =>
-            el(
-              'button',
-              {
-                'aria-pressed': voce === i,
-                on: {
-                  click: () => {
-                    voce = i;
-                    disegna();
-                  },
-                },
-              },
-              x[0],
-            ),
-          ),
-        ),
-        el(
-          'div',
-          { class: 'pezzi' },
-          ...Avatar.GRUPPI[voce][1].map((nome, k) => {
-            const i = voce * 24 + k,
-              e = el('button', {
-                'aria-pressed': mioAv[0] === i,
-                'aria-label': nome,
-                on: { click: () => cambia([i, ...mioAv.slice(1)]) },
-              });
-            e.innerHTML = Avatar.svg([i, mioAv[1]]);
-            return e;
-          }),
-        ),
+        palco,
+        ...scelta,
         el(
           'button',
           {
@@ -232,6 +243,7 @@ const V = {
                   if (!prof) localStorage.setItem('giochi-natale-io', JSON.stringify({ n: s.me.n, av: mioAv }));
                 } catch {}
                 mioAv = null;
+                scelgoAv = false;
                 const g = s.me.squadre && nuovo;
                 nuovo = false;
                 modifica = g ? 'squadra' : false;
@@ -441,9 +453,8 @@ const V = {
         comandi(s),
       ];
     m.className = `c ${s.cm?.pr ? 'poco' : ''}`; // chi comanda ha le scelte sotto: la figura si fa piccola
-    // fuori dai giochi c’è la propria faccia, grande
-    const mia = !s.g && !s.pag && s.me && av(s.me.n, s.me.id, s.me.av);
-    if (mia) mia.classList.add('ciao');
+    // fuori dai giochi c’è il proprio personaggio, in piedi
+    const mia = !s.g && !s.pag && s.me && (inPiedi(s.me.av, { posa: 'saluta' }, 'ciao') || av(s.me.n, s.me.id, s.me.av));
     return [
       s.chi?.length ? el('div', { class: 'chigioca' }, ...s.chi.map(x => av(...x))) : s.g ? icona(s.g) : mia,
       el('h1', {}, s.t),
@@ -480,7 +491,7 @@ const V = {
                 },
               },
             },
-            'Cambia faccia',
+            'Cambia personaggio',
           )
         : null,
     ];
@@ -530,7 +541,7 @@ const V = {
     s.giu == null
       ? null
       : el('p', { class: `verd ${(s.vo ?? s.my === s.giu) ? 'si' : s.vo === 0 ? '' : 'no'}`, role: 'status' }, s.es),
-    el('h1', { class: 'dom', dir: 'auto' }, s.t),
+    el('h1', { class: `dom${forestiera(s.t)}`, dir: 'auto' }, s.t),
     el(
       'div',
       { class: `o q4 ${s.vf ? 'vf' : s.o.length < 4 ? 'lunghe' : ''}` },
@@ -538,7 +549,7 @@ const V = {
         el(
           'button',
           {
-            style: `--h:${(s.vf ? ['#1f7a35', '#c42b30'] : ['#d3303a', '#0a6fdc', '#a86a00', '#2a8a45', '#7b3fd1'])[k]}`,
+            style: `--h:${(s.vf ? ['#3fc46a', '#ff6a58'] : ['#ff6a58', '#4db8ff', '#ffc51f', '#3fc46a', '#b48aff'])[k]}`,
             class:
               s.giu === k
                 ? 'giusta'
@@ -752,7 +763,7 @@ const V = {
       el(
         'div',
         { class: `pescata ${s.no ? 'conno' : ''}` },
-        el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
+        el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}`, style: `--n:${largaParola(s.w)}` }, s.w),
         s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
       ),
       s.s ? el('p', { class: 's' }, s.s) : null,

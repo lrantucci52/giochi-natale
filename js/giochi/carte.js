@@ -1,4 +1,4 @@
-// Gioco: Carte senza vergogna. Frasi e carte: js/testi/carte.js e js/testi/carte-cah.js.
+// Gioco: Carte senza vergogna. Frasi e carte: js/testi/carte.js.
 // R.mani le carte di ognuno (numeri di RISPOSTE), R.lib quante carte libere restano, R.parti la frase tagliata ai buchi,
 // R.gio le frasi giocate { id: [testi] }, R.let quelle che si leggono, R.storia tutto quello che si è giocato, per il riepilogo.
 const carBuone = () => {
@@ -129,7 +129,7 @@ G.carte = {
   sub: 'Riempi il buco con il peggio',
   cerca: 'cards against humanity frasi buchi black humor completare',
   ic: 'layers',
-  c: '#30343f',
+  c: '#c2185b',
   tv: 'Riempite il buco con la carta peggiore che avete.',
   telefoni: 1,
   squadre: 3,
@@ -140,8 +140,6 @@ G.carte = {
     'Si vota la più bella, mai la propria: 1 punto per ogni voto e 1 in più alla più votata. Oppure decide un giudice, uno diverso ogni volta: 1 punto a chi sceglie lui.',
     'Alla fine 3 punti in classifica al primo, 2 al secondo, 1 al terzo, e il riepilogo di tutte le frasi.',
   ],
-  crediti:
-    'Alcune carte sono adattate da <a href="https://www.cardsagainsthumanity.com" target="_blank" rel="noopener">Cards Against Humanity</a>, licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Gioco non ufficiale e senza scopo di lucro.',
   opz: () => [
     ...(carMisto()
       ? [

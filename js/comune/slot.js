@@ -29,5 +29,5 @@ const Slot = {
     const e = Slot.SIMBOLI[s].c / Slot.CASELLE;
     return Math.round((e * Slot.rende(s, n + 1) + (1 - e) * Slot.rende(s, n)) * p);
   },
-  figura: s => `<img class="simbolo" src="slot/${Slot.SIMBOLI[s].f}.webp" alt="" width="224" height="224">`,
+  figura: s => `<img class="simbolo" src="slot/${Slot.SIMBOLI[s].f}.svg" alt="" width="224" height="224">`,
 };

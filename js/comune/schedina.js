@@ -24,5 +24,5 @@ const Sch = {
   quota: (partite, mia) => Math.round(partite.reduce((a, q, k) => a * (mia[k] ? q[mia[k]] : 1), 1) * 100) / 100,
   vince: q => Math.round(q * Sch.PUNTATA),
   maglia: c =>
-    `<svg class="maglia" viewBox="0 0 48 44" aria-hidden="true"><path d="M17 3 4 9 1 20l9 3 1-4v22h26V19l1 4 9-3-3-11-13-6c-2 5-12 5-14 0Z" fill="${c}" stroke="${c === '#25272d' ? '#fff9' : '#0003'}" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 3c2 5 12 5 14 0l3 1.4c-4 7.6-16 7.6-20 0Z" fill="#0002"/></svg>`,
+    `<svg class="maglia" viewBox="0 0 48 44" aria-hidden="true"><path d="M17 3 4 9 1 20l9 3 1-4v22h26V19l1 4 9-3-3-11-13-6c-2 5-12 5-14 0Z" fill="${c}" stroke="#1d1545" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 3c2 5 12 5 14 0l3 1.4c-4 7.6-16 7.6-20 0Z" fill="#0002"/></svg>`,
 };

@@ -30,7 +30,7 @@ module.exports = () => {
   const PALESI = ['lupus', 'cavalli']; // nella corsa le puntate si vedono apposta: è una scommessa davanti a tutti
   const voti = R => {
     const b = R.b;
-    if (!b || PALESI.includes(R.g) || b.type === 'rnP' || b.type === 'rnR' || b.type === 'ro') return []; // e nel Ruotone ognuno vede quale pacco o quale renna hanno preso gli altri, nella Roulette le fiches sul tavolo
+    if (!b || PALESI.includes(R.g) || b.type === 'rnP' || b.type === 'rnR' || b.type === 'ro') return []; // e nel Ruotone ognuno vede quale pacco o quale toro hanno preso gli altri, nella Roulette le fiches sul tavolo
     const L = Object.keys(b.v),
       r = [];
     if (b.barre) {
@@ -144,16 +144,16 @@ module.exports = () => {
     },
     // i dadi sono già estratti mentre rotolano
     sicbo: R => (R.s === 'lancia' ? [{ che: 'che dadi escono', vede: [], fa: r => (r.d = r.d.map(x => 7 - x)) }] : []),
-    // dove si ferma la ruota, dove cade la pallina e se la slitta regge sono già estratti mentre si guarda l'animazione
+    // dove si ferma la ruota, dove cade la pallina e se il razzo regge sono già estratti mentre si guarda l'animazione
     ruotone: R =>
       R.s === 'gira'
         ? [{ che: 'dove si ferma la ruota', vede: [], fa: r => (r.f = (r.f + 7) % 48) }]
         : R.s === 'cade'
           ? [{ che: 'dove cade la pallina', vede: [], fa: r => (r.per = r.per.map(x => 24 - x)) }]
           : R.s === 'vola'
-            ? [{ che: 'se la slitta cade', vede: [], fa: r => (r.su = r.su ? 0 : 1) }]
+            ? [{ che: 'se il razzo cade', vede: [], fa: r => (r.su = r.su ? 0 : 1) }]
             : R.s === 'corsa'
-              ? [{ che: 'chi vince la corsa delle renne', vede: [], fa: r => (r.arr = [...r.arr].reverse()) }]
+              ? [{ che: 'chi vince la corsa dei tori', vede: [], fa: r => (r.arr = [...r.arr].reverse()) }]
               : R.s === 'apre'
                 ? [{ che: 'che cosa c’è nei pacchi', vede: [], fa: r => ((r.pac = [...r.pac].reverse()), (r.mul = {})) }]
                 : [],

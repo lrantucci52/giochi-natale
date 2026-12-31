@@ -53,9 +53,9 @@ const T = (n, c, x = '') => {
     if (!(await fino(m => S.R.s === m, muove, 45000)))
       await J(() => (document.querySelector('.stage .btn.pri') || document.querySelector('.btn.pri'))?.click());
     T(`${g}: si parte`, await fino(m => S.R.s === m, muove));
-    const c = foto === 'Pista' ? () => !!Pista.s : () => !!Campo.s,
+    const c = foto === 'Pista' ? () => !!Pista.box?.isConnected : () => !!Campo.s,
       tre = await J(c);
-    T(`${g}: con il 3D`, tre);
+    T(`${g}: la scena c’è`, tre);
     const giri = await J(
       () =>
         new Promise(r => {

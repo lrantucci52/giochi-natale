@@ -18,8 +18,8 @@
   gap: 0.5rem;
 }
 .slotsx > .big {
-  min-height: 1.2em;
-  font-size: max(24px, 2.7rem);
+  --f: 2rem;
+  --w: 41rem;
 }
 /* il tabellone */
 .slotdx > * {
@@ -32,7 +32,7 @@
   justify-items: center;
   align-content: start;
   width: 100%;
-  height: 7.6rem;
+  height: 8.1rem;
   margin-top: 0.6rem;
 }
 /* qui il tempo sta su una riga: il numero piccolo accanto alla barra */
@@ -101,20 +101,23 @@
   gap: calc(var(--h) * 0.09);
   padding: calc(var(--h) * 0.1) calc(var(--h) * 0.17);
   border-radius: calc(var(--h) * 0.3);
-  background: linear-gradient(170deg, #ef4a4f, #b81d28 38%, #7c0f19);
+  background: #ff3d2e;
   box-shadow:
-    inset 0 0.12rem 0 #ffffff59,
-    inset 0 -0.3rem 0.5rem #0006,
-    0 1.4rem 2.6rem #0007;
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .finestra {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, calc(var(--h) * 1.12));
+  grid-template-columns: repeat(3, calc(var(--h) * 1.3));
   gap: calc(var(--h) * 0.06);
   padding: calc(var(--h) * 0.08);
-  border-radius: calc(var(--h) * 0.18);
-  background: linear-gradient(#8a5b12, #f5cf6b 12%, #c58b24 55%, #f7dc8b 88%, #8a5b12);
+  border-radius: calc(var(--h) * 0.16);
+  background: var(--ink);
+  box-shadow:
+    0 0 0 calc(var(--h) * 0.05) #ffc51f,
+    0 0 0 calc(var(--h) * 0.05 + var(--tratto)) var(--ink);
+  margin: calc(var(--h) * 0.07) 0;
 }
 /* la riga che conta, segnata ai due lati */
 .finestra::before,
@@ -123,14 +126,14 @@
   position: absolute;
   z-index: 2;
   top: 50%;
-  width: calc(var(--h) * 0.16);
-  height: calc(var(--h) * 0.24);
-  margin-top: calc(var(--h) * -0.12);
-  background: #fff;
-  filter: drop-shadow(0 0.1rem 0.15rem #0008);
+  width: calc(var(--h) * 0.24);
+  height: calc(var(--h) * 0.34);
+  margin-top: calc(var(--h) * -0.17);
+  background: var(--ink);
+  right: calc(var(--h) * -0.02);
 }
 .finestra::before {
-  left: calc(var(--h) * -0.04);
+  left: calc(var(--h) * -0.02);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 .finestra::after {
@@ -142,15 +145,15 @@
   height: calc(var(--h) * 3);
   overflow: hidden;
   border-radius: calc(var(--h) * 0.08);
-  background: #fbf8f1;
+  background: #fffaf0;
   contain: strict;
 }
-/* la curva del rullo: più scuro in alto e in basso */
+/* le due righe che non contano stanno in ombra: due tinte piene, senza veli */
 .rullo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(#120c06d9, #120c0647 16%, #0000 34%, #fff5 50%, #0000 66%, #120c0647 84%, #120c06d9);
+  background: linear-gradient(#1d154566 0 9%, #1d154529 0 33.3%, #0000 0 66.7%, #1d154529 0 91%, #1d154566 0);
 }
 .striscia {
   position: absolute;
@@ -173,9 +176,9 @@
   position: absolute;
   z-index: 1;
   inset: 33.33% 0;
-  border: calc(var(--h) * 0.05) solid #f5a800;
-  border-radius: calc(var(--h) * 0.1);
-  box-shadow: 0 0 calc(var(--h) * 0.2) #ffb300;
+  border: calc(var(--h) * 0.06) solid #ffc51f;
+  border-radius: calc(var(--h) * 0.14);
+  box-shadow: inset 0 0 0 calc(var(--h) * 0.025) var(--ink);
   opacity: 0;
   transform: scale(1.12);
   transition:
@@ -192,11 +195,12 @@
   padding: 0 calc(var(--h) * 0.12);
 }
 .luci i {
-  width: calc(var(--h) * 0.09);
-  height: calc(var(--h) * 0.09);
+  width: calc(var(--h) * 0.1);
+  height: calc(var(--h) * 0.1);
   border-radius: 50%;
-  background: #ffe9a8;
-  opacity: 0.35;
+  background: #ffe08a;
+  opacity: 0.45;
+  box-shadow: 0 0 0 calc(var(--h) * 0.018) var(--ink);
 }
 .corre .luci i,
 .festasl .luci i {
@@ -235,7 +239,8 @@
   width: calc(var(--h) * 0.5);
   height: calc(var(--h) * 0.44);
   border-radius: 0 calc(var(--h) * 0.14) calc(var(--h) * 0.14) 0;
-  background: linear-gradient(#f7dc8b, #c58b24 60%, #8a5b12);
+  background: #ffc51f;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .manico i {
   position: absolute;
@@ -244,8 +249,9 @@
   width: calc(var(--h) * 0.11);
   height: 100%;
   border-radius: 1rem;
-  background: linear-gradient(90deg, #8d9097, #f2f3f5 45%, #7b7e85);
+  background: #cfd6ea;
   transform-origin: 50% 100%;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .manico b {
   position: absolute;
@@ -254,7 +260,20 @@
   width: calc(var(--h) * 0.45);
   height: calc(var(--h) * 0.45);
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #ff9d98, #e3262e 45%, #8d0d15);
+  background: #ff3d2e;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+}
+/* il lustro sul pomo */
+.manico b::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: 18%;
+  width: 26%;
+  height: 20%;
+  border-radius: 50%;
+  background: #fff;
+  transform: rotate(-35deg);
 }
 .rigasl {
   display: grid;
@@ -268,6 +287,9 @@
   text-align: left;
   font-size: max(15px, 1.3rem);
   transition: opacity 0.3s;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 button.rigasl:hover {
   background: var(--c2);
@@ -333,7 +355,9 @@ button.rigasl:hover {
   box-shadow: 0 0 0 0.2rem var(--tx);
 }
 .rigasl.sua {
-  box-shadow: inset 0 0 0 0.2rem var(--tx);
+  box-shadow:
+    0 0 0 0.35rem #fff,
+    0 0 0 0.7rem var(--ink);
 }
 .suasl {
   display: flex;
@@ -349,7 +373,19 @@ button.rigasl:hover {
   grid-row: span 2;
 }
 .rigasl.accesa {
-  box-shadow: inset 0 0 0 0.2rem var(--gn);
+  background: #3fc46a;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 0.35rem #fff,
+    0 0 0 0.7rem var(--ink);
+}
+.rigasl.accesa :is(small, .messi, .preso),
+.accesa .messi,
+.accesa .preso {
+  color: inherit;
+}
+.accesa .rende.si small {
+  color: #fff;
 }
 .rigasl.spenta {
   opacity: 0.45;
@@ -395,6 +431,7 @@ main.slotm {
   background: var(--card);
   text-align: left;
   font-size: 16px;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .simboli .figurat {
   width: 42px;
@@ -412,8 +449,8 @@ main.slotm {
   font-weight: 400;
 }
 .simboli [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 .simboli [aria-pressed="true"] small {
   color: inherit;
@@ -437,8 +474,8 @@ main.slotm {
   border-radius: 22px;
 }
 .puntat .seg [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
 /* telefoni bassi: anche il pulsante sta nella schermata */
 @media (max-height: 620px) {
@@ -477,8 +514,9 @@ main.slotm {
   width: 110px;
   height: 110px;
   border-radius: 50%;
-  background: radial-gradient(circle at 34% 28%, #ff9d98, #e3262e 45%, #8d0d15);
+  background: #ff3d2e;
   touch-action: none;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .usciti {
   display: flex;
@@ -500,6 +538,7 @@ main.slotm {
   padding: 14px 16px;
   border-radius: var(--r-l);
   background: var(--card);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .sceltat b {
   font-size: 22px;

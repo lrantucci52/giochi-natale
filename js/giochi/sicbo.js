@@ -221,7 +221,7 @@ G.sicbo = {
         .filter(x => x[1] > 0),
     );
     const stretta = conFascia(); // una fascia in cima toglie posto
-    return `<div class="sbg ${here().every(p => tel(p.id)) ? '' : 'avocesb'} ${stretta ? 'strettasb' : ''}"><div class="sbsx"><div id="sbPosto"></div>${sbVoci(R)}</div><div class="sbdx">${R.b?.corre ? time('breve') : `<p class="mid mu">Lancio ${R.q + 1} di ${R.di}</p>`}<p class="big l" role="status">${sbTitolo(R)}</p>${
+    return `<div class="sbg ${here().every(p => tel(p.id)) ? '' : 'avocesb'} ${stretta ? 'strettasb' : ''}"><div class="sbsx"><div id="sbPosto"></div>${sbVoci(R)}</div><div class="sbdx">${R.b?.corre ? time('breve') : `<p class="mid mu">Lancio ${R.q + 1} di ${R.di}</p>`}${unaRiga(sbTitolo(R))}${
       R.s === 'esito' ? `<div class="sbclass">${graduatoria(R, 6 - !!sbBeve(R).chi.length - stretta, netti)}</div>` : sbTavolo(R)
     }<div class="sbsotto">${sbSotto(R)}</div></div></div>`;
   },

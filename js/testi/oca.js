@@ -16,7 +16,7 @@ TESTI.oca = [
   {"k": "beve", "n": "Portafoglio vuoto", "t": "Un sorso per chi non ha contanti con sé.", "alt": "Mostra che cosa tieni nel portafoglio", "l": "s"},
   {"k": "beve", "n": "Fumatori", "t": "Un sorso per chi fuma, due per chi fuma «solo quando beve».", "alt": "Racconta la tua ultima sigaretta, o perché no", "l": "s"},
   {"k": "beve", "n": "Doppia dose", "t": "Tre sorsi. Nessun motivo, nessuna pietà.", "alt": "Fatti dare una mini punizione dal gruppo", "l": "s"},
-  {"k": "beve", "n": "Maglione", "t": "Un sorso per chi ha addosso qualcosa di rosso. Le feste non perdonano.", "alt": "Canta mezza canzone di Natale", "l": "s"},
+  {"k": "beve", "n": "Rosso", "t": "Un sorso per chi ha addosso qualcosa di rosso. Il rosso non perdona.", "alt": "Canta mezza canzone di Sanremo", "l": "s"},
   {"k": "beve", "n": "Capelli bagnati", "t": "Un sorso per chi oggi non si è fatto la doccia. Contiamo sull’onestà.", "alt": "Fatti annusare da un vicino", "l": "s"},
   {"k": "beve", "n": "Stesso nome", "t": "Un sorso per chi conosce più di tre Francesco. Quindi tutti.", "alt": "Elenca i Francesco che conosci", "l": "s"},
   {"k": "beve", "n": "Single", "t": "Un sorso per i single, due per chi non sa se è single.", "alt": "Spiega la tua situazione in cinque parole", "l": "h"},
@@ -66,7 +66,7 @@ TESTI.oca = [
   {"k": "sfida", "n": "Posizioni", "t": "A giro, una posizione del Kamasutra, vera o inventata bene. Chi si blocca beve due sorsi.", "alt": "Chi si blocca inventa un nome e la spiega", "l": "h"},
   {"k": "sfida", "n": "Film porno", "t": "A giro, trasformate il titolo di un film famoso in un porno. Chi non trova niente beve due sorsi.", "alt": "Chi si blocca recita una battuta di trama", "l": "h"},
   {"k": "confessa", "n": "Ultima ricerca", "t": "Leggi l’ultima ricerca sul tuo telefono, o bevi due sorsi.", "alt": "Leggi la penultima", "l": "s"},
-  {"k": "confessa", "n": "Bugia di Natale", "t": "Di’ un regalo che hai finto di apprezzare, o bevi due sorsi.", "alt": "Rifai la faccia di quel momento", "l": "s"},
+  {"k": "confessa", "n": "Che bello, grazie", "t": "Di’ un regalo che hai finto di apprezzare, o bevi due sorsi.", "alt": "Rifai la faccia di quel momento", "l": "s"},
   {"k": "confessa", "n": "Voto alla serata", "t": "Dai un voto da uno a dieci a chi ha organizzato, o bevi due sorsi.", "alt": "Dai il voto a te stesso come ospite", "l": "s"},
   {"k": "confessa", "n": "Il peggior regalo", "t": "Di’ il peggior regalo che hai fatto, e a chi. Oppure bevi due sorsi.", "alt": "Di’ quanto l’hai pagato", "l": "s"},
   {"k": "confessa", "n": "Chi salvi?", "t": "La casa brucia: puoi salvare una sola persona. Chi? Se non rispondi, due sorsi.", "alt": "Di’ chi lasci dentro", "l": "s"},
@@ -169,5 +169,5 @@ TESTI.oca = [
   {"k": "sfida", "n": "Shaker", "t": "Tu e uno sfidante shakerate a tempo di musica per dieci secondi. Chi balla peggio beve due sorsi.", "alt": "Chi perde continua per altri dieci", "b": "cocktail", "l": "s"},
   {"k": "sfida", "n": "Che c’è dentro?", "t": "Il gruppo sceglie un cocktail famoso: di’ tre ingredienti. Se sbagli bevi due sorsi, se no li dai.", "alt": "Se sbagli, inventa una ricetta con il ketchup", "b": "cocktail", "l": "s"},
   {"k": "sfida", "n": "Lista dei cocktail", "t": "A giro, un cocktail a testa. Chi ripete o si blocca beve due sorsi.", "alt": "Chi si blocca serve il prossimo giro", "b": "cocktail", "l": "s"},
-  {"k": "beve", "n": "Sex on the Beach", "t": "Un sorso per chi ha fatto sesso in spiaggia. Due se c’era la sabbia dappertutto.", "alt": "Di’ il posto più scomodo che ti viene in mente", "b": "cocktail", "l": "h"},
+  {"k": "beve", "n": "Sex on the Beach", "t": "Un sorso per chi ha fatto sesso in spiaggia. Due se c’era la sabbia dappertutto.", "alt": "Di’ il posto più scomodo che ti viene in mente", "b": "cocktail", "l": "h"}
 ];

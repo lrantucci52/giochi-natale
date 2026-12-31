@@ -1,31 +1,5 @@
 /* Le Freccette, sulla TV e sul telefono. Il bersaglio e le freccette sono disegnati da js/comune/bersaglio.js: qui la stanza, la barra e il tabellone.
    Gli spazi tra le colonne sono quelli di grid: i browser delle TV fino al 2020 non li sanno fare con flex */
-.fresala {
-  --coppa: min(13rem, 21vh);
-  color-scheme: dark;
-  --bg: #04291a;
-  --card: #0a3d27;
-  --c2: #0f4c32;
-  --c3: #4f8a6d;
-  --fill: #ffffff1f;
-  --sep: #ffffff24;
-  --tx: #fff;
-  --mu: #b4d3c3;
-  --ac: #ff9d92;
-  --acf: #c8272d;
-  --glass: #0a3d27;
-  background: var(--bg);
-  color: var(--tx);
-}
-/* la parete del locale, con la lampada puntata sul bersaglio */
-body.fresala::before,
-[data-theme="light"] body.fresala::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse 62% 92% at 29% 42%, #1b8c5c, #0c5a39 46%, #04291a 100%);
-}
 .fre {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -54,13 +28,9 @@ body.fresala::before,
 }
 .frepedana .frebers {
   border-radius: 50%;
-  background: #0b0a0d;
+  background: var(--ink);
   /* il bordo ha uno spessore, e l'ombra cade sulla parete */
-  box-shadow:
-    0 0.5rem 0 #060507,
-    0 0 0 0.12rem #3a3a3e,
-    0.8rem 2.4rem 3rem #000a,
-    0.3rem 1rem 1rem #0008;
+  box-shadow: 0 calc(var(--tratto) + 0.4rem) 0 var(--ink);
 }
 /* le freccette arrivano da fuori del bersaglio: la tela è più grande, ma si ferma prima del bordo della pagina */
 .frearia {
@@ -104,17 +74,17 @@ body.fresala::before,
 /* la riga su cui si lancia: leggera mentre si muove, piena quando è scelta */
 .freriga {
   position: absolute;
-  left: calc(50% - 0.08rem);
+  left: calc(50% - 0.15rem);
   top: 3%;
-  width: 0.16rem;
+  width: 0.3rem;
   height: 82%;
   border-radius: 1rem;
-  background: linear-gradient(to top, #fff, #ffffff59);
-  box-shadow: 0 0 0 0.06rem #0008;
+  background: #fff;
+  box-shadow: 0 0 0 0.14rem var(--ink);
   pointer-events: none;
 }
 .freriga.sta {
-  background: #ffd60a;
+  background: var(--pri);
 }
 /* la barra della potenza, alta come il bersaglio: a ogni altezza il colore di quello che si prende */
 .freforza {
@@ -124,10 +94,11 @@ body.fresala::before,
   width: 1.5rem;
   height: 87.72%;
   border-radius: 0.5rem;
-  background: #ffffff14;
+  background: var(--card);
   opacity: 0;
   transition: opacity 0.2s;
   pointer-events: none;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .freforza.c {
   opacity: 0.55;
@@ -164,17 +135,17 @@ body.fresala::before,
   will-change: transform;
 }
 .freforza.pieni i {
-  background: linear-gradient(to top, #ffd60a, #ff9f0a 55%, #ff453a);
+  background: linear-gradient(to top, #ffc51f 0 40%, #ff8a1c 40% 72%, #ff4b3e 72%);
 }
 .freforza b {
   position: absolute;
   bottom: -0.14rem;
   left: -0.45rem;
   right: -0.45rem;
-  height: 0.28rem;
+  height: 0.4rem;
   border-radius: 1rem;
   background: #fff;
-  box-shadow: 0 0 0 0.1rem #000b;
+  box-shadow: 0 0 0 0.16rem var(--ink);
   opacity: 0;
   will-change: transform;
 }
@@ -189,16 +160,24 @@ body.fresala::before,
   display: grid;
   grid-auto-flow: column;
   grid-gap: 0.9rem;
-  align-items: baseline;
+  align-items: center;
   margin: 0;
-  padding: 0.35rem 1.4rem;
+  padding: 0.35rem 0.6rem 0.35rem 1.3rem;
   border-radius: 99px;
-  background: #0b0e0dee;
-  color: #fff;
+  background: var(--card);
+  color: var(--tx);
   font-size: max(20px, 2.1rem);
   line-height: 1.25;
   white-space: nowrap;
   transform: translateX(-50%);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+  font-family: var(--insegna);
+  font-weight: 400;
+  letter-spacing: 0;
+  width: max-content;
+  box-sizing: border-box;
 }
 .frecolpo.su {
   bottom: auto;
@@ -208,8 +187,16 @@ body.fresala::before,
   display: none;
 }
 .frecolpo span {
-  color: #ffd60a;
-  font-weight: 700;
+  color: var(--ink);
+  font-weight: 400;
+  background: var(--pri);
+  padding: 0 0.8rem;
+  border-radius: 99px;
+  box-shadow: 0 0 0 0.16rem var(--ink);
+}
+.frecolpo b:last-child {
+  padding-right: 0.7rem;
+  font-weight: 400;
 }
 /* a destra: chi tira, quanto manca, le tre freccette */
 .fredx {
@@ -247,6 +234,11 @@ body.fresala::before,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: var(--insegna);
+  font-weight: 400;
+  color: #fff;
+  text-shadow: var(--titS);
+  padding: 0 0.3rem 0.35rem 0.12rem;
 }
 .frechi small {
   color: var(--mu);
@@ -256,58 +248,69 @@ body.fresala::before,
 .freora {
   display: grid;
   grid-template-columns: auto auto;
-  grid-gap: 2.2rem;
+  grid-gap: 1.8rem;
   align-items: center;
 }
 .frenum {
   margin: 0;
-  min-width: 2.85ch;
-  font-family: var(--titoli);
-  font-size: max(64px, 10rem);
-  font-weight: 800;
+  min-width: 2.4em;
+  font-family: var(--insegna);
+  font-size: max(48px, 6.4rem);
+  font-weight: 400;
   line-height: 0.86;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: var(--titS);
 }
 .frenum.sb {
-  color: var(--ac);
+  color: #ff6a58;
 }
 .freslot {
   display: grid;
   grid-auto-flow: column;
-  grid-gap: 0.6rem;
+  grid-gap: 0.9rem;
 }
 .freslot > div {
   display: grid;
   place-items: center;
-  width: 5.6rem;
+  width: 5rem;
   height: 4.2rem;
   border-radius: var(--r-s);
-  background: #ffffff12;
+  background: var(--card);
   font-size: max(18px, 1.75rem);
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+  font-family: var(--insegna);
+  font-weight: 400;
+  letter-spacing: 0;
 }
-/* quello che si è preso: una targhetta color sisal, come gli spicchi */
+/* quello che si è preso */
 .freslot > .su,
 .fredette .su {
-  background: #f3e6c4;
-  color: #17150f;
-  font-family: var(--titoli);
-  font-weight: 800;
+  background: var(--pri);
+  color: var(--ink);
+  font-family: var(--insegna);
+  font-weight: 400;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 5px 0 var(--ink);
 }
 .freslot > .su {
-  font-size: max(20px, 2.1rem);
+  font-size: max(18px, 1.8rem);
   box-shadow:
-    0 0.35rem 0 #b39c66,
-    0 0.7rem 1rem #0006;
+    0 0 0 var(--tratto) var(--ink),
+    0 0.45rem 0 var(--ink);
 }
 .freslot > .zero {
-  background: #ffffff24;
+  background: var(--card);
   color: var(--mu);
-  box-shadow: none;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .freslot > .ora {
-  box-shadow: inset 0 0 0 0.18rem #fff;
+  box-shadow:
+    0 0 0 0.22rem #fff,
+    0 0 0 calc(0.22rem + var(--tratto)) var(--ink);
 }
 .freslot i {
   width: 1.1rem;
@@ -336,8 +339,9 @@ body.fresala::before,
 .frechiudi b {
   padding: 0 0.9rem;
   border-radius: 0.6rem;
-  background: #ffd60a;
-  color: #1c1700;
+  background: var(--pri);
+  color: var(--ink);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .frelista {
   display: grid;
@@ -388,7 +392,7 @@ body.fresala::before,
   font-weight: 700;
 }
 .frelista > .ora {
-  border-bottom-color: #fff;
+  border-bottom-color: var(--ink);
 }
 .frelista > .via,
 .frelav > .via {
@@ -406,29 +410,25 @@ body.fresala::before,
   box-shadow: inset 0 0 0 0.12rem var(--mu);
 }
 .freleg .su {
-  background: #ffd60a;
-  box-shadow: none;
+  background: var(--pri);
+  box-shadow: 0 0 0 0.12rem var(--ink);
 }
 .frepallino {
   width: 1.3rem;
   height: 1.3rem;
   border-radius: 50%;
   background: var(--h);
+  box-shadow: 0 0 0 0.14rem var(--ink);
 }
-/* i punti si segnano sulla lavagna, con la cornice di legno */
+/* il cartoncino dei punti */
 .frelegno {
   box-sizing: border-box;
   padding: 0.5rem 1.3rem;
-  border: 0.55rem solid #7d4c26;
-  border-radius: 0.7rem;
-  background: #1c211f;
+  border-radius: var(--r-m);
+  background: var(--card);
   box-shadow:
-    inset 0 0 0 0.12rem #3d210d,
-    inset 0 0.5rem 1rem #0009,
-    0 0.35rem 0 #4a2a12,
-    0 1.1rem 1.6rem #0007;
-  --mu: #aab8b2;
-  --c3: #56625d;
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .frelegno > div:last-child {
   border-bottom-color: transparent;
@@ -452,7 +452,7 @@ body.fresala::before,
   color: var(--mu);
 }
 .frelav > .ora {
-  border-bottom-color: #fff;
+  border-bottom-color: var(--ink);
 }
 .frelav [role="rowheader"] {
   display: grid;
@@ -477,7 +477,7 @@ body.fresala::before,
 }
 .frelav small {
   padding-right: 0.6rem;
-  color: #ffd60a;
+  color: var(--ac);
 }
 .frelav .frep {
   justify-self: end;
@@ -493,7 +493,7 @@ body.fresala::before,
   stroke-linecap: round;
 }
 .frelav .pieno {
-  color: #ffd60a;
+  color: var(--ac);
 }
 .frelav .chiuso {
   color: var(--c3);
@@ -514,7 +514,7 @@ body.fresala::before,
   height: 1.6rem;
 }
 .frecr .frenum {
-  font-size: max(48px, 6rem);
+  font-size: max(40px, 4.6rem);
 }
 .frecr .fredx {
   grid-gap: 0.9rem;
@@ -531,13 +531,20 @@ body.fresala::before,
   width: 100%;
   max-width: 62rem;
   font-size: max(18px, 1.6rem);
+  box-sizing: border-box;
+  padding: 0.4rem 1.6rem 0.6rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .frefine > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 9rem 8rem 11rem;
   align-items: center;
   justify-items: end;
-  min-height: 3.2rem;
+  min-height: 2.7rem;
   border-bottom: 1px solid var(--sep);
   font-variant-numeric: tabular-nums;
 }
@@ -566,7 +573,7 @@ body.fresala::before,
   color: var(--mu);
 }
 .frefine .primo {
-  border-bottom-color: #ffd60a;
+  border-bottom-color: var(--ink);
 }
 .frefine.tanti {
   grid-template-rows: repeat(var(--r), auto);
@@ -599,10 +606,6 @@ body.fresala::before,
   .freforza {
     left: calc(100% + 0.55rem);
     width: 1.1rem;
-  }
-  body.fresala::before,
-  [data-theme="light"] body.fresala::before {
-    background: radial-gradient(ellipse 100% 52% at 50% 32%, #1b8c5c, #0c5a39 50%, #04291a 100%);
   }
   .fredx {
     justify-self: start;
@@ -654,14 +657,17 @@ body.fresala::before,
   width: 62px;
   height: 32px;
   border-radius: 9px;
-  background: var(--fill);
+  background: var(--card);
   font-size: 18px;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .fredette .su {
   box-shadow: 0 3px 0 #b39c66;
 }
 .fredette .ora {
-  box-shadow: inset 0 0 0 2px var(--tx);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--ink);
 }
 .frezona {
   display: grid;
@@ -696,11 +702,8 @@ body.fresala::before,
 }
 .frebordo canvas:first-child {
   border-radius: 50%;
-  background: #0b0a0d;
-  box-shadow:
-    0 6px 0 #060507,
-    0 0 0 1.5px #3a3a3e,
-    6px 22px 28px #0008;
+  background: var(--ink);
+  box-shadow: 0 7px 0 var(--ink);
 }
 .frebordo .fresopra {
   top: -12%;
@@ -711,7 +714,7 @@ body.fresala::before,
 .frebordo .fremano {
   top: 86%;
   left: 50%;
-  filter: drop-shadow(0 3px 5px #0006);
+  filter: drop-shadow(0 4px 0 #1d154566);
 }
 .fregioco .freriga {
   left: calc(50% - 1px);
@@ -721,7 +724,7 @@ body.fresala::before,
   left: calc(100% + 14px);
   width: 24px;
   border-radius: 8px;
-  background: var(--fill);
+  background: var(--card);
 }
 .fregioco .freforza span {
   border-radius: 8px;
@@ -731,7 +734,7 @@ body.fresala::before,
   left: -6px;
   right: -6px;
   height: 4px;
-  box-shadow: 0 0 0 1.5px #000b;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 .fredillo {
   align-self: end;

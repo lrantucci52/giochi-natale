@@ -39,6 +39,9 @@
   padding: 0.8rem 1rem;
   border-radius: var(--r-l);
   background: var(--card);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .sqd2 {
   display: grid;
@@ -67,9 +70,11 @@
   font-size: 0.75em;
 }
 .sqd2 .ris {
-  font-size: 1.7em;
-  letter-spacing: -0.03em;
+  font-size: 1.45em;
+  letter-spacing: 0;
   white-space: nowrap;
+  font-family: var(--insegna);
+  font-weight: 400;
 }
 .ris i {
   margin: 0 0.18em;
@@ -89,10 +94,11 @@
   min-height: max(40px, 3.1rem);
   padding: 0.2rem 0.6rem;
   border-radius: var(--r-s);
-  background: var(--fill);
+  background: transparent;
   color: var(--tx);
   font-size: max(14px, 1.25rem);
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .schq > * > b {
   color: var(--mu);
@@ -102,8 +108,11 @@
   font-weight: 700;
 }
 .schq > [aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 0.18rem #fff,
+    0 0 0 calc(0.18rem + var(--tratto)) var(--ink);
 }
 .schq > [aria-pressed="true"] > b {
   color: inherit;
@@ -117,7 +126,7 @@
   width: 1.7rem;
   height: 1.7rem;
   font-size: 0.85rem;
-  box-shadow: 0 0 0 0.12rem var(--card);
+  box-shadow: 0 0 0 0.12rem var(--ink);
 }
 .schq .tifosi .av + .av {
   margin-left: -0.6rem;
@@ -247,11 +256,11 @@
   height: 1.5rem;
 }
 .schdx .schq > .si {
-  background: var(--gnf);
-  color: #fff;
+  background: #3fc46a;
+  color: var(--ink);
 }
 .schdx .schq > .si > b {
-  color: #fff;
+  color: var(--ink);
 }
 .schdx .schq {
   display: flex;
@@ -403,10 +412,13 @@
 .schcampo > div {
   overflow: hidden;
   border-radius: var(--r-l);
-  background: linear-gradient(#0b1430, #24365c);
+  background: #241b50;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 [data-theme="light"] .schcampo > div {
-  background: linear-gradient(#6db3ee, #cfe6f7);
+  background: #8fd4ff;
 }
 .schcampo canvas {
   position: absolute;
@@ -425,10 +437,13 @@
   height: 3rem;
   padding: 0 1rem;
   border-radius: var(--r-s);
-  background: #101216e0;
-  color: #fff;
+  background: #fffaf0;
+  color: #1d1545;
   font-size: max(14px, 1.2rem);
   font-weight: 600;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 0.35rem 0 var(--ink);
 }
 .schtab {
   left: 1rem;
@@ -436,11 +451,15 @@
 .schcampo .schmin {
   right: 1rem;
   font-size: max(16px, 1.5rem);
-  font-weight: 700;
+  font-weight: 400;
+  background: #ffc51f;
+  font-family: var(--insegna);
 }
 .schtab b {
   font-size: 1.4em;
   white-space: nowrap;
+  font-family: var(--insegna);
+  font-weight: 400;
 }
 .schgol {
   position: absolute;
@@ -450,14 +469,21 @@
   text-align: center;
   color: #fff;
   font-size: clamp(40px, 7rem, 300px);
-  font-weight: 850;
-  letter-spacing: -0.05em;
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1;
   white-space: nowrap;
   text-shadow:
-    0 0.05em 0.3em #000a,
-    0 0 0.04em #000;
+    0.045em 0 #1d1545,
+    -0.045em 0 #1d1545,
+    0 -0.045em #1d1545,
+    0.045em 0.045em #1d1545,
+    -0.045em 0.045em #1d1545,
+    0 0.1em #1d1545,
+    0.045em 0.1em #1d1545,
+    -0.045em 0.1em #1d1545;
   pointer-events: none;
+  font-family: var(--insegna);
 }
 /* la fascia che passa quando cambia l'inquadratura: di solito sta fuori */
 .schstacco {
@@ -466,16 +492,18 @@
   display: grid;
   place-items: center;
   font-size: clamp(20px, 3rem, 120px);
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   transform: translateX(-115%);
   pointer-events: none;
+  font-family: var(--insegna);
+  font-weight: 400;
 }
 /* la telecronaca: sempre due righe di posto, così il campo sotto non si sposta e i nomi lunghi si leggono interi */
 .schsx #cronaca {
   display: flex;
   align-items: end;
-  height: 2.3em;
-  font-size: clamp(18px, 1.9rem, 90px);
+  height: 4.4rem;
+  font-size: max(15px, min(1.9rem, calc(100rem / var(--n, 40))));
   line-height: 1.12;
   text-align: left;
   text-wrap: balance;
@@ -546,6 +574,9 @@ main.schm {
   padding: 10px 12px 12px;
   border-radius: var(--r-m);
   background: var(--card);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 5px 0 var(--ink);
 }
 .partsch p {
   display: grid;
@@ -576,10 +607,11 @@ main.schm {
   min-height: 46px;
   padding: 2px;
   border-radius: var(--r-s);
-  background: var(--fill);
+  background: transparent;
   color: var(--tx);
   font-size: 17px;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--ink);
 }
 .segnisch.conaltre {
   grid-template-columns: repeat(3, minmax(0, 1fr)) 46px;
@@ -592,6 +624,7 @@ main.schm {
   background: none;
   color: var(--mu);
   font-weight: 600;
+  box-shadow: none;
 }
 .segnisch button b {
   color: var(--mu);
@@ -617,8 +650,8 @@ main.schm {
   }
 }
 .segnisch button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--ink);
 }
 .segnisch button[aria-pressed="true"] b {
   color: inherit;
@@ -626,12 +659,14 @@ main.schm {
 /* la quota e il tasto restano in vista anche con cinque partite */
 .fondosch {
   position: sticky;
-  bottom: 0;
   display: grid;
   gap: 10px;
   margin-top: auto;
-  padding: 10px 0 max(8px, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--bg) 14px);
+  bottom: max(8px, env(safe-area-inset-bottom));
+  padding: 10px 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--card);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .fondosch > p:not(.s):not(.f) {
   display: flex;
@@ -661,6 +696,9 @@ main.schm {
   border-radius: var(--r-m);
   background: var(--card);
   overflow: hidden;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 5px 0 var(--ink);
 }
 .scontrino > div {
   display: grid;
@@ -702,11 +740,11 @@ main.schm {
   font-size: 16px;
 }
 .si .segnato {
-  background: var(--gnf);
-  color: #fff;
+  background: #3fc46a;
+  color: var(--ink);
 }
 h1.bene {
-  color: var(--gn);
+  color: #ffc51f;
 }
 /* in tanti su una TV bassa */
 #app.fitto .schedina.punta,

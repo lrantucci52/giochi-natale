@@ -1,0 +1,279 @@
+/* Chi gioca, in piedi sulla pista in fondo alla pagina (Folla.ritti in js/tv/folla.js). E La bomba, che ci vola sopra. */
+/* la pista prende il posto dei puntini */
+body.prateria::after {
+  display: none;
+}
+.ritti::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  right: -30vw;
+  top: calc(100vh - 3.2rem - var(--fw) * 0.75);
+  left: -30vw;
+  height: 90vh;
+  background: repeating-conic-gradient(#3b2e85 0 25%, #2a1f63 0 50%) 50% 0 / 11rem 11rem;
+  box-shadow:
+    0 0 0 0.3rem var(--ink),
+    inset 0 0.7rem 0 #6a58c8;
+  transform: perspective(46rem) rotateX(58deg);
+  transform-origin: 50% 0;
+}
+.ritti.file2::before {
+  top: calc(100vh - 4.4rem - var(--fw) * 1.8);
+}
+.prateria main {
+  padding-bottom: 1.6rem;
+}
+.ritti {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  margin-top: auto;
+  gap: 0.3rem calc(var(--fw) * 0.24);
+}
+.nuova .stage > .ritti.ritti {
+  animation: none;
+}
+/* il testo sta in mezzo allo spazio che resta sopra */
+.prateria .stage > :first-child {
+  margin-top: auto;
+}
+.ritti .uno {
+  position: relative;
+  display: block;
+  width: var(--fw);
+  padding: 0;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ritti .fg {
+  --m: 1;
+  width: 100%;
+}
+.ritti .nastro {
+  max-width: calc(100% + 1.6rem);
+  padding: 0.16em 0.5em 0.1em;
+  margin: -0.3rem -0.8rem 0;
+  font-size: calc(0.55rem + var(--fw) * 0.066);
+}
+.ritti .nastro small {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 0.86em;
+}
+.ritti .nastro small i {
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: #ff3d2e;
+  box-shadow: 0 0 0 0.1em var(--ink);
+}
+.ritti .nastro small .i {
+  width: 1em;
+  height: 1em;
+}
+/* chi è di turno: più grande, davanti, col cartellino giallo */
+.ritti .ora {
+  z-index: 2;
+  margin: 0 calc(var(--fw) * 0.22);
+}
+.ritti .ora .fg {
+  transform: scale(1.35);
+  transform-origin: 50% 96%;
+}
+.ritti .ora .nastro {
+  background: var(--pri);
+  color: var(--supri);
+  font-size: calc(0.8rem + var(--fw) * 0.1);
+  max-width: calc(100% + 5rem);
+  margin: 0 -2.5rem;
+}
+.ritti .via {
+  order: 1;
+}
+.ritti .via .nastro {
+  background: #d9d3c4;
+}
+.ritti .via .fig {
+  animation: none;
+  filter: grayscale(1);
+}
+.ritti .via .fg {
+  transform: scale(0.82);
+  transform-origin: 50% 96%;
+}
+button.uno:hover .fg,
+button.uno:focus-visible .fg {
+  transform: scale(1.12);
+  transform-origin: 50% 96%;
+}
+button.uno:focus-visible {
+  outline: none;
+}
+button.uno:hover .nastro,
+button.uno:focus-visible .nastro {
+  background: var(--pri);
+  color: var(--supri);
+}
+/* la bomba in volo (Folla.ritti la riceve in `sopra`) */
+.volante {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.volante .disegno {
+  position: absolute;
+  top: -50%;
+  left: -46%;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.09s;
+}
+.miccia .disegno {
+  display: block;
+  width: auto;
+  height: min(12rem, 25vh);
+  margin: -0.6rem 0 0.4rem;
+  transition: transform 0.09s;
+}
+.tic .accesa .disegno,
+.tic .miccia .disegno {
+  transform: scale(1.14) rotate(-5deg);
+}
+/* più manca poco, più la stanza diventa rossa */
+.prateria .stage::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #ff2a1c;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.prateria:not(.botto) .stage::before {
+  opacity: var(--tic, 0);
+}
+/* il botto: stanza gialla e arancione, stella, lettere enormi */
+.botto,
+[data-theme="dark"] .botto {
+  --bg: #ff8a1c;
+  --luce: #ffb21f;
+  --tx: #1d1545;
+  --mu: #1d1545;
+  --card: #fffaf0;
+  --titC: #fff;
+  --titS:
+    0.05em 0 #1d1545, -0.05em 0 #1d1545, 0 -0.05em #1d1545, 0.05em 0.05em #1d1545, -0.05em 0.05em #1d1545, 0 0.1em #1d1545,
+    0.05em 0.1em #1d1545, -0.05em 0.1em #1d1545;
+  color: var(--tx);
+}
+.insegna.boom {
+  font-size: min(10.6rem, 22vh);
+  line-height: 1;
+}
+.nuova .insegna.boom span {
+  animation: scoppia 0.4s calc(var(--i) * 0.045s) cubic-bezier(0.1, 0.9, 0.3, 1.5) backwards;
+}
+.scoppio {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.scoppio .colpito {
+  --fw: 16rem;
+  position: relative;
+  flex: none;
+  margin: 0 7rem 0 3rem;
+}
+.scoppio .stella {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 38rem;
+  height: 27.8rem;
+  margin: -13.4rem 0 0 -19rem;
+}
+.scoppio .detto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 38rem;
+  max-width: 48rem;
+}
+.scoppio .card {
+  padding: 0.8rem 1.6rem 1rem;
+}
+.scoppio .card .big.big,
+#app.fitto .scoppio .card .big {
+  font-size: 1.7rem;
+}
+#app.fitto .scoppio .card {
+  margin: 0;
+  padding: 0.8rem 1.6rem 1rem;
+}
+#app.fitto .scoppio .boom {
+  font-size: min(8.4rem, 17vh);
+}
+.nuova .scoppio .stella {
+  animation: scoppia 0.4s cubic-bezier(0.1, 0.9, 0.3, 1.3) backwards;
+}
+.nuova .scoppio .colpito {
+  animation: sbalza 0.7s 0.05s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+@keyframes scoppia {
+  from {
+    transform: scale(0.1) rotate(-30deg);
+  }
+}
+@keyframes sbalza {
+  from {
+    transform: translateY(9rem) scale(0.4) rotate(-40deg);
+  }
+  55% {
+    transform: translateY(-3rem) scale(1.12) rotate(14deg);
+  }
+}
+/* TV larghe ma basse, finestre strette */
+@media (max-width: 1000px) {
+  .scoppio {
+    flex-direction: column;
+  }
+  .scoppio .colpito {
+    --fw: 9rem;
+    margin: 0;
+  }
+  .scoppio .detto {
+    min-width: 0;
+  }
+  .scoppio .stella {
+    width: 24rem;
+    height: 17.6rem;
+    margin: -8.8rem 0 0 -12rem;
+  }
+  .insegna.boom {
+    font-size: 19.6vw;
+  }
+}
+/* il tema della bomba: si legge da in fondo alla stanza */
+.prateria .big.g {
+  font-size: 5rem;
+}
+.prateria .stage > .mid {
+  font-size: 1.6rem;
+}

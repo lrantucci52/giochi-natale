@@ -135,7 +135,7 @@ const bugdScena = (R, t) => {
     pezzi = [];
   let conta = 0;
   R.po.forEach((_, i) => {
-    const q = sedia(t, n, i, { alta: d * 2.5, larga: d * 3.4, orario: 1 }),
+    const q = sedia(t, n, i, { alta: d * 2.5, larga: d * 3.4, orario: 1, piedi: piediT(t, n) }),
       tocca = R.p === 'tira' ? R.t === i : colpo ? R.pen.some(x => x.b === i) : R.sv?.chi === i,
       m = q.mano(0),
       // in tanti, chi è di lato ha i dadi più verso il centro: così non toccano quelli dell'angolo e si vede di chi sono
@@ -327,6 +327,7 @@ G.bugiad = {
     bugdMano(R, R.primo);
   },
   view: R => (R.s === 'set' ? setView(R) : tavoloView(R, bugdLato(R), 'bugbar')),
+  posti: 1, // chi gioca sta in piedi intorno al tavolo
   scena: bugdScena,
   tavola: (R, id) =>
     R.s !== 'gioco' ? null : Tavola.tavolo(R, id, i => [R.dadi[i].length ? Bugia.dadi(R.dadi[i].length) : '', bugRischio(R, i)]),

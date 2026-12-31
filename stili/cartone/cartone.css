@@ -1,0 +1,9 @@
+/* Cartone: colori piatti, inchiostro blu notte, ossa di gomma */
+#palco { background: #14bdb8; }
+svg { display: block; overflow: visible; }
+.raggi { position: absolute; transform-origin: 50% 50%; }
+.nero .corpo > path, .nero .corpo > circle, .nero .corpo > ellipse, .nero .corpo > g:not(.occhi) path, .nero .corpo > g:not(.occhi) circle, .nero .corpo > g:not(.occhi) ellipse { fill: #2a2440; }
+.nero .corpo > text, .nero .corpo > g text { fill: #4d466b; stroke: none; }
+.nero .corpo .occhi path[fill="#fff"] { fill: #fff; }
+.nero .h0 path, .nero .h1 path { fill: #2a2440; }
+text { font-family: Chango, sans-serif; }

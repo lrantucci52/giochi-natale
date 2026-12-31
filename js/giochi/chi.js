@@ -109,12 +109,14 @@ const chiVia = R => {
   Object.assign(R, { s: 'gioco', t: -1, f: '', salta: {}, out: {}, vinti: [], n: 0 });
   chiAvanti(R);
 };
-const chiFaccia = (x, c = '') => `<span class="av foto ${c}">${Ritratto.svg(x.z, x.c)}</span>`;
+// un nome con una parola lunga va scritto più piccolo, se no si spezza
+const chiNome = x => `<b class="${/\S{11}/.test(x.t) ? 'lungo' : ''}">${esc(x.t)}</b>`;
+const chiFaccia = (x, c = '') => `<span class="av foto ritratto ${c}">${Ritratto.svg(x.z, x.c)}</span>`;
 const chiScacchiera = (R, a, tocca) =>
   `<div class="scacchi n${R.c.length}">${R.c
     .map((x, i) => {
       const giu = a && R.via[a].includes(i),
-        dentro = `${chiFaccia(x)}<b>${esc(x.t)}</b>`;
+        dentro = `${chiFaccia(x)}${chiNome(x)}`;
       return `<button class="casella ${giu ? 'giu' : ''}" data-a="${tocca}" data-v="${i}" ${tocca === 'chiT' ? `aria-pressed="${giu}"` : giu ? 'disabled' : ''}>${dentro}</button>`;
     })
     .join('')}</div>`;
@@ -166,7 +168,7 @@ const chiRosaView = (R, tocca) =>
   `<div class="scacchi n50">${R.rosa
     .map(k => {
       const x = chiPersona(k),
-        d = `${chiFaccia(x)}<b>${esc(x.t)}</b>`;
+        d = `${chiFaccia(x)}${chiNome(x)}`;
       return tocca ? `<button class="casella" data-a="chiK" data-v="${k}">${d}</button>` : `<div class="casella">${d}</div>`;
     })
     .join('')}</div>`;

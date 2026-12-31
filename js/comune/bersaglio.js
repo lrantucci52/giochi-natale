@@ -79,10 +79,12 @@ const Bersaglio = (() => {
   };
 
   /* disegno */
-  const NERO = '#17150f',
-    CREMA = '#ecdcb4',
-    ROSSO = '#c8272d',
-    VERDE = '#0b7a45';
+  const INK = '#1d1545',
+    NERO = '#3a2d78',
+    CREMA = '#fffaf0',
+    ROSSO = '#ff4b3e',
+    VERDE = '#3fc46a',
+    ANELLO = '#5a3fb8';
   const settore = (c, i, da, a) => {
     const t0 = ((i * 18 - 99) * Math.PI) / 180,
       t1 = t0 + Math.PI / 10;
@@ -103,11 +105,9 @@ const Bersaglio = (() => {
       c.fillStyle = col;
       c.fill();
     };
-    const bordo = c.createRadialGradient(-60, -90, 60, 0, 0, 226);
-    bordo.addColorStop(0, '#2b2a2c');
-    bordo.addColorStop(0.8, '#161517');
-    bordo.addColorStop(1, '#08080a');
-    giro(225.5, bordo);
+    giro(225.5, INK);
+    giro(213, ANELLO);
+    giro(175, INK);
     for (let i = 0; i < 20; i++) {
       const pari = i % 2 === 0;
       for (const [da, a, col] of [
@@ -123,77 +123,43 @@ const Bersaglio = (() => {
     }
     giro(15.9, VERDE);
     giro(6.35, ROSSO);
-    // la fibra di sisal: puntini chiari e scuri, sempre gli stessi
-    let seme = 7;
-    const caso = () => (seme = (seme * 16807) % 2147483647) / 2147483647;
-    for (const [col, quanti] of [
-      ['rgba(255,255,255,.075)', 2600],
-      ['rgba(0,0,0,.13)', 2600],
-    ]) {
-      c.fillStyle = col;
-      for (let k = 0; k < quanti; k++) {
-        const r = 170 * Math.sqrt(caso()),
-          a = caso() * 6.2832,
-          g = 0.5 + caso() * 0.7;
-        c.fillRect(r * Math.cos(a), r * Math.sin(a), g, g);
-      }
+    // i fili: tutti dello stesso contorno blu notte
+    c.lineWidth = Math.max(1.7, 1.6 / s);
+    c.strokeStyle = INK;
+    for (const r of RAGGI.slice(0, 6)) {
+      c.beginPath();
+      c.arc(0, 0, r, 0, 7);
+      c.stroke();
     }
-    // la luce viene dall'alto a sinistra
-    const luce = c.createRadialGradient(-70, -110, 20, 0, 0, 215);
-    luce.addColorStop(0, 'rgba(255,248,230,.2)');
-    luce.addColorStop(0.45, 'rgba(255,248,230,.03)');
-    luce.addColorStop(1, 'rgba(0,0,0,.34)');
-    giro(170, luce);
-    // i fili, con la loro ombra
-    const fili = () => {
-      for (const r of RAGGI.slice(0, 6)) {
-        c.beginPath();
-        c.arc(0, 0, r, 0, 7);
-        c.stroke();
-      }
-      for (let i = 0; i < 20; i++) {
-        const t = ((i * 18 + 9) * Math.PI) / 180;
-        c.beginPath();
-        c.moveTo(15.9 * Math.sin(t), -15.9 * Math.cos(t));
-        c.lineTo(177 * Math.sin(t), -177 * Math.cos(t));
-        c.stroke();
-      }
-    };
-    c.save();
-    c.translate(0.7, 0.9);
-    c.lineWidth = 1.1;
-    c.strokeStyle = 'rgba(0,0,0,.5)';
-    fili();
-    c.restore();
-    const metallo = c.createLinearGradient(-170, -170, 170, 170);
-    metallo.addColorStop(0, '#f4f4f2');
-    metallo.addColorStop(0.5, '#b4b5b8');
-    metallo.addColorStop(1, '#7f8085');
-    c.lineWidth = Math.max(0.85, 1 / s);
-    c.strokeStyle = metallo;
-    fili();
-    // l'anello dei numeri
-    c.lineWidth = 1.1;
-    c.strokeStyle = 'rgba(210,211,215,.5)';
-    c.beginPath();
-    c.arc(0, 0, 217, 0, 7);
-    c.stroke();
-    c.fillStyle = '#f1f0ec';
-    c.font = '600 25px Inter, system-ui, sans-serif';
+    for (let i = 0; i < 20; i++) {
+      const t = ((i * 18 + 9) * Math.PI) / 180;
+      c.beginPath();
+      c.moveTo(15.9 * Math.sin(t), -15.9 * Math.cos(t));
+      c.lineTo(174 * Math.sin(t), -174 * Math.cos(t));
+      c.stroke();
+    }
+    // i numeri, col carattere dell’insegna
+    c.font = '27px Insegna, Inter, system-ui, sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    c.lineWidth = 7;
+    c.fillStyle = '#fff';
     NUMERI.forEach((n, i) => {
-      const t = (i * 18 * Math.PI) / 180;
-      c.fillText(n, 194 * Math.sin(t), -194 * Math.cos(t) + 1.6);
+      const t = (i * 18 * Math.PI) / 180,
+        x = 194 * Math.sin(t),
+        y = -194 * Math.cos(t) + 1.6;
+      c.strokeText(n, x, y);
+      c.fillText(n, x, y);
     });
   };
   // accende il settore preso
   const accendi = (c, d, i, forza = 1) => {
     c.save();
     c.globalAlpha = forza;
-    c.fillStyle = 'rgba(255,255,255,.42)';
-    c.strokeStyle = '#fff';
-    c.lineWidth = 2;
+    c.fillStyle = '#ffc51f';
+    c.strokeStyle = INK;
+    c.lineWidth = 2.6;
     const zone =
       d.n === 25
         ? [d.m === 2 ? [0, 6.35] : [6.35, 15.9]]
@@ -210,16 +176,16 @@ const Bersaglio = (() => {
     c.restore();
   };
 
-  /* la freccetta, in tre dimensioni. punta: dov'è la punta [x, y, z]; coda: la direzione verso la coda, lunga uno; rulla: quanto è girata;
+  /* la freccetta, dove sta nello spazio. punta: dov'è la punta [x, y, z]; coda: la direzione verso la coda, lunga uno; rulla: quanto è girata;
      vista(x, y, z) → [X, Y, ingrandimento]. Si disegna dalla punta alla coda, che è la parte più vicina a chi guarda */
   const G = 1.18, // un po' più grande del vero, per chi guarda dal divano
     CORPO = [
-      // [da, a, raggio all'inizio, raggio alla fine, chiaro, scuro]
-      [0, 30, 0.5, 1.2, '#f2f3f5', '#7c7f86'],
-      [30, 36, 2, 3.3, '#d9dbe0', '#4e5158'],
-      [36, 76, 3.4, 3.4, '#c9ccd3', '#3c3f46'],
-      [76, 82, 3.3, 2.2, '#d9dbe0', '#4e5158'],
-      [82, 128, 2.1, 1.7, '#5a5c63', '#101114'],
+      // [da, a, raggio all'inizio, raggio alla fine, colore, colore dalla parte in ombra]
+      [0, 30, 0.6, 1.5, '#fffaf0', '#c9c3e6'],
+      [30, 36, 2.4, 3.8, '#ffc51f', '#e09000'],
+      [36, 76, 4, 4, '#ffc51f', '#e09000'],
+      [76, 82, 3.8, 2.6, '#ffc51f', '#e09000'],
+      [82, 128, 2.5, 2.1, '#5a3fb8', '#3a2d78'],
     ];
   const croce = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
     unita = v => {
@@ -239,76 +205,94 @@ const Bersaglio = (() => {
       v = croce(coda, u),
       // un punto della freccetta: lungo l'asse, e di lato
       p = (l, a = 0, b = 0) => vista(...[0, 1, 2].map(i => punta[i] + G * (coda[i] * l + u[i] * a + v[i] * b)));
-    for (const [da, a, r0, r1, chiaro, scuro] of CORPO) {
+    const pezzi = CORPO.map(([da, a, r0, r1, chiaro, scuro]) => {
       const A = p(da),
         B = p(a),
-        dx = B[0] - A[0],
-        dy = B[1] - A[1],
-        l = Math.hypot(dx, dy) || 1,
-        nx = -dy / l,
-        ny = dx / l,
-        w0 = r0 * G * A[2],
-        w1 = r1 * G * B[2],
-        w = Math.max(w0, w1, 0.4),
-        g = c.createLinearGradient(A[0] - nx * w, A[1] - ny * w, A[0] + nx * w, A[1] + ny * w),
-        // la luce sta in alto a sinistra: il lato chiaro è quello
-        giro = nx + ny > 0 ? 1 : 0;
-      g.addColorStop(giro, scuro);
-      g.addColorStop(giro ? 0.35 : 0.65, chiaro);
-      g.addColorStop(1 - giro, tinta(scuro, 0.25));
-      c.fillStyle = g;
-      c.beginPath();
-      c.moveTo(A[0] + nx * w0, A[1] + ny * w0);
-      c.lineTo(B[0] + nx * w1, B[1] + ny * w1);
-      c.arc(B[0], B[1], w1, Math.atan2(ny, nx), Math.atan2(-ny, -nx), true);
-      c.lineTo(A[0] - nx * w0, A[1] - ny * w0);
-      c.closePath();
-      c.fill();
-      // le righe dell'impugnatura
-      if (da === 36 && l > 8 * B[2]) {
-        c.strokeStyle = 'rgba(0,0,0,.42)';
-        for (let k = 1; k < 11; k++) {
-          const q = p(da + ((a - da) * k) / 11),
-            z = r0 * G * q[2];
-          c.lineWidth = 0.75 * q[2];
-          c.beginPath();
-          c.moveTo(q[0] + nx * z, q[1] + ny * z);
-          c.lineTo(q[0] - nx * z, q[1] - ny * z);
-          c.stroke();
-        }
-      }
-    }
+        l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
+      // n: di lato. La luce sta in alto a sinistra: dall'altra parte c'è una striscia d'ombra
+      return {
+        da,
+        a,
+        A,
+        B,
+        chiaro,
+        scuro,
+        l,
+        r0,
+        n: [(A[1] - B[1]) / l, (B[0] - A[0]) / l],
+        w0: r0 * G * A[2],
+        w1: r1 * G * B[2],
+      };
+    });
     // le quattro alette: prima quelle dietro
-    [0, 1, 2, 3]
+    const ali = [0, 1, 2, 3]
       .map(k => {
         const t = rulla + (k * Math.PI) / 2,
           x = Math.cos(t),
           y = Math.sin(t),
           alette = [
-            [104, 1.5],
-            [118, 17],
-            [142, 19],
-            [152, 12],
+            [102, 1.5],
+            [118, 19],
+            [142, 21],
+            [152, 13],
             [150, 0],
-          ].map(([l, h]) => p(l, x * h, y * h));
-        // quanto guarda la luce
-        const n = [0, 1, 2].map(i => -y * u[i] + x * v[i]);
+          ].map(([l, h]) => p(l, x * h, y * h)),
+          // quanto guarda la luce
+          n = [0, 1, 2].map(i => -y * u[i] + x * v[i]);
         return { alette, vicino: alette[2][2], lume: Math.abs(n[0] * 0.45 + n[1] * 0.75 + n[2] * 0.35) };
       })
-      .sort((a, b) => a.vicino - b.vicino)
-      .forEach(({ alette, lume }) => {
-        const [a, b, d, e, f] = alette;
-        c.beginPath();
-        c.moveTo(a[0], a[1]);
-        c.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0], b[1]);
-        for (const q of [d, e, f]) c.lineTo(q[0], q[1]);
-        c.closePath();
-        c.fillStyle = tinta(col, -0.42 + lume * 0.75);
-        c.fill();
-        c.lineWidth = 0.7 * d[2];
-        c.strokeStyle = 'rgba(255,255,255,.35)';
-        c.stroke();
-      });
+      .sort((a, b) => a.vicino - b.vicino);
+    const fusto = ({ A, B, n: [nx, ny], w0, w1 }, da = -1, a = 1) => {
+      c.beginPath();
+      c.moveTo(A[0] + nx * w0 * da, A[1] + ny * w0 * da);
+      c.lineTo(B[0] + nx * w1 * da, B[1] + ny * w1 * da);
+      c.lineTo(B[0] + nx * w1 * a, B[1] + ny * w1 * a);
+      c.lineTo(A[0] + nx * w0 * a, A[1] + ny * w0 * a);
+      c.closePath();
+    };
+    const ala = L => {
+      const [a, b, d, e, f] = L;
+      c.beginPath();
+      c.moveTo(a[0], a[1]);
+      c.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, b[0], b[1]);
+      for (const q of [d, e, f]) c.lineTo(q[0], q[1]);
+      c.closePath();
+    };
+    // prima il contorno di tutto, poi i colori: resta solo la riga di fuori
+    c.lineJoin = c.lineCap = 'round';
+    c.strokeStyle = INK;
+    for (const x of pezzi) {
+      fusto(x);
+      c.lineWidth = 5 * x.B[2];
+      c.stroke();
+    }
+    for (const x of pezzi) {
+      fusto(x);
+      c.fillStyle = x.chiaro;
+      c.fill();
+      const giu = x.n[0] + x.n[1] > 0;
+      fusto(x, giu ? 0.25 : -1, giu ? 1 : -0.25);
+      c.fillStyle = x.scuro;
+      c.fill();
+      // le righe dell'impugnatura
+      if (x.da === 36 && x.l > 8 * x.B[2])
+        for (let k = 1; k < 6; k++) {
+          const q = p(x.da + ((x.a - x.da) * k) / 6),
+            z = x.r0 * G * q[2];
+          c.lineWidth = 1.7 * q[2];
+          c.beginPath();
+          c.moveTo(q[0] + x.n[0] * z, q[1] + x.n[1] * z);
+          c.lineTo(q[0] - x.n[0] * z, q[1] - x.n[1] * z);
+          c.stroke();
+        }
+    }
+    for (const { alette, lume } of ali) {
+      ala(alette);
+      c.lineWidth = 5 * alette[2][2];
+      c.stroke();
+      c.fillStyle = tinta(col, lume > 0.5 ? 0 : -0.24);
+      c.fill();
+    }
   };
   // l'ombra sul bersaglio: si allontana dalla freccetta finché vola, e la raggiunge quando si pianta
   const ombra = (c, { punta, coda }, vista) => {
@@ -317,25 +301,20 @@ const Bersaglio = (() => {
       return vista(x + z * 0.34, y - z * 0.46, 0);
     };
     const lontana = Math.min(1, punta[2] / 420),
-      forza = 0.46 * (1 - lontana * 0.8),
       A = a(0),
-      B = a(112),
-      F = a(130),
-      r = 21 * (1 + lontana * 0.8),
-      g = c.createRadialGradient(F[0], F[1], r * 0.15, F[0], F[1], r);
+      B = a(108),
+      F = a(130);
     c.save();
+    c.globalAlpha = 0.32 * (1 - lontana * 0.7);
     c.lineCap = 'round';
-    c.strokeStyle = `rgba(0,0,0,${forza * 0.8})`;
-    c.lineWidth = 4 * (1 + lontana);
+    c.strokeStyle = c.fillStyle = INK;
     c.beginPath();
     c.moveTo(A[0], A[1]);
     c.lineTo(B[0], B[1]);
+    c.lineWidth = 6 * (1 + lontana);
     c.stroke();
-    g.addColorStop(0, `rgba(0,0,0,${forza})`);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g;
     c.beginPath();
-    c.arc(F[0], F[1], r, 0, 7);
+    c.arc(F[0], F[1], 17 * (1 + lontana * 0.6), 0, 7);
     c.fill();
     c.restore();
   };
@@ -349,6 +328,7 @@ const Bersaglio = (() => {
   return {
     NUMERI,
     RAGGI,
+    TINTE: { nero: NERO, crema: CREMA, rosso: ROSSO, verde: VERDE, fuori: ANELLO },
     dove,
     vale,
     posa,

@@ -202,6 +202,7 @@ const phone = async (b, cod, nome, o = {}) => {
   await finte(c);
   const p = await c.newPage();
   spia(p, 'TEL ' + nome);
+  if (process.env.SCURO) await p.addInitScript(() => localStorage.setItem('giochi-natale-tema', 'dark'));
   p.setDefaultTimeout(9000);
   p.nome = nome;
   // due: un'altra persona gioca dallo stesso telefono (js/telefono/profili.js). Se lo passano quando la linguetta dice che tocca all'altro

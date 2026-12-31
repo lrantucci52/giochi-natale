@@ -34,11 +34,14 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
   await p.evaluate(() => (Tel.pazienza = 1e12)); // qui il tempo si salta: nessuno è davvero scollegato
   if (process.env.ALC) await p.evaluate(() => (S.ro.m = 'alc'));
   if (process.env.BUZZ) await p.evaluate(() => ((S.tri.m = S.con = 'buzzer'), (S.sapM = 'preno')));
-  if (process.env.LUCE)
-    await p.evaluate(() => {
-      S.tema = 'light';
-      render();
-    });
+  if (process.env.LUCE || process.env.SCURO)
+    await p.evaluate(
+      t => {
+        S.tema = t;
+        render();
+      },
+      process.env.SCURO ? 'dark' : 'light',
+    );
   const cod = await p.evaluate(() => S.net.codice);
   const tel = [];
   // INSIEME=1: le TEL persone stanno in tre, in due o da sole su ogni telefono
@@ -128,6 +131,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     if (process.env.SPAZI) await spazi(p, 'TV ' + k);
+    if (process.env.LEGGE) for (const x of await p.evaluate(require('./si-legge'))) console.log('  si legge', k, x);
     if (process.env.FRECCE) for (const x of await p.evaluate(require('./tasti-frecce'))) console.log('  frecce', k, x);
     if (process.env.AVANTI) {
       const A = require('./avanti');
@@ -147,6 +151,8 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await att(150);
       await tel[i].screenshot({ path: `${OUT}/tel_${k}.png` });
       if (process.env.SPAZI) await spazi(tel[i], 'telefono ' + k);
+      if (process.env.LEGGE)
+        for (const x of await tel[i].evaluate(require('./si-legge'))) console.log('  si legge al telefono', k, x);
       if (L.CATTIVI) (await L.pulita(tel[i])).forEach(x => note('telefono ' + k, x));
       for (const [j, f] of tel.slice(0, 6).entries()) {
         const x = await f.evaluate(() => {
@@ -492,7 +498,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await click(a, x[Math.floor(Math.random() * x.length)][1]);
         return;
       }
-    // Il Ruotone: chi è senza telefono mette le fiches sulla TV, poi sceglie il pacco e se scendere dalla slitta
+    // Il Ruotone: chi è senza telefono mette le fiches sulla TV, poi sceglie il pacco e se scendere dal razzo
     for (const a of ['rnO', 'rnP', 'rnK', 'rnS'])
       if (g === 'ruotone' && st.a.some(x => x[0] === a) && (a !== 'rnO' || Math.random() < 0.6)) {
         const x = st.a.filter(x => x[0] === a);
@@ -650,7 +656,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await p.clock.runFor(400);
       return 'attesa';
     }
-    // Il Ruotone: ruota, pacchi, pallina, renne e slitta vanno da soli
+    // Il Ruotone: ruota, pacchi, pallina, tori e razzo vanno da soli
     if (g === 'ruotone' && ['gira', 'esce', 'apre', 'cade', 'corsa', 'vola'].includes(st.s)) {
       await p.clock.runFor(400);
       return 'attesa';

@@ -1,7 +1,7 @@
-// Chiaro o scuro, solo su questo telefono: come il telefono, oppure come si sceglie qui. La TV ha il suo, nelle impostazioni.
+// Chiaro o scuro, solo su questo telefono: chiaro finché non si sceglie altro, perché i colori sono quelli della TV. La TV ha il suo, nelle impostazioni.
 const Tema = {
   k: 'giochi-natale-tema',
-  v: '',
+  v: 'light', // '' vuol dire come il telefono
   tinta: Tinte.CASA, // il colore del gioco: lo sfondo è il suo (js/comune/tinte.js)
   luce: matchMedia('(prefers-color-scheme:light)'),
   metti() {
@@ -35,7 +35,7 @@ const Tema = {
     ),
 };
 try {
-  Tema.v = localStorage.getItem(Tema.k) || '';
+  Tema.v = localStorage.getItem(Tema.k) ?? 'light';
 } catch {}
 Tema.luce.addEventListener?.('change', Tema.metti);
 Tema.metti();

@@ -228,9 +228,7 @@
     z-index: 2;
   }
   .stage > .row:has(> .pri) .btn:not(.pri) {
-    background: var(--glass);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--card);
   }
   .top .btn {
     flex: none;
@@ -258,6 +256,11 @@
     font-size: 21px;
     line-height: 1.12;
   }
+  /* in partita ci sono cinque tasti: il nome del gioco si restringe sulla sua parola più lunga (--n), e se serve va a capo col trattino */
+  .partita .top h1 {
+    font-size: clamp(13px, calc(35vw / var(--n, 6)), 21px);
+    hyphens: auto;
+  }
   .top h1 small {
     font-size: 12px;
     line-height: 1.25;
@@ -268,7 +271,6 @@
   }
   .stage .pri {
     font-size: 18px;
-    box-shadow: 0 6px 20px #0003;
   }
   .big {
     font-size: 34px;
@@ -281,6 +283,15 @@
   }
 }
 @media (max-width: 640px) {
+  /* chi gioca: il nome accanto alla figura, «Cambia» sotto il nome */
+  .cast:not(.difese) .big[class] {
+    font-size: min(34px, calc(58vw / var(--n)));
+  }
+  .cast:not(.difese) > div > .btn[class] {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
   .top .disegno {
     display: none;
   }
@@ -317,9 +328,6 @@
     height: 46px;
     border-radius: var(--r-m);
     font-size: 19px;
-  }
-  .big.boom {
-    font-size: 27vw;
   }
   .casella b {
     font-size: 12.5px;
@@ -771,9 +779,6 @@
   }
   .partita .top h1 small {
     display: none;
-  }
-  .big.boom {
-    font-size: 34vh;
   }
   .quattro > div {
     min-height: 3.4rem;

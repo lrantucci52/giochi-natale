@@ -43,7 +43,7 @@ Object.assign(V, {
     return [
       el('p', { class: 'catq' }, s.cat),
       el('p', { class: `parola lunga ${s.w ? 'gia' : ''}` }, s.t),
-      s.w ? el('p', { class: 'parola' }, s.w) : null,
+      s.w ? el('p', { class: 'parola', style: `--n:${largaParola(s.w)}` }, s.w) : null,
       s.s ? el('p', { class: 's' }, s.s) : null,
       s.b ? el('div', { class: 'due2t' }, ...pulsanti(s)) : null,
     ];

@@ -1,6 +1,7 @@
-// I dadi: da uno a sei, in 3D (js/tv/scena.js). Il risultato si decide prima, a caso; il lancio lo fa vedere.
+// I dadi: da uno a sei, disegnati da js/tv/scena.js. Il risultato si decide prima, a caso; il lancio lo fa vedere.
 // Il volo è calcolato: parabole sempre più basse, il dado gira mentre avanza e si ferma sulla faccia giusta.
 const DADI_MAX = 6;
+const DADO_TINTA = [1, 0.957, 0.87]; // il panna del sito
 const SU = {
   // come va girato il dado per avere quel numero in alto
   1: [[1, 0, 0], 0],
@@ -112,12 +113,13 @@ const Dadi = {
       lontano = Math.max(n > 3 ? 8 : 5.6, ((n > 3 ? 6.6 : n * 2 + 0.6) / largo) * 2.3);
     Dadi.s.disegna({
       cose: [
-        ...Dadi.L.map(d => ({ f: Dadi.f.dado, m: Dado.dove(d, ms), c: [0.92, 0.9, 0.86], t: 1 })),
+        ...Dadi.L.map(d => ({ f: Dadi.f.dado, m: Dado.dove(d, ms), c: DADO_TINTA, t: 1 })),
         { f: Dadi.f.piano, m: Mat.da([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), t: 2 },
       ],
       occhio: [0, lontano * 0.82, lontano * 0.57],
-      mira: [0, 0.3, 0.05],
-      buio: 0.45,
+      mira: [0, 0.3, -0.35],
+      tratto: Dadi.tela.height * 0.012,
+      buio: 0.4,
     });
   },
   lancia(poi) {

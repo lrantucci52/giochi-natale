@@ -130,25 +130,66 @@ const bomFine = R => {
   vittoria();
 };
 /* pezzi di pagina */
-// chi è in gioco e chi è fuori, sempre in vista
-const bomRosa = R => {
-  const L = R.sq.filter(i => P(i)),
-    vita = i =>
-      R.gara === 'botti'
+// tutti in piedi sul prato. Chi ha la bomba la regge sopra la testa e gli altri la guardano; chi è fuori resta in fondo, triste
+const bomPalco = (R, L, come) => {
+  const occhi = L.indexOf(R.s === 1 ? (R.modo === 'tel' ? R.ha : null) : R.s === 0 ? R.parte : null),
+    vita = i => {
+      const n = R.vite - bomPerse(R, i);
+      return R.gara === 'botti'
         ? bomPerse(R, i)
           ? `<small>${ico('bomb')}${bomPerse(R, i)}</small>`
           : ''
         : bomFuori(R, i)
-          ? L.length > 16
-            ? ''
-            : '<small>fuori</small>'
+          ? '<small>fuori</small>'
           : R.vite > 1
-            ? `<small aria-label="${R.vite - bomPerse(R, i)} vite">${'<i></i>'.repeat(R.vite - bomPerse(R, i))}</small>`
+            ? `<small aria-label="${n} vite">${'<i></i>'.repeat(n)}</small>`
             : '';
-  return `<div class="bomrosa ${L.length > 11 ? 'folla' : ''}">${L.map(
-    i =>
-      `<div class="${bomFuori(R, i) ? 'bomvia' : P(i).off ? 'bomvia' : R.s === 1 && R.modo === 'tel' && i === R.ha ? 'ora' : ''}">${av(i)}<b>${N(i)}</b>${vita(i)}</div>`,
-  ).join('')}</div>`;
+    };
+  return Folla.ritti(
+    L,
+    (id, i) => {
+      const via = bomFuori(R, id) || P(id).off,
+        x = {
+          c: via ? 'via' : i === occhi ? 'ora' : '',
+          sotto: vita(id),
+          posa: via ? 'triste' : i === occhi ? 'regge' : ['fermo', 'paura', 'fianchi'][i % 3],
+          guarda: via ? undefined : Folla.verso(i, occhi),
+        };
+      return come ? { ...x, ...come(id, via) } : x;
+    },
+    occhi < 0 ? '' : `<div class="volante ${R.s === 1 ? 'accesa' : ''}">${figura('miccia')}</div>`,
+  );
+};
+const bomSq = R => R.sq.filter(i => P(i));
+// la bomba sta sopra la testa di chi ce l'ha; quando passa, vola con un arco da uno all'altro
+const bomVola = R => {
+  const b = app.querySelector('.volante'),
+    chi = app.querySelector('.ritti .ora');
+  if (!b || !chi) return void (bomVola.da = null);
+  const f = chi.querySelector('.fg'),
+    h = f.offsetHeight,
+    alt = 1.35 * (h / 670) * 300,
+    x = chi.offsetLeft + f.offsetLeft + f.offsetWidth / 2,
+    y = chi.offsetTop + f.offsetTop + h * 0.955 - 1.35 * (h / 670) * 690,
+    k = `${R.id}.${R.mosse}`,
+    da = bomVola.da;
+  Object.assign(b.style, { height: `${alt}px`, width: `${(alt * 4) / 3}px`, left: `${x}px`, top: `${y}px` });
+  bomVola.da = { x, y, k, chi: chi.dataset.chi };
+  if (!da || calm || da.chi === chi.dataset.chi || R.s !== 1) return;
+  const dx = da.x - x,
+    dy = da.y - y,
+    su = Math.min(260, 60 + Math.abs(dx) * 0.22);
+  b.animate?.(
+    [
+      { transform: `translate(${dx}px,${dy}px) rotate(0)`, easing: 'cubic-bezier(.2,.6,.5,1)' },
+      {
+        transform: `translate(${dx / 2}px,${dy / 2 - su}px) rotate(${dx < 0 ? 180 : -180}deg)`,
+        easing: 'cubic-bezier(.5,0,.8,.4)',
+      },
+      { transform: `translate(0,0) rotate(${dx < 0 ? 360 : -360}deg)` },
+    ],
+    { duration: 420 },
+  );
 };
 const bomStato = R => {
   const n = bomIn(R).length;
@@ -178,19 +219,19 @@ const bomCorreggi = R =>
       : '';
 const bomVedi = {
   0: R =>
-    `${mid(bomStato(R), 'mu')}<div class="mano">${R.parte ? av(R.parte) : ''}<p class="big">${bomComincia(R)}</p></div>${mid(
+    `<div class="mano">${big(bomComincia(R))}</div>${mid(
       R.modo === 'tel'
-        ? 'Il tema appare quando si accende la miccia'
-        : 'Prendete un mandarino: è la bomba, e passa di mano in mano',
-      'mu',
-    )}${bomAvanti(R)}${bomRosa(R)}`,
+        ? `${bomStato(R)}. Il tema appare quando si accende la miccia`
+        : 'Prendete un cuscino: è la bomba, e passa di mano in mano',
+    )}${bomAvanti(R)}${bomPalco(R, bomSq(R))}`,
   1: R =>
-    `${card(bomTesto(R).t, R.l ? '' : info(R), R.modo === 'tel' ? 'l' : '')}${
+    `${card(bomTesto(R).t, R.l ? '' : info(R), R.modo === 'mano' || bomTesto(R).t.length > 34 ? '' : 'g')}${R.torna ? mid(`Non valeva: <b>${N(R.ha)}</b> ne dice un’altra`) : ''}${
       R.modo === 'tel'
-        ? `${mid(R.torna ? 'Non valeva: ne dice un’altra' : 'Tocca a', 'mu')}<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
-        : `<div class="miccia">${figura('miccia')}</div>${mid('Dilla e passa il mandarino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
-    }${bomRosa(R)}`,
-  2: R => `<p class="big boom"><span>BOOM!</span></p>${mid('Chi ha il mandarino in mano?')}${pick(bomIn(R).map(P), 'bomba')}`,
+        ? `${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
+        : `<div class="miccia">${figura('miccia')}</div>${mid('Dilla e passa il cuscino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
+    }${bomPalco(R, bomSq(R))}`,
+  2: R =>
+    `${insegna('BOOM!', 'boom')}${big('Chi ha il cuscino in mano?')}${bomPalco(R, bomIn(R), () => ({ a: 'bomba', posa: 'paura', bocca: 'urla' }))}`,
   3: R => {
     const v = R.vite - bomPerse(R, R.top),
       esito =
@@ -200,10 +241,13 @@ const bomVedi = {
             ? 'È fuori'
             : v === 1
               ? 'Resta con una vita sola'
-              : `Resta con ${v} vite`;
-    return `<p class="big boom"><span>BOOM!</span></p><div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${mid(`${esito}${bomFinita(R) ? '' : `. ${bomComincia(R)}`}`)}${
-      R.m == null ? '' : `${mid('Mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}`
-    }${sorsoView(R, [R.top])}${row(bomAvanti(R), bomCorreggi(R), R.m == null ? '' : altro(btn('miniN', 'Cambia penitenza', 'sm')))}${bomRosa(R)}`;
+              : `Resta con ${v} vite`,
+      altri = bomSq(R).filter(i => i !== R.top);
+    return `<div class="scoppio"><div class="colpito">${Folla.stella}<div class="fg">${Avatar.figura(P(R.top).av, { posa: 'esulta', bocca: 'urla', guarda: [0, -1] })}</div></div><div class="detto">${insegna('BOOM!', 'boom')}${big(N(R.top))}${mid(`${esito}${bomFinita(R) ? '' : `. ${bomComincia(R)}`}`)}${
+      R.m == null ? '' : `<div class="card frase">${mid('Mini penitenza', 'mu')}${big(TESTI.penitenze[R.m].t, 'l')}</div>`
+    }${sorsoView(R, [R.top])}${row(bomAvanti(R), bomCorreggi(R), R.m == null ? '' : altro(btn('miniN', 'Cambia penitenza', 'sm')))}</div></div>${
+      R.m != null ? '' : bomPalco(R, altri, (id, via) => (via ? {} : { posa: 'esulta', bocca: 'ride', guarda: [0, -0.6] }))
+    }`;
   },
   fine: R => {
     if (R.gara === 'ultimo')
@@ -212,15 +256,14 @@ const bomVedi = {
       n = bomPerse(R, R.vince[0]);
     return `${big(R.vince.length > 4 ? `Vincono in ${R.vince.length}` : `${R.vince.length > 1 ? 'Vincono' : 'Vince'} ${NN(R.vince)}`)}${mid(
       n ? `Solo ${n} ${n > 1 ? 'botti' : 'botto'}` : 'Mai scoppiata in mano',
-      'mu',
-    )}${
+    )}${mid(seGara('In classifica: un punto in meno per ogni botto'), 'mu')}${
       L.length > 14
-        ? bomRosa(R) // in tanti l'elenco non ci sta: i botti si leggono sotto le facce
+        ? bomPalco(R, L) // in tanti l'elenco non ci sta: i botti si leggono sotto i nomi
         : `<div class="gradu ${L.length > 6 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
             (i, k) =>
               `<div class="${R.vince.includes(i) ? 'primo' : ''}" style="--k:${k}"><b class="posto">${1 + L.filter(j => bomPerse(R, j) < bomPerse(R, i)).length}</b>${av(i)}<span class="g">${N(i)}</span><b>${bomPerse(R, i)}</b></div>`,
           ).join('')}</div>`
-    }${mid(seGara('In classifica: un punto in meno per ogni botto'), 'mu')}${again('Altra partita')}`;
+    }${again('Altra partita')}`;
   },
 };
 const bomScelta = (k, L, on) =>
@@ -233,9 +276,9 @@ G.bomba = {
   n: 'La bomba',
   min: 2,
   sub: 'Passala prima del botto',
-  cerca: 'parole categoria mandarino lettere sillabe passa la bomba',
+  cerca: 'parole categoria cuscino lettere sillabe passa la bomba',
   ic: 'bomb',
-  c: '#ff453a',
+  c: '#ff6a58',
   tv: 'Di’ una cosa giusta e passa la bomba.',
   ok: {
     scelte: {
@@ -247,7 +290,7 @@ G.bomba = {
   },
   how: [
     'La TV dà una categoria o delle lettere. Chi ha la bomba dice ad alta voce una cosa giusta e la passa.',
-    'Con i telefoni si tocca «Detta! Passa» e la bomba va a un altro, a caso: la TV mostra a chi tocca. Senza, vi passate un mandarino.',
+    'Con i telefoni si tocca «Detta! Passa» e la bomba va a un altro, a caso: la TV mostra a chi tocca. Senza, vi passate un cuscino.',
     'Se la parola è sbagliata o già detta si contesta: la bomba torna a chi l’ha detta, che ne dice un’altra. Vale anche subito dopo il botto.',
     'Quando scoppia non lo sa nessuno. Chi ce l’ha in mano è fuori, oppure perde una vita. Vince chi resta per ultimo.',
   ],
@@ -411,6 +454,9 @@ G.bomba = {
     R.parte = fair('bomba', here());
   },
   view: R => bomVedi[R.s](R),
+  ambiente: R =>
+    R.s === 'prima' || (R.s === 'fine' && R.gara === 'ultimo') ? '' : R.s === 2 || R.s === 3 ? 'prateria botto' : 'prateria',
+  dopo: bomVola,
   fa: R => (R.s === 1 ? 'passa la bomba' : bomFinita(R) ? 'va avanti' : 'accende la miccia'),
   tel: (R, id) => {
     if (R.s === 'fine')
@@ -429,14 +475,14 @@ G.bomba = {
             'bombaV',
             '',
             'Cominci tu',
-            conTema ? 'Il tema appare quando accendi la miccia.' : 'Prendi il mandarino, poi accendi.',
+            conTema ? 'Il tema appare quando accendi la miccia.' : 'Prendi il cuscino, poi accendi.',
             'Accendi la miccia',
           )
         : attendi('La bomba', R.modo === 'tel' ? 'Tieni il telefono in mano: tra poco può arrivare da te.' : 'Guarda la TV.');
     if (R.s === 1) {
       if (!gioca) return attendi('Entri dalla prossima bomba', bomTesto(R).t);
       if (R.modo === 'mano')
-        return attendi(fuori ? 'Sei fuori' : bomTesto(R).t, fuori ? bomTesto(R).t : 'Dilla e passa il mandarino.');
+        return attendi(fuori ? 'Sei fuori' : bomTesto(R).t, fuori ? bomTesto(R).t : 'Dilla e passa il cuscino.');
       if (id === R.ha)
         return {
           v: 'bomba',
@@ -469,7 +515,7 @@ G.bomba = {
         : {
             ...v,
             n: `${R.id}.${R.botti.length}`,
-            t: 'Hai tu il mandarino in mano?',
+            t: 'Hai tu il cuscino in mano?',
             b: [['bombaI', id, 'Sì, ce l’ho io', 'pri']],
           };
     const mio = R.top === id,

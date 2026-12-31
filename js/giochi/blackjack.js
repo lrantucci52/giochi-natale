@@ -309,6 +309,8 @@ const bjPensa = R => {
   if (asso ? n < 18 || (n === 18 && b > 8) : n < 12 || (n < 17 && b > 6) || (n === 12 && b < 4)) return bjCarta(R);
   bjSta(R);
 };
+// chi tiene il banco: sempre lui, con gli occhiali scuri
+const BJ_CROUPIER = `<span class="fg">${Avatar.figura([Avatar.NOMI.indexOf('teschio'), 5, Avatar.CAPPELLI.findIndex(x => x[1] === 'occhiali')], { posa: 'fianchi' })}</span>`;
 /* il tavolo: il banco in alto, le persone ad arco in basso */
 const bjScena = (R, t) => {
   const n = R.po.length,
@@ -332,7 +334,8 @@ const bjScena = (R, t) => {
     pezzi = [],
     dado = { x: t.w - 0.75 * c - 1.6 * rem, y: 0.6 * ch + 1.6 * rem, r: 0, giu: 1, s: 0.86 },
     scarti = { x: 0.75 * c + 1.6 * rem, y: dado.y, r: -8, giu: 1, s: 0.86 },
-    yb = 3.6 * rem + ch / 2,
+    croupier = t.w >= 420, // sul telefono non c’è posto: resta la targhetta
+    yb = (croupier ? 2 : 3.6) * rem + ch / 2,
     fine = R.s === 'fine',
     paga = R.p === 'paga',
     via = R.p === 'via',
@@ -354,10 +357,11 @@ const bjScena = (R, t) => {
   const bt = R.bn.length ? bjScrittoBanco(R) : '';
   pezzi.push({
     id: 'banco',
-    x: cx,
-    y: 1.9 * rem,
+    // in piedi alla sinistra delle sue carte, con la targhetta sotto
+    x: croupier ? cx - c * 1.25 - 5 * rem : cx,
+    y: croupier ? yb : 1.9 * rem,
     k: `sedia ${R.p === 'banco' ? 'tocca' : ''}`,
-    h: `<span class="chi banco"><b>Banco</b>${bt ? `<i class="cifre">${R.scop && bjTot(R.bn).n > 21 ? 'Sballa' : R.scop && bjBanco21(R) ? 'Blackjack' : bt}</i>` : ''}</span>`,
+    h: `<span class="chi banco">${croupier ? BJ_CROUPIER : ''}<b>Banco</b>${bt ? `<i class="cifre">${R.scop && bjTot(R.bn).n > 21 ? 'Sballa' : R.scop && bjBanco21(R) ? 'Blackjack' : bt}</i>` : ''}</span>`,
     z: 60,
   });
   // il mazzo a destra
@@ -391,7 +395,7 @@ const bjScena = (R, t) => {
       x: p.x,
       y: p.y,
       k: `sedia ${ora || (fine && [R.vince].flat().includes(i)) ? 'tocca' : ''} ${bjDentro(R, i) || M.length ? '' : 'spento'}`,
-      h: `<span class="chi ${stretti ? 'stretta' : ''}" style="--posto:${posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? bjNetto(R, i) : R.fi[i]}</i></span>`,
+      h: `<span class="chi bjchi ${stretti ? 'stretta' : ''}" style="--posto:${posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? bjNetto(R, i) : R.fi[i]}</i></span>`,
       z: 60,
     });
     // la sua pila: si vede quando si danno le fiches, mentre si punta e alla fine
@@ -614,7 +618,7 @@ G.blackjack = {
   sub: 'Fiches contro il banco',
   cerca: 'carte fiches casinò ventuno 21 banco puntare scommettere black jack',
   ic: 'blackjack',
-  c: '#17181c',
+  c: '#6a1fb8',
   mazzo: 'f',
   tv: 'Vicino a 21 senza superarlo. Si gioca contro il banco, non tra di voi.',
   tempi: { s: 'Per puntare e per ogni mossa', L: [15, 30, 60], base: 30 },

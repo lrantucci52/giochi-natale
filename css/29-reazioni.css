@@ -59,9 +59,11 @@
   width: min(15rem, 28vw);
   aspect-ratio: 1;
   border-radius: 22%;
-  background: var(--acf);
+  background: #ff4b3e;
   color: #fff;
-  box-shadow: 0 1rem 4rem rgb(0 0 0 / 0.45);
+  box-shadow:
+    0 0 0 0.35rem #1d1545,
+    0 0.9rem 0 #1d1545;
 }
 .croci .i {
   width: 68%;

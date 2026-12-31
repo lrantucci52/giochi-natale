@@ -103,8 +103,10 @@
 .coppie i {
   height: 0.35rem;
   border-radius: 99px;
-  background: linear-gradient(90deg, #3aa0ff, #8f7bff, #ff7a45);
+  background: linear-gradient(90deg, #4db8ff 33%, #b48aff 33% 67%, #ff8a1c 67%);
+  box-shadow: 0 0 0 2px var(--ink);
 }
 .coppie [aria-pressed="true"] {
-  box-shadow: inset 0 0 0 3px #6a5ae0;
+  background: var(--pri);
+  color: var(--supri);
 }

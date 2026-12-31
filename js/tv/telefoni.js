@@ -220,6 +220,7 @@ const Tel = {
       gioca = R ? latoId(p) : id; // con «Solo i capitani» è la squadra, e false per chi non deve rispondere
     if (m.t === 'av') {
       if (Avatar.ok(m.v)) p.av = m.v;
+      else if (m.v === 'caso') p.av = avLibero(); // uno che non ha ancora nessuno
       return;
     }
     if (m.t === 'squadra') {
@@ -460,7 +461,7 @@ const Tel = {
     const tocca = R?.ps?.length && R.ps.length < 4 && R.s < 2;
     return {
       me,
-      g: R ? [G[R.g].ic, G[R.g].c, R.g] : S.view === 'santa' ? ['gift', TINFO.santa.c, 'santa'] : undefined,
+      g: R ? [G[R.g].ic, tintaDi(R), R.g] : S.view === 'santa' ? ['gift', TINFO.santa.c, 'santa'] : undefined,
       ...(s || {
         v: 'attesa',
         t: tocca && R.ps.includes(id) ? 'Tocca a te!' : R ? G[R.g].n : `Ciao ${p.name}!`,

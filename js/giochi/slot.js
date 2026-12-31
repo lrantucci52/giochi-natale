@@ -353,7 +353,7 @@ G.slot = {
         .filter(i => R.vin[i] > R.gio[i][1])
         .map(i => [i, R.vin[i] - R.gio[i][1]]),
     );
-    return `<div class="slotg ${here().every(p => tel(p.id)) ? '' : 'avoce'} ${occhiata() ? 'strettasl' : conFascia() ? 'attesasl' : ''}"><div class="slotsx"><p class="mid mu">${slotDove(R)}</p><p class="big l" role="status">${slotTitolo(R)}</p><div id="slotPosto"></div><div class="slotsotto">${slotSotto(R)}</div></div><div class="slotdx">${
+    return `<div class="slotg ${here().every(p => tel(p.id)) ? '' : 'avoce'} ${occhiata() ? 'strettasl' : conFascia() ? 'attesasl' : ''}"><div class="slotsx"><p class="mid mu">${slotDove(R)}</p>${unaRiga(slotTitolo(R))}<div id="slotPosto"></div><div class="slotsotto">${slotSotto(R)}</div></div><div class="slotdx">${
       conti ? graduatoria(R, 8, vinti) : Slot.SIMBOLI.map((_, s) => slotRiga(R, s)).join('')
     }${conti ? '' : '<p class="mid mu">Una volta sola: riprendi la puntata</p>'}</div></div>`;
   },

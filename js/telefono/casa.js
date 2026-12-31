@@ -166,7 +166,7 @@ const Invito = {
   async manda() {
     const url = Invito.indirizzo();
     try {
-      if (navigator.share) return await navigator.share({ title: 'Giochi di Natale', url });
+      if (navigator.share) return await navigator.share({ title: 'Caciara', url });
       await navigator.clipboard.writeText(url);
       bozza.copiato = 1;
       disegna();

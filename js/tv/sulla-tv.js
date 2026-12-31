@@ -54,7 +54,7 @@ Object.assign(ACT, {
   // a sé stessi sul computer, o a chi ha quello collegato alla TV
   mandaLink: () => {
     const url = `https://${CORTO}`;
-    if (navigator.share) navigator.share({ title: 'Giochi di Natale', url }).catch(() => {});
+    if (navigator.share) navigator.share({ title: 'Caciara', url }).catch(() => {});
     else navigator.clipboard?.writeText(url).then(() => say('Link copiato'));
     return 2;
   },

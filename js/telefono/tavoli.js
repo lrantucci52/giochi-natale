@@ -253,15 +253,18 @@ Object.assign(V, {
       bozza.b = s.k;
       vibra([120, 60, 120]);
     }
+    const b = icona(['', '', 'miccia']);
+    b.className = 'volante';
     return [
-      el('p', { class: 's' }, s.tit || 'Hai la bomba! Di’ ad alta voce'),
+      el('div', { class: 'reggo' }, inPiedi(s.me?.av, { posa: 'regge' }), b),
+      el('p', { class: 's forte' }, s.tit || 'Hai la bomba! Di’ ad alta voce'),
       el('p', { class: `parola ${s.t.length > 34 ? 'lunga' : ''}` }, s.t),
       ...pulsanti(s, 'grande pri'),
       ...pulsanti({ ...s, b: s.b2 }, 'lieve'),
     ];
   },
   botto: s => {
-    m.className = `c ${s.mio ? 'boom' : ''}`;
+    m.className = `c boom ${s.mio ? 'mio' : ''}`;
     // lo scoppio una volta sola, anche se la schermata cambia perché qualcuno contesta
     if (bozza.b !== s.n) {
       bozza.b = s.n;
@@ -275,7 +278,8 @@ Object.assign(V, {
       }
     }
     return [
-      el('p', { class: 'parola' }, 'BOOM!'),
+      s.mio ? inPiedi(s.me?.av, { posa: 'esulta', bocca: 'urla', guarda: [0, -1] }, 'saltato') : null,
+      el('p', { class: 'parola insegna' }, 'BOOM!'),
       s.t ? el('p', { class: 's forte' }, s.t) : null,
       s.s ? el('p', { class: 's' }, s.s) : null,
       ...pulsanti(s),

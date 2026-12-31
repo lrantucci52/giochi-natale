@@ -169,10 +169,10 @@ const tavUscito = R => {
 };
 /* la pagina: il tavolo a sinistra, a destra chi tocca, i punti e i pulsanti */
 const tavoloView = (R, lato, k = '') =>
-  `<div class="tavolo"><div class="panno ${k}" id="panno"></div><div class="tavlato">${lato}</div></div>`;
+  `<div class="tavolo"><div class="panno panno-${R.g} ${k} ${attorno(R) ? 'attorno' : ''}" id="panno"></div><div class="tavlato">${lato}</div></div>`;
 const turnoT = (R, t = 'Tocca a') => {
   const id = R.po[R.t];
-  return `<div class="tavturno">${av(id)}<p><small>${t}</small><b class="${name(id).length > 7 ? 'lungo' : ''}">${N(id)}</b></p>${robot(id) || manoFerma(R) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
+  return `<div class="tavturno ${sullaTv(id) && manoSegreta(R) ? 'breve' : ''}">${G[R.g].posti ? inPiedi(id, 'indica') : av(id)}<p><small>${t}</small><b class="${name(id).length > 7 ? 'lungo' : ''}" style="--n:${largaParola(N(id))}">${N(id)}</b></p>${robot(id) || manoFerma(R) ? '' : `<b class="cifre orat" id="clock" role="timer">${left()}</b>`}</div>`;
 };
 // le carte di chi gioca senza telefono: coperte finché non le chiede
 const manoTv = (R, a, carte, si = carte) => {

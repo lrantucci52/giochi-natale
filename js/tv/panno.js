@@ -2,6 +2,8 @@
 // spostato ci va da solo, volando. Il panno resta sempre lo stesso anche se la pagina si ridisegna: sta sopra il riquadro #panno.
 // scena(R, t) → { carte: [{ id, c, x, y, r, s, z, giu, rit, da }], pezzi: [{ id, x, y, h, k, z, rit, da }] }
 // x y il centro, r gradi, s grandezza (1 = t.c), giu coperta, rit secondi di ritardo, da da dove arriva la prima volta, h il contenuto, k la classe.
+// si sta in piedi intorno al tavolo finché si gioca; quando si contano i punti (R.voci) il panno prende tutto il posto
+const attorno = R => G[R.g].posti && !R.voci;
 const Panno = {
   box: null,
   vivi: new Map(),
@@ -50,7 +52,7 @@ const Panno = {
     Panno.chi = chi;
     Panno.misura = misura;
     b.hidden = false;
-    b.className = 'panno-' + R.g;
+    b.className = `panno-${R.g} ${attorno(R) ? 'attorno' : ''}`;
     b.style.cssText = `left:${r.left + scrollX}px;top:${r.top + scrollY}px;width:${w}px;height:${h}px`;
     const t = { w, h, rem: parseFloat(getComputedStyle(document.documentElement).fontSize) },
       sc = G[R.g].scena(R, t),
@@ -174,16 +176,20 @@ const postiIntorno = (n, orario) => {
   }));
 };
 // dove va tutto quello che ha davanti chi è seduto al posto i: il nome, le carte in mano a ventaglio, il mucchietto accanto
-const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5 }) => {
+// piedi: chi è seduto si vede in piedi sul bordo del tavolo (chiSiede qui sotto), largo `piedi` rem
+const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5, piedi = 0 }) => {
   const p = postiIntorno(n, orario)[i],
     { rem, w, h } = t,
-    mx = 4.4 * rem,
-    my = 2 * rem,
+    fh = (piedi * 1.34 + 1.5) * rem,
+    mx = piedi ? (piedi / 2 + 1) * rem : 4.4 * rem,
+    my = piedi ? fh / 2 : 2 * rem,
     x = mx + p.x * (w - 2 * mx),
     y = my + p.y * (h - 2 * my),
     lat = Math.abs(p.nx) > 0.5,
     giro = Math.round((Math.atan2(p.ny, p.nx) * 180) / Math.PI + 90),
-    via = Math.abs(p.nx) * 3.5 * rem + Math.abs(p.ny) * 2 * rem + alta / 2,
+    via = piedi
+      ? Math.abs(p.nx) * (piedi / 2 + 0.7) * rem + Math.abs(p.ny) * (fh / 2 + 0.1 * rem) + alta / 2
+      : Math.abs(p.nx) * 3.5 * rem + Math.abs(p.ny) * 2 * rem + alta / 2,
     cx = x + p.nx * via,
     cy = y + p.ny * via,
     mano = j => {
@@ -198,22 +204,37 @@ const sedia = (t, n, i, { alta, larga, carte = 1, orario, stretta = 0.5 }) => {
     fuori = ((carte - 1) / 2) * larga * stretta + larga * 1.25;
   return { ...p, px: x, py: y, lat, giro, mano, mucchio: { x: cx + p.ny * fuori, y: cy - p.nx * fuori, r: giro } };
 };
+// chi è seduto: il personaggio in piedi, che guarda il centro, e il cartellino col nome. o come in Personaggi.intero
+const chiSiede = (id, q, dopo = '', o = {}) =>
+  `<span class="chi piedi"><span class="fg">${P(id)?.av ? Avatar.figura(P(id).av, { guarda: [q.nx, q.ny], ...o }) : av(id)}</span><span class="nastro"><b>${N(id)}</b>${dopo}</span></span>`;
+// quanto è larga la figura di chi è seduto, in rem, e il pezzo da mettere al posto i. o la posa, dopo quello che sta accanto al nome
+const piediT = (t, n) => (t.w < 420 ? 2.6 : n > 8 ? 4.1 : n > 6 ? 5 : 5.2);
+const inSedia = (R, n, i, q, { tocca, prende, k = '', dopo, o } = {}) => ({
+  id: 's' + i,
+  x: q.px,
+  y: q.py,
+  k: `sedia s${n > 8 ? 3 : n > 6 ? 2 : 1} ${q.lat ? 'lat' : ''} ${tocca ? 'tocca' : ''} ${prende ? 'prende' : ''} ${k}`,
+  h: chiSiede(R.po[i], q, dopo, o || (prende ? { posa: 'esulta', bocca: 'ride' } : { posa: tocca ? 'indica' : 'fermo' })),
+  z: 60,
+});
 // fine di una mano: ogni lato mette in fila le carte che valgono (val), dalla più preziosa, e i punti di R.punti salgono
 const filePunti = (R, t, c, ch, val) => {
   const n = lati(R),
-    alta = t.h / n,
+    // il tavolo con le persone intorno è più piccolo, con gli angoli tondi
+    tondo = !!G[R.g].posti,
+    alta = (t.h - (tondo ? 8 * t.rem : 0)) / n,
     s = Math.min(0.92, (alta * 0.62) / ch),
     carte = [],
     pezzi = [];
   for (let l = 0; l < n; l++) {
     const L = [...R.prese[l]].filter(val).sort((a, b) => val(b) - val(a) || a - b),
-      y = (t.h * (l + 0.5)) / n,
-      sx = t.rem * 17.4,
-      dx = t.w - sx - t.rem * 1.5 - c * s,
+      y = (tondo ? 4.5 * t.rem : 0) + alta * (l + 0.5),
+      sx = t.rem * (tondo ? 20.4 : 17.4),
+      dx = t.w - sx - t.rem * (tondo ? 5.2 : 1.5) - c * s,
       passo = Math.min(c * s * 0.78, dx / Math.max(1, L.length - 1));
     pezzi.push({
       id: 'l' + l,
-      x: t.rem * 1.8,
+      x: t.rem * (tondo ? 5 : 1.8),
       y,
       k: `conto ${R.p === 'dopo' && [R.vinta].flat().includes(l) ? 'su' : ''}`,
       h: `<span><span class="facce">${delLato(R, l).map(av).join('')}</span><b>${esc(chiLato(R, l))}</b></span><strong class="cifre" data-conta="${R.punti[l]}">${R.punti[l]}</strong>`,

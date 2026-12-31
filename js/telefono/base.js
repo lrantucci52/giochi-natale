@@ -20,6 +20,13 @@ const av = (n, i, a) =>
   Avatar.ok(a)
     ? faccia(a)
     : el('span', { class: 'av', style: `--h:${COLORI[(+String(i).slice(1) || 0) % 10]}` }, [...n][0]?.toUpperCase() || '?');
+// il personaggio in piedi, intero: o come in Personaggi.intero. Chi non ne ha uno valido resta senza
+const inPiedi = (a, o = {}, classe = '') => {
+  if (!Avatar.ok(a)) return null;
+  const e = el('div', { class: `fg ${classe}`, 'aria-hidden': 'true' });
+  e.innerHTML = Avatar.figura(a, o);
+  return e;
+};
 let codice = decodeURIComponent(location.hash.slice(1))
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, ''),

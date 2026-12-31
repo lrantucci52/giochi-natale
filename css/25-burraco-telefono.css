@@ -109,7 +109,7 @@
   color: #55555c;
 }
 .tesbur.vabene {
-  box-shadow: 0 0 0 3px #ffd60a;
+  box-shadow: 0 0 0 3px #ffc51f;
 }
 .tesbur.pulito,
 .tesbur.super,
@@ -126,8 +126,8 @@
 }
 .fresca:not(.su) {
   box-shadow:
-    0 0 0 2px #ffd60a,
-    0 3px 10px #0004;
+    0 0 0 3px #ffc51f,
+    0 0 0 5px var(--ink);
 }
 .burfrase {
   min-height: 21px;

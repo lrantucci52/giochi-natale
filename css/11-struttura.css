@@ -4,6 +4,10 @@ html {
   font-size: clamp(15px, min(1.2vw, 2.14vh), 50px);
 }
 /* da un divano una TV bassa si legge lo stesso: conta che la pagina ci stia tutta, perché nessuno la scorre */
+html {
+  --tratto: 0.2rem;
+  --spesso: 0.34rem;
+}
 html.tv {
   font-size: clamp(12px, min(1.2vw, 2.14vh), 50px);
 }
@@ -40,12 +44,14 @@ body {
   margin: 0 -0.2rem 0 -0.4rem;
 }
 .top h1 {
-  font-family: var(--titoli);
-  font-size: 2.6rem;
-  font-weight: 800;
-  letter-spacing: -0.012em;
+  font-family: var(--insegna);
+  font-size: 2.1rem;
+  font-weight: 400;
   line-height: 1.05;
-  margin-right: auto;
+  color: var(--titC);
+  text-shadow: var(--titS);
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 .top h1.muto {
   visibility: hidden;
@@ -56,11 +62,11 @@ body {
 .top h1 small {
   display: block;
   font-family: var(--font);
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--mu);
-  letter-spacing: -0.01em;
-  margin-top: 0.2rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--tx);
+  text-shadow: none;
+  margin-top: 0.45rem;
 }
 main {
   flex: 1;
@@ -93,8 +99,10 @@ nav {
   display: flex;
   padding: 0.3rem;
   border-radius: 99px;
-  background: var(--glass);
-  box-shadow: 0 0.3rem 1.2rem #0004;
+  background: var(--card);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + var(--spesso)) 0 var(--ink);
   max-width: calc(100vw - 16px);
 }
 nav button {
@@ -103,14 +111,14 @@ nav button {
   gap: 0.5rem;
   padding: 0.65rem 1.2rem;
   border-radius: 99px;
-  font-weight: 600;
-  color: var(--mu);
+  font-weight: 700;
   min-height: 44px;
   white-space: nowrap;
 }
 nav button[aria-current="page"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .gioco nav {
   display: none;
@@ -157,24 +165,24 @@ nav button[aria-current="page"] {
   padding: 0.6rem 0;
 }
 .big {
-  font-family: var(--titoli);
-  font-size: clamp(32px, 4.8rem, 220px);
-  font-weight: 800;
-  letter-spacing: -0.012em;
-  line-height: 1.02;
+  font-family: var(--insegna);
+  font-size: clamp(30px, 4rem, 190px);
+  font-weight: 400;
+  line-height: 1.14;
+  color: var(--titC);
+  text-shadow: var(--titS);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .big.l {
-  font-size: clamp(26px, 3.4rem, 150px);
-  line-height: 1.04;
+  font-size: clamp(24px, 2.8rem, 130px);
 }
 .mid {
   font-size: clamp(18px, 1.6rem, 70px);
   line-height: 1.3;
   max-width: 40em;
+  font-weight: 600;
   text-wrap: balance;
-  letter-spacing: -0.02em;
 }
 .mu {
   color: var(--mu);
@@ -185,11 +193,12 @@ nav button[aria-current="page"] {
   max-width: 52em;
 }
 h2 {
-  font-family: var(--titoli);
-  font-size: clamp(24px, 2.3rem, 96px);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
+  font-family: var(--insegna);
+  font-size: clamp(21px, 1.9rem, 84px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--titC);
+  text-shadow: var(--titS);
   text-wrap: balance;
 }
 h3 {
@@ -208,9 +217,9 @@ h3 {
   justify-content: flex-start;
 }
 .stage .pri {
-  font-size: 1.3rem;
-  padding: 0.75em 2em;
-  border-radius: var(--r-m);
+  font-size: 1.5rem;
+  padding: 0.7em 1.9em;
+  border-radius: 1.2rem;
 }
 .stage .btn:not(.sm):not(.pri) {
   font-size: 1.15rem;
@@ -228,6 +237,9 @@ h3 {
 .card {
   background: var(--card);
   border-radius: var(--r-l);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--spesso) * 1.3) 0 var(--ink);
   padding: 2.6rem 3.4rem;
   width: fit-content;
   min-width: min(100%, 44rem);
@@ -236,39 +248,19 @@ h3 {
   gap: 0.8rem;
   justify-items: center;
 }
-/* una domanda o una frase: la carta pescata dalla scatola, bianca in tutti i temi, con sotto un’altra del colore del gioco */
+/* una domanda o una frase: il cartello, bianco in tutti i temi, storto quanto basta */
 .card.frase {
-  --tx: #1a1210;
-  --mu: #6a5b55;
-  --fill: #1a12100f;
-  --card: #f3ede6;
-  --c2: #ece4db;
-  --c3: #cfc3b8;
-  position: relative;
-  z-index: 0;
-  max-width: min(100%, 68rem);
-  margin: 0.8rem 0 1rem;
-  padding: 2.7rem 3.8rem 3.2rem;
-  background: none;
+  --tx: #1d1545;
+  --mu: #392d64;
+  --fill: #1d154514;
+  --card: #fffaf0;
+  --c2: #ffeccb;
+  --c3: #bfa9b8;
+  max-width: min(100%, 72rem);
+  margin: 0.8rem 0 1.2rem;
+  padding: 2.4rem 3.8rem 2.6rem;
   color: var(--tx);
-}
-.card.frase::before,
-.card.frase::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  border-radius: 1.3rem;
-  background: #fffdf9;
-  box-shadow: inset 0 -0.55rem 0 #e6dccf;
-}
-.card.frase::before {
-  background: var(--g);
-  box-shadow: inset 0 -0.55rem 0 #0000003d;
-  transform: rotate(-1.1deg);
+  transform: rotate(-1.2deg);
 }
 .chip {
   display: inline-flex;
@@ -278,26 +270,40 @@ h3 {
   border-radius: 99px;
   padding: 0.35rem 1.15rem 0.35rem 0.35rem;
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: 700;
   min-height: 44px;
   transition: transform 0.12s;
-  box-shadow: inset 0 0 0 0.14rem transparent;
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
 }
-.chip.t {
-  box-shadow: inset 0 0 0 0.14rem var(--h);
+button.chip {
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--spesso) * 0.7) 0 var(--ink);
 }
-/* scelto: chiaro su scuro o scuro su chiaro. Il rosso resta per il tasto che manda avanti */
+/* scelto: giallo ovunque, come il tasto che manda avanti */
 .chip[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
+  background: var(--pri);
+  color: var(--supri);
 }
-.chip.t[aria-pressed="true"] {
-  background: var(--h);
-  color: #fff;
-}
+/* le squadre: pieno del loro colore, con la scritta scura che si legge su tutti */
+.chip.t,
+.chip.t[aria-pressed="true"],
 .chip.t.pieno {
   background: var(--h);
-  color: #fff;
+  color: #1d1545;
+}
+.chip.t:not(.pieno):not([aria-pressed="true"]) {
+  background: var(--card);
+  color: var(--tx);
+}
+.chip.t:not(.pieno):not([aria-pressed="true"])::before {
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: -0.1em;
+  border-radius: 50%;
+  background: var(--h);
+  box-shadow: 0 0 0 0.12rem var(--ink);
 }
 .chip.grosso {
   font-size: 1.7em;
@@ -313,23 +319,6 @@ h3 {
   font-size: 1.05rem;
   padding-block: 0.2rem;
 }
-.seg {
-  display: inline-flex;
-  background: var(--fill);
-  border-radius: var(--r-s);
-  padding: 0.18rem;
-}
-.seg button {
-  padding: 0.4rem 1.1rem;
-  border-radius: var(--r-s);
-  font-weight: 600;
-  min-height: 40px;
-  white-space: nowrap;
-}
-.seg button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
-}
 .tondo {
   flex: none;
   width: max(44px, 2.8rem);
@@ -337,7 +326,14 @@ h3 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--fill);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--spesso) * 0.7) 0 var(--ink);
+}
+.tondo:active {
+  transform: translateY(calc(var(--spesso) * 0.7));
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
 }
 .tondo:disabled {
   opacity: 0.35;
@@ -347,6 +343,9 @@ h3 {
 .blocco {
   background: var(--card);
   border-radius: var(--r-l);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--spesso) * 1.3) 0 var(--ink);
   padding: 1.4rem 1.8rem;
   width: min(100%, 80rem);
   display: grid;
@@ -356,8 +355,8 @@ h3 {
 .blocco h3 {
   margin: 0;
 }
-.blocco .chip:not([aria-pressed="true"]) {
-  background: var(--fill);
+.blocco .chip:not([aria-pressed="true"]):not(.t) {
+  background: var(--c2);
 }
 .tondo:disabled {
   opacity: 0.35;

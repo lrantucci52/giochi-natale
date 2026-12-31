@@ -13,18 +13,18 @@ const Ritratto = (() => {
     rosso: '#c2502a',
   };
   const SFONDI = [
-    '#c43b6e',
-    '#0f7f95',
-    '#5b57c9',
-    '#a4552a',
-    '#7a6a4a',
-    '#46566b',
-    '#2c8a4b',
-    '#c23a34',
-    '#7b46b3',
-    '#c98a12',
-    '#1d6fc4',
-    '#3b7f6f',
+    '#ff8db4',
+    '#2ecbc0',
+    '#b48aff',
+    '#ff8a1c',
+    '#e8c58f',
+    '#8fa8dc',
+    '#3fc46a',
+    '#ff6a58',
+    '#c79bff',
+    '#ffc51f',
+    '#4db8ff',
+    '#8be0b4',
   ];
   const FORME = {
     calvo: () => ['', ''],
@@ -162,9 +162,9 @@ const Ritratto = (() => {
     cilindro: [
       1,
       k =>
-        p('M33 34L31 3H69L67 34Z', '#1f1f24') +
+        p('M33 34L31 3H69L67 34Z', '#352a6b') +
         p('M32.5 27H67.500V34H32.500Z', k === '#111111' ? '#8f2a34' : k) +
-        p('M18 34H82V40H18Z', '#1f1f24'),
+        p('M18 34H82V40H18Z', '#352a6b'),
     ],
     papalina: [0, () => p('M33 29C35 18 42 15 50 15S65 18 67 29Q50 22 33 29Z', '#f4f4f6')],
     fascia: [0, k => p('M27.5 36Q50 29 72.5 36V43Q50 36 27.5 43Z', k)],
@@ -199,24 +199,31 @@ const Ritratto = (() => {
         l('M27 48C30 34 38 29 50 29S70 34 73 48', '#00000033', 2.5),
     ],
   };
-  const O = '#2a1c18';
-  const viso = (V, h, scura, occ) => {
+  const INK = '#1d1545';
+  // un occhio da chi ha fatto tardi: bianco, pupilla e palpebra pesante
+  const occhio = (x, pelle) =>
+    `<circle cx="${x}" cy="53" r="6" fill="#fffaf0" stroke-width="2.4"/><circle cx="${x + (x < 50 ? 1 : -1)}" cy="54.500" r="2.7" fill="${INK}" stroke="none"/><path d="M${x - 6} 53A6 6 0 0 1 ${x + 6} 53Z" fill="${pelle}" stroke-width="2.4"/>`;
+  const viso = (V, h, scura, occ, pelle) => {
     const ha = x => V.includes(x),
       labbra = ha('rossetto') || ha('trucco'),
-      m = scura ? '#2e1610' : '#8a3a36',
-      sop = scura ? '#1d0f0a' : h,
-      w = ha('sopracciglia') ? 4.4 : 2.2;
+      m = INK,
+      sop = scura ? INK : h,
+      w = ha('sopracciglia') ? 5 : 3;
     return (
       (ha('trucco') ? p('M35 52Q41 45 47 52Q41 48.5 35 52ZM53 52Q59 45 65 52Q59 48.5 53 52Z', '#8a3fa8') : '') +
-      c(41, 54, 2.9, O) +
-      c(59, 54, 2.9, O) +
-      (ha('rossetto') && !occ ? l('M36.5 52L34 50M63.5 52L66 50', O, 1.8) : '') +
-      l('M37 47Q41 44.4 45 47M55 47Q59 44.4 63 47', sop, w) +
-      (ha('naso-grosso') ? c(50, 61, 4.6, '#00000024') : l('M50 57.500Q47.8 62 50.8 62', '#0000002e', 2)) +
+      occhio(40.5, pelle) +
+      occhio(59.5, pelle) +
+      (ha('rossetto') && !occ ? l('M34.5 51L31 48.500M65.5 51L69 48.5', INK, 2.4) : '') +
+      l('M35 43.5Q40 40 45.5 43.5M54.5 43.5Q60 40 65 43.5', sop, w) +
+      (ha('naso-grosso') ? c(50, 61, 4.6, '#00000024') : l('M50 58.500Q47.4 63 51 63', INK, 2.2)) +
       (labbra
         ? p('M42.5 68Q47 65 50 66.600Q53 65 57.5 68Q50 75 42.5 68Z', ha('trucco') ? '#a11d3c' : '#d13a55')
-        : l('M42.5 67.500Q50 73 57.5 67.5', m)) +
-      (ha('lentiggini') ? [36, 39, 42, 58, 61, 64].map((x, i) => c(x, 61 + (i % 2) * 2.2, 0.9, '#b8703f')).join('') : '') +
+        : l('M42 69Q50 73.5 58.5 67.5', m, 2.6)) +
+      (ha('lentiggini')
+        ? [36, 39, 42, 58, 61, 64]
+            .map((x, i) => `<circle cx="${x}" cy="${62 + (i % 2) * 2.2}" r="1.1" fill="#b8703f" stroke="none"/>`)
+            .join('')
+        : '') +
       (ha('cicatrice') ? l('M61 42L66 62M61 47L65.5 45.500M62.5 53L67 51.5', '#a33a35', 1.7) : '')
     );
   };
@@ -224,12 +231,12 @@ const Ritratto = (() => {
     const [cap, col, testa, vest, kv, segno, pelle, barba, vs, occ] = r.split('|'),
       k = kv || '#374151',
       s = PELLE[pelle] || pelle || PELLE.chiara,
-      sf = SFONDI[campo] || '#6b6b75',
+      sf = SFONDI[campo] || SFONDI[(segno || '').charCodeAt(0) % 12 || 0],
       ap = '<svg class="vis" viewBox="0 0 100 100" aria-hidden="true">',
-      emoji = (x, y, n) =>
-        `<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700">${segno.replace(/[<&]/g, '')}</text>`;
+      emoji = (x, y, n, c = '#fff') =>
+        `<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle" dominant-baseline="central" fill="${c}" font-weight="700">${segno.replace(/[<&]/g, '')}</text>`;
     if (!cap && !vest)
-      return `${ap}<rect width="100" height="100" fill="${sf}"/><circle cx="50" cy="50" r="37" fill="#ffffff2b"/>${emoji(50, 52, 50)}</svg>`;
+      return `${ap}<rect width="100" height="100" fill="${sf}"/><circle cx="50" cy="50" r="37" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${emoji(50, 52, 50, INK)}</svg>`;
     const h = CHIOMA[col] || (col && col[0] === '#' ? col : CHIOMA.castano),
       V = vs ? vs.split('+') : [],
       ha = x => V.includes(x),
@@ -240,28 +247,33 @@ const Ritratto = (() => {
       taglia = x => (H?.[0] && x ? `<svg x="0" y="36" width="100" height="64" viewBox="0 36 100 64">${x}</svg>` : x),
       punta = ha('orecchie-punta'),
       bocca = barba === 'corta' || barba === 'lunga';
-    return `${ap}<rect width="100" height="100" fill="${sf}"/>${vest === 'mantello' ? sotto : ''}${taglia(dietro)}${vest === 'mantello' ? '' : sotto}<path d="M41 72H59V84A9 7 0 0 1 41 84Z" fill="${s}"/><path d="M41 78Q50 86 59 78V82Q50 89 41 82Z" fill="#00000022"/>${sopra}${
-      punta ? p('M30 50L15 41L28 64ZM70 50L85 41L72 64Z', s) : c(28, 56, 5, s) + c(72, 56, 5, s)
-    }<rect x="28" y="24" width="44" height="57" rx="22" fill="${s}"/>${barba ? (BAFFI[barba] || BAFFI.corta)(h) : ''}${taglia(davanti)}${viso(V, cap === 'calvo' ? '#54382a' : h, scura, occ)}${
-      bocca ? l('M43.5 68Q50 72.5 56.5 68', chiaro(h) ? '#8a3a36' : '#f1b5ac', 2.4) : ''
-    }${ha('maschera-occhi') ? `<path fill-rule="evenodd" d="M27 47Q50 41 73 47V60Q62 65 50 58Q38 65 27 60ZM36 54A5 4 0 1 0 46 54A5 4 0 1 0 36 54ZM54 54A5 4 0 1 0 64 54A5 4 0 1 0 54 54Z" fill="#1c1c22"/>` : ''}${
-      ha('maschera-intera')
-        ? `<rect x="26" y="22" width="48" height="60" rx="23" fill="${k}"/>` +
-          p('M33 50Q42 47 47 56Q38 62 33 50ZM67 50Q58 47 53 56Q62 62 67 50Z', '#fff')
-        : ''
-    }${
-      occ === 'sole'
-        ? lenti(5, 'fill="#1d1d22" stroke="#1d1d22" stroke-width="2"')
-        : occ === 'tondi'
-          ? lenti(6.2, 'fill="#ffffff2e" stroke="#1d1d22" stroke-width="2"')
-          : occ
-            ? lenti(2.4, 'fill="#ffffff2e" stroke="#1d1d22" stroke-width="2.6"')
-            : ''
-    }${H ? H[1](k) : ''}${ha('corna') ? p('M34 28C24 26 20 16 23 7C27 15 34 18 41 22ZM66 28C76 26 80 16 77 7C73 15 66 18 59 22Z', '#e9dfc8') : ''}${
-      ha('orecchie-gatto')
-        ? p('M29 33L27 10L44 22ZM71 33L73 10L56 22Z', cap === 'calvo' ? (V.includes('maschera-intera') ? k : s) : h)
-        : ''
-    }${segno ? c(83, 83, 14.5, '#ffffffeb') + emoji(83, 84, 18) : ''}</svg>`;
+    // ogni pezzo pieno prende il contorno blu notte da qui; ombre e riflessi, che sono velati, no
+    const figura =
+      `${vest === 'mantello' ? sotto : ''}${taglia(dietro)}${vest === 'mantello' ? '' : sotto}<path d="M41 72H59V84A9 7 0 0 1 41 84Z" fill="${s}"/><path d="M41 78Q50 86 59 78V82Q50 89 41 82Z" fill="#00000022"/>${sopra}${
+        punta ? p('M30 50L15 41L28 64ZM70 50L85 41L72 64Z', s) : c(28, 56, 5, s) + c(72, 56, 5, s)
+      }<rect x="28" y="24" width="44" height="57" rx="22" fill="${s}"/>${barba ? (BAFFI[barba] || BAFFI.corta)(h) : ''}${taglia(davanti)}${viso(V, cap === 'calvo' ? '#54382a' : h, scura, occ, s)}${
+        bocca ? l('M43.5 68Q50 72.5 56.5 68', chiaro(h) ? '#8a3a36' : '#f1b5ac', 2.4) : ''
+      }${ha('maschera-occhi') ? `<path fill-rule="evenodd" d="M27 47Q50 41 73 47V60Q62 65 50 58Q38 65 27 60ZM36 54A5 4 0 1 0 46 54A5 4 0 1 0 36 54ZM54 54A5 4 0 1 0 64 54A5 4 0 1 0 54 54Z" fill="#1c1c22"/>` : ''}${
+        ha('maschera-intera')
+          ? `<rect x="26" y="22" width="48" height="60" rx="23" fill="${k}"/>` +
+            p('M33 50Q42 47 47 56Q38 62 33 50ZM67 50Q58 47 53 56Q62 62 67 50Z', '#fff')
+          : ''
+      }${
+        occ === 'sole'
+          ? lenti(5, 'fill="#1d1545" stroke="#1d1545" stroke-width="2"')
+          : occ === 'tondi'
+            ? lenti(6.2, 'fill="#ffffff2e" stroke="#1d1545" stroke-width="2"')
+            : occ
+              ? lenti(2.4, 'fill="#ffffff2e" stroke="#1d1545" stroke-width="2.6"')
+              : ''
+      }${H ? H[1](k) : ''}${ha('corna') ? p('M34 28C24 26 20 16 23 7C27 15 34 18 41 22ZM66 28C76 26 80 16 77 7C73 15 66 18 59 22Z', '#e9dfc8') : ''}${
+        ha('orecchie-gatto')
+          ? p('M29 33L27 10L44 22ZM71 33L73 10L56 22Z', cap === 'calvo' ? (V.includes('maschera-intera') ? k : s) : h)
+          : ''
+      }`.replace(/fill="#[0-9a-f]{8}"/g, '$& stroke="none"');
+    return `${ap}<rect width="100" height="100" fill="${sf}"/><g stroke="${INK}" stroke-width="3" stroke-linejoin="round">${figura}</g>${
+      segno ? `<circle cx="83" cy="83" r="14" fill="#fffaf0" stroke="${INK}" stroke-width="2.6"/>${emoji(83, 84, 17)}` : ''
+    }</svg>`;
   };
   return { svg, FORME, TESTE, VESTITI, BAFFI };
 })();
