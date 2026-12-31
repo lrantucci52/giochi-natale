@@ -34,9 +34,9 @@ O(t => {
 { const q = qrcode(0, 'M'); q.addData('https://lrantucci52.github.io/giochi-natale/t.html'); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
   const e = $('#qr'); e.innerHTML = `<svg viewBox="0 0 ${n} ${n}" width="310" height="310" shape-rendering="crispEdges"><path d="${d}" fill="#17110c"/></svg><div style="font-size:62px;line-height:80px;margin-top:8px">ENTRA COL TELEFONO</div>`;
   px(e, { width: 310 }); e.lastChild.style.cssText += 'width:380px;margin-left:-35px;white-space:nowrap;font-size:52px';
-  O(t => { const a = punto(3.95, .325, 2.5, 0); e.style.transform = `translate(${a.x - 155}px,${a.y + 38}px)`; e.style.opacity = acceso(t) ? 1 : .25; mostra(e, t < TEMPI.cambio); }); }
+  O(t => { const q = k(t), a = punto(3.95 + 9 * q, .325, 2.5, q), z = a.u / punto(0, .325, 0, 0).u; e.style.transform = `translate(${a.x - 155 * z}px,${a.y + 38 * z}px) scale(${z})`; e.style.opacity = acceso(t) ? 1 : .25; mostra(e, q < .5); }); }
 // i segnaposto: cadono sulla tavola quando uno entra
-const XS = [0, 1, 2, 3].map(i => -.95 + (i - 1.5) * 2.22), XC = [0, 1, 2, 3].map(i => -1.13 + (i - 1.5) * 1.78), YS = -1.7, in_ = (i, t) => XC[i] + (XS[i] - XC[i]) * k(t), S = NOMI.map((nome, i) => {
+const XS = [0, 1, 2, 3].map(i => -1.12 + (i - 1.5) * 2.2), XC = [0, 1, 2, 3].map(i => -1.05 + (i - 1.5) * 1.77), YS = -1.7, in_ = (i, t) => XC[i] + (XS[i] - XC[i]) * k(t), S = NOMI.map((nome, i) => {
   const e = document.createElement('div'); e.className = 'segno'; e.innerHTML = `<div class="om" style="left:-250px;top:-38px;width:500px;height:76px"></div><div class="c" style="left:-200px;top:-222px;width:400px;height:222px"><img src="segno.webp" style="left:0;top:0;width:400px"><b style="left:0;top:78px;width:400px">${nome}</b></div>`; $('#segni').appendChild(e); return e; });
 const chi = t => t < TEMPI.passa[0] ? 1 : t < TEMPI.passa[1] ? 2 : 3;
 S.forEach((e, i) => { const c = e.querySelector('.c'), om = e.querySelector('.om'), t0 = TEMPI.entra[i];
