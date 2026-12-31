@@ -34,7 +34,7 @@ G.sfide = {
           ? R.b
             ? `${big('Chi ha vinto?', 'l')}${votoView(R)}`
             : `${big('Chi ha vinto?')}${pick(R.ps.map(P), 'sfide')}${btn('sfide', 'Parità', '', 'x')}`
-          : `${R.top ? mid('Vince', 'mu') + volto(R.top) : big('Parità')}${mid(x.t, 'mu')}${again()}`;
+          : `${R.top ? vincitori([R.top]) : big('Parità')}${mid(x.t, 'mu')}${again()}`;
   },
   tel: (R, id) => {
     const [a, b] = R.ps,

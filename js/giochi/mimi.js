@@ -219,7 +219,7 @@ G.mimi = {
     }
     return mimCampo(
       R,
-      `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${mid(cr ? `${mimTempo(R.pt[R.w[0]] || 0)} in tutto` : punti(R.pt[R.w[0]] || 0), 'mu')}${again('Altra partita')}`,
+      `${vincitori(R.w, cr ? `${mimTempo(R.pt[R.w[0]] || 0)} in tutto` : punti(R.pt[R.w[0]] || 0))}${again('Altra partita')}`,
     );
   },
   tel: (R, id) => {

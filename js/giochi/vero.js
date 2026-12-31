@@ -47,7 +47,7 @@ G.vero = {
             : `${big(R.tre ? 'Una, due o tre dita?' : 'Pollice su o giù?')}${mid(`${A}, svela la ${R.tre ? 'bugia' : 'verità'}. Poi toccate chi ha indovinato.`)}${pick(others(a))}${btn('veroM', R.sel.length ? 'Conferma' : 'Non ha indovinato nessuno', 'pri')}`
           : R.s === 3
             ? `${volto(a)}${mid('È il momento della verità')}${R.ver == null ? `${R.tre ? mid('Qual era la bugia?') : ''}${row(...veroScelte(R).map(([v, t]) => btn('veroS', R.tre ? t : `Era ${v ? 'vero' : 'falso'}`, 'pri', +v)))}` : btn('veroS', 'Svela', 'pri', +R.ver)}`
-            : `${volto(a)}${R.ver != null ? big(R.tre ? `La bugia era ${VERO_TRE[R.ver - 1]}` : R.ver ? 'Era vero' : 'Era falso', R.tre ? 'l' : '') : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${arrivano(R.sel)}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;
+            : `${volto(a)}${R.ver != null ? timbrata(R.tre ? `La bugia era ${VERO_TRE[R.ver - 1]}` : R.ver ? 'Era vero' : 'Era falso', !R.tre && R.ver) : ''}${mid(R.sel.length ? 'Hanno indovinato' : 'Non ha indovinato nessuno', 'mu')}<div class="row many">${arrivano(R.sel)}</div>${R.top ? mid(seGara(`2 punti a <b>${A}</b>, che ha ingannato più di metà gruppo`, `<b>${A}</b> ha ingannato più di metà gruppo`)) : ''}${giroFine('vero', 'Il prossimo')}`;
   },
   tel: (R, id) =>
     id === R.ps[0] && R.s === 3

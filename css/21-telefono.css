@@ -3,7 +3,8 @@ body {
   display: flex;
   flex-direction: column;
   font-size: 17px;
-  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+  padding: max(14px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
 header {
@@ -73,7 +74,11 @@ header .p {
   display: block;
   height: 100%;
   background: var(--g);
-  background: color-mix(in srgb, var(--g) 70%, var(--tx)); /* si vede anche se il colore del gioco è scuro */
+  background: color-mix(
+    in srgb,
+    var(--g) 70%,
+    var(--tx)
+  ); /* si vede anche se il colore del gioco è scuro */
   transform-origin: left;
 }
 @keyframes tm {
@@ -1004,9 +1009,12 @@ main.dis {
 /* Carte senza vergogna */
 .frase {
   padding: 18px;
-  border-radius: var(--r-l);
-  background: #16181f;
-  box-shadow: 0 0 0 1px var(--sep);
+  border-radius: 16px;
+  background: linear-gradient(168deg, #2b2a2e, #141316 62%);
+  box-shadow:
+    inset 0 1px 0 #ffffff2e,
+    inset 0 -6px 0 #050506,
+    0 10px 22px #00000047;
   color: #fff;
   font-size: 21px;
   font-weight: 600;
@@ -1017,15 +1025,16 @@ main.dis {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   cursor: pointer;
-  padding: 1px 4px;
-  border-radius: 6px;
-  border-bottom: 2px solid #ffffffb0;
-  color: #ffd60a;
+  padding: 1px 6px 2px;
+  border-radius: 5px;
+  background: #fffdf9;
+  color: #17130d;
   font-weight: 700;
   text-align: left;
 }
 .frase .buco:not(.pieno) {
-  background: #ffffff1c;
+  background: #ffffff1f;
+  box-shadow: inset 0 0 0 1.5px #ffffff73;
 }
 .frase .qui {
   background: #ffd60a55;
@@ -1037,10 +1046,14 @@ main.dis {
 }
 .carta1 {
   min-height: 74px;
-  padding: 10px 12px;
-  border-radius: var(--r-m);
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--sep);
+  padding: 10px 12px 15px;
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow:
+    inset 0 -4px 0 #ddd2c4,
+    0 4px 10px #0000002e;
+  --mu: #6a5b55;
+  color: #17130d;
   font-size: 15.5px;
   font-weight: 600;
   line-height: 1.22;
@@ -1064,7 +1077,9 @@ main.dis {
   opacity: 0.35;
 }
 .carta1.libera {
+  --mu: inherit;
   background: none;
+  color: var(--tx);
   box-shadow: inset 0 0 0 2px var(--c3);
   touch-action: auto;
 }
@@ -1133,7 +1148,8 @@ body:has(#mis.giu:not([hidden])) main {
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-  padding: calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 24px);
+  padding: calc(env(safe-area-inset-top) + 24px) 22px
+    calc(env(safe-area-inset-bottom) + 24px);
   background: #26154a;
   color: #fff;
   text-align: center;
@@ -1898,7 +1914,7 @@ main:not(.c) > .disegno {
   margin-inline: auto;
 }
 .tris.mio button {
-  box-shadow: inset 0 0 0 2px var(--c3);
+  box-shadow: inset 0 0 0 2px #ffe1a85c;
 }
 /* il turno che arriva: un lampo del colore del gioco, che lascia passare i tocchi */
 .lampo {
@@ -2061,13 +2077,19 @@ main.largo {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  grid-template-rows: auto repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
+  grid-template-rows: auto repeat(
+      var(--r),
+      clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
+    );
   align-content: center;
   gap: 6px;
   margin: 0 -6px;
 }
 .tabq.miste {
-  grid-template-rows: repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
+  grid-template-rows: repeat(
+    var(--r),
+    clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
+  );
 }
 .tabq b {
   display: grid;

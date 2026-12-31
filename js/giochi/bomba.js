@@ -190,7 +190,7 @@ const bomVedi = {
         ? `${mid(R.torna ? 'Non valeva: ne dice un’altra' : 'Tocca a', 'mu')}<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
         : `<div class="miccia">${figura('miccia')}</div>${mid('Dilla e passa il mandarino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
     }${bomRosa(R)}`,
-  2: R => `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(bomIn(R).map(P), 'bomba')}`,
+  2: R => `<p class="big boom"><span>BOOM!</span></p>${mid('Chi ha il mandarino in mano?')}${pick(bomIn(R).map(P), 'bomba')}`,
   3: R => {
     const v = R.vite - bomPerse(R, R.top),
       esito =
@@ -201,7 +201,7 @@ const bomVedi = {
             : v === 1
               ? 'Resta con una vita sola'
               : `Resta con ${v} vite`;
-    return `<p class="big boom">BOOM!</p><div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${mid(`${esito}${bomFinita(R) ? '' : `. ${bomComincia(R)}`}`)}${
+    return `<p class="big boom"><span>BOOM!</span></p><div class="mano">${av(R.top)}<p class="big">${N(R.top)}</p></div>${mid(`${esito}${bomFinita(R) ? '' : `. ${bomComincia(R)}`}`)}${
       R.m == null ? '' : `${mid('Mini penitenza', 'mu')}${card(TESTI.penitenze[R.m].t, '', 'l')}`
     }${sorsoView(R, [R.top])}${row(bomAvanti(R), bomCorreggi(R), R.m == null ? '' : altro(btn('miniN', 'Cambia penitenza', 'sm')))}${bomRosa(R)}`;
   },

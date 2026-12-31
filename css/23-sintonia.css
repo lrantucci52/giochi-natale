@@ -30,22 +30,23 @@
   overflow: visible;
   pointer-events: none;
 }
+/* la faccia chiara di uno strumento vero, dentro una cornice scura con il bordo a colori */
 .qfondo {
-  fill: var(--card);
+  fill: #f6eedd;
 }
 .qbordo {
   fill: none;
   stroke: url(#qbordo);
-  stroke-width: 15;
+  stroke-width: 22;
   stroke-linecap: round;
 }
 .qt {
-  stroke: var(--c3);
+  stroke: #9b8f79;
   stroke-width: 4;
   stroke-linecap: round;
 }
 .qt.lunga {
-  stroke: var(--mu);
+  stroke: #3b342a;
   stroke-width: 6;
 }
 .qv2 {

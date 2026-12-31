@@ -174,11 +174,6 @@
   font-size: 1.4rem;
   letter-spacing: -0.015em;
 }
-.vinceT {
-  display: grid;
-  justify-items: center;
-  gap: 0.6rem;
-}
 @media (max-width: 1000px) {
   .rafcat {
     grid-template-columns: repeat(2, minmax(0, 1fr));

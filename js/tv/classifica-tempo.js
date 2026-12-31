@@ -32,7 +32,7 @@ const classTFine = R => {
 const classTView = (R, nota = '') =>
   `${
     R.w.length
-      ? `<div class="vinceT">${R.aSq || R.w.length > 3 ? '' : `<span class="facce">${R.w.map(av).join('')}</span>`}${mid(R.w.length > 1 ? 'Pareggio tra' : R.aSq ? 'Vince la squadra' : 'Vince', 'mu')}${big(NN(R.w))}${mid(`${puntiT(R, R.pt[R.w[0]])}${R.w.length < 2 && pariT(R, R.w[0]) ? ', e meno tempo degli altri' : ''}`, 'mu')}</div>`
+      ? vincitori(R.w, `${puntiT(R, R.pt[R.w[0]])}${R.w.length < 2 && pariT(R, R.w[0]) ? ', e meno tempo degli altri' : ''}`)
       : big('Non ha vinto nessuno', 'l')
   }${nota}${ordineT(R).length > 1 ? classT(R) : ''}${again('Altra partita')}`;
 // chi legge le domande: uno degli altri, meglio se con il telefono acceso

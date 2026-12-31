@@ -36,3 +36,11 @@ const Podio = {
   sale: () => Podio.posto > 1 && Podio.vale(),
   classe: () => (Podio.sale() || (Podio.posto === 1 && Date.now() < Podio.fino && Podio.vale()) ? `sale da${Podio.posto}` : ''),
 };
+// chi ha vinto, dove il podio non serve: la coppa grande, il nome e sotto i volti (di chi ha vinto, o della sua squadra)
+const vincitori = (L, nota = '', titolo) => {
+  const sq = !P(L[0]),
+    chi = sq ? (L.length > 1 ? [] : team(L[0]).map(p => p.id)) : L;
+  return `<div class="vincitori"><img class="coppa" src="figure/coppa.webp" alt="" width="480" height="475"><div>${mid(titolo || (L.length > 1 ? 'Pareggio tra' : sq ? 'Vince la squadra' : 'Vince'), 'mu')}${big(NN(L))}${nota ? mid(nota) : ''}${chi.length && chi.length < 9 ? `<div class="facce">${chi.map(av).join('')}</div>` : ''}</div></div>`;
+};
+// com'è andata, battuto come un timbro su un cartoncino: va 1 bene, 0 male
+const timbrata = (t, va = 1) => `<p class="timbrata ${va ? '' : 'no'}">${t}</p>`;
