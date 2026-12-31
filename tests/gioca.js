@@ -126,7 +126,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await require('./accordo')({ p, tel, cod, k, note });
     if (o.length) console.log('  grafica', k, o.join(' | '));
     if (process.env.SPAZI) await spazi(p, 'TV ' + k);
-    if (process.env.FRECCE) for (const x of await p.evaluate(require('./tasti-frecce'))) console.log('  frecce', k, x);
+    if (process.env.FRECCE) for (const x of await p.evaluate(require('./frecce'))) console.log('  frecce', k, x);
     if (process.env.AVANTI) {
       const A = require('./avanti');
       for (const x of await p.evaluate(A.TV)) console.log('  avanti TV', k, x);
@@ -722,20 +722,6 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       const x = R(has('rafX'));
       if (x) return void (await click(x[0], x[1]));
     }
-    // Freccette: chi ha il telefono lancia da lì; dalla TV il mirino scorre e si ferma due volte
-    if (g === 'frecce' && st.s !== 'fine') {
-      if (st.s === 'vola' || st.s === 'turno') return (await p.clock.fastForward(st.s === 'vola' ? 1750 : 3100), 'attesa');
-      // chi tira a caso un doppio lo prende di rado: dopo sei giri si chiude dai tre puntini
-      if (st.s === 'tira' && has('freF').length && Math.random() < (await p.evaluate(() => (S.R.giro > 6 ? 0.1 : 0.008)))) {
-        if (!has('freC').length) await click('altroA');
-        return void (await click('freC'));
-      }
-      if (st.s === 'tira' && !has('freF').length) return (await att(120), 'attesa');
-      if (st.s === 'tira') {
-        await p.clock.runFor(150 + Math.floor(Math.random() * 900));
-        return void (await click('freF'));
-      }
-    }
     // Sintonia: chi ha il telefono fa da lì; ogni tanto si va avanti dal computer
     if (g === 'sintonia' && [1, 2, 3, 4, 5].includes(st.s)) {
       if (NT && Math.random() < 0.7) return (await att(250), 'attesa');
@@ -1088,9 +1074,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
           }
           if (
             ++fermo >
-            ({ nomi: 240, oca: 240, frecce: 200, lettere: 200, forza4: 300, dama: 600, scacchi: 900, lupus: 200, schedina: 200 }[
-              g
-            ] || 60) *
+            ({ nomi: 240, oca: 240, lettere: 200, forza4: 300, dama: 600, scacchi: 900, lupus: 200, schedina: 200 }[g] || 60) *
               (DUE || process.env.INSIEME ? 5 : 1)
           ) {
             for (const [i, f] of tel.entries()) {

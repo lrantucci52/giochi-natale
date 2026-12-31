@@ -118,7 +118,6 @@ const Tel = {
       // il disegno e la lancetta di Sintonia sono un fiume di messaggi: non passano dal salvataggio e non ridisegnano la pagina
       if (m.t === 'dis') return Quadro.arriva(o.id, m);
       if (m.t === 're') return Reazioni.arriva(o.id, m);
-      if (m.t === 'mir') return Pedana.arriva(o.id, m);
       if (m.t === 'let') return letViva(o.id, m);
       if (m.t === 'lan') return Lancetta.arriva(o.id, m);
       if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);

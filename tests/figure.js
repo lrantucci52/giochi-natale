@@ -44,7 +44,6 @@ const F = {
     ['upside-down_face', 205, 215, 285, -8],
     ['cross_mark', 400, 235, 190, 8],
   ],
-  frecce: [['bersaglio:0', 280, 212, 372, 0]],
   fronte: [
     ['thinking_face', 290, 250, 290, 0],
     ['telefono:?', 290, 128, 235, -5],
@@ -310,7 +309,7 @@ const prendi = async f => {
   const solo = process.argv[2]?.split(','),
     b = await chromium.launch(),
     p = await b.newPage({ viewport: { width: 560, height: 420 } }),
-    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette', 'tavoliere', 'bersaglio']
+    mazzi = ['mazzo', 'mazzo-uno', 'mazzo-francese', 'bugiardo', 'fiches', 'revolver', 'roulette', 'tavoliere']
       .map(f => fs.readFileSync(`${QUI}/js/comune/${f}.js`, 'utf8'))
       .join('\n');
   await p.goto('file://' + QUI + '/lib/carte-LICENZA.txt');
@@ -320,8 +319,8 @@ const prendi = async f => {
     for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
-        const { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere, Bersaglio } = new Function(
-          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere, Bersaglio };',
+        const { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere } = new Function(
+          mazzi + '\nreturn { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere };',
         )();
         document.documentElement.innerHTML = `<head><base href="${base}"><style>
           @font-face { font-family: Inter; src: url(font/inter.woff2); font-weight: 100 900 }
@@ -364,20 +363,6 @@ const prendi = async f => {
         if (document.querySelector('.rlegno')) {
           Roulette.cornice(document.querySelector('.rlegno'), 700);
           Roulette.disco(document.querySelector('.rdisco'), 700);
-        }
-        if (document.querySelector('.fbers')) {
-          Bersaglio.dipingi(document.querySelector('.fbers'), 744, 456);
-          const t = document.querySelector('.fvolo'),
-            c = t.getContext('2d'),
-            vista = (x, y, z) => [x - z * 0.5, -y - z * 0.22, 1 + z / 1500];
-          t.width = t.height = 744 * 1.5;
-          // la freccetta più grande del vero: la figura si vede piccola
-          for (const [x, y, col] of [[2, 1, '#e5484d']]) {
-            c.setTransform(2.7, 0, 0, 2.7, t.width / 2 + x, t.height / 2 - y);
-            const f = Bersaglio.posizione(0, 0);
-            Bersaglio.ombra(c, f, vista);
-            Bersaglio.freccia(c, { ...f, col }, vista);
-          }
         }
         await Promise.all([...document.images].map(i => i.decode()));
       },
