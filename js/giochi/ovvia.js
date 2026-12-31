@@ -31,6 +31,7 @@ const ovvMonte = R => {
 // chi può presentare: ha il telefono e lascia almeno uno a rispondere nella sua squadra. Meglio chi è in tanti, e non il capitano
 const ovvPossono = () => conTel(here()).filter(p => !Tel.perso(p) && (!T(p.team) || team(p.team).length > 1));
 const ovvPresenta = () => {
+  if (OCCHIO) return occhioIo()?.id || null; // i giocatori finti rispondono, ma non sanno giudicare chi parla
   const voto = p => (T(p.team) ? 20 - team(p.team).length : 0) + (S.teams.some(t => t.cap === p.id) ? 0.5 : 0);
   return mix(ovvPossono()).sort((a, b) => voto(a) - voto(b))[0]?.id || null;
 };

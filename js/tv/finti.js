@@ -46,6 +46,9 @@ const Finti = {
     const R = S.view === 'game' ? S.R : null;
     let f = R && Finti.GIOCO[R.g]?.(s, p, R);
     if (f === undefined || !R) f = Finti.MOSSE[s.v]?.(s, p, R);
+    // una schermata fatta apposta per un voto: si sceglie lo stesso
+    if (f === undefined && R?.b?.k === s.k && R.b.type === 'scegli' && !(latoId(p) in R.b.v))
+      f = Finti.vota(Finti.caso(opzioni(R.b, latoId(p)))[0]);
     if (!f || f === ATTESA || f === true) return f;
     for (const m of [].concat(f)) {
       if (!m) continue;
@@ -102,7 +105,8 @@ Finti.MOSSE = {
   attesa: s => Finti.preme(s),
   // chi preme per primo: non sempre, e mai subito
   buzzer: (s, p, R) =>
-    s.st === 'su' && R.bz && s.k === R.bz.k && Finti.esito(`${s.k}.${p.id}`, 0.5) ? (Buzzer.tocca(R, latoId(p) || p.id), true) : null,
+    s.st === 'su' && R.bz && s.k === R.bz.k && Finti.esito(`${s.k}.${p.id}`, Buzzer.puo(R).length < 4 ? 0.95 : 0.5)
+      ? (Buzzer.tocca(R, Buzzer.lato(R, latoId(p) || p.id)), true) : null,
   quiz: (s, p, R) => {
     if (s.my != null || s.giu != null) return Finti.preme(s);
     const L = s.o.map((t, i) => [i, t]).filter(([i]) => !s.no?.includes(i)),

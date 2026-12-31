@@ -139,6 +139,21 @@ Voci.GIOCO = {
       k = `bombo${R.id}.${R.mosse}`;
     return [[k, R.ha, L[(R.mosse + (+R.id || 0) * 5) % L.length], 900 + (Finti.sorte[k] ??= Math.random()) * 1900]];
   },
+  // presenta sempre chi prova: legge, ascolta i fumetti e tocca la risposta che sente
+  ovvia: R => {
+    const d = R.d,
+      F = R.fin,
+      sfida = R.s === 'sfida' && d.tur,
+      a = R.s === 'finG' ? F.chi[F.g] : sfida ? d.sf[d.tur] : R.s === 'gioca' ? d.chi : R.s === 'furto' ? Voci.amico(d.ladri[0], []) : null;
+    if (!a) return [];
+    const k = `ovv${R.id}.${R.mosse}.${R.s}`,
+      q = R.s === 'finG' ? TESTI.ovvia[F.L[F.coda[0]]] : ovvQ(R),
+      gia = R.s === 'finG' ? (F.g ? [F.r[0][F.coda[0]]] : []) : d.tro,
+      L = q.r.filter((_, i) => !gia.includes(i)),
+      // le risposte in alto le danno in tanti: si pesca due volte e si tiene la più ovvia
+      n = Math.min(...['a', 'b'].map(x => Math.floor((Finti.sorte[k + x] ??= Math.random()) * L.length)));
+    return [[k, a, L.length && Finti.esito(k, 0.72) ? L[n][0] : Finti.caso(['Boh', 'Mia suocera', 'Il lunedì', 'La pizza', 'Niente']), 2800]];
+  },
   emoji: R => {
     const x = !R.s && emoChi(R),
       k = `emo${R.id}.${R.i}.${x}`;
@@ -220,6 +235,16 @@ Voci.GIOCO = {
     ];
   },
   lupus: R => {
+    // chi prova fa il narratore: di notte ognuno, chiamato, indica in silenzio
+    if (R.s === 'notte' && !lupTel() && R.L.passo && S.lup.narr === occhioIo()?.id) {
+      const r = R.L.passo,
+        chi = R.L.vivi.find(i => R.L.r[i] === r && finto(i)),
+        k = `lun${R.id}.${R.L.notte}.${r}`,
+        L = R.L.vivi.filter(i => i !== chi && (r !== 'lupo' || R.L.r[i] !== 'lupo'));
+      return chi && L.length && !['massoni', 'medium'].includes(r)
+        ? [[k, chi, `(indica ${name(L[Math.floor((Finti.sorte[k] ??= Math.random()) * L.length)])})`, 2500]]
+        : [];
+    }
     if (R.s !== 'giorno') return [];
     const V = R.L.vivi.filter(finto),
       k = `lup${R.id}.${R.L.notte}`;

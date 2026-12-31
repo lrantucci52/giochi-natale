@@ -31,6 +31,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await tv.evaluate(g => { __finti.length = 0; ACT.go('home'); apri(g); render(); }, g);
     await att(700);
     await tv.evaluate(() => { const b = document.querySelector('#app [data-a=avvia]'); b.click(); });
+    if (process.env.PRIMA) await tv.evaluate(x => { (0, eval)(x); render(); }, process.env.PRIMA);
     const da = Date.now(), mosse = [];
     let prima = '', fermo = 0, passi = 0, foto = 0;
     while (Date.now() - da < SEC * 1000) {
