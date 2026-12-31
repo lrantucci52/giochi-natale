@@ -583,6 +583,10 @@
     width: min(100%, 38rem);
     margin: 25vh auto 0;
   }
+  .benvenuto .insegna {
+    font-size: 7.2rem;
+    font-size: min(7.2rem, 17vw);
+  }
 }
 /* sdraiato e basso, come un telefono girato: conta il codice */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -591,8 +595,10 @@
     margin-left: 0;
     gap: 0.7rem;
   }
-  .benvenuto .big {
-    font-size: 3.2rem;
+  .benvenuto .insegna {
+    margin-top: 0;
+    font-size: 4.6rem;
+    font-size: min(9.4vw, 22vh);
   }
 }
 @media (max-width: 640px) {
@@ -604,8 +610,9 @@
     width: min(100%, 34vh);
     justify-self: center;
   }
-  .benvenuto .big {
-    font-size: 15.5vw;
+  .benvenuto .insegna {
+    font-size: 17vw;
+    font-size: min(17vw, 22vh);
   }
   .benvenuto .opt.oro {
     gap: 1rem;

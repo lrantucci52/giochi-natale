@@ -87,6 +87,8 @@ setInterval(()=>{ if(window.__stop||self.velata)return; const m=document.querySe
  const mare=[...m.querySelectorAll('.mare button.o-')],riga=[...m.querySelectorAll('.tabq button')].filter(b=>!b.disabled); if(m.querySelector('.btn.grande')&&Math.random()<.4){m.querySelector('.btn.grande').click();return} if(riga.length){riga[r(riga.length)].click();return} if(mare.length){const ok=[...m.querySelectorAll('.btn.pri')].find(b=>!b.disabled);if(ok&&Math.random()<.6)ok.click();else mare[r(mare.length)].click();return}
  const o=[...m.querySelectorAll('.o:not(.ruolo):not(.f) button')].filter(b=>!b.disabled); if(o.length&&m.querySelector('h1')&&!m.querySelector('#nome')&&!m.querySelector('form')){ if(m.querySelectorAll('.o button[aria-pressed=true]').length>=(schermo.m||1)&&!m.querySelector('.btn.pri:not(.hold)'))return; if(m.querySelector('.btn.pri:not(.hold)')&&Math.random()<.5){m.querySelector('.btn.pri:not(.hold)').click();return;} o[r(o.length)].click(); return;}
  if(m.querySelector('.parola')&&window.__agisci!==0){const b=[...m.querySelectorAll('.btn')].filter(b=>!b.disabled);if(b.length&&Math.random()<.4)b[r(b.length)].click()}
+ // chi deve dare il via dal suo telefono (Binario morto: chi guida il treno)
+ else if(typeof schermo!=='undefined'&&schermo?.v==='attesa'){const b=m.querySelector('.btn.pri:not(.hold):not(:disabled)');if(b&&r(5)===0)b.click()}
 },250)`;
 // chi si passa il telefono: ogni tanto si tocca un’altra linguetta e si dice chi si è
 const PASSA = `;if(self===top)setInterval(()=>{const L=[...document.querySelectorAll('#profcopri:not([hidden]) .profsono .btn')],T=[...document.querySelectorAll('#proftab button')],t=document.querySelector('#proftab .tocca');
