@@ -1665,9 +1665,10 @@ REGOLE.frecce = {
   chi: 'Da soli o in quanti siete, ognuno per sé o a squadre.',
   parti: [
     ['Il lancio', [
-      'Tre freccette a turno. Sul telefono sposti il mirino sul bersaglio, poi strisci la freccetta in su.',
-      'Dritta e decisa va dove miri. Piano scende, troppo forte sale, storta va di lato.',
-      'Chi non ha il telefono tira dalla TV: il mirino scorre, si ferma prima di lato e poi in altezza.',
+      'Tre freccette a turno. La freccetta va da sola a destra e a sinistra: un tocco la ferma su quella riga.',
+      'Poi la barra della potenza si riempie e si svuota: un altro tocco lancia. Più è piena, più la freccetta arriva in alto.',
+      'I colori della barra sono quelli del bersaglio su quella riga: fermandola sul rosso in alto si prende quel rosso.',
+      'Chi aspetta troppo vede andare tutto più veloce. Chi non ha il telefono tira dalla TV, con un pulsante solo.',
       'Vale il punto dove si vede la punta. Fuori dai numeri è zero, e la freccetta non si ritira.',
     ]],
     ['Il bersaglio', [
@@ -1704,13 +1705,13 @@ REGOLE.frecce = {
   scelte: [
     { t: 'Partita', o: [['Veloce', 'pochi turni a testa, vince chi fa più punti'], ['301', 'da 301 a zero'], ['501', 'da 501 a zero, la partita dei campionati'], ['Cricket', 'si chiudono i numeri dal 20 al 15 e il centro']] },
     { t: 'Chi gioca', o: [['Ognuno per sé', 'uno contro tutti'], ['A squadre', 'da quattro persone in su, tira uno alla volta']] },
-    { t: 'Mira', s: 'Quanto il lancio perdona, uguale per tutti.', o: [['Facile', 'perdona quasi tutto'], ['Normale', 'il mirino trema un poco'], ['Difficile', 'serve la mano ferma e il lancio dritto']] },
+    { t: 'Lancio', s: 'Uguale per tutti.', o: [['Facile', 'freccetta e potenza vanno piano'], ['Normale', 'velocità media'], ['Difficile', 'vanno veloci, e la barra non ha i colori']] },
     { t: 'Turni a testa', s: 'Solo in Veloce.', o: [['3', 'nove freccette'], ['5', 'quindici freccette'], ['8', 'ventiquattro freccette']] },
     { t: 'Vince chi', s: 'Tranne in Veloce.', o: [['Una partita', 'chi vince la prima'], ['Al meglio di 3', 'chi arriva a due partite'], ['Di 5', 'chi arriva a tre']] },
     { t: 'Per chiudere', s: 'In 301 e 501.', o: [['Con un doppio', 'la regola ufficiale'], ['Libera', 'basta arrivare a zero esatto, e può restare 1']] },
     { t: 'Per cominciare', s: 'In 301 e 501.', o: [['Subito', 'la regola ufficiale: i punti contano dalla prima freccetta'], ['Con un doppio', 'i punti contano solo dopo il primo doppio, che vale anche lui']] },
     { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['Chi arriva ultimo', 'un sorso a chi arriva ultimo, se ha scelto di bere. A squadre beve tutta la squadra']] },
   ],
-  nostre: ['La partita Veloce, il livello di mira e l’ordine a caso: nelle gare si tira al centro, e comincia chi ci va più vicino.'],
+  nostre: ['La partita Veloce, la difficoltà del lancio e l’ordine a caso: nelle gare si tira al centro, e comincia chi ci va più vicino.'],
   fonte: ['World Darts Federation, regolamento di gioco', 'https://site.dartswdf.com/wp-content/uploads/2020/05/2018-02-28_WDF_Playing_and_Tournament_Rules_rev20.pdf'],
 };

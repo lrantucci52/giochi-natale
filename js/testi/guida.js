@@ -120,7 +120,7 @@ const GUIDA = {
     'TV: Un tentativo a testa, e gli altri aiutano. Trovata la parola, se volete ne parte un’altra.',
   ],
   frecce: [
-    'Sposta il mirino sul bersaglio, poi striscia la freccetta in su: dritta e decisa.',
+    'Un tocco ferma la freccetta, un altro la lancia: più la barra è piena, più arriva in alto.',
     'TV: La freccetta si pianta sulla TV. Tre a turno, poi tocca al prossimo.',
   ],
   mimi: [

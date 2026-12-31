@@ -1,4 +1,4 @@
-// Freccette sulla TV: il bersaglio, il mirino, il volo e le freccette piantate. Una scena sola per tutta la partita, che passa da un ridisegno all'altro.
+// Freccette sulla TV: il bersaglio, la freccetta in mano, il volo e le freccette piantate. Una scena sola per tutta la partita, che passa da un ridisegno all'altro.
 // Il bersaglio si dipinge una volta; sopra c'è una tela trasparente per freccette e ombre, che si ridisegna solo mentre qualcosa si muove.
 // Chi guarda sta un po' a sinistra e più in basso del centro: così di ogni freccetta si vede tutto il corpo, e la punta non è mai coperta.
 const Pedana = {
@@ -7,15 +7,15 @@ const Pedana = {
   MM: 456, // quanti millimetri ci stanno nel bersaglio
   LARGA: 1.36, // la tela delle freccette è più grande: arrivano da fuori
   OCCHIO: [-250, -110, 1000],
-  n: {}, // l'ultimo mirino di ogni telefono
+  t: null, // il tiro in corso (js/comune/tiro.js)
   crea() {
     const e = (Pedana.e = document.createElement('div'));
     e.className = 'frepedana';
     e.innerHTML =
-      '<i class="frealone"></i><canvas class="frebers"></canvas><div class="frearia"><canvas class="frevolo"></canvas></div><i class="freriga vert" hidden></i><i class="freriga oriz" hidden></i><i class="fremira"></i><p class="frecolpo" aria-live="polite"></p>';
-    [Pedana.bers, Pedana.volo] = e.querySelectorAll('canvas');
-    [Pedana.v, Pedana.o] = e.querySelectorAll('.freriga');
-    Pedana.mirino = e.querySelector('.fremira');
+      '<i class="frealone"></i><canvas class="frebers"></canvas><div class="frearia"><canvas class="frevolo"></canvas><canvas class="fremano" hidden></canvas></div><i class="freriga vert" hidden></i><p class="frecolpo" aria-live="polite"></p>';
+    [Pedana.bers, Pedana.volo, Pedana.mano] = e.querySelectorAll('canvas');
+    Pedana.riga = e.querySelector('.freriga');
+    e.append((Pedana.barra = Tiro.barra()));
     Pedana.colpo = e.querySelector('.frecolpo');
     e.setAttribute('role', 'img');
     new ResizeObserver(() => Pedana.misura()).observe(e);
@@ -30,6 +30,7 @@ const Pedana = {
     Bersaglio.dipingi(Pedana.bers, Math.round(w * px), Pedana.MM);
     Pedana.volo.width = Pedana.volo.height = Math.round(w * px * Pedana.LARGA);
     Pedana.disegna();
+    Pedana.mostra();
   },
   vista(x, y, z) {
     const [ox, oy, d] = Pedana.OCCHIO,
@@ -65,12 +66,12 @@ const Pedana = {
   },
   // dove sta a metà strada: parte da davanti a chi guarda, in basso, fa un piccolo arco e la coda segue la strada che fa
   inVolo(d, t) {
-    const Z = 800,
+    const Z = 360,
       [ox, oy, D] = Pedana.OCCHIO,
       s = D / (D - Z),
-      // il punto dello spazio che si vede in basso, un po' dalla parte dove va
-      x0 = ox + (60 + d.x * 0.3 - ox) / s,
-      y0 = oy + (-330 - oy) / s,
+      // il punto dello spazio che si vede in basso, sulla riga scelta: da dove la si teneva in mano
+      x0 = ox + (d.x - ox) / s,
+      y0 = oy + (-172 - oy) / s,
       fine = Bersaglio.posizione(d.x, d.y),
       qui = u => [x0 + (d.x - x0) * u, y0 + (d.y - y0) * u + 130 * u * (1 - u), Z * (1 - u)],
       p = qui(t),
@@ -133,70 +134,80 @@ const Pedana = {
     };
     requestAnimationFrame(passo);
   },
-  // un punto del bersaglio sulla pagina
-  metti(e, x, y) {
-    const s = Pedana.lato / Pedana.MM;
-    e.style.transform = `translate(${x == null ? 0 : x * s}px,${y == null ? 0 : -y * s}px)`;
-  },
-  /* senza telefono: il mirino scorre da solo, prima di lato poi in altezza. Vale il posto dove si vede, anche se la TV va a scatti */
-  FINO: 186,
+  /* la freccetta in mano: va a destra e a sinistra, poi si carica. Dalla TV con il pulsante; se tira un telefono si muove come là */
   corri(R) {
     if (Pedana.gira) return;
-    Pedana.t = 0;
-    Pedana.prima = 0;
     const passo = ora => {
-      const ok = Pedana.aMano() && S.R === R;
-      if (!ok) {
-        Pedana.gira = 0;
-        Pedana.v.hidden = Pedana.o.hidden = true;
-        Pedana.dove = null;
-        return;
-      }
-      if (!inPausa()) Pedana.t += Math.min(120, ora - (Pedana.prima || ora));
-      Pedana.prima = ora;
-      if (Pedana.per !== R.mosse) {
-        Pedana.per = R.mosse;
-        Pedana.t = 0;
-      }
-      // avanti e indietro, sempre alla stessa velocità
-      const u = (Pedana.t / Bersaglio.LIVELLI[R.liv].scorre) % 2,
-        p = -Pedana.FINO + 2 * Pedana.FINO * (u < 1 ? u : 2 - u);
-      Pedana.dove = p;
-      Pedana.v.hidden = false;
-      Pedana.metti(Pedana.v, R.fx ?? p, null);
-      Pedana.v.classList.toggle('sta', R.fx != null);
-      Pedana.o.hidden = R.fx == null;
-      if (R.fx != null) Pedana.metti(Pedana.o, null, p);
+      Pedana.gira = 0;
+      const t = Pedana.t,
+        qui = Pedana.aMano();
+      if (S.R !== R || S.view !== 'game' || R.s !== 'tira' || !t || !Pedana.e.isConnected || (!qui && !Pedana.vedi)) return Pedana.mostra();
+      if (inPausa() || Pedana.giu) t.ora = 0;
+      // dal divano, con il telecomando, si va un po' più piano
+      else Tiro.passo(t, ora, R.liv, qui ? 1.25 : 1);
+      Pedana.mostra();
       Pedana.gira = requestAnimationFrame(passo);
     };
     Pedana.gira = requestAnimationFrame(passo);
   },
+  mostra() {
+    const R = S.R,
+      t = R?.g === 'frecce' && R.s === 'tira' && (Pedana.vedi || Pedana.aMano()) ? Pedana.t : null,
+      { mano, riga, barra, lato } = Pedana;
+    mano.hidden = riga.hidden = !t;
+    barra.classList.toggle('c', R?.g === 'frecce' && R.s === 'tira');
+    Tiro.segna(barra, t, R?.liv);
+    if (!t) return;
+    const mm = lato / Pedana.MM,
+      x = (t.f ? t.x : Tiro.x(t.p)) * mm,
+      u = t.f ? Tiro.onda(t.p) : 0;
+    Tiro.inMano(mano, Math.round(lato * 0.27), col(freLato(R)));
+    riga.style.transform = `translateX(${x}px)`;
+    riga.classList.toggle('sta', !!t.f);
+    // più è carica, più è tirata indietro verso chi guarda
+    mano.style.transform = `translate(${x}px,${u * 14 * mm}px) scale(${1 + u * 0.16})`;
+  },
   // si tira da qui: c'è il pulsante sulla pagina
   aMano: () => S.view === 'game' && S.R?.g === 'frecce' && S.R.s === 'tira' && !!$('#app [data-a=freF]'),
-  fermo: () => (inPausa() ? null : Pedana.dove),
-  /* il mirino mosso dal telefono, in diretta: { k, x, y } in decimi di millimetro */
+  // si preme: la freccetta si ferma subito, non quando il tasto torna su. Se il dito scivola via il tiro vale lo stesso
+  premi(e) {
+    if (!e.target.closest?.('[data-a=freF]') || !Pedana.aMano()) return;
+    Pedana.giu = performance.now();
+    const su = () => {
+      removeEventListener('pointerup', su, true);
+      removeEventListener('pointercancel', su, true);
+      setTimeout(() => {
+        if (Pedana.giu) $('#app [data-a=freF]')?.click();
+        Pedana.giu = 0;
+      }, 80);
+    };
+    addEventListener('pointerup', su, true);
+    addEventListener('pointercancel', su, true);
+  },
+  // il pulsante: null se non si può, un numero se ha fermato la direzione, [x, y] se la freccetta parte
+  tocca() {
+    const t = Pedana.t;
+    if (!t || inPausa() || !t.visti.length) return ((Pedana.giu = 0), null);
+    const r = Tiro.ferma(t, Pedana.giu || undefined) || t.x;
+    Pedana.giu = 0;
+    return r;
+  },
+  /* il tiro sul telefono, in diretta: { k, f, p in millesimi, x in decimi di millimetro }. Qui va avanti da solo, con la stessa regola */
   arriva(tid, m) {
     const R = S.view === 'game' && S.R,
       id = S.phones[tid]?.pid;
     if (!R || R.g !== 'frecce' || R.s !== 'tira' || R.ps[0] !== id || inPausa() || m.k !== `fr${R.id}.${R.mosse}`) return;
-    if (!Number.isInteger(m.x) || !Number.isInteger(m.y) || Math.hypot(m.x, m.y) > 2300) return;
-    const primo = Pedana.mirK !== `${R.id}.${R.ps[0]}`;
-    Pedana.mirK = `${R.id}.${R.ps[0]}`;
+    if (![m.f, m.p, m.x].every(Number.isInteger) || m.p < 0 || m.p > 1e6 || Math.abs(m.x) > Tiro.FINO * 10) return;
+    if (Pedana.aMano()) return;
+    const t = Pedana.t,
+      p = m.p / 1000;
     Pedana.vedi = true;
-    if (primo || calm) {
-      Pedana.ax.metti(m.x);
-      Pedana.ay.metti(m.y);
-    } else {
-      Pedana.ax.va(m.x);
-      Pedana.ay.va(m.y);
-    }
-    Pedana.mostra(R);
-  },
-  segui() {
-    Pedana.metti(Pedana.mirino, Pedana.ax.x / 10, Pedana.ay.x / 10);
-  },
-  mostra(R) {
-    Pedana.mirino.classList.toggle('su', R.s === 'tira' && !!Pedana.vedi && !Pedana.aMano());
+    if (!t || t.f !== (m.f ? 1 : 0)) {
+      Pedana.t = { ...Tiro.nuovo(m.f ? m.x / 10 : null), p };
+      if (m.f) beep(700, 0.06);
+    } else if (Math.abs(t.p - p) > 0.3) t.p = p;
+    else t.p += (p - t.p) * 0.4;
+    Pedana.corri(R);
   },
   // il numero grande scorre fino al punteggio nuovo
   conta(R) {
@@ -251,7 +262,11 @@ const Pedana = {
     if (nuovo) {
       if (R.s === 'tira') {
         Pedana.scrivi(null);
-        if (!R.fr.length) Pedana.vedi = false;
+        // la direzione è già scelta: si continua con la potenza
+        if (R.fx == null || Pedana.t?.f !== 1) {
+          Pedana.t = Tiro.nuovo(R.fx);
+          Pedana.vedi = false;
+        }
       }
       if (R.s === 'vola' && prima && Date.now() - R.quando < 1500) Pedana.parte(R);
       else {
@@ -259,12 +274,11 @@ const Pedana = {
         Pedana.disegna();
       }
     }
-    Pedana.mostra(R);
+    Pedana.mostra();
     Pedana.adatta();
     Pedana.conta(R);
     if (Pedana.aMano()) Pedana.corri(R);
   },
 };
+addEventListener('pointerdown', e => Pedana.premi(e), true);
 addEventListener('resize', () => S.view === 'game' && S.R?.g === 'frecce' && Pedana.adatta());
-Pedana.ax = Quadrante.insegui(() => Pedana.mirino && Pedana.segui());
-Pedana.ay = Quadrante.insegui(() => Pedana.mirino && Pedana.segui());

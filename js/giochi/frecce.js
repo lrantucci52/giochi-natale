@@ -1,8 +1,9 @@
 // Gioco: Freccette. Come è fatto un gioco: vedi js/tv/partita.js. Misure, valore di ogni punto e disegni: js/comune/bersaglio.js;
-// la pedana della TV (mirino, volo, freccette piantate): js/giochi/frecce-pedana.js; il lancio dal telefono: js/telefono/frecce.js.
+// il tiro (direzione e potenza): js/comune/tiro.js; la pedana della TV: js/giochi/frecce-pedana.js; il telefono: js/telefono/frecce.js.
 // R.m che partita: 'punti' (tot giri, vince chi ne fa di più), '301', '501', 'cricket'.
 // R.sq i lati, persone o squadre; R.t di chi è il turno, R.ps[0] chi tira; R.gi { squadra: quanti turni ha già tirato }.
 // R.pt i punti: quanti ne mancano in 301 e 501, quanti fatti negli altri. R.prima quanti erano a inizio turno: chi sballa ci torna.
+// R.fx la direzione già scelta dalla TV.
 // R.fr le freccette del turno { x, y, n, m, p, z: quanto ha contato }. R.cr { lato: segni su 20 19 18 17 16 15 centro }. R.den chi è già entrato col doppio.
 // R.leg le partite vinte, R.serve quante ne servono; R.st { lato: freccette, punti, turno migliore } di tutta la sfida.
 // R.s: 'tira', 'vola' (la freccetta è in aria, i conti si fanno quando arriva), 'turno' (finito il turno), 'leg' (vinta una partita), 'fine'.
@@ -77,7 +78,6 @@ const freConta = (R, l, d) => {
 };
 const freTira = (R, x, y) => {
   if (R.g !== 'frecce' || R.s !== 'tira' || !Number.isFinite(x) || !Number.isFinite(y)) return;
-  ripensabile(R);
   const [a, b] = Bersaglio.posa(x, y);
   R.fr.push({ x: a, y: b, ...Bersaglio.vale(a, b) });
   R.s = 'vola';
@@ -114,7 +114,7 @@ const frePiantata = R => {
   } else st.p += e.z;
   if (!e.fine && R.fr.length < 3) {
     R.s = 'tira';
-    R.fx = null; // dalla TV il mirino riparte da capo
+    R.fx = null; // dalla TV si riparte dalla direzione
     return;
   }
   const tot = somma(R.fr.map(x => x.z));
@@ -276,10 +276,9 @@ const freSotto = R => {
 };
 const freTasto = R =>
   R.s === 'tira'
-    ? `<div class="row">${btn('freF', R.fx == null ? 'Ferma il mirino' : 'Lancia', 'pri')}${altro(
+    ? `<div class="row">${btn('freF', R.fx == null ? 'Ferma' : 'Lancia', 'pri')}${altro(
         btn('freS', 'Salta il turno', 'sm'),
         R.sq.length > 1 ? btn('freC', 'Chiudi: vince chi è avanti', 'sm') : btn('freC', 'Chiudi la partita', 'sm'),
-        ripBtn('Ritira l’ultima freccetta'),
       )}</div>`
     : '<div class="row"></div>';
 const freFineV = R => {
@@ -315,7 +314,7 @@ G.frecce = {
   cerca: 'freccette darts dardi bersaglio 301 501 cricket pub tiro mira centro bull',
   ic: 'target',
   c: '#0b7a45',
-  tv: 'Tre freccette a turno: mirate e lanciate.',
+  tv: 'Tre freccette a turno: prima la direzione, poi la potenza.',
   telefoni: 1,
   get teams() {
     return freSq() ? 1 : 0;
@@ -335,9 +334,7 @@ G.frecce = {
   get how() {
     const m = freV('m');
     return [
-      anyTel()
-        ? 'Tre freccette a turno. Sul telefono sposti il mirino, poi strisci la freccetta in su: dritta e decisa va dove miri, storta va di lato.'
-        : 'Tre freccette a turno. Il mirino scorre sul bersaglio: si ferma prima di lato, poi in altezza.',
+      `Tre freccette a turno${anyTel() ? ', dal telefono' : ''}. La freccetta va da sola a destra e a sinistra: un tocco la ferma. Poi si riempie la barra della potenza: un altro tocco lancia, e più è piena più arriva in alto.`,
       'L’anello stretto fuori vale doppio, quello in mezzo triplo. Il centro rosso vale 50, il verde intorno 25.',
       {
         punti: `Dopo ${freV('giri')} turni a testa vince chi ha più punti.`,
@@ -381,11 +378,11 @@ G.frecce = {
         ),
       ],
       [
-        'Mira',
+        'Lancio',
         {
-          facile: 'Il lancio perdona quasi tutto',
-          normale: 'Il mirino trema un poco, i lanci storti si sentono',
-          difficile: 'Mano ferma e lancio dritto',
+          facile: 'Freccetta e potenza vanno piano',
+          normale: 'La barra ha i colori di quello che prendi',
+          difficile: 'Va veloce, e la barra non ha i colori',
         }[freV('liv')],
         segT('frecce', 'liv', [
           ['facile', 'Facile'],
@@ -561,17 +558,16 @@ G.frecce = {
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {
-  // senza telefono: il primo tocco ferma il mirino di lato, il secondo in altezza e la freccetta parte
+  // senza telefono: il primo tocco ferma la direzione, il secondo la potenza e la freccetta parte
   freF: () => {
     const R = S.R;
     if (R.g !== 'frecce' || R.s !== 'tira') return;
-    const qui = Pedana.fermo();
-    if (qui == null) return;
-    if (R.fx == null) {
-      R.fx = qui;
-      R.mosse++;
-      beep(700, 0.06);
-    } else freTira(R, R.fx, qui);
+    const r = Pedana.tocca();
+    if (r == null) return;
+    if (Array.isArray(r)) return freTira(R, ...r);
+    R.fx = r;
+    R.mosse++;
+    beep(700, 0.06);
   },
   freS: () => {
     const R = S.R;

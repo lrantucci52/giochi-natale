@@ -1,56 +1,47 @@
-// Telefono: le Freccette. Con il dito si sposta il mirino sul bersaglio (sulla TV si muove insieme), poi si striscia la freccetta in su:
-// parte da qui e si pianta sulla TV. Basta il dito, senza sensori: su iPhone chiederebbero un permesso.
-// Dove finisce lo decide il telefono con mirino e gesto (js/comune/bersaglio.js, lancio); quanto vale lo dice sempre la TV.
+// Telefono: le Freccette. La freccetta va da sola a destra e a sinistra: un tocco la ferma, poi si riempie la barra della potenza
+// e un altro tocco la lancia verso la TV. Le regole del tiro sono in js/comune/tiro.js, le stesse della TV.
+// Dove finisce lo decide il momento dei due tocchi; quanto vale lo dice sempre la TV.
 const Lancio = {
-  x: 0, // dov'è il mirino, in millimetri dal centro
-  y: 0,
+  t: null, // il tiro in corso
   k: '',
-  partita: '',
-  nota: '',
   e: null,
   crea() {
     const L = Lancio,
-      b = (L.e = el('div', {
-        class: 'frebordo',
-        tabindex: 0,
-        role: 'application',
-        'aria-label': 'Bersaglio. Con le frecce sposti il mirino, con Invio lanci',
-      }));
-    b.innerHTML = '<canvas></canvas><canvas></canvas><i class="fremira su"></i>';
-    [L.bers, L.sopra] = b.querySelectorAll('canvas');
-    L.mirino = b.lastChild;
-    L.pista = el('div', { class: 'frepista' }, el('canvas', { 'aria-hidden': 'true' }), el('span', {}));
-    L.dardo = L.pista.firstChild;
-    L.dice = L.pista.lastChild;
-    L.muoviMirino(b);
-    L.prendi(L.pista);
-    b.addEventListener('keydown', ev => {
-      const d = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, 4], ArrowDown: [0, -4] }[ev.key];
-      if (d && L.puo()) L.va(L.x + d[0], L.y + d[1]);
-      else if (['Enter', ' '].includes(ev.key) && L.puo()) {
-        // senza gesto: la mano sbaglia quanto un lancio normale
-        const c = Bersaglio.LIVELLI[schermo.liv].caso,
-          g = () => c * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
-        L.lancia({ x: g(), y: g(), gradi: 0, forza: 0 });
-      } else return;
+      e = (L.e = el('div', { class: 'fregioco' }));
+    e.innerHTML =
+      '<div class="frebordo"><canvas></canvas><canvas></canvas><i class="freriga vert" hidden></i><canvas class="fremano" hidden></canvas></div>';
+    L.bordo = e.firstChild;
+    [L.bers, L.sopra, L.mano] = e.querySelectorAll('canvas');
+    L.riga = e.querySelector('.freriga');
+    e.append((L.barra = Tiro.barra()));
+    L.barra.classList.add('c');
+    L.dice = el('p', { class: 'fredillo', 'aria-live': 'polite' });
+    L.tasto = el('button', { type: 'button', class: 'btn pri fretira' }, 'Ferma');
+    // si tocca dove si vuole: conta il momento, non il posto. pointerdown e non click, che arriva quando il dito si alza
+    L.zona = el('div', { class: 'frezona' }, e, L.dice, L.tasto);
+    L.zona.addEventListener('pointerdown', ev => {
+      if (ev.button > 0 || ev.isPrimary === false) return;
       ev.preventDefault();
+      L.dito = performance.now();
+      L.tocca(ev.timeStamp);
     });
-    for (const e of [b, L.pista]) e.addEventListener('contextmenu', ev => ev.preventDefault());
-    new ResizeObserver(() => L.misura()).observe(b);
+    // tastiera e lettori di schermo
+    L.tasto.addEventListener('click', ev => performance.now() - (L.dito || -1e9) > 700 && L.tocca(ev.timeStamp));
+    L.zona.addEventListener('contextmenu', ev => ev.preventDefault());
+    new ResizeObserver(() => L.misura()).observe(L.bordo);
     document.fonts?.load?.('600 25px Inter').then(() => ((L.lato = 0), L.misura()), () => {});
   },
-  puo: () => schermo?.v === 'frecce' && schermo.f === 'tira' && Lancio.fatto !== schermo.k && !schermo.pa,
+  puo: () => schermo?.v === 'frecce' && schermo.f === 'tira' && Lancio.k === schermo.k && Lancio.fatto !== schermo.k && !schermo.pa && !!Lancio.t,
   misura() {
     const L = Lancio,
-      w = L.e.clientWidth;
+      w = L.bordo.clientWidth;
     if (!w || w === L.lato) return;
     L.lato = w;
     const px = Math.min(3, devicePixelRatio || 1);
     Bersaglio.dipingi(L.bers, Math.round(w * px));
     L.sopra.width = L.sopra.height = Math.round(w * px);
     L.piantate();
-    L.disegnaDardo();
-    L.segui();
+    L.mostra();
   },
   vista(x, y, z) {
     const s = 1000 / (1000 - z);
@@ -69,230 +60,114 @@ const Lancio = {
     F.sort((a, b) => b.punta[1] - a.punta[1]).forEach(f => Bersaglio.freccia(c, { ...f, col: L.colore() }, L.vista));
   },
   colore: () => schermo?.col || Avatar.SFONDI?.[schermo?.me?.av?.[1]] || '#e3262e',
-  // la freccetta da lanciare, con la punta in su
-  disegnaDardo() {
-    const L = Lancio,
-      h = L.pista.clientHeight - 26,
-      px = Math.min(3, devicePixelRatio || 1);
-    if (!h) return;
-    const w = Math.round(h * 0.5);
-    L.dardo.width = w * px;
-    L.dardo.height = h * px;
-    L.dardo.style.width = `${w}px`;
-    L.dardo.style.height = `${h}px`;
-    const c = L.dardo.getContext('2d'),
-      s = (h * px * 0.9) / 180;
-    c.setTransform(s, 0, 0, s, (w * px) / 2, h * px * 0.04);
-    Bersaglio.freccia(c, { punta: [0, 0, 0], coda: Bersaglio.unita([0, -1, 0.3]), rulla: 0.5, col: L.colore() }, (x, y, z) => {
-      const k = 700 / (700 - z);
-      return [x * k, -y * k, k];
-    });
-  },
-  va(x, y) {
-    const L = Lancio,
-      r = Math.hypot(x, y),
-      k = r > 200 ? 200 / r : 1;
-    [L.x, L.y] = [x * k, y * k];
-    if (L.nota) L.scrivi('');
-    L.segui();
-    L.dillo();
-  },
-  tremito: () =>
-    !lancioCalmo() && Lancio.puo() ? Bersaglio.trema(performance.now(), schermo.liv) : [0, 0],
-  segui() {
-    const L = Lancio,
-      [a, b] = L.tremito(),
-      s = L.lato / 456;
-    L.mirino.style.transform = `translate(${(L.x + a) * s}px,${-(L.y + b) * s}px)`;
-  },
-  // la mano che trema: il mirino si muove appena finché tocca a noi
   gira() {
-    if (Lancio.giro) return;
-    const passo = () => {
-      Lancio.giro = 0;
-      if (!Lancio.e.isConnected || !Lancio.puo()) return;
-      Lancio.segui();
-      if (Bersaglio.LIVELLI[schermo.liv].trema && !lancioCalmo()) Lancio.giro = requestAnimationFrame(passo);
+    const L = Lancio;
+    if (L.giro) return;
+    const passo = ora => {
+      L.giro = 0;
+      if (!L.e.isConnected || !L.puo()) return L.mostra();
+      Tiro.passo(L.t, ora, schermo.liv);
+      L.mostra();
+      // la TV va avanti da sola: ogni tanto le si dice dove siamo
+      if (Date.now() - (L.detto || 0) > 450) L.dillo();
+      L.giro = requestAnimationFrame(passo);
     };
-    Lancio.giro = requestAnimationFrame(passo);
+    L.giro = requestAnimationFrame(passo);
   },
-  // il mirino sulla TV: undici volte al secondo, e l'ultima posizione arriva sempre
-  dillo(subito) {
+  mostra() {
     const L = Lancio,
-      ora = Date.now(),
-      manca = 90 - (ora - (L.detto || 0));
-    if (manca > 0 && !subito)
-      return void (L.poi ||= setTimeout(() => {
-        L.poi = 0;
-        L.dillo(true);
-      }, manca));
+      t = L.puo() ? L.t : null;
+    L.mano.hidden = L.riga.hidden = !t;
+    Tiro.segna(L.barra, t, schermo?.liv);
+    if (!t || !L.lato) return;
+    const mm = L.lato / 456,
+      x = (t.f ? t.x : Tiro.x(t.p)) * mm,
+      u = t.f ? Tiro.onda(t.p) : 0,
+      px = Math.min(3, devicePixelRatio || 1),
+      h = Math.round(L.lato * 0.42);
+    Tiro.inMano(L.mano, h * px, L.colore());
+    L.mano.style.height = `${h}px`;
+    L.mano.style.width = `${Math.round(h * 0.46)}px`;
+    L.mano.style.marginLeft = `${-Math.round(h * 0.23)}px`;
+    L.riga.style.transform = `translateX(${x}px)`;
+    L.riga.classList.toggle('sta', !!t.f);
+    // più è carica, più è tirata indietro
+    L.mano.style.transform = `translate(${x}px,${u * 16}px) scale(${1 + u * 0.12})`;
+  },
+  dillo() {
+    const L = Lancio;
     if (!L.puo()) return;
-    L.detto = ora;
-    spedisci({ t: 'mir', k: schermo.k, x: Math.round(L.x * 10), y: Math.round(L.y * 10) });
+    L.detto = Date.now();
+    spedisci({ t: 'mir', k: schermo.k, f: L.t.f, p: Math.round(L.t.p * 1000), x: Math.round((L.t.x || 0) * 10) });
   },
-  // il dito non copre il punto: il mirino si sposta di quanto si sposta lui. Un tocco secco lo porta lì
-  muoviMirino(b) {
+  tocca(quando) {
     const L = Lancio;
-    let da = null;
-    b.addEventListener('pointerdown', e => {
-      if (da || !L.puo()) return;
-      b.setPointerCapture?.(e.pointerId);
-      da = { id: e.pointerId, x: e.clientX, y: e.clientY, mx: L.x, my: L.y, t: e.timeStamp, mosso: false };
-    });
-    b.addEventListener('pointermove', e => {
-      if (!da || e.pointerId !== da.id || !L.puo()) return;
-      const dx = e.clientX - da.x,
-        dy = e.clientY - da.y,
-        s = (456 / L.lato) * 0.8;
-      if (!da.mosso && Math.hypot(dx, dy) < 7) return;
-      da.mosso = true;
-      L.va(da.mx + dx * s, da.my - dy * s);
-    });
-    const via = e => {
-      if (!da || e.pointerId !== da.id) return;
-      if (!da.mosso && e.type === 'pointerup' && e.timeStamp - da.t < 400 && L.puo()) {
-        const r = b.getBoundingClientRect(),
-          s = 456 / r.width;
-        L.va((e.clientX - r.left - r.width / 2) * s, -(e.clientY - r.top - r.height / 2) * s);
-        vibra(8);
-      }
-      da = null;
-    };
-    for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(x, via);
-  },
-  // si prende la freccetta e si striscia in su: contano la direzione e la velocità degli ultimi istanti
-  prendi(e) {
-    const L = Lancio;
-    let id = null,
-      P0 = [],
-      da = null;
-    const torna = () => {
-      if (!lancioCalmo() && L.dardo.animate)
-        L.dardo.animate([{ transform: L.dardo.style.transform || 'none' }, { transform: 'none' }], {
-          duration: 220,
-          easing: 'cubic-bezier(.2,1.4,.4,1)',
-        });
-      L.dardo.style.transform = '';
-    };
-    e.addEventListener('pointerdown', ev => {
-      if (id != null || !L.puo()) return;
-      id = ev.pointerId;
-      e.setPointerCapture?.(id);
-      da = [ev.clientX, ev.clientY];
-      P0 = [[ev.clientX, ev.clientY, ev.timeStamp]];
-      e.classList.add('presa');
-      vibra(8);
-    });
-    e.addEventListener('pointermove', ev => {
-      if (ev.pointerId !== id) return;
-      P0.push([ev.clientX, ev.clientY, ev.timeStamp]);
-      if (P0.length > 40) P0.shift();
-      L.dardo.style.transform = `translate(${ev.clientX - da[0]}px,${ev.clientY - da[1]}px)`;
-    });
-    const lascia = ev => {
-      if (ev.pointerId !== id) return;
-      id = null;
-      e.classList.remove('presa');
-      if (ev.type !== 'pointerup' || !L.puo()) return torna();
-      P0.push([ev.clientX, ev.clientY, ev.timeStamp]);
-      const u = P0.at(-1),
-        a = P0.find(p => u[2] - p[2] <= 90),
-        dx = u[0] - a[0],
-        dy = u[1] - a[1],
-        v = Math.hypot(dx, dy) / Math.max(8, u[2] - a[2]);
-      if (da[1] - u[1] < 24 || dy > -12 || v < 0.3 || Math.abs(dx) > -dy * 1.4) {
-        torna();
-        return L.scrivi(da[1] - u[1] > 24 || Math.abs(u[0] - da[0]) > 24 ? 'Più deciso, e verso l’alto' : 'Strisciala in su');
-      }
-      L.lancia(Bersaglio.lancio(dx, dy, v, schermo.liv), dx, dy);
-    };
-    for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(x, lascia);
-  },
-  // dove finisce, in decimi di millimetro: mirino, mano che trema e gesto. Fino al bordo del bersaglio e un poco oltre
-  arrivo(o) {
-    const [a, b] = Lancio.tremito(),
-      n = v => Math.round(Math.max(-2300, Math.min(2300, v * 10)));
-    return `${n(Lancio.x + a + o.x)},${n(Lancio.y + b + o.y)}`;
-  },
-  lancia(o, dx = 0, dy = -1) {
-    const L = Lancio,
-      qui = L.arrivo(o);
+    if (!L.puo() || !L.t.visti.length) return;
+    // due tocchi attaccati sono uno solo, venuto doppio
+    if (performance.now() - (L.ultimo || 0) < 140) return;
+    L.ultimo = performance.now();
+    const r = Tiro.ferma(L.t, quando);
+    vibra(r ? 22 : 10);
+    if (!r) {
+      L.dillo();
+      L.scrivi();
+      return L.mostra();
+    }
     L.fatto = schermo.k;
-    L.nota =
-      Math.abs(o.gradi) > 7
-        ? `Storta verso ${o.gradi > 0 ? 'destra' : 'sinistra'}`
-        : o.forza > 0.12
-          ? 'Forte: è salita'
-          : o.forza < -0.12
-            ? 'Piano: è scesa'
-            : '';
-    vibra(22);
-    L.vola(dx, dy);
-    rispondi(qui);
+    L.vola();
+    L.mostra();
+    L.scrivi();
+    rispondi(r.map(v => Math.round(v * 10)).join());
   },
   // la freccetta esce dallo schermo in alto, verso la TV
-  vola(dx, dy) {
+  vola() {
     const L = Lancio,
-      r = L.dardo.getBoundingClientRect(),
+      r = L.mano.getBoundingClientRect(),
       c = document.createElement('canvas');
-    L.dardo.style.transform = '';
-    L.pista.classList.add('vuota');
-    if (lancioCalmo() || !c.animate) return;
-    c.width = L.dardo.width;
-    c.height = L.dardo.height;
-    c.getContext('2d').drawImage(L.dardo, 0, 0);
+    if (lancioCalmo() || !c.animate || !r.width) return;
+    c.width = L.mano.width;
+    c.height = L.mano.height;
+    c.getContext('2d').drawImage(L.mano, 0, 0);
     c.className = 'frevia';
     c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
     document.body.append(c);
-    const su = r.bottom + 40,
-      lato = Math.max(-0.5, Math.min(0.5, dx / -dy || 0));
-    c.animate(
-      [
-        { transform: 'none' },
-        { transform: `translate(${lato * su}px,${-su}px) rotate(${(Math.atan(lato) * 57.3).toFixed(1)}deg) scale(.5)` },
-      ],
-      { duration: 270, easing: 'cubic-bezier(.3,.1,.8,.9)' },
-    ).onfinish = () => c.remove();
+    const su = r.bottom + 40;
+    c.animate([{ transform: 'none' }, { transform: `translateY(${-su}px) scale(.45)` }], {
+      duration: 270,
+      easing: 'cubic-bezier(.3,.1,.8,.9)',
+    }).onfinish = () => c.remove();
   },
-  scrivi(t) {
-    const L = Lancio;
-    L.nota = t;
-    L.dice.textContent = t || (L.puo() ? 'Strisciala in su' : '');
+  scrivi() {
+    const L = Lancio,
+      si = L.puo();
+    L.dice.textContent = !si ? '' : L.t.f ? 'Più potenza, più in alto' : 'Ferma la direzione';
+    L.tasto.textContent = si && L.t.f ? 'Lancia' : 'Ferma';
+    L.tasto.disabled = !si;
   },
   apri(s) {
-    const L = Lancio,
-      partita = s.k.split('.')[0];
+    const L = Lancio;
     if (!L.e) L.crea();
-    if (L.partita !== partita) {
-      L.partita = partita;
-      L.x = L.y = 0;
-      L.nota = '';
+    if (L.k !== s.k) {
+      L.k = s.k;
+      clearTimeout(L.attende);
+      const tira = s.f === 'tira';
+      L.t = tira ? Tiro.nuovo() : null;
+      if (tira) L.fatto = '';
+      if (s.vola) {
+        // qui si vede quando si è piantata anche sulla TV
+        L.piantate(s.fr.length - 1);
+        L.attende = setTimeout(() => {
+          L.piantate();
+          vibra(12);
+        }, 430);
+      } else L.piantate();
+      if (tira) {
+        L.detto = 0;
+        if (!lancioCalmo())
+          L.mano.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+      }
     }
-    if (L.k === s.k) return;
-    L.k = s.k;
-    clearTimeout(L.attende);
-    const tira = s.f === 'tira';
-    if (tira) L.fatto = '';
-    L.pista.classList.toggle('vuota', !tira);
-    if (s.vola) {
-      // qui si vede quando si è piantata anche sulla TV
-      L.piantate(s.fr.length - 1);
-      L.attende = setTimeout(() => {
-        L.piantate();
-        vibra(12);
-      }, 430);
-    } else L.piantate();
-    if (tira) {
-      setTimeout(() => {
-        L.disegnaDardo();
-        L.dillo(true);
-      });
-      if (!lancioCalmo())
-        L.dardo.animate?.([{ transform: 'translateY(60%)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
-          duration: 260,
-          easing: 'cubic-bezier(.2,.9,.3,1)',
-        });
-    }
+    L.scrivi();
     L.gira();
   },
 };
@@ -300,16 +175,14 @@ const lancioCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 V.frecce = s => {
   m.className = 'fretel';
   Lancio.apri(s);
-  Lancio.scrivi(Lancio.nota);
-  setTimeout(Lancio.segui);
+  setTimeout(Lancio.mostra);
   return [
     el('div', { class: 'fretesta' }, el('h1', {}, s.t), el('p', { class: 's', role: 'status' }, s.s || ' ')),
-    Lancio.e,
     el(
       'div',
       { class: 'fredette', 'aria-label': 'Freccette di questo turno' },
       ...[0, 1, 2].map(i => el('b', { class: s.dette[i] ? 'su' : i === s.dette.length ? 'ora' : '' }, s.dette[i] || '')),
     ),
-    Lancio.pista,
+    Lancio.zona,
   ];
 };
