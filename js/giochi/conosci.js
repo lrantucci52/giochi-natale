@@ -77,9 +77,11 @@ const conBuzView = (R, testa) => {
       : ''
   }${
     x
-      ? `${R.end || R.rest != null ? time('breve') : ''}<div class="bzprimo">${volto(x.id)}${mid(auto ? (qui ? 'Che cosa ha risposto? Dillo a voce' : 'Scegli la risposta dal telefono!') : `Dillo a voce! <b>${N(a)}</b> dice se è giusto`)}</div>`
+      ? R.end || R.rest != null
+        ? time('breve')
+        : ''
       : mid(R.bz.L.length ? 'Qualcun altro lo sa? Premete!' : `Che cosa direbbe <b>${N(a)}</b>? Chi lo sa preme!`)
-  }${Buzzer.fila(R, 6)}${x ? '' : Buzzer.nomi(R)}${
+  }${Buzzer.striscia(R, auto ? (qui ? 'Dillo a voce!' : 'Scegli dal telefono!') : `Dillo a voce! ${N(a)} dice se è giusto`)}${x ? '' : Buzzer.nomi(R)}${
     x && !auto
       ? row(btn('conG', 'Giusto', 'ok', 1), btn('conG', 'Sbagliato', '', 0))
       : x

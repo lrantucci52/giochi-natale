@@ -70,9 +70,9 @@ const adesso = () => performance.timeOrigin + performance.now();
     tt = {};
   // Ada ha la rete migliore, Bea la peggiore e l'orologio indietro, Ciro avanti di cinque minuti
   tt.Ada = await telefono(b, cod, 'Ada', { rete: 5 });
-  tt.Bea = await telefono(b, cod, 'Bea', { rete: 260, ora: -93000 });
+  tt.Bea = await telefono(b, cod, 'Bea', { rete: 260, ora: -93000, light: true });
   tt.Ciro = await telefono(b, cod, 'Ciro', { rete: 70, ora: 300000 });
-  tt.Dino = await telefono(b, cod, 'Dino', { rete: 20, ora: 1700 });
+  tt.Dino = await telefono(b, cod, 'Dino', { rete: 20, ora: 1700, light: true });
   await J(() => {
     entra('Elio', false); // senza telefono
     nuovo = 0;
@@ -163,7 +163,7 @@ const adesso = () => performance.timeOrigin + performance.now();
     await pronti();
     await gara({ Dino: 0, Bea: 80, Ada: 150 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length === 3);
-    let tv = await J(() => app.innerText.replace(/\s+/g, ' '));
+    let tv = (await L.att(120), await J(() => app.innerText.replace(/\s+/g, ' ')));
     T('la TV mostra chi è primo e di quanto sono dopo gli altri', /Dino/.test(tv) && /1 Dino primo 2 Bea \+0,0\d s 3 Ada \+0,1\d s/i.test(tv), tv);
     await p.screenshot({ path: OUT + 'bz-tv-primo.png' });
     T('chi è primo lo vede sul telefono', await fino(() => schermo.st === 'io' && /Rispondi a voce/.test(m.innerText), 0, tt.Dino));
@@ -254,6 +254,7 @@ const adesso = () => performance.timeOrigin + performance.now();
       pt = await J(() => S.R.pt);
     T('giusta: prende i punti; chi ha sbagliato li perde; gli altri niente', pt[id.Ada] === v && pt[id.Bea] === -v && pt[id.Ciro] === 0 && pt[id.Elio] === 0, [v, pt]);
     T('sul telefono è scritto', (await fino(() => /Giusta! \+/.test(m.innerText), 0, tt.Ada)) && (await fino(() => /Sbagliata, −/.test(m.innerText), 0, tt.Bea)) && (await fino(() => /L’ha presa Ada/.test(m.innerText), 0, tt.Ciro)));
+    await L.att(1200);
     await p.screenshot({ path: OUT + 'bz-tv-trivia3.png' });
     // tempo di chi risponde: scade, passa al secondo
     await J(() => (basta(S.R), triAvanti(S.R), render()));
@@ -266,7 +267,7 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('coda finita: si riapre col tempo che restava', await J(() => S.R.s === 'dom' && S.R.bz.st === 'su' && left() >= 5 && left() <= 20), await J(() => [S.R.s, S.R.bz.st, left()]));
     await L.premi(p, 'bzT', id.Elio);
     await fino(i => Buzzer.ora(S.R)?.id === i, id.Elio);
-    T('chi non ha il telefono dice la lettera: si tocca sulla TV', await J(() => app.querySelectorAll('.quattro button').length === 4));
+    T('chi non ha il telefono dice la lettera: si tocca sulla TV', await fino(() => app.querySelectorAll('.quattro button').length === 4));
     await J(() => (ACT.triB(S.R.o.indexOf(0)), render()));
     T('e prende i punti', await J(i => S.R.s === 'ris' && S.R.pt[i] === triVale(S.R), id.Elio));
     // non si perde niente
@@ -302,9 +303,9 @@ const adesso = () => performance.timeOrigin + performance.now();
     await p.screenshot({ path: OUT + 'bz-tv-conosci.png' });
     await gara({ Bea: 0, Ciro: 70 });
     await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length > 1);
-    await fino(() => schermo.v === 'quiz', 0, tt.Bea);
+    await fino(() => m.querySelectorAll('.q4 button').length === 4, 0, tt.Bea);
     await tt.Bea.evaluate(() => m.querySelectorAll('.q4 button')[0].click());
-    await fino(() => schermo.v === 'quiz', 0, tt.Ciro);
+    await fino(() => m.querySelectorAll('.q4 button').length === 4, 0, tt.Ciro);
     const prima = await J(i => P(i).pts, id.Ciro);
     await tt.Ciro.evaluate(() => m.querySelectorAll('.q4 button')[2].click());
     await fino(() => S.R.s === 4);
@@ -403,6 +404,7 @@ const adesso = () => performance.timeOrigin + performance.now();
     T('Intesa: chi indovina ha solo lo Stop, grande', await fino(() => schermo.v === 'buzzer' && /Stop/.test(m.innerText) && !/Passo/.test(m.innerText), 0, tt.Bea));
     T('chi suggerisce ha la parola e Passo, senza Stop', await fino(() => /Passo/.test(m.innerText) && !/Stop/.test(m.innerText), 0, tt.Ada));
     await fino(() => Buz.L.length > 2, 0, tt.Bea);
+    await L.att(400);
     await tt.Bea.screenshot({ path: OUT + 'bz-tel-intesa.png' });
     const alto = await J(() => S.R.end),
       { Bea } = await gara({ Bea: 0 });

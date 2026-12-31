@@ -103,7 +103,7 @@ G.buzzer = {
       const poi = Buzzer.coda(R)[0];
       return `${chi}<div class="bzprimo">${volto(x.id)}${mid(z.i ? 'Adesso tocca a te!' : 'Hai premuto per primo: rispondi!')}</div>${Buzzer.fila(R)}${row(btn('buzG', 'Giusta', 'ok', 1), btn('buzG', poi ? `Sbagliata, tocca a ${N(poi.id)}` : 'Sbagliata', '', 0), piu)}`;
     }
-    return `${chi}${big(z.L.length ? 'Chi la sa? Premete!' : 'Chi la sa preme!')}<div class="bzscena ${z.st === 'racc' ? 'giu' : ''}" aria-hidden="true">${figura('buzzer')}</div>${
+    return `${chi}${big(z.L.length ? 'Chi la sa? Premete!' : 'Chi la sa preme!')}<div class="bzscena ${z.st === 'racc' ? 'giu' : ''} ${Buzzer.senza(R).length > 7 || z.L.length ? 'bassa' : ''}" aria-hidden="true">${figura('buzzer')}</div>${
       z.L.length ? Buzzer.fila(R) : R.q === 1 ? mid(R.pres ? `${N(R.pres)}, fai una domanda a voce` : 'Fate una domanda a voce', 'mu') : ''
     }${Buzzer.nomi(R)}${row(btn('buzS', 'Nessuno la sa, un’altra', 'sm'), piu)}`;
   },

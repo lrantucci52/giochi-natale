@@ -137,16 +137,21 @@ const Buzzer = {
     const s = Math.max(0, x.o - R.bz.L[0].o) / 1000;
     return `+${s.toFixed(s < 10 ? 2 : 0).replace('.', ',')} s`;
   },
-  // l'ordine, sulla TV. n: quanti se ne vedono
-  fila(R, n = 8) {
+  // l'ordine, sulla TV. n: quanti se ne vedono; stretta: su una riga, dove c'è già una domanda da leggere
+  fila(R, n = 8, stretta = false) {
     const z = R.bz;
     if (!z?.L.length || z.st === 'racc') return '';
     const L = z.L.slice(0, n),
       resto = z.L.length - L.length;
-    return `<ol class="bzfila ${L.length > 4 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
+    return `<ol class="bzfila ${stretta ? 'stretta' : L.length > 4 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
       (x, k) =>
         `<li class="${k === z.i && z.st !== 'su' ? 'ora' : ''} ${x.x ? 'no' : ''}" style="--k:${k}"><b>${k + 1}</b>${av(x.id)}<span>${N(x.id)}</span><i>${x.x ? ico('x') : ''}${k ? Buzzer.dopo(R, x) : 'primo'}</i></li>`,
-    ).join('')}</ol>${resto ? mid(resto === 1 ? 'E un altro' : `E altri ${resto}`, 'mu') : ''}`;
+    ).join('')}${stretta && resto ? `<li><span>e altri ${resto}</span></li>` : ''}</ol>${resto && !stretta ? mid(resto === 1 ? 'E un altro' : `E altri ${resto}`, 'mu') : ''}`;
+  },
+  // dove c'è una domanda da leggere: chi risponde e l'ordine, in poco spazio
+  striscia: (R, testo) => {
+    const x = Buzzer.ora(R);
+    return `${x ? `<div class="bzora">${av(x.id)}<b>${N(x.id)}</b><span>${testo}</span></div>` : ''}${R.bz.L.length > 1 || !x ? Buzzer.fila(R, 5, true) : ''}`;
   },
   // lo stesso ordine per i telefoni, senza TV
   tavola: R =>
@@ -163,8 +168,9 @@ const Buzzer = {
         ]
       : [],
   // per chi gioca senza telefono: si tocca il nome sulla TV
+  senza: R => Buzzer.puo(R).filter(i => !P(i)?.f && !tel(i) && !Buzzer.gia(R, i)),
   nomi(R) {
-    const L = Buzzer.puo(R).filter(i => !P(i)?.f && !tel(i) && !Buzzer.gia(R, i));
+    const L = Buzzer.senza(R);
     return L.length && Buzzer.aperto(R)
       ? `${mid('Chi non ha il telefono alza la mano: toccate il nome', 'mu')}<div class="row ${L.length > 14 ? 'many' : ''}">${L.map(i => chip(i, 'bzT', false)).join('')}</div>`
       : '';

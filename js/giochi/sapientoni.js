@@ -302,7 +302,7 @@ G.sapientoni = {
       if (R.pres)
         return `${sopra}${card1}${
           d.prn
-            ? `<div class="row"><span class="chip nudo t pieno grosso" style="--h:${col(d.prn)}">${N(d.prn)}</span></div>${R.end || R.rest != null ? time('breve') : mid('Tempo scaduto!')}${mid(`${N(R.pres)} ha la risposta e decide`, 'mu')}${row(btn('sapG', 'Giusta', 'ok', 1), btn('sapG', R.bz && Buzzer.coda(R)[0] ? `Sbagliata, tocca a ${N(Buzzer.coda(R)[0].id)}` : 'Sbagliata', '', 0))}${R.bz?.L.length > 1 ? Buzzer.fila(R, 6) : ''}`
+            ? `<div class="row"><span class="chip nudo t pieno grosso" style="--h:${col(d.prn)}">${N(d.prn)}</span></div>${R.end || R.rest != null ? time('breve') : mid('Tempo scaduto!')}${mid(`${N(R.pres)} ha la risposta e decide`, 'mu')}${row(btn('sapG', 'Giusta', 'ok', 1), btn('sapG', R.bz && Buzzer.coda(R)[0] ? `Sbagliata, tocca a ${N(Buzzer.coda(R)[0].id)}` : 'Sbagliata', '', 0))}${R.bz?.L.length > 1 ? Buzzer.fila(R, 5, true) : ''}`
             : `${mid(d.no.length ? `${NN(d.no)} ha sbagliato. Chi si prenota?` : 'Prenotatevi dal telefono: vale chi tocca per primo')}<div class="row">${R.sq.map(i => `<button class="chip nudo t" style="--h:${col(i)}" data-a="sapPr" data-v="${i}" ${liberi.includes(i) ? '' : 'disabled'}>${N(i)}<b>${sapPt(R.pt[i])}</b></button>`).join('')}</div>${btn('sapN', 'Non la sa nessuno', 'sm')}`
         }`;
       const a = R.sq[R.t];

@@ -65,7 +65,7 @@ const Buz = {
     Buz.scrivi(e, { ...s, st: 'preso' });
   },
   azione: 0,
-  SCRITTE: { su: 'Premi', preso: 'Preso!', io: 'Tocca a te', no: 'Fermo' },
+  SCRITTE: { su: 'Premi', preso: 'Preso!', io: 'Tocca a\u00a0te', no: 'Fermo' },
   scrivi(e, s) {
     e.className = `bztasto ${s.st === 'preso' ? 'giu' : s.st}`;
     const t = s.st === 'fila' ? `${s.n}°` : s.st === 'su' && s.etichetta ? s.etichetta : Buz.SCRITTE[s.st];

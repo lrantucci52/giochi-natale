@@ -269,11 +269,11 @@ G.trivia = {
     return `<p class="mid mu">${R.q + 1} di ${R.L.length}, ${TEMI[d.k]}, ${['facile', 'media', 'difficile'][d.f - 1]}${R.per === 2 ? ', <b>vale doppio</b>' : ''}</p>${big(d.t, 'l domanda')}
       <div class="quattro ${ris ? 'ris' : ''}">${R.o.map((x, k) => `<${qui && !no.includes(k) ? `button data-a="triB" data-v="${k}"` : 'div'} class="${ris && !x ? 'giusta' : no.includes(k) ? 'esclusa' : ''}" style="--h:${COLORI4[k]}"><b>${'ABCD'[k]}</b><span>${[d.c, ...d.e][x]}</span>${ris && tot && !buz ? `<i>${Object.values(R.v).filter(v => v === k).length || ''}</i>` : ''}</${qui && !no.includes(k) ? 'button' : 'div'}>`).join('')}</div>${
         ris
-          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : tot ? nessunoTel(R) : ''}${
+          ? `${d.x ? mid(d.x, 'mu') : ''}${R.bravi.length ? `<div class="row many">${R.bravi.map((i, k) => tag(i, buz ? `<b>+${triVale(R)}</b>` : k ? '' : `<b>${ico('zap')}</b>`)).join('')}</div>` : tot ? nessunoTel(R) : ''}${buz && R.e && R.fila.length > R.bravi.length ? `<div class="bzchi"><span class="mu">Sbagliata, −${triVale(R)}</span>${R.fila.filter(i => !R.bravi.includes(i) && P(i)).map(i => tag(i)).join('')}</div>` : ''}${
               aVoce(R).length ? `${mid('Chi l’ha detta giusta a voce?', 'mu')}${pick(aVoce(R))}` : ''
             }${row(btn('triA', 'Avanti', 'pri'), altro(btn('triX', 'Finiamo qui', 'sm')))}`
           : buz
-            ? `${time('breve')}${ora ? `<div class="bzprimo">${volto(ora.id)}${mid(qui ? 'Di’ la lettera!' : 'Scegli la risposta dal telefono!')}</div>` : mid(n ? 'Qualcun altro la sa? Premete!' : 'Chi la sa preme!')}${Buzzer.fila(R, 6)}${ora ? '' : Buzzer.nomi(R)}${row(btn('triS', 'Mostra la risposta', 'sm'))}`
+            ? `${time('breve')}${ora ? '' : mid(n ? 'Qualcun altro la sa? Premete!' : 'Chi la sa preme!')}${Buzzer.striscia(R, qui ? 'Di’ la lettera!' : 'Scegli dal telefono!')}${ora ? '' : Buzzer.nomi(R)}${row(btn('triS', 'Mostra la risposta', 'sm'))}`
             : `${time('breve')}${row(tot ? `<span class="mid mu">${n ? `${n} ${n === 1 ? 'ha' : 'hanno'} risposto su ${tot}` : 'Rispondete dal telefono'}</span>` : '', btn('triS', 'Mostra la risposta', 'sm'))}`
       }`;
   },
