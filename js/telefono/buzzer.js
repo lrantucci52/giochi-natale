@@ -55,9 +55,10 @@ const Buz = {
     const x = (s.b || []).find(b => b[3] === 'buz'), // un tasto con il suo comando: lo Stop dell'Intesa
       gia = Date.now() - Buz.azione < 1500;
     if (x ? gia || s.pa : !Buz.puo(s)) return;
-    // il dito ha toccato un attimo prima che la pagina se ne accorgesse
+    // il dito ha toccato prima che la pagina se ne accorgesse: un attimo, o qualche secondo se il telefono era bloccato. L'ora dei browser
+    // vecchi può essere contata da un altro momento, e allora non si usa
     const ora = performance.now(),
-      p = ora - quando >= 0 && ora - quando < 1000 ? quando : ora;
+      p = ora - quando >= 0 && ora - quando < 10000 ? quando : ora;
     e.classList.add('giu');
     vibra(35);
     // chi tiene il dito giù vede lo stesso che cosa succede: qui la pagina può cambiare subito

@@ -82,8 +82,18 @@ const Buzzer = {
         Tel.nota(t, { bu: z.k });
       }
     clearTimeout(Buzzer.aspetta?.t);
-    Buzzer.aspetta = { k: z.k, chi, t: setTimeout(() => S.R === R && Buzzer.chiama(R, z), Buzzer.ATTESA) };
+    Buzzer.aspetta = { k: z.k, chi };
+    Buzzer.scade(R, z, Buzzer.ATTESA);
     if (!chi.size) Buzzer.chiama(R, z);
+  },
+  // se questa pagina è rimasta bloccata (TV lenta) il tempo scade prima di leggere le risposte già arrivate: si aspetta ancora un attimo
+  scade(R, z, ms, volte = 0) {
+    const fine = Date.now() + ms;
+    Buzzer.aspetta.t = setTimeout(() => {
+      if (S.R !== R || Buzzer.aspetta?.k !== z.k) return;
+      if (Date.now() - fine > 150 && volte < 4) Buzzer.scade(R, z, 250, volte + 1);
+      else Buzzer.chiama(R, z);
+    }, ms);
   },
   sentito(R, tid) {
     const a = Buzzer.aspetta;
@@ -147,7 +157,9 @@ const Buzzer = {
     return `<ol class="bzfila ${stretta ? 'stretta' : L.length > 4 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map(
       (x, k) =>
         `<li class="${k === z.i && z.st !== 'su' ? 'ora' : ''} ${x.x ? 'no' : ''}" style="--k:${k}"><b>${k + 1}</b>${av(x.id)}<span>${N(x.id)}</span><i>${x.x ? ico('x') : ''}${k ? Buzzer.dopo(R, x) : 'primo'}</i></li>`,
-    ).join('')}${stretta && resto ? `<li><span>e altri ${resto}</span></li>` : ''}</ol>${resto && !stretta ? mid(resto === 1 ? 'E un altro' : `E altri ${resto}`, 'mu') : ''}`;
+    ).join(
+      '',
+    )}${stretta && resto ? `<li><span>e altri ${resto}</span></li>` : ''}</ol>${resto && !stretta ? mid(resto === 1 ? 'E un altro' : `E altri ${resto}`, 'mu') : ''}`;
   },
   // dove c'è una domanda da leggere: chi risponde e l'ordine, in poco spazio
   striscia: (R, testo) => {
@@ -192,7 +204,18 @@ const Buzzer = {
       k: z.k,
       lib: 1,
       my: e ? 1 : null,
-      st: !Buzzer.puo(R).includes(io) || z.st === 'fine' ? 'no' : !e ? 'su' : e.x ? 'no' : z.st === 'racc' ? 'preso' : e === ora ? 'io' : 'fila',
+      st:
+        !Buzzer.puo(R).includes(io) || z.st === 'fine'
+          ? 'no'
+          : !e
+            ? 'su'
+            : e.x
+              ? 'no'
+              : z.st === 'racc'
+                ? 'preso'
+                : e === ora
+                  ? 'io'
+                  : 'fila',
       ...(e && z.st !== 'racc' ? { n: z.L.indexOf(e) + 1, q: e === z.L[0] ? '' : Buzzer.dopo(R, e) } : {}),
       s: !e
         ? lui
