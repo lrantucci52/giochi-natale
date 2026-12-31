@@ -43,7 +43,7 @@ const dito = L => {
     const a = riga(); py.stdin.write(S(L.map(([x, y, d, p]) => [Math.round(x), Math.round(y + su), d || 0, p || 0])) + '\n'); return a;
   }));
 };
-const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 4) => dito(Array.from({ length: n }, () => [x, y, 0, 0.13]));
+const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 5) => dito(Array.from({ length: n }, () => [x, y, 0, IO ? 0 : 0.13]));
 const dove = sel => A.js(`(()=>{const r=document.querySelector(${S(sel)}).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);
 const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
 (async () => {

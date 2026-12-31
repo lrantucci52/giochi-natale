@@ -12,7 +12,7 @@ async def main():
             try:
                 ev = []
                 for x, y, dura, pausa in json.loads(riga):
-                    ev += tap_to_events(x, y, dura or 0.04)
+                    ev += tap_to_events(x, y, dura or None)
                     if pausa: ev.append(HIDDelay(duration=pausa))
                 await c.send_events(ev)
                 print('ok', flush=True)
