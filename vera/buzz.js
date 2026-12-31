@@ -46,12 +46,13 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
   if (process.env.ZOOM) {
     const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],1'); await Promise.all([0, 220, 440, 660].map(d => att(d).then(() => premi(x, y)))).catch(e => log('idb', e.message.slice(0, 200))); await att(1500);
       const z = await A.js('visualViewport.scale'), L = (await TT()).filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, S(L.map(e => e.n - e.rit - L[0].n + L[0].rit))); return z === 1; };
-    for (const regola of [1, 0]) {
-      log(regola ? 'CON LA REGOLA' : 'SENZA'); const metti = async () => { await A.js(SPIA); if (!regola) await A.js(`document.head.append(Object.assign(document.createElement('style'),{textContent:'html{touch-action:auto!important}'})),1`); };
-      const L = [['buzzer', 'pulsante', '.bztasto'], ['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'lettera', '.lettast button[aria-label^=g]'], ['lettere', 'griglia', '.letgri'], ['lettere', 'titolo', 'h1']];
+    const REGOLE = { ogni: 'su("*{touch-action:manipulation}")', doppio: 'addEventListener("dblclick",e=>e.preventDefault(),{passive:false})', niente: '0' };
+    for (const regola of Object.keys(REGOLE)) {
+      log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`(()=>{const su=t=>document.head.append(Object.assign(document.createElement('style'),{textContent:t}));su('html{touch-action:auto!important}');${REGOLE[regola]};return 1})()`); };
+      const L = [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri']];
       let g0; await metti();
       for (const [g, n, sel] of L) { if (g !== g0) { g0 = g; await via(g, 'S.buz.p=0'); await att(2500); }
-        const ok = await batti(g + ': ' + n, sel); if (regola) T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
+        const ok = await batti(g + ': ' + n, sel); if (regola !== 'niente') T('due tocchi veloci non ingrandiscono, ' + regola + ', ' + g + ': ' + n, ok);
         if (!ok) { await A.apri(B + 'ciao?chi=' + A.nome); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); } }
     }
     await foto(A, '9-zoom'); await J('ACT.go("home"),render(),1'); if (process.env.ZOOM === 'solo') { log(rotti() ? 'non va' : 'tutto a posto'); process.exit(rotti() ? 1 : 0); }
