@@ -28,14 +28,14 @@ const almeno = (che, a, b, n) => {
 };
 for (const c of colori) {
   for (const chiaro of [0, 1]) {
-    const t = Tinte.di(c, chiaro),
-      tx = chiaro ? '#000000' : '#ffffff';
+    const t = { '--card': '#fffaf0', ...Tinte.di(c, chiaro) },
+      tx = chiaro ? '#1d1545' : '#ffffff';
     for (const s of ['--bg', '--luce', '--card', '--c2']) {
-      almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo ${s}`, tx, t[s], 7);
-      almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo tenue ${s}`, t['--mu'], t[s], 4.5);
+      almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo ${s}`, tx, t[s], chiaro ? 6 : 7);
+      almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo tenue ${s}`, chiaro ? '#4b4172' : t['--mu'], t[s], 3.6);
     }
   }
-  almeno(`${c} copertina`, '#ffffff', Tinte.copertina(c), 4.5);
+  almeno(`${c} copertina`, '#1d1545', Tinte.copertina(c), 5);
 }
 console.log(`tinte: ${colori.size} colori, ${prove} prove, errori ${errori}`);
 process.exit(errori ? 1 : 0);

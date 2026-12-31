@@ -31,7 +31,7 @@ const Podio = {
   // un gradino con chi ci sta sopra: k 0, 1 o 2. Sul primo, se c’è posto, anche la coppa
   gradino: (k, L, testo) =>
     L.length
-      ? `<div class="p${k + 1}"><span class="facce n${Math.min(4, L.length)}">${L.slice(0, 3).map(av).join('')}${!k && L.length < 3 ? '<img class="coppa" src="figure/coppa.webp" alt="" width="480" height="475">' : ''}</span><span class="gradino"><span><b>${L.length > 3 ? L.length + (soloCapi() ? ' squadre' : ' persone') : NN(L)}</b>${testo}</span></span></div>`
+      ? `<div class="p${k + 1}"><span class="facce n${Math.min(4, L.length)}">${L.slice(0, 3).map(av).join('')}${!k && L.length < 3 ? '<img class="coppa" src="figure/coppa.svg" alt="" width="560" height="420">' : ''}</span><span class="gradino"><span><b>${L.length > 3 ? L.length + (soloCapi() ? ' squadre' : ' persone') : NN(L)}</b>${testo}</span></span></div>`
       : '',
   sale: () => Podio.posto > 1 && Podio.vale(),
   classe: () => (Podio.sale() || (Podio.posto === 1 && Date.now() < Podio.fino && Podio.vale()) ? `sale da${Podio.posto}` : ''),
@@ -40,7 +40,7 @@ const Podio = {
 const vincitori = (L, nota = '', titolo) => {
   const sq = !P(L[0]),
     chi = sq ? (L.length > 1 ? [] : team(L[0]).map(p => p.id)) : L;
-  return `<div class="vincitori"><img class="coppa" src="figure/coppa.webp" alt="" width="480" height="475"><div>${mid(titolo || (L.length > 1 ? 'Pareggio tra' : sq ? 'Vince la squadra' : 'Vince'), 'mu')}${big(NN(L))}${nota ? mid(nota) : ''}${chi.length && chi.length < 9 ? `<div class="facce">${chi.map(av).join('')}</div>` : ''}</div></div>`;
+  return `<div class="vincitori"><img class="coppa" src="figure/coppa.svg" alt="" width="560" height="420"><div>${mid(titolo || (L.length > 1 ? 'Pareggio tra' : sq ? 'Vince la squadra' : 'Vince'), 'mu')}${big(NN(L))}${nota ? mid(nota) : ''}${chi.length && chi.length < 9 ? `<div class="facce">${chi.map(av).join('')}</div>` : ''}</div></div>`;
 };
 // com'è andata, battuto come un timbro su un cartoncino: va 1 bene, 0 male
 const timbrata = (t, va = 1) => `<p class="timbrata ${va ? '' : 'no'}">${t}</p>`;

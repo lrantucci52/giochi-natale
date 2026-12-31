@@ -88,7 +88,7 @@ const Tavola = {
       el(
         'section',
         { class: 'tbvince' },
-        el('img', { src: 'figure/coppa.webp', alt: '', width: 480, height: 475 }),
+        el('img', { src: 'figure/coppa.svg', alt: '', width: 560, height: 420 }),
         el('p', { class: 's' }, ...Tavola.frase(t)),
         el('p', { class: 'tbt' }, ...Tavola.frase(n)),
         F.length > 1 ? Tavola.facce(F) : null,

@@ -1,79 +1,109 @@
-/* Caratteri e colori: tema scuro di base, chiaro con data-theme="light", notte di Lupus con .notte.
-   Sfondo, riquadri e scritte tenui li riscrive js/comune/tinte.js: vino fuori dai giochi, il colore del gioco dentro. Qui c’è il vino, per il primo istante. */
+/* Caratteri e colori del Cartone: contorno blu notte, colori pieni, spessore sotto. Chiaro di base, scuro con data-theme="dark", notte di Lupus con .notte.
+   Sfondo, riquadri e scritte tenui li riscrive js/comune/tinte.js: il turchese fuori dai giochi, il colore del gioco dentro. Qui c’è il turchese, per il primo istante. */
+/* i titoli e le insegne: poche parole, grandi */
+@font-face {
+  font-family: Insegna;
+  src: url(../font/insegna.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* tutto il resto. La grazia delle maiuscole di Chango non regge le frasi lunghe */
+@font-face {
+  font-family: Testi;
+  src: url(../font/testi.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* solo le scritte dentro le foto dei meme */
 @font-face {
   font-family: Inter;
   src: url(../font/inter.woff2) format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: Titoli;
-  src: url(../font/titoli.woff2) format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
 :root {
-  color-scheme: dark;
-  --bg: #5a020a;
-  --luce: #920713;
-  --card: #5f1a2f;
-  --c2: #74273d;
-  --c3: #984d60;
-  --fill: rgba(255, 255, 255, 0.14);
-  --sep: rgba(255, 255, 255, 0.14);
-  --tx: #fff;
-  --mu: #d3b9c0;
-  --ac: #ff9583;
-  --acf: #e3262e;
-  --gn: #30d158;
-  --gnf: #1f7a35;
-  --yw: #ffd60a;
-  --glass: var(--c2);
-  --gb: rgba(255, 255, 255, 0.12);
-  --r-s: 0.55rem;
-  --r-m: 0.75rem;
-  --r-l: 1rem;
-  /* il tasto che manda avanti: oro, con lo spessore delle caselle dell’oca */
-  --pri: #ffc52e;
-  --prib: #d08d00;
-  --supri: #2b1600;
-  --titoli: Titoli, Inter, "Arial Narrow", system-ui, sans-serif;
-  --font:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter,
-    "Segoe UI Variable Display", system-ui, sans-serif;
-}
-[data-theme="light"] {
   color-scheme: light;
-  --bg: #f0c8ca;
-  --luce: #fbe3e4;
-  --card: #fdf6f8;
-  --c2: #f7e3e8;
-  --c3: #e3b9c3;
-  --fill: rgba(40, 0, 15, 0.1);
-  --sep: rgba(40, 0, 15, 0.14);
-  --tx: #000;
-  --mu: #6a4550;
-  --ac: #c4000f;
-  --acf: #d70015;
-  --gn: #1f7a35;
-  --yw: #8a5a00;
+  --ink: #1d1545; /* il contorno di tutto, personaggi compresi (js/comune/personaggi.js) */
+  --bg: #11b0ab;
+  --luce: #35cfc9;
+  --card: #fffaf0;
+  --c2: #ffeccb;
+  --c3: #bfa9b8;
+  --fill: #1d154517;
+  --sep: #1d154526;
+  --tx: #1d1545;
+  --mu: #4b4172;
+  --ac: #c4141c;
+  --acf: #ff3d2e;
+  --gn: #0d7a3f;
+  --gnf: #1fae5a;
+  --yw: #8a5200;
   --glass: var(--card);
-  --gb: rgba(0, 0, 0, 0.08);
+  --gb: #1d154526;
+  --tratto: 3px; /* quanto è spesso il contorno */
+  --spesso: 5px; /* quanto sporge il fianco sotto */
+  --r-s: 0.7rem;
+  --r-m: 1rem;
+  --r-l: 1.4rem;
+  /* il tasto che manda avanti */
+  --pri: #ffc51f;
+  --prib: #e39a00;
+  --supri: #1d1545;
+  --insegna: Insegna, Testi, system-ui, sans-serif;
+  --titoli: Testi, system-ui, sans-serif;
+  --font: Testi, system-ui, sans-serif;
+  /* le scritte grandi sullo sfondo: bianche, con il contorno e lo spessore. Ombre e non -webkit-text-stroke, che sulle TV vecchie mangia la lettera */
+  --titC: #fff;
+  --titS:
+    0.055em 0 var(--ink), -0.055em 0 var(--ink), 0 -0.055em var(--ink),
+    0.04em -0.04em var(--ink), -0.04em -0.04em var(--ink),
+    0.05em 0.03em var(--ink), -0.05em 0.03em var(--ink),
+    0.05em 0.07em var(--ink), -0.05em 0.07em var(--ink),
+    0.04em 0.11em var(--ink), -0.04em 0.11em var(--ink), 0 0.13em var(--ink);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #0d0726;
+  --bg: #063f3d;
+  --luce: #0a5552;
+  --card: #0b3230;
+  --c2: #14504d;
+  --c3: #3f8480;
+  --fill: #ffffff24;
+  --sep: #ffffff2b;
+  --tx: #fff;
+  --mu: #bcd8d6;
+  --ac: #ff9583;
+  --gn: #5fe08f;
+  --yw: #ffd65c;
+  --gb: #ffffff2b;
 }
 .notte {
   color-scheme: dark;
-  --bg: #05070f;
-  --luce: transparent;
-  --card: #141a2b;
-  --c2: #1f2740;
-  --c3: #3b4563;
-  --fill: rgba(130, 145, 190, 0.24);
-  --sep: rgba(120, 135, 180, 0.3);
+  --ink: #04030f;
+  --bg: #0b0a24;
+  --luce: #14123a;
+  --card: #1c1a47;
+  --c2: #292660;
+  --c3: #4b4790;
+  --fill: rgba(150, 145, 220, 0.24);
+  --sep: rgba(150, 145, 220, 0.3);
   --tx: #fff;
-  --mu: #a9b2cc;
+  --mu: #bab6e6;
   --ac: #aebcff;
-  --acf: #4b55d6;
-  --glass: rgba(24, 30, 50, 0.82);
+  --acf: #5a55e0;
+  --glass: #1c1a47;
   --gb: rgba(255, 255, 255, 0.12);
-  --yw: #ffd60a;
+  --yw: #ffd65c;
+}
+/* sopra una carta o un pannello la scritta grande è piana: il contorno lo ha già il pannello */
+.card,
+.blocco,
+.lista,
+.copertina,
+.piano,
+dialog,
+aside {
+  --titC: var(--tx);
+  --titS: none;
 }

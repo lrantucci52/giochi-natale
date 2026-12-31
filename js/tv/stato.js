@@ -110,7 +110,7 @@ const fresh = () => ({
   lastShot: '',
   sound: true,
   vol: 80,
-  tema: 'dark',
+  tema: 'light',
   consiglio: 0, // 1 = letto il consiglio per chi usa un telefono o un tablet come schermo principale
   sera: 'n', // serata Soft ('s': niente che parli di sesso, in nessun gioco) o Normale ('n')
   capi: 0, // nei giochi dove si può: 1 = rispondono solo i capitani (js/tv/capitani.js)

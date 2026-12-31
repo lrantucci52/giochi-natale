@@ -113,11 +113,12 @@ main.c {
   align-items: center;
 }
 h1 {
-  font-family: var(--titoli);
-  font-size: 36px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  line-height: 1.04;
+  font-family: var(--insegna);
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1.16;
+  color: var(--titC);
+  text-shadow: var(--titS);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -153,55 +154,51 @@ h1 {
 .o.g {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-/* le scelte hanno spessore come i tasti; quella toccata è una carta chiara */
+/* le scelte sono tasti veri: contorno, spessore, e scendono quando si toccano. Quella presa diventa gialla */
 .o button:not(.btn) {
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--card);
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow:
-    inset 0 -4px 0 #00000030,
-    0 3px 8px #0000001f;
-  padding: 12px 14px 16px;
-  min-height: 56px;
-  font-weight: 600;
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 var(--spesso) 0 var(--ink);
+  padding: 12px 16px;
+  margin-bottom: var(--spesso);
+  min-height: 58px;
+  font-weight: 700;
   text-align: left;
   line-height: 1.25;
   overflow-wrap: anywhere;
-  transition: transform 0.12s;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
 }
-.o button:not(.btn):active {
-  transform: scale(0.98);
+.o button:not(.btn):active,
+.o button[aria-pressed="true"]:not(.btn) {
+  transform: translateY(var(--spesso));
+  box-shadow: inset 0 0 0 var(--tratto) var(--ink);
 }
 .o .av {
-  font-size: 14px;
+  font-size: 16px;
 }
 .o button[aria-pressed="true"] {
-  background: var(--tx);
-  color: var(--bg);
-}
-[data-theme="light"] .o button:not(.btn) {
-  box-shadow:
-    inset 0 -4px 0 #00000014,
-    0 3px 8px #0000001a;
+  background: var(--pri);
+  color: var(--supri);
 }
 .o.x button {
   min-height: 132px;
   justify-content: center;
   text-align: center;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #fff;
-  background: #0a6fdc;
+  font-family: var(--insegna);
+  font-size: 23px;
+  font-weight: 400;
+  color: #1d1545;
+  background: #4db8ff;
 }
 .o.x button:last-child {
-  background: #d3303a;
-}
-.o.x button[aria-pressed="true"] {
-  outline: 4px solid var(--tx);
-  outline-offset: 3px;
+  background: #ff7a66;
 }
 .o.x.f button[aria-pressed="false"] {
   opacity: 0.45;
@@ -209,6 +206,9 @@ h1 {
 .seg2 {
   background: var(--card);
   border-radius: var(--r-l);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 var(--spesso) 0 var(--ink);
   padding: 26px 20px;
   min-height: 210px;
   display: grid;
@@ -226,12 +226,12 @@ h1 {
 .pescata {
   width: 100%;
   padding: 26px 18px 32px;
-  border-radius: 18px;
-  background: #fffdf9;
+  border-radius: 20px;
+  background: #fffaf0;
   box-shadow:
-    inset 0 -7px 0 #ddd2c4,
-    0 14px 28px #0000004d;
-  color: #17130d;
+    inset 0 0 0 var(--tratto) #1d1545,
+    0 7px 0 #1d1545;
+  color: #1d1545;
   text-align: center;
 }
 .pescata.conno {
@@ -240,22 +240,22 @@ h1 {
 }
 .conno .parola {
   padding: 16px 16px 18px;
-  background: var(--g);
-  color: #fff;
-  font-size: 34px;
+  background: var(--cop, var(--g));
+  font-size: 28px;
 }
 .parola {
-  font-family: var(--titoli);
-  font-size: 44px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-family: var(--insegna);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.14;
   overflow-wrap: anywhere;
 }
 .n {
-  font-size: 96px;
-  font-weight: 700;
-  letter-spacing: -0.05em;
+  font-family: var(--insegna);
+  font-size: 84px;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: var(--titS);
   line-height: 1;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -267,6 +267,7 @@ h1 {
 }
 .lista {
   background: var(--card);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
   border-radius: var(--r-m);
   overflow: hidden;
 }
@@ -315,8 +316,9 @@ h1 {
   padding: 10px 18px;
   border-radius: var(--r-m);
   background: var(--card);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
   color: var(--mu);
-  font-weight: 500;
+  font-weight: 600;
 }
 .posto b {
   color: var(--tx);
@@ -355,15 +357,16 @@ main.c > .reaz:last-child {
   top: max(16px, env(safe-area-inset-top));
   padding: 6px 16px;
   border-radius: 99px;
-  background: var(--gnf);
-  color: #fff;
+  background: #5fdc7f;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+  color: #1d1545;
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 800;
   z-index: 3;
   animation: su 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .presi.meno {
-  background: var(--acf);
+  background: #ff7a66;
 }
 .o.fitte {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -391,6 +394,42 @@ main.c > .reaz:last-child {
 .edav {
   width: 100%;
 }
+/* il proprio personaggio in piedi sulla collina */
+.palcoav {
+  position: relative;
+  width: 100%;
+  height: 268px;
+  margin-bottom: 6px;
+}
+.palcoav .fig {
+  left: 50%;
+  width: 196px;
+  margin-left: -98px;
+}
+.palcoav .collina {
+  position: absolute;
+  right: 4%;
+  bottom: 2px;
+  left: 4%;
+  height: 46px;
+  border-radius: 50%;
+  background: #8fd12f;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 7px 0 #b4ea58;
+}
+.palcoav.basso {
+  height: 156px;
+}
+.palcoav.basso .fig {
+  width: 116px;
+  margin-left: -58px;
+}
+.palcoav.basso .collina {
+  right: 22%;
+  left: 22%;
+  height: 30px;
+}
 .sqd {
   border-left: 8px solid var(--h);
 }
@@ -406,9 +445,8 @@ main.c > .reaz:last-child {
 .sqd[aria-pressed="true"] {
   background: var(--h) !important;
 }
-.sqd[aria-pressed="true"] b,
 .sqd[aria-pressed="true"] small {
-  color: #fff;
+  color: inherit;
 }
 .spunto {
   font-size: 22px;
@@ -417,22 +455,22 @@ main.c > .reaz:last-child {
   line-height: 1.2;
 }
 .parola.lunga {
-  font-size: 28px;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
+  font-size: 23px;
+  line-height: 1.25;
 }
 .btn.grande {
   min-height: 190px;
-  border-radius: var(--r-l);
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  border-radius: 28px;
+  font-family: var(--insegna);
+  font-size: 27px;
+  font-weight: 400;
 }
 .riga2 {
   display: flex;
   align-items: center;
   gap: 14px;
   background: var(--card);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
   border-radius: var(--r-m);
   padding: 12px 14px;
   cursor: pointer;
@@ -496,6 +534,7 @@ main.c > .reaz:last-child {
 }
 .btn.lieve {
   background: none;
+  box-shadow: none;
   color: var(--mu);
 }
 /* personaggi abbassati */

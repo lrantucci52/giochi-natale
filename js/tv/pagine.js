@@ -11,7 +11,7 @@ const addForm = () =>
   `<form class="add" id="add"><input type="text" id="nome" placeholder="${S.net ? 'Nome di chi non ha il telefono' : 'Aggiungi un nome'}" maxlength="16" autocomplete="off" value="${esc(nuovoN.t)}" aria-label="Nome della persona"><label class="spunta"><input type="checkbox" id="beveN" ${nuovoN.b ? 'checked' : ''}>Mini sorpresa alcolica</label><button class="btn" aria-label="Aggiungi">${ico('plus')}</button></form>`;
 // i cappelli, provati sull'immagine scelta
 const cappelliView = av =>
-  `<div class="cappelli" role="group" aria-label="Cappello"><button data-a="avH" data-v="" aria-pressed="${av[2] == null}" aria-label="Senza cappello">${ico('ban')}</button>${Avatar.CAPPELLI.map((x, h) => `<button data-a="avH" data-v="${h}" aria-pressed="${av[2] === h}" aria-label="Cappello: ${x[0]}"><img src="avatar/${x[1]}.webp" alt=""></button>`).join('')}</div>`;
+  `<div class="cappelli" role="group" aria-label="Cappello"><button data-a="avH" data-v="" aria-pressed="${av[2] == null}" aria-label="Senza cappello">${ico('ban')}</button>${Avatar.CAPPELLI.map((x, h) => `<button data-a="avH" data-v="${h}" aria-pressed="${av[2] === h}" aria-label="Cappello: ${x[0]}">${Avatar.cappello(h)}</button>`).join('')}</div>`;
 const edView = p =>
   `<div class="head"><h2>${esc(p.name)}</h2><button class="tondo" data-a="avE" data-v="${p.id}" aria-label="Torna alle persone">${ico('x')}</button></div><div class="edav" style="margin-top:1rem"><span class="av foto max">${Avatar.svg(p.av)}</span>
   <div class="tinte" role="group" aria-label="Colore">${Avatar.SFONDI.map((c, i) => `<button style="--h:${c}" data-a="avC" data-v="${i}" aria-pressed="${p.av[1] === i}" aria-label="${Avatar.COLORI[i]}"></button>`).join('')}</div>
@@ -19,13 +19,13 @@ const edView = p =>
   <div class="voci">${Avatar.GRUPPI.map((x, i) => `<button data-a="avT" data-v="${i}" aria-pressed="${avTab === i}">${x[0]}</button>`).join('')}</div>
   <div class="pezzi">${Avatar.GRUPPI[avTab][1]
     .map((nome, k) => {
-      const i = avTab * 24 + k;
+      const i = avTab * Avatar.QUANTI + k;
       return `<button data-a="avS" data-v="${i}" aria-pressed="${p.av[0] === i}" aria-label="${nome}">${Avatar.svg([i, p.av[1]])}</button>`;
     })
     .join('')}</div>${btn('avE', 'Fatto', 'pri', p.id)}</div>`;
 const TIT = {
-  entra: 'Giochi di Natale',
-  home: 'Giochi di Natale',
+  entra: NOME,
+  home: NOME,
   teams: 'Squadre',
   score: 'Classifica',
   santa: 'Secret Santa',
@@ -108,17 +108,13 @@ Object.assign(VIEW, {
   entra: () => {
     const n = presenti().length;
     if (primaVolta())
-      return `<div class="primascena" aria-hidden="true"></div>${tvVecchia()}<div class="stage"><div class="benvenuto">${big('Giochi di Natale')}${
+      return `${Folla.banda()}${tvVecchia()}<div class="stage"><div class="benvenuto">${insegna(NOME)}${
         PICCOLO.matches && !S.consiglio && !SOLO
           ? sceltaTv()
           : `${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${btn('go', 'Dai un’occhiata', '', 'home')}${guidaTasto('come', 'Come funziona')}${PICCOLO.matches ? btn('riscegli', 'Indietro', 'sm') : btn('senzaTv', 'Senza TV', 'sm')}</div>`
       }</div></div>`;
     return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
-    <div class="row many" style="max-width:80rem">${presenti()
-      .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))
-      .join(
-        '',
-      )}</div>${n > 1 ? `<div class="lista serata"><div><span class="g">Sfida segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div></div>` : ''}${
+    ${Folla.gente(presenti(), p => (p.tel ? ico('smartphone') : ''))}${n > 1 ? `<div class="lista serata"><div><span class="g">Sfida segreta<small>${MIS_INFO}</small></span>${sw('misO', S.mis.on, 'Sfida segreta')}</div></div>` : ''}${
       n > 1
         ? btn('go', `Siamo in ${n}, andiamo ai giochi`, 'pri', 'home')
         : `${mid(n ? 'Ne manca almeno uno: si gioca da due in su' : 'Si gioca da due persone in su', 'mu')}${btn('go', 'Dai solo un’occhiata ai giochi', 'sm', 'home')}`

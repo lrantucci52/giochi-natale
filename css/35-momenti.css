@@ -323,24 +323,6 @@
     opacity: 0;
   }
 }
-/* il faro sul vincitore */
-.podio .p1::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 38%;
-  width: calc(var(--l) * 2.6);
-  height: calc(var(--l) * 2.2);
-  margin-left: calc(var(--l) * -1.3);
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 58%,
-    #ffe9a0b3,
-    #ffd45c4d 42%,
-    #ffd45c00 100%
-  );
-  z-index: -1;
-  pointer-events: none;
-}
 /* la carta lucida di chi vince */
 .festa {
   position: fixed;
@@ -363,11 +345,13 @@
   inset: 0;
   z-index: -1;
   border-radius: var(--r-l);
-  background: var(--cop);
-  box-shadow: inset 0 -0.6rem 0 var(--bordo);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--spesso) * 1.3) 0 var(--ink);
   transform-origin: 0 0;
 }
-/* l'inizio di un gioco: buio, si accende il faro, il suo oggetto cade sul palco */
+/* l'inizio di un gioco: i raggi del suo colore, la sua scena che cade, l'insegna */
 .sipario {
   position: fixed;
   inset: 0;
@@ -378,46 +362,39 @@
   gap: 1vh;
   padding: 7vh 4vw 9vh;
   overflow: hidden;
-  background: var(--bordo);
-  color: #fff;
+  background: var(--cop);
   pointer-events: none;
 }
 .sipario > * {
   position: relative;
 }
-.sipario .faro {
+/* più larghi dello schermo: girano piano intorno alla scena */
+.sipario .raggi {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 46vh 9vh at 50% 66%, #ffffff40, #fff0 100%),
-    radial-gradient(
-      ellipse 95vh 78vh at 50% 46%,
-      #ffffff47,
-      #ffffff14 45%,
-      #fff0 100%
-    ),
-    radial-gradient(ellipse 130vh 100vh at 50% 48%, var(--cop) 30%, #0000 100%);
-}
-.sipario .ombra {
-  position: absolute;
+  top: 44%;
   left: 50%;
-  top: 60vh;
-  width: 62vh;
-  height: 11vh;
-  margin-left: -31vh;
-  background: radial-gradient(ellipse 50% 50%, #0000006b, #0000 100%);
+  width: 240vmax;
+  height: 240vmax;
+  margin: -120vmax 0 0 -120vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    var(--cop1) 0 9deg,
+    var(--cop) 9.1deg 17.9deg,
+    var(--cop1) 18deg
+  );
 }
 .sipario img {
   align-self: end;
-  width: min(84vh, 92vw);
+  width: min(88vh, 92vw);
   height: auto;
-  transform-origin: 50% 90%;
+  transform-origin: 50% 96%;
 }
 .sipario b {
-  font-family: var(--titoli);
-  font-weight: 800;
-  font-size: min(15vh, 11vw);
-  letter-spacing: -0.015em;
-  line-height: 0.95;
+  color: #fff;
+  font-family: var(--insegna);
+  font-weight: 400;
+  font-size: min(12.5vh, 9.4vw);
+  line-height: 1.1;
   text-align: center;
+  text-shadow: var(--titS);
 }

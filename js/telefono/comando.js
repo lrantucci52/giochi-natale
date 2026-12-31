@@ -17,7 +17,7 @@ const comando = (s, [k, a, v]) => {
 };
 // di un gioco si vede la figura, delle altre pagine l'icona sul suo colore
 const icona = ([n, c, g]) => {
-  if (g) return el('img', { class: 'disegno', src: `figure/${g}.webp`, alt: '', width: 560, height: 420, decoding: 'async' });
+  if (g) return el('img', { class: 'disegno', src: `figure/${g}.svg`, alt: '', width: 560, height: 420, decoding: 'async' });
   const e = el('span', { class: 'icona', style: `--g:${c}` });
   e.innerHTML = ico(n);
   return e;
@@ -44,7 +44,7 @@ const tastoCm = (s, x, fa = () => comando(s, x)) => {
     {
       class: `k k${k} ${cmOra === a + '|' + v ? 'ora' : ''}`,
       'aria-pressed': 'swc'.includes(k) || (k === 'z' && !s.g) ? String(!!on) : false,
-      style: ic?.[2] ? `--g:${Tinte.copertina(ic[1])};--bordo:${Tinte.bordo(ic[1])}` : false,
+      style: ic?.[2] ? `--g:${ic[1]};--cop:${Tinte.copertina(ic[1])};--cop1:${Tinte.raggio(ic[1])}` : false,
       on: { click: fa },
     },
     ic ? icona(ic) : null,

@@ -211,6 +211,7 @@ const Tel = {
       gioca = R ? latoId(p) : id; // con «Solo i capitani» è la squadra, e false per chi non deve rispondere
     if (m.t === 'av') {
       if (Avatar.ok(m.v)) p.av = m.v;
+      else if (m.v === 'caso') p.av = avLibero(); // uno che non ha ancora nessuno
       return;
     }
     if (m.t === 'squadra') {

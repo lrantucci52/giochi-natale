@@ -5,14 +5,12 @@
   width: min(calc(100% - 1.6rem), 40rem);
   z-index: 4;
   background: var(--c2);
+  border: var(--tratto) solid var(--ink);
   border-radius: var(--r-l);
   padding: 1.4rem;
   overflow: auto;
-  box-shadow: 0 1rem 4rem #0007;
+  box-shadow: 0 var(--spesso) 0 var(--ink);
   animation: sd 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-[data-theme="light"] #side {
-  background: #f2f2f7;
 }
 #side .lista {
   background: var(--card);
@@ -83,6 +81,8 @@
 #side .pers input {
   width: 100%;
   background: none;
+  border-color: transparent;
+  color: inherit;
   padding: 0.2rem 0.3rem;
   font-weight: 600;
   min-height: 36px;
@@ -95,8 +95,16 @@
   position: fixed;
   inset: 0;
   z-index: 6;
-  background: #c8102e;
-  color: #fff;
+  --shA: #ff6a4d;
+  --shB: #ff8566;
+  background: repeating-conic-gradient(
+    from 5deg at 50% 44%,
+    var(--shB) 0 9deg,
+    var(--shA) 9.12deg 17.88deg,
+    var(--shB) 18deg
+  );
+  color: #1d1545;
+  --ink: #1d1545;
   display: flex;
   overflow: auto;
   padding: 1rem max(3vw, 16px);
@@ -105,32 +113,25 @@
   margin: auto;
 }
 #shot .btn {
-  background: #fff;
-  color: #8f0b20;
+  background: #fffaf0;
+  color: #1d1545;
 }
 #shot .btn.due2 {
-  background: #ffffff30;
-  color: #fff;
+  background: #ffffff70;
 }
 #shot svg.b {
   width: min(24vh, 40vw);
 }
 #shot.mis {
-  background: #26154a;
-}
-#shot.mis .btn {
-  color: #26154a;
-}
-#shot.mis .btn.due2 {
-  color: #fff;
+  --shA: #a383f8;
+  --shB: #b69cff;
 }
 #shot.mis .stage > svg {
   width: 5rem;
   height: 5rem;
 }
 #shot.mis .chip {
-  background: #ffffff22;
-  color: #fff;
+  background: #fffaf0;
 }
 .lista.serata {
   width: min(100%, 46rem);
@@ -142,18 +143,18 @@
   top: 1.2rem;
   transform: translateX(-50%);
   z-index: 7;
-  background: var(--glass);
-  border: 1px solid var(--gb);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
-  font-weight: 600;
+  background: var(--pri);
+  color: var(--supri);
+  font-weight: 700;
   font-size: 1.15rem;
   padding: 0.7rem 1.5rem;
   border-radius: 99px;
   width: max-content;
   max-width: 92vw;
   line-height: 1.25;
-  box-shadow: 0 0.5rem 2rem #0004;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + var(--spesso)) 0 var(--ink);
   text-align: center;
 }
 /* con un pannello aperto l’avviso sta a fianco, non sopra il suo titolo */
@@ -165,9 +166,9 @@ body:has(#side:not([hidden])) #msg {
   display: none;
 }
 #regole {
-  border: 0;
+  border: var(--tratto) solid var(--ink);
   border-radius: var(--r-l);
-  background: var(--c2);
+  background: var(--card);
   color: var(--tx);
   padding: 1.8rem 2rem;
   width: min(92vw, 46rem);
@@ -209,7 +210,7 @@ body:has(#side:not([hidden])) #msg {
   color: inherit;
 }
 #regole::backdrop {
-  background: #0009;
+  background: #1d1545b3;
 }
 /* «Mettilo sulla TV» */
 #regole .modi {

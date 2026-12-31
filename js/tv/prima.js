@@ -134,7 +134,7 @@ const primaView = R => {
     qrQui = S.net && !anyTel() && (senzaTel || o.telefoni),
     capitani = capiVa(R.g),
     sq = (o.sqPuo || capitani) && pronte();
-  return `<div class="prima" style="--g:${o.c};--cop:${Tinte.copertina(o.c)};--bordo:${Tinte.bordo(o.c)}"><div class="copertina">${o.testata?.() || figura(R.g)}<h2>Come si gioca</h2><ol>${o.how
+  return `<div class="prima" style="--g:${o.c};--cop:${Tinte.copertina(o.c)}"><div class="copertina">${o.testata?.() || figura(R.g)}<h2>Come si gioca</h2><ol>${o.how
     .slice(0, 3)
     .map(x => `<li>${conTempo(R.g, x)}</li>`)
     .join(
