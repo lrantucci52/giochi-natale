@@ -5,17 +5,17 @@ const FOTO = {
   ruotone: async () => {
     const W = 1200,
       tela = () =>
-        Object.assign(document.createElement("canvas"), {
+        Object.assign(document.createElement('canvas'), {
           width: W,
           height: W,
         }),
       [sopra, disco, foglio] = [tela(), tela(), tela()],
-      x = foglio.getContext("2d"),
+      x = foglio.getContext('2d'),
       I = await Ruotone.carica(),
       d = W * 0.12;
-    await document.fonts.load("800 40px Inter");
+    await document.fonts.load('800 40px Inter');
     Palco.cornice(sopra, W);
-    sopra.getContext("2d").drawImage(I.stella, -d / 2, -d / 2, d, d);
+    sopra.getContext('2d').drawImage(I.stella, -d / 2, -d / 2, d, d);
     await Ruotone.disegna(disco, W * 0.9);
     x.translate(W / 2, W / 2);
     x.rotate(0.1);
@@ -27,16 +27,16 @@ const FOTO = {
       const a = (i * Math.PI) / 12,
         q = [Math.sin(a) * W * 0.473, -Math.cos(a) * W * 0.473],
         g = x.createRadialGradient(...q, 0, ...q, W * 0.02);
-      g.addColorStop(0, "#fff");
-      g.addColorStop(0.35, "#ffe9a0");
-      g.addColorStop(1, "#ffd76a00");
+      g.addColorStop(0, '#fff');
+      g.addColorStop(0.35, '#ffe9a0');
+      g.addColorStop(1, '#ffd76a00');
       x.fillStyle = g;
       x.fillRect(q[0] - W * 0.02, q[1] - W * 0.02, W * 0.04, W * 0.04);
     }
     return foglio.toDataURL();
   },
   cavalli: async () => {
-    const t = document.createElement("canvas"),
+    const t = document.createElement('canvas'),
       s = (document.body.append(t), Scena(t)),
       F = ippoForme(s),
       luce = IPPO_LUCE.giorno,
@@ -78,11 +78,11 @@ const FOTO = {
     return t.toDataURL();
   },
   calcio: async () => {
-    const t = document.createElement("canvas"),
+    const t = document.createElement('canvas'),
       s = (document.body.append(t), Scena(t)),
       F = stForme(s),
       ossa = new Float32Array(16 * OSSA),
-      maglia = "#e8483f",
+      maglia = '#e8483f',
       m = Mat.da(Mat.giro([0, 1, 0], -0.55), [0, 0, 0]),
       luce = IPPO_LUCE.giorno;
     [t.width, t.height] = [1200, 1200];
@@ -101,11 +101,7 @@ const FOTO = {
         },
         {
           f: F.palla,
-          m: Mat.da(
-            Mat.giro([0, 0, 1], 0.6),
-            [0.52, 0.26, 0.42],
-            [1.35, 1.35, 1.35],
-          ),
+          m: Mat.da(Mat.giro([0, 0, 1], 0.6), [0.52, 0.26, 0.42], [1.35, 1.35, 1.35]),
           c: [1, 1, 1],
         },
       ],
@@ -125,33 +121,18 @@ const FOTO = {
   },
   // questa è fatta di forme e fogli di stile: resta sola nella pagina e si fotografa
   ruota: () => {
-    const L = [
-      "Marco",
-      "Giulia",
-      "Ale",
-      "Sara",
-      "Luca",
-      "Fede",
-      "Teo",
-      "Vale",
-    ].map((t, _, a) => ({ t, q: 1 / a.length }));
+    const L = ['Marco', 'Giulia', 'Ale', 'Sara', 'Luca', 'Fede', 'Teo', 'Vale'].map((t, _, a) => ({ t, q: 1 / a.length }));
     document.body.innerHTML = `<style>html,body{background:none!important}body::before,body::after{display:none!important}</style><div class="disco" id="foto" style="position:fixed;left:0;top:0;width:700px;height:700px;max-width:none"><svg viewBox="-100 -100 200 200" id="disco" style="transform:rotate(-14deg)">${giraDisegno(L)}</svg>${GIRA_FERMO}</div>`;
   },
 };
 module.exports = async (b, nome) => {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   await p.goto(CASA);
-  await p.waitForFunction(
-    () => typeof giraDisegno === "function" && typeof ippoForme === "function",
-  );
+  await p.waitForFunction(() => typeof giraDisegno === 'function' && typeof ippoForme === 'function');
   let dati = await p.evaluate(FOTO[nome]);
   if (!dati) {
     await p.waitForTimeout(300);
-    dati =
-      "data:image/png;base64," +
-      (await p.locator("#foto").screenshot({ omitBackground: true })).toString(
-        "base64",
-      );
+    dati = 'data:image/png;base64,' + (await p.locator('#foto').screenshot({ omitBackground: true })).toString('base64');
   }
   await p.close();
   return dati;

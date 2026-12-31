@@ -292,8 +292,9 @@
   width: 100%;
 }
 .halves > div {
-  border-radius: var(--r-l);
-  padding: 2.8rem 1.6rem;
+  border-radius: 1.3rem;
+  padding: 3.4rem 2rem 3.8rem;
+  box-shadow: inset 0 -0.6rem 0 #0000003d;
   color: #fff;
   display: grid;
   gap: 1rem;
@@ -464,17 +465,17 @@
 .mano .av {
   font-size: 3.6rem;
 }
-.miccia .i {
-  width: 11rem;
-  height: 11rem;
-  color: var(--ac);
-  stroke-width: 1.5;
+.miccia .disegno {
+  display: block;
+  width: auto;
+  height: min(15rem, 27vh);
+  margin: -1rem 0;
 }
-.tic .miccia .i,
+.tic .miccia .disegno,
 .tic .mano .av {
   transform: scale(1.07) rotate(-3deg);
 }
-.miccia .i,
+.miccia .disegno,
 .mano .av {
   transition: transform 0.09s;
 }
@@ -2203,11 +2204,12 @@ dialog .carta {
   font-size: 3rem;
 }
 /* la domanda e la persona di cui si parla */
-.testanome {
-  display: grid;
-  justify-items: center;
-  gap: 0.6rem;
+/* la domanda su qualcuno: la sua faccia sta a cavallo del bordo della carta */
+.card.testanome {
+  margin-top: 3rem;
+  padding-top: 0;
 }
 .testanome .av {
-  font-size: 2rem;
+  margin-top: -2.6rem;
+  font-size: 2.6rem;
 }

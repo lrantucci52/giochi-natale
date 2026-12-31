@@ -188,7 +188,7 @@ const bomVedi = {
     `${card(bomTesto(R).t, R.l ? '' : info(R), R.modo === 'tel' ? 'l' : '')}${
       R.modo === 'tel'
         ? `${mid(R.torna ? 'Non valeva: ne dice un’altra' : 'Tocca a', 'mu')}<div class="mano viva">${av(R.ha)}<p class="big">${N(R.ha)}</p></div>${row(btn('bombaP', 'Detta! Passa', '', R.mosse), bomCorreggi(R), altro(btn('bombaC', 'Cambia tema', 'sm')))}`
-        : `<div class="miccia">${ico('bomb')}</div>${mid('Dilla e passa il mandarino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
+        : `<div class="miccia">${figura('miccia')}</div>${mid('Dilla e passa il mandarino')}${row(altro(btn('bombaC', 'Cambia tema', 'sm')))}`
     }${bomRosa(R)}`,
   2: R => `<p class="big boom">BOOM!</p>${mid('Chi ha il mandarino in mano?')}${pick(bomIn(R).map(P), 'bomba')}`,
   3: R => {

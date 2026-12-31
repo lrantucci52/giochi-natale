@@ -236,10 +236,39 @@ h3 {
   gap: 0.8rem;
   justify-items: center;
 }
-/* una domanda o una frase: grande, senza riquadro. I riquadri servono solo a raggruppare */
+/* una domanda o una frase: la carta pescata dalla scatola, bianca in tutti i temi, con sotto un’altra del colore del gioco */
 .card.frase {
+  --tx: #1a1210;
+  --mu: #6a5b55;
+  --fill: #1a12100f;
+  --card: #f3ede6;
+  --c2: #ece4db;
+  --c3: #cfc3b8;
+  position: relative;
+  z-index: 0;
+  max-width: min(100%, 68rem);
+  margin: 0.8rem 0 1rem;
+  padding: 2.7rem 3.8rem 3.2rem;
   background: none;
-  padding: 0.4rem 1rem;
+  color: var(--tx);
+}
+.card.frase::before,
+.card.frase::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 1.3rem;
+  background: #fffdf9;
+  box-shadow: inset 0 -0.55rem 0 #e6dccf;
+}
+.card.frase::before {
+  background: var(--g);
+  box-shadow: inset 0 -0.55rem 0 #0000003d;
+  transform: rotate(-1.1deg);
 }
 .chip {
   display: inline-flex;
