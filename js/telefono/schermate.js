@@ -454,6 +454,21 @@ const V = {
       s.ruoli ? ruoliView(s.ruoli) : null,
       s.re ? reazioni() : null,
       s.cm ? comandi(s) : null,
+      mia && !s.cm && !s.rientra && !s.ann && !s.b?.length
+        ? el(
+            'button',
+            {
+              class: 'btn rifai',
+              on: {
+                click: () => {
+                  modifica = 'avatar';
+                  disegna();
+                },
+              },
+            },
+            'Cambia faccia',
+          )
+        : null,
     ];
   },
   scegli: s => {
