@@ -31,6 +31,9 @@ const accordo = async ({ p, tel, cod, k, note }) => {
           return t;
         };
         if (S.R?.g === 'sintonia') Lancetta.lascia(Lancetta.chi); // chi la muove in questo istante non si salva
+        // il punteggio delle freccette scorre: con l'orologio fermo resterebbe a metà strada
+        if (S.R?.g === 'frecce' && document.querySelector('#app .frenum'))
+          document.querySelector('#app .frenum').textContent = Pedana.punti;
         const per = {};
         for (const t in S.phones) if (P(S.phones[t].pid)) per[P(S.phones[t].pid).name] = JSON.stringify(Tel.schermo(t));
         const R = { ...S.R };

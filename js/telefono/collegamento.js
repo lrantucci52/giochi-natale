@@ -150,7 +150,22 @@ const riprendi = () =>
   setTimeout(() => {
     if (rimandato && !premuto && !dito && (rimandato > 1 || !scrive())) disegna();
   }, 80);
-addEventListener('pointerdown', () => (dito = true), true);
+let toccato = null; // dove si è appoggiato il dito
+addEventListener(
+  'pointerdown',
+  e => {
+    dito = true;
+    toccato = e.target;
+  },
+  true,
+);
+// se il pezzo toccato sparisce sotto al dito («Chi sono io?» che si copre), il telefono può non dire che il dito si è alzato:
+// senza questo la pagina resterebbe ferma fino al tocco dopo
+setInterval(() => {
+  if (!dito || toccato?.isConnected) return;
+  dito = false;
+  riprendi();
+}, 1000);
 for (const x of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'])
   addEventListener(
     x,

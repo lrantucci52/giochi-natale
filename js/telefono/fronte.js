@@ -117,7 +117,10 @@ const Fronte = {
       if (s && !F.forza && !(F.dritto(1) && F.girato())) return F.fase('via');
       const n = Math.ceil((F.durata() - t) / 1000),
         e = F.e.querySelector('.fronum');
-      if (n < 1) return F.fase('su');
+      if (n < 1) {
+        F.provato = s && !F.forza ? 1 : 0; // fin qui il sensore ha detto giusto: se si abbassa appena esce il nome, si copre lo stesso
+        return F.fase('su');
+      }
       if (e && e.textContent !== String(n)) {
         e.textContent = n;
         vibra(20);

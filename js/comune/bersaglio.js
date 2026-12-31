@@ -78,26 +78,6 @@ const Bersaglio = (() => {
     return (fatte[k] = best);
   };
 
-  /* il gesto sul telefono: dove finisce rispetto al mirino. dx, dy in punti dello schermo (dy negativo in su), v in punti al millesimo.
-     Storto va di lato; troppo forte va in alto, troppo piano in basso; nel mezzo c'è un margine che non sposta niente */
-  const LIVELLI = {
-    facile: { lato: 0.8, alto: 14, margine: 0.35, trema: 0, scorre: 2900, caso: 7 },
-    normale: { lato: 1.5, alto: 25, margine: 0.2, trema: 2.6, scorre: 2200, caso: 12 },
-    difficile: { lato: 2.5, alto: 40, margine: 0.1, trema: 6, scorre: 1600, caso: 19 },
-  };
-  const lancio = (dx, dy, v, livello) => {
-    const L = LIVELLI[livello],
-      gradi = Math.atan2(dx, -dy) * GRADI,
-      e = Math.max(-1.3, Math.min(1.3, Math.log(v / 1.6))),
-      forza = Math.sign(e) * Math.max(0, Math.abs(e) - L.margine);
-    return { x: gradi * L.lato, y: forza * L.alto, gradi, forza };
-  };
-  // la mano che trema un poco: un movimento lento, che si vede sul mirino
-  const trema = (t, livello) => {
-    const k = LIVELLI[livello].trema;
-    return [k * (Math.sin(t / 610) + 0.55 * Math.sin(t / 287 + 1)), k * (Math.cos(t / 733) + 0.55 * Math.sin(t / 341 + 2))];
-  };
-
   /* disegno */
   const NERO = '#17150f',
     CREMA = '#ecdcb4',
@@ -253,6 +233,7 @@ const Bersaglio = (() => {
     return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
   };
   const freccia = (c, { punta, coda, rulla = 0.6, col = '#e3262e' }, vista) => {
+    if (col === '#7a6a58') col = '#a8551c'; // il marrone degli avatar, più acceso: sul bersaglio si perdeva
     const su = Math.abs(coda[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0],
       u = unita(croce(su, coda)),
       v = croce(coda, u),
@@ -368,7 +349,6 @@ const Bersaglio = (() => {
   return {
     NUMERI,
     RAGGI,
-    LIVELLI,
     dove,
     vale,
     posa,
@@ -376,8 +356,6 @@ const Bersaglio = (() => {
     nome,
     mira,
     chiudi,
-    lancio,
-    trema,
     dipingi,
     accendi,
     freccia,
