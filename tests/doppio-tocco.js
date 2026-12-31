@@ -40,9 +40,9 @@ const T = (n, c, x = '') => {
           await att(450);
           return p.evaluate(() => ev.splice(0).join());
         };
-      return { tocca, dopo };
+      return { tocca, dopo, spegni: si => p.evaluate(si => void (document.querySelector('#a').disabled = si), si) };
     };
-  const { tocca, dopo } = await apri(true);
+  const { tocca, dopo, spegni } = await apri(true);
   await tocca(90, 70);
   let x = await dopo();
   T('un tocco solo resta com’è', x === 'libero,click a 1', x);
@@ -57,6 +57,11 @@ const T = (n, c, x = '') => {
   await tocca(290, 70);
   x = await dopo();
   T('due tasti diversi: niente da fermare, due click', x === 'libero,click a 1,libero,click b 1', x);
+  await spegni(true);
+  await tocca(90, 70);
+  x = await dopo();
+  T('un tasto spento: Safari non lo vede già dal primo tocco, e non preme niente', x === 'fermato', x);
+  await spegni(false);
   await tocca(90, 230);
   await tocca(90, 230);
   x = await dopo();
