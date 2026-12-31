@@ -192,7 +192,6 @@ node tests/tressette.js                      Tressette: ogni regola e variante, 
 node tests/schedina.js                        Schedina: quote e risultati contro conti rifatti a parte, giornate intere, telefono, punti, misure
 node tests/reazioni.js                       reazioni dai telefoni e podio: chi può mandarle, quante, niente vincitore in anticipo sul telefono, misure
 node tests/binari.js                          Binario morto: carte, regole rifatte a parte da 3 a 30 persone, proposte e note, telefono in prestito, chi se ne va, misure, proposte nei quiz (node tests/binari.js carte,regole solo quelle)
-node tests/figura-binari.js                   rifà figure/binari.webp con i disegni del gioco
 node tests/buzzer.js                          il buzzer: ordine giusto con reti lente e orologi sbagliati, coda, pausa, dito tenuto giù, senza TV, e ogni gioco che lo usa (node tests/buzzer.js ordine,solo per una parte)
 node tests/ovvia.js                           La più ovvia: sfida, errori, furto, punti doppi e tripli, finale, chi presenta, soft (FOTO_OVV=1 salva le foto)
 node tests/russa.js                           Roulette russa: 3000 partite rifatte a parte, il rischio vero contro quello scritto, telefoni, misure (SOLO=conti,telefoni)

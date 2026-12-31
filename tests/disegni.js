@@ -214,6 +214,9 @@ const cavalloCorsa = (col, n, x, y, s) =>
   });
 const nota = (x, y, c) =>
   m(x, y, 1, 0, riga('M10 20L10 -34L40 -42L40 12', 9, I) + tondo(0, 22, 12, c, 6) + tondo(30, 14, 12, c, 6));
+// i pezzi di Binario morto sono quelli del gioco
+const del = (file, nome) => new Function(fs.readFileSync(path.join(QUI, file), 'utf8') + ';return ' + nome)(),
+  pezzo = (svg, x, y, w, h) => svg.replace('<svg', `<svg x="${x}" y="${y}" width="${w}" height="${h}" overflow="visible"`);
 const D = {
   // --- fuori dai giochi ---
   gruppo: () =>
@@ -225,6 +228,21 @@ const D = {
     m(110, 120, 0.8, -10, forma(stella(40, 18, 5), G, 9)) +
     m(456, 150, 0.6, 14, forma(stella(40, 18, 5), G, 9)),
   // --- da ridere ---
+  binari: () => {
+    const Treno = del('js/giochi/binari-treno.js', 'Treno'),
+      Passeggeri = del('js/comune/passeggeri.js', 'Passeggeri'),
+      binario = y =>
+        [...Array(10)].map((_, i) => riga(`M${20 + i * 60} ${y - 10}l-14 24`, 16, M)).join('') +
+        riga(`M-20 ${y}H590`, 17, I) +
+        riga(`M-20 ${y}H590`, 6, '#d8d3ea');
+    return (
+      binario(286) +
+      binario(394) +
+      pezzo(Treno.svg, -4, 62, 292, 230) +
+      pezzo(Passeggeri.svg('corna/rosso diavolo/rosso camicia/bianco caffe', 1), 262, 62, 178, 222) +
+      pezzo(Passeggeri.svg('crocchia/grigio tondi vestito/viola soldi'), 388, 170, 178, 222)
+    );
+  },
   oca: () =>
     p('birra', 455, 398, 0.44, R, { posa: 'esulta' }) +
     p('oca', 270, 408, 0.82, R, { posa: 'esulta' }) +
@@ -273,6 +291,20 @@ const D = {
     p('hamburger', 424, 404, 0.68, B, { posa: 'fianchi' }) +
     t('o', 284, 250, 120, G, 8),
   // --- quiz e parole ---
+  buzzer: () =>
+    m(
+      216,
+      250,
+      1.02,
+      -3,
+      riga('M0 -186V-150M-106 -164L-88 -132M106 -164L88 -132M-170 -106L-138 -88', 22, I) +
+        riga('M0 -186V-150M-106 -164L-88 -132M106 -164L88 -132M-170 -106L-138 -88', 9, G) +
+        forma('M-180 58V98C-180 124 -100 144 0 144S180 124 180 98V58z', '#b87a00', 9) +
+        `<ellipse cx="0" cy="58" rx="180" ry="58" fill="${G}" stroke="${I}" stroke-width="9"/>` +
+        forma('M-126 8V52C-126 74 -70 90 0 90S126 74 126 52V8z', '#97101a', 9) +
+        forma('M-126 12C-126 -52 -72 -104 0 -104S126 -52 126 12C126 34 70 52 0 52S-126 34 -126 12z', R, 9) +
+        riga('M-94 -16C-86 -46 -62 -68 -30 -76M-6 -80H-4', 13, '#ffb3aa'),
+    ) + p('toro', 448, 408, 0.66, B, { posa: 'indica', bocca: 'urla' }),
   nomi: () =>
     m(120, 300, 1.5, -8, rett(-44, -44, 88, 88, 14, R) + t('A', 0, 0, 74, N)) +
     m(230, 336, 1.2, 8, rett(-44, -44, 88, 88, 14, G) + t('B', 0, 0, 74, I)) +
@@ -1500,6 +1532,7 @@ const LARGO = {
   blackjack: [0, 587],
   briscola: [0, 595],
   burraco: [-50, 584],
+  buzzer: [18, 602],
   cavalli: [0, 564],
   cinque: [0, 584],
   completa: [0, 583],
