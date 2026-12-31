@@ -447,7 +447,7 @@ G.sintonia = {
         R,
         R.ins
           ? `${mid('In sintonia per', 'mu')}${big(punti(R.tot))}${big(SIN_FINE.find(x => R.tot / R.carte0 >= x[0])[1], 'l')}${mid(`${R.fatte} coppie, ${R.centri > 1 ? `${R.centri} centri` : R.centri ? 'un centro' : 'nessun centro'}`, 'mu')}${again('Altra partita')}`
-          : `${mid('Vince la squadra', 'mu')}${big(NN(R.w9))}${mid(punti(R.pt[R.w9[0]] || 0), 'mu')}${again('Altra partita')}`,
+          : `${vincitori(R.w9, punti(R.pt[R.w9[0]] || 0))}${again('Altra partita')}`,
       );
     if (R.s < 3) {
       const tv = R.s === 0 ? sinSullaTv() : R.tv,

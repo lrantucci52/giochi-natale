@@ -132,15 +132,6 @@
   .premi {
     gap: 0.6rem;
   }
-  .podio .p1 {
-    min-height: 8rem;
-  }
-  .podio .p2 {
-    margin-top: 1.2rem;
-  }
-  .podio .p3 {
-    margin-top: 2.2rem;
-  }
   .tiles {
     gap: 0.6rem;
   }
@@ -264,7 +255,9 @@
   .top {
     flex-wrap: nowrap;
     gap: 0.5rem;
-    padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+    padding: max(10px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right)) 8px
+      max(16px, env(safe-area-inset-left));
   }
   .top h1 {
     min-width: 0;
@@ -294,7 +287,7 @@
   }
 }
 @media (max-width: 640px) {
-  .top .icona {
+  .top .disegno {
     display: none;
   }
   .tile b {
@@ -394,15 +387,6 @@
     padding: 0.35rem 0.8rem;
     font-size: 14px;
   }
-  .podio .p1 {
-    min-height: 7rem;
-  }
-  .podio .p2 {
-    min-height: 5.4rem;
-  }
-  .podio .p3 {
-    min-height: 4.2rem;
-  }
   .qr {
     width: min(100%, 60vh);
   }
@@ -495,26 +479,26 @@
     gap: 0.6rem;
   }
   .grandi .tile {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
     grid-template-rows: auto;
     align-content: center;
-    gap: 0.15rem 0.9rem;
-    padding: 0.9rem 1rem;
+    gap: 0.15rem 0.7rem;
+    padding: 0.9rem 1rem 1.3rem;
     border-radius: var(--r-m);
   }
   .grandi .tile .disegno {
-    grid-area: 1 / 1 / span 4;
-    width: 6rem;
-    height: 4.5rem;
+    grid-area: 1 / 2 / span 3;
+    width: 6.5rem;
+    height: 5rem;
     align-self: center;
     contain: none;
+    transform: scale(1.25);
   }
   .grandi .tile b {
-    font-size: 17px;
+    font-size: 23px;
   }
   .grandi .tile small,
   .grandi .note {
-    grid-column: 2;
     font-size: 14px;
   }
   .grandi .note {
@@ -527,23 +511,20 @@
     gap: 0.6rem;
   }
   .grandi .tile {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 6rem;
     grid-template-rows: auto;
     align-content: center;
-    gap: 0.1rem 0.9rem;
+    gap: 0.1rem 0.7rem;
     min-height: 0;
-    padding: 0.8rem 1rem;
+    padding: 0.8rem 1rem 1.2rem;
   }
   .grandi .tile .disegno {
-    grid-area: 1 / 1 / span 4;
+    grid-area: 1 / 2 / span 3;
     width: 6rem;
     height: 4.5rem;
     align-self: center;
     contain: none;
-  }
-  .grandi .tile small,
-  .grandi .note {
-    grid-column: 2;
+    transform: scale(1.25);
   }
 }
 /* il gioco in primo piano e l’indice di tutti i giochi, dove c’è meno posto */
@@ -572,18 +553,44 @@
   .grandi .vetrina {
     grid-column: auto;
   }
-  .grandi .vetrina b {
-    font-size: 21px;
+  .grandi .tile.vetrina b {
+    font-size: 34px;
   }
 }
 /* i giochi scelti: l’etichetta sta sotto il testo, a fianco dell’icona */
 @media (max-width: 640px), (max-height: 500px) {
   .grandi .statoG {
-    left: 4.7rem;
+    left: 1rem;
     bottom: 0.7rem;
   }
   .scelti.grandi .cella .tile {
     padding-bottom: 3.5rem;
+  }
+}
+/* in piedi il palco sta sopra e quello che si fa sotto */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .primascena {
+    position: absolute;
+    bottom: auto;
+    height: 46vh;
+    background-position: 74% 100%;
+    -webkit-mask-image: linear-gradient(#000 62%, transparent);
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+  .benvenuto {
+    width: min(100%, 38rem);
+    margin: 25vh auto 0;
+  }
+}
+/* sdraiato e basso, come un telefono girato: conta il codice */
+@media (max-height: 500px) and (orientation: landscape) {
+  .benvenuto {
+    width: 56%;
+    margin-left: 0;
+    gap: 0.7rem;
+  }
+  .benvenuto .big {
+    font-size: 3.2rem;
   }
 }
 @media (max-width: 640px) {
@@ -595,12 +602,16 @@
     width: min(100%, 34vh);
     justify-self: center;
   }
-  .scelte .opt {
-    padding: 1.1rem 1.2rem;
+  .benvenuto .big {
+    font-size: 15.5vw;
   }
-  .scelte .opt > img {
-    height: 5rem;
-    margin: 0 0 0.3rem -0.4rem;
+  .benvenuto .opt.oro {
+    gap: 1rem;
+    padding: 1.1rem 1.2rem 1.5rem;
+  }
+  .benvenuto .oro .qr {
+    width: 8.5rem;
+    padding: 0.5rem;
   }
   .soft .g {
     font-size: 19px;
@@ -633,23 +644,6 @@
 @media (max-width: 1000px) and (min-width: 641px) and (min-height: 501px) {
   .grandi .vetrina {
     min-height: 15rem;
-  }
-}
-/* sui telefoni il gioco in primo piano ha la figura grande sopra il nome */
-@media (max-width: 640px) {
-  .grandi .tile.vetrina {
-    grid-template-columns: minmax(0, 1fr);
-    padding-bottom: 1.2rem;
-  }
-  .grandi .tile.vetrina .disegno {
-    grid-area: auto;
-    justify-self: center;
-    width: 13rem;
-    height: 9.5rem;
-  }
-  .grandi .tile.vetrina small,
-  .grandi .tile.vetrina .note {
-    grid-column: 1;
   }
 }
 /* i giochi, dove lo schermo è stretto */

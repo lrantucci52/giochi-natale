@@ -26,11 +26,13 @@ document.addEventListener('click', e => {
   if (!b) return;
   clearTimeout(hold.t);
   hold.on = 0;
-  const r = ACT[b.dataset.a](b.dataset.v);
+  const volo = b.dataset.a === 'play' && Volo.da(b),
+    r = ACT[b.dataset.a](b.dataset.v);
   if (r === 2) return aggiorna(); // chi comanda dal telefono deve sapere che sul computer si è aperta una finestra
   if (r !== 1 && !r?.then) sure = '';
   passaggio(b.dataset.a);
   render(b.dataset);
+  Volo.a(volo);
 });
 document.addEventListener('pointerdown', e => {
   if (hold.on) e.target.closest('[data-a]') || hold(false);

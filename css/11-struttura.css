@@ -33,11 +33,18 @@ body {
   width: 1.7rem;
   height: 1.7rem;
 }
+.top .disegno {
+  flex: none;
+  width: 4.4rem;
+  height: 3.3rem;
+  margin: 0 -0.2rem 0 -0.4rem;
+}
 .top h1 {
-  font-size: 2.3rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-family: var(--titoli);
+  font-size: 2.6rem;
+  font-weight: 800;
+  letter-spacing: -0.012em;
+  line-height: 1.05;
   margin-right: auto;
 }
 .top h1.muto {
@@ -48,6 +55,7 @@ body {
 }
 .top h1 small {
   display: block;
+  font-family: var(--font);
   font-size: 1rem;
   font-weight: 500;
   color: var(--mu);
@@ -86,10 +94,7 @@ nav {
   padding: 0.3rem;
   border-radius: 99px;
   background: var(--glass);
-  border: 1px solid var(--gb);
-  backdrop-filter: blur(30px) saturate(180%);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 0.6rem 2rem #0003;
+  box-shadow: 0 0.3rem 1.2rem #0004;
   max-width: calc(100vw - 16px);
 }
 nav button {
@@ -104,8 +109,8 @@ nav button {
   white-space: nowrap;
 }
 nav button[aria-current="page"] {
-  background: var(--fill);
-  color: var(--tx);
+  background: var(--tx);
+  color: var(--bg);
 }
 .gioco nav {
   display: none;
@@ -120,11 +125,8 @@ nav button[aria-current="page"] {
   align-items: center;
   gap: 0.6rem 1.6rem;
   padding: 0.4rem max(3.2vw, 16px) 1.1rem;
-  border: 0;
   border-radius: 0;
   background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
   box-shadow: none;
   max-width: none;
   font-size: max(14px, 0.95rem);
@@ -155,15 +157,17 @@ nav button[aria-current="page"] {
   padding: 0.6rem 0;
 }
 .big {
-  font-size: clamp(32px, 4.4rem, 200px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-family: var(--titoli);
+  font-size: clamp(32px, 4.8rem, 220px);
+  font-weight: 800;
+  letter-spacing: -0.012em;
+  line-height: 1.02;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .big.l {
-  font-size: clamp(26px, 3rem, 140px);
+  font-size: clamp(26px, 3.4rem, 150px);
+  line-height: 1.04;
 }
 .mid {
   font-size: clamp(18px, 1.6rem, 70px);
@@ -181,10 +185,11 @@ nav button[aria-current="page"] {
   max-width: 52em;
 }
 h2 {
-  font-size: clamp(24px, 2.1rem, 90px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
+  font-family: var(--titoli);
+  font-size: clamp(24px, 2.3rem, 96px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
   text-wrap: balance;
 }
 h3 {
@@ -231,10 +236,39 @@ h3 {
   gap: 0.8rem;
   justify-items: center;
 }
-/* una domanda o una frase: grande, senza riquadro. I riquadri servono solo a raggruppare */
+/* una domanda o una frase: la carta pescata dalla scatola, bianca in tutti i temi, con sotto un’altra del colore del gioco */
 .card.frase {
+  --tx: #1a1210;
+  --mu: #6a5b55;
+  --fill: #1a12100f;
+  --card: #f3ede6;
+  --c2: #ece4db;
+  --c3: #cfc3b8;
+  position: relative;
+  z-index: 0;
+  max-width: min(100%, 68rem);
+  margin: 0.8rem 0 1rem;
+  padding: 2.7rem 3.8rem 3.2rem;
   background: none;
-  padding: 0.4rem 1rem;
+  color: var(--tx);
+}
+.card.frase::before,
+.card.frase::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 1.3rem;
+  background: #fffdf9;
+  box-shadow: inset 0 -0.55rem 0 #e6dccf;
+}
+.card.frase::before {
+  background: var(--g);
+  box-shadow: inset 0 -0.55rem 0 #0000003d;
+  transform: rotate(-1.1deg);
 }
 .chip {
   display: inline-flex;
@@ -293,11 +327,8 @@ h3 {
   white-space: nowrap;
 }
 .seg button[aria-pressed="true"] {
-  background: var(--c3);
-  box-shadow: 0 0.1rem 0.4rem #0003;
-}
-[data-theme="light"] .seg button[aria-pressed="true"] {
-  background: #fff;
+  background: var(--tx);
+  color: var(--bg);
 }
 .tondo {
   flex: none;

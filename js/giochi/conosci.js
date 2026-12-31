@@ -117,7 +117,7 @@ G.conosci = {
             )
       }${row(btn('voti', 'Si risponde', 'pri'), frasePronta(R))}${R.autore || !tel(a) ? '' : mid(`Decide <b>${N(a)}</b> dal suo telefono. Da qui si può sempre cambiare`, 'mu')}${giro}`;
     if (R.s === 2) {
-      const testa = q ? `<div class="testanome">${av(a)}${big(q, 'l')}</div>` : big(`La vostra domanda su ${N(a)}`, 'l');
+      const testa = q ? `<div class="card frase testanome">${av(a)}${big(q, 'l')}</div>` : big(`La vostra domanda su ${N(a)}`, 'l');
       if (R.b) return `${testa}${votoView(R)}`;
       return `${testa}${R.f === 4 ? op() : ''}${mid(
         R.f === 4
@@ -126,7 +126,7 @@ G.conosci = {
       )}${pick(others(a))}${btn('conosciM', R.sel.length ? 'Conferma' : 'Nessuno', 'pri')}`;
     }
     if (R.s === 3)
-      return `${q ? (R.gr.length > 12 ? mid(q, 'mu') : `<div class="testanome">${av(a)}${big(q, 'l')}</div>`) : ''}${
+      return `${q ? (R.gr.length > 12 ? mid(q, 'mu') : `<div class="card frase testanome">${av(a)}${big(q, 'l')}</div>`) : ''}${
         R.gr.length
           ? `${mid(`<b>${N(a)}</b>, quali ci vanno più vicino? Sceglile ${tel(a) ? 'sul telefono' : 'qui'}, al massimo ${CON_MAX}`)}${conRisposte(R)}`
           : mid('Nessuno ha risposto')

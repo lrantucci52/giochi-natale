@@ -343,3 +343,7 @@
     height: 14px;
   }
 }
+/* tantissime parole in un turno: righe più basse */
+#app.fitto .tabufine > * {
+  padding: 0.1rem 0.6rem;
+}

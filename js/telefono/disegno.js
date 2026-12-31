@@ -45,7 +45,7 @@ const disegna = () => {
               : el('span', { class: 'mio' }, s.me.n),
           ),
           // chi comanda: i pulsanti della TV si aprono anche mentre si vota o si scrive
-          s.cm && (modifica === 'comandi' || (!['attesa', 'idea'].includes(s.v) && !modifica))
+          s.cm && (modifica === 'comandi' || ((cmBreve(s) || !['attesa', 'idea'].includes(s.v)) && !modifica))
             ? el(
                 'button',
                 {
@@ -106,14 +106,18 @@ const disegna = () => {
   if (vai) m.querySelectorAll('.vaichi .cmg').forEach(e => (e.scrollLeft = x));
   document.body.style.setProperty('--vai', `${vai ? vai.offsetHeight : 0}px`); // la missione segreta sta sopra la barra
   const p = pagina(s, vista);
+  Cerca.mostra();
   if (p !== paginaOra && !(f && document.getElementById(f))) scrollTo(0, 0);
   paginaOra = p;
   Coperta.guarda(s);
   Fronte.guarda();
   document.body.classList.toggle('notte', !!s.notte && !modifica);
-  // lo stesso velo di colore che c’è in TV
-  document.body.classList.toggle('velo', !!s.g && !s.notte);
   if (s.g) document.body.style.setProperty('--g', s.g[1]);
+  const tinta = s.g?.[1] || Tinte.CASA; // la stessa stanza che c’è in TV
+  if (tinta !== Tema.tinta) {
+    Tema.tinta = tinta;
+    Tema.metti();
+  }
   missione();
   if (vista === 'carte') m.classList.toggle('scorre', document.documentElement.scrollHeight > innerHeight + 4);
   if (f) {

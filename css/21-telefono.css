@@ -3,7 +3,8 @@ body {
   display: flex;
   flex-direction: column;
   font-size: 17px;
-  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+  padding: max(14px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
 header {
@@ -73,7 +74,11 @@ header .p {
   display: block;
   height: 100%;
   background: var(--g);
-  background: color-mix(in srgb, var(--g) 70%, var(--tx)); /* si vede anche se il colore del gioco è scuro */
+  background: color-mix(
+    in srgb,
+    var(--g) 70%,
+    var(--tx)
+  ); /* si vede anche se il colore del gioco è scuro */
   transform-origin: left;
 }
 @keyframes tm {
@@ -108,10 +113,11 @@ main.c {
   align-items: center;
 }
 h1 {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
+  font-family: var(--titoli);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -147,13 +153,17 @@ h1 {
 .o.g {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* le scelte hanno spessore come i tasti; quella toccata è una carta chiara */
 .o button:not(.btn) {
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--card);
-  border-radius: var(--r-m);
-  padding: 13px 14px;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 -4px 0 #00000030,
+    0 3px 8px #0000001f;
+  padding: 12px 14px 16px;
   min-height: 56px;
   font-weight: 600;
   text-align: left;
@@ -170,6 +180,11 @@ h1 {
 .o button[aria-pressed="true"] {
   background: var(--tx);
   color: var(--bg);
+}
+[data-theme="light"] .o button:not(.btn) {
+  box-shadow:
+    inset 0 -4px 0 #00000014,
+    0 3px 8px #0000001a;
 }
 .o.x button {
   min-height: 132px;
@@ -208,7 +223,29 @@ h1 {
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
+.pescata {
+  width: 100%;
+  padding: 26px 18px 32px;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow:
+    inset 0 -7px 0 #ddd2c4,
+    0 14px 28px #0000004d;
+  color: #17130d;
+  text-align: center;
+}
+.pescata.conno {
+  padding: 0 0 20px;
+  overflow: hidden;
+}
+.conno .parola {
+  padding: 16px 16px 18px;
+  background: var(--g);
+  color: #fff;
+  font-size: 34px;
+}
 .parola {
+  font-family: var(--titoli);
   font-size: 44px;
   font-weight: 700;
   letter-spacing: -0.035em;
@@ -481,12 +518,18 @@ main.c > .reaz:last-child {
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  border: 6px solid #d6373d;
-  background: #fff;
-  color: #111;
-  font-size: 38px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
+  background: radial-gradient(
+    circle at 34% 26%,
+    #ffffff,
+    #fbf1dc 46%,
+    #d9c39a 88%,
+    #c3a877
+  );
+  box-shadow: 0 6px 14px #0000004d;
+  color: #17130d;
+  font-family: var(--titoli);
+  font-size: 44px;
+  font-weight: 800;
 }
 .estratto h1 {
   font-size: 24px;
@@ -495,34 +538,54 @@ main.c > .reaz:last-child {
   font-weight: 600;
   color: var(--tx);
 }
+/* la cartella di cartoncino: i numeri usciti li copre un gettone */
 .cartella {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 3px;
-  background: var(--card);
-  border-radius: var(--r-m);
-  padding: 8px;
+  padding: 9px 9px 14px;
+  border-radius: 12px;
+  background: linear-gradient(#fffaf0, #f3e7d0);
+  box-shadow:
+    inset 0 -5px 0 #cdb48a,
+    0 10px 20px #00000040;
 }
 .cartella span {
   display: grid;
   place-items: center;
   aspect-ratio: 0.82;
-  border-radius: 7px;
-  background: var(--fill);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #00000024;
+  color: #17130d;
   font-weight: 700;
   font-size: 17px;
   font-variant-numeric: tabular-nums;
 }
 .cartella .v {
-  background: none;
+  background: #c94a3f2e;
+  box-shadow: none;
 }
-.cartella .si {
-  background: var(--gnf);
+.cartella .si,
+.cartella .ora {
+  background: radial-gradient(
+      circle at 50% 46%,
+      #d6373d 0 52%,
+      #9c1f25 54% 62%,
+      #0000 64%
+    )
+    #fff;
   color: #fff;
 }
 .cartella .ora {
-  background: #d6373d;
-  color: #fff;
+  background: radial-gradient(
+      circle at 50% 46%,
+      #ffc62e 0 52%,
+      #b97d06 54% 62%,
+      #0000 64%
+    )
+    #fff;
+  color: #241700;
 }
 .seg2 .mare {
   width: min(60vw, 250px);
@@ -577,8 +640,14 @@ main.c > .reaz:last-child {
     transform: scale(1.03);
   }
 }
+body:has(.boom)::before {
+  display: none;
+}
 body:has(.boom) {
   --bg: #b3121b;
+  --card: #7d0a12;
+  --glass: #7d0a12;
+  --tx: #fff;
   --mu: #ffe1e1;
   color: #fff;
 }
@@ -814,14 +883,34 @@ body:has(.boom) {
 }
 /* Trivia: quattro risposte colorate */
 h1.dom {
-  font-size: 23px;
-  line-height: 1.2;
+  font-size: 26px;
+  line-height: 1.1;
 }
 .o.q4 button:not(.btn) {
   background: var(--h);
+  box-shadow: inset 0 -5px 0 #00000038;
   color: #fff;
-  min-height: 74px;
-  font-size: 19px;
+  min-height: 78px;
+  min-height: max(74px, min(11.5vh, 104px));
+  padding-bottom: 16px;
+  font-family: var(--titoli);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.08;
+}
+/* le risposte riempiono la pagina fino in fondo, dove arriva il pollice */
+.o.q4 {
+  flex: 1 1 auto;
+  grid-auto-rows: minmax(min-content, 1fr);
+  max-height: 660px;
+}
+@media (min-height: 700px) {
+  .o.q4:not(.lunghe) button:not(.btn) {
+    font-size: 26px;
+  }
+  .o.q4.vf button:not(.btn) {
+    font-size: 34px;
+  }
 }
 /* con l’esito sopra, o con cinque risposte, tutte restano in una schermata anche sui telefoni piccoli */
 .verd ~ .o.q4 button:not(.btn),
@@ -834,11 +923,12 @@ h1.dom {
   flex: none;
 }
 .o.q4 button.spenta {
-  opacity: 0.32;
+  opacity: 0.4;
 }
-.o.q4 .mia,
-.o.q4 .giusta {
+.o.q4 .mia:not(.btn),
+.o.q4 .giusta:not(.btn) {
   box-shadow:
+    inset 0 -5px 0 #00000038,
     0 0 0 3px var(--bg),
     0 0 0 6px var(--tx);
 }
@@ -847,9 +937,10 @@ h1.dom {
   text-decoration: line-through;
 }
 .verd {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--titoli);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.05;
 }
 .verd.si {
   color: var(--gn);
@@ -981,9 +1072,12 @@ main.dis {
 /* Carte senza vergogna */
 .frase {
   padding: 18px;
-  border-radius: var(--r-l);
-  background: #16181f;
-  box-shadow: 0 0 0 1px var(--sep);
+  border-radius: 16px;
+  background: linear-gradient(168deg, #2b2a2e, #141316 62%);
+  box-shadow:
+    inset 0 1px 0 #ffffff2e,
+    inset 0 -6px 0 #050506,
+    0 10px 22px #00000047;
   color: #fff;
   font-size: 21px;
   font-weight: 600;
@@ -994,15 +1088,16 @@ main.dis {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   cursor: pointer;
-  padding: 1px 4px;
-  border-radius: 6px;
-  border-bottom: 2px solid #ffffffb0;
-  color: #ffd60a;
+  padding: 1px 6px 2px;
+  border-radius: 5px;
+  background: #fffdf9;
+  color: #17130d;
   font-weight: 700;
   text-align: left;
 }
 .frase .buco:not(.pieno) {
-  background: #ffffff1c;
+  background: #ffffff1f;
+  box-shadow: inset 0 0 0 1.5px #ffffff73;
 }
 .frase .qui {
   background: #ffd60a55;
@@ -1014,10 +1109,14 @@ main.dis {
 }
 .carta1 {
   min-height: 74px;
-  padding: 10px 12px;
-  border-radius: var(--r-m);
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--sep);
+  padding: 10px 12px 15px;
+  border-radius: 12px;
+  background: #fffdf9;
+  box-shadow:
+    inset 0 -4px 0 #ddd2c4,
+    0 4px 10px #0000002e;
+  --mu: #6a5b55;
+  color: #17130d;
   font-size: 15.5px;
   font-weight: 600;
   line-height: 1.22;
@@ -1041,7 +1140,9 @@ main.dis {
   opacity: 0.35;
 }
 .carta1.libera {
+  --mu: inherit;
   background: none;
+  color: var(--tx);
   box-shadow: inset 0 0 0 2px var(--c3);
   touch-action: auto;
 }
@@ -1110,7 +1211,8 @@ body:has(#mis.giu:not([hidden])) main {
   flex-direction: column;
   justify-content: center;
   gap: 14px;
-  padding: calc(env(safe-area-inset-top) + 24px) 22px calc(env(safe-area-inset-bottom) + 24px);
+  padding: calc(env(safe-area-inset-top) + 24px) 22px
+    calc(env(safe-area-inset-bottom) + 24px);
   background: #26154a;
   color: #fff;
   text-align: center;
@@ -1210,7 +1312,7 @@ h1.corto {
   padding: 0 14px;
   border-radius: var(--r-m);
   background: var(--card);
-  color: var(--ac);
+  color: var(--tx);
   font-size: 15px;
   font-weight: 600;
 }
@@ -1288,7 +1390,7 @@ h1.corto {
   color: var(--bg);
 }
 .schede button.piu {
-  color: var(--ac);
+  color: var(--tx);
 }
 .nota {
   text-align: center;
@@ -1296,6 +1398,9 @@ h1.corto {
 /* telefoni bassi: sotto il disegno del gioco chi comanda vede subito il tasto per andare avanti */
 @media (max-height: 640px) {
   main.c > .disegno:first-child {
+    width: min(44vw, 24vh);
+  }
+  main.c.poco > .disegno:first-child {
     width: 88px;
   }
 }
@@ -1474,7 +1579,7 @@ header .apricm {
   padding: 0 14px;
   border-radius: var(--r-m);
   background: var(--card);
-  color: var(--ac);
+  color: inherit;
   font-size: 15px;
 }
 header .apricm + .p {
@@ -1609,8 +1714,9 @@ main.c .cm {
 .kp {
   width: 100%;
   min-height: 56px;
-  background: var(--acf);
-  color: #fff;
+  background: var(--pri);
+  color: var(--supri);
+  box-shadow: inset 0 -4px 0 var(--prib);
   font-size: 18px;
 }
 /* chi comanda: il tasto per andare avanti, sempre in vista in una barra di vetro in fondo */
@@ -1720,17 +1826,14 @@ main.c > .vai:last-child {
 }
 /* Taboo: le parole vietate */
 /* anche sui telefoni bassi il pulsante sta tutto sotto la carta */
-.vietate ~ * .grande,
-.vietate ~ .grande {
+.conno ~ * .grande,
+.conno ~ .grande {
   min-height: min(190px, 21vh);
 }
 .vietate {
   list-style: none;
-  justify-self: center;
-  width: min(100%, 17rem);
-  padding: 0.9rem 0 0;
   margin: 0;
-  border-top: 1px solid var(--sep);
+  padding: 14px 16px 0;
   display: grid;
   gap: 0.35rem;
   font-size: 1.35rem;
@@ -1742,12 +1845,83 @@ main.c > .vai:last-child {
   background: var(--gnf);
   color: #fff;
 }
-/* elenco dei giochi: l'icona a sinistra, come sulla TV */
-.giochi .k:has(.icona, .disegno) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 12px;
+/* la pagina dei giochi: cerca, tipi, scatole colorate come sulla TV */
+.cercat {
+  display: flex;
   align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: var(--r-m);
+  background: var(--card);
+  color: var(--mu);
+}
+.cercat input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.cercat:focus-within {
+  outline: 3px solid var(--tx);
+}
+.cercat input:focus {
+  outline: 0;
+}
+.tipi {
+  display: flex;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tipi::-webkit-scrollbar {
+  display: none;
+}
+.tipi .k {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 13px;
+  background: none;
+  color: var(--mu);
+}
+.tipi .k[aria-pressed="true"] {
+  background: var(--tx);
+  color: var(--bg);
+}
+#cmris {
+  display: grid;
+  gap: 12px;
+}
+.giochi .k:has(.disegno) {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px;
+  column-gap: 10px;
+  align-content: center;
+  min-height: 98px;
+  padding: 11px 12px 16px 14px;
+  background: var(--g);
+  color: #fff;
+  box-shadow: inset 0 -5px 0 var(--bordo);
+}
+.giochi .k b {
+  font-family: var(--titoli);
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1.02;
+}
+.giochi .k small {
+  margin-top: 3px;
+  color: #ffffffd9;
+  line-height: 1.25;
+}
+.giochi .k .note {
+  margin-top: 4px;
+  font-size: 13px;
 }
 /* mai più larga dello schermo, nemmeno per un attimo mentre la pagina cambia: se no il telefono allarga tutto */
 img {
@@ -1755,8 +1929,12 @@ img {
 }
 /* chi è dentro e aspetta vede la sua faccia; chi arriva, che cosa sta per succedere */
 .av.ciao {
-  font-size: 58px;
-  margin-bottom: 6px;
+  font-size: min(92px, 11vh);
+  margin-bottom: 10px;
+}
+/* fuori dai giochi, chi aspetta può rifarsi la faccia: il tasto sta in fondo, sotto il pollice */
+main.c > .rifai:last-child {
+  margin: auto 0 0;
 }
 main:not(.c) > .disegno {
   width: 150px;
@@ -1764,14 +1942,20 @@ main:not(.c) > .disegno {
   margin: 0 auto -6px;
 }
 .k .disegno {
-  grid-row: 1 / 3;
-  width: 68px;
-  height: 51px;
+  grid-area: 1 / 2 / span 3;
+  align-self: center;
+  width: 104px;
+  height: 78px;
+  transform: scale(1.3);
 }
 .c > .disegno {
-  width: min(62vw, 34vh, 260px);
+  width: min(84vw, 40vh, 360px);
   height: auto;
   margin-inline: auto;
+}
+.c.poco > .disegno {
+  width: 116px;
+  margin-bottom: -8px;
 }
 .k .icona {
   grid-row: 1 / 3;
@@ -1790,7 +1974,7 @@ main:not(.c) > .disegno {
   margin-inline: auto;
 }
 .tris.mio button {
-  box-shadow: inset 0 0 0 2px var(--c3);
+  box-shadow: inset 0 0 0 2px #ffe1a85c;
 }
 /* il turno che arriva: un lampo del colore del gioco, che lascia passare i tocchi */
 .lampo {
@@ -1953,13 +2137,19 @@ main.largo {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  grid-template-rows: auto repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
+  grid-template-rows: auto repeat(
+      var(--r),
+      clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
+    );
   align-content: center;
   gap: 6px;
   margin: 0 -6px;
 }
 .tabq.miste {
-  grid-template-rows: repeat(var(--r), clamp(44px, calc((100svh - 230px) / var(--r)), 88px));
+  grid-template-rows: repeat(
+    var(--r),
+    clamp(44px, calc((100svh - 230px) / var(--r)), 88px)
+  );
 }
 .tabq b {
   display: grid;
@@ -2103,19 +2293,6 @@ main.largo {
   }
 }
 
-/* durante un gioco lo sfondo prende un velo del suo colore, come in TV */
-.velo::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(150% 60% at 50% 0, var(--g), transparent 75%);
-  opacity: 0.24;
-}
-:root[data-theme="light"] .velo::after {
-  opacity: 0.18;
-}
 /* si aspetta: la faccia di chi sta giocando */
 .chigioca {
   display: flex;

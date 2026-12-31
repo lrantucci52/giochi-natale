@@ -313,6 +313,12 @@ const POSE = {
     await dino.waitForSelector('text=Dammi un personaggio');
     await dino.click('text=Dammi un personaggio');
     T('chi arriva dopo entra', await fino(dino, () => /Chi sei\?/.test($('#m').textContent)));
+    // il dito si appoggia mentre è in fronte, la schermata si chiude e il telefono non dice che si è alzato: non deve restare fermo
+    await dino.click('text=Mettilo in fronte');
+    await dino.evaluate(() => {
+      $('#fronte').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 150, clientY: 300 }));
+      Fronte.chiudi();
+    });
     await ada.click('text=L’ho indovinato');
     await ada.screenshot({ path: OUT + 'fronte_t_sicuro.png' });
     await ada.click('text=Sì, l’ho indovinato');

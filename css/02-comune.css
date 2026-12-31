@@ -19,6 +19,29 @@ body {
   overflow-x: clip;
   transition: background 0.5s;
 }
+/* la stanza: un palco sotto un faro. figure/stanza.webp è solo l’ombra, in trasparenza: il colore è quello del gioco */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--luce) url(../figure/stanza.webp) center / 100% 100%
+    no-repeat;
+}
+[data-theme="light"] body::before {
+  background: radial-gradient(
+    ellipse 80% 85% at 50% 38%,
+    var(--luce),
+    transparent
+  );
+}
+/* la notte e il rogo di Lupus hanno il loro cielo */
+body.notte::before {
+  display: none;
+}
 h1,
 h2,
 h3,
@@ -39,7 +62,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
-  outline: 3px solid var(--ac);
+  outline: 3px solid var(--tx);
   outline-offset: 3px;
 }
 /* prima di Chrome 86 e di Safari 15.4 (js/comune/browser-vecchi.js): lì il contorno sarebbe quello del browser, squadrato */
@@ -47,7 +70,7 @@ button {
   outline: 0;
   box-shadow:
     0 0 0 3px var(--bg),
-    0 0 0 6px var(--ac);
+    0 0 0 6px var(--tx);
 }
 .senzafuoco main:focus {
   box-shadow: none;
@@ -88,12 +111,19 @@ main:focus {
   cursor: default;
 }
 .pri {
-  background: var(--acf);
-  color: #fff;
+  background: var(--pri);
+  color: var(--supri);
+  box-shadow: inset 0 -0.2em 0 var(--prib);
+}
+.pri:active {
+  box-shadow: inset 0 -0.06em 0 var(--prib);
 }
 .ok {
   background: var(--gnf);
   color: #fff;
+}
+.btn.ok {
+  box-shadow: inset 0 -0.28rem 0 #00000047;
 }
 .av {
   display: inline-grid;
@@ -197,6 +227,10 @@ input[type="range"] {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-opacity='.13'%3E%3Cpath d='M4 9q5-5 10 0t10 0M38 25q5-5 10 0t10 0'/%3E%3C/svg%3E")
       0 0 / 3.6em,
     linear-gradient(160deg, #2b86cf, #1763a8 55%, #0f4a85);
+  box-shadow:
+    0 0 0 0.2em #dfe6ea,
+    0 0.35em 0 0.2em #7d8b95,
+    0 1em 1.8em #00000059;
 }
 .mare i {
   display: grid;
@@ -246,7 +280,13 @@ input[type="range"] {
   border-radius: 6px;
 }
 .mare .ora {
-  background: radial-gradient(circle, #ff3b30 14%, #fff0 17% 36%, #ff3b30 38% 46%, #fff0 49%);
+  background: radial-gradient(
+    circle,
+    #ff3b30 14%,
+    #fff0 17% 36%,
+    #ff3b30 38% 46%,
+    #fff0 49%
+  );
 }
 /* le navi stanno sopra l’acqua, i colpi sopra le navi */
 .nave {
@@ -300,32 +340,41 @@ input[type="range"] {
   animation-delay: 0s !important;
   transition: none !important;
 }
-/* tris: uguale su TV e telefono */
+/* tris: una tavola di legno con nove caselle scavate (tavoliere/tris.webp) e i segni in rilievo. Uguale su TV e telefono */
 .tris {
-  --r: 0.7rem;
   display: grid;
   grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
-  gap: var(--r);
+  gap: 3%;
   width: 100%;
   aspect-ratio: 1;
+  padding: 5.5%;
+  border-radius: 3.2%;
+  background: url(../tavoliere/tris.webp) center / 100% 100%;
+  box-shadow: 0 1.2rem 2.4rem #00000066;
 }
 .tris > * {
   display: grid;
   place-items: center;
   min-height: 0;
   padding: 0;
-  border-radius: 14%;
-  background: var(--card);
+  border-radius: 6%;
+  background: none;
   transition: background 0.2s;
 }
 .tris button:hover {
-  background: var(--c2);
+  background: #ffffff1f;
 }
 .tris .vinta {
-  background: var(--gnf);
+  background: #ffc62e;
 }
-.tris .vinta .segno {
-  stroke: #fff;
+.nuova .tris .segno {
+  animation: posa 0.28s cubic-bezier(0.3, 0, 0.6, 1.4) backwards;
+}
+@keyframes posa {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
 }
 .tris .spenta {
   opacity: 0.35;
@@ -336,11 +385,28 @@ input[type="range"] {
   height: 100%;
   fill: none;
   stroke: var(--s0, #ff453a);
-  stroke-width: 13;
+  stroke-width: 17;
   stroke-linecap: round;
 }
 .segno.s1 {
   stroke: var(--s1, #2f8fff);
+}
+/* il segno è un pezzo spesso: sotto l’ombra e il fianco più scuro, sopra la faccia */
+.segombra {
+  stroke: #00000059;
+  transform: translate(2px, 11px);
+}
+.segsotto {
+  transform: translate(0, 6px);
+}
+.segfianco {
+  stroke: #0000006b;
+  transform: translate(0, 6px);
+}
+.segluce {
+  stroke: #ffffff73;
+  stroke-width: 3;
+  transform: translate(0, -3.4px);
 }
 .segno.via {
   opacity: 0.3;

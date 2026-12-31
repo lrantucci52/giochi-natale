@@ -354,7 +354,10 @@ const T = (n, c, x = '') => {
     K = (f, a) => q.evaluate(f, a),
     cod2 = await K(() => S.net.codice);
   await q.screenshot({ path: __dirname + '/out/scelta.png' });
-  T('la prima pagina ha due scelte', (await q.locator('.scelte .opt').count()) === 2);
+  T(
+    'nella prima pagina c’è un solo tasto principale, con il codice da inquadrare',
+    (await q.locator('.benvenuto .opt.oro .qr').count()) === 1 && !(await q.locator('.benvenuto .btn.pri').count()),
+  );
   await q.click('text=Dai un’occhiata');
   T(
     'si entra anche con zero persone',

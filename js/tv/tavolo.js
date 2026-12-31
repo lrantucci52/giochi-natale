@@ -85,6 +85,8 @@ const tavVia = R => {
   R.scambio = null;
   G[R.g].via(R);
 };
+// che cosa fa davvero il tasto della pagina prima: se ci stanno tutti si danno subito le carte, se no si sceglie chi si siede
+const dopoT = (g, cop) => (!cop && here().length <= G[g].quanti() ? 'Dai le carte' : 'Avanti: chi si siede');
 const panchina = R => here().filter(p => !R.po.includes(p.id));
 const setView = R => {
   const fuori = panchina(R),

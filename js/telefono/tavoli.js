@@ -222,31 +222,29 @@ Object.assign(V, {
   // Tris: il campo intero sul telefono di chi gioca
   tris: s => {
     m.className = 'c';
-    const segno = (k, c = '') =>
-        `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${['<path d="M24 24 76 76M76 24 24 76"/>', '<circle cx="50" cy="50" r="28"/>'][k]}</svg>`,
-      campo = el(
-        'div',
-        { class: `tris ${s.o ? 'mio' : ''}`, style: s.cl ? `--s0:${s.cl[0]};--s1:${s.cl[1]}` : '' },
-        ...s.c.map((x, i) => {
-          const e =
-            x == null && s.o
-              ? el('button', {
-                  'aria-label': `Casella ${i + 1}`,
-                  on: {
-                    click: ev => {
-                      // il segno appare subito, senza aspettare la TV
-                      campo.querySelectorAll('button').forEach(b => (b.disabled = true));
-                      ev.currentTarget.innerHTML = segno(s.io);
-                      vibra(15);
-                      manda({ t: 'act', k: s.k, a: s.na, v: i });
-                    },
+    const campo = el(
+      'div',
+      { class: `tris ${s.o ? 'mio' : ''}`, style: s.cl ? `--s0:${s.cl[0]};--s1:${s.cl[1]}` : '' },
+      ...s.c.map((x, i) => {
+        const e =
+          x == null && s.o
+            ? el('button', {
+                'aria-label': `Casella ${i + 1}`,
+                on: {
+                  click: ev => {
+                    // il segno appare subito, senza aspettare la TV
+                    campo.querySelectorAll('button').forEach(b => (b.disabled = true));
+                    ev.currentTarget.innerHTML = Segno(s.io);
+                    vibra(15);
+                    manda({ t: 'act', k: s.k, a: s.na, v: i });
                   },
-                })
-              : el('span', { class: s.li ? (s.li.includes(i) ? 'vinta' : 'spenta') : '' });
-          if (x != null) e.innerHTML = segno(x, i === s.ve ? 'via' : '');
-          return e;
-        }),
-      );
+                },
+              })
+            : el('span', { class: s.li ? (s.li.includes(i) ? 'vinta' : 'spenta') : '' });
+        if (x != null) e.innerHTML = Segno(x, i === s.ve ? 'via' : '');
+        return e;
+      }),
+    );
     return [el('h1', {}, s.t), el('p', { class: 's' }, s.s), campo];
   },
   bomba: s => {

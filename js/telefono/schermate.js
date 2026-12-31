@@ -28,7 +28,7 @@ const squadre = me => [
           el('p', { class: 's' }, 'Sei il capitano: scegli il nome della squadra.'),
           modulo(
             'nsq',
-            { type: 'text', maxlength: 20, autocomplete: 'off', 'aria-label': 'Nome della squadra', value: x[1] },
+            { type: 'text', maxlength: 20, autocomplete: 'off', 'aria-label': 'Nome della squadra', value: x[1], quieto: true },
             'Cambia nome',
             v => manda({ t: 'nomeS', v }),
           ),
@@ -427,7 +427,10 @@ const V = {
     ],
   // si aspetta: di che gioco si parla, a chi tocca, come sto andando
   attesa: s => {
-    m.className = 'c';
+    // chi comanda è nella pagina dei giochi: niente saluto, si sceglie subito
+    if (s.cm?.ce != null && !s.chi && !s.ruolo && !s.rientra && !s.ann)
+      return [el('h1', {}, 'A che si gioca?'), ...pulsanti(s), s.re ? reazioni() : null, comandi(s)];
+    m.className = `c ${s.cm?.pr ? 'poco' : ''}`; // chi comanda ha le scelte sotto: la figura si fa piccola
     // fuori dai giochi c’è la propria faccia, grande
     const mia = !s.g && s.me && av(s.me.n, s.me.id, s.me.av);
     if (mia) mia.classList.add('ciao');
@@ -440,7 +443,7 @@ const V = {
             { class: 's' },
             s.cm && !s.g
               ? s.cm.ad
-                ? 'Sei l’admin: scegli i giochi e vai avanti da qui' + (SOLO ? '.' : ', o dalla TV.')
+                ? 'Comandi tu: i giochi si scelgono da qui' + (SOLO ? '.' : ', o dalla TV.')
                 : 'Sei co-admin: puoi scegliere e avviare i giochi.'
               : s.s,
           )
@@ -455,6 +458,21 @@ const V = {
       s.ruoli ? ruoliView(s.ruoli) : null,
       s.re ? reazioni() : null,
       s.cm ? comandi(s) : null,
+      mia && !s.cm && !s.rientra && !s.ann && !s.b?.length
+        ? el(
+            'button',
+            {
+              class: 'btn rifai',
+              on: {
+                click: () => {
+                  modifica = 'avatar';
+                  disegna();
+                },
+              },
+            },
+            'Cambia faccia',
+          )
+        : null,
     ];
   },
   scegli: s => {
@@ -714,8 +732,13 @@ const V = {
     (m.className = 'c'),
     [
       el('p', { class: 's' }, s.t),
-      el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
-      s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
+      // la parola è una carta pescata; in Taboo sotto ci sono le vietate, come sulla carta vera
+      el(
+        'div',
+        { class: `pescata ${s.no ? 'conno' : ''}` },
+        el('p', { class: `parola ${s.lunga || s.w.length > 34 ? 'lunga' : ''}` }, s.w),
+        s.no ? el('ul', { class: 'vietate', 'aria-label': 'Parole vietate' }, ...s.no.map(x => el('li', {}, x))) : null,
+      ),
       s.s ? el('p', { class: 's' }, s.s) : null,
       ...info(s),
       ...pulsanti(s),

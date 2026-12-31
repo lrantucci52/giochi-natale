@@ -708,3 +708,8 @@ main.schm {
 h1.bene {
   color: var(--gn);
 }
+/* in tanti su una TV bassa */
+#app.fitto .schedina.punta,
+#app.fitto .schedina.punta .schparts {
+  gap: 0.55rem;
+}

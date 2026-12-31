@@ -23,13 +23,14 @@ css/                   stile, caricato in ordine numerico
   19 23 24 25          solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches, Mimi e Parole a caso; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   28 29                solo TV: La più ovvia; reazioni ed errori grandi
   30                   Roulette russa, TV e telefono
+  35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
-tavoliere/             il legno, i gettoni e i pezzi di Forza 4, dama e scacchi: disegnati da noi, le sagome degli scacchi sono di Maurizio Monge (MIT); vedi LICENZA.txt
+tavoliere/             il legno, i gettoni e i pezzi con la loro ombra di Forza 4, dama e scacchi e la tavola del Tris, in 3D fatti da noi (la testa del cavallo parte da una sagoma di Maurizio Monge, MIT); -tel è la tavola del telefono, vista più da sopra; vedi LICENZA.txt
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
-figure/                la figura di ogni gioco: oggetti di Fluent Emoji e carte nostre, composti con tests/figure.js; l’oca è fatta da noi
+figure/                la figura di ogni gioco, la scena della prima pagina, la stanza, il podio e la coppa: disegnate da noi in 3D con Blender (programmi fuori dal sito, in strumenti-grafica del progetto). Oca e cavalli vengono dal sito (tests/figure-vere.js); tests/figure.js è il vecchio disegno piatto: rifà tutto da capo, non lanciarlo
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
@@ -61,7 +62,7 @@ js/tv/                 la TV
   casa tavola          la serata senza TV: la partita su un telefono, le copie, quello che la TV farebbe vedere a tutti
   correggi             correggere la partita dallo schermo principale: si apre tenendo premuto il nome del gioco
   squadre-gioco        prima di un gioco a squadre le squadre si vedono, si cambiano o si creano
-  scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, il passaggio tra le schermate
+  scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, dalla scheda alla pagina del gioco e l’inizio della partita
   scena dadi           il 3D scritto da noi (WebGL2, senza librerie) e i dadi
   scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco
@@ -77,7 +78,7 @@ js/tv/                 la TV
   pagine telefoni comandi disegno avvio
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
 js/telefono/           il telefono (mano: le carte in mano; aiuto-carte: valori e regole in breve): base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
-lib/ font/ icone/      qrcode-generator, carattere Inter, icona (con le licenze, anche delle figure di Lupus da game-icons.net)
+lib/ font/ icone/      qrcode-generator, caratteri Inter (testi) e Archivo stretto (titoli), icona (con le licenze, anche delle figure di Lupus da game-icons.net)
 tests/                 le prove
 ```
 
@@ -89,9 +90,16 @@ il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/f
 Se ha dei punti dentro la partita (`R.pt`) si correggono già da «Correggi la partita»; per il resto (pedine, caselle) servono `corr` e `corrFa`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 
-**Uguale in tutti i giochi:** un pulsante rosso per andare avanti e al massimo un'alternativa accanto; quello che serve di rado sta dietro i tre
+**Uguale in tutti i giochi:** un pulsante d’oro per andare avanti e al massimo un'alternativa accanto; quello che serve di rado sta dietro i tre
 puntini (`altro()`), la pausa è un tasto tondo. Il tempo si sceglie nella pagina prima (`tempi`), le frasi si possono inventare (`vostre`),
 i passo si scelgono (`passiOpz`), i giochi a risposte singole possono far rispondere solo i capitani (`squadre: n`, il minimo di squadre).
+
+## Grafica
+
+Ogni gioco è una scatola del suo colore (`c` del gioco). Fuori dai giochi la stanza è color vino, dentro prende il colore del gioco: sfondo, riquadri
+e scritte tenui li calcola `js/comune/tinte.js`, uguali su TV e telefoni, in chiaro e in scuro (`node tests/tinte.js` controlla che si leggano tutti).
+Titoli, nomi, domande e numeri grandi usano `var(--titoli)`; il testo da leggere `var(--font)`. Quello che si tocca per andare avanti è oro (`.pri`),
+con lo spessore sotto come le caselle dell’oca. Niente sfumature, vetri sfocati o aloni: pesano sulle TV vecchie.
 
 ## Come si parlano TV e telefoni
 
@@ -124,6 +132,7 @@ Servono Node e, la prima volta, `npm install` e `npx playwright install chromium
 ```
 node tests/costruisci.js                     dopo ogni modifica: rifà i file in pronti/
 node tests/struttura.js                      pochi secondi: file pronti aggiornati, errori di scrittura, testi
+node tests/tinte.js                          un attimo: le scritte si leggono sul colore di ogni gioco
 node tests/server.js                         tenerlo acceso per le prove qui sotto
 node tests/imprevisti.js                     telefoni che cadono, nomi doppi, ricariche, squadre, regali…
 TEL=30 GIRI=1 node tests/gioca.js            gioca tutti i giochi fino in fondo (TEL telefoni, VOCE persone senza, G=gioco,gioco; PIATTO=1 senza 3D;

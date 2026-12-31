@@ -25,7 +25,7 @@ G.impostore = {
   parola: 'ruolo',
   sub: 'Uno non sa la parola',
   ic: 'hat-glasses',
-  c: '#6b6b75',
+  c: '#6d35c9',
   tv: 'Dite una parola a testa. Qualcuno sta bluffando: scopritelo.',
   min: 4,
   tempi: { s: 'Per discutere prima del voto', L: [60, 120, 180], base: 120 },

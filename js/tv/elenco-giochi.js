@@ -63,7 +63,7 @@ const FRASI_G = {
   navale: 'Trovate e affondate le navi dell’altra squadra',
   cavalli: 'Puntate su un cavallo e fate il tifo: chi perde beve un sorso',
   schedina: 'Pronosticate le partite dal telefono, poi guardatele sulla TV',
-  ruotone: 'Una ruota gigante con numeri e bonus: puntate dove volete',
+  ruotone: 'Una ruota gigante: puntate su numeri e bonus',
   roulette: 'La roulette del casinò, con tutte le puntate. Oppure alcolica',
   sicbo: 'Tre dadi: puntate su somma, coppie, tris, o solo grande e piccolo',
   slot: 'Puntate su un simbolo e tirate la leva: a turno, o un giro per tutti',
@@ -172,9 +172,9 @@ const TINFO = {
 const TILES = Object.values(TIPI)
   .flatMap(x => x[1])
   .filter(k => !(k in TESTI) || TESTI[k].length);
-// dai più immediati: con questi si parte bene anche senza sapere le regole
+// dai più immediati: con questi si parte bene anche senza sapere le regole. I primi sette sono di tipi diversi
 const FAVORITI =
-  'oca meme frecce cavalli schedina slot ruotone roulette sicbo russa mai bevi ovvia tabu fronte impostore sintonia nomi lettere mimi disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
+  'oca meme frecce ovvia cavalli impostore ruotone schedina nomi mai slot lettere tabu roulette fronte sintonia russa bevi mimi sicbo disegna carte trivia fake probabile bomba raffica rovescio vero cinque lingua soldi lupus intesa conosci emoji completa lati numero sapientoni chi stress forza4 dama scacchi tris sfide'.split(
     ' ',
   );
 const semplice = t =>
@@ -204,7 +204,7 @@ const scheda = (k, piccola, vetrina) => {
       G[k] && n >= minimo(k) && !S.prova && !inGara(k) && 'Per svago',
       S.fatti.includes(k) && 'Già fatto',
     ].filter(Boolean);
-  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${t.c}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<b ${t.n.length > 22 ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></button>`;
+  return `<button class="tile ${vetrina ? 'vetrina' : ''}" style="--g:${Tinte.copertina(t.c)};--bordo:${Tinte.bordo(t.c)}" data-a="${G[k] ? 'play' : 'go'}" data-v="${k}">${figura(k)}${note.length && !piccola ? `<span class="note">${note.join(' · ')}</span>` : ''}<span class="testo"><b ${t.n.length > 22 ? 'class="lungo"' : ''}>${t.n}</b><small>${(piccola && t.sub) || FRASI_G[k]}</small></span></button>`;
 };
 // i giochi di un tipo che non sono già tra gli scelti
 const altriDi = t => (TIPI[t]?.[1] || []).filter(k => TILES.includes(k) && !scelti().includes(k));

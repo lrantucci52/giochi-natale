@@ -1,9 +1,9 @@
-// Freccette: quanto vale ogni punto, regole rifatte a parte su partite a caso, lancio vero dal telefono, senza telefoni, chi se ne va, misure.
-// SOLO=bersaglio,regole,telefono,senza,misure (si possono lanciare insieme: ogni parte apre la sua TV)
+// Freccette: quanto vale ogni punto, regole rifatte a parte su partite a caso, il tiro con giocatori finti di tre bravure, lancio vero dal telefono, senza telefoni, chi se ne va, misure.
+// SOLO=bersaglio,tiro,regole,telefono,senza,misure (si possono lanciare insieme: ogni parte apre la sua TV)
 const L = require('./lib'),
   OUT = __dirname + '/out/';
 const { note, att } = L,
-  fa = x => (process.env.SOLO || 'bersaglio,regole,telefono,senza,misure').split(',').includes(x);
+  fa = x => (process.env.SOLO || 'bersaglio,tiro,regole,telefono,senza,misure').split(',').includes(x);
 let ok = 0;
 const T = (n, c, x = '') => {
   if (c) {
@@ -173,6 +173,129 @@ const ARBITRO = () => {
       return no.slice(0, 5).concat(Bersaglio.chiudi(170, 3, 1).map(Bersaglio.corto).join() === 'T20,T20,Bull' ? [] : ['170']);
     });
     T('come chiudere: da 1 a 199, con una, due e tre freccette', !k.length, k);
+    await p.context().close();
+  };
+
+  // il tiro: la barra dice il vero, il tocco vale per quello che si vede, e chi è bravo vince di più senza che sia scontato
+  const tiro = async () => {
+    const p = await tv();
+    const r = await p.evaluate(() => {
+      const no = [];
+      // i colori della barra, contro l'arbitro
+      for (let x = -186; x <= 186; x += 1.7) {
+        const B = Tiro.bande(x);
+        if (B[0][0] !== -Tiro.ALTO || B.at(-1)[1] !== Tiro.ALTO || B.some((b, i) => i && b[0] !== B[i - 1][1]))
+          no.push(['buchi', x]);
+        for (const [a, b, c] of B)
+          for (let y = a + 0.25; y < b; y += 0.5) {
+            const d = Arbitro.vale(x, y),
+              pari = Arbitro.GIRO.indexOf(d[0]) % 2 === 0,
+              vero = !d[0]
+                ? 'fuori'
+                : d[0] === 25
+                  ? d[1] === 2
+                    ? 'rosso'
+                    : 'verde'
+                  : d[1] > 1
+                    ? pari
+                      ? 'rosso'
+                      : 'verde'
+                    : pari
+                      ? 'nero'
+                      : 'crema';
+            if (vero !== c && Arbitro.filo(x, y) > 0.01) no.push(['colore', x, y, c, vero]);
+          }
+      }
+      // la stessa velocità su uno schermo lento e su uno veloce, senza salti dopo una pausa, e più svelta per chi aspetta
+      const corri = (ms, passo) => {
+        const t = Object.assign(Tiro.nuovo(), { p: 0 });
+        for (let o = 1000; o <= 1000 + ms; o += passo) Tiro.passo(t, o, 'normale');
+        return t.p;
+      };
+      const [a, b] = [corri(4000, 1000 / 120), corri(4000, 1000 / 24)];
+      if (Math.abs(a - b) > 0.12) no.push(['velocità diversa', a, b]);
+      const lungo = corri(20000, 10) - corri(19000, 10),
+        subito = corri(1000, 10);
+      if (lungo / subito < 1.4) no.push(['chi aspetta non ha fretta', subito, lungo]);
+      const t = Tiro.nuovo();
+      Tiro.passo(t, 1000, 'normale');
+      const p0 = t.p;
+      Tiro.passo(t, 9000, 'normale');
+      if (t.p - p0 > 0.1) no.push(['salto dopo una pausa', t.p - p0]);
+      return { quanti: no.length, no: no.slice(0, 5) };
+    });
+    T('la barra ha i colori giusti su ogni riga, e la velocità non dipende dallo schermo', !r.quanti, r);
+    const g = await p.evaluate(() => {
+      const caso = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
+      // un tiro vero, fotogramma per fotogramma: si tocca quando passa sul bersaglio, con lo sbaglio della mano (in ms)
+      const uno = (liv, sd, [mx, my]) => {
+        const t = Tiro.nuovo();
+        let ora = 1000;
+        for (;;) {
+          const g = t.f ? my : mx,
+            V = [];
+          let prima = null,
+            quando = null;
+          for (let k = 0; quando == null || k < quando; k++) {
+            ora += 16.7;
+            Tiro.passo(t, ora, liv);
+            V.push([ora, t.p]);
+            const v = t.f ? Tiro.y(t.p) : Tiro.x(t.p);
+            // non si tocca appena parte: serve il tempo di vederla arrivare
+            if (quando == null && k > 25 && prima != null && (prima - g) * (v - g) <= 0) {
+              quando = k + 12;
+              // l’istante esatto in cui ci passa sopra, più lo sbaglio
+              var tocco = ora - (16.7 * (v - g)) / (v - prima) + 8 + caso() * sd;
+            }
+            prima = v;
+          }
+          t.visti = V;
+          const r = Tiro.ferma(t, tocco);
+          if (r) return Bersaglio.vale(...Bersaglio.posa(...r));
+        }
+      };
+      const M = { bravo: 16, medio: 28, scarso: 45 },
+        T20 = Bersaglio.mira(20, 3),
+        esce = {};
+      for (const liv of ['facile', 'normale', 'difficile'])
+        for (const m in M) {
+          const L = Array.from({ length: 1500 }, () => uno(liv, M[m], T20));
+          esce[`${liv} ${m}`] = {
+            L: L.map(d => d.p),
+            t20: L.filter(d => d.p === 60).length / 15,
+            turno: Math.round(somma(L.map(d => d.p)) / 500),
+          };
+        }
+      // la partita Veloce: nove freccette a testa
+      const sfida = (liv, a, b) => {
+        const A = esce[`${liv} ${a}`].L,
+          B = esce[`${liv} ${b}`].L,
+          nove = L => somma(Array.from({ length: 9 }, () => L[Math.floor(Math.random() * L.length)]));
+        let v = 0;
+        for (let i = 0; i < 4000; i++) {
+          const [x, y] = [nove(A), nove(B)];
+          v += x > y ? 1 : x === y ? 0.5 : 0;
+        }
+        return Math.round(v / 40);
+      };
+      const o = { bm: sfida('normale', 'bravo', 'medio'), ms: sfida('normale', 'medio', 'scarso') };
+      for (const k in esce) o[k] = [Math.round(esce[k].t20), esce[k].turno];
+      return o;
+    });
+    console.log('    triplo 20 su cento e punti a turno:', JSON.stringify(g));
+    T('chi è bravo vince di più, ma non sempre', g.bm >= 70 && g.bm <= 95 && g.ms >= 70 && g.ms <= 95, g);
+    T(
+      'il triplo 20 non è scontato neanche per i bravi, e gli altri lo prendono ogni tanto',
+      g['normale bravo'][0] < 55 && g['normale bravo'][0] > 25 && g['normale scarso'][0] > 3 && g['normale scarso'][0] < 18,
+      g,
+    );
+    T(
+      'Facile è più facile e Difficile più difficile',
+      ['bravo', 'medio', 'scarso'].every(
+        m => g[`facile ${m}`][1] > g[`normale ${m}`][1] && g[`normale ${m}`][1] > g[`difficile ${m}`][1],
+      ),
+      g,
+    );
     await p.context().close();
   };
 
@@ -403,21 +526,34 @@ const ARBITRO = () => {
     await f.click('.edav .pri');
     return f;
   };
-  // la striscia vera, con il dito (qui il mouse): dx e dy in punti, ms quanto dura
-  const striscia = async (f, dx, dy, ms) => {
-    await f.waitForFunction(() => Lancio.puo?.());
-    const q = await f.locator('.frepista').boundingBox(),
-      x = q.x + q.width / 2,
-      y = q.y + q.height * 0.8;
-    await f.mouse.move(x, y);
+  // un tiro vero: si tocca (qui con il mouse) quando la freccetta, o la potenza, passa dove si vuole
+  const tocca = async (f, meta) => {
+    await f.waitForFunction(() => Lancio.puo?.() && Lancio.lato && Lancio.t.visti.length);
+    const q = await f.locator('.fretira').boundingBox();
+    await f.mouse.move(q.x + q.width / 2, q.y + q.height / 2);
+    await f.evaluate(
+      meta =>
+        new Promise(ok => {
+          let u = null;
+          const passo = () => {
+            const t = Lancio.t,
+              v = t.f ? Tiro.y(t.p) : Tiro.x(t.p);
+            if (u != null && (u - meta) * (v - meta) <= 0) return ok();
+            u = v;
+            requestAnimationFrame(passo);
+          };
+          passo();
+        }),
+      meta,
+    );
     await f.mouse.down();
-    const t0 = Date.now();
-    for (let i = 1; i <= 8; i++) {
-      await f.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8);
-      const manca = t0 + (ms * i) / 8 - Date.now();
-      if (manca > 0) await att(manca);
-    }
     await f.mouse.up();
+  };
+  const lancia = async (f, x, y) => {
+    await tocca(f, x);
+    await f.waitForFunction(() => Lancio.t.f === 1);
+    await att(200); // un secondo tocco attaccato al primo non conta
+    await tocca(f, y);
   };
   const telefono = async () => {
     const p = await tv(),
@@ -433,62 +569,108 @@ const ARBITRO = () => {
       lui = io === 'Anna' ? 'Luca' : 'Anna';
     await F[io].waitForFunction(() => Lancio.puo?.());
     T('mentre tira uno, l’altro aspetta', (await F[lui].evaluate(() => schermo.v)) !== 'frecce');
-    // il mirino si sposta con il dito e sulla TV va nello stesso posto
-    const bb = await F[io].locator('.frebordo').boundingBox();
-    await F[io].mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
-    await F[io].mouse.down();
-    for (let i = 1; i < 9; i++) {
-      await F[io].mouse.move(bb.x + bb.width / 2 - i * 5, bb.y + bb.height / 2 - i * 6);
-      await att(15);
-    }
-    await F[io].mouse.up();
-    await att(700);
-    const m1 = await F[io].evaluate(() => [Lancio.x, Lancio.y]),
-      m2 = await p.evaluate(() => [
-        Pedana.ax.x / 10,
-        Pedana.ay.x / 10,
-        Pedana.mirino.classList.contains('su'),
-        Pedana.v.hidden && Pedana.o.hidden,
+    // la TV mostra la stessa freccetta, nello stesso punto
+    const insieme = async () => {
+      const [a, z] = await Promise.all([
+        F[io].evaluate(() => [Lancio.t.f, Lancio.t.x, Lancio.t.p, performance.timeOrigin + performance.now()]),
+        p.evaluate(() => [Pedana.t.f, Pedana.t.x, Pedana.t.p, performance.timeOrigin + performance.now()]),
       ]);
+      return { a, z, scarto: Math.abs(a[2] - z[2] - (a[3] - z[3]) / 1300) };
+    };
+    await att(1500);
+    const m1 = await insieme();
     T(
-      'il mirino sulla TV è dove l’ha messo il dito',
-      m1[0] < -20 && Math.hypot(m1[0] - m2[0], m1[1] - m2[1]) < 1 && m2[2] && m2[3],
-      [m1, m2],
+      'sulla TV la freccetta si muove come sul telefono',
+      !m1.a[0] && !m1.z[0] && m1.scarto < 0.15 && (await p.evaluate(() => !Pedana.mano.hidden && !Pedana.riga.hidden)),
+      m1,
     );
-    // un tocco lo porta lì
-    await F[io].mouse.click(bb.x + bb.width / 2, bb.y + bb.height * (0.5 - 103.4 / 456));
-    const m3 = await F[io].evaluate(() => [Lancio.x, Lancio.y]);
-    T('un tocco porta il mirino sul triplo 20', Math.abs(m3[0]) < 1.5 && Math.abs(m3[1] - 103.4) < 1.5, m3);
-    // troppo corto o all'ingiù: non parte
-    await striscia(F[io], 0, -14, 80);
-    await striscia(F[io], 0, 90, 80);
-    T('un gesto sbagliato non fa partire niente', await p.evaluate(() => S.R.s === 'tira' && !S.R.fr.length));
-    // dritta, a sinistra, a destra: finisce dalla parte giusta
+    // quello che si vede nell'istante del tocco è quello che vale
+    const istante = () =>
+      F[io].evaluate(
+        () =>
+          new Promise(ok =>
+            requestAnimationFrame(() =>
+              setTimeout(() => {
+                const b = Lancio.bordo.getBoundingClientRect(),
+                  r = Lancio.riga.getBoundingClientRect(),
+                  f = Lancio.t.f,
+                  B = Lancio.barra.getBoundingClientRect(),
+                  q = Lancio.barra.lastElementChild.getBoundingClientRect(),
+                  vede = f
+                    ? ((B.bottom - (q.top + q.height / 2)) / B.height) * 400 - 200
+                    : ((r.left + r.width / 2 - b.left - b.width / 2) / b.width) * 456;
+                for (const t of ['pointerdown', 'pointerup'])
+                  Lancio.zona.dispatchEvent(new PointerEvent(t, { isPrimary: true, bubbles: true }));
+                ok([f, vede, f ? schermo.my || Lancio.fatto : Lancio.t.x]);
+              }, 9),
+            ),
+          ),
+      );
+    // al massimo un fotogramma di differenza: quanto si muove in un sessantesimo di secondo
+    const i1 = await istante();
+    T('la direzione è quella che si vedeva al tocco', !i1[0] && Math.abs(i1[1] - i1[2]) < 6, i1);
+    // un tocco doppio non lancia per sbaglio
+    await F[io].evaluate(() => {
+      for (const t of ['pointerdown', 'pointerup'])
+        Lancio.zona.dispatchEvent(new PointerEvent(t, { isPrimary: true, bubbles: true }));
+    });
+    await att(700);
+    const m2 = await insieme();
+    T(
+      'due tocchi attaccati contano una volta, e la TV mostra la potenza',
+      m2.a[0] === 1 &&
+        m2.z[0] === 1 &&
+        Math.abs(m2.a[1] - m2.z[1]) < 0.1 &&
+        m2.scarto < 0.2 &&
+        (await p.evaluate(() => S.R.s === 'tira' && Pedana.barra.classList.contains('su'))),
+      m2,
+    );
+    const i2 = await istante();
+    await fino(p, () => S.R.fr.length > 0);
+    const d2 = await p.evaluate(() => S.R.fr[0]);
+    T(
+      'la freccetta si pianta sulla riga scelta, all’altezza della barra',
+      Math.abs(d2.x - i1[2]) < 2.7 && Math.abs(d2.y - i2[1]) < 8,
+      [i1, i2, d2],
+    );
+    await fino(p, () => S.R.s !== 'vola');
+    // due tiri mirati: prima il triplo 20, poi il doppio 3 in basso
     const dove = [];
-    for (const dx of [0, -70, 70]) {
-      const n = dove.length;
-      await striscia(F[io], dx, -150, 100);
-      await fino(p, n => S.R.fr.length > n || S.R.s === 'turno', n);
-      dove.push(await p.evaluate(n => S.R.fr[n], n));
-      if (!n) await F[io].screenshot({ path: OUT + 'frecce_tel.png' });
+    for (const [x, y] of [
+      [0, 103.4],
+      [0, -166],
+    ]) {
+      await lancia(F[io], x, y);
+      await fino(p, n => S.R.fr.length > n, dove.length + 1);
+      dove.push(await p.evaluate(() => S.R.fr.at(-1)));
+      if (dove.length < 2) {
+        await att(700);
+        await F[io].screenshot({ path: OUT + 'frecce_tel.png' });
+      }
       await fino(p, () => S.R.s !== 'vola');
     }
-    T('dritta va dove si mira', Math.abs(dove[0]?.x) < 12 && Math.abs(dove[0]?.y - 103) < 16, dove[0]);
-    T('storta va dalla parte dove si striscia', dove[1]?.x < dove[0]?.x - 8 && dove[2]?.x > dove[0]?.x + 8, dove);
+    // il mouse finto arriva con qualche centesimo di ritardo
+    T(
+      'si pianta dove si voleva',
+      Math.abs(dove[0].x) < 25 && Math.abs(dove[0].y - 103) < 45 && Math.abs(dove[1].x) < 25 && dove[1].y < -115,
+      dove,
+    );
     const conto = await p.evaluate(() => [S.R.pt[S.R.sq[S.R.t]], S.R.fr.map(d => d.p)]);
     T('i punti tolti sono quelli delle tre freccette', conto[0] === 301 - conto[1].reduce((a, x) => a + x, 0), conto);
     // da ogni parte del bersaglio, fino al bordo: arriva proprio dove dice il telefono, e i doppi si prendono
     const giro = await F[io].evaluate(() => {
-      const no = [],
-        { x, y } = Lancio;
+      const no = [];
       for (let n = 1; n < 21; n++)
         for (const m of [1, 2, 3]) {
-          [Lancio.x, Lancio.y] = Bersaglio.mira(n, m);
-          const detto = Lancio.arrivo({ x: 0, y: 0 }),
-            d = Bersaglio.vale(...detto.split(',').map(v => v / 10));
+          const [x, y] = Bersaglio.mira(n, m),
+            t = Tiro.nuovo(null);
+          t.visti = [[0, (x / Tiro.FINO + 1) / 2]];
+          Tiro.ferma(t);
+          t.visti = [[0, (y / Tiro.ALTO + 1) / 2]];
+          const detto = Tiro.ferma(t).map(v => Math.round(v * 10)),
+            d = Bersaglio.vale(...detto.map(v => v / 10));
           if (d.n !== n || d.m !== m) no.push([n, m, detto]);
         }
-      Object.assign(Lancio, { x, y });
       return no;
     });
     T('dal telefono si arriva in tutti i 60 settori, doppi e tripli compresi', !giro.length, giro.slice(0, 5));
@@ -527,7 +709,12 @@ const ARBITRO = () => {
           () => false,
         ),
     );
-    await striscia(F[lui], 0, -150, 95);
+    // anche con la tastiera
+    await F[lui].waitForFunction(() => Lancio.puo() && Lancio.t.visti.length > 3);
+    await F[lui].focus('.fretira');
+    await F[lui].keyboard.press('Enter');
+    await F[lui].waitForFunction(() => Lancio.t.f === 1 && Lancio.t.visti.length > 9);
+    await F[lui].keyboard.press('Enter');
     await fino(p, () => S.R.s === 'vola');
     // la TV si ricarica con la freccetta in aria
     await p.reload();
@@ -540,8 +727,8 @@ const ARBITRO = () => {
     await F[lui].waitForFunction(() => Lancio.puo(), null, { timeout: 15000 }).catch(() => {});
     await p.evaluate(() => [...document.querySelectorAll('#app button')].find(x => /Fai da qui/.test(x.textContent))?.click());
     T(
-      '«Fai da qui» fa scorrere il mirino sulla TV',
-      await fino(p, () => !!document.querySelector('#app [data-a=freF]') && !Pedana.v.hidden),
+      '«Fai da qui» fa muovere la freccetta sulla TV',
+      await fino(p, () => !!document.querySelector('#app [data-a=freF]') && !Pedana.riga.hidden),
     );
     for (const [n, f] of Object.entries(F)) {
       const r = await f.evaluate(() => [
@@ -556,50 +743,71 @@ const ARBITRO = () => {
   const senza = async () => {
     const p = await tv();
     await avvia(p, { m: 'punti', giri: 3 }, ['Anna', 'Bruno']);
-    await fino(p, () => !Pedana.v.hidden);
+    await fino(p, () => !Pedana.riga.hidden);
     const no = [];
+    // al massimo un fotogramma di differenza. Quello che si vede, letto tra un fotogramma e l'altro, e nello stesso istante il pulsante
+    const premi = () =>
+      p.evaluate(
+        () =>
+          new Promise(ok =>
+            requestAnimationFrame(() =>
+              setTimeout(() => {
+                const q = Pedana.e.getBoundingClientRect(),
+                  r = Pedana.riga.getBoundingClientRect(),
+                  B = Pedana.barra.getBoundingClientRect(),
+                  t = Pedana.barra.lastElementChild.getBoundingClientRect(),
+                  x = ((r.left + r.width / 2 - q.left - q.width / 2) / q.width) * 456,
+                  y = ((B.bottom - t.top - t.height / 2) / B.height) * 400 - 200;
+                document.querySelector('#app [data-a=freF]').click();
+                const d = S.R.fr.at(-1);
+                ok({ x, y, fx: S.R.fx, s: S.R.s, d: d && [d.x, d.y] });
+              }, 9),
+            ),
+          ),
+      );
     for (let k = 0; k < 6; k++) {
-      await fino(p, () => S.R.s === 'tira' && S.R.fx == null && !Pedana.v.hidden);
-      await att(150 + Math.random() * 900);
-      // la riga si legge nello stesso istante del tocco
-      const r1 = await p.evaluate(() => {
-        const q = Pedana.e.getBoundingClientRect(),
-          v = Pedana.v.getBoundingClientRect(),
-          x = ((v.left + v.width / 2 - q.left - q.width / 2) / q.width) * 456;
-        document.querySelector('#app [data-a=freF]').click();
-        return [x, S.R.fx, S.R.s];
-      });
-      if (r1[2] !== 'tira' || Math.abs(r1[0] - r1[1]) > 1) no.push(['di lato', r1]);
-      await fino(p, () => !Pedana.o.hidden);
-      await att(150 + Math.random() * 900);
-      const r2 = await p.evaluate(() => {
-        const q = Pedana.e.getBoundingClientRect(),
-          v = Pedana.o.getBoundingClientRect(),
-          y = -((v.top + v.height / 2 - q.top - q.height / 2) / q.height) * 456;
-        document.querySelector('#app [data-a=freF]').click();
-        const d = S.R.fr.at(-1);
-        return [y, S.R.s, d.x, d.y];
-      });
-      if (r2[1] !== 'vola' || (Math.hypot(r1[0], r2[0]) < 205 && Math.hypot(r2[2] - r1[0], r2[3] - r2[0]) > 3))
-        no.push(['dove si è fermato', r1, r2]);
+      await fino(p, () => S.R.s === 'tira' && S.R.fx == null && !Pedana.riga.hidden);
+      await att(250 + Math.random() * 900);
+      const r1 = await premi();
+      if (r1.s !== 'tira' || Math.abs(r1.x - r1.fx) > 5.5) no.push(['di lato', r1]);
+      await fino(p, () => Pedana.t.f === 1 && Pedana.t.visti.length > 2);
+      await att(250 + Math.random() * 900);
+      const r2 = await premi();
+      if (
+        r2.s !== 'vola' ||
+        Math.abs(r2.x - r1.fx) > 0.5 ||
+        (Math.hypot(r1.fx, r2.y) < 205 && Math.hypot(r2.d[0] - r1.fx, r2.d[1] - r2.y) > 8)
+      )
+        no.push(['dove è arrivata', r1, r2]);
       await fino(p, () => S.R.s !== 'vola');
     }
-    T('senza telefoni la freccetta si pianta dove si è fermato il mirino', !no.length, no);
+    T('senza telefoni la freccetta va dove dicono riga e barra', !no.length, no);
     await fino(p, () => S.R.s === 'tira');
-    // «Ritira l'ultima freccetta»
-    const rip = await p.evaluate(() => {
-      const R = S.R,
-        l = R.sq[R.t],
-        a = R.pt[l];
-      freTira(R, 0, 0);
-      frePiantata(R);
-      const b = S.R.pt[l];
-      render({});
-      ACT.ripensa();
-      render({});
-      return [a, b, S.R.pt[l], S.R.fr.length, S.R.s];
-    });
-    T('una freccetta si può ritirare', rip[1] === rip[0] + 50 && rip[2] === rip[0] && !rip[3] && rip[4] === 'tira', rip);
+    // col telecomando a puntatore vale quando si preme, non quando si lascia; e se il dito scivola via non si riprova
+    const b1 = await p.locator('#app [data-a=freF]').boundingBox();
+    await att(400);
+    await p.mouse.move(b1.x + 20, b1.y + 20);
+    await p.mouse.down();
+    await att(60);
+    const giu = await p.evaluate(() => Tiro.x(Pedana.t.p));
+    await att(500);
+    await p.mouse.up();
+    await fino(p, () => S.R.fx != null);
+    const fx = await p.evaluate(() => S.R.fx);
+    await att(500);
+    await p.mouse.down();
+    await att(60);
+    const giu2 = await p.evaluate(() => Tiro.y(Pedana.t.p));
+    await p.mouse.move(5, 5);
+    await p.mouse.up();
+    await fino(p, () => S.R.s === 'vola');
+    const su = await p.evaluate(() => S.R.fr.at(-1));
+    T(
+      'vale il momento in cui si preme, anche se il dito scivola via',
+      Math.abs(giu - fx) < 5.5 && su && Math.abs(su.y - giu2) < 8,
+      [giu, fx, giu2, su],
+    );
+    await fino(p, () => S.R.s === 'tira');
     // salta il turno, e una partita ufficiale chiusa da una persona sola
     const s = await p.evaluate(() => {
       const chi = S.R.ps[0];
@@ -698,7 +906,7 @@ const ARBITRO = () => {
       una('tablet', { width: 820, height: 1180 }, 5, { m: 'cricket', sq: 0 }, cricket),
     ]);
   };
-  await Promise.all(Object.entries({ bersaglio, regole, telefono, senza, misure }).map(([k, f]) => fa(k) && f()));
+  await Promise.all(Object.entries({ bersaglio, tiro, regole, telefono, senza, misure }).map(([k, f]) => fa(k) && f()));
   await b.close();
   console.log(`\n${ok} a posto, ${L.err.length} errori`);
   process.exit(L.err.length ? 1 : 0);

@@ -232,7 +232,7 @@ G.carte = {
     const testa = mid(`Frase ${R.q + 1} di ${S.car.f}${R.giu ? `. Giudica <b>${N(R.giu)}</b>` : ''}`, 'mu'),
       f = c => `<div class="card nera"><p class="big ${R.parti.join('').length > 70 ? 'l' : ''}">${c}</p></div>`;
     if (R.s === 'voce')
-      return `${f(carHtml(R.parti))}${mid('Ognuno riempie il buco a voce, con una di queste o con quello che vuole. Poi scegliete il peggiore.')}<div class="row many">${R.sei.map(i => `<span class="chip nudo">${esc(RISPOSTE[i].t)}</span>`).join('')}</div>${mid('Chi vince?')}${pick(here(), 'uno', [])}${btn('carS', ico('shuffle') + 'Un’altra frase', 'sm')}`;
+      return `<div class="tavolocarte">${f(carHtml(R.parti))}<div class="seicarte">${R.sei.map(i => `<p>${esc(RISPOSTE[i].t[0].toUpperCase() + RISPOSTE[i].t.slice(1))}</p>`).join('')}</div></div>${mid('Riempite il buco a voce, con una di queste o con quello che volete. Chi vince?')}${pick(here(), 'uno', [])}${btn('carS', ico('shuffle') + 'Un’altra frase', 'sm')}`;
     if (R.s === 3) return `${f(carHtml(R.parti))}${again()}`;
     if (R.s === 'gioca') {
       const L = carGioca(R),

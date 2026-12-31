@@ -1,0 +1,423 @@
+/* I momenti che si ricordano: l'inizio di un gioco (js/tv/sipario.js), il podio (js/tv/podio.js) e la festa (js/tv/festa.js).
+   Si muovono solo spostamenti, grandezza e trasparenza: le TV vecchie reggono. */
+/* il podio: tre gradini veri (figure/podio*.webp), sopra le facce, sulla fronte il nome e i punti */
+.podio {
+  --l: min(15.5rem, 30vh, 30vw);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  text-align: center;
+}
+.podio > div {
+  position: relative;
+  width: var(--l);
+}
+.podio .p1 {
+  z-index: 1;
+}
+.gradino {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  background: url(../figure/podio2.webp) center / 100% 100%;
+  color: #5d554a;
+  font-size: max(14px, 1.15rem);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#app.fitto .podio {
+  --l: min(13.5rem, 26vh, 30vw);
+}
+/* tiene la forma del gradino: aspect-ratio manca sulle TV fino al 2021 */
+.gradino::before {
+  content: "";
+  grid-area: 1 / 1 / 9 / 2;
+  padding-top: 107.1%;
+}
+.p1 .gradino {
+  background-image: url(../figure/podio1.webp);
+  color: #ffffffd9;
+}
+.p1 .gradino::before {
+  padding-top: 128.6%;
+}
+.p3 .gradino {
+  background-image: url(../figure/podio3.webp);
+}
+.p3 .gradino::before {
+  padding-top: 89.6%;
+}
+.gradino > span {
+  grid-area: 1 / 1;
+}
+.gradino b {
+  display: block;
+  margin: calc(var(--l) * 0.215) 0.9rem 0.1rem;
+  font-size: max(15px, 1.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #1d1a16;
+}
+.p1 .gradino b {
+  font-family: var(--titoli);
+  font-size: max(18px, 2.3rem);
+  color: #fff;
+}
+.podio .facce {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  margin-bottom: calc(var(--l) * -0.075); /* i piedi sul ripiano */
+  font-size: calc(var(--l) * 0.15);
+}
+.podio .p1 .facce {
+  font-size: calc(var(--l) * 0.22);
+}
+.podio .facce.n2 {
+  font-size: calc(var(--l) * 0.13);
+}
+.podio .facce.n3,
+.podio .facce.n4 {
+  font-size: calc(var(--l) * 0.112);
+}
+.podio .facce.n3 .av + .av,
+.podio .facce.n4 .av + .av {
+  margin-left: -0.35em;
+}
+.podio .coppa {
+  width: calc(var(--l) * 0.5);
+  height: auto;
+  margin-left: calc(var(--l) * -0.05);
+}
+.podio .n2 .coppa {
+  position: absolute;
+  bottom: calc(var(--l) * 0.2);
+  z-index: -1;
+  margin: 0;
+}
+/* chi vince, senza podio: la coppa cade e il nome le sta accanto; tra due colonne di squadra sta sopra */
+.vincitori {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem 2.6rem;
+  text-align: left;
+}
+.vincitori .coppa {
+  flex: none;
+  width: var(--coppa, min(22rem, 34vh));
+  height: auto;
+}
+.vincitori > div {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.vincitori .facce {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  font-size: 1.7rem;
+}
+.quadro .vincitori {
+  flex-direction: column;
+  text-align: center;
+}
+.quadro .vincitori .coppa {
+  width: min(17rem, 28vh);
+}
+.quadro .vincitori .facce {
+  display: none;
+}
+@media (max-width: 1000px) and (orientation: portrait) {
+  .vincitori,
+  .quadro .vincitori {
+    flex-direction: column;
+    max-width: 100%;
+    text-align: center;
+  }
+  .vincitori > div {
+    justify-items: center;
+  }
+  .vincitori .facce {
+    justify-content: center;
+  }
+  .vincitori .coppa,
+  .quadro .vincitori .coppa {
+    width: 11rem;
+  }
+}
+.nuova .vincitori .coppa {
+  animation: coppa 0.65s 0.15s backwards;
+}
+#app.fitto .vincitori .coppa {
+  width: 20vh;
+}
+/* il verdetto: un timbro su un cartoncino */
+.timbrata {
+  padding: 0.16em 0.5em 0.22em;
+  border-radius: 0.14em;
+  background: #fffdf9;
+  box-shadow:
+    inset 0 0 0 0.05em #fffdf9,
+    inset 0 0 0 0.12em currentColor,
+    0 0.18em 0.4em #00000059;
+  color: #12682c;
+  font-family: var(--titoli);
+  font-size: clamp(34px, 5rem, 220px);
+  font-weight: 800;
+  line-height: 1;
+  transform: rotate(-3deg);
+}
+.timbrata.no {
+  color: #b8161c;
+}
+.nuova .timbrata {
+  animation: timbra 0.32s 0.1s cubic-bezier(0.5, 0, 0.9, 0.5) backwards;
+}
+/* classifica di una partita */
+.gradu {
+  display: grid;
+  gap: 0.45rem;
+  width: min(100%, 38rem);
+  text-align: left;
+}
+.gradu.due2 {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--r), auto);
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 66rem);
+}
+.gradu > div {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.45rem 1.2rem;
+  border-radius: var(--r-s);
+  background: var(--card);
+  font-size: clamp(16px, 1.25rem, 56px);
+  font-weight: 600;
+}
+.gradu.due2 > div {
+  padding-block: 0.3rem;
+}
+.gradu .g {
+  flex: 1;
+}
+.gradu .posto {
+  width: 1.6em;
+  color: var(--mu);
+  font-variant-numeric: tabular-nums;
+}
+.gradu .primo {
+  background: linear-gradient(170deg, #ffcc33, #f29f05);
+  color: #241700;
+}
+.gradu .primo .posto {
+  color: inherit;
+}
+#regole .gradu {
+  margin: 1rem 0 1.4rem;
+  width: 100%;
+}
+#regole .gradu > div {
+  font-size: 1rem;
+}
+#app.fitto .gradu > div {
+  padding-block: 0.2rem;
+  font-size: max(15px, 1.05rem);
+}
+.gradu small {
+  color: var(--gn);
+  font-weight: 700;
+}
+.gradu .primo small {
+  color: inherit;
+}
+/* podio e classifica della partita, uno accanto all'altra */
+.finale {
+  display: grid;
+  gap: 1.4rem 3rem;
+  justify-items: center;
+  align-items: center;
+  width: min(100%, 84rem);
+}
+.finale:has(.gradu) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.finale .gradu.due2 {
+  width: 100%;
+}
+.finale .gradu.due2 > div {
+  padding: 0.3rem 0.8rem;
+  font-size: max(15px, 1.05rem);
+}
+/* il podio che si scopre (js/tv/podio.js): quello che manca tiene già il suo posto, così niente si sposta */
+.sale .podio > div,
+.sale .gradu,
+.finale.sale ~ *,
+.stage.sale > :not(.podio) {
+  visibility: hidden;
+}
+.da3 .podio .p3,
+.da2 .podio :is(.p2, .p3),
+.da1 .podio > div,
+.da1 .gradu,
+.finale.da1 ~ *,
+.stage.da1 > :not(.podio) {
+  visibility: visible;
+}
+.da3 .podio .p3,
+.da2 .podio .p2,
+.da1 .podio .p1 {
+  animation: sulpodio 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+/* con il primo si accende il faro e cade la coppa */
+.da1 .podio .p1::before {
+  animation: faro 0.7s 0.25s linear backwards;
+}
+.da1 .podio .coppa {
+  animation: coppa 0.65s 0.35s backwards;
+}
+@keyframes faro {
+  from,
+  45% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.7;
+  }
+}
+@keyframes coppa {
+  from {
+    transform: translateY(-60vh) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  55% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translateY(-1.2rem) rotate(5deg);
+    animation-timing-function: ease-in;
+  }
+}
+.da1 .gradu,
+.finale.da1 ~ *,
+.stage.da1 > :not(.podio) {
+  animation: dopopodio 0.5s 0.45s ease-out backwards;
+}
+@keyframes sulpodio {
+  from {
+    transform: translateY(5rem);
+    opacity: 0;
+  }
+}
+@keyframes dopopodio {
+  from {
+    opacity: 0;
+  }
+}
+/* il faro sul vincitore */
+.podio .p1::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 38%;
+  width: calc(var(--l) * 2.6);
+  height: calc(var(--l) * 2.2);
+  margin-left: calc(var(--l) * -1.3);
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 58%,
+    #ffe9a0b3,
+    #ffd45c4d 42%,
+    #ffd45c00 100%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+/* la carta lucida di chi vince */
+.festa {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+/* dalla scheda alla sua pagina: la scatola toccata si allarga */
+.copertina.vola {
+  position: relative;
+  z-index: 2;
+  background: none;
+  box-shadow: none;
+}
+.copertina > .volo {
+  grid-area: auto; /* se no parte dalla griglia e non dal bordo della scatola */
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--r-l);
+  background: var(--cop);
+  box-shadow: inset 0 -0.6rem 0 var(--bordo);
+  transform-origin: 0 0;
+}
+/* l'inizio di un gioco: buio, si accende il faro, il suo oggetto cade sul palco */
+.sipario {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  justify-items: center;
+  gap: 1vh;
+  padding: 7vh 4vw 9vh;
+  overflow: hidden;
+  background: var(--bordo);
+  color: #fff;
+  pointer-events: none;
+}
+.sipario > * {
+  position: relative;
+}
+.sipario .faro {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46vh 9vh at 50% 66%, #ffffff40, #fff0 100%),
+    radial-gradient(
+      ellipse 95vh 78vh at 50% 46%,
+      #ffffff47,
+      #ffffff14 45%,
+      #fff0 100%
+    ),
+    radial-gradient(ellipse 130vh 100vh at 50% 48%, var(--cop) 30%, #0000 100%);
+}
+.sipario .ombra {
+  position: absolute;
+  left: 50%;
+  top: 60vh;
+  width: 62vh;
+  height: 11vh;
+  margin-left: -31vh;
+  background: radial-gradient(ellipse 50% 50%, #0000006b, #0000 100%);
+}
+.sipario img {
+  align-self: end;
+  width: min(84vh, 92vw);
+  height: auto;
+  transform-origin: 50% 90%;
+}
+.sipario b {
+  font-family: var(--titoli);
+  font-weight: 800;
+  font-size: min(15vh, 11vw);
+  letter-spacing: -0.015em;
+  line-height: 0.95;
+  text-align: center;
+}

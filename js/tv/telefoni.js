@@ -370,8 +370,24 @@ const Tel = {
         rientra: p.solo ? 'Ci ripenso, gioco' : 'Rientro in gioco',
       };
     if (R?.sqv && S.teams.length && !p.f) return { me, v: 'squadra', k: 'sq' };
-    if (R?.s === 'prima')
-      return { me, g: [G[R.g].ic, G[R.g].c, R.g], v: 'attesa', t: G[R.g].n, s: `${G[R.g].tv}\nTra poco si comincia.` };
+    if (R?.s === 'prima') {
+      // con le carte in mano si dice subito come le vedrà chi non ha il telefono
+      const loro = R.g === 'bugiad' ? 'i dadi li' : 'le carte le',
+        senza = G[R.g].parola === 'carte' ? here().filter(x => !attivo(x)).length : 0;
+      return {
+        me,
+        g: [G[R.g].ic, G[R.g].c, R.g],
+        v: 'attesa',
+        t: G[R.g].n,
+        s: `${G[R.g].tv}\n${
+          senza > 1
+            ? `In ${senza} non hanno il telefono: ${loro} guardano su quello di un altro.`
+            : senza
+              ? `Uno non ha il telefono: ${loro} guarda su quello di un altro.`
+              : 'Tra poco si comincia.'
+        }`,
+      };
+    }
     if (shotOn) s = shotOn.ids.includes(p.id) && !shotOn.pen ? { v: 'attesa', t: 'Shottino!', s: 'Tocca a te. Salute!' } : null;
     else if (R?.capi && id === p.id) s = compagnoTel(R, p);
     else if (R) {

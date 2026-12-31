@@ -30,20 +30,25 @@
   width: var(--u);
   height: var(--u);
   border-radius: calc(var(--u) * 0.16);
-  box-shadow: inset 0 0 0 0.14rem var(--sep);
+  background: #00000033;
+  box-shadow: inset 0 0.14rem 0.35rem #00000052;
   color: var(--tx);
+  font-family: var(--titoli);
   font-style: normal;
-  font-weight: 700;
+  font-weight: 800;
   font-size: calc(var(--u) * 0.58);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 .letriga.ora .let {
-  box-shadow: inset 0 0 0 0.14rem var(--c3);
+  box-shadow:
+    inset 0 0 0 0.12rem #ffffff4d,
+    inset 0 0.14rem 0.35rem #00000052;
 }
 .letriga .let.su {
-  background: var(--c2);
-  box-shadow: inset 0 0 0 0.14rem var(--mu);
+  background: linear-gradient(#fffaf0, #f1e4cb);
+  box-shadow: inset 0 calc(var(--u) * -0.07) 0 #cdb48a;
+  color: #17130d;
 }
 .letriga.ora .let.su {
   animation: letsu 0.12s;
@@ -379,7 +384,10 @@
   padding: 0 5%;
 }
 .lettel .lettast > :nth-child(3) {
-  grid-template-columns: minmax(0, 1.65fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.65fr);
+  grid-template-columns: minmax(0, 1.65fr) repeat(6, minmax(0, 1fr)) minmax(
+      0,
+      1.65fr
+    );
 }
 .lettel .lettast button {
   width: 100%;

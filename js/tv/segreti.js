@@ -62,7 +62,8 @@ const qrUno = () =>
   S.net
     ? `<div class="qrpoco">${qr()}<p><b>Inquadrate il codice</b><br><span class="mu">Ne basta uno, ve lo passate. ${codice()}</span></p></div>`
     : '';
-const serveTel = R => `${ico('smartphone')}${big('Serve un telefono', 'l')}${mid(perche(R))}${qrUno()}`;
+const serveTel = R =>
+  `<div class="aspettatel">${figura(R.g)}<div>${big('Serve un telefono', 'l')}${mid(perche(R))}${qrUno()}</div></div>`;
 const portaView = (p, senza) => avviso(p ? p.t : senza, p ? 'smartphone' : 'eye');
 // nessun telefono rimasto a metà turno: si torna a «pronti», con il tempo che restava
 const portaSenza = R => {

@@ -15,20 +15,32 @@
   --gb: #ffffff1f;
   --yw: #ffd60a;
 }
-.rulsala::before {
+body.rulsala::before,
+[data-theme="light"] body.rulsala::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse 52% 62% at 32% 42%, #7a4a31, #3a2119 48%, transparent);
+  background: radial-gradient(
+    ellipse 52% 62% at 32% 42%,
+    #7a4a31,
+    #3a2119 48%,
+    transparent
+  );
   transition: opacity 0.5s;
 }
 .rulsala.rulrossa {
   --bg: #6d0f14;
   --mu: #ffd9d4;
 }
-.rulsala.rulrossa::before {
-  background: radial-gradient(ellipse 60% 70% at 32% 42%, #ff6a3d, #a3171b 50%, transparent);
+body.rulsala.rulrossa::before,
+[data-theme="light"] body.rulsala.rulrossa::before {
+  background: radial-gradient(
+    ellipse 60% 70% at 32% 42%,
+    #ff6a3d,
+    #a3171b 50%,
+    transparent
+  );
 }
 .revolver svg {
   display: block;
@@ -121,8 +133,14 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
-  .rulsala::before {
-    background: radial-gradient(ellipse 90% 45% at 50% 32%, #7a4a31, #3a2119 48%, transparent);
+  body.rulsala::before,
+  [data-theme="light"] body.rulsala::before {
+    background: radial-gradient(
+      ellipse 90% 45% at 50% 32%,
+      #7a4a31,
+      #3a2119 48%,
+      transparent
+    );
   }
   .ruldx {
     align-items: center;
@@ -182,7 +200,7 @@
 }
 @media (max-height: 620px) {
   .rulposto .revolver {
-    height: 40vh;
+    height: 32vh;
   }
 }
 /* telefono sdraiato: la rivoltella da una parte, che cosa fare dall'altra. I tasti si vedono sempre, perché il tempo corre */
@@ -216,7 +234,13 @@
     min-height: 60px;
   }
 }
+body:has(.mrul.bum)::before {
+  display: none;
+}
 body:has(.mrul.bum) {
+  --card: #0004;
+  --glass: #5c070d;
+  --tx: #fff;
   --bg: #8f1319;
   --mu: #ffe1e1;
   color: #fff;

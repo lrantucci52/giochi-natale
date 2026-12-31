@@ -79,48 +79,62 @@ const puntiZero = () => {
   Object.assign(S, { log: [], tab: {}, dita: {}, frasi: [], gara: {}, mai: {}, maiN: 0, fin: null });
 };
 let ritocco = false; // in Classifica si stanno correggendo i punti a mano: l'elenco delle persone, che intanto non cambia ordine
-const bars = L => {
-  const m = Math.max(1, ...L.map(x => x.pts));
-  return [...L]
-    .sort((a, b) => (ritocco ? ritocco.indexOf(a.id) - ritocco.indexOf(b.id) : b.pts - a.pts))
-    .map(
-      x =>
-        `<div class="bar" style="--h:${col(x.id)}"><span class="p">${av(x.id)}<span>${esc(x.name)}${x.off ? '<small>in pausa</small>' : ''}</span></span><i style="width:${(Math.max(0, x.pts) / m) * 100}%"></i><span class="u">${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|-1" aria-label="Togli un punto a ${esc(x.name)}">${ico('minus')}</button>` : ''}${ritocco ? `<input type="number" step="1" data-pts="${x.id}" value="${x.pts}" aria-label="Punti di ${esc(x.name)}">` : `<b>${x.pts}</b>`}${ritocco ? `<button class="tondo" data-a="pt" data-v="${x.id}|1" aria-label="Dai un punto a ${esc(x.name)}">${ico('plus')}</button>` : ''}</span></div>`,
-    )
-    .join('');
-};
+// una riga della classifica: a che posto, chi, quanti punti. Mentre si correggono i punti l’ordine resta fermo
+const rigaP = (p, posto) =>
+  `<div class="rp">${
+    ritocco
+      ? `<span class="pnome">${av(p.id)}<span>${esc(p.name)}</span></span><button class="tondo" data-a="pt" data-v="${p.id}|-1" aria-label="Togli un punto a ${esc(p.name)}">${ico('minus')}</button><input type="number" step="1" data-pts="${p.id}" value="${p.pts}" aria-label="Punti di ${esc(p.name)}"><button class="tondo" data-a="pt" data-v="${p.id}|1" aria-label="Dai un punto a ${esc(p.name)}">${ico('plus')}</button>`
+      : `<i>${posto}</i><span class="pnome">${av(p.id)}<span>${esc(p.name)}${p.off ? '<small>in pausa</small>' : ''}</span></span><b>${p.pts}</b>`
+  }</div>`;
+const righeP = L =>
+  ritocco
+    ? ritocco
+        .map(P)
+        .filter(Boolean)
+        .map(p => rigaP(p))
+        .join('')
+    : L.map(p => rigaP(p, S.people.some(x => x.pts > 0) ? 1 + S.people.filter(x => x.pts > p.pts).length : '')).join('');
 
 // le squadre: somma dei punti di chi ne fa parte; se non sono in numero uguale si vede anche quanto fa a testa
-const barsS = () => {
+const righeS = () => {
   const L = S.teams
       .map(t => [t, puntiS(t.id), S.people.filter(p => p.team === t.id).length])
       .filter(x => x[2])
       .sort((a, b) => b[1] - a[1]),
-    m = Math.max(1, ...L.map(x => x[1])),
     pari = new Set(L.map(x => x[2])).size < 2;
   return L.map(
     ([t, p, n]) =>
-      `<div class="bar" style="--h:${t.col}"><span class="p"><span>${esc(t.name)}${pari ? '' : `<small>${n} ${n === 1 ? 'persona' : 'persone'}, ${(p / n).toLocaleString('it-IT', { maximumFractionDigits: 1 })} a testa</small>`}</span></span><i style="width:${(Math.max(0, p) / m) * 100}%"></i><span class="u"><b>${p}</b></span></div>`,
+      `<div class="rp sq" style="--h:${t.col}"><span class="pnome"><span>${esc(t.name)}${pari ? '' : `<small>${n} ${n === 1 ? 'persona' : 'persone'}, ${(p / n).toLocaleString('it-IT', { maximumFractionDigits: 1 })} a testa</small>`}</span></span><b>${p}</b></div>`,
   ).join('');
 };
 
 Object.assign(VIEW, {
   score: () => {
     if (!S.people.length) return vuoto('La classifica parte con le persone');
-    const m = Math.max(...S.people.map(x => x.pts)),
-      w = S.people.filter(x => x.pts === m);
-    return `<div class="head" style="margin-bottom:1rem"><h2>${m < 1 ? 'Ancora tutto da giocare' : w.length > 4 ? `In ${w.length} in testa con ${punti(m)}` : 'In testa: ' + NN(w.map(x => x.id))}</h2>${ritocco ? btn('ritocca', ico('check') + 'Fatto', 'pri') : btn('ritocca', 'Correggi i punti', 'sm') + btn('fine', ico('crown') + 'Chiudi la serata', 'sm')}</div>${ritocco ? '<p class="mu" style="margin-bottom:1rem">Tocca più o meno, oppure scrivi il numero giusto. Ogni correzione resta in «Ultimi punti» e si può annullare.</p>' : ''}<div class="due"><div class="${S.people.length > 10 ? 'col2' : ''}">${bars(S.people)}</div><div>${S.teams.length ? `<h3 style="margin-top:0">Squadre<small>La somma dei punti di chi ne fa parte</small></h3>${barsS()}` : ''}${
+    const L = [...S.people].sort((a, b) => b.pts - a.pts),
+      m = L[0].pts,
+      w = L.filter(x => x.pts === m),
+      testa = !ritocco && m > 0 && w.length < 4 ? w : [], // chi è in testa sta in grande; in tanti alla pari restano nell’elenco
+      resto = L.filter(p => !testa.includes(p)),
+      squadre = S.teams.length ? righeS() : '';
+    return `<div class="punteggi ${resto.length > (ritocco ? 9 : 18) ? 'tanti' : ''}"><div>${
+      testa.length
+        ? `<div class="capolista n${testa.length}"><span class="volti">${testa.map(p => av(p.id)).join('')}</span><span class="pnome">In testa<b>${NN(testa.map(p => p.id))}</b></span><strong>${m}</strong></div>`
+        : `<h2>${ritocco ? 'Correggi i punti' : m < 1 ? 'Ancora tutto da giocare' : `In ${w.length} in testa con ${punti(m)}`}</h2>`
+    }${ritocco ? '<p class="mu">Tocca più o meno, oppure scrivi il numero giusto. Ogni correzione resta in «Ultimi punti» e si può annullare.</p>' : ''}<div class="row l">${ritocco ? btn('ritocca', ico('check') + 'Fatto', 'pri') : btn('ritocca', 'Correggi i punti', 'sm') + btn('fine', ico('crown') + 'Chiudi la serata', 'sm')}</div>${
+      squadre ? `<h3>Squadre<small>La somma dei punti di chi ne fa parte</small></h3><div>${squadre}</div>` : ''
+    }${
       S.log.length
-        ? `<h3 ${S.teams.length ? '' : 'style="margin-top:0"'}>Ultimi punti</h3><div class="lista">${S.log
+        ? `<h3>Ultimi punti</h3><div class="lista">${S.log
             .map(
               (l, i) =>
                 `<div><span class="g">${esc(l.t)}<small>${esc(l.x)}</small></span>${btn('undo', 'Annulla', 'sm', i)}</div>`,
             )
             .reverse()
-            .slice(0, 7)
+            .slice(0, 5)
             .join('')}</div>`
         : ''
-    }</div></div>`;
+    }</div><div class="righe ${resto.length > 18 && !ritocco ? 'in3' : resto.length > 9 ? 'in2' : ''}">${righeP(resto)}</div></div>`;
   },
 });
 

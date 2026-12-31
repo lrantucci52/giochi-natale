@@ -1,8 +1,10 @@
 // Crea le figure dei giochi (figure/*.webp): oggetti 3D di Fluent Emoji (Microsoft, licenza MIT) e carte nostre, composti in una scena.
-// uso, dalla cartella tests: node figure.js [gioco,gioco]. Gli oggetti si scaricano da soli in out/oggetti
+// uso, dalla cartella tests: node figure.js [gioco,gioco]. Gli oggetti si scaricano da soli in out/oggetti.
+// I pezzi vero:… sono fotografati dal sito stesso (tests/figure-vere.js): prima si accende node server.js
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const fs = require('fs'),
   path = require('path'),
+  vere = require('./figure-vere'),
   QUI = path.join(__dirname, '..'),
   OGGETTI = path.join(__dirname, 'out/oggetti'),
   FONTE = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/';
@@ -16,6 +18,8 @@ const F = {
     ['partying_face', 285, 225, 250, 0],
   ],
   guarda: [['eyes', 175, 235, 290, 0]],
+  // La bomba con la miccia accesa, dentro al gioco
+  miccia: [['bomb', 280, 215, 390, 0]],
   meme: [
     ['framed_picture', 230, 215, 300, -8],
     ['rolling_on_the_floor_laughing', 410, 270, 215, 10],
@@ -173,8 +177,8 @@ const F = {
     ['fiche:100', 432, 318, 118, 0],
   ],
   ruotone: [
-    ['ferris_wheel', 235, 215, 300, -4],
-    ['wrapped_gift', 425, 285, 170, 10],
+    ['vero:ruotone', 265, 208, 384, 0],
+    ['wrapped_gift', 455, 318, 160, 10],
   ],
   roulette: [
     ['roulette:0', 250, 205, 350, 0],
@@ -186,13 +190,10 @@ const F = {
     ['cherries', 455, 300, 150, 10],
   ],
   schedina: [
-    ['receipt', 195, 205, 270, -8],
-    ['soccer_ball', 385, 260, 230, 6],
+    ['receipt', 165, 205, 250, -8],
+    ['vero:calcio', 335, 212, 420, 0],
   ],
-  cavalli: [
-    ['chequered_flag', 180, 200, 230, -10],
-    ['horse_face', 355, 235, 300, 4],
-  ],
+  cavalli: [['vero:cavalli', 280, 212, 556, 0]],
   santa: [
     ['christmas_tree', 210, 190, 290, -4],
     ['wrapped_gift', 380, 270, 225, 8],
@@ -201,7 +202,7 @@ const F = {
     ['admission_tickets', 220, 205, 280, -8],
     ['coin', 400, 285, 180, 8],
   ],
-  ruota: [['ferris_wheel', 330, 220, 330, 0]],
+  ruota: [['vero:ruota', 285, 210, 384, 0]],
   dadi: [
     ['game_die', 220, 235, 230, -14],
     ['game_die', 400, 220, 260, 12],
@@ -317,7 +318,8 @@ const prendi = async f => {
   for (const [k, L] of Object.entries(F)) {
     if (solo && !solo.includes(k)) continue;
     const pezzi = [];
-    for (const [f, ...r] of L) pezzi.push([f.includes(':') ? f : await prendi(f), ...r]);
+    for (const [f, ...r] of L)
+      pezzi.push([f.includes(':') ? f : await prendi(f), ...r, f.startsWith('vero:') && (await vere(b, f.slice(5)))]);
     await p.evaluate(
       async ([pezzi, mazzi, base]) => {
         const { Mazzo, Fiches, Bugia, Revolver, Roulette, Tavoliere, Bersaglio } = new Function(
@@ -332,31 +334,33 @@ const prendi = async f => {
           .carta { border-radius: 14px; overflow: hidden; background: #fffef8; aspect-ratio: var(--f) }
           .carta > * { display: block; width: 100%; height: 100%; object-fit: cover }
         </style></head><body>${pezzi
-          .map(([f, x, y, s, g], i) => {
+          .map(([f, x, y, s, g, foto], i) => {
             const [m, v] = f.startsWith('data:') ? [] : f.split(':'),
               dentro = !m
                 ? `<img src="${f}">`
-                : m === 'roulette'
-                  ? '<canvas class="rlegno"></canvas><canvas class="rdisco" style="position:absolute;inset:0"></canvas>'
-                  : m === 'bersaglio'
-                    ? '<canvas class="fbers"></canvas><canvas class="fvolo" style="position:absolute;left:-25%;top:-25%;width:150%"></canvas>'
-                    : m === 'fiche'
-                      ? Fiches.svg(+v)
-                      : m === 'telefono'
-                        ? `<div style="display:grid;place-items:center;aspect-ratio:1.9;border-radius:9%/17%;border:${s * 0.035}px solid #1d1d22;box-sizing:border-box;background:#d9561a;color:#fff;font:800 ${s * 0.36}px/1 Inter">${v}</div>`
-                        : m === 'tvl'
-                          ? v === 'quattro'
-                            ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
-                            : `<img src="tavoliere/${v}.webp">`
-                          : m === 'let'
-                            ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
-                            : m === 'dado'
-                              ? Bugia.dado(+v)
-                              : m === 'revolver'
-                                ? Revolver.figura()
-                                : m === 'bicchiere'
-                                  ? Bugia.bicchiere('')
-                                  : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
+                : foto
+                  ? `<img src="${foto}">`
+                  : m === 'roulette'
+                    ? '<canvas class="rlegno"></canvas><canvas class="rdisco" style="position:absolute;inset:0"></canvas>'
+                    : m === 'bersaglio'
+                      ? '<canvas class="fbers"></canvas><canvas class="fvolo" style="position:absolute;left:-25%;top:-25%;width:150%"></canvas>'
+                      : m === 'fiche'
+                        ? Fiches.svg(+v)
+                        : m === 'telefono'
+                          ? `<div style="display:grid;place-items:center;aspect-ratio:1.9;border-radius:9%/17%;border:${s * 0.035}px solid #1d1d22;box-sizing:border-box;background:#d9561a;color:#fff;font:800 ${s * 0.36}px/1 Inter">${v}</div>`
+                          : m === 'tvl'
+                            ? v === 'quattro'
+                              ? `<div style="position:relative;height:${s * 0.8669}px"><div style="position:absolute;inset:3%;border-radius:18px;background:#0b1a33"></div>${[...'..................0.....01....001...01101.'].map((x, i) => (x === '.' ? '' : `<img src="tavoliere/gettone${x}.webp" style="position:absolute;width:13.314%;${Tavoliere.posto('forza4', i)}">`)).join('')}<img src="tavoliere/forza4.webp" style="position:absolute;width:100%;height:100%"></div>`
+                              : `<img src="tavoliere/${v}.webp">`
+                            : m === 'let'
+                              ? `<div style="display:grid;place-items:center;aspect-ratio:1;border-radius:17%;font:800 ${s * 0.6}px/1 Inter;${{ v: 'background:#2c9150;color:#fff', g: 'background:#f0bd2d;color:#221a00', n: 'background:#5a5a62;color:#fff' }[f.split(':')[2]]};box-shadow:inset 0 -${s * 0.07}px 0 #0000003d">${v}</div>`
+                              : m === 'dado'
+                                ? Bugia.dado(+v)
+                                : m === 'revolver'
+                                  ? Revolver.figura()
+                                  : m === 'bicchiere'
+                                    ? Bugia.bicchiere('')
+                                    : `<div class="carta" style="--f:${Mazzo.FORMA[m]}">${Mazzo.faccia(+v, m)}</div>`;
             return `<div class="p ${!m && i < pezzi.length - 1 ? 'dietro' : ''}" style="left:${x}px;top:${y}px;width:${s}px;transform:translate(-50%,-50%) rotate(${g}deg)">${dentro}</div>`;
           })
           .join('')}</body>`;

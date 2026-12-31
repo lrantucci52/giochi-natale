@@ -590,6 +590,7 @@ const scoTraguardo = g => [
 ];
 const scoGioco = {
   prep: 1,
+  prepT: () => dopoT('scopa', G.scopa.quanti() > 3),
   telefoni: 1,
   c: '#a63d2f',
   get mazzo() {

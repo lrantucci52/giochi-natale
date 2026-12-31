@@ -66,8 +66,6 @@ const trisMossa = (R, i) => {
   R.s = 'esito';
   clock(4);
 };
-const TRIS_SEGNI = ['<path d="M24 24 76 76M76 24 24 76"/>', '<circle cx="50" cy="50" r="28"/>'];
-const trisSegno = (k, c = '') => `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${TRIS_SEGNI[k]}</svg>`;
 // tra squadre ogni segno ha il colore della sua squadra; tra persone rosso e blu
 const trisColori = R => (R.sq.every(T) ? R.sq.map(col) : null);
 const trisCampo = R => {
@@ -78,12 +76,12 @@ const trisCampo = R => {
         ? R.s === 'gioco'
           ? `<button data-a="trisT" data-v="${i}" aria-label="Casella ${i + 1}"></button>`
           : '<span></span>'
-        : `<span class="${R.linea ? (R.linea.includes(i) ? 'vinta' : 'spenta') : ''}" role="img" aria-label="Casella ${i + 1}: ${N(R.sq[x])}">${trisSegno(x, i === vecchio ? 'via' : '')}</span>`,
+        : `<span class="${R.linea ? (R.linea.includes(i) ? 'vinta' : 'spenta') : ''}" role="img" aria-label="Casella ${i + 1}: ${N(R.sq[x])}">${Segno(x, i === vecchio ? 'via' : '')}</span>`,
     )
     .join('')}</div>`;
 };
 const trisLato = (R, k) =>
-  `<div class="lato ${R.s === 'gioco' && R.t === k ? 'tocca' : ''}">${trisSegno(k)}<b>${N(R.sq[k])}</b>${T(R.sq[k]) ? `<small>${N(capo(R.sq[k]))}</small>` : ''}<p class="n">${R.pt[k]}</p></div>`;
+  `<div class="lato ${R.s === 'gioco' && R.t === k ? 'tocca' : ''}">${Segno(k)}<b>${N(R.sq[k])}</b>${T(R.sq[k]) ? `<small>${N(capo(R.sq[k]))}</small>` : ''}<p class="n">${R.pt[k]}</p></div>`;
 
 G.tris = {
   n: 'Tris',

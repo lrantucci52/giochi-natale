@@ -107,7 +107,13 @@ const tvlMossa = (R, id) => {
   R.pos = E.fai(R.pos, m);
   R.giri[k]++;
   R.mosse++;
-  R.u = { n: R.mosse, p: m.p, via: m.via.map(i => [i, c[i]]), ...(m.torre ? { torre: m.torre } : {}) };
+  R.u = {
+    n: R.mosse,
+    p: m.p,
+    via: m.via.map(i => [i, c[i]]),
+    ...(m.torre ? { torre: m.torre } : {}),
+    ...(R.g === 'dama' && E.celle(R.pos)[m.p[m.p.length - 1]] !== c[m.p[0]] ? { dama: 1 } : {}),
+  };
   R.da = Date.now();
   R.presa = [];
   R.prom = null;
@@ -157,6 +163,7 @@ const tvlDisegno = R => ({
   u: R.u || undefined,
   sc: R.g === 'scacchi' && Scacchi.scacco(R.pos) ? Scacchi.re(R.pos, tvlT(R)) : undefined,
   li: R.li || undefined,
+  matto: R.s === 'fine' && R.come === 'Scacco matto' ? Scacchi.re(R.pos, tvlT(R)) : undefined,
   ob: tvlObbligo(R) ? [...new Set(tvlL(R).map(m => m.p[0]))] : undefined,
 });
 const tvlCampo = R => {
@@ -192,7 +199,7 @@ const tvlLato = (R, k) => {
     ora = tvlT(R) === k && R.s === 'gioco',
     chi = tvlChi(R, k),
     poi = T(id) && R.chi !== 'capo' && team(id).length > 1 && tvlChi(R, k, 1);
-  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.img(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
+  return `<div class="tvllato ${ora ? 'ora' : ''} ${R.s !== 'gioco' && R.vince === k ? 'primo' : ''}"><div class="tvlchi"><span class="tvlmio ${R.g === 'forza4' ? '' : 'tvllegno'}">${Tavoliere.icona(R.g, TVL[R.g].pezzo[k])}</span>${T(id) ? '' : av(id)}<b>${N(id)}</b></div>${
     T(id)
       ? `<p class="tvlsq">${av(chi)}<span>${ora ? 'Muove ' : ''}<b>${N(chi)}</b>${poi ? `<small>poi ${N(poi)}</small>` : ''}</span></p>`
       : ''
@@ -206,7 +213,7 @@ const tvlPresi = (R, k) => {
     ora = ha(R.pos);
   if (R.g === 'dama') {
     const n = 12 - ora.length;
-    return `<div class="tvlpresi" aria-label="${n} mangiati">${n ? `<span>${Tavoliere.img('dama', 'bn'[1 - k]).repeat(n)}</span>` : ''}</div>`;
+    return `<div class="tvlpresi" aria-label="${n} mangiati">${n ? `<span>${Tavoliere.icona('dama', 'bn'[1 - k]).repeat(n)}</span>` : ''}</div>`;
   }
   const L = ha(R.storia[0] || R.pos);
   // un pedone promosso non è stato mangiato: si contano i tipi, e mai meno di zero
@@ -218,7 +225,7 @@ const tvlPresi = (R, k) => {
     vale = Y => [...Y].reduce((s, x) => s + ({ q: 9, r: 5, b: 3, n: 3, p: 1 }[x.toLowerCase()] || 0), 0),
     miei = [...E.celle(R.pos)].filter(x => E.lato(x) === k),
     piu = vale(miei) - vale(ora);
-  return `<div class="tvlpresi">${presi.length ? `<span>${presi.map(z => Tavoliere.img('scacchi', k ? z.toUpperCase() : z)).join('')}</span>` : ''}${piu > 0 ? `<b>+${piu}</b>` : ''}</div>`;
+  return `<div class="tvlpresi">${presi.length ? `<span>${presi.map(z => Tavoliere.icona('scacchi', k ? z.toUpperCase() : z)).join('')}</span>` : ''}${piu > 0 ? `<b>+${piu}</b>` : ''}</div>`;
 };
 const tvlPromossi = (prima, ora) =>
   [...'qrbn'].reduce((s, z) => {

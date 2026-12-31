@@ -122,7 +122,8 @@ const ricevi = async o => {
   tempo(s);
   // mentre si tocca o si scrive la pagina non cambia sotto le dita: si ridisegna appena finito
   const stessa = prima && s.k === prima.k && s.v === prima.v && s.err === prima.err && !s.me === !prima.me;
-  if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
+  if (!premuto && !dito && stessa && Cerca.scrivendo(s)) rimandato = 1;
+  else if (premuto || dito || (stessa && scrive())) rimandato = stessa && rimandato < 2 ? 1 : 2;
   else disegna();
   // data un attimo prima che la partita passasse a un altro telefono, che non lo sa: gliela si ridice
   if (mandato && s.k === mandato.k && s.my === null) rispondi(mandato.v, s.k);
@@ -159,7 +160,22 @@ const riprendi = () =>
   setTimeout(() => {
     if (rimandato && !premuto && !dito && (rimandato > 1 || !scrive())) disegna();
   }, 80);
-addEventListener('pointerdown', () => (dito = true), true);
+let toccato = null; // dove si è appoggiato il dito
+addEventListener(
+  'pointerdown',
+  e => {
+    dito = true;
+    toccato = e.target;
+  },
+  true,
+);
+// se il pezzo toccato sparisce sotto al dito («Chi sono io?» che si copre), il telefono può non dire che il dito si è alzato:
+// senza questo la pagina resterebbe ferma fino al tocco dopo
+setInterval(() => {
+  if (!dito || toccato?.isConnected) return;
+  dito = false;
+  riprendi();
+}, 1000);
 for (const x of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'blur'])
   addEventListener(
     x,

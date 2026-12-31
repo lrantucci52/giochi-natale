@@ -313,6 +313,7 @@ G.briscola = {
   n: 'Briscola',
   min: 2,
   prep: 1,
+  prepT: () => dopoT('briscola', G.briscola.quanti() > 3),
   telefoni: 1,
   sub: 'Un seme comanda sugli altri',
   cerca: 'carte napoletane piacentine asso tre carico coppie seme mazzo',

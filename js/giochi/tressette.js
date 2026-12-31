@@ -539,11 +539,12 @@ G.tressette = {
   n: 'Tressette',
   min: 2,
   prep: 1,
+  prepT: () => dopoT('tressette', G.tressette.quanti() === 4 && !trePerde()),
   telefoni: 1,
   sub: 'Si risponde al seme',
   cerca: 'carte napoletane piacentine coppie buongioco napoletana busso striscio volo a perdere traversone',
   ic: 'tressette',
-  c: '#8a5a14',
+  c: '#1e6a5a',
   get mazzo() {
     return mazzoIt();
   },

@@ -339,7 +339,7 @@ const PARTI = {
           },
           [g, fine],
         );
-        await att(1300); // il nome del gioco che si apre
+        await att(1700); // il nome del gioco che si apre
         for (const [w, h] of MIS) {
           await p.setViewportSize({ width: w, height: h });
           await att(120);

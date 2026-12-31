@@ -123,7 +123,7 @@ G.tabu = {
       return `${mid(`Tempo! Squadra ${N(R.team)}`, 'mu')}${big(punti(tabuPunti(R)))}${agli}${
         carteUscite(R.usc, TESTI.tabu, TABU_ESITI, 'tabuC', 11) || mid('Nessuna carta', 'mu')
       }${btn('tabuN', R.q + 1 < tabuTurni(R) ? 'Avanti' : 'Chi ha vinto?', 'pri')}${tabuTavola(R)}${turno}`;
-    return `${mid(R.w.length > 1 ? 'Pareggio tra' : 'Vince la squadra', 'mu')}${big(NN(R.w))}${tabuTavola(R)}${again('Altra partita')}`;
+    return `${vincitori(R.w)}${tabuTavola(R)}${again('Altra partita')}`;
   },
   tel: (R, id) => {
     if (R.s > 2 && !R.ult) return null;

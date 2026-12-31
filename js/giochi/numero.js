@@ -35,7 +35,7 @@ G.numero = {
   view: R => {
     const { t: q, c: a, u } = tx(R),
       f = numScritto(u);
-    return `${big(esc(q), 'l')}${R.s === 3 ? '' : numUnita(u)}${
+    return `${R.s === 3 ? mid(esc(q)) : card(esc(q), numUnita(u), 'l')}${
       R.s === 0
         ? row(btn('numeroV', anyTel() ? 'Tutti rispondono' : 'Segna i numeri', 'pri'), unaltra())
         : R.s === 2
@@ -50,7 +50,7 @@ G.numero = {
           : `${card(f(a) + numDopo(u))}${numRiga(R, a, f)}${S.numS && !R.sel.length && Object.values(R.v).some(v => v !== '') ? mid('L’avete superata tutti: nessun punto.') : ''}${R.sel.length && Object.values(R.v).some(v => v !== '' && numOltre(v, a)) ? mid(`Chi ha superato ${f(a)} non poteva vincere`, 'mu') : ''}${again()}`
     }`;
   },
-  svela: R => `${big(esc(tx(R).t), 'l')}${suspense('La risposta è')}`,
+  svela: R => `${card(esc(tx(R).t), '', 'l')}${suspense('La risposta è')}`,
   mio: (R, id) => {
     if (R.s !== 3 || (R.v[id] ?? '') === '') return null;
     const { c, u } = tx(R),

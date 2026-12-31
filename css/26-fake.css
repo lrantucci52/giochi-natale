@@ -1,9 +1,54 @@
-/* Riconosci la fake news: il titolo come su un giornale, poi che cosa è successo davvero e il codice per l'articolo */
+/* Riconosci la fake news: il titolo su un ritaglio di giornale, poi il timbro, che cosa è successo davvero e il codice per l'articolo */
+.notizia,
+.titoli > div {
+  --tx: #17130d;
+  --mu: #6a6050;
+  --sep: #17130d40;
+  position: relative;
+  background: linear-gradient(172deg, #fbf6ea, #efe6d2);
+  color: var(--tx);
+  box-shadow:
+    0 0.15rem 0.3rem #00000040,
+    0 1.4rem 2.6rem #00000059;
+}
 .notizia {
-  width: min(100%, 76rem);
-  padding: 2rem 2.4rem;
-  border-radius: var(--r-l);
-  background: var(--card);
+  width: min(100%, 72rem);
+  padding: 2.2rem 3rem;
+  transform: rotate(-0.7deg);
+}
+/* il doppio filo sopra al titolo e le colonne sotto, come in prima pagina */
+.notizia::before,
+.titoli > div::before {
+  content: "";
+  display: block;
+  height: 0.55rem;
+  margin-bottom: 1.4rem;
+  border-top: 0.24rem solid var(--tx);
+  border-bottom: 1px solid var(--tx);
+}
+.notizia:not(.ris)::after {
+  content: "";
+  display: block;
+  height: 5.2rem;
+  margin-top: 1.7rem;
+  background:
+    linear-gradient(
+      90deg,
+      #0000 31.6%,
+      #f5eddc 31.6%,
+      #f5eddc 34.2%,
+      #0000 34.2%,
+      #0000 65.8%,
+      #f4ecda 65.8%,
+      #f4ecda 68.4%,
+      #0000 68.4%
+    ),
+    repeating-linear-gradient(
+      #17130d3d 0,
+      #17130d3d 0.32rem,
+      #0000 0.32rem,
+      #0000 0.98rem
+    );
 }
 .titolo {
   font-family: ui-serif, "New York", Georgia, "Times New Roman", serif;
@@ -24,17 +69,24 @@
   text-align: left;
 }
 .notizia.ris {
-  padding: 1.4rem 2rem;
+  padding: 1rem 2rem 0.9rem;
+}
+.notizia.ris::before {
+  height: 0.4rem;
+  margin-bottom: 0.7rem;
 }
 .notizia.ris .titolo {
-  font-size: clamp(22px, 2.6rem, 118px);
+  font-size: clamp(22px, 2.4rem, 110px);
 }
 .notizia.ris .qr {
   width: 6.6rem;
 }
 .notizia.ris .verita {
-  margin-top: 1rem;
-  padding-top: 1rem;
+  margin-top: 0.7rem;
+  padding-top: 0.7rem;
+}
+.notizia.ris .timbro {
+  font-size: clamp(22px, 2.9rem, 130px);
 }
 .perche {
   font-size: clamp(16px, 1.45rem, 66px);
@@ -52,15 +104,27 @@
 .timbro {
   flex: none;
   white-space: nowrap;
-  padding: 0.3em 0.7em;
-  border-radius: 0.5em;
-  background: #1f7a35;
-  color: #fff;
-  font-size: clamp(18px, 1.9rem, 86px);
-  font-weight: 700;
+  padding: 0.12em 0.5em 0.16em;
+  border: 0.14em solid;
+  border-radius: 0.22em;
+  color: #12682c;
+  font-family: var(--titoli);
+  font-size: clamp(24px, 3.4rem, 150px);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: rotate(-8deg);
+  animation: timbra 0.32s 0.25s cubic-bezier(0.5, 0, 0.9, 0.5) backwards;
 }
 .timbro.falsa {
-  background: #c42b30;
+  color: #b8161c;
+}
+/* il timbro batte sul foglio */
+@keyframes timbra {
+  from {
+    opacity: 0;
+    transform: rotate(-2deg) scale(1.6);
+  }
 }
 .articolo {
   flex: none;
@@ -100,10 +164,20 @@
   display: grid;
   align-content: start;
   gap: 0.9rem;
-  padding: 1.4rem 1.5rem;
-  border-radius: var(--r-l);
-  background: var(--card);
+  padding: 1.4rem 1.5rem 1.8rem;
   text-align: left;
+}
+.titoli > div::before {
+  margin-bottom: 0;
+}
+.titoli > :nth-child(1) {
+  transform: rotate(-1deg);
+}
+.titoli > :nth-child(2) {
+  transform: rotate(0.6deg);
+}
+.titoli > :nth-child(3) {
+  transform: rotate(-0.4deg);
 }
 .titoli .titolo {
   font-size: clamp(20px, 2.05rem, 94px);
@@ -125,17 +199,22 @@
   font-size: clamp(15px, 1.2rem, 55px);
 }
 .titoli .giusta {
-  box-shadow: 0 0 0 0.25rem var(--ac);
+  box-shadow:
+    0 0 0 0.35rem #e0262c,
+    0 1.4rem 2.6rem #00000059;
 }
 .titoli.ris > div {
   gap: 0.5rem;
   padding: 0.8rem 1.1rem;
 }
+.titoli.ris > div::before {
+  display: none;
+}
 .titoli.ris .titolo {
   font-size: clamp(18px, 1.6rem, 73px);
 }
 .titoli.ris .timbro {
-  font-size: clamp(14px, 1.05rem, 48px);
+  font-size: clamp(16px, 1.7rem, 76px);
 }
 .titoli.ris .qr {
   width: 4.8rem;

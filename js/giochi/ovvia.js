@@ -382,7 +382,7 @@ G.ovvia = {
       const F = R.fin;
       return F
         ? `${big(F.tot >= OVV_FINALE ? 'Finale vinta!' : 'Finale persa', 'l')}${mid(`<b>${F.tot}</b> punti su ${OVV_FINALE}, ${NN(F.chi)}`)}${ovvFinTab(R, 1)}${again('Altra partita')}`
-        : `${mid('Vince la squadra', 'mu')}${big(N(R.w[0]))}${ovvSquadre(R, R.w)}${
+        : `${vincitori([R.w[0]])}${ovvSquadre(R, R.w)}${
             !S.casuale && ovvL(R, R.w[0]).length > 1 && (R.pres || daSoli())
               ? row(btn('ovvFi', 'Gioca la finale', 'pri'), btn('next', 'Altra partita'), btn('go', 'Tutti i giochi', '', 'home'))
               : `${S.casuale && ovvL(R, R.w[0]).length > 1 && R.pres ? btn('ovvFi', 'Gioca la finale') : ''}${again('Altra partita')}`

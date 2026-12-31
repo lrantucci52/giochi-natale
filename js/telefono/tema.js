@@ -2,11 +2,13 @@
 const Tema = {
   k: 'giochi-natale-tema',
   v: '',
+  tinta: Tinte.CASA, // il colore del gioco: lo sfondo è il suo (js/comune/tinte.js)
   luce: matchMedia('(prefers-color-scheme:light)'),
   metti() {
     const t = Tema.v || (Tema.luce.matches ? 'light' : 'dark');
     document.documentElement.dataset.theme = t;
-    $('meta[name=theme-color]').content = t === 'light' ? '#f2f2f7' : '#000000';
+    Tinte.vesti(Tema.tinta, t === 'light');
+    $('meta[name=theme-color]').content = Tinte.di(Tema.tinta, t === 'light')['--bg'];
   },
   scegli(v) {
     Tema.v = v;
