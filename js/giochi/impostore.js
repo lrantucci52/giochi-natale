@@ -35,7 +35,7 @@ G.impostore = {
     'Chi è più votato è fuori, e si scopre chi era. Se era un impostore, può ancora vincere indovinando la parola.',
     'Se non è finita, chi è fuori non parla e non vota: gli altri dicono un’altra parola, o rivotano subito.',
     'In parità si va al ballottaggio. Se siete ancora pari vi mettete d’accordo, oppure decide la moneta.',
-    'Con «Infiltrato» nessuno sa di bluffare: quasi tutti hanno la stessa parola, qualcuno ne ha una simile, come panettone e pandoro.',
+    'Con «Infiltrato» nessuno sa di bluffare: quasi tutti hanno la stessa parola, qualcuno ne ha una simile, come cornetto e brioche.',
     'Se trovate tutti gli impostori, 1 punto a ognuno di voi e 1 in più a chi ne ha votato almeno uno. Se vincono loro, 3 punti a chi non è stato scoperto o ha indovinato la parola.',
   ],
   init: R => {
@@ -733,7 +733,7 @@ const impTel = (R, id) => {
 const IMP_REGOLA =
   'A turno ognuno dice una sola parola collegata a quella segreta. Chi non la conosce bluffa. Alla fine si vota chi è l’impostore.';
 const IMP_REGOLA_INF =
-  'Quasi tutti hanno la stessa parola, qualcuno ne ha una simile e non lo sa: per esempio panettone e pandoro. Ognuno dice una sola parola collegata alla sua, poi si vota chi ha quella diversa.';
+  'Quasi tutti hanno la stessa parola, qualcuno ne ha una simile e non lo sa: per esempio cornetto e brioche. Ognuno dice una sola parola collegata alla sua, poi si vota chi ha quella diversa.';
 // quanti impostori: li sceglie chi prepara la partita, se no 1 fino a 8 persone, 2 fino a 15, poi 3
 const impMax = n => Math.max(1, Math.min(4, Math.floor((n - 1) / 3))),
   impGiri = (r, n) => r.g || (n > 8 ? 1 : 2), // se non si è scelto: due giri, uno solo in tanti

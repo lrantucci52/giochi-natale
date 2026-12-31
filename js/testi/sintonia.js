@@ -96,7 +96,7 @@ TESTI.sintonia = [
   {"a": "Si dimentica subito", "b": "Resta in testa per giorni", "l": "s"},
   {"a": "Non fa notizia", "b": "Finisce al telegiornale", "l": "s"},
   {"a": "Superstizione ridicola", "b": "Superstizione a cui credo", "l": "s"},
-  {"a": "Poco natalizio", "b": "Troppo natalizio", "l": "s"},
+  {"a": "Poco elegante", "b": "Troppo elegante", "l": "s"},
   {"a": "Si vede a occhio nudo", "b": "Serve il microscopio", "l": "s"},
   {"a": "Da organizzare un anno prima", "b": "Da decidere al momento", "l": "s"},
   {"a": "Mette sonno", "b": "Tiene svegli", "l": "s"},

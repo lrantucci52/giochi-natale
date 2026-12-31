@@ -1,6 +1,6 @@
-# Giochi di Natale
+# Caciara
 
-Giochi di gruppo da fare davanti alla TV, fino a 30 persone. Il computer collegato alla TV apre il sito,
+Giochi da fare in compagnia davanti alla TV, fino a 30 persone. Il computer collegato alla TV apre il sito,
 gli amici inquadrano il QR code e usano il telefono per il nome, l'avatar, i voti e i ruoli segreti.
 Chi non ha il telefono gioca lo stesso: si fa tutto dalla TV. Per guardare e provare i giochi non serve nessuno.
 
@@ -25,16 +25,15 @@ css/                   stile, caricato in ordine numerico
   30                   Roulette russa, TV e telefono
   35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
   21 22                solo telefono; 22 le carte in mano
-avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 reazioni/              le faccine da mandare in TV, disegnate da tests/disegni.js
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
-tavoliere/             il legno, i gettoni e i pezzi con la loro ombra di Forza 4, dama e scacchi e la tavola del Tris, in 3D fatti da noi (la testa del cavallo parte da una sagoma di Maurizio Monge, MIT); -tel è la tavola del telefono, vista più da sopra; vedi LICENZA.txt
+tavoliere/             le tavole, i gettoni e i pezzi con la faccia di Forza 4, dama e scacchi e la tavola del Tris, disegnati da tests/disegni-tavoliere.js; -tel è la tavola del telefono, vista più da sopra
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
-figure/                la figura di ogni gioco, la scena della prima pagina, la stanza, il podio e la coppa: disegnate da noi in 3D con Blender (programmi fuori dal sito, in strumenti-grafica del progetto). Oca e cavalli vengono dal sito (tests/figure-vere.js); tests/figure.js è il vecchio disegno piatto: rifà tutto da capo, non lanciarlo
+figure/                la figura di ogni gioco e la coppa, disegnate da tests/disegni.js coi personaggi del sito (js/comune/personaggi.js)
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
-  avatar pezzi-viso ritratto    immagini dei profili; disegnini dei personaggi di Indovina chi?
+  personaggi avatar   i 32 personaggi interi o solo la faccia, coi colori e i cappelli; pezzi-viso ritratto: i disegnini di Indovina chi?
   tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto delle parole scritte
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
@@ -78,7 +77,7 @@ js/tv/                 la TV
   pagine telefoni comandi disegno avvio
 js/giochi/             un file per gioco: regole, schermate TV e telefono, azioni (oca-tavolo: il tabellone in 3D dell'oca)
 js/telefono/           il telefono (mano: le carte in mano; aiuto-carte: valori e regole in breve): base, collegamento, pezzi, carta (la carta segreta che si gira), schermate, tavoli (cartelle, navi, quiz, bomba), disegno, avvio
-lib/ font/ icone/      qrcode-generator, caratteri Inter (testi) e Archivo stretto (titoli), icona (con le licenze, anche delle figure di Lupus da game-icons.net)
+lib/ font/ icone/      qrcode-generator, caratteri Chango (insegne) e Grandstander (testi), l’icona fatta da tests/disegni.js (con le licenze, anche delle figure di Lupus da game-icons.net)
 stili/                 tre prove di stile sullo stesso gioco (La bomba): cartone, film, manifesto. Stanno da sole, il sito non le usa: si aprono tv.html e tel.html, con ?t=7.6 ci si ferma a un istante
 tests/                 le prove
 ```
@@ -87,7 +86,7 @@ tests/                 le prove
 `f` = difficoltà (1 facile, 2 media, 3 difficile), `es` = 1 o 2 esempi del punto «i».
 
 **Aggiungere un gioco:** un file in `js/giochi/`, uno in `js/testi/`, il nome in un solo tipo di `js/tv/elenco-giochi.js`, i due file in `js/elenco.json`,
-il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/figure.js`, due o tre momenti in `tests/guida.js` con le frasi in `js/testi/guida.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
+il regolamento in `js/testi/regole.js` (`REGOLE.<gioco>`), la figura in `tests/disegni.js`, due o tre momenti in `tests/guida.js` con le frasi in `js/testi/guida.js`. Se ha dei segreti, anche la sua regola in `tests/segreti-regole.js`.
 Se ha dei punti dentro la partita (`R.pt`) si correggono già da «Correggi la partita»; per il resto (pedine, caselle) servono `corr` e `corrFa`.
 Il formato di un gioco è spiegato in cima a `js/tv/partita.js`.
 

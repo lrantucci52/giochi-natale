@@ -45,6 +45,8 @@
   padding-top: 134%;
 }
 .fig {
+  display: block;
+  overflow: visible;
   position: absolute;
   top: 0;
   left: 0;

@@ -398,7 +398,7 @@ input[type="checkbox"]:not(.sw):checked {
   animation-delay: 0s !important;
   transition: none !important;
 }
-/* tris: una tavola di legno con nove caselle scavate (tavoliere/tris.webp) e i segni in rilievo. Uguale su TV e telefono */
+/* tris: la tavola con le nove caselle (tavoliere/tris.svg) e i segni spessi, col contorno. Uguale su TV e telefono */
 .tris {
   display: grid;
   grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
@@ -407,8 +407,7 @@ input[type="checkbox"]:not(.sw):checked {
   aspect-ratio: 1;
   padding: 5.5%;
   border-radius: 3.2%;
-  background: url(../tavoliere/tris.webp) center / 100% 100%;
-  box-shadow: 0 1.2rem 2.4rem #00000066;
+  background: url(../tavoliere/tris.svg) center / 100% 100%;
 }
 .tris > * {
   display: grid;
@@ -420,7 +419,7 @@ input[type="checkbox"]:not(.sw):checked {
   transition: background 0.2s;
 }
 .tris button:hover {
-  background: #ffffff1f;
+  background: #ffffff66;
 }
 .tris .vinta {
   background: #ffc62e;
@@ -449,21 +448,19 @@ input[type="checkbox"]:not(.sw):checked {
 .segno.s1 {
   stroke: var(--s1, #2f8fff);
 }
-/* il segno è un pezzo spesso: sotto l’ombra e il fianco più scuro, sopra la faccia */
-.segombra {
-  stroke: #00000059;
-  transform: translate(2px, 11px);
+/* il segno: il contorno blu notte col suo spessore sotto, e sopra il colore di chi gioca */
+.segorlo {
+  stroke: var(--ink);
+  stroke-width: 27;
 }
 .segsotto {
-  transform: translate(0, 6px);
-}
-.segfianco {
-  stroke: #0000006b;
-  transform: translate(0, 6px);
+  stroke: var(--ink);
+  stroke-width: 27;
+  transform: translate(0, 5px);
 }
 .segluce {
-  stroke: #ffffff73;
-  stroke-width: 3;
+  stroke: #ffffff99;
+  stroke-width: 3.4;
   transform: translate(0, -3.4px);
 }
 .segno.via {

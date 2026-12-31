@@ -165,7 +165,7 @@ Object.assign(ACT, {
     const a = document.createElement('a'),
       o = new Date();
     a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
-    a.download = `giochi-di-natale-${o.getDate()}-${o.getMonth() + 1}-ore-${o.getHours()}-${String(o.getMinutes()).padStart(2, '0')}.json`;
+    a.download = `caciara-${o.getDate()}-${o.getMonth() + 1}-ore-${o.getHours()}-${String(o.getMinutes()).padStart(2, '0')}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     say('Copia salvata tra i file scaricati');

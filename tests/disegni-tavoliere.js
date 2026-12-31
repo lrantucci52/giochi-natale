@@ -31,16 +31,6 @@ const tavola = t => {
       r = (i / 8) | 0;
     if ((r + c) % 2) d += rett(f1(x + c * w), f1(y + r * h), f1(w + 0.4), f1(h + 0.4), 0, SCURA);
   }
-  // le venature: pochi segni, solo sulle caselle scure
-  for (let i = 0; i < 64; i++) {
-    const c = i % 8,
-      r = (i / 8) | 0;
-    if ((r + c) % 2 && (i * 7) % 5 < 3) {
-      const a = x + c * w,
-        b = y + r * h;
-      d += riga(`M${f1(a + 14 + ((i * 13) % 30))} ${f1(b + 13)}q18 -5 34 0`, 4, '#d97a2a');
-    }
-  }
   return [`0 0 1000 ${f1(H)}`, d];
 };
 for (const g of ['dama', 'scacchi']) {
@@ -128,3 +118,10 @@ scrivi('ombra-dama', '0 0 403.6 291.5', `<ellipse cx="211" cy="158" rx="49" ry="
   scrivi('gettone1', '-61.4 -60.7 122.8 121.4', gettone('#ffc51f', '#e39a00', '#fff3c2', occhi(0, -8, 14, 15) + riga('M-17 14Q0 30 17 14', 6)));
 }
 console.log('tavoliere:', fs.readdirSync(path.join(QUI, 'tavoliere')).filter(f => f.endsWith('.svg')).length, 'disegni');
+// --- la tavola del tris: nove caselle, le stesse distanze di .tris in css/02-comune.css (bordo 5,5%, spazio 3%) ---
+{
+  const c = (1000 - 110 - 60 * 0.89) / 3;
+  let d = rett(5, 25, 990, 970, 60, '#241b66', 10) + rett(5, 5, 990, 965, 60, CORNICE, 10) + riga('M34 90Q34 34 90 34L300 34', 10, '#8f83e6');
+  for (let i = 0; i < 9; i++) d += rett(f1(55 + (i % 3) * (c + 26.7)), f1(55 + ((i / 3) | 0) * (c + 26.7)), f1(c), f1(c), 34, i % 2 ? SCURA : CHIARA, 8);
+  scrivi('tris', '0 0 1000 1000', d);
+}

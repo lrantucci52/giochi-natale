@@ -145,7 +145,7 @@ const bomPalco = (R, L, come) => {
             ? `<small aria-label="${n} vite">${'<i></i>'.repeat(n)}</small>`
             : '';
     };
-  return Folla.palco(
+  return Folla.ritti(
     L,
     (id, i) => {
       const via = bomFuori(R, id) || P(id).off,
@@ -164,7 +164,7 @@ const bomSq = R => R.sq.filter(i => P(i));
 // la bomba sta sopra la testa di chi ce l'ha; quando passa, vola con un arco da uno all'altro
 const bomVola = R => {
   const b = app.querySelector('.volante'),
-    chi = app.querySelector('.palco .ora');
+    chi = app.querySelector('.ritti .ora');
   if (!b || !chi) return void (bomVola.da = null);
   const f = chi.querySelector('.fg'),
     h = f.offsetHeight,

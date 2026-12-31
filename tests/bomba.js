@@ -238,7 +238,7 @@ const partite = () => {
     T('la bomba parte da chi ha acceso', (await ha()) === id[0]);
     T(
       'la TV dice a chi tocca e non ha il suo tasto',
-      await J(() => /Ada/.test(document.querySelector('.palco .ora').innerText) && !document.querySelector('#app [data-a=bombaP]')),
+      await J(() => /Ada/.test(document.querySelector('.ritti .ora').innerText) && !document.querySelector('#app [data-a=bombaP]')),
     );
     T('niente tempo sui telefoni', await F[0].evaluate(() => !schermo.tm && !JSON.stringify(schermo).includes('end')));
     // Ada passa a Bea (telefono piccolo), si contesta

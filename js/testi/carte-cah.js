@@ -96,7 +96,7 @@ RISPOSTE.push(
   {"t": "la torsione del testicolo", "l": "h"},
   {"t": "la pace nel mondo", "l": "s"},
   {"t": "la selezione naturale", "l": "s"},
-  {"t": "il vero significato del Natale", "l": "s"},
+  {"t": "il vero significato dell’amicizia", "l": "s"},
   {"t": "il miracolo della nascita", "l": "s"},
   {"t": "l’inevitabile morte dell’universo", "l": "s"},
   {"t": "l’invidia del pene", "l": "h"},

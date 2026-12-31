@@ -31,7 +31,7 @@ const froFaccia = (R, id) => {
 const froDai = (R, id, c) => {
   if (R.ch[id] != null) R.visti.push(R.ch[id]);
   // chi lo cambia non conosceva quello di prima: il nuovo è sempre tra i più famosi
-  R.ch[id] = c ?? froPesca(R, 1, R.ch[id] == null ? S.fro.d : 1)[0] ?? froPesca(R, 1)[0] ?? 'Babbo Natale';
+  R.ch[id] = c ?? froPesca(R, 1, R.ch[id] == null ? S.fro.d : 1)[0] ?? froPesca(R, 1)[0] ?? 'Harry Potter';
   R.ver[id] = (R.ver[id] || 0) + 1;
 };
 const froCerca = R => R.ps.filter(i => !R.ok.includes(i)); // chi non l'ha ancora indovinato

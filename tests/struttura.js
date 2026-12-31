@@ -92,13 +92,14 @@ const CONDIVISI = new Set(
   (
     'av btn due qr ocanomi chi davanti dietro tavlato cartina faccina facce fonte fuori lista pila podio prima rovescia tarocco scorri sotto sottoz ' +
     'team teams volume carta ruoli f n s opt fascia gradu quadro ' +
+    'disegno panno ' + // la copertina di un gioco, il tavolo delle carte
     'disco sbdadi quad foglio faccia' // gli stessi pezzi, ripresi dai telefoni nella serata senza TV (35-senza-tv.css)
   ).split(' '),
 );
 for (const p in pagine) {
   const soli = {},
     usi = {};
-  for (const f of pagine[p].filter(x => /^css\/(?!0[1-4]|11|15|27)/.test(x)))
+  for (const f of pagine[p].filter(x => /^css\/(?!0[1-467]|11|15|27)/.test(x)))
     for (const [, sel] of leggi(f)
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .matchAll(/([^{}]+)\{/g))
@@ -130,10 +131,10 @@ for (const k in TESTI) {
 }
 // ogni domanda con un numero dice che cosa si conta: metri, anni, milioni di euro
 for (const x of TESTI.numero) if (!x.u) no.push(`numero: manca l'unità in «${x.t}»`);
-// ogni gioco ha la sua figura (tests/figure.js)
+// ogni gioco ha la sua figura (tests/disegni.js)
 const tipi = leggi('js/tv/elenco-giochi.js').split('const FRASI_G')[0];
 for (const [, k] of tipi.matchAll(/'([a-z]+)'/g))
-  if (!fs.existsSync(path.join(R, `figure/${k}.webp`))) no.push('manca la figura di ' + k);
+  if (!fs.existsSync(path.join(R, `figure/${k}.svg`))) no.push('manca la figura di ' + k);
 // e la sua guida con le immagini (tests/guida.js)
 for (const k of [
   'come',

@@ -150,9 +150,21 @@ const RE = [
   () => forma('M-86 14Q-92 -52 -28 -50Q0 -58 28 -50Q92 -52 86 14Q74 82 0 82Q-74 82 -86 14z', R, 9) + piena('M-66 -8Q-62 -32 -42 -34Q-36 -28 -44 -22Q-56 -14 -58 0Q-66 2 -66 -8z', '#fff') + forma('M0 -48Q-20 -72 -56 -62Q-44 -44 -34 -40Q-18 -36 0 -48Q18 -36 34 -40Q44 -44 56 -62Q20 -72 0 -48z', V, 7) + riga('M0 -52Q2 -74 16 -84', 9) + occhioni(0, 2, 18, 24) + m(0, 30, 0.6, 0, P.BOCCHE.cattiva),
   () => forma('M-6 -94Q34 -62 34 -30Q46 -36 46 -54Q78 -14 66 32Q52 86 0 86Q-54 86 -66 34Q-74 -4 -44 -34Q-42 -14 -28 -10Q-36 -56 -6 -94z', R, 9) + piena('M2 -36Q14 -10 34 4Q48 36 28 60Q14 76 0 76Q-22 74 -34 54Q-44 30 -24 12Q-2 -8 2 -36z', G) + occhioni(0, 26, 17, 18) + m(0, 48, 0.42, 0, P.BOCCHE.ride),
 ];
+// l'icona del sito: l'oca che fa caciara, coi raggi dietro (icone/icona.svg; il .png per iPhone è la stessa immagine a 180 px, senza angoli tondi)
+const icona = () => {
+  let raggi = '';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 2 * Math.PI,
+      q = d => `${f1(90 + 170 * Math.cos(a + d))} ${f1(112 + 170 * Math.sin(a + d))}`;
+    raggi += `<path d="M90 112L${q(-0.13)}L${q(0.13)}z" fill="#ffd95a"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><clipPath id="q"><rect width="180" height="180" rx="40"/></clipPath></defs><g clip-path="url(#q)"><path fill="${A}" d="M0 0h180v180H0z"/>${raggi}${mezzo('oca', ...ICONA)}</g></svg>`;
+};
+const ICONA = [80, 236, 0.46, '#fffaf0'];
 const una = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420">${D[k]()}</svg>`;
 const quali = process.argv[2] === 'foglio' || !process.argv[2] ? Object.keys(D) : process.argv[2].split(',');
 if (process.argv[2] === 'foglio' || !process.argv[2]) RE.forEach((f, i) => fs.writeFileSync(path.join(QUI, `reazioni/${i}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">${f()}</svg>`));
+if (!process.argv[2]) fs.writeFileSync(path.join(QUI, 'icone/icona.svg'), icona());
 for (const k of quali) fs.writeFileSync(path.join(QUI, 'figure', k + '.svg'), una(k));
 if (process.argv[2] === 'foglio') {
   fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });

@@ -536,7 +536,7 @@ const stPalla = r => {
 /* IL FOGLIO: in alto l'erba tagliata a strisce, sotto i cartelloni */
 const ST_SPONSOR = [
   ['BIRRA TIEPIDA', '#0b5d3b'],
-  ['PANETTONE AVANZATO', '#8c1d2f'],
+  ['PARMIGIANA AVANZATA', '#8c1d2f'],
   ['SCUSE & SCUSE', '#14181f'],
   ['MATERASSI LUNEDÌ', '#1f4f9c'],
   ['PIZZA DI IERI', '#b5480f'],

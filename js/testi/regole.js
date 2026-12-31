@@ -689,7 +689,7 @@ REGOLE.impostore = {
   ],
   scelte: [
     { t: 'Categorie', s: 'Da dove si pescano le parole. Con «Un po’ di tutto» si mescolano tutte. Le categorie scelte le vede anche l’impostore.' },
-    { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come pandoro invece di panettone, e non sa di essere lui']] },
+    { t: 'Come si gioca', o: [['Impostore', 'sa di esserlo, non ha la parola e deve bluffare'], ['Infiltrato', 'ha una parola simile alla vostra, come cornetto invece di brioche, e non sa di essere lui']] },
     { t: 'Quanti impostori', s: 'Quanti hanno la parte difficile. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'Quanti infiltrati', s: 'Quanti hanno la parola diversa. Con «A sorpresa» lo decide il caso, e lo scoprite alla fine.' },
     { t: 'L’impostore sa la categoria', s: 'Se è acceso legge di che cosa si parla, per esempio «Cose che si mangiano». Se è spento parte senza sapere niente.' },
@@ -1177,7 +1177,7 @@ REGOLE.bomba = {
     ]],
   ],
   scelte: [
-    { t: 'La bomba', o: [['Sui telefoni', 'salta da uno all’altro e la TV mostra a chi tocca. Servono almeno 3 telefoni'], ['Solo sulla TV', 'la TV dà il tema e il tempo, voi vi passate un mandarino']] },
+    { t: 'La bomba', o: [['Sui telefoni', 'salta da uno all’altro e la TV mostra a chi tocca. Servono almeno 3 telefoni'], ['Solo sulla TV', 'la TV dà il tema e il tempo, voi vi passate un cuscino']] },
     { t: 'Si gioca', s: 'In più di 14 è già scelto A botti, così nessuno resta fuori a lungo.', o: [['Fino all’ultimo', 'chi finisce le vite esce, vince chi resta'], ['A botti', 'non esce nessuno, come nella scatola']] },
     { t: 'Vite', s: 'Quante volte può scoppiarti in mano prima di uscire. Di partenza una, due se siete in meno di 5.', o: [['Una', 'al primo botto sei fuori'], ['Due', 'al secondo'], ['Tre', 'al terzo']] },
     { t: 'Quanti botti', s: 'Quanto dura la partita. Nella scatola sono 13.', o: [['5', 'una partita corta'], ['8', 'il giusto'], ['13', 'come nella scatola']] },

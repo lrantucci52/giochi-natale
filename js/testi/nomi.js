@@ -38,7 +38,7 @@ TESTI.nomi = [
   { g: 'r', t: 'Motivo per lasciare qualcuno' },
   { g: 'r', t: 'Scusa per non uscire' },
   { g: 'r', t: 'Cosa che fai da ubriaco' },
-  { g: 'r', t: 'Regalo di Natale orrendo' },
+  { g: 'r', t: 'Regalo orrendo' },
   { g: 'r', t: 'Insulto da nonna' },
   { g: 'r', t: 'Nomignolo da fidanzati' },
   { g: 'r', t: 'Nome assurdo per un figlio' },

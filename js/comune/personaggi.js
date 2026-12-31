@@ -17,7 +17,6 @@ const Personaggi = (() => {
     fuse = (L, f, w = 10) =>
       L.map(d => `<path d="${d}" fill="${I}" stroke="${I}" stroke-width="${w * 2}" stroke-linejoin="round"/>`).join('') +
       L.map(d => piena(d, f)).join(''),
-    spec = d => `<g transform="scale(-1 1)">${d}</g>`, // la stessa parte dall'altro lato
     luce = d => piena(d, '#fff');
   // il corpo più comune: un uovo con i piedi
   const UOVO = 'M-122 -196Q-122 -344 0 -344Q122 -344 122 -196Q122 -70 0 -70Q-122 -70 -122 -196z';

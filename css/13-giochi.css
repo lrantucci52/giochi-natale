@@ -1987,18 +1987,13 @@ dialog .carta {
   justify-items: center;
   gap: 0.3rem;
   padding: 1.4rem 1rem;
+  border: var(--tratto) solid transparent;
   border-radius: var(--r-l);
-  opacity: 0.6;
-  transition:
-    opacity 0.25s,
-    background 0.25s;
-}
-.trisboard .tocca,
-.trisboard:not(:has(.tocca)) .lato {
-  opacity: 1;
 }
 .trisboard .tocca {
+  border-color: var(--ink);
   background: var(--card);
+  box-shadow: 0 var(--spesso) 0 var(--ink);
 }
 .trisboard .lato .segno {
   width: 4.5rem;

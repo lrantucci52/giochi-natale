@@ -2,13 +2,7 @@
 const Segno = (() => {
   const FORMA = ['<path d="M25 24 75 74M75 24 25 74"', '<circle cx="50" cy="48" r="26"'];
   return (k, c = '') =>
-    `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${[
-      'segombra',
-      'segsotto',
-      'segfianco',
-      'segfaccia',
-      'segluce',
-    ]
+    `<svg class="segno s${k} ${c}" viewBox="0 0 100 100" aria-hidden="true">${['segsotto', 'segorlo', 'segfaccia', 'segluce']
       .map(x => `${FORMA[k]} class="${x}"/>`)
       .join('')}</svg>`;
 })();

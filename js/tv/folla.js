@@ -32,11 +32,11 @@ const Folla = (() => {
   // il palco di un gioco: chi gioca, in piedi sul prato in fondo alla pagina. Per ognuno o(id) può dire:
   // posa, guarda, bocca, sotto (sotto al nome), c (classe: 'ora' chi è di turno, 'via' chi è fuori), a (il tasto che è lui).
   // Chi non cambia non salta a ogni ridisegno: la figura è la stessa
-  const palco = (L, o = () => ({}), sopra = '') => {
+  const ritti = (L, o = () => ({}), sopra = '') => {
     const n = L.length,
       due = n > 16, // su due file
       fw = Math.min(due ? 4.6 : 8.6, 76 / ((due ? Math.ceil(n / 2) : n) * 1.24 + 0.7));
-    return `<div class="palco ${due ? 'file2' : ''}" style="--fw:${fw.toFixed(2)}rem">${sopra}${L.map((id, i) => {
+    return `<div class="ritti ${due ? 'file2' : ''}" style="--fw:${fw.toFixed(2)}rem">${sopra}${L.map((id, i) => {
       const { posa = 'fermo', c = '', sotto = '', a, ...x } = o(id, i),
         tasto = a ? 'button' : 'div';
       return `<${tasto} class="uno ${c}"${a ? ` data-a="${a}" data-v="${id}"` : ''} data-chi="${id}">${`<div class="fg" style="--k:${i}">${Avatar.figura(P(id).av, { posa, ...x })}</div>`}<span class="nastro"><b>${N(id)}</b>${sotto}</span></${tasto}>`;
@@ -64,7 +64,7 @@ const Folla = (() => {
       a = e.dataset.av.split(',').map(Number);
     e.innerHTML = Avatar.figura(a, { posa: VIVE[rnd(VIVE.length)], chiusi: rnd(6) ? 0 : 'su' }, 'scatto');
   }, 900);
-  return { banda, gente, palco, verso, stella };
+  return { banda, gente, ritti, verso, stella };
 })();
 // una parola che scoppia in mezzo alla TV e se ne va da sola: «Uno!», «+4». Non tocca la partita e non ferma niente
 const colpo = (t, sotto = '') => {

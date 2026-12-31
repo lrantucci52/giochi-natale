@@ -27,7 +27,7 @@ class Revolver {
       return `${(Math.sin(t) * r * 1.3).toFixed(1)} ${(-Math.cos(t) * r * 0.86).toFixed(1)}`;
     }).join('L');
   }
-  // ferma, con un proiettile in vista: per la figura del gioco (tests/figure.js)
+  // ferma, con un proiettile in vista: per la guida (tests/guida.js)
   static figura() {
     const r = new Revolver();
     r.camere({ n: 6, c: [], p: 1, f: 'mostra' });
