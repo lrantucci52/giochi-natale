@@ -53,6 +53,7 @@
       "css/27-tv-vecchie.css"
     ],
     "js": [
+      "js/comune/occhio.js",
       "js/comune/browser-vecchi.js",
       "js/comune/spazi-vecchi.js",
       "js/comune/doppio-tocco.js",
@@ -157,6 +158,7 @@
       "js/tv/pezzi.js",
       "js/tv/persone.js",
       "js/tv/prova.js",
+      "js/tv/occhio.js",
       "js/tv/estrazioni.js",
       "js/tv/punti.js",
       "js/tv/ripensa.js",
@@ -342,6 +344,7 @@
       "css/35-senza-tv.css"
     ],
     "js": [
+      "js/comune/occhio.js",
       "js/comune/browser-vecchi.js",
       "js/comune/spazi-vecchi.js",
       "js/comune/doppio-tocco.js",
@@ -435,6 +438,22 @@
       "js/telefono/viva.js",
       "js/telefono/vice.js",
       "js/telefono/avvio.js"
+    ]
+  },
+  "occhiata": {
+    "css": [
+      "css/01-tema.css",
+      "css/40-occhiata.css"
+    ],
+    "js": [
+      "js/occhiata/pagina.js"
+    ]
+  },
+  "finti": {
+    "css": [],
+    "js": [
+      "js/testi/finti.js",
+      "js/tv/finti.js"
     ]
   },
   "chi": {

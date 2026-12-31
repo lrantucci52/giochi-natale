@@ -31,7 +31,7 @@ const MAZZI_IT = [
         ]
       : [];
 // al posto di chi è in pausa, è andato via o è una persona d'esempio gioca il computer
-const robot = id => !P(id) || !!P(id).f || !!P(id).off;
+const robot = id => !P(id) || !!P(id).f || !!P(id).finto || !!P(id).off;
 // non ha un telefono che funziona: le sue carte si vedono sulla TV, solo quando le chiede
 const sullaTv = id => !robot(id) && !attivo(P(id));
 // da soli davanti alla TV non c'è niente da nascondere
@@ -50,7 +50,7 @@ const seduto = (R, id) => R.po.indexOf(id);
 // chi si siede: prima chi c'è davvero, poi chi ha il telefono, poi chi ha giocato meno. A coppie si rispettano le squadre
 const siede = (g, n, cop, resta = []) => {
   const L = here(),
-    peso = p => (p.f ? 100 : 0) + (attivo(p) ? 0 : 10) + (S.turns['t' + g]?.[p.id] || 0),
+    peso = p => (p.f || p.finto ? 100 : 0) + (attivo(p) ? 0 : 10) + (S.turns['t' + g]?.[p.id] || 0),
     fila = mix(L.filter(p => !resta.includes(p.id))).sort((a, b) => peso(a) - peso(b)),
     presi = [...resta];
   const sq = cop && !resta.length && pronte().filter(t => team(t.id).length >= n / 2);

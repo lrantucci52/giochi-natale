@@ -24,7 +24,8 @@ const turno = () => {
   if (!R || R.s === 'prima' || shotOn) return { mio, pc };
   for (const p of S.people)
     if (attivo(p) && S.phones[p.tel].pid === p.id)
-      for (const [a, v] of tastiDi(Tel.schermo(p.tel))) if (!DI_TUTTI.includes(a)) dai(a + '|' + v, p.id);
+      for (const [a, v] of tastiDi(Tel.schermo(p.tel)))
+        if (!DI_TUTTI.includes(a) && !(p.finto && !fintoFa(a))) dai(a + '|' + v, p.id);
   // chi ha il pulsante del buzzer sul telefono: sulla TV il suo nome non si tocca
   const nomi = Buzzer.aperto(R) && G[R.g].buz.tv?.(R);
   if (nomi)

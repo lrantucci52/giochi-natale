@@ -67,6 +67,7 @@ const Rete = (() => {
   };
   // apre i collegamenti; stato(quanti server rispondono, perché l'ultimo è caduto); ricevi(oggetto) una volta sola per messaggio, anche se arriva da più server
   const collega = async (codice, canale, ricevi, stato) => {
+    if (OCCHIO) return Occhio.collega(canale, ricevi, stato);
     const st = await stanza(codice),
       visti = new Set(),
       su = new Set();

@@ -5,6 +5,7 @@
   S = completaSerata(d || {});
   sistemaAvatar();
   if (!d) S.view = 'entra';
+  if (OCCHIO) occhioParte();
   if (SOLO) Casa.parte();
   if (S.R && !G[S.R.g]) S.R = null;
   if (SOLO) Casa.riprende();
@@ -15,13 +16,13 @@ if (SOLO) Tel.prova = '?solo' + Tel.prova.replace(/[?&]casa/, '').replace('?', '
 render();
 Tel.avvia().then(() => render());
 Foto.carica();
-if (!SOLO) Visite.conta('tv');
+if (!SOLO && !OCCHIO) Visite.conta('tv');
 
 // una versione nuova si prende da sola appena si apre la pagina; dopo, lo dice la pagina dei giochi e si sceglie quando
 let toccato = false;
 addEventListener('pointerdown', () => (toccato = true), { once: true });
 const guardaV = async libero => {
-  if (nuovaV || fermo) return;
+  if (nuovaV || fermo || OCCHIO) return;
   nuovaV = !!(await Versione.aggiorna(libero));
   if (nuovaV) aggiorna();
 };
@@ -58,7 +59,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('online', () => Tel.sveglia());
 
 // due schede aperte si pesterebbero i piedi: comanda l'ultima, l'altra si ferma
-if (self.BroadcastChannel) {
+if (self.BroadcastChannel && !OCCHIO) {
   const canale = new BroadcastChannel(DOVE);
   canale.onmessage = () => {
     if (fermo) return;

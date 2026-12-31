@@ -76,6 +76,7 @@ const traPoco = (R, ms, vale, fa) =>
 let lastS = -1;
 const onTick = () => {
   if (SOLO && Casa.risveglio()) return;
+  if (OCCHIO) occhioTempo();
   if (!S.R?.end) return clearInterval(tick); // fermato da un telefono: non è scaduto
   const R = S.R,
     l = left(),

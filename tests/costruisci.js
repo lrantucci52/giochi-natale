@@ -63,6 +63,8 @@ for (const [nome, pagina] of [
   ['telefono', 't.html'],
   ['chi', 't.html'], // i personaggi di Indovina chi?: il telefono li prende solo quando servono
   ['regole', 't.html'], // e così i regolamenti
+  ['occhiata', 'occhiata.html'],
+  ['finti', 'occhiata.html'], // i giocatori finti di «Dai un’occhiata»
 ]) {
   const elenco = JSON.parse(leggi('js/elenco.json'))[nome];
   let html = leggi(pagina);

@@ -1,0 +1,96 @@
+// «Dai un’occhiata»: la TV e un telefono, uno accanto all’altro, tutti e due veri (js/comune/occhio.js). Qui si mettono in misura e basta.
+self.Filo = {}; // da una pagina all’altra: { canale: chi lo ascolta }
+const TV_L = 1366,
+  TV_H = 768,
+  TEL_L = 390,
+  TEL_H = 780,
+  tele = document.querySelector('#tele'),
+  cell = document.querySelector('#cell');
+const leggi = (dove, k) => {
+  try {
+    return dove.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const oggetto = t => {
+  try {
+    return JSON.parse(t) || {};
+  } catch {
+    return {};
+  }
+};
+// la prova di prima vale finché si ricarica la pagina; chi torna qui dal sito comincia da capo. Dalla serata vera si copiano solo
+// il nome, la faccia e le preferenze dello schermo
+const giro = performance.getEntriesByType?.('navigation')[0]?.type;
+let codice = giro === 'reload' && leggi(self.sessionStorage, 'giochi-natale-occhiata');
+if (!codice) {
+  codice = Array.from({ length: 8 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.floor(Math.random() * 23)]).join('');
+  try {
+    for (const k of Object.keys(sessionStorage)) if (k.startsWith('giochi-natale')) sessionStorage.removeItem(k);
+    sessionStorage.setItem('giochi-natale-occhiata', codice);
+    for (const k of ['giochi-natale-tema', 'giochi-natale-leggera', 'giochi-natale-leggera-vetro']) {
+      const v = leggi(self.localStorage, k);
+      if (v != null) sessionStorage.setItem(k, v);
+    }
+  } catch {}
+}
+const io = oggetto(leggi(self.localStorage, 'giochi-natale-io')),
+  sera = oggetto(leggi(self.localStorage, 'giochi-natale-tv'));
+self.Inizio = { codice, n: typeof io.n === 'string' ? io.n.slice(0, 16) : '', av: io.av, tema: sera.tema, sera: sera.sera };
+
+const riquadro = (casa, src, titolo) => {
+  const f = document.createElement('iframe');
+  f.title = titolo;
+  f.src = src;
+  casa.querySelector('.vetro').append(f);
+  return f;
+};
+const prova = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('prova'),
+  q = '?occhio' + (prova ? '&prova=' + prova : ''),
+  fTv = riquadro(tele, 'index.html' + q, 'La TV'),
+  fTel = riquadro(cell, `t.html${q}#${codice}`, 'Il tuo telefono');
+
+// quanto è grande ognuno. In piedi (un telefono): la TV in alto, larga quanto lo schermo, e sotto il telefono a grandezza vera
+const misura = () => {
+  const W = innerWidth,
+    H = innerHeight - document.querySelector('#alto').offsetHeight,
+    inPiedi = W < H * 1.05 && W < 900,
+    metti = (casa, f, l, h, k) => {
+      f.style.width = `${l}px`;
+      f.style.height = `${h}px`;
+      f.style.transform = `scale(${k})`;
+      Object.assign(casa.querySelector('.vetro').style, { width: `${l * k}px`, height: `${h * k}px` });
+    };
+  document.body.classList.toggle('inpiedi', inPiedi);
+  if (inPiedi) {
+    const k = Math.min(W / TV_L, (H * 0.42) / TV_H);
+    metti(tele, fTv, TV_L, TV_H, k);
+    metti(cell, fTel, W, Math.max(240, Math.floor(H - TV_H * k - 6)), 1);
+    return;
+  }
+  // il bordo, lo spazio attorno e il cartellino col nome
+  const bordo = 2 * Math.max(9, W * 0.008),
+    sotto = Math.max(34, H * 0.06),
+    aria = Math.max(12, W * 0.012),
+    alto = H - bordo - sotto - aria,
+    kT = Math.min(alto / TEL_H, (W * 0.34) / TEL_L),
+    kV = Math.min(alto / TV_H, (W - TEL_L * kT - 2 * bordo - 3 * aria) / TV_L);
+  document.body.style.setProperty('--bordo', `${bordo / 2}px`);
+  metti(tele, fTv, TV_L, TV_H, kV);
+  metti(cell, fTel, TEL_L, TEL_H, kT);
+};
+misura();
+addEventListener('resize', misura);
+
+// il cartellino del telefono dice quando c’è qualcosa da fare lì
+const cartello = cell.querySelector('.nome');
+setInterval(() => {
+  let tocca = false;
+  try {
+    tocca = !!fTel.contentWindow.profilo?.().tocca;
+  } catch {}
+  if (cell.classList.contains('tocca') === tocca) return;
+  cell.classList.toggle('tocca', tocca);
+  cartello.textContent = tocca ? 'Tocca a te' : 'Il tuo telefono';
+}, 400);

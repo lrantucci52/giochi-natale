@@ -41,7 +41,7 @@ const bugSq = g => (sceltaT(g, 'sq') && here().length > 3 ? 1 : 0);
 const bugSiede = R => {
   R.lt = null;
   if (!G[R.g].teams) return siSiede(R, G[R.g].quanti(), false);
-  const peso = p => (p.f ? 100 : 0) + (attivo(p) ? 0 : 10) + (S.turns['t' + R.g]?.[p.id] || 0),
+  const peso = p => (p.f || p.finto ? 100 : 0) + (attivo(p) ? 0 : 10) + (S.turns['t' + R.g]?.[p.id] || 0),
     sq = mix(pronte()).slice(0, BUG_MAX),
     tot = sq.reduce((a, t) => a + team(t.id).length, 0),
     per = tot > BUG_MAX ? Math.floor(BUG_MAX / sq.length) : BUG_MAX,

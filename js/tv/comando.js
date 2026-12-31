@@ -62,7 +62,7 @@ const Comando = {
     S.guide.every(i => !P(i)?.tel || P(i).senza || Tel.muto(P(i), SOLO ? 20000 : 40000)), // senza TV nessun altro può andare avanti
   scegli() {
     if (S.soloPc) return;
-    S.guide = S.guide.filter(i => P(i)?.tel && !P(i).f);
+    S.guide = S.guide.filter(i => P(i)?.tel && !P(i).f && !P(i).finto);
     // chi comandava ha il telefono spento: lo sostituisce uno con il telefono acceso, finché non torna. Se no nessuno potrebbe andare avanti
     const c = S.guide.some(i => i !== S.supplente && accesoT(P(i)) && !P(i).off);
     if (S.supplente && (c || !S.guide.includes(S.supplente) || !accesoT(P(S.supplente)))) {
@@ -71,14 +71,14 @@ const Comando = {
     }
     if (S.guide.some(i => !P(i).off)) {
       const altro =
-        !S.supplente && Comando.assente() && S.people.find(x => !x.f && !x.off && accesoT(x) && !S.guide.includes(x.id));
+        !S.supplente && Comando.assente() && S.people.find(x => !x.f && !x.finto && !x.off && accesoT(x) && !S.guide.includes(x.id));
       if (altro) {
         S.guide.push((S.supplente = altro.id));
         say(`${altro.name} comanda dal telefono finché non torna ${name(S.guide[0])}`);
       }
       return;
     }
-    const q = S.people.find(x => x.tel && !x.f && !x.off);
+    const q = S.people.find(x => x.tel && !x.f && !x.finto && !x.off);
     if (!q) return;
     S.guide.push(q.id);
     say(`${q.name} può comandare dal telefono`);

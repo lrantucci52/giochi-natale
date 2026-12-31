@@ -140,7 +140,8 @@ const tvlSuono = R => {
 };
 // le persone d'esempio muovono da sole: prendono quello che possono, se no una mossa a caso
 const tvlFinta = R => {
-  if (!P(tvlChi(R, tvlT(R)))?.f) return;
+  const chi = P(tvlChi(R, tvlT(R)));
+  if (!chi?.f && !chi?.finto) return;
   const n = R.mosse;
   traPoco(
     R,

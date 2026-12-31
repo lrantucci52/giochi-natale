@@ -53,7 +53,7 @@ const votato = (id, v) => {
   if (!gia && n < w.length) beep(420 + (n / w.length) * 480, 0.09, 'sine', 0.2); // si sente che arrivano i voti
   // ha votato più della metà: agli altri restano 20 secondi, 45 se c'è da scrivere. Chi vota a voce si aspetta sempre
   const R = S.R;
-  if (n > w.length / 2 && n < w.length && !R.end && R.rest == null && w.every(i => i in b.v || tel(i))) {
+  if (!OCCHIO && n > w.length / 2 && n < w.length && !R.end && R.rest == null && w.every(i => i in b.v || tel(i))) {
     b.corre = 1;
     clock(b.type === 'scegli' || b.type === 'numero' ? 20 : 45);
   }

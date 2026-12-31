@@ -255,7 +255,7 @@ let S = fresh(),
   spinT = 0,
   side = false,
   fermo = false; // i giochi sono stati aperti in un'altra scheda
-const DOVE = SOLO ? 'giochi-natale-casa' : 'giochi-natale-tv';
+const DOVE = OCCHIO ? 'giochi-natale-occhio' : SOLO ? 'giochi-natale-casa' : 'giochi-natale-tv';
 let scorta = 0;
 const save = () => {
   if (fermo) return;

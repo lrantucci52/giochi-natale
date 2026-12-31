@@ -1,0 +1,152 @@
+/* «Dai un’occhiata» (occhiata.html): la stanza con la TV e il telefono. Sempre scura, di giorno e di notte: la luce la fanno gli schermi */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #2a1f63;
+  color: #fff;
+  font: 600 clamp(15px, 1.15vw, 24px) / 1.35 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+#alto {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55em 1em;
+  border-bottom: 3px solid #0d0726;
+  background: #1d1545;
+}
+#alto p {
+  margin: 0 1em 0 0;
+}
+#alto b {
+  margin-right: 0.6em;
+  color: #ffc51f;
+}
+.tasto {
+  flex: none;
+  padding: 0.5em 1.1em;
+  border: 3px solid #0d0726;
+  border-radius: 0.8em;
+  background: #ffc51f;
+  color: #1d1545;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 0.2em 0 #0d0726;
+}
+.tasto:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+#stanza {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: 0;
+}
+/* il pavimento */
+#stanza::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 17%;
+  border-top: 4px solid #0d0726;
+  background: #6a58c8;
+}
+section {
+  position: relative;
+}
+.vetro {
+  position: relative;
+  box-sizing: content-box;
+  overflow: hidden;
+  border: var(--bordo, 10px) solid #14102e;
+  background: #14102e;
+  box-shadow: 0 0 0 3px #0d0726;
+}
+#tele .vetro {
+  border-radius: 14px;
+}
+#cell .vetro {
+  border-radius: 34px;
+}
+iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  background: #11b0ab;
+  transform-origin: 0 0;
+}
+.nome {
+  position: relative;
+  width: max-content;
+  margin: 0.55em auto 0;
+  padding: 0.1em 0.9em;
+  border: 3px solid #0d0726;
+  border-radius: 0.6em;
+  background: #fffaf0;
+  color: #1d1545;
+  font-weight: 800;
+}
+.tocca .nome {
+  background: #ffc51f;
+}
+.tocca .vetro {
+  box-shadow: 0 0 0 5px #ffc51f;
+}
+/* in piedi: la TV in alto e sotto il telefono, senza cornici */
+.inpiedi #stanza {
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.inpiedi #stanza::before,
+.inpiedi .nome {
+  display: none;
+}
+.inpiedi .vetro {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.inpiedi #tele {
+  z-index: 1;
+  box-shadow: 0 0 0 6px #0d0726;
+}
+.inpiedi #cell {
+  margin-top: 6px;
+}
+.inpiedi .tocca .vetro {
+  box-shadow: none;
+}
+@media (max-width: 899px) {
+  #alto {
+    padding: 0.35em 0.7em;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  #alto b {
+    display: block;
+  }
+  .tasto {
+    padding: 0.45em 0.8em;
+  }
+}
+@media (max-height: 500px) {
+  #alto {
+    padding: 0.2em 0.7em;
+  }
+}

@@ -4,8 +4,9 @@ const Schermo = {
   basta: false, // chi è uscito lo ha voluto: non ci si torna da soli
   largo: matchMedia('(min-width: 1000px)'),
   tutto: matchMedia('(display-mode: fullscreen)'), // vale anche per F11
-  // senza TV la partita sta in un riquadro invisibile del telefono: a schermo intero coprirebbe tutto e non si toccherebbe più niente
-  puo: () => !SOLO && !!document.fullscreenEnabled,
+  // senza TV la partita sta in un riquadro invisibile del telefono: a schermo intero coprirebbe tutto e non si toccherebbe più niente.
+  // In «Dai un’occhiata» coprirebbe il telefono accanto
+  puo: () => !SOLO && !OCCHIO && !!document.fullscreenEnabled,
   pieno: () => !!document.fullscreenElement || Schermo.tutto.matches,
   serve: () => Schermo.puo() && !Schermo.pieno(),
   apri: () => document.documentElement.requestFullscreen(),

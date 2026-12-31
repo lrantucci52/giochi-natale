@@ -47,7 +47,7 @@ const Tel = {
     Tel.live = {};
     Tel.su = 0;
     Tel.da = Date.now();
-    S.net ||= { codice: SOLO ? location.hash.slice(1) : Rete.caso(8), ...(await Rete.nuoveChiavi()) };
+    S.net ||= { codice: SOLO ? location.hash.slice(1) : OCCHIO ? top.Inizio.codice : Rete.caso(8), ...(await Rete.nuoveChiavi()) };
     save();
     Tel.r = await Rete.collega(S.net.codice, ['tv'], Tel.arriva, (n, perche) => {
       const v = !!n !== !!Tel.su;
@@ -65,7 +65,7 @@ const Tel = {
   // la TV si è appena collegata (o ricaricata): a chi gioca manda subito la sua schermata, senza aspettare che si faccia sentire
   saluta() {
     for (const [t, ph] of Object.entries(S.phones))
-      if (P(ph.pid) || SOLO) {
+      if (!ph.finto && (P(ph.pid) || SOLO)) {
         Tel.vivo(t, ph.pub);
         Tel.invia(t);
       }
@@ -76,7 +76,7 @@ const Tel = {
     Tel.r?.sveglia();
   },
   // vero se il telefono di questa persona non risponde (schermo spento, chiuso, senza rete)
-  muto: (p, ms) => Date.now() - Math.max(Tel.su ? Tel.live[p.tel]?.last || 0 : 0, Tel.da) > ms,
+  muto: (p, ms) => !p.finto && Date.now() - Math.max(Tel.su ? Tel.live[p.tel]?.last || 0 : 0, Tel.da) > ms,
   // il suo posto è libero: non ha il telefono, o quello che ha tace già da due segni di vita
   libero: p => !p.tel || Tel.muto(p, 11000),
   perso: p => !!p.tel && Tel.muto(p, Tel.pazienza),
@@ -97,6 +97,7 @@ const Tel = {
       ph = S.phones[o.id] = { pub: o.pub, pid: null, q: 0 };
     }
     if (ph.pub !== o.pub) return;
+    if (OCCHIO && !ph.pid) occhioEntra(o.id, ph);
     const l = Tel.vivo(o.id, ph.pub);
     l.last = Date.now();
     const torna = P(ph.pid);
@@ -489,7 +490,7 @@ const Tel = {
     if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;
     // il tempo della TV, a chi ha qualcosa da fare: solo quando si vede anche lì (la miccia della Bomba no). Nomi e il foglio hanno il loro
     const orologio = pid && S.view === 'game' && !shotOn && S.R.end && (SOLO || s.v !== 'attesa') && !s.f && $('#clock');
-    if (orologio && !orologio.matches('.conta')) s.tm = [S.R.end, S.R.len];
+    if (orologio && !orologio.matches('.conta') && !occhioFermo()) s.tm = [S.R.end, S.R.len];
     if (pid && !altrui && Comando.puo(pid) && !(S.view === 'game' && !shotOn && G[S.R.g].soloSuo?.(S.R)))
       s.cm = {
         ...prova(() => Comando.schermata(pid)), // se i pulsanti non si leggono, il gioco sul telefono va avanti lo stesso
