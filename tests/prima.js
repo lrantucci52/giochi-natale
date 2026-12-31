@@ -101,7 +101,7 @@ const T = (n, v, x = '') => {
   T('chi suggerisce entra solo con un sì sulla TV', await fino(() => Tel.aspettano().length === 1));
   await J(() => ACT.telSi(Tel.aspettano()[0][0]));
   await f1.waitForSelector('.parola');
-  await f0.waitForSelector('.grande');
+  await f0.waitForSelector('.bztasto');
   T('la parola passa a chi suggerisce', (await f1.innerText('.parola')).toLowerCase() === (await parola()));
   const w = await parola();
   T('chi indovina non la vede', !(await f0.locator('#m .parola').allInnerTexts()).some(t => t.toLowerCase().includes('' + w)));
