@@ -496,10 +496,16 @@ const adesso = () => performance.timeOrigin + performance.now();
 
   if (parte('due')) {
     // Fede gioca dal telefono di Ada: può alzare la mano
-    await tt.Dino.evaluate(() => spedisci({ t: 'oro', a: performance.now(), c: 1 }));
+    // un telefono diviso lo dice a ogni prova dell'orologio: detto una volta sola, la prova dopo lo smentirebbe
+    await tt.Dino.evaluate(() => {
+      Buz.vera = Buz.prova;
+      Buz.prova = () => spedisci({ t: 'oro', a: performance.now(), c: 1 });
+      Buz.prova();
+    });
     await via('buzzer');
     T('chi divide il telefono si può toccare anche sulla TV', await fino(i => app.querySelector(`[data-a=bzT][data-v="${i}"]`), id.Dino));
     await J(() => (ACT.go('home'), render()));
+    await tt.Dino.evaluate(() => (Buz.prova = Buz.vera));
   }
 
   if (parte('solo')) {
