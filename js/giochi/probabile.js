@@ -1,24 +1,45 @@
 // Gioco: Chi è più probabile che…. Come è fatto un gioco: vedi js/tv/partita.js. Le frasi: js/testi/probabile.js. Chi le sceglie: js/tv/scelta-frase.js.
+// Due modi, scelti prima (S.proM): votano tutti, oppure uno sceglie e gli altri indovinano (R.uno, js/giochi/probabile-uno.js).
 // R.ct i voti di ognuno, R.top i più votati. La classifica si svela dal basso (js/tv/rivela.js), poi chi è primo si difende.
+const probHow = [
+  'A turno uno sceglie la frase dal suo telefono: ne usa una pronta, la scrive, oppure la dice a voce.',
+  'Ognuno vota in segreto la persona più adatta, anche se stesso, dal telefono. Senza telefoni si indica al tre.',
+  'La TV svela la classifica dal basso, fino al primo posto.',
+  'Chi è primo ha {tempo} per difendersi.',
+  '1 punto a chi ha votato la persona più votata, 2 se quella persona si è votata da sola.',
+];
 G.probabile = {
   n: 'Chi è più probabile che…',
   sub: 'Votate uno di voi',
-  cerca: 'propenso più probabile voto classifica',
+  cerca: 'propenso più probabile voto classifica indovina scelta',
   ic: 'pointer',
   c: '#5a32b4',
-  tv: 'Chi di voi è il più adatto? Votate.',
+  get tv() {
+    return S.proM ? 'Uno sceglie in segreto. Voi indovinate chi.' : 'Chi di voi è il più adatto? Votate.';
+  },
   telefoni: 1,
   vostre: 'Le frasi',
-  tempi: { s: 'Per difendersi, a chi è primo', L: [15, 30, 60], base: 15 },
-  how: [
-    'A turno uno sceglie la frase dal suo telefono: ne usa una pronta, la scrive, oppure la dice a voce.',
-    'Ognuno vota in segreto la persona più adatta, anche se stesso, dal telefono. Senza telefoni si indica al tre.',
-    'La TV svela la classifica dal basso, fino al primo posto.',
-    'Chi è primo ha {tempo} per difendersi.',
-    '1 punto a chi ha votato la persona più votata, 2 se quella persona si è votata da sola.',
-  ],
+  tempi: { s: 'Per difendersi, a chi è primo', L: [15, 30, 60], base: 15, via: () => !!S.proM },
+  // chi indovina gioca per i punti: di partenza è in gara
+  punta: () => !!S.proM,
+  senzaGuida: () => !!S.proM,
+  get how() {
+    return S.proM ? ProbUno.how : probHow;
+  },
   opz: () => [
-    ...(anyTel()
+    [
+      'Come si vota',
+      S.proM ? 'Uno sceglie in segreto, gli altri indovinano chi ha scelto' : 'Ognuno dice la sua, e conta la persona più votata',
+      seg(
+        'proM',
+        [
+          [0, 'Tutti insieme'],
+          [1, 'Uno alla volta'],
+        ],
+        S.proM,
+      ),
+    ],
+    ...(anyTel() && !S.proM
       ? [
           [
             'Il voto',
@@ -38,7 +59,9 @@ G.probabile = {
           ],
         ]
       : []),
-    sorsoOpz('probabile', 'Chi è primo', 'Un sorso a chi prende più voti, se ha scelto di bere'),
+    S.proM
+      ? sorsoOpz('probabile', 'Chi viene scelto', 'Un sorso alla persona scelta, se beve')
+      : sorsoOpz('probabile', 'Chi è primo', 'Un sorso a chi prende più voti, se ha scelto di bere'),
   ],
   frasi: {
     inizio: 'Chi è più probabile che',
@@ -47,12 +70,14 @@ G.probabile = {
   },
   init: R => {
     R.ps = draw('probabile', 1);
+    R.uno = S.proM;
     R.i = vostreDi('probabile') ? null : deal('probabile');
   },
   tel: fraseTel,
   voto: fraseScritta,
   view: R => {
     if (sceglieLui(R)) return fraseVista(R);
+    if (R.uno) return ProbUno.view(R);
     const detta = fraseDi(R),
       f = detta
         ? card(esc(detta) + '?', R.i != null && (!R.s || R.b) ? info(R) : '', R.s ? 'l' : '')
@@ -77,14 +102,19 @@ G.probabile = {
       ? `${testa}<div class="verdetto"><div class="eletto"><div class="facce f${Math.min(R.top.length, 3)}">${R.top.slice(0, 3).map(av).join('')}</div><p class="big ${R.top.length > 1 ? 'l' : ''}">${NN(R.top)}</p>${mid(`${R.ct[R.top[0]]} ${R.ct[R.top[0]] === 1 ? 'voto' : 'voti'} su ${R.tot}`, 'mu')}${probChi(R)}${sorsoView(R, R.top)}${difesa(R)}</div>${R.fila.length > 1 ? podioView(R, 5) : ''}</div>${fine}`
       : `${testa}${big(NN(R.top))}${sorsoView(R, R.top)}${difesa(R)}${fine}`;
   },
+  telVoto: (R, id) => (R.uno && id === R.ps[0] ? ProbUno.suo(R) : null),
+  svela: R => volto(R.ps[0]) + suspense('Ha scelto'),
   mio: (R, id) =>
-    R.s === 4 && R.top.includes(id)
-      ? [
-          'Hanno scelto te!',
-          [R.end || R.rest != null ? 'Difenditi ad alta voce.' : '', sorsoTel(R, R.top, id)].filter(Boolean).join('\n'),
-        ]
-      : null,
+    R.uno
+      ? ProbUno.mio(R, id)
+      : R.s === 4 && R.top.includes(id)
+        ? [
+            'Hanno scelto te!',
+            [R.end || R.rest != null ? 'Difenditi ad alta voce.' : '', sorsoTel(R, R.top, id)].filter(Boolean).join('\n'),
+          ]
+        : null,
   chiuso: (R, b) => {
+    if (R.uno) return ProbUno.chiuso(R, b);
     R.ct = conta(b);
     R.vt = b.v;
     R.tot = Object.keys(b.v).length;
@@ -167,6 +197,7 @@ Object.assign(ACT, {
     const R = S.R;
     if (anyTel() || S.prova) {
       R.s = 2;
+      if (R.uno) return ProbUno.apri(R);
       R.pal = S.proV;
       apriVoto(R, {
         t: fraseDi(R) ? `Chi è più probabile che ${fraseDi(R)}?` : 'Chi è più probabile che…',

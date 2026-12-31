@@ -24,7 +24,8 @@ const guidaDisegna = () => {
   // quelle dopo si scaricano già adesso
   L[i + 1] && (new Image().src = `guida/${L[i + 1].foto}.webp`);
 };
-const guidaTasto = (g, t) => btn('guarda', ico('eye') + t, 'sm', g);
+// senzaGuida: () => vero quando, con le scelte fatte, si gioca in un modo diverso da quello delle immagini
+const guidaTasto = (g, t) => (G[g]?.senzaGuida?.() ? '' : btn('guarda', ico('eye') + t, 'sm', g));
 
 /* azioni dei pulsanti */
 Object.assign(ACT, {

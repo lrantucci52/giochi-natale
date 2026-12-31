@@ -879,23 +879,30 @@ REGOLE.bevi = {
   fonte: ['Truth or Drink, regole del gioco in scatola', 'https://gamerules.com/rules/truth-or-drink/'],
 };
 REGOLE.probabile = {
-  scopo: 'Decidere tutti insieme chi di voi è il più adatto alla frase.',
+  scopo: 'Decidere chi di voi è il più adatto alla frase, oppure indovinare chi ha scelto un amico.',
   chi: 'Almeno 3 persone. Giocano tutti insieme.',
   parti: [
-    ['Il turno', [
-      'Uno alla volta si sceglie una frase: una pronta, una scritta dal telefono o una detta a voce.',
+    ['La frase', [
+      'La sceglie uno alla volta: una pronta, una scritta dal telefono o una detta a voce.',
+    ]],
+    ['Se si vota tutti insieme', [
       'Ognuno vota in segreto la persona più adatta. Si può votare anche se stessi.',
       'La TV svela la classifica dal basso. Chi è primo ha {tempo} per difendersi.',
+      '1 punto a chi ha votato la persona più votata. Se la più votata si era votata da sola, ne prende 2.',
     ]],
-    ['Punti', [
-      '1 punto a chi ha votato la persona più votata.',
-      'Se la più votata si era votata da sola, ne prende 2.',
+    ['Se si va uno alla volta', [
+      'Chi ha scelto la frase dice in segreto chi è il più adatto. Può scegliere anche se stesso.',
+      'Gli altri provano a indovinare la sua scelta. Poi la TV la svela.',
+      '1 punto a chi indovina. Chi ha scelto non ne prende. Al turno dopo tocca a un altro.',
+      'Senza telefoni si indica tutti insieme al tre, poi chi è di turno dice chi aveva in mente.',
+      'Chi sceglie e non ha il telefono risponde per ultimo.',
     ]],
   ],
   scelte: [
+    { t: 'Come si vota', o: [['Tutti insieme', 'ognuno dice la sua, conta la persona più votata'], ['Uno alla volta', 'uno sceglie in segreto, gli altri indovinano chi. Di partenza vale per la classifica']] },
     { t: 'Il voto', o: [['Segreto', 'nessuno saprà chi ha votato chi'], ['Alla fine si vede', 'dopo la classifica appare chi ha votato la persona al primo posto. In parità resta segreto']] },
-    { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['Chi è primo', 'un sorso a chi prende più voti, se ha scelto di bere']] },
-    { t: 'Tempo', s: 'Quanto ha per difendersi chi è primo.' },
+    { t: 'Chi beve', o: [['Nessuno', 'si gioca solo per i punti'], ['Chi è primo', 'un sorso a chi prende più voti, se ha scelto di bere'], ['Chi viene scelto', 'se si va uno alla volta: un sorso alla persona scelta, se beve']] },
+    { t: 'Tempo', s: 'Quanto ha per difendersi chi è primo. Solo se si vota tutti insieme.' },
   ],
 };
 REGOLE.conosci = {

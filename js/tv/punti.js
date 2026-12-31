@@ -1,9 +1,10 @@
 // Punti, annullamenti e schermata Classifica.
 // I punti sono delle persone: quelli di una squadra sono la somma dei suoi componenti, anche in pausa.
 // coppie [id, punti]: i punti dati a una squadra vanno a ognuno dei presenti che ne fa parte
-// i giochi per svago si giocano uguale, ma non danno punti alla classifica: si cambia dalla barra in fondo al gioco
+// i giochi per svago si giocano uguale, ma non danno punti alla classifica: si cambia nella pagina prima.
+// punta: () => vero quando, con le scelte fatte, il gioco vive dei punti e di partenza è in gara
 const SVAGO = ['probabile', 'mai', 'bevi', 'lati', 'navale', 'tombola'];
-const inGara = g => !S.prova && !G[g].senzaPunti && !(S.svago[g] ?? SVAGO.includes(g));
+const inGara = g => !S.prova && !G[g].senzaPunti && !(S.svago[g] ?? (SVAGO.includes(g) && !G[g].punta?.()));
 const seGara = (con, senza = '') => (inGara(S.R.g) ? con : senza);
 const puntiS = t => S.people.filter(p => p.team === t).reduce((a, p) => a + p.pts, 0);
 // segreto: la TV dice solo quante persone hanno preso punti, non chi (i nomi direbbero chi ha votato chi)
