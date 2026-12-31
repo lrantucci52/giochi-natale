@@ -18,6 +18,7 @@ const names = ids => lista(ids.map(name)),
   NN = ids => esc(names(ids));
 const punti = n => n + (Math.abs(n) === 1 ? ' punto' : ' punti');
 const say = m => {
+  if (SOLO) Viva.avviso(conD(m));
   $('#msg').textContent = conD(m);
   msgPosto();
   clearTimeout(msgT);

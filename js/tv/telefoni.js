@@ -126,7 +126,9 @@ const Tel = {
       if (m.t === 'rtc') return (S.R?.g === 'sintonia' ? Lancetta : Quadro).offerta(o.id, m);
       if (m.q > ph.q && S.phones[o.id] === ph) {
         ph.q = m.q;
+        const prima = SOLO && Viva.stato();
         Tel.fai(o.id, ph, m);
+        if (SOLO) Viva.avvisa(prima === Viva.stato() ? [o.id] : undefined);
         save(); // subito: la conferma al telefono parte adesso
         aggiorna();
       }
@@ -468,7 +470,7 @@ const Tel = {
       altrui = pid && inPrestito(pid),
       mis = pid && !altrui && !siPassa(s) && misTel(pid);
     if (mis) s.mis = mis;
-    if (!SOLO && Reazioni.puo(s)) s.re = 1; // le faccine salgono sulla TV
+    if (Reazioni.puo(s)) s.re = 1; // le faccine salgono sulla TV, o su tutti i telefoni
     if (pid && Tel.aspettano().some(([, p]) => p.id === pid)) s.ch = 1; // un altro telefono chiede il suo posto
     if (SOLO && pid) Tavola.veste(s, pid);
     if (pid && inPausa()) s.pa = puoRiprendere(pid) && !altrui ? 2 : 1;

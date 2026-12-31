@@ -80,4 +80,87 @@ const Viva = {
     const t = document.querySelector('.tbcronaca');
     if (t && t.textContent !== v.t) t.textContent = v.t;
   },
+  /* GLI AVVISI: quelli che sulla TV passano in alto */
+  avviso(t) {
+    let e = $('#avviso');
+    if (!e) document.body.append((e = el('p', { id: 'avviso', role: 'status' })));
+    e.textContent = senzaTv(t);
+    e.classList.add('su');
+    clearTimeout(Viva.basta);
+    Viva.basta = setTimeout(() => e.classList.remove('su'), 3600);
+  },
+  /* I SUONI: li fa il telefono di chi comanda. Il browser li permette solo dopo un tocco */
+  ac: null,
+  sveglia() {
+    if (!schermo?.cm?.ad) return;
+    try {
+      if (!Viva.ac) {
+        if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // la musica che sta andando non si ferma
+        Viva.ac = new AudioContext();
+        Viva.uscita = Viva.ac.createDynamicsCompressor();
+        Viva.uscita.connect(Viva.ac.destination);
+      }
+      if (Viva.ac.state !== 'running') Viva.ac.resume();
+    } catch {}
+  },
+  suoni(L) {
+    for (const x of L)
+      try {
+        if (x[0] === 'parla') Viva.parla(x[1]);
+        else if (Viva.ac?.state !== 'running') continue;
+        else if (x[0] === 'botto') botto(Viva.ac, Viva.uscita, x[1]);
+        else nota(Viva.ac, Viva.uscita, x);
+      } catch {}
+  },
+  parla(t) {
+    const v = speechSynthesis.getVoices().find(v => /^it/i.test(v.lang));
+    speechSynthesis.cancel();
+    if (!t || !v) return;
+    const u = new SpeechSynthesisUtterance(t);
+    u.voice = v;
+    u.lang = v.lang;
+    u.rate = 0.96;
+    speechSynthesis.speak(u);
+  },
+  /* LE FACCINE di chi guarda: salgono ai lati, su tutti i telefoni */
+  lato: 0,
+  faccine(L) {
+    const caso = n => Math.floor(Math.random() * n);
+    let q = $('#reazioni');
+    if (!q) document.body.append((q = el('div', { id: 'reazioni', 'aria-hidden': 'true' })));
+    L.forEach(([v, n, i, a], k) => {
+      if (q.children.length > 9) return;
+      const e = el(
+        'div',
+        {
+          style: `${(Viva.lato ^= 1) ? 'left' : 'right'}:${2 + caso(7)}%;--dx:${caso(40) - 20}px;--r:${caso(24) - 12}deg;animation-delay:${k * 90}ms`,
+        },
+        el('img', { src: `reazioni/${v}.webp`, alt: '' }),
+        av(n, i, a),
+      );
+      q.append(e);
+      setTimeout(() => e.remove(), 2700 + k * 90);
+    });
+  },
+  /* GLI ULTIMI CINQUE SECONDI in cifre, al posto della propria faccia: è l'unico punto che non copre niente */
+  secondi() {
+    const fine = !schermo?.pa && schermo?.tm?.[0],
+      n = fine ? Math.ceil((fine - Date.now() - scarto) / 1000) : 0,
+      si = n > 0 && n < 6,
+      a = si && $('#h .av');
+    let e = $('#secondi');
+    if (!e) {
+      if (!a) return;
+      document.body.append((e = el('b', { id: 'secondi', 'aria-hidden': 'true' })));
+    }
+    e.hidden = !a;
+    if (!a || e.textContent === String(n)) return;
+    const r = a.getBoundingClientRect();
+    e.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+    e.textContent = n;
+  },
 };
+if (SOLO) {
+  addEventListener('pointerdown', Viva.sveglia, true);
+  setInterval(Viva.secondi, 200);
+}

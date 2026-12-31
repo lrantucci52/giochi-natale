@@ -1,3 +1,17 @@
+// Una nota breve: quanto acuta, quanto dura, che timbro, quanto forte, tra quanto. Usata dalla TV e, senza TV, dal telefono di chi comanda.
+const nota = (ac, uscita, [f, d, t, v, at]) => {
+  const o = ac.createOscillator(),
+    g = ac.createGain(),
+    t0 = ac.currentTime + 0.01 + at;
+  o.type = t;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(v, t0 + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+  o.connect(g).connect(uscita);
+  o.start(t0);
+  o.stop(t0 + d);
+};
 // Lo scoppio della bomba, senza file audio: un colpo profondo più un rumore che si spegne. Usato dalla TV e dai telefoni.
 const botto = (ac, uscita, v = 1) => {
   const t = ac.currentTime + 0.02,

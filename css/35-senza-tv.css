@@ -764,3 +764,54 @@
   height: 24px;
   font-size: 13px;
 }
+
+/* gli avvisi di tutti, in alto: coprono la riga del nome, mai il gioco */
+#avviso {
+  position: fixed;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 50%;
+  max-width: calc(100vw - 24px);
+  width: max-content;
+  margin: 0;
+  padding: 0.65rem 1.1rem;
+  border-radius: 1.4rem;
+  background: var(--tx);
+  color: var(--bg);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.25s;
+}
+#avviso.su {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* gli ultimi cinque secondi */
+#secondi {
+  position: fixed;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  margin: -1.35rem 0 0 -1.35rem;
+  border-radius: 50%;
+  background: var(--acf);
+  color: #fff;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#secondi[hidden] {
+  display: none;
+}
+#reazioni img {
+  width: 40px;
+}

@@ -45,4 +45,36 @@ const Viva = {
     if (SOLO && !Casa.muta && Quadro.k)
       for (const t of Viva.chi(Quadro.tid)) Tel.nota(t, { viva: ['tela', { k: Quadro.k, i: Quadro.tutte.length, o: [] }] });
   },
+  /* gli avvisi: una riga in alto. Se chi ha toccato non ha cambiato niente («Scegliete chi gioca») lo legge solo lui, se no tutti */
+  detto: '',
+  stato: () => JSON.stringify([S.view, S.R, S.guide, S.people, S.teams, S.mis]),
+  avviso(t) {
+    if (!Viva.detto) setTimeout(Viva.avvisa, 0);
+    Viva.detto = t;
+  },
+  avvisa(L = Viva.chi()) {
+    if (Viva.detto && !Casa.muta) for (const t of L) Tel.nota(t, { viva: ['avviso', Viva.detto] });
+    Viva.detto = '';
+  },
+  /* i suoni: li fa solo il telefono di chi comanda, se no si sentono in dieci e mai insieme */
+  suoni: [],
+  suona(x) {
+    if (!Viva.suoni.length)
+      setTimeout(() => {
+        const t = P(Comando.admin())?.tel;
+        if (t && !Casa.muta) Tel.nota(t, { viva: ['suoni', Viva.suoni] });
+        Viva.suoni = [];
+      }, 0);
+    if (Viva.suoni.length < 60) Viva.suoni.push(x);
+  },
+  /* le faccine: si raccolgono per mezzo secondo e partono insieme */
+  facce: [],
+  faccina(v, p) {
+    if (!Viva.facce.length)
+      setTimeout(() => {
+        if (!Casa.muta) for (const t of Viva.chi()) Tel.nota(t, { viva: ['faccine', Viva.facce] });
+        Viva.facce = [];
+      }, 500);
+    if (Viva.facce.length < 6) Viva.facce.push([v, p.name, p.id, p.av]);
+  },
 };

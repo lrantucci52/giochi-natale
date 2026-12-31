@@ -23,8 +23,9 @@ const Reazioni = {
     const p = P(S.phones[tid]?.pid),
       ora = Date.now();
     if (!p || !Number.isInteger(m.v) || m.v < 0 || m.v >= FACCINE.length || ora - (Reazioni.ultima[tid] || 0) < 300) return;
-    if (document.hidden || !Reazioni.puo(Tel.schermo(tid))) return;
+    if ((document.hidden && !SOLO) || !Reazioni.puo(Tel.schermo(tid))) return;
     Reazioni.ultima[tid] = ora;
+    if (SOLO) return Viva.faccina(m.v, p);
     let q = $('#reazioni');
     if (!q) {
       q = document.createElement('div');

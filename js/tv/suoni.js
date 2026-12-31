@@ -19,20 +19,10 @@ const audio = () => {
   return ac;
 };
 const beep = (f = 660, d = 0.12, t = 'triangle', v = 0.25, at = 0) => {
-  if (!S.sound || SOLO) return;
+  if (!S.sound) return;
+  if (SOLO) return Viva.suona([Math.round(f), d, t, +v.toFixed(3), +at.toFixed(3)]);
   try {
-    audio();
-    const o = ac.createOscillator(),
-      g = ac.createGain(),
-      t0 = ac.currentTime + 0.01 + at;
-    o.type = t;
-    o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(v, t0 + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
-    o.connect(g).connect(uscita);
-    o.start(t0);
-    o.stop(t0 + d);
+    nota(audio(), uscita, [f, d, t, v, at]);
   } catch {}
 };
 const jingle = () =>
@@ -55,7 +45,8 @@ const rullo = s => {
   for (let t = 0; t < s; t += 0.055) beep(105 + Math.random() * 30, 0.07, 'triangle', 0.1 + (0.3 * t) / s, t);
 };
 const scoppio = (forza = 1.1) => {
-  if (!S.sound || SOLO) return;
+  if (!S.sound) return;
+  if (SOLO) return Viva.suona(['botto', forza]);
   try {
     botto(audio(), uscita, forza);
   } catch {}
@@ -73,6 +64,7 @@ const voce = () => {
   } catch {}
 };
 const parla = t => {
+  if (SOLO) return S.sound && Viva.suona(['parla', t]);
   const v = voce();
   if (!v) return;
   speechSynthesis.cancel();
