@@ -28,8 +28,9 @@ const posto = (R, i) =>
   ).size;
 // la classifica della partita, in due colonne se si è in tanti
 // piu: i punti dell'ultimo giro, accanto al nome
-const graduatoria = (R, quanti = 30, piu = {}) => {
-  const L = ordinati(R).slice(0, quanti);
+// quali: chi ci va, di partenza tutti
+const graduatoria = (R, quanti = 30, piu = {}, quali = () => true) => {
+  const L = ordinati(R).filter(quali).slice(0, quanti);
   return L.length
     ? `<div class="gradu ${L.length > 8 ? 'due2' : ''}" style="--r:${Math.ceil(L.length / 2)}">${L.map((i, k) => `<div class="${posto(R, i) === 1 && R.pt[i] ? 'primo' : ''}" style="--k:${k}"><b class="posto">${posto(R, i)}</b>${av(i)}<span class="g">${N(i)}</span>${piu[i] ? `<small>+${piu[i]}</small>` : ''}<b>${R.pt[i]}</b></div>`).join('')}</div>`
     : '';
@@ -38,9 +39,7 @@ const podioTre = R => {
   const lv = livelliP(R).slice(0, 3),
     c = k => {
       const g = lv.length > k ? ordinati(R).filter(i => R.pt[i] === lv[k]) : [];
-      return g.length
-        ? `<div class="p${k + 1}"><span class="facce">${g.slice(0, 3).map(av).join('')}</span><b>${g.length > 3 ? g.length + (soloCapi() ? ' squadre' : ' persone') : NN(g)}</b>${punti(lv[k])}</div>`
-        : '';
+      return Podio.gradino(k, g, punti(lv[k]));
     };
   return lv.length ? `<div class="podio">${c(1)}${c(0)}${c(2)}</div>` : mid('Nessuno ha fatto punti');
 };
@@ -66,5 +65,10 @@ const premia = R => {
     },
   );
 };
+// gli altri, accanto al podio: chi ci è salito si vede già lì
+const restoGara = R => {
+  const terzo = livelliP(R)[2];
+  return terzo ? graduatoria(R, 16, {}, i => R.pt[i] < terzo) : '';
+};
 const garaFine = (R, dopo = 'Altra partita', extra = '') =>
-  `<div class="finale ${Podio.classe()}">${podioTre(R)}${livelliP(R).length && ordinati(R).length > 3 ? graduatoria(R, 16) : ''}</div>${mid(seGara('In classifica: 3 punti al punteggio più alto, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;
+  `<div class="finale ${Podio.classe()}">${podioTre(R)}${restoGara(R)}</div>${mid(seGara('In classifica: 3 punti al punteggio più alto, 2 al secondo, 1 al terzo', ''), 'mu')}${extra}${again(dopo)}`;

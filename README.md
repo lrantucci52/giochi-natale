@@ -23,13 +23,14 @@ css/                   stile, caricato in ordine numerico
   19 23 24 25          solo TV: Lupus, tavolo delle carte, cavalli, Uno, fiches, Mimi e Parole a caso; il 15 è caricato per ultimo, perché adatta tutto agli schermi stretti
   28 29                solo TV: La più ovvia; reazioni ed errori grandi
   30                   Roulette russa, TV e telefono
+  35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
   21 22                solo telefono; 22 le carte in mano
 avatar/                le immagini dei profili (Fluent Emoji, licenza in lib/) e i cappelli (c-*.webp, disegnati da noi)
 reazioni/              le faccine da mandare in TV (Fluent Emoji, licenza in lib/)
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
 tavoliere/             il legno, i gettoni e i pezzi di Forza 4, dama e scacchi: disegnati da noi, le sagome degli scacchi sono di Maurizio Monge (MIT); vedi LICENZA.txt
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
-figure/                la figura di ogni gioco: oggetti di Fluent Emoji, carte nostre e pezzi veri dei giochi (tests/figure-vere.js), composti con tests/figure.js; l’oca è fatta da noi
+figure/                la figura di ogni gioco, la scena della prima pagina, la stanza, il podio e la coppa: disegnate da noi in 3D con Blender (programmi fuori dal sito, in strumenti-grafica del progetto). Oca e cavalli vengono dal sito (tests/figure-vere.js); tests/figure.js è il vecchio disegno piatto: rifà tutto da capo, non lanciarlo
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
@@ -60,7 +61,7 @@ js/tv/                 la TV
   assenze pausa        chi si scollega va in pausa da solo; pausa di tutta la partita
   correggi             correggere la partita dallo schermo principale: si apre tenendo premuto il nome del gioco
   squadre-gioco        prima di un gioco a squadre le squadre si vedono, si cambiano o si creano
-  scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, il passaggio tra le schermate
+  scelta-frase barre sipario   la frase scelta dal telefono, le barre dei voti, dalla scheda alla pagina del gioco e l’inizio della partita
   scena dadi           il 3D scritto da noi (WebGL2, senza librerie) e i dadi
   scaletta             i giochi scelti per la serata: stanno insieme, «A caso» pesca solo lì; da fare, può ricapitare, non ricapita più
   elenco-giochi prima  la pagina «Giochi» (TILES e TIPI) e la pagina con le scelte prima di ogni gioco

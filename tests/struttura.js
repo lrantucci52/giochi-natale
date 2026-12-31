@@ -91,7 +91,7 @@ for (const p in pagine) {
 const CONDIVISI = new Set(
   (
     'av btn due qr ocanomi chi davanti dietro tavlato cartina faccina facce fonte fuori lista pila podio prima rovescia tarocco scorri sotto sottoz ' +
-    'team teams volume carta ruoli f n s'
+    'team teams volume carta ruoli f n s opt fascia gradu'
   ).split(' '),
 );
 for (const p in pagine) {

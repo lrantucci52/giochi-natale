@@ -28,6 +28,11 @@ const Podio = {
     };
     Podio.t = setTimeout(passo, 700);
   },
+  // un gradino con chi ci sta sopra: k 0, 1 o 2. Sul primo, se c’è posto, anche la coppa
+  gradino: (k, L, testo) =>
+    L.length
+      ? `<div class="p${k + 1}"><span class="facce n${Math.min(4, L.length)}">${L.slice(0, 3).map(av).join('')}${!k && L.length < 3 ? '<img class="coppa" src="figure/coppa.webp" alt="" width="480" height="475">' : ''}</span><span class="gradino"><span><b>${L.length > 3 ? L.length + (soloCapi() ? ' squadre' : ' persone') : NN(L)}</b>${testo}</span></span></div>`
+      : '',
   sale: () => Podio.posto > 1 && Podio.vale(),
   classe: () => (Podio.sale() || (Podio.posto === 1 && Date.now() < Podio.fino && Podio.vale()) ? `sale da${Podio.posto}` : ''),
 };

@@ -305,12 +305,6 @@ body:has(#side:not([hidden])) #msg {
 .assenti > .i {
   color: var(--yw);
 }
-.festa {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-}
 /* impostazioni */
 .sotto {
   margin-bottom: 0.7rem;

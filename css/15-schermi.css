@@ -132,15 +132,6 @@
   .premi {
     gap: 0.6rem;
   }
-  .podio .p1 {
-    min-height: 8rem;
-  }
-  .podio .p2 {
-    margin-top: 1.2rem;
-  }
-  .podio .p3 {
-    margin-top: 2.2rem;
-  }
   .tiles {
     gap: 0.6rem;
   }
@@ -393,15 +384,6 @@
     gap: 0.5rem;
     padding: 0.35rem 0.8rem;
     font-size: 14px;
-  }
-  .podio .p1 {
-    min-height: 7rem;
-  }
-  .podio .p2 {
-    min-height: 5.4rem;
-  }
-  .podio .p3 {
-    min-height: 4.2rem;
   }
   .qr {
     width: min(100%, 60vh);
