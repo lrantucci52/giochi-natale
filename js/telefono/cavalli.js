@@ -1,10 +1,10 @@
-// Telefono: la corsa dei cavalli. Si punta toccando un cavallo e finché non si parte si può cambiare. c: [colore, nome, probabilità, punti, numero scuro]
+// Telefono: la corsa dei cavalli. Si punta toccando un cavallo e finché non si parte si può cambiare. c: [colore, nome, probabilità, punti]
 V.cavalli = s => [
   el('h1', {}, s.t),
   el(
     'div',
     { class: 'puntate' },
-    ...s.c.map(([c, nome, p, pt, scuro], k) =>
+    ...s.c.map(([c, nome, p, pt], k) =>
       el(
         'button',
         {
@@ -17,7 +17,7 @@ V.cavalli = s => [
             },
           },
         },
-        el('span', { class: `cavnum ${scuro ? 'scuro' : ''}`, style: `--h:${c}` }, k + 1),
+        el('span', { class: 'cavnum', style: `--h:${c}` }, k + 1),
         el('b', {}, nome),
         el('span', { class: 'quota' }, el('b', {}, p + '%'), el('small', {}, pt === 1 ? '1 punto' : pt + ' punti')),
       ),

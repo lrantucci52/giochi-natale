@@ -1,4 +1,4 @@
-// Telefono: il Ruotone. Si mettono le fiches sui posti, a turno si spinge la ruota o si lascia la pallina, nei bonus si sceglie il pacco, la renna o se scendere.
+// Telefono: il Ruotone. Si mettono le fiches sui posti, a turno si spinge la ruota o si lascia la pallina, nei bonus si sceglie il pacco, il toro o se scendere.
 const figuraR = (f, c) => {
   const e = el('span', { class: c });
   e.innerHTML = Ruotone.figura(f);
@@ -40,7 +40,9 @@ V.rn = s => {
             class: mia[k] ? 'piena' : '',
             disabled: restano < 10 ? '' : false,
             'aria-label': `${p.x ? `${p.x} volte la puntata` : `Bonus ${p.n}, ${Ruotone.rende(p)}`}, ${p.c} spicchi su 48${mia[k] ? `: ${mia[k]} punti` : ''}`,
-            on: { click: () => segna(mia.map((x, i) => (i === k ? x + Math.min(fic, restano) : x))) },
+            on: {
+              click: () => segna(mia.map((x, i) => (i === k ? x + Math.min(fic, restano) : x))),
+            },
           },
           p.f ? figuraR(p.f, 'rnico') : null,
           el('span', {}, el('b', {}, p.n), el('small', {}, p.x ? `${p.c} su 48` : `fino a ×${p.a}`)),
@@ -209,16 +211,16 @@ V.rnP = s => {
     ),
   ];
 };
-// bonus Renne: s.p quanto si gioca
+// bonus Tori: s.p quanto si gioca
 V.rnR = s => {
   m.className = 'rnm nelbonus rosarn';
   return [
-    el('h1', {}, s.my == null ? 'Chi vince la corsa?' : `Tifi per ${Ruotone.RENNE[s.my].n}`),
-    el('p', { class: 's' }, `Con i tuoi ${Ruotone.numero(s.p)} punti: la prima li moltiplica per 20, poi per 8, per 3 e per 1.`),
+    el('h1', {}, s.my == null ? 'Chi vince la corsa?' : `Tifi per ${Ruotone.TORI[s.my].n}`),
+    el('p', { class: 's' }, `Con i tuoi ${Ruotone.numero(s.p)} punti: il primo li moltiplica per 20, poi per 8, per 3 e per 1.`),
     el(
       'div',
       { class: 'rnscelta rnquattro' },
-      ...Ruotone.RENNE.map((x, i) =>
+      ...Ruotone.TORI.map((x, i) =>
         el(
           'button',
           {
@@ -231,7 +233,7 @@ V.rnR = s => {
               },
             },
           },
-          figuraR('renna', 'rnico'),
+          figuraR(`toro${i}`, 'rnico'),
           el('b', {}, x.n),
         ),
       ),
@@ -239,7 +241,7 @@ V.rnR = s => {
     s.my == null ? null : el('p', { class: 's' }, 'Puoi cambiarla finché non si parte.'),
   ];
 };
-// bonus Slitta: s.ta a che tappa si è
+// bonus Razzo: s.ta a che tappa si è
 V.rnS = s => {
   const ora = Ruotone.TAPPE[s.ta] * s.p,
     scelta = (v, titolo, sotto, c) =>
@@ -260,14 +262,14 @@ V.rnS = s => {
       );
   m.className = 'rnm nelbonus notturno';
   return [
-    figuraR('slitta', 'rnico grandern'),
+    figuraR('razzo', 'rnico grandern'),
     el('h1', {}, `Sei a ×${Ruotone.TAPPE[s.ta]}`),
     scelta(1, `Scendo con ${Ruotone.numero(ora)}`, 'Sicuri, subito', 'prendern'),
     scelta(0, 'Resto', `Metà delle volte sali a ${Ruotone.numero(Ruotone.TAPPE[s.ta + 1] * s.p)}, metà cadi e prendi ${Ruotone.numero(Ruotone.CADE * s.p)}`, ''), // prettier-ignore
     el('p', { class: 's' }, 'Se non scegli, scendi.'),
   ];
 };
-// mentre si guarda la TV e alla fine: s.den con quanto si gioca il bonus (s.entra: è appena uscito), s.re la renna scelta, s.gio le puntate, s.p il posto uscito, s.mul per quanto si moltiplica, s.vin quanto è tornato
+// mentre si guarda la TV e alla fine: s.den con quanto si gioca il bonus (s.entra: è appena uscito), s.re il toro scelto, s.gio le puntate, s.p il posto uscito, s.mul per quanto si moltiplica, s.vin quanto è tornato
 V.rnV = s => {
   const messi = Ruotone.somma(s.gio),
     p = s.p == null ? null : Ruotone.POSTI[s.p],
@@ -303,7 +305,7 @@ V.rnV = s => {
           : s.pac
             ? `Il tuo è il pacco ${s.pac}`
             : s.re != null
-              ? `Forza ${Ruotone.RENNE[s.re].n}!`
+              ? `Forza ${Ruotone.TORI[s.re].n}!`
               : s.sceso
                 ? `Sceso con ${Ruotone.numero(s.sceso * mio)}`
                 : mio
@@ -336,7 +338,10 @@ V.rnV = s => {
           ? [
               el(
                 'div',
-                { style: `--t:${x.t}`, class: s.p == null ? '' : s.p === k ? 'rnsi' : 'no' },
+                {
+                  style: `--t:${x.t}`,
+                  class: s.p == null ? '' : s.p === k ? 'rnsi' : 'no',
+                },
                 x.f ? figuraR(x.f, 'rnico') : null,
                 el('b', {}, x.n),
                 el('span', { class: 'rnfic' }, Ruotone.numero(s.gio[k])),

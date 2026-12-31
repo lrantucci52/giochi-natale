@@ -490,7 +490,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
         await click(a, x[Math.floor(Math.random() * x.length)][1]);
         return;
       }
-    // Il Ruotone: chi è senza telefono mette le fiches sulla TV, poi sceglie il pacco e se scendere dalla slitta
+    // Il Ruotone: chi è senza telefono mette le fiches sulla TV, poi sceglie il pacco e se scendere dal razzo
     for (const a of ['rnO', 'rnP', 'rnK', 'rnS'])
       if (g === 'ruotone' && st.a.some(x => x[0] === a) && (a !== 'rnO' || Math.random() < 0.6)) {
         const x = st.a.filter(x => x[0] === a);
@@ -638,7 +638,7 @@ const GIOCO_CARTE = ['briscola', 'uno', 'blackjack', 'tressette', 'scopa', 'scop
       await p.clock.runFor(400);
       return 'attesa';
     }
-    // Il Ruotone: ruota, pacchi, pallina, renne e slitta vanno da soli
+    // Il Ruotone: ruota, pacchi, pallina, tori e razzo vanno da soli
     if (g === 'ruotone' && ['gira', 'esce', 'apre', 'cade', 'corsa', 'vola'].includes(st.s)) {
       await p.clock.runFor(400);
       return 'attesa';

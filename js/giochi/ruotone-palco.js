@@ -1,17 +1,17 @@
-// Il Ruotone: quello che si vede sulla TV. La ruota, i pacchi, la pallina tra i chiodi, le renne e la slitta sono disegnati una volta e poi
+// Il Ruotone: quello che si vede sulla TV. La ruota, i pacchi, la pallina tra i chiodi, i tori e il razzo sono disegnati una volta e poi
 // li muove la scheda video (animazioni di solo transform e opacity): il programma non fa niente a ogni fotogramma.
 // Palco.box resta sempre lo stesso anche se la pagina si ridisegna. Qui stanno anche i tempi: chi va avanti da solo e quando.
 const RN_DUR = 7600, // quanto gira la ruota, in millesimi
   RN_PASSO = 250, // da una fila di chiodi alla prossima
   RN_SIPARIO = 3900, // dalla ruota ferma al bonus
-  RN_CORSA = 7600, // la corsa delle renne
-  RN_ARRIVO = [44, 36, 26, 16], // dove sono le renne alla fine, in centesimi della corsia, dalla prima alla quarta
+  RN_CORSA = 7600, // la corsa dei tori
+  RN_ARRIVO = [44, 36, 26, 16], // dove sono i tori alla fine, in centesimi della corsia, dal primo al quarto
   RN_PIANO = 13; // gli ultimi spicchi, quando la ruota va piano: il mozzo dice qual è quello sotto la freccia
 const Palco = {
   box: null,
   k: null, // il momento che si sta mostrando
-  scena: null, // quale scena c'è: ruota, pacchi, pallina, renne, slitta
-  voce: '', // il titolo mentre le renne corrono
+  scena: null, // quale scena c'è: ruota, pacchi, pallina, tori, razzo
+  voce: '', // il titolo mentre i tori corrono
   fondo: null, // nei bonus: il mondo a tutto schermo dietro la pagina (si vede solo con body.rnbonus)
   poi(R, ms, fa) {
     const k = Palco.k;
@@ -52,7 +52,9 @@ const Palco = {
     for (let i = 1; i < 9; i++) for (const c of ['', 'dx']) L.push(`<i class="${c}" style="--x:0;--y:${(i / 9) * 96.8}%"></i>`);
     return L.join('');
   },
-  neve: '<div class="rnneve"></div><div class="rnneve vicina"></div>',
+  // il sipario rosso ai due lati, e la città che scorre: due fogli uguali uno dopo l'altro, così ricomincia senza salti
+  tende: () => Ruotone.figura('tenda', 'rnquinta') + Ruotone.figura('tenda', 'rnquinta destra'),
+  citta: () => ['sfondo', 'citta'].map(f => `<div class="rnfila ${f}"><i></i></div>`).join(''),
   // il passaggio dalla ruota al bonus: il colore dello spicchio esce dalla freccia e riempie lo schermo, cade il nome del bonus,
   // poi ci si passa attraverso e si è dentro
   sipario(R) {
@@ -80,9 +82,16 @@ const Palco = {
     fai('.raggi', [{ opacity: 0, transform: 'rotate(0deg)' }, { opacity: 1, offset: 0.2 }, { opacity: 1, transform: 'rotate(30deg)' }], { delay: via + 420, duration: 2400 }); // prettier-ignore
     fai('.figu', [{ opacity: 0, transform: 'translateY(-70vh) rotate(-24deg)', easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' }, { opacity: 1, transform: 'translateY(0) rotate(4deg) scale(1.12, 0.86)', offset: 0.5 }, { opacity: 1, transform: 'translateY(-9%) scale(0.95, 1.06)', offset: 0.72 }, { opacity: 1, transform: 'none' }], { delay: via + 380, duration: 760 }); // prettier-ignore
     fai('.nome i', [{ opacity: 0, transform: 'translateY(50%) scale(0.3)' }, { opacity: 1, transform: 'translateY(-14%) scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'none' }], { delay: via + 760, passo: 45, duration: 380, easing: 'ease-out' }); // prettier-ignore
-    fai('.nome > span', [{ opacity: 0 }, { opacity: 1 }], { delay: via + 1250, duration: 300 });
+    fai('.nome > span', [{ opacity: 0 }, { opacity: 1 }], {
+      delay: via + 1250,
+      duration: 300,
+    });
     fai('.nome', [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(2.6)' }], { delay: tot - 480, duration: 420, easing: 'ease-in' }); // prettier-ignore
-    const fine = e.animate([{ opacity: 1 }, { opacity: 0 }], { delay: tot - 380, duration: 380, fill: 'forwards' });
+    const fine = e.animate([{ opacity: 1 }, { opacity: 0 }], {
+      delay: tot - 380,
+      duration: 380,
+      fill: 'forwards',
+    });
     fine.onfinish = fine.oncancel = () => e.remove();
     Palco.tra(via - 100, () => rullo(0.9));
     Palco.tra(via + 760, () => [523, 659, 784, 1047].forEach((f, i) => beep(f, i > 2 ? 0.5 : 0.16, 'triangle', 0.32, i * 0.1)));
@@ -167,69 +176,39 @@ const Palco = {
     await Ruotone.disegna(disco, Math.round(w * 0.9));
     const I = await Ruotone.carica(),
       x = sopra.getContext('2d'),
-      d = w * 0.12;
+      d = w * 0.1;
     if (sopra.isConnected && I.stella.naturalWidth) x.drawImage(I.stella, -d / 2, -d / 2, d, d);
   },
   cornice(c, w) {
     const x = c.getContext('2d'),
       R = w / 2,
       giro = 2 * Math.PI,
-      oro = (r, a, b) => {
-        const g = x.createLinearGradient(-r, -r, r, r);
-        for (const [p, t] of [
-          [0, '#fff0bd'],
-          [0.22, '#e2aa3c'],
-          [0.45, '#8c5a12'],
-          [0.62, '#f2c661'],
-          [0.82, '#a06c1a'],
-          [1, '#f9dc92'],
-        ])
-          g.addColorStop(p, t);
+      anello = (a, b, colore) => {
         x.beginPath();
-        x.arc(0, 0, a, 0, giro);
-        if (b) x.arc(0, 0, b, giro, 0, true);
-        x.fillStyle = g;
+        x.arc(0, 0, R * a, 0, giro);
+        x.arc(0, 0, R * b, giro, 0, true);
+        x.fillStyle = colore;
         x.fill();
       };
     c.width = c.height = w;
     x.translate(R, R);
-    // la luce che scende dall'alto, ferma mentre la ruota gira
-    let g = x.createLinearGradient(0, -R, 0, R);
-    g.addColorStop(0, '#ffffff3d');
-    g.addColorStop(0.42, '#fff0');
-    g.addColorStop(1, '#0006');
-    x.fillStyle = g;
-    x.beginPath();
-    x.arc(0, 0, R * 0.9, 0, 7);
-    x.fill();
-    // la cornice: due anelli d'oro e in mezzo il rosso con le lampadine
-    oro(R, R * 0.998, R * 0.89);
-    x.beginPath();
-    x.arc(0, 0, R * 0.982, 0, giro);
-    x.arc(0, 0, R * 0.91, giro, 0, true);
-    g = x.createRadialGradient(0, 0, R * 0.9, 0, 0, R * 0.985);
-    g.addColorStop(0, '#5d0a12');
-    g.addColorStop(0.5, '#c01f2b');
-    g.addColorStop(1, '#6b0c15');
-    x.fillStyle = g;
-    x.fill();
+    anello(0.999, 0.888, Ruotone.INK);
+    anello(0.985, 0.902, '#ff3d2e');
     // il mozzo
-    x.shadowColor = '#000a';
-    x.shadowBlur = R * 0.05;
-    oro(R * 0.2, R * 0.2, 0);
-    x.shadowBlur = 0;
-    g = x.createRadialGradient(-R * 0.05, -R * 0.07, 0, 0, 0, R * 0.17);
-    g.addColorStop(0, '#d8323d');
-    g.addColorStop(1, '#650a13');
-    x.beginPath();
-    x.arc(0, 0, R * 0.165, 0, 7);
-    x.fillStyle = g;
-    x.fill();
+    anello(0.2, 0, Ruotone.INK);
+    anello(0.186, 0, '#ffc51f');
+    anello(0.148, 0, Ruotone.INK);
+    anello(0.136, 0, '#ff3d2e');
   },
   gira(R) {
     const da = R.ang,
       a = Palco.fermo(R) + 360 * 6 + (Palco.fermo(R) < da ? 360 : 0),
-      m = slancio({ da, a, dur: RN_DUR, chiodi: Array.from({ length: 48 }, (_, i) => i * 7.5) }),
+      m = slancio({
+        da,
+        a,
+        dur: RN_DUR,
+        chiodi: Array.from({ length: 48 }, (_, i) => i * 7.5),
+      }),
       gira = (sel, K) =>
         Palco.q(sel).animate(
           K.map(g => ({ transform: `rotate(${g.toFixed(3)}deg)` })),
@@ -268,8 +247,8 @@ const Palco = {
     if (Palco.scena !== 'pacchi')
       Palco.metti(
         'pacchi',
-        `<div class="rnpacchi">${Array.from({ length: 15 }, (_, i) => `<button class="rnpacco" data-v="${i}" aria-label="Pacco ${i + 1}" style="--i:${i};--h:${[0, 325, 205, 95, 268][(i + Math.floor(i / 5) * 2) % 5]}deg"><span class="rnbagliore"></span><span class="rnscat">${Ruotone.figura('pacco')}<b>${i + 1}</b></span><span class="rnpremio"></span><span class="rndi"></span></button>`).join('')}</div>`,
-        `<div class="rnluce"></div><div class="rnbokeh"></div><div class="rnbokeh due"></div>${Ruotone.figura('abete', 'rnquinta')}${Ruotone.figura('abete', 'rnquinta destra')}`,
+        `<div class="rnpacchi">${Array.from({ length: 15 }, (_, i) => `<button class="rnpacco" data-v="${i}" aria-label="Pacco ${i + 1}" style="--i:${i}"><span class="rnbagliore"></span><span class="rnscat">${Ruotone.figura(`pacco${(i + Math.floor(i / 5) * 2) % 5}`)}<b>${i + 1}</b></span><span class="rnpremio"></span><span class="rndi"></span></button>`).join('')}</div>`,
+        Palco.tende(),
       );
     const voce = R.s === 'pacchi' && rnVoce(R),
       scelti = R.sc || R.b?.v || {},
@@ -324,7 +303,7 @@ const Palco = {
       Palco.metti(
         'pallina',
         `<div class="rnchiodi"><div class="rnbordi">${Palco.luci()}</div><div class="rncampo">${chiodi.map(([x, r]) => `<i data-c="${x}.${r}" style="left:${(x / 24) * 100}%;top:${((r + 1) / (F + 1)) * 100}%"></i>`).join('')}<div class="rnpalla">${Ruotone.figura('pallina')}</div></div><div class="rncaselle">${'<b></b>'.repeat(12)}</div></div>`,
-        `<div class="rnluce"></div><div class="rnbokeh"></div>${Ruotone.figura('abete', 'rnquinta')}${Ruotone.figura('abete', 'rnquinta destra')}${Palco.neve}`,
+        Palco.tende(),
       );
     }
     const dove = R.per && R.s !== 'lascia' ? (R.per.at(-1) - 1) / 2 : -1;
@@ -334,7 +313,9 @@ const Palco = {
       if (e.textContent !== t) e.textContent = t;
       e.style.setProperty(
         '--t',
-        v ? `hsl(${188 + 44 * Math.log2(v / 2 ** R.dop / 2)} 62% 40%)` : 'linear-gradient(#ffe08a, #d99a1f)',
+        v
+          ? ['#4db8ff', '#b48aff', '#ff8db4', '#ff8a1c', '#ff6a58'][Math.min(4, Math.round(Math.log2(v / 2 ** R.dop / 2) * 1.25))]
+          : '#ffc51f',
       );
       e.classList.toggle('doppio', !v);
       e.classList.toggle('presa', R.s === 'esito' && i === dove);
@@ -368,10 +349,19 @@ const Palco = {
       // le ultime file più piano: è lì che si decide
       dopo = Array.from({ length: F + 1 }, (_, r) => 420 + r * RN_PASSO + Math.max(0, r - 7) * (r - 6) * 32),
       tot = dopo[F] + 260,
-      a = (ms, x, y, easing = 'linear') => K.push({ transform: Palco.mettiPalla(x, y), offset: Math.min(1, ms / tot), easing });
+      a = (ms, x, y, easing = 'linear') =>
+        K.push({
+          transform: Palco.mettiPalla(x, y),
+          offset: Math.min(1, ms / tot),
+          easing,
+        });
     p.getAnimations().forEach(x => x.cancel());
     // prima va sopra la sua casella, poi un saltello per ogni chiodo: di lato piano, in giù sempre più veloce
-    K.push({ transform: ora === 'none' ? Palco.mettiPalla(12, 0) : ora, offset: 0, easing: 'ease-in-out' });
+    K.push({
+      transform: ora === 'none' ? Palco.mettiPalla(12, 0) : ora,
+      offset: 0,
+      easing: 'ease-in-out',
+    });
     a(300, L[0], 0, 'ease-in');
     a(420, L[0], Palco.alt(0) - 3.4);
     for (let r = 0; r < F; r++) {
@@ -402,20 +392,19 @@ const Palco = {
     Palco.poi(R, tot + 1100, () => rnCaduta(R));
   },
 
-  /* LE RENNE: quattro corsie. La telecamera corre con loro: si spostano una rispetto all'altra, e il traguardo arriva da destra */
-  renne(R) {
-    if (Palco.scena !== 'renne') {
-      const F = Ruotone.figura,
-        fila = (f, n, c) => `<div class="rnfila ${c}">${[0, 1].map(() => `<div>${f.repeat(n)}</div>`).join('')}</div>`,
-        // la figura è una sola: le zampe sono quattro ritagli che si muovono da soli, dietro al corpo
-        renna = `<div class="rncorpo">${['za', 'zb', 'zc', 'zd', 'tronco'].map(c => `<span class="${c}">${F('renna')}</span>`).join('')}<i class="num"></i></div>`;
+  /* I TORI: quattro corsie. La telecamera corre con loro: si spostano uno rispetto all'altro, e il traguardo arriva da destra */
+  tori(R) {
+    if (Palco.scena !== 'tori') {
+      // il corpo sta davanti; le quattro zampe sono la stessa figura, e girano ognuna intorno alla sua spalla
+      const toro = i =>
+        `<div class="rncorpo">${['za', 'zb', 'zc', 'zd'].map(c => `<span class="${c}">${Ruotone.figura(`zampa${i}`)}</span>`).join('')}<span>${Ruotone.figura(`toro${i}`)}</span><i class="num">${i + 1}</i></div><i class="rnpolvere"></i>`;
       Palco.metti(
-        'renne',
-        `<div class="rnpista"><ol class="rnarrivi">${Ruotone.ARRIVO.map((x, i) => `<li><small>${i + 1}ª</small> ×${x}</li>`).join('')}</ol>${Ruotone.RENNE.map((x, i) => `<button class="rncorsia" data-v="${i}" aria-label="${x.n}" style="--t:${x.t};--i:${i}"><span class="rnchie"><b>${x.n}</b><span class="rndi"></span></span><span class="rnrenna">${renna.replace('num">', `num">${i + 1}`)}</span><span class="rnposa"></span></button>`).join('')}<div class="rntraguardo"></div></div>`,
-        `<div class="rnstelle"></div>${F('luna', 'rnluna')}${fila(F('abete') + F('abete', 'alto') + F('casa') + F('abete'), 4, 'lontana')}<div class="rnneveterra"></div>${Palco.neve}`,
+        'tori',
+        `<div class="rnpista"><ol class="rnarrivi">${Ruotone.ARRIVO.map((x, i) => `<li><small>${i + 1}°</small> ×${x}</li>`).join('')}</ol>${Ruotone.TORI.map((x, i) => `<button class="rncorsia" data-v="${i}" aria-label="${x.n}" style="--t:${x.t};--i:${i}"><span class="rnchie"><b>${x.n}</b><span class="rndi"></span></span><span class="rntoro">${toro(i)}</span><span class="rnposa"></span></button>`).join('')}<div class="rntraguardo"></div></div>`,
+        `${Ruotone.figura('luna', 'rnluna')}${Palco.citta()}<div class="rnterra"></div>`,
       );
     }
-    const voce = R.s === 'renne' && rnVoce(R),
+    const voce = R.s === 'tori' && rnVoce(R),
       scelti = R.sc || R.b?.v || {},
       tutti = rnDentro(R);
     Palco.box.classList.toggle('sicorre', R.s === 'corsa');
@@ -431,7 +420,7 @@ const Palco = {
       if (di.innerHTML !== h) di.innerHTML = h;
       if (k >= 0) {
         Palco.posa(i, k);
-        e.querySelector('.rnrenna').style.transform = `translateX(${(RN_ARRIVO[k] / 100) * e.clientWidth}px)`;
+        e.querySelector('.rntoro').style.transform = `translateX(${(RN_ARRIVO[k] / 100) * e.clientWidth}px)`;
       }
     });
   },
@@ -463,22 +452,27 @@ const Palco = {
       largo = Palco.q('.rncorsia').clientWidth,
       da = 5600, // quando si vede il traguardo
       passo = 46, // centesimi al secondo
-      muso = (100 * (Palco.q('.rnrenna').offsetLeft + Palco.q('.rnrenna').clientWidth * 0.94)) / largo;
+      muso = (100 * (Palco.q('.rntoro').offsetLeft + Palco.q('.rntoro').clientWidth * 0.94)) / largo;
     Palco.voce = '';
     X.forEach((x, k) =>
-      Palco.qq('.rnrenna')[R.arr[k]].animate(
-        x.map(v => ({ transform: `translateX(${((v / 100) * largo).toFixed(1)}px)` })),
+      Palco.qq('.rntoro')[R.arr[k]].animate(
+        x.map(v => ({
+          transform: `translateX(${((v / 100) * largo).toFixed(1)}px)`,
+        })),
         { duration: RN_CORSA, fill: 'forwards' },
       ),
     );
     post.animate(
       [
         { transform: `translateX(${largo * 1.06}px)`, opacity: 1 },
-        { transform: `translateX(${largo * (1.06 - (passo * (RN_CORSA - da)) / 1e5)}px)`, opacity: 0 },
+        {
+          transform: `translateX(${largo * (1.06 - (passo * (RN_CORSA - da)) / 1e5)}px)`,
+          opacity: 0,
+        },
       ],
       { delay: da, duration: RN_CORSA - da, fill: 'both' },
     );
-    // il momento in cui ognuna passa il traguardo
+    // il momento in cui ognuno passa il traguardo
     X.forEach((x, k) => {
       for (let i = 0; i <= N; i++) {
         const t = (i / N) * RN_CORSA;
@@ -486,7 +480,7 @@ const Palco = {
           Palco.tra(t, () => {
             Palco.posa(R.arr[k], k);
             k ? beep(520 - k * 60, 0.16, 'triangle', 0.25) : (beep(1047, 0.5, 'triangle', 0.35), scoppio(0.6));
-            if (!k) Palco.titolo(`<b>${Ruotone.RENNE[R.arr[0]].n}</b> vince!`);
+            if (!k) Palco.titolo(`<b>${Ruotone.TORI[R.arr[0]].n}</b> vince!`);
           });
           return;
         }
@@ -496,7 +490,7 @@ const Palco = {
     for (const t of [1500, 2700, 3900, 5000]) {
       const i = Math.round((t / RN_CORSA) * N),
         primo = [0, 1, 2, 3].sort((a, b) => X[b][i] - X[a][i])[0];
-      Palco.tra(t, () => Palco.titolo(`<b>${Ruotone.RENNE[R.arr[primo]].n}</b> è davanti`));
+      Palco.tra(t, () => Palco.titolo(`<b>${Ruotone.TORI[R.arr[primo]].n}</b> è davanti`));
     }
     for (let t = 250; t < RN_CORSA - 700; t += 210) Palco.tra(t, () => (beep(95, 0.05, 'triangle', 0.3), beep(80, 0.05, 'triangle', 0.22, 0.07))); // prettier-ignore
     Palco.poi(R, RN_CORSA + 300, () => rnArriva(R));
@@ -507,15 +501,14 @@ const Palco = {
     if (e) e.innerHTML = t;
   },
 
-  /* LA SLITTA */
-  slitta(R) {
-    if (Palco.scena !== 'slitta') {
-      const fila = (f, n, c) => `<div class="rnfila ${c}">${[0, 1].map(() => `<div>${f.repeat(n)}</div>`).join('')}</div>`,
-        F = Ruotone.figura;
+  /* IL RAZZO */
+  razzo(R) {
+    if (Palco.scena !== 'razzo') {
+      const F = Ruotone.figura;
       Palco.metti(
-        'slitta',
-        `<div class="rncielo"><p class="rnquanto cifre"></p><div class="rnvolo"><div class="rntiro">${F('slitta')}<div class="rnbordo"></div>${F('renna')}${F('renna')}</div></div><div class="rnscesi"></div>${F('botto', 'rnbotto')}<ol class="rntappe">${Ruotone.TAPPE.map(x => `<li>×${x}</li>`).join('')}</ol></div>`,
-        `<div class="rnstelle"></div><div class="rnaurora"></div>${F('luna', 'rnluna')}${fila(F('abete') + F('abete', 'alto') + F('casa') + F('abete'), 4, 'lontana')}<div class="rncolle"></div>${fila(F('abete', 'alto') + F('casa') + F('abete') + F('casa', 'alto'), 2, '')}<div class="rnterra"></div>${Palco.neve}`,
+        'razzo',
+        `<div class="rncielo"><p class="rnquanto cifre"></p><div class="rnvolo"><div class="rntiro"><i class="rnfiamma"></i>${F('volo')}<div class="rnbordo"></div></div></div><div class="rnscesi"></div>${F('botto', 'rnbotto')}<ol class="rntappe">${Ruotone.TAPPE.map(x => `<li>×${x}</li>`).join('')}</ol></div>`,
+        `<div class="rnstelle"></div>${F('luna', 'rnluna')}${Palco.citta()}`,
       );
     }
     const T0 = Ruotone.TAPPE,
@@ -523,7 +516,7 @@ const Palco = {
       facce = (L, n) => L.slice(0, n).map(av).join('') + (L.length > n ? `<small>+${L.length - n}</small>` : ''),
       scrivi = (q, h) => Palco.q(q).innerHTML !== h && (Palco.q(q).innerHTML = h);
     for (const e of [Palco.box, Palco.fondo]) e.style.setProperty('--k', R.k);
-    scrivi('.rnbordo', facce(R.giu ? [] : su, 5));
+    scrivi('.rnbordo', facce(R.giu ? [] : su, 6));
     scrivi('.rnscesi', facce(rnDentro(R).filter(i => i in R.cash).sort((a, b) => R.cash[b] - R.cash[a]), 8)); // prettier-ignore
     const quanto = Palco.q('.rnquanto'),
       ora = `×${R.giu ? Ruotone.CADE : T0[R.k]}`;
@@ -547,9 +540,21 @@ const Palco = {
       e.animate(
         [
           { opacity: 0, transform: 'scale(0.3)' },
-          { opacity: 1, transform: `translate(${x * 0.3}%, 10%) rotate(9deg)`, offset: 0.2 },
-          { opacity: 1, transform: `translate(${x * 0.6}%, 90%) rotate(-9deg)`, offset: 0.55 },
-          { opacity: 1, transform: `translate(${x * 0.85}%, 150%) rotate(6deg)`, offset: 0.85 },
+          {
+            opacity: 1,
+            transform: `translate(${x * 0.3}%, 10%) rotate(9deg)`,
+            offset: 0.2,
+          },
+          {
+            opacity: 1,
+            transform: `translate(${x * 0.6}%, 90%) rotate(-9deg)`,
+            offset: 0.55,
+          },
+          {
+            opacity: 1,
+            transform: `translate(${x * 0.85}%, 150%) rotate(6deg)`,
+            offset: 0.85,
+          },
           { opacity: 0, transform: `translate(${x}%, 185%)` },
         ],
         { duration: 2100, delay: n * 110, fill: 'both', easing: 'ease-in-out' },
@@ -617,11 +622,11 @@ const Palco = {
         Palco.q('.rnpalla').getAnimations().forEach(a => a.cancel()); // prettier-ignore
         Palco.q('.rnpalla').style.transform = Palco.mettiPalla(R.per.at(-1), 103);
       }
-      if (R.giu && !calm && Palco.scena === 'slitta' && prima === 'slitta') {
+      if (R.giu && !calm && Palco.scena === 'razzo' && prima === 'razzo') {
         Palco.q('.rntiro').animate([{ transform: 'none' }, { transform: 'translateY(-14%) rotate(-10deg)', offset: 0.2, easing: 'ease-in' }, { transform: 'translate(24%,210%) rotate(38deg)' }], { duration: 900, fill: 'forwards' }); // prettier-ignore
         Palco.q('.rnbotto').animate([{ opacity: 0, transform: 'scale(0.2)' }, { opacity: 1, transform: 'scale(1.15)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 900, delay: 780 }); // prettier-ignore
       }
-      if (Palco.scena === 'renne') Palco.qq('.rnrenna').forEach(e => e.getAnimations().forEach(a => a.cancel()));
+      if (Palco.scena === 'tori') Palco.qq('.rntoro').forEach(e => e.getAnimations().forEach(a => a.cancel()));
       if (rnBonus(R) && prima === Palco.scena && !calm) Palco.tra(R.giu ? 1500 : 800, () => Palco.finale(R));
       poi(R, rnBonus(R) ? 13000 : 9000, () => rnAvanti(R));
     }

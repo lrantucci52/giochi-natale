@@ -2,8 +2,8 @@
 // R.c i cavalli in corsia: { i nome, p probabilità di vincere in centesimi, pt punti a chi lo indovina }. La somma dei p fa sempre 100.
 // R.gio chi ha puntato su che cosa, R.ord l’arrivo dal primo all’ultimo: esce a caso con quelle probabilità, quindi il favorito può perdere.
 // R.s: punta (si sceglie), corsa, arrivo.
-const CAV_COLORI = ['#e8483f', '#0a84ff', '#ffd60a', '#bf5af2', '#ff8a1f', '#f4f4f6', '#ff6fae', '#17b8c4'],
-  cavScuro = k => ['#ffd60a', '#f4f4f6'].includes(CAV_COLORI[k]); // sul giallo e sul bianco il numero è nero
+// il colore del fantino, come in cavalli/0-7.svg (tests/disegni.js)
+const CAV_COLORI = ['#ff3d2e', '#4db8ff', '#ffc51f', '#b48aff', '#ff8a1c', '#fffaf0', '#ff8db4', '#14bdb8'];
 // meno un cavallo è probabile, più vale
 const cavPunti = p => (p >= 28 ? 1 : p >= 18 ? 2 : p >= 11 ? 3 : p >= 7 ? 4 : 5);
 // un favorito, qualche buon cavallo e almeno uno a cui non crede nessuno
@@ -31,7 +31,7 @@ const cavOrdine = c => {
 };
 const cavNome = (R, k) => TESTI.cavalli[R.c[k].i].t,
   cavCon = (R, k) => Object.keys(R.gio || R.b?.v || {}).filter(i => (R.gio || R.b.v)[i] === k && P(i)),
-  cavNum = k => `<span class="cavnum ${cavScuro(k) ? 'scuro' : ''}" style="--h:${CAV_COLORI[k]}">${k + 1}</span>`;
+  cavNum = k => `<span class="cavnum" style="--h:${CAV_COLORI[k]}">${k + 1}</span>`;
 // a chi tocca dire su chi punta, tra quelli senza telefono: quello toccato, o il primo che manca
 const cavVoce = R => R.man || chiVota(R.b).find(i => !tel(i) && !(i in R.b.v));
 // chi beve: { chi, t che cosa succede, tu la stessa cosa detta a uno solo }
@@ -46,7 +46,10 @@ const cavBeve = R => {
   }
   if (S.cav.b === 'ultimo') {
     const L = hanno(ultimo);
-    return { chi: L, t: `${L.length > 1 ? 'avevano' : 'aveva'} l’ultimo: un sorso` };
+    return {
+      chi: L,
+      t: `${L.length > 1 ? 'avevano' : 'aveva'} l’ultimo: un sorso`,
+    };
   }
   if (S.cav.b === 'regala') {
     const n = Math.min(3, R.c[primo].pt);
@@ -125,7 +128,10 @@ G.cavalli = {
       who: here(),
       o: R.c.map((x, k) => [k, cavNome(R, k)]),
       // sul telefono: numero, colore, nome, probabilità e punti
-      tel: { v: 'cavalli', c: R.c.map((x, k) => [CAV_COLORI[k], cavNome(R, k), x.p, x.pt, cavScuro(k) ? 1 : 0]) },
+      tel: {
+        v: 'cavalli',
+        c: R.c.map((x, k) => [CAV_COLORI[k], cavNome(R, k), x.p, x.pt]),
+      },
     });
   },
   view: R => {
@@ -187,7 +193,11 @@ G.cavalli = {
     if (R.s === 'corsa')
       return k == null
         ? { v: 'attesa', t: 'Si corre!', s: 'Guarda la TV.' }
-        : { v: 'attesa', t: `Forza ${cavNome(R, k)}!`, s: `Il tuo è il numero ${k + 1}. Guarda la TV.` };
+        : {
+            v: 'attesa',
+            t: `Forza ${cavNome(R, k)}!`,
+            s: `Il tuo è il numero ${k + 1}. Guarda la TV.`,
+          };
     if (R.s !== 'arrivo' || k == null) return null;
     const posto = R.ord.indexOf(k) + 1,
       b = cavBeve(R),

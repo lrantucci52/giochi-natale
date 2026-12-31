@@ -376,7 +376,7 @@ const scatta = async ({ p, tel }) => {
   await frasi(p, tel);
   const g = await p.evaluate(() => S.view === 'game' && !shotOn && S.R.g);
   if (!g) return;
-  // la Slitta esce 4 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
+  // il Razzo esce 4 volte su 48: fatta la prima foto, la ruota si ferma sempre lì
   if (g === 'ruotone' && fatti.ruotone1) {
     ASPETTA.ruotone = `R.s==='volo'`;
     await p.evaluate(() => S.R.s === 'gira' && (S.R.f = Ruotone.SPICCHI.indexOf(7)));

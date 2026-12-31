@@ -20,7 +20,7 @@ const Macchina = {
     Macchina.figure ||= Promise.all(
       Slot.SIMBOLI.map(s => {
         const i = new Image();
-        i.src = `slot/${s.f}.webp`;
+        i.src = `slot/${s.f}.svg`;
         return i.decode().then(
           () => i,
           () => null,

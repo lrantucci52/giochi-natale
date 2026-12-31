@@ -1440,13 +1440,13 @@ REGOLE.ruotone = {
       'Uno di voi la lascia cadere tra i chiodi. La casella dove si ferma moltiplica i punti di tutti.',
       'Due caselle su dodici dicono «Doppio»: tutte le altre raddoppiano e la pallina si rilancia.',
     ]],
-    ['Renne', [
-      'Quattro renne corrono: Cometa, Fulmine, Freccia e Cupido. Ognuno sceglie la sua, anche la stessa di un altro.',
-      'La prima moltiplica per 20, la seconda per 8, la terza per 3, la quarta per 1. Hanno tutte la stessa probabilità di vincere.',
-      'Chi non sceglie prende una renna a caso.',
+    ['Tori', [
+      'Quattro tori corrono: Fulmine, Bistecca, Tornado e Gasolio. Ognuno sceglie il suo, anche lo stesso di un altro.',
+      'Il primo moltiplica per 20, il secondo per 8, il terzo per 3, il quarto per 1. Hanno tutti la stessa probabilità di vincere.',
+      'Chi non sceglie prende un toro a caso.',
     ]],
-    ['Slitta', [
-      'Si sale tutti sulla slitta, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
+    ['Razzo', [
+      'Si sale tutti sul razzo, che parte da ×12. A ogni tappa ognuno sceglie se scendere con quel premio o restare.',
       'Chi resta: metà delle volte sale a ×18, ×30, ×54, ×102 e ×198, metà delle volte cade e prende ×6. A ×198 scendono tutti.',
       'Chi non sceglie scende.',
     ]],
@@ -1466,7 +1466,7 @@ REGOLE.ruotone = {
   ],
   nostre: [
     'La ruota, i bonus e i premi sono nostri. Nelle ruote dei casinò si perde alla lunga; qui ogni posto rende in media quello che si è puntato, e i 10 punti della casa sono in più, uguali per tutti.',
-    'Gli spicchi: 12 per il 4, 6 per l’8, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 6 per le renne, 4 per la slitta.',
+    'Gli spicchi: 12 per il 4, 6 per l’8, 4 per il 12, 2 per il 24, 8 per i pacchi, 6 per la pallina, 6 per i tori, 4 per il razzo.',
     'Quando si prova il gioco senza punti, un giro sì e uno no esce un bonus ancora da vedere. In una partita vera decide solo il caso.',
   ],
   fonte: ['Ruote della fortuna nei casinò: spicchi, vincite e vantaggio del banco', 'https://en.wikipedia.org/wiki/Big_Six_wheel'],

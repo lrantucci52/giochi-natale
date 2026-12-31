@@ -36,11 +36,11 @@ const SOLO = process.env.SOLO;
       const C = Ruotone.CASELLE,
         zeri = C.filter(x => !x).length,
         pal = C.reduce((a, x) => a + x, 0) / 12 / (1 - (2 * zeri) / 12);
-      // slitta: a ogni tappa scendere o restare rendono uguale, quindi qualsiasi strategia vale quanto la prima tappa
+      // razzo: a ogni tappa scendere o restare rendono uguale, quindi qualsiasi strategia vale quanto la prima tappa
       const T0 = Ruotone.TAPPE;
       T0.slice(0, -1).forEach((x, i) => x === (T0[i + 1] + Ruotone.CADE) / 2 || no.push(`tappa ${x}`));
       const vale = [4, 8, 12, 24, media(Ruotone.PACCHI), pal, media(Ruotone.ARRIVO), T0[0]];
-      if (Ruotone.ARRIVO.length !== 4 || Ruotone.RENNE.length !== 4) no.push('renne');
+      if (Ruotone.ARRIVO.length !== 4 || Ruotone.TORI.length !== 4) no.push('tori');
       return { no, resa: vale.map((v, k) => (su[k] / 48) * v) };
     });
     T('spicchi, pacchi, caselle e tappe tornano', !conti.no.length, conti.no.join(' | '));
@@ -70,7 +70,7 @@ const SOLO = process.env.SOLO;
     });
     T('i 48 spicchi escono tutti uguale', caso.f < 0.06, caso.f);
     T('la pallina arriva uguale in tutte le caselle, senza uscire dai chiodi', caso.c < 0.04 && !caso.no.length, JSON.stringify(caso)); // prettier-ignore
-    T('la slitta cade metà delle volte', Math.abs(caso.su - 0.5) < 0.006, caso.su);
+    T('il razzo cade metà delle volte', Math.abs(caso.su - 0.5) < 0.006, caso.su);
     // la ruota si ferma con lo spicchio estratto sotto la freccia
     const ferma = await J(() => {
       const no = [];
@@ -297,14 +297,14 @@ const SOLO = process.env.SOLO;
     await cade(40);
     T('paga 40 volte', await fino(() => S.R.s === 'esito', 0, 12000));
     T('i punti dopo la pallina', (await punti()) === '2620,820,4450,450', await punti());
-    /* RENNE */
+    /* TORI */
     await J(() => (S.R.di = 7));
     await giro([[6, 20], [0, 10], null, null], 6);
     T(
-      'Renne: scelgono tutti',
+      'Tori: scelgono tutti',
       await J(
         () =>
-          S.R.s === 'renne' &&
+          S.R.s === 'tori' &&
           chiVota(S.R.b)
             .map(i => S.R.den[i])
             .join() === '30,10,10,10',
@@ -312,9 +312,9 @@ const SOLO = process.env.SOLO;
     );
     await F[1].waitForSelector('.rnquattro');
     await L.att(1200);
-    T('nel telefono stretto le renne ci stanno', await stretto(F[1]));
-    await foto(F[1], 'tel_renne');
-    await foto(p, 'renne');
+    T('nel telefono stretto i tori ci stanno', await stretto(F[1]));
+    await foto(F[1], 'tel_tori');
+    await foto(p, 'tori');
     await F[0].locator('.rnquattro button').nth(1).click();
     await F[1].locator('.rnquattro button').nth(1).click();
     T('l’ordine d’arrivo non c’è ancora', await J(() => !S.R.arr));
@@ -340,8 +340,8 @@ const SOLO = process.env.SOLO;
           .join(),
       )) === '×8,×20,×3,×1',
     );
-    T('prima ×20, seconda ×8, quarta ×1', (await punti()) === '3200,1010,4530,460', await punti());
-    /* SLITTA */
+    T('primo ×20, secondo ×8, quarto ×1', (await punti()) === '3200,1010,4530,460', await punti());
+    /* RAZZO */
     await J(() => (S.rn.b = 'bonus'));
     await giro(
       [
@@ -352,13 +352,13 @@ const SOLO = process.env.SOLO;
       ],
       7,
     );
-    T('Slitta: si parte da ×12', await fino(() => S.R.s === 'volo' && S.R.k === 0));
+    T('Razzo: si parte da ×12', await fino(() => S.R.s === 'volo' && S.R.k === 0));
     await F[1].waitForSelector('.rnbivio');
     await L.att(1200);
     T('i premi scritti sono giusti', /Scendo con 1.320/.test(await F[1].innerText('#m')) && /sali a 1.980, metà cadi e prendi 660/.test(await F[1].innerText('#m')), await F[1].innerText('#m')); // prettier-ignore
     T('nel telefono stretto ci sta', await stretto(F[1]));
-    await foto(F[1], 'tel_slitta');
-    await foto(p, 'slitta');
+    await foto(F[1], 'tel_razzo');
+    await foto(p, 'razzo');
     await F[1].locator('.rnbivio').nth(0).click();
     await F[0].locator('.rnbivio').nth(1).click();
     await p.locator(`[data-a=rnS][data-v="${id[2]}|0"]`).click();
@@ -389,7 +389,7 @@ const SOLO = process.env.SOLO;
     await foto(p, 'caduta');
     /* UN BONUS SENZA PUNTATE, e chi va via */
     await giro([[0, 10], null, null, null], 7);
-    T('un bonus senza puntate si gioca lo stesso, tutti con 10', await J(() => S.R.s === 'volo' && S.R.m === 'slitta' && Object.values(S.R.den).join() === '10,10,10,10')); // prettier-ignore
+    T('un bonus senza puntate si gioca lo stesso, tutti con 10', await J(() => S.R.s === 'volo' && S.R.m === 'razzo' && Object.values(S.R.den).join() === '10,10,10,10')); // prettier-ignore
     await J(() => (chiudiVoto(), render({})));
     T('e paga anche chi non aveva puntato niente', (await punti()) === '5190,2350,5710,690', await punti());
     T(
@@ -427,7 +427,7 @@ const SOLO = process.env.SOLO;
     );
     T('senza nessuno la ruota parte da sola', await fino(() => S.R.s !== 'via', 0, 15000));
     await metti(7);
-    T('sulla slitta chi è andato via scende subito', await fino(() => S.R.s === 'volo', 0, 30000) && (await J(() => S.R.cash[window.__via] === 12 && chiVota(S.R.b).length === 3))); // prettier-ignore
+    T('sul razzo chi è andato via scende subito', await fino(() => S.R.s === 'volo', 0, 30000) && (await J(() => S.R.cash[window.__via] === 12 && chiVota(S.R.b).length === 3))); // prettier-ignore
     await J(() => (ACT.off(window.__via), chiudiVoto(), render({})));
     T('nessuno sceglie: scendono tutti', await J(() => S.R.s === 'esito' && Object.keys(S.R.cash).length === 4));
     await J(() => (rnAvanti(S.R), render({})));
@@ -558,13 +558,13 @@ const SOLO = process.env.SOLO;
             alta('esito pallina');
             rnAvanti(R);
             fino(6);
-            alta('renne');
+            alta('tori');
             chiVota(R.b).forEach((i, k) => k % 2 && (R.b.v[i] = 1));
-            alta('renne scelte');
+            alta('tori scelte');
             chiudiVoto();
             alta('corsa');
             rnArriva(R);
-            alta('esito renne');
+            alta('esito tori');
             rnAvanti(R);
             fino(7);
             for (let k = 0; k < 5; k++) {
@@ -576,7 +576,7 @@ const SOLO = process.env.SOLO;
               alta('vola ' + k);
               rnTappa(R);
             }
-            alta('esito slitta');
+            alta('esito razzo');
             Palco.poi = monta;
             return r;
           },

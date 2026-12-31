@@ -6,15 +6,13 @@
   height: 2rem;
   border-radius: 50%;
   background: var(--h);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.1rem;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 1rem;
   line-height: 1;
-  box-shadow: 0 0 0 1px #0002;
+  box-shadow: 0 0 0 0.18rem var(--ink);
   flex: none;
-}
-.cavnum.scuro {
-  color: #111;
+  font-family: var(--insegna);
 }
 .quota {
   display: grid;
@@ -40,25 +38,201 @@
   min-height: 0;
   height: 100%;
 }
-.cavcampo canvas {
-  display: block;
+/* la pista, a fogli: --a l'altezza della ripresa, --h quella del foglio di un cavallo (li scrive js/giochi/cavalli-pista.js) */
+.cavpista {
+  --g1: calc(var(--a) * 0.56); /* dove finisce la terra */
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: #eab06f;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
+}
+.cavcielo,
+.cavstrato {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--g1);
+}
+.cavcielo {
+  top: 0;
+  background: repeating-conic-gradient(
+    from 3deg at 70% 100%,
+    #ff9d5c 0 9deg,
+    #ffb07a 0 18deg
+  );
+}
+.cavstrato i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(100% + var(--f));
+  background: 0 0 / var(--f) 100% repeat-x;
+  will-change: transform;
+}
+.cavstrato.citta {
+  --f: calc(var(--a) * 1.0286);
+  height: calc(var(--a) * 0.36);
+}
+.cavstrato.citta i {
+  background-image: url(../ruotone/citta.svg);
+}
+.cavstrato.tribuna {
+  --f: calc(var(--a) * 1.0827);
+  height: calc(var(--a) * 0.29);
+}
+.cavstrato.tribuna i {
+  background-image: url(../cavalli/tribuna.svg);
+}
+.cavstrato.cartelli {
+  --f: calc(var(--a) * 1.4571);
+  height: calc(var(--a) * 0.085);
+  box-shadow: 0 0.35rem 0 var(--ink);
+}
+.cavstrato.cartelli i {
+  background-image: url(../cavalli/cartelli.svg);
+}
+.cavstrato.terra {
+  --f: calc(var(--g1) * 2);
+  bottom: 0;
+  height: var(--g1);
+}
+.cavstrato.terra i {
+  background-image: url(../cavalli/terra.svg);
+}
+/* la riga di partenza e il traguardo, con il suo cartello */
+.cavriga {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--a) * 0.03);
+  height: var(--g1);
+  background: #fffaf0;
+}
+.cavriga.fine {
+  width: calc(var(--a) * 0.08);
+  background: repeating-conic-gradient(var(--ink) 0 25%, #fffaf0 0 50%) 0 0 /
+    calc(var(--a) * 0.08) calc(var(--a) * 0.08);
+}
+.cavriga b {
+  position: absolute;
+  bottom: calc(100% + var(--a) * 0.13);
+  left: 50%;
+  padding: 0.15em 0.6em 0.2em;
+  border-radius: var(--r-s);
+  background: #ff3d2e;
+  color: #fffaf0;
+  font: 400 calc(var(--a) * 0.075) / 1.2 var(--insegna);
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+  transform: translateX(-50%);
+}
+.cavriga b::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 100%;
+  left: 50%;
+  width: calc(var(--a) * 0.022);
+  height: calc(var(--a) * 0.14);
+  margin-left: calc(var(--a) * -0.011);
+  background: var(--ink);
+}
+.cavcorre {
+  position: absolute;
+  left: calc(var(--h) * -0.5714);
+  width: calc(var(--h) * 1.1428);
+  height: var(--h);
+  will-change: transform;
+}
+.cavfoglio {
   position: absolute;
   inset: 0;
-  width: 100%;
+  overflow: hidden;
+}
+.cavfoglio img {
+  display: block;
+  width: 1000%;
   height: 100%;
-  border-radius: var(--r-l);
-  /* il cielo sta qui sotto: costa meno che disegnarlo */
-  background: linear-gradient(#0d1430, #4a5688 62%);
+  will-change: transform;
 }
-[data-theme="light"] .cavcampo canvas {
-  background: linear-gradient(#5b9bd8, #dcebf7 62%);
+.cavcorre::before {
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: 2%;
+  left: 14%;
+  height: 10%;
+  border-radius: 50%;
+  background: #c98a4b;
 }
-.cavcampo .corsia {
+.cavcorre .corsia {
+  position: absolute;
+  top: calc(var(--h) * 0.02);
+  left: 4%;
   padding: 0;
   background: none;
 }
-.cavcampo .cavnum {
-  box-shadow: 0 0 0 0.14rem #0005;
+.infila .cavriga,
+.infila .corsia {
+  display: none;
+}
+/* la polvere dietro agli zoccoli */
+.cavpolvere {
+  position: absolute;
+  right: 82%;
+  bottom: 5%;
+  width: 14%;
+  height: 16%;
+  border-radius: 50%;
+  background: #fffaf0;
+  box-shadow: 0 0 0 0.2rem var(--ink);
+  opacity: 0;
+}
+.corre .cavpolvere {
+  animation: cavpolvere 0.45s calc(var(--i) * -0.13s) linear infinite;
+}
+@keyframes cavpolvere {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-170%) scale(1.2);
+  }
+}
+/* chi ha vinto, da solo davanti a tutti */
+.cavvince {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #ffc51f;
+}
+.cavraggi {
+  position: absolute;
+  inset: -60%;
+  background: repeating-conic-gradient(#ffc51f 0 9deg, #ffd95a 0 18deg);
+  animation: cavgira 30s linear infinite;
+}
+@keyframes cavgira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cavvince .cavfoglio {
+  inset: auto;
+  bottom: 3%;
+  left: calc(50% - var(--a) * 0.53);
+  width: calc(var(--a) * 1.0628);
+  height: calc(var(--a) * 0.93);
+  animation: cavsalta 0.5s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+@keyframes cavsalta {
+  from {
+    transform: translateX(-70%);
+  }
 }
 .cavsotto {
   display: grid;
@@ -71,21 +245,22 @@
   height: 0.5rem;
   margin-top: 1rem;
   border-radius: var(--r-s);
-  background: var(--fill);
+  background: #fffaf0;
   overflow: hidden;
+  box-shadow: 0 0 0 0.18rem var(--ink);
 }
 .strada i {
   display: block;
   height: 100%;
   border-radius: var(--r-s);
-  background: var(--g);
+  background: #ff3d2e;
   transform: scaleX(0);
   transform-origin: left;
 }
 .cavschede {
   display: grid;
   grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
-  gap: 0.7rem;
+  gap: 0.9rem;
   width: 100%;
 }
 .cavschede.n4 {
@@ -112,9 +287,13 @@
   background: var(--card);
   color: var(--tx);
   font-size: max(14px, 1.05rem);
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .cavallo.primo {
-  box-shadow: inset 0 0 0 0.18rem var(--h);
+  background: #ffc51f;
+  color: var(--ink);
 }
 .cavallo .su {
   display: flex;
@@ -124,8 +303,10 @@
 }
 .cavallo .posiz {
   font-size: 1.5rem;
-  letter-spacing: -0.03em;
+  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
+  font-family: var(--insegna);
+  font-weight: 400;
 }
 .cavallo .nome {
   font-size: 1.2em;
@@ -144,8 +325,10 @@
   gap: 0.5rem;
 }
 .cavallo .quota b {
-  font-size: 1.5em;
-  letter-spacing: -0.03em;
+  font-size: 1.3em;
+  letter-spacing: 0;
+  font-family: var(--insegna);
+  font-weight: 400;
 }
 .cavallo .tifosi {
   display: flex;
@@ -163,16 +346,22 @@
   margin-right: -0.7rem;
 }
 /* mentre si corre la pista prende quasi tutto lo schermo e le schede diventano una striscia */
+.corsa .cronaca {
+  overflow: hidden;
+  padding-bottom: 0.4rem;
+  font-size: 2.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .cavalli.corsa {
   grid-template-rows: auto minmax(0, 1fr) auto 1rem;
   gap: 0.8rem;
 }
 .cavalli:not(.punta) .cavschede .cavallo {
   grid-row: auto;
-  grid-template: "su tifosi posto" 2.1rem "nome nome nome" auto / auto minmax(
-      0,
-      1fr
-    ) auto;
+  grid-template:
+    "su tifosi posto" 2.1rem "nome nome nome" auto / auto minmax(0, 1fr)
+    auto;
   align-items: center;
   align-content: start;
   gap: 0.3rem 0.6rem;
@@ -185,6 +374,7 @@
   grid-area: posto;
   min-width: 1.2em;
   text-align: right;
+  font-size: 1.15rem;
 }
 .cavalli:not(.punta) .cavallo .nome {
   grid-area: nome;
@@ -221,14 +411,6 @@
   vertical-align: -0.25rem;
   color: var(--mu);
 }
-/* senza 3D: una corsia per cavallo, su un’altra tela */
-.cavcampo .cavpiano,
-.cavcampo .piatta canvas:first-child {
-  display: none;
-}
-.cavcampo .piatta .cavpiano {
-  display: block;
-}
 @media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
   .cavalli {
     grid-template-rows: auto 34vh auto auto;
@@ -255,9 +437,14 @@
   background: var(--card);
   color: var(--tx);
   text-align: left;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .puntate button[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 3px var(--h);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 7px var(--ink);
+  background: #ffc51f;
+  color: var(--ink);
 }
 .puntate .quota {
   text-align: right;
