@@ -37,7 +37,7 @@ class Revolver {
 <path d="M-27-122Q-27-130-19-130H19Q27-130 27-122V-84C62-74 88-42 88 0 88 46 52 84 0 88-52 84-88 46-88 0-88-42-62-74-27-84Z" fill="#aeb5d6"/><path d="M27-84C62-74 88-42 88 0 88 46 52 84 0 88 40 70 68 40 66 0 66-34 48-62 27-72Z" fill="#7d85ad" stroke="none"/><path d="M-27-122Q-27-130-19-130H19Q27-130 27-122V-84C62-74 88-42 88 0 88 46 52 84 0 88-52 84-88 46-88 0-88-42-62-74-27-84Z" fill="none"/>
 <circle r="80" fill="#1d1545" stroke="none"/><g class="rvtam" stroke="none"></g><circle r="12" fill="#ffc51f" stroke-width="4"/>
 <g class="rvcane"><path d="M-12-124Q0-133 12-124L14-112Q9-106 8-98L9-72Q9-65 0-65-9-65-9-72L-8-98Q-9-106-14-112Z" fill="#ff6a58"/><path d="M-6-120H6M-6-112H6" stroke-width="3"/></g>
-<g class="rvbum" opacity="0"><path d="M${Revolver.stella(13, 86, 56)}Z" fill="#ff3d2e"/><path d="M${Revolver.stella(13, 71, 47)}Z" fill="#ffc51f" stroke-width="4"/><text y="13" text-anchor="middle" font-size="37" font-family="Chango,system-ui,sans-serif" fill="#fffaf0" stroke-width="8" paint-order="stroke">Bang!</text></g></g></svg>`;
+<g class="rvbum" opacity="0"><path d="M${Revolver.stella(13, 86, 56)}Z" fill="#ff3d2e"/><path d="M${Revolver.stella(13, 71, 47)}Z" fill="#ffc51f" stroke-width="4"/><text y="13" text-anchor="middle" font-size="37" font-family="Insegna,system-ui,sans-serif" fill="#fffaf0" stroke-width="8" paint-order="stroke">Bang!</text></g></g></svg>`;
     const q = c => this.box.querySelector(c);
     [this.tam, this.cane, this.scoppio] = [q('.rvtam'), q('.rvcane'), q('.rvbum')];
     this.a = 0;

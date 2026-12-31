@@ -204,7 +204,7 @@ V.rnP = s => {
               },
             },
           },
-          figuraR('pacco', 'rnico'),
+          figuraR(`pacco${(i + Math.floor(i / 5) * 2) % 5}`, 'rnico'),
           el('b', {}, String(i + 1)),
         ),
       ),

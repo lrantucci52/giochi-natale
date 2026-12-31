@@ -18,8 +18,8 @@
   gap: 0.5rem;
 }
 .slotsx > .big {
-  min-height: 1.2em;
-  font-size: max(20px, 2rem);
+  --f: 2rem;
+  --w: 41rem;
 }
 /* il tabellone */
 .slotdx > * {
@@ -32,7 +32,7 @@
   justify-items: center;
   align-content: start;
   width: 100%;
-  height: 7.6rem;
+  height: 8.1rem;
   margin-top: 0.6rem;
 }
 /* qui il tempo sta su una riga: il numero piccolo accanto alla barra */

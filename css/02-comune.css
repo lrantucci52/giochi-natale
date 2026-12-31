@@ -56,6 +56,19 @@ body.notte::before,
 body.notte::after {
   display: none;
 }
+/* un titolo su una riga sola (unaRiga in js/tv/pezzi.js): --f la grandezza piena, --w quanto posto c’è, --n quante lettere sono */
+p.big.unariga {
+  min-height: calc(var(--f, 2.6rem) * 1.2);
+  font-size: max(
+    15px,
+    min(
+      var(--f, 2.6rem),
+      calc(var(--w, 40rem) * 1.32 / var(--n)),
+      calc(118vw / var(--n))
+    )
+  );
+  line-height: calc(var(--f, 2.6rem) * 1.2);
+}
 h1,
 h2,
 h3,

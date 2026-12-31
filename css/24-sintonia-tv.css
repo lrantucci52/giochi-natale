@@ -33,9 +33,9 @@
 }
 .sinest {
   display: flex;
-  width: min(100%, max(var(--q, 100%), 38rem));
+  width: min(100%, max(var(--q, 100%), 45rem));
   justify-content: space-between;
-  gap: 12%;
+  gap: 5%;
   margin: -2.5% auto 0;
 }
 .sinest b {
@@ -110,6 +110,12 @@
   align-items: center;
   gap: 0.5rem;
 }
+@media (max-width: 640px) {
+  .sinsc {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
 .sinscelte .btn:not(.sm):not(.pri) {
   font-size: 1.05rem;
   padding: 0.5em 0.9em;
@@ -168,7 +174,8 @@
 .sincoppie i {
   height: 0.4rem;
   border-radius: 99px;
-  background: linear-gradient(90deg, #3aa0ff, #8f7bff, #ff7a45);
+  background: linear-gradient(90deg, #4db8ff 33%, #b48aff 33% 67%, #ff8a1c 67%);
+  box-shadow: 0 0 0 2px var(--ink);
 }
 @keyframes sindopo {
   from {

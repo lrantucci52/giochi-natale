@@ -79,6 +79,13 @@ main.mia {
   text-align: center;
   text-wrap: balance;
 }
+/* un telefono basso: le carte in mano devono restare in vista */
+@media (max-height: 600px) {
+  .tavolino {
+    min-height: 112px;
+    padding: 8px 16px 6px;
+  }
+}
 .giocate {
   flex: 1;
   display: flex;

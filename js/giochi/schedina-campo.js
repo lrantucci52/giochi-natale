@@ -353,17 +353,22 @@ const Campo = {
         k: null,
       });
     if (!Campo.dice) Campo.dici(R.e ? 'Si riprende' : 'Fischio d’inizio');
-    else $('#cronaca').textContent = Campo.dice;
+    else Campo.scrivi($('#cronaca'));
     Campo.muovi();
   },
   muovi() {
     Campo.chiesto ||= requestAnimationFrame(Campo.passo);
   },
+  // una frase lunga si scrive più piccola, così sta nelle sue due righe
+  scrivi(e) {
+    e.textContent = Campo.dice;
+    e.style.setProperty('--n', Campo.dice.length);
+  },
   dici(t) {
     Campo.dice = t;
     const e = $('#cronaca');
     if (!e || e.textContent === t) return;
-    e.textContent = t;
+    Campo.scrivi(e);
     e.animate?.(
       [
         { opacity: 0, transform: 'translateY(0.6rem)' },

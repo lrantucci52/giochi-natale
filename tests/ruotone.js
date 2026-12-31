@@ -328,7 +328,7 @@ const SOLO = process.env.SOLO;
       Palco.k = null;
       render({});
     });
-    T('Ada legge per chi tifa', await legge(F[0], 'Forza Fulmine!'));
+    T('Ada legge per chi tifa', await legge(F[0], 'Forza Bistecca!'));
     await L.att(3000);
     await foto(p, 'corsa');
     T('la corsa finisce da sola', await fino(() => S.R.s === 'esito', 0, 15000));
@@ -508,7 +508,7 @@ const SOLO = process.env.SOLO;
                 if (x.scrollWidth > x.clientWidth + 2 && x.clientWidth && getComputedStyle(x).textOverflow !== 'ellipsis')
                   r.push(`${d}: «${x.innerText.slice(0, 30)}» larga ${x.scrollWidth} in ${x.clientWidth}`);
               const t = app.querySelector('.rndx > .big');
-              if (!R.m && t.offsetHeight > parseFloat(getComputedStyle(t).fontSize) * 1.9) r.push(`${d}: titolo su due righe «${t.innerText}»`); // prettier-ignore
+              if (!R.m && t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5) r.push(`${d}: titolo su due righe «${t.innerText}»`); // prettier-ignore
               const m = { top: 0, width: Palco.box.offsetWidth };
               for (let e = Palco.box; e; e = e.offsetParent) m.top += e.offsetTop;
               su ??= [m.top, m.width];

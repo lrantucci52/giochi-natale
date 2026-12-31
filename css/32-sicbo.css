@@ -119,8 +119,8 @@
   font-size: max(14px, 1.2rem);
 }
 .sbdx > .big {
-  min-height: 1.2em;
-  font-size: max(24px, 2.6rem);
+  --f: 2.6rem;
+  --w: 50rem;
 }
 .sbclass > div {
   width: 100%;
@@ -602,10 +602,10 @@ button.sbcasella:hover {
   opacity: 0.5;
 }
 .sbmie .sbsi {
-  box-shadow: 0 0 0 2px var(--gn);
+  background: #ffc51f;
 }
-.sbmie .sbsi > b:last-child {
-  color: var(--gn);
+.sbmie .sbsi span {
+  color: inherit;
 }
 @media (max-height: 640px) {
   main:has(.sbposti) {

@@ -417,7 +417,7 @@ const attese = d => {
                 )
                   r.push(`${d}: «${x.innerText.slice(0, 30)}» larga ${x.scrollWidth} in ${x.clientWidth}`);
               const t = app.querySelector('.sbdx > .big');
-              if (t.offsetHeight > parseFloat(getComputedStyle(t).fontSize) * 1.9) r.push(`${d}: titolo su due righe «${t.innerText}»`); // prettier-ignore
+              if (t.offsetHeight > parseFloat(getComputedStyle(t).lineHeight) * 1.5) r.push(`${d}: titolo su due righe «${t.innerText}»`); // prettier-ignore
               let top = 0;
               for (let e = Vassoio.box; e; e = e.offsetParent) top += e.offsetTop;
               su ??= [top, Vassoio.box.offsetWidth];

@@ -534,6 +534,8 @@
   /* in piedi il bordo dello schermo è vicino: i nomi di lato si accorciano */
   .lat .piedi .nastro {
     max-width: 7.4rem;
+    padding: 0.12em 0.3em 0.06em 0.4em;
+    font-size: 12px;
   }
   .siedono.cop {
     grid-template-columns: minmax(0, 1fr);

@@ -22,7 +22,7 @@ const MOMENTI = {
     [`R.s==='casella'&&R.ped.some(x=>x.pos>12)`, tu],
   ],
   meme: [
-    [`${ORIZZ}&&${votano(3)}`, `!!m.querySelector('#txt')`, scrive('Io dopo il terzo pandoro')],
+    [`${ORIZZ}&&${votano(3)}`, `!!m.querySelector('#txt')`, scrive('Io dopo il terzo negroni')],
     [`R.s==='voto'&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('.f')`],
   ],
   carte: [
@@ -47,7 +47,7 @@ const MOMENTI = {
     [`R.s===4`, null],
   ],
   completa: [
-    [`R.s===2&&${votano(2)}`, `!!m.querySelector('#txt')`, scrive('l’albero di Natale ancora montato ad agosto')],
+    [`R.s===2&&${votano(2)}`, `!!m.querySelector('#txt')`, scrive('le luminarie ancora appese ad agosto')],
     [`R.s===4&&${votano(3)}`, `!!m.querySelector('.o')&&!m.querySelector('[aria-pressed=true]')`],
   ],
   lati: [
@@ -432,7 +432,7 @@ const scatta = async ({ p, tel }) => {
 const BATTUTE = [
     'Io alle 7 del mattino',
     'Quando la zia chiede «e il fidanzato?»',
-    'Il gruppo di famiglia a Natale',
+    'Il gruppo di famiglia su WhatsApp',
     'Quando dicono «arrivo» e sono in doccia',
     'Io che dico «solo una fetta»',
     'Il lunedì mattina',

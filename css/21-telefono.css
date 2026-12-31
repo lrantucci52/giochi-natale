@@ -240,7 +240,9 @@ h1 {
 }
 .conno .parola {
   padding: 16px 16px 18px;
-  background: var(--cop, var(--g));
+  border-radius: 20px 20px 0 0;
+  background: #ff8db4;
+  box-shadow: inset 0 0 0 var(--tratto) #1d1545;
   font-size: 28px;
 }
 .parola {
@@ -1359,6 +1361,8 @@ body:has(#mis.giu:not([hidden])) main {
   justify-items: center;
 }
 .faccione .faccia {
+  gap: 14px;
+  padding-top: 6px;
   background: none;
   font-size: 24px;
   box-shadow: none;
@@ -1549,10 +1553,12 @@ h1.corto {
   width: 58px;
   height: 58px;
   border-radius: var(--r-m);
-  background: #2f8f5b;
-  color: #fff;
-  font-size: 38px;
-  font-weight: 700;
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 var(--tratto) #1d1545;
+  color: #1d1545;
+  font-family: var(--insegna);
+  font-size: 34px;
+  font-weight: 400;
   line-height: 1;
 }
 .nmtop p {

@@ -258,6 +258,11 @@
     font-size: 21px;
     line-height: 1.12;
   }
+  /* in partita ci sono cinque tasti: il nome del gioco si restringe sulla sua parola più lunga (--n), e se serve va a capo col trattino */
+  .partita .top h1 {
+    font-size: clamp(13px, calc(35vw / var(--n, 6)), 21px);
+    hyphens: auto;
+  }
   .top h1 small {
     font-size: 12px;
     line-height: 1.25;
@@ -280,6 +285,15 @@
   }
 }
 @media (max-width: 640px) {
+  /* chi gioca: il nome accanto alla figura, «Cambia» sotto il nome */
+  .cast:not(.difese) .big[class] {
+    font-size: min(34px, calc(58vw / var(--n)));
+  }
+  .cast:not(.difese) > div > .btn[class] {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
   .top .disegno {
     display: none;
   }

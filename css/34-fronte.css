@@ -46,8 +46,7 @@
   box-shadow: 0 0 0 0.25rem var(--tx);
 }
 .froch.si {
-  background: #b8430a;
-  color: #fff;
+  background: #ffc51f;
   animation: froapre 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @keyframes froapre {
@@ -80,14 +79,11 @@
   color: var(--mu);
 }
 .froch.si small {
-  color: #ffe3d4;
+  color: #1d1545;
 }
 .fron small strong {
   color: var(--tx);
   font-weight: 800;
-}
-.froch.si strong {
-  color: #fff;
 }
 .n4 .froav .av {
   width: 4rem;
@@ -187,9 +183,10 @@
   font-size: 60px;
 }
 .frolett[class] {
-  background: #b8430a;
-  color: #fff;
-  font-weight: 700;
+  background: #ffc51f;
+  color: #1d1545;
+  font-family: var(--insegna);
+  font-weight: 400;
 }
 .fropers h1 {
   font-size: 38px;
@@ -270,23 +267,22 @@
   gap: 16px;
   padding: max(20px, env(safe-area-inset-top)) 24px
     max(20px, env(safe-area-inset-bottom));
-  background: var(--g);
-  color: #fff;
+  background: #ffc51f; /* giallo pieno e scritta blu notte: si legge da tutta la stanza */
+  color: #1d1545;
   text-align: center;
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  --mu: #ffe3d4;
+  --mu: #1d1545;
 }
 #fronte .btn {
   max-width: 340px;
-  background: #ffffff2e;
-  color: #fff;
+  background: #fff0c2;
+  color: #1d1545;
 }
 #fronte .btn.pri {
-  background: #fff;
-  color: #7a2b04;
+  background: #fffaf0;
 }
 #fronte .s {
   max-width: 330px;
@@ -309,14 +305,13 @@
 .frogira p {
   font-size: 17px;
   font-weight: 600;
-  color: #ffe3d4;
+  color: #1d1545;
 }
 .frogira .fronum {
   font-size: 52vmin;
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.04em;
-  color: #fff;
 }
 /* un telefono che si gira di traverso, da solo */
 .frotel {
@@ -333,10 +328,11 @@
   animation: frotel 2.6s cubic-bezier(0.6, 0, 0.2, 1) infinite;
 }
 .frotel i {
-  color: #b8430a;
-  font-size: 64px;
+  color: #1d1545;
+  font-family: var(--insegna);
+  font-size: 60px;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 400;
 }
 @keyframes frotel {
   0%,

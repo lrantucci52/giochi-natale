@@ -81,8 +81,8 @@
   font-size: max(14px, 1.2rem);
 }
 .rodx > .big {
-  min-height: 1.2em;
-  font-size: max(24px, 2.6rem);
+  --f: 2.6rem;
+  --w: 40rem;
 }
 /* il tavolo */
 .rotav {
@@ -349,7 +349,7 @@ button.roriga:hover {
   font-size: max(13px, 1.4rem);
 }
 .roalc .ron small {
-  font-size: max(12px, 0.95rem);
+  font-size: max(12px, 0.82rem);
 }
 .rosuo {
   display: flex;

@@ -42,7 +42,7 @@ const topView = () => {
   const g = S.view === 'game' && G[S.R.g],
     n = presenti().length,
     t = conTel(presenti()).length;
-  return `${g && S.R.s !== 'prima' ? figura(S.R.g) : ''}<h1 ${primaVolta() ? 'class="muto"' : ''}>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}${interoTondo()}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
+  return `${g && S.R.s !== 'prima' ? figura(S.R.g) : ''}<h1 ${primaVolta() ? 'class="muto"' : ''} ${g ? `style="--n:${largaParola(g.n)}"` : ''}>${g ? g.n : TIT[S.view]}${g ? `<small>${g.tv}</small>` : S.view === 'home' ? `<small>${n ? `${n} ${n === 1 ? 'persona' : 'persone'}` : 'Giochi di gruppo davanti alla TV'}${t ? `, ${t} con il telefono` : ''}${S.sera === 's' ? ', serata soft' : ''}</small>` : ''}</h1>${g ? (S.R.s === 'prima' ? '' : btn('regole', ico('book-open') + 'Regole')) : S.view === 'home' ? casoBtn() : ''}${g && siFerma(S.R) ? pausaBtn() : ''}${S.view === 'entra' || !veri().length ? '' : btn('side', ico(g || n > 1 ? 'users' : 'user-plus') + (g || n > 1 ? 'Persone' : 'Aggiungi persone'), !g && n < 2 && !occhiata() ? 'pri' : '')}${g ? btn('go', ico('x') + 'Esci', '', 'home') : ''}${interoTondo()}<button class="tondo" data-a="impo" data-v="" aria-label="Impostazioni">${ico('settings')}</button>`;
 };
 // una persona nel pannello: a vista nome e stato, i pulsanti si aprono con «⋯» uno alla volta. Chi è in pausa rientra con un tocco
 let persA = '';
@@ -85,7 +85,10 @@ PICCOLO.addEventListener?.('change', () => S.view === 'entra' && aggiorna());
 const inCorso = () => {
   try {
     // questo telefono tiene una serata senza TV (js/telefono/casa.js), e non è quella di una settimana fa
-    return !!localStorage.getItem('giochi-natale-ospite') && Date.now() - (localStorage.getItem('giochi-natale-casa-ora') || Date.now()) < 864e5;
+    return (
+      !!localStorage.getItem('giochi-natale-ospite') &&
+      Date.now() - (localStorage.getItem('giochi-natale-casa-ora') || Date.now()) < 864e5
+    );
   } catch {
     return false;
   }
@@ -164,9 +167,10 @@ Object.assign(VIEW, {
         .sort((x, y) => y[1] - x[1]),
       prime = sq.filter(x => x[1] === sq[0][1]).map(x => esc(x[0].name)),
       sotto = [
-        prime.length && prime.length < sq.length && `${prime.length > 1 ? 'Prime squadre' : 'Prima squadra'}: <b>${prime.join(', ')}</b>`,
-        v.length &&
-          `Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`,
+        prime.length &&
+          prime.length < sq.length &&
+          `${prime.length > 1 ? 'Prime squadre' : 'Prima squadra'}: <b>${prime.join(', ')}</b>`,
+        v.length && `Miglior regalo: <b>${NN([...new Set(v.filter(x => x.v === mx).map(x => x.g))])}</b>, ${mx} su 100`,
       ].filter(Boolean);
     const pena =
       F &&

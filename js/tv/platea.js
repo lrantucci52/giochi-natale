@@ -58,6 +58,7 @@ const Platea = (() => {
       quando = ora;
       document.body.classList.add('conplatea');
       document.body.style.setProperty('--giu', sottoView() ? '3.2rem' : '0rem');
+      document.body.style.setProperty('--quanti', n);
       const largo = Math.min(MISURE[0][0], 82 / (n * 1.25));
       const alta = () => {
         Spazi.metti();

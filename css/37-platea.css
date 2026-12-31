@@ -17,7 +17,9 @@
   padding: 0 4vw;
 }
 #platea .nastro {
-  max-width: none;
+  max-width: calc(
+    90vw / var(--quanti, 8)
+  ); /* un nome lungo si accorcia, non copre quello accanto */
   font-size: calc(0.72rem + var(--pf) * 0.062);
 }
 .conplatea main {

@@ -15,8 +15,8 @@
   justify-content: flex-start;
 }
 .avocern {
-  --n: 5.2rem;
-  --b: 7.2rem;
+  --n: 4.9rem;
+  --b: 6.9rem;
 }
 .strettarn {
   --l: min(70vh, 45vw);
@@ -25,8 +25,8 @@
   --b: 7.4rem;
 }
 .strettarn.avocern {
-  --n: 4.1rem;
-  --b: 5.2rem;
+  --n: 3.8rem;
+  --b: 4.9rem;
 }
 .palco {
   position: relative;
@@ -407,7 +407,7 @@ body:not(.rnbonus) > .rnfondo {
     0 calc(var(--tratto) + 0.2rem) 0 var(--ink);
 }
 .mondo .rndx > .big {
-  font-size: max(20px, 1.75rem);
+  --f: 1.75rem;
 }
 .mondo .rnsotto > p {
   font-size: max(14px, 1.15rem);
@@ -1193,8 +1193,8 @@ button.rnpacco:not(:disabled):hover .rnscat {
   font-size: max(14px, 1.2rem);
 }
 .rndx > .big {
-  min-height: 1.2em;
-  font-size: max(24px, 2.6rem);
+  --f: 2.6rem;
+  --w: 37rem;
 }
 /* i posti: i numeri in una riga, i bonus sotto e più grandi. --n e --b le due altezze */
 .rntab {

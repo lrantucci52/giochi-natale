@@ -85,7 +85,7 @@ const rulRosa = R => {
   }).join('')}</div>`;
 };
 const rulChi = (id, t, su = 'Tocca a') =>
-  `${mid(su, 'mu')}<div class="mano rulchi">${av(id)}<p class="big">${N(id)}</p></div>${t ? `<p class="mid rulcosa">${t}</p>` : ''}`;
+  `${mid(su, 'mu')}<div class="mano rulchi">${av(id)}<p class="big" style="--n:${largaParola(N(id))}">${N(id)}</p></div>${t ? `<p class="mid rulcosa">${t}</p>` : ''}`;
 const rulCarico = R => `${proiettili(R.p)[0].toUpperCase()}${proiettili(R.p).slice(1)} su ${R.n}`;
 const rulResta = R => {
   const v = R.vite - bomPerse(R, R.top);

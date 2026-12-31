@@ -41,13 +41,15 @@ const altro = (...b) => {
     ? `${on ? L.join('') : ''}<button class="tondo" data-a="altroA" data-v="" aria-expanded="${on}" aria-label="${on ? 'Chiudi' : 'Altro'}" title="Altro">${ico(on ? 'x' : 'ellipsis')}</button>`
     : '';
 };
+// un titolo che deve stare su una riga sola, se no sposta il gioco sotto: --n quante lettere sono, la grandezza la decide .unariga
+const unaRiga = t => `<p class="big l unariga" role="status" style="--n:${Tavola.puro(t).length}">${t}</p>`;
 const avviso = (t, i = 'eye') => `<p class="avviso">${ico(i)}<span>${t}</span></p>`;
 // chi gioca adesso, con il suo compito. «Cambia» apre l'elenco: si sceglie una persona oppure si estrae di nuovo
 const cast = roles => {
   const R = S.R,
     c = R.cam;
   return c == null
-    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div><span class="chifa">${inPiedi(R.ps[i], i ? 'fianchi' : 'indica', i)}</span><p class="mu mid">${r}</p><p class="big draw">${N(R.ps[i])}</p><button class="btn sm" data-a="cambia" data-v="${i}" aria-label="Cambia ${N(R.ps[i])}">Cambia</button></div>`).join('')}</div>`
+    ? `<div class="cast ${roles.length > 2 ? 'many' : ''}">${roles.map((r, i) => `<div><span class="chifa">${inPiedi(R.ps[i], i ? 'fianchi' : 'indica', i)}</span><p class="mu mid">${r}</p><p class="big draw" style="--n:${largaParola(N(R.ps[i]))}">${N(R.ps[i])}</p><button class="btn sm" data-a="cambia" data-v="${i}" aria-label="Cambia ${N(R.ps[i])}">Cambia</button></div>`).join('')}</div>`
     : `<div class="cambia"><p class="mid"><b>${roles[c]}</b>: chi mettete al posto di ${N(R.ps[c])}?</p>${pick(cambiabili(R, c), 'scambia', [])}${row(btn('swap', ico('dices') + 'A caso', 'sm', c), btn('cambia', 'Lascia così', 'sm'))}</div>`;
 };
 // le parole uscite nel turno (Taboo, L’intesa vincente): { i, e: esito }. Si toccano per correggere: esiti { chiave: [testo, icona] }
