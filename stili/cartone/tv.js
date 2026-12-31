@@ -33,6 +33,7 @@ Promise.all([document.fonts.load('40px Chango'), document.fonts.load('900 40px G
   NM.forEach((m, i) => O(t => { if (t < TM) return; const D = dove(t); m.pos(0, 0, (D.i === i && !D.v ? 1.14 : 1) * tra(t, 5.7 + i * .06, 6.2 + i * .06, .001, 1, 'el'), i % 2 ? 1.5 : -2); }));
   // il tema in un fumetto
   const tema = el(forma('M-640 -96Q-660 -112 -600 -114L600 -118Q652 -116 648 -70L656 66Q654 108 606 108L-606 112Q-656 112 -652 62z', '#fff', 13), gioco); [['Cose che trovi sotto', -14], ['un sedile dell’auto', 72]].forEach(([x, y]) => { tema.innerHTML += `<text text-anchor="middle" y="${y}" font-size="84" fill="${I}">${x}</text>`; });
+  gioco.insertBefore(tema, gioco.firstChild);
   O(t => { const k = tra(t, 5.95, 6.5, .001, 1, 'back'); tema.setAttribute('transform', `translate(960 ${152 - (t > BO ? 600 : 0)}) rotate(-1) scale(${k})`); });
   sbuffi(gioco, XG[3], 640, BO + 1.3, 1, 8);
   const fine = el(forma('M-640 -96Q-660 -112 -600 -114L600 -118Q652 -116 648 -70L656 66Q654 108 606 108L-606 112Q-656 112 -652 62z', GIALLO, 13) + `<text text-anchor="middle" y="32" font-size="96" fill="${I}">Boom a Chiara!</text>`, gioco); O(t => { const k = tra(t, BO + 1.5, BO + 2, .001, 1, 'back'); vedi(fine, t > BO + 1.5); fine.setAttribute('transform', `translate(960 152) rotate(1) scale(${k})`); });

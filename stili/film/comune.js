@@ -36,4 +36,5 @@ function scintille(tela, dove, viva) {
     }
   });
 }
-const lampo = (t, da) => t < da ? 0 : [1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1][Math.min(10, Math.floor((t - da) / .055))];
+// l'insegna che si accende: due sfarfallii e basta, i lampi fitti danno fastidio
+const lampo = (t, da) => t < da ? 0 : [1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 1][Math.min(10, Math.floor((t - da) / .055))];

@@ -16,7 +16,7 @@ O(t => {
 const LX = -1.5, ins = $('#insegna'); px(ins, { width: 1500, height: 520 });
 const metti = (r, n, corpo, top) => { px(r, { top: top === undefined ? n * 173.3 : top, fontSize: corpo, lineHeight: '173px' }); ins.appendChild(r); return r; };
 function gruppo(righe, t0, t1) { righe.forEach(([x, c, y, cl], i) => scorre(metti(riga(x, cl), i, c, y), t0 + i * .13, t1 && t1 + i * .07)); }
-gruppo([['GIOCHI', 150, 0], ['DI NATALE', 150, 173], ['INQUADRA IL CODICE ED ENTRA', 96, 347, 'rossa']], -2, 4.55);
+gruppo([['GIOCHI', 150, 0, 'largo'], ['DI NATALE', 150, 173, 'largo'], ['INQUADRA IL CODICE ED ENTRA', 96, 347, 'rossa']], -2, 4.55);
 gruppo([['COSE CHE TROVI', 146, 0], ['SOTTO UN SEDILE', 146, 173], ['DELL’AUTO', 146, 347]], 5.55, TEMPI.boom - .4);
 gruppo([['BOOM', 330, 0]], -2); const boom = ins.lastChild; boom.style.lineHeight = '346px'; boom.className += ' rossa'; boom.style.letterSpacing = '.06em';
 gruppo([['IN MANO A CHIARA', 132, 347]], 12.3);
@@ -40,7 +40,7 @@ const XS = [0, 1, 2, 3].map(i => -.95 + (i - 1.5) * 2.22), XC = [0, 1, 2, 3].map
   const e = document.createElement('div'); e.className = 'segno'; e.innerHTML = `<div class="om" style="left:-250px;top:-38px;width:500px;height:76px"></div><div class="c" style="left:-200px;top:-222px;width:400px;height:222px"><img src="segno.webp" style="left:0;top:0;width:400px"><b style="left:0;top:78px;width:400px">${nome}</b></div>`; $('#segni').appendChild(e); return e; });
 const chi = t => t < TEMPI.passa[0] ? 1 : t < TEMPI.passa[1] ? 2 : 3;
 S.forEach((e, i) => { const c = e.querySelector('.c'), om = e.querySelector('.om'), t0 = TEMPI.entra[i];
-  O(t => { mostra(e, t > t0); if (t < t0) return; const v = t < 6 || t > TEMPI.boom ? 0 : [[1, 6, 8.5], [2, 8.75, 9.9], [3, 10.15, 11.2]].reduce((a, [c, a0, a1]) => c === i ? a + tra(t, a0, a0 + .35, 0, 1, 'back') - tra(t, a1 - .1, a1 + .15) : a, 0), p = punto(in_(i, t), YS - v * 1.05, 0, k(t)), s = p.u / 199 * (.9 + .1 * k(t)); e.style.zIndex = v > .5 ? 2 : 1; e.style.transform = `translate(${p.x}px,${p.y}px) scale(${s})`;
+  O(t => { mostra(e, t > t0); if (t < t0) return; const v = t < 6 || t > TEMPI.boom ? 0 : [[1, 6, 8.5], [2, 8.75, 9.9], [3, 10.15, 11.2]].reduce((a, [c, a0, a1]) => c === i ? a + tra(t, a0, a0 + .35, 0, 1, 'back') - tra(t, a1 - .1, a1 + .15) : a, 0), p = punto(in_(i, t), YS - v * 1.05, 0, k(t)), s = p.u / 199 * (.86 + .14 * k(t)); e.style.zIndex = v > .5 ? 2 : 1; e.style.transform = `translate(${p.x}px,${p.y}px) scale(${s})`;
     const giu = tra(t, t0, t0 + .3, -620, 0, 'in'), r = tra(t, t0, t0 + .3, i % 2 ? 24 : -20, 0, 'in'), rim = t < t0 + .3 ? 0 : t < t0 + .75 ? -34 * Math.abs(Math.sin((t - t0 - .3) / .45 * Math.PI * 1.5)) * (1 - (t - t0 - .3) / .45) : 0;
     let y = giu + rim, ro = r + (rim ? rim * .06 * (i % 2 ? 1 : -1) : 0), x = 0; om.style.opacity = tra(t, t0, t0 + .3, 0, 1, 'in');
     if (t > TEMPI.boom) { const q = t - TEMPI.boom, d = 3 - i, sal = i === 3 ? 0 : 60 / (d + .4) * Math.exp(-q * 5) * Math.abs(Math.sin(q * 13)); y -= sal; ro -= i === 3 ? tra(t, TEMPI.boom, TEMPI.boom + .5, 0, -9, 'back') : sal * .1; }
@@ -48,18 +48,18 @@ S.forEach((e, i) => { const c = e.querySelector('.c'), om = e.querySelector('.om
 { const c = S[3].querySelector('.c'), im = document.createElement('img'); im.src = 'segnobruc.webp'; im.style.cssText = 'left:0;top:0;width:400px'; c.appendChild(im); const b = c.querySelector('b'), v = c.querySelector('img');
   O(t => { const q = t > TEMPI.boom + .06; mostra(im, q); mostra(v, !q); b.style.visibility = q ? 'hidden' : 'inherit'; }); }
 // la bomba: dietro il segnaposto di chi la tiene, passa con un saltello
-const YB = -.4, posB = t => {
+const YB = -.62, posB = t => {
   let x = XS[1], z = 0, r = 0, q; const arr = 5.75;
   if (t < arr + .6) { q = tra(t, arr, arr + .6, 0, 1, 'lin'); x = XS[1]; z = 4.4 * (1 - q * q); r = -30 * (1 - q); }
-  TEMPI.passa.forEach((p, i) => { if (t >= p) { q = tra(t, p, p + .5, 0, 1, 'io'); x = XS[i + 1] + (XS[i + 2] - XS[i + 1]) * q; z = Math.sin(q * Math.PI) * .75; r = q < 1 ? q * 360 : 0; const d = t - p - .5; if (d > 0 && d < .3) z = .12 * Math.sin(d / .3 * Math.PI); } });
+  TEMPI.passa.forEach((p, i) => { if (t >= p) { q = tra(t, p, p + .5, 0, 1, 'io'); x = XS[i + 1] + (XS[i + 2] - XS[i + 1]) * q; z = Math.sin(q * Math.PI) * .42; r = q < 1 ? q * 360 : 0; const d = t - p - .5; if (d > 0 && d < .3) z = .12 * Math.sin(d / .3 * Math.PI); } });
   const ans = Math.max(0, (t - 7) / 4.2); return { x, z, r: r + (t > arr + .6 && t < TEMPI.boom ? Math.sin(t * 46) * 1.6 * ans : 0), g: 1 + .10 * ans * Math.max(0, Math.sin(t * (6 + 8 * ans))) };
 };
 const B = { l: 0 }; // misure dell'immagine: messe da bomba.json
 const bom = $('#bomba'), bag = $('#bagliore'), MB = window.BOMBA = { w: 768, h: 648, bx: .47, by: .80, mx: .60, my: .30, u: 1 };
 fetch('bomba.json').then(r => r.json()).then(j => { Object.assign(MB, j); px(bom, { width: MB.w, height: MB.h, transformOrigin: `${MB.cx * 100}% ${MB.cy * 100}%` }); if (window.__t !== undefined) vai(window.__t); }).catch(() => 0);
 const viva = t => t > 5.75 && t < TEMPI.boom + .04;
-const miccia = t => { const b = posB(t), p = punto(b.x, YB, b.z, k(t)), s = p.u / 182 * b.g * 1.22, a = b.r * Math.PI / 180, dx = (MB.mx - MB.cx) * MB.w * s, dy = (MB.my - MB.cy) * MB.h * s, oy = (MB.by - MB.cy) * MB.h * s; return { x: p.x + dx * Math.cos(a) - dy * Math.sin(a), y: p.y - oy + dx * Math.sin(a) + dy * Math.cos(a), s: .9 }; };
-O(t => { const v = viva(t); mostra(bom, v); mostra(bag, v); if (!v) return; const b = posB(t), p = punto(b.x, YB, b.z, k(t)), s = p.u / 182 * b.g * 1.22;
+const miccia = t => { const b = posB(t), p = punto(b.x, YB, b.z, k(t)), s = p.u / 182 * b.g * 1.04, a = b.r * Math.PI / 180, dx = (MB.mx - MB.cx) * MB.w * s, dy = (MB.my - MB.cy) * MB.h * s, oy = (MB.by - MB.cy) * MB.h * s; return { x: p.x + dx * Math.cos(a) - dy * Math.sin(a), y: p.y - oy + dx * Math.sin(a) + dy * Math.cos(a), s: .9 }; };
+O(t => { const v = viva(t); mostra(bom, v); mostra(bag, v); if (!v) return; const b = posB(t), p = punto(b.x, YB, b.z, k(t)), s = p.u / 182 * b.g * 1.04;
   bom.style.transform = `translate(${p.x - MB.cx * MB.w}px,${p.y - MB.by * MB.h - (s - 1) * (MB.by - MB.cy) * MB.h}px) rotate(${b.r}deg) scale(${s})`;
   const m = miccia(t); bag.style.transform = `translate(${m.x}px,${m.y + 90}px) scale(${.9 + .12 * caso(Math.floor(t * 24))})`; bag.style.opacity = .6 + .25 * caso(Math.floor(t * 24) + 9); });
 scintille($('#scintille'), miccia, viva);

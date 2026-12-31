@@ -23,7 +23,7 @@ const COLORI = { Marco: GIALLO, Giulia: VERDE, Luca: ROSSO, Chiara: BLU };
 // lo scoppio: BOOM riempie tutto, le O si gonfiano, i colori scattano
 function scoppio(dove, w, h, t0, durata, righe) {
   const G = nodo('g', {}, dove), f = blocco(G, NERO), R = righe.map(r => parola(G, r, BIANCO, { gap: .02 })), C = [[ROSSO, BIANCO], [GIALLO, NERO], [NERO, BIANCO], [BIANCO, ROSSO], [NERO, GIALLO], [ROSSO, NERO]];
-  O(t => { const q = t - t0; vedi(G, q >= 0 && q < durata); if (q < 0 || q >= durata) return; f.pos(-w, -h, w * 3, h * 3); const k = q < .5 ? Math.floor(q * 15) : 7 + Math.floor((q - .5) * 6), c = C[(k + 2) % 6]; f.col(q < .06 ? BIANCO : c[0]);
-    const H = h / righe.length, pad = w * .012; R.forEach((r, j) => { r.col(c[1]); vedi(r.e, q >= .06); r.pos(pad, j * H + pad, w - 2 * pad, H - 2 * pad, 0, 0, i => 1 + 2.4 * Math.pow(Math.max(0, Math.sin(q * 11 - i * 1.5 - j * 1.4)), 2) * (1.2 - q * .5)); });
+  O(t => { const q = t - t0; vedi(G, q >= 0 && q < durata); if (q < 0 || q >= durata) return; f.pos(-w, -h, w * 3, h * 3); const k = Math.floor(q * 15), c = C[(Math.floor(q * 2.4) + 1) % 6]; // mai più di due o tre cambi di colore al secondo: i lampi fitti danno fastidio f.col(c[0]);
+    const H = h / righe.length, pad = w * .012; R.forEach((r, j) => { r.col(c[1]); r.pos(pad, j * H + pad, w - 2 * pad, H - 2 * pad, 0, 0, i => 1 + 2.4 * Math.pow(Math.max(0, Math.sin(q * 11 - i * 1.5 - j * 1.4)), 2) * (1.2 - q * .5)); });
     at(G, 'transform', q < .5 ? `translate(${num((caso(k) - .5) * w * .05)} ${num((caso(k + 9) - .5) * w * .05)})` : ''); });
 }

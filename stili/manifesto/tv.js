@@ -27,6 +27,6 @@ pronti(() => {
   // — l'esito: il nome crolla —
   const fine = nodo('g', {}, s), ff = blocco(fine, BLU), im = parola(fine, 'SCOPPIATA IN MANO A', BIANCO, { gap: .06 }), ch = [...'CHIARA'].map(c => lettera(fine, c, BIANCO)), fr = tondo(fine, NERO);
   const tr = TEMPI.boom + 1.35, PESI = [1.05, 1.1, .55, 1.15, 1.05, 1.15]; O(t => { vedi(fine, t >= tr); if (t < tr) return; ff.pos(-10, -10, 1940, 1100); im.pos(50, 50, tra(t, tr, tr + .5, 300, 1820, 'out5'), 210, t, .05); fr.pos(960, 1290, tra(t, tr, tr + .5, 1500, 330, 'out5')); vedi(fr.e, 0); let X = 50; const S = PESI.reduce((a, b) => a + b, 0);
-    ch.forEach((l, i) => { const w = 1820 / S * PESI[i], q = t - tr - .45 - i * .07, giu = Math.min(1, Math.max(0, q / .5)), an = [-14, 9, -24, 17, -8, 21][i] * C2(giu), H1 = 700; l.metti(X + 12, 310 + [18, 34, 60, 46, 22, 58][i] * C2(giu), w - 24, (H1) * (1 - .12 * C2(giu)), an * .62); X += w; }); });
+    ch.forEach((l, i) => { const w = 1820 / S * PESI[i], q = t - tr - .45 - i * .07, giu = Math.min(1, Math.max(0, q / .5)), an = [-13, 7, -9, 12, -7, 15][i] * C2(giu), H1 = 700; l.metti(X + 26, 310 + [18, 34, 60, 46, 22, 58][i] * C2(giu), w - 60, (H1) * (1 - .12 * C2(giu)), an * .62); X += w; }); });
   const C2 = x => { const n = 7.5625, d = 2.75; return x < 1 / d ? n * x * x : x < 2 / d ? n * (x -= 1.5 / d) * x + .75 : x < 2.5 / d ? n * (x -= 2.25 / d) * x + .9375 : n * (x -= 2.625 / d) * x + .984375; };
 });
