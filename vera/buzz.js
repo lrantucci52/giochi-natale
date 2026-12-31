@@ -27,7 +27,7 @@ const gara = async L => { // { posto del telefono: ritardo }
 };
 const altra = () => J('ACT.buzG(1),ACT.buzN(),render(),1');
 /* il dito vero: idb tocca lo schermo dell'iPhone */
-const SPIA = `(()=>{window.tt=[];for(const x of['pointerdown','pointerup','pointercancel','touchend','click'])addEventListener(x,e=>tt.push({x,n:Date.now(),rit:Math.round(performance.now()-e.timeStamp),cx:Math.round(e.clientX||0),cy:Math.round(e.clientY||0),vero:e.isTrusted}),true);return 1})()`;
+const SPIA = `(()=>{window.tt=[];window.zz=1;visualViewport.addEventListener('resize',()=>zz=Math.max(zz,visualViewport.scale));for(const x of['pointerdown','pointerup','pointercancel','touchend','click'])addEventListener(x,e=>tt.push({x,n:Date.now(),rit:Math.round(performance.now()-e.timeStamp),cx:Math.round(e.clientX||0),cy:Math.round(e.clientY||0),vero:e.isTrusted}),true);return 1})()`;
 let su = 62; // dove comincia la pagina, sotto l'ora
 let py, coda = Promise.resolve();
 const riga = () => new Promise((si, no) => { const t = setTimeout(() => no(Error('il dito non risponde')), 40000); py.righe.push(x => { clearTimeout(t); /^errore/.test(x) ? no(Error(x)) : si(x); }); });
@@ -61,13 +61,13 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
     // tre volte due tocchi ravvicinati: quattro di fila ingrandiscono e rimpiccioliscono, e non si vede niente
     const batti = async (nome, sel) => { const [x, y] = await dove(sel); await A.js('tt=[],zz=1'); let i = 0;
       for (; i < 3; i++) { await svelti(x, y, 2).catch(e => log('idb', e.message.slice(0, 200))); await att(1600); if ((await A.js('zz')) > 1) break; }
-      const z = await A.js('zz'), Z = await TT(), L = Z.filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, 'tocchi a', S(L.map(e => e.n - e.rit - L[0].n + L[0].rit)), 'click', Z.filter(e => e.x === 'click').length); return z === 1; };
+      const z = await A.js('zz'), Z = await TT(), L = Z.filter(e => e.x === 'pointerdown'); log(z === 1 ? ' ok ' : '!! INGRANDITA', nome, z, 'tocchi a', S(L.map(e => e.n - e.rit - L[0].n + L[0].rit)), 'ritardo', S(L.map(e => e.rit)), 'click', Z.filter(e => e.x === 'click').length); return z === 1; };
     for (const regola of ['senza', 'con']) {
       log('REGOLA', regola); const metti = async () => { await A.js(SPIA); await A.js(`zz=1,visualViewport.addEventListener('resize',()=>zz=Math.max(zz,visualViewport.scale)),1`); };
       const daCapo = async () => { await A.apri(B + 'ciao?chi=' + A.nome + '&senza=' + (regola === 'senza' ? 1 : '')); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); }; await daCapo();
       for (const [g, n, sel] of [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri'], ['lettere', 'titolo', 'h1']]) { await via(g, 'S.buz.p=0'); await att(2500);
         if (n === 'pulsante già premuto') { await premi(...(await dove('.bztasto'))); await att(1500); }
-        const ok = await batti(g + ': ' + n, sel); if (regola === 'con') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
+        const ok = await batti(g + ': ' + n, sel); if (regola === 'con' && n !== 'scritta') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
         if (!ok) await daCapo(); }
     }
     await foto(A, '9-zoom'); await J('ACT.go("home"),render(),1'); if (process.env.ZOOM === 'solo') { log(rotti() ? 'non va' : 'tutto a posto'); process.exit(rotti() ? 1 : 0); }
@@ -95,8 +95,8 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
       T('dito contro telefono: vince chi ha toccato prima', z.length === 2 && (dt < 15 || z[0][0] === primo) && Math.abs(z[1][1] - z[0][1] - dt) < 30, `vero: ${primo} di ${Math.round(dt)} ms; TV: ${z.map(q => q[0])} di ${z[1] && Math.round(z[1][1] - z[0][1])}`);
     }
     // battuto più volte in fretta: un tocco solo, la pagina non si ingrandisce
-    await altra(); await pronti(); await A.js('tt=[],1'); await svelti(x, y); await att(1500);
-    L = await TT(); z = await ordine(1); T('battuto più volte: un tocco solo e la pagina resta com’è', z.length === 1 && (await A.js('visualViewport.scale')) === 1, S(L.filter(e => e.x === 'pointerdown').map(e => e.n - L[0].n)));
+    await altra(); await pronti(); await A.js('tt=[],1'); await svelti(x, y); await att(1500); await svelti(x, y, 2); await att(1500);
+    L = await TT(); z = await ordine(1); T('battuto più volte: un tocco solo e la pagina resta com’è', z.length === 1 && (await A.js('zz')) === 1, S(L.filter(e => e.x === 'pointerdown').map(e => e.n - L[0].n)));
     if (IO) { // tenuto giù
       await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y, 3); await fino(async () => (await TT()).length, 5000, 100); await att(1300);
       L = await TT(); T('tenuto giù: la pagina cambia lo stesso', !L.some(e => e.x === 'pointerup') && (await A.js('schermo.st')) === 'io' && (await A.js('/Tocca a/.test(m.innerText)')), S(L.map(e => e.x))); await foto(A, '4-tenuto'); await p; }

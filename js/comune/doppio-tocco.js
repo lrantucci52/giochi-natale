@@ -1,6 +1,8 @@
-// Su iPhone due tocchi veloci ingrandiscono la pagina, che poi resta grande con i tasti fuori dallo schermo: succede a chi batte in fretta
-// (il buzzer, una risposta toccata due volte). `touch-action: manipulation` lì non basta, provato con Safari 26. Il secondo tocco vicino
-// al primo si ferma prima che Safari lo legga come «ingrandisci», e il suo click lo facciamo noi. Con due dita si ingrandisce ancora.
+// Su iPhone due tocchi veloci ingrandiscono la pagina, che poi resta grande con i tasti fuori dallo schermo: succede a chi batte in fretta.
+// Safari lo fa quando il tocco non preme niente: su una scritta, o su un tasto appena spento (il buzzer già premuto). Non lo ferma
+// `touch-action: manipulation`, che vale solo per l'altro suo riconoscimento del doppio tocco (WKContentViewInteraction.mm,
+// `_didNotHandleTapAsClick`). Lo si ferma prima: il tocco su un tasto spento, e il secondo vicino al primo, a Safari non arrivano; il
+// click del secondo lo facciamo noi. Con due dita si ingrandisce ancora.
 if ('ongesturestart' in window) {
   let prima = null, // l'ultimo tocco finito: { x, y, t }
     giu = null;
@@ -21,8 +23,10 @@ if ('ongesturestart' in window) {
         secondo = tocco && prima && giu.t - prima.t < 400 && Math.hypot(d.clientX - prima.x, d.clientY - prima.y) < 60;
       prima = tocco ? { x: d.clientX, y: d.clientY, t: e.timeStamp } : null;
       giu = null;
-      if (!secondo || !e.cancelable || e.target.closest?.('input,textarea,select,label')) return;
+      const spento = e.target.closest?.('button:disabled');
+      if (!tocco || !(secondo || spento) || !e.cancelable || e.target.closest?.('input,textarea,select,label')) return;
       e.preventDefault();
+      if (spento) return;
       e.target.dispatchEvent(
         new MouseEvent('click', {
           bubbles: true,

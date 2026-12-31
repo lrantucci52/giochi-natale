@@ -24,7 +24,7 @@ jobs:
           node buzzer.js ordine,buzzer,pausa,trivia,conosci,altri,intesa,due,solo,misure
   iphone:
     if: contains(github.event.head_commit.message, '[iphone]')
-    strategy: { fail-fast: false, matrix: { include: [{ os: macos-26, ruolo: zoom }, { os: macos-15, ruolo: zoom }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ os: macos-26, ruolo: zoom }, { os: macos-26, ruolo: tv }, { os: macos-26, ruolo: solo }, { os: macos-15, ruolo: tv }] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
