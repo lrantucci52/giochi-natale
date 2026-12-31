@@ -1,7 +1,7 @@
 // Il buzzer (js/tv/buzzer.js, js/telefono/buzzer.js): chi preme per primo vince anche con la rete lenta e l'orologio sbagliato; coda,
 // tocchi doppi e in ritardo, chi non ha il telefono, chi va via, capitani. Poi i giochi che lo usano: Buzzer, Trivia, Quanto mi conosci?,
 // Jeopardy, La più ovvia, Emoji, L'intesa vincente. I risultati attesi vengono dalle regole scritte, non dal codice.
-// node tests/buzzer.js [parte,parte]   parti: ordine sveglia buzzer pausa trivia dito conosci altri intesa due solo misure
+// node tests/buzzer.js [parte,parte]   parti: ordine ferma sveglia buzzer pausa trivia dito conosci altri intesa due solo misure
 const L = require('./lib'),
   OUT = (process.env.OUT || __dirname + '/out') + '/',
   SOLO = process.argv[2]?.split(','),
@@ -160,6 +160,27 @@ const adesso = () => performance.timeOrigin + performance.now();
     await J(() => (ACT.buzX(), ACT.go('home'), render()));
   }
 
+  if (parte('ferma')) {
+    // la TV si blocca subito dopo il primo tocco: chi aveva premuto prima, ma con la rete lenta, resta primo
+    await via('buzzer', () => (S.buz.p = 0));
+    for (let k = 0; k < 3; k++) {
+      await pronti();
+      const t = adesso() + 700,
+        A = premeAlle(tt.Bea, t),
+        B = premeAlle(tt.Ada, t + 60);
+      await B;
+      await J(async () => {
+        for (const x = Date.now(); !S.R.bz.L.length && Date.now() - x < 2000; ) await new Promise(r => setTimeout(r, 5));
+        const t = Date.now();
+        while (Date.now() - t < 1500);
+      });
+      await A;
+      await fino(() => S.R.bz.st === 'chi' && S.R.bz.L.length === 2);
+      const z = await J(() => S.R.bz.L.map(x => P(x.id).name));
+      T('TV bloccata un secondo e mezzo: vince sempre chi ha premuto prima', z.join() === 'Bea,Ada', z);
+      await J(() => (ACT.buzG(1), ACT.buzN(), render()));
+    }
+  }
   if (parte('sveglia')) {
     // lo schermo si riaccende e per un attimo i messaggi arrivano tardi, ma solo in un verso: l'ora non deve restare sbagliata
     await via('buzzer');
@@ -359,6 +380,22 @@ const adesso = () => performance.timeOrigin + performance.now();
       await L.att(110);
     }
     T('battere quattordici volte di fila non sceglie una risposta', await J(i => Buzzer.ora(S.R)?.id === i && !(i in S.R.v), id.Ada));
+    // il telefono è rimasto bloccato mentre si toccava: conta il tocco, non il momento in cui la pagina se ne accorge
+    await J(() => (triSvela(S.R), basta(S.R), triAvanti(S.R), render()));
+    await pronti();
+    await L.att(700);
+    const bloccato = tt.Ada.evaluate(() => {
+      const t = performance.now();
+      while (performance.now() - t < 1800);
+    });
+    await L.att(200);
+    const vera = Date.now();
+    giu();
+    await bloccato;
+    await su();
+    await fino(i => Buzzer.gia(S.R, i), id.Ada);
+    const scarto = (await J(i => Buzzer.gia(S.R, i)?.o, id.Ada)) - vera;
+    T('telefono bloccato mentre si tocca: vale l’ora del tocco', Math.abs(scarto) < 150, scarto);
     await L.att(700);
     await giu();
     await su();

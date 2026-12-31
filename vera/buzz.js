@@ -15,15 +15,16 @@ const PRONTO = `schermo?.v==='buzzer'&&schermo.st==='su'&&Buz.mio?.k!==schermo.k
 const pronti = async () => { for (const f of F) if (!(await fino(() => f.js(PRONTO), 25000, 150))) return log(f.nome, 'non è pronto', await f.js('S1=JSON.stringify([schermo?.v,schermo?.st,Buz.L.length,dito,rimandato])').catch(e => e.message)), 0; return 1; };
 // l'ora della TV secondo il telefono, meno quella vera: stesso Mac, quindi deve essere zero
 const OROL = `Buz.off()+performance.now()-Date.now()`;
-const PREMI = q => `new Promise(r=>{const giro=()=>{if(${q}-Date.now()>20)return setTimeout(giro,${q}-Date.now()-15);while(Date.now()<${q});const e=document.querySelector('.bztasto'),ora=Date.now();for(const t of['pointerdown','pointerup'])e.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:1,pointerType:'touch'}));r(ora)};giro()})`;
+const PREMI = q => `new Promise(r=>{const giro=()=>{if(${q}-Date.now()>20)return setTimeout(giro,${q}-Date.now()-15);while(Date.now()<${q});const e=document.querySelector('.bztasto'),o={bubbles:true,cancelable:true,pointerId:1,pointerType:'touch'},a=Date.now(),v=new PointerEvent('pointerdown',o),b=Date.now();e.dispatchEvent(v);e.dispatchEvent(new PointerEvent('pointerup',o));r([a,b,Date.now()])};giro()})`;
 const CODA = `JSON.stringify([S.R.bz.st,S.R.bz.L.map(x=>[P(x.id).name,x.o])])`;
 const ordine = async n => { let z; await fino(async () => (z = JSON.parse(await J(CODA)))[0] === 'chi' && z[1].length >= n, 8000, 150); return z[1]; };
 const gara = async L => { // { posto del telefono: ritardo }
   if (!(await pronti())) return T('il pulsante arriva a tutti', 0);
-  const t0 = Date.now() + 1800, V = await Promise.all(Object.entries(L).map(async ([i, d]) => [F[i].nome, await F[i].js(PREMI(t0 + d))])), vere = V.sort((a, b) => a[1] - b[1]), z = await ordine(V.length);
-  const sbaglio = z.length === V.length ? Math.max(...z.map((x, i) => Math.abs(x[1] - z[0][1] - (vere.find(v => v[0] === x[0])[1] - vere[0][1])))) : 999;
-  const t = x => x.map(v => `${v[0]} +${Math.round(v[1] - x[0][1])}`).join(', ');
-  T('l’ordine è quello vero', z.every((x, i) => !i || vere.find(v => v[0] === x[0])[1] > vere.find(v => v[0] === z[i - 1][0])[1] - 30) && sbaglio < 30, `TV: ${t(z)} | vero: ${t(vere)}`);
+  const t0 = Date.now() + 1800, V = await Promise.all(Object.entries(L).map(async ([i, d]) => [F[i].nome, await F[i].js(PREMI(t0 + d))])), z = await ordine(V.length), v = n => V.find(x => x[0] === n)[1];
+  // quanto l'ora scritta dalla TV esce dall'intervallo in cui il tocco è nato davvero
+  const fuori = ([n, o]) => Math.round(Math.max(v(n)[0] - o, o - v(n)[1], 0)), sbaglio = z.length === V.length ? Math.max(...z.map(fuori)) : 999;
+  const giusto = z.every((x, i) => !i || v(z[i - 1][0])[0] <= v(x[0])[1] + 30);
+  T('l’ordine è quello vero', giusto && sbaglio < 30, z.map(x => `${x[0]} +${Math.round(x[1] - z[0][1])} (nato in ${v(x[0])[1] - v(x[0])[0]} ms, sentito in ${v(x[0])[2] - v(x[0])[1]}, sbaglia di ${fuori(x)})`).join(', '));
   return sbaglio;
 };
 const altra = () => J('ACT.buzG(1),ACT.buzN(),render(),1');
@@ -44,7 +45,7 @@ const dito = L => {
     const a = riga(); py.stdin.write(S(L.map(([x, y, d, p]) => [Math.round(x), Math.round(y + su), d || 0, p || 0])) + '\n'); return a;
   }));
 };
-const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 5) => dito(Array.from({ length: n }, () => [x, y, 0, IO ? 0 : 0.13]));
+const premi = (x, y, dura = 0) => dito([[x, y, dura]]), svelti = (x, y, n = 5) => dito(Array.from({ length: n }, () => [x, y, 0.04, 0.08]));
 const dove = sel => A.js(`(()=>{const r=document.querySelector(${S(sel)}).getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);
 const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
 (async () => {
@@ -68,7 +69,7 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
       const daCapo = async () => { await A.apri(B + 'ciao?chi=' + A.nome + '&senza=' + (regola === 'senza' ? 1 : '')); await A.apri(link); await fino(() => A.js('schermo?.me?1:0'), 30000); await att(1500); await metti(); }; await daCapo();
       for (const [g, n, sel] of [['buzzer', 'pulsante già premuto', '.bztasto'], ['buzzer', 'scritta', '.bzt'], ['lettere', 'griglia', '.letgri'], ['lettere', 'titolo', 'h1']]) { await via(g, 'S.buz.p=0'); await att(2500);
         if (n === 'pulsante già premuto') { await premi(...(await dove('.bztasto'))); await att(1500); }
-        const ok = await batti(g + ': ' + n, sel); if (regola === 'con' && n !== 'scritta') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
+        const ok = await batti(g + ': ' + n, sel); if (regola === 'con') T('due tocchi veloci non ingrandiscono, ' + g + ': ' + n, ok);
         if (!ok) await daCapo(); }
     }
     await foto(A, '9-zoom'); await J('ACT.go("home"),render(),1'); if (process.env.ZOOM === 'solo') { log(rotti() ? 'non va' : 'tutto a posto'); process.exit(rotti() ? 1 : 0); }
@@ -91,9 +92,9 @@ const TT = () => A.js('JSON.stringify(tt)').then(JSON.parse);
     T('dice «Tocca a te»', await fino(() => A.js(`/Tocca a/.test(m.innerText)||null`), 5000)); await foto(A, '3-dito');
     // contro un altro telefono, più volte
     for (let i = 0; i < 5; i++) {
-      await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y), q = B1.js(PREMI(Date.now() + 250 + i * 450)); await p; const tb = await q; await fino(async () => (await TT()).length, 5000);
+      await altra(); await pronti(); await A.js('tt=[],1'); const p = premi(x, y), q = B1.js(PREMI(Date.now() + 250 + i * 450)); await p; const [tb] = await q; await fino(async () => (await TT()).length, 5000);
       const e = (await TT()).find(e => e.x === 'pointerdown'), ta = e.n - e.rit; z = await ordine(2); const primo = ta < tb ? A.nome : B1.nome, dt = Math.abs(ta - tb);
-      T('dito contro telefono: vince chi ha toccato prima', z.length === 2 && (dt < 30 || z[0][0] === primo) && Math.abs(z[1][1] - z[0][1] - dt) < 50, `vero: ${primo} di ${Math.round(dt)} ms; TV: ${z.map(q => q[0])} di ${z[1] && Math.round(z[1][1] - z[0][1])}`);
+      T('dito contro telefono: vince chi ha toccato prima', z.length === 2 && (dt < 30 || z[0][0] === primo) && Math.abs(z[1][1] - z[0][1] - dt) < 50, `vero: ${primo} di ${Math.round(dt)} ms; TV: ${z.map(q => q[0])} di ${z[1] && Math.round(z[1][1] - z[0][1])}; la pagina di Ada lo sa dopo ${e.rit}`);
     }
     // battuto più volte in fretta: un tocco solo, la pagina non si ingrandisce
     await altra(); await pronti(); await A.js('tt=[],1'); await svelti(x, y); await att(1500); await svelti(x, y, 2); await att(1500);
