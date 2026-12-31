@@ -268,13 +268,13 @@ const CAM_PELLI = ['#e2ac86', '#c98d63', '#8b5a3a', '#efc3a0', '#5f3b26', '#d79c
   CAM_CAPELLI = ['#1a120c', '#2f1d12', '#5a3a1f', '#b08a4a', '#0e0c0b', '#7a4a24'].map(lineare);
 const camTinte = (maglia, i, squadra) => {
   const chiara = schRgb(maglia).reduce((a, b) => a + b) > 2.1,
-    sotto = lineare(chiara ? '#20304f' : '#f1f1f3'),
+    sotto = lineare(chiara ? '#2a1f66' : '#ffffff'),
     n = i * 5 + squadra * 3;
   return new Float32Array([
     ...sotto,
     ...CAM_PELLI[(n * 7 + 1) % CAM_PELLI.length],
     ...CAM_CAPELLI[(n * 11 + 2) % CAM_CAPELLI.length],
-    ...lineare(i ? maglia : '#22252c'),
+    ...lineare(i ? maglia : '#2a1f66'),
     ...CAM_SCARPE[(n * 13 + 3) % CAM_SCARPE.length],
     ...sotto,
   ]);
@@ -327,6 +327,12 @@ const Campo = {
       [Campo.tela, Campo.tab, Campo.orol, Campo.urlo] = Campo.box.children;
       Campo.s = calm ? null : Scena(Campo.tela);
       Campo.f = Campo.s && stForme(Campo.s);
+      // i cartelloni e i numeri hanno il carattere dell’insegna: se arriva dopo si ridipingono
+      if (Campo.s)
+        document.fonts?.load?.('40px Insegna').then(
+          L => L.length && Campo.s.foglio(stFoglio()),
+          () => {},
+        );
       Object.assign(Campo, { lato: 0, tinte: {}, corpi: [] });
       Campo.per = null;
     }
@@ -383,8 +389,8 @@ const Campo = {
     if (calm) return;
     const e = Campo.box.querySelector('.schstacco');
     e.textContent = t;
-    e.style.color = schRgb(colore).reduce((a, b) => a + b) > 1.5 ? '#111' : '#fff';
-    e.style.background = `linear-gradient(90deg, #fff 0 4%, ${colore} 4% 96%, #fff 96%)`;
+    e.style.color = schRgb(colore).reduce((a, b) => a + b) > 1.5 ? '#1d1545' : '#fff';
+    e.style.background = `linear-gradient(90deg, #1d1545 0 1%, #fff 1% 4%, #1d1545 4% 5%, ${colore} 5% 95%, #1d1545 95% 96%, #fff 96% 99%, #1d1545 99%)`;
     e.animate([{ transform: 'translateX(-115%) skewX(-14deg)' }, { transform: 'translateX(-4%) skewX(-14deg)', offset: 0.45 }, { transform: 'translateX(4%) skewX(-14deg)', offset: 0.55 }, { transform: 'translateX(115%) skewX(-14deg)' }], 860); // prettier-ignore
   },
   passo(ora) {
@@ -533,7 +539,10 @@ const Campo = {
     render({}, true);
     const e = app.querySelector(`.schpart[data-k="${x.k}"]`);
     if (!calm)
-      e?.animate?.([{ boxShadow: 'inset 0 0 0 0.25rem var(--gn)' }, { boxShadow: 'inset 0 0 0 0.25rem transparent' }], 1900);
+      e?.animate?.([{ transform: 'none' }, { transform: 'scale(1.045)' }, { transform: 'none' }], {
+        duration: 420,
+        iterations: 2,
+      });
   },
   disegna(R, dt) {
     const x = (Campo.u == null && R.via.slice(R.e).find(x => !x.f)) || Campo.x || R.via.at(-1);
@@ -668,7 +677,6 @@ const Campo = {
         c: lineare(maglia),
         z: k.ossa,
         tinte: (Campo.tinte[chiave] ||= camTinte(maglia, o.i, mia)),
-        lucido: 0.12,
       });
       // il numero si disegna solo quando la schiena è girata verso chi guarda
       if (Math.sin(k.g) > -0.75)
@@ -679,7 +687,6 @@ const Campo = {
           q: [o.i / 16, (schRgb(maglia).reduce((a, b) => a + b) > 1.7 ? 1856 : 1728) / 2048, 1 / 16, 1 / 16],
           su: 1,
           piatto: 1,
-          lucido: 0.05,
         });
     });
     // la palla rotola di quanto si è spostata
@@ -700,10 +707,11 @@ const Campo = {
       raggio: Math.min(17, d * 0.66),
       centro: [c.x, 0, c.z - 1],
       buio: 0.3,
+      tratto: Math.max(1.2, Campo.tela.height * 0.0042),
       ombre: !Campo.poco,
     });
   },
-  // senza 3D: il campo visto dall'alto, con le pedine
+  // la versione piatta: il campo visto dall'alto, con le pedine
   piatta(m, x, gente, palla, verso) {
     const T = Campo.tela,
       d = Math.min(2, devicePixelRatio || 1),
@@ -724,7 +732,7 @@ const Campo = {
       };
     g.setTransform(q, 0, 0, q, w / 2, h / 2);
     for (let i = 0; i < 10; i++) {
-      g.fillStyle = i % 2 ? '#2f8f4e' : '#37a058';
+      g.fillStyle = i % 2 ? '#2fae5b' : '#3fc46a';
       g.fillRect(-CAMPO_L - 2 + i * ((CAMPO_L * 2 + 4) / 10), -CAMPO_W - 1, (CAMPO_L * 2 + 4) / 10 + 0.02, CAMPO_W * 2 + 2);
     }
     g.lineWidth = 0.12;
@@ -737,7 +745,8 @@ const Campo = {
       riga(l * CAMPO_L, -4.58, -l * 2.75, 9.16);
       riga(l * CAMPO_L, -PORTA_W, l * 1, PORTA_W * 2);
     }
-    g.strokeStyle = '#0006';
+    g.strokeStyle = '#1d1545';
+    g.lineWidth = 0.18;
     for (const { x: px, z: pz, t: sq, i } of gente) {
       const mia = sq ? 1 - x.l : x.l;
       tondo(px * verso, pz * verso, 0.62, i ? m.cc[mia] : camPortieri(m)[mia]);

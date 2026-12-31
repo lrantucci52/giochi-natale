@@ -1,4 +1,4 @@
-// Lo stadio della Schedina: i giocatori con le ossa, il prato, la porta, gli spalti con il pubblico, i cartelloni. Il 3D di base è in js/tv/scena.js.
+// Lo stadio della Schedina: i giocatori con le ossa, il prato, la porta, gli spalti con il pubblico, i cartelloni. Il disegno di base è in js/tv/scena.js.
 // Un'unità sono due metri veri: il campo è 100 × 68, l'area, il dischetto e la porta hanno le misure del regolamento.
 const CAMPO_L = 25, // metà della lunghezza del campo
   CAMPO_W = 17,
@@ -87,7 +87,7 @@ const ST_BUSTO = [
 // taglio: 0 capelli corti, 1 ricci, 2 cresta. fitto: 1 da vicino, meno per l’ombra e per le TV
 const stUomo = (taglio = 0, fitto = 1) => {
   const [maglia, calzoni, pelle, capelli, calze, scarpe, bordi] = [1, -1, -2, -3, -4, -5, -6].map(stTinta),
-    nero = [0.03, 0.03, 0.035, 0],
+    nero = [0.012, 0.0075, 0.06, 0],
     L = [],
     meno = (n, minimo) => Math.max(minimo, Math.round(n * fitto)),
     carne = (anelli, ossa, col, o = {}) =>
@@ -366,20 +366,9 @@ const ST_FILE = 11, // file di posti
 // la gente di un pezzo di spalto, metà per volta: così quando si segna saltano a gruppi e non tutti insieme
 const stGente = (parte, dado) => {
   const f = Forma.nuova(),
-    vestiti = [
-      '#8f95a3',
-      '#3a4458',
-      '#8d2f35',
-      '#274b7a',
-      '#b9a77e',
-      '#4d5a4a',
-      '#1f232c',
-      '#b8862f',
-      '#6d4a7a',
-      '#2f6b62',
-      '#a65a3a',
-      '#4b5f8a',
-    ].map(lineare),
+    vestiti = ['#ffc51f', '#4db8ff', '#ff6a58', '#b48aff', '#fffaf0', '#3fc46a', '#ff8db4', '#ff8a1c', '#5a3fb8', '#2ecbc0'].map(
+      lineare,
+    ),
     pelli = ['#e8b48f', '#c98a62', '#8a5a3c', '#f0c6a4'].map(lineare),
     capelli = ['#20160f', '#4a2e1a', '#a8793e', '#111'].map(x => lineare(x.length === 4 ? '#111111' : x)),
     // un prisma a sei lati che si stringe in alto, e una testa: a quella distanza bastano
@@ -431,12 +420,12 @@ const stGradoni = () => {
   const L = [],
     cemento = (w, h, d, c, x, y, z) => stTrave(x, y, z, w, h, d, c);
   for (let y = 0; y < ST_FILE; y++)
-    L.push(cemento(ST_PEZZO, ST_ALZA + 0.02, ST_FONDO + 0.02, y % 2 ? [0.09, 0.1, 0.12, 0] : [0.11, 0.12, 0.145, 0], 0, (y + 0.5) * ST_ALZA, -(y + 0.5) * ST_FONDO)); // prettier-ignore
+    L.push(cemento(ST_PEZZO, ST_ALZA + 0.02, ST_FONDO + 0.02, y % 2 ? [0.1, 0.05, 0.38, 0] : [0.14, 0.07, 0.48, 0], 0, (y + 0.5) * ST_ALZA, -(y + 0.5) * ST_FONDO)); // prettier-ignore
   const cima = ST_FILE * ST_ALZA,
     dietro = -ST_FILE * ST_FONDO;
   L.push(
-    cemento(ST_PEZZO, 3.4, 0.2, [0.05, 0.056, 0.07, 0], 0, cima + 1.5, dietro - 0.1), // il muro in fondo
-    cemento(ST_PEZZO, 0.22, 5.4, [0.16, 0.17, 0.2, 0], 0, cima + 3.1, dietro + 2.5), // la tettoia
+    cemento(ST_PEZZO, 3.4, 0.2, [0.06, 0.028, 0.24, 0], 0, cima + 1.5, dietro - 0.1), // il muro in fondo
+    cemento(ST_PEZZO, 0.22, 5.4, [1, 0.56, 0.014, 0], 0, cima + 3.1, dietro + 2.5), // la tettoia
   );
   return Forma.insieme(...L);
 };
@@ -492,8 +481,8 @@ const stRighe = () => {
   return Forma.insieme(...L);
 };
 const stPorta = () => {
-  const bianco = [0.92, 0.92, 0.92, 0],
-    corda = [0.6, 0.62, 0.66, 0],
+  const bianco = [1, 1, 1, 0],
+    corda = [0.86, 0.85, 0.95, 0],
     filo = stTrave,
     P = 0.95,
     W2 = PORTA_W * 2,
@@ -520,7 +509,7 @@ const stPorta = () => {
   return [Forma.insieme(...pali), Forma.insieme(...rete)];
 };
 const stPalla = r => {
-  const L = [Forma.palla([0, 0, 0], r, [0.92, 0.92, 0.9, 0], 14)],
+  const L = [Forma.palla([0, 0, 0], r, [1, 1, 1, 0], 14)],
     q = 0.725 * r;
   for (const [x, y, z] of [
     [0, 1, 0],
@@ -530,45 +519,28 @@ const stPalla = r => {
     [-0.724, 0.447, -0.526],
     [0.276, 0.447, -0.851],
   ])
-    for (const v of [1, -1]) L.push(Forma.palla([x * v * q, y * v * q, z * v * q], r * 0.33, [0.02, 0.02, 0.025, 0], 6));
+    for (const v of [1, -1]) L.push(Forma.palla([x * v * q, y * v * q, z * v * q], r * 0.33, [0.012, 0.0075, 0.06, 0], 6));
   return Forma.insieme(...L);
 };
 /* IL FOGLIO: in alto l'erba tagliata a strisce, sotto i cartelloni */
 const ST_SPONSOR = [
-  ['BIRRA TIEPIDA', '#0b5d3b'],
-  ['PARMIGIANA AVANZATA', '#8c1d2f'],
-  ['SCUSE & SCUSE', '#14181f'],
-  ['MATERASSI LUNEDÌ', '#1f4f9c'],
-  ['PIZZA DI IERI', '#b5480f'],
-  ['BANCA DEL SONNO', '#14181f'],
-  ['MUTANDE VOLANTI', '#5a2a82'],
-  ['CARBOIDRATI SPA', '#a67a00'],
+  ['BIRRA TIEPIDA', '#ffc51f'],
+  ['PARMIGIANA AVANZATA', '#ff6a58'],
+  ['SCUSE & SCUSE', '#fffaf0'],
+  ['MATERASSI LUNEDÌ', '#4db8ff'],
+  ['PIZZA DI IERI', '#ff8a1c'],
+  ['BANCA DEL SONNO', '#b48aff'],
+  ['MUTANDE VOLANTI', '#ff8db4'],
+  ['CARBOIDRATI SPA', '#fffaf0'],
 ];
 const stFoglio = () => {
   const c = document.createElement('canvas'),
-    x = c.getContext('2d'),
-    dado = dadoSuo(77);
+    x = c.getContext('2d');
   c.width = c.height = 2048;
   for (let i = 0; i < 20; i++) {
-    x.fillStyle = i % 2 ? '#2b7538' : '#358440';
+    x.fillStyle = i % 2 ? '#2fae5b' : '#3fc46a';
     x.fillRect(i * 102.4, 0, 103, 1536);
   }
-  // fili d'erba, poi le zone consumate davanti alle porte
-  for (let i = 0; i < 60000; i++) {
-    x.fillStyle = ['#1d5f2c30', '#0f4a2028', '#8fd07a20'][i % 3];
-    x.fillRect(dado() * 2048, dado() * 1536, 1 + dado() * 1.6, 1 + dado() * 3.4);
-  }
-  for (const px of [90, 1958])
-    for (const [r, a] of [
-      [150, '#8a7a3a38'],
-      [80, '#8a7a3a40'],
-    ]) {
-      const g = x.createRadialGradient(px, 768, 0, px, 768, r);
-      g.addColorStop(0, a);
-      g.addColorStop(1, '#8a7a3a00');
-      x.fillStyle = g;
-      x.fillRect(px - r, 768 - r, r * 2, r * 2);
-    }
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   ST_SPONSOR.forEach(([t, k], i) => {
@@ -576,13 +548,17 @@ const stFoglio = () => {
       Y = 1552 + Math.floor(i / 4) * 80;
     x.fillStyle = k;
     x.fillRect(X, Y, 512, 72);
-    x.fillStyle = '#fff';
-    x.font = '800 44px Inter, system-ui, sans-serif';
-    x.fillText(t, X + 256, Y + 38, 480);
+    x.fillStyle = '#1d1545';
+    x.fillRect(X, Y, 512, 6);
+    x.fillRect(X, Y + 66, 512, 6);
+    x.fillRect(X, Y, 5, 72);
+    x.fillRect(X + 507, Y, 5, 72);
+    x.font = '36px Insegna, Inter, system-ui, sans-serif';
+    x.fillText(t, X + 256, Y + 38, 476);
   });
   // i numeri di maglia: una riga bianca e una nera
-  x.font = '800 118px Inter, system-ui, sans-serif';
-  for (const [r, k] of ['#ffffff', '#15151a'].entries()) {
+  x.font = '104px Insegna, Inter, system-ui, sans-serif';
+  for (const [r, k] of ['#ffffff', '#1d1545'].entries()) {
     x.fillStyle = k;
     for (let n = 1; n < 12; n++) x.fillText(n, (n - 1) * 128 + 64, 1792 + r * 128, 122);
   }
@@ -624,9 +600,9 @@ const stFermo = (F, lato) => {
     ID = FERMO3,
     girato = g => Mat.giro([0, 1, 0], g),
     metti = (f, r, p, scala, altro) => L.push({ f, m: Mat.da(r, p, scala), c: [1, 1, 1], piatto: 1, ...altro });
-  metti(F.prato, ID, [0, -0.03, 0], [CAMPO_L * 2, 1, CAMPO_W * 2], { c: lineare('#343a44') }); // la pista attorno
+  metti(F.prato, ID, [0, -0.03, 0], [CAMPO_L * 2, 1, CAMPO_W * 2], { c: lineare('#ff8a1c') }); // la pista attorno
   metti(F.prato, ID, [0, 0, 0], [CAMPO_L + 3.4, 1, CAMPO_W + 3.4], { q: [0, 0, 1, 0.75] });
-  metti(F.righe, ID, [0, 0.016, 0], [1, 1, 1], { c: lineare('#eef5ec') });
+  metti(F.righe, ID, [0, 0.016, 0], [1, 1, 1], { c: lineare('#ffffff') });
   for (const l of [-1, 1]) L.push({ f: F.pali, m: Mat.da(girato(l > 0 ? 0 : Math.PI), [l * CAMPO_L, 0, 0]), c: [1, 1, 1] });
   const sponsor = i => ({ q: [(i % 4) * 0.25, (1552 + Math.floor(i / 4) * 80) / 2048, 0.25, 72 / 2048], su: 1 });
   for (let i = 0; i < 10; i++) metti(F.pannello, ID, [(i - 4.5) * 5.3, 0, -CAMPO_W - 2.2], [1, 1, 1], sponsor((i * 3) % 8));
