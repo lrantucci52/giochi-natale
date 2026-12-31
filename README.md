@@ -119,11 +119,11 @@ Persone, punti e partite restano nel browser che fa da TV: ricaricare la pagina 
 telefono ha una copia di persone, punti e squadre (mai segreti): inquadra il codice nuovo e la riporta (`js/tv/riporta.js`).
 Se la TV resta senza rete lo dice e riparte da sola (`js/tv/fuori-rete.js`).
 
-**Senza TV** (in costruzione, nessun tasto ci porta: si apre `t.html?solo`). La partita sta nel telefono di chi comincia, in un riquadro
+**Senza TV** (si sceglie nella prima pagina, `js/tv/pagine.js` e `js/tv/sulla-tv.js`; porta a `t.html?solo`). La partita sta nel telefono di chi comincia, in un riquadro
 invisibile che è la stessa pagina della TV (`js/tv/casa.js`, dove è spiegato tutto). Altri due telefoni ne hanno una copia chiusa a chiave,
 e la chiave ce l'hanno altri ancora: se il primo si spegne la partita passa a uno di loro in una decina di secondi, da dov'era
 (`js/telefono/vice.js`). Servono almeno tre telefoni; in due si aspetta che si riaccenda. Quello che di solito si vede sulla TV arriva
-sui telefoni con `tavola(R)` di ogni gioco (`js/tv/tavola.js`): per ora ce l'hanno Trivia e Questo o quello.
+sui telefoni leggendo la pagina (`js/tv/tavola.js`); chi ha bisogno di altro scrive `tavola(R, id)` nel suo gioco. Lo stile è in `css/35-senza-tv.css`.
 
 ## Prove
 
@@ -151,7 +151,7 @@ node tests/telecomando.js                    la TV con le sole frecce, OK e «In
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
 node tests/ruota.js                          la ruota
 node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna
-node tests/sulla-tv.js                       «Mettilo sulla TV» per chi apre l’indirizzo dal telefono
+node tests/sulla-tv.js                       la prima pagina dal telefono e dalla TV: con la TV, senza, «Mettilo sulla TV»
 node tests/libretto.js                       il regolamento sul telefono: si apre, si torna al gioco, la frase a metà resta
 node tests/scaletta.js                       i giochi scelti, «A caso» e fatto o può ricapitare
 node tests/squadre.js                        «Solo i capitani»: chi risponde, chi lo sostituisce, i punti
@@ -209,7 +209,7 @@ node tests/velocita.js                       tempi di apertura e di disegno su c
 node tests/collegamento.js                    rete cambiata senza avviso, TV ricaricata, comandi persi
 node tests/riporta.js · fuori-rete.js        la serata su un altro schermo; la TV senza rete
 node tests/senza-tv.js                       la serata senza TV: partita intera, telefono spento, ricaricato, nascosto, senza rete, segreti delle copie
-                                             (PARTI=partita,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili); senza-tv-safari.js con il motore di Safari
+                                             (PARTI=partita,correggi,ricarica,chiuso,dorme,rete,segreti,nascosto,due,profili); senza-tv-safari.js con il motore di Safari
 node tests/tempesta.js 30 14                 serata lunga: 30 telefoni, 14 minuti (memoria, voti persi)
 node tests/foto.js 1366 768 light 12         foto di tutte le schermate in tests/out
 node tests/telefono.js                       foto delle schermate del telefono in tests/out/telefono

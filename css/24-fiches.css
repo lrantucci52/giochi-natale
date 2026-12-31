@@ -343,11 +343,6 @@
   font-size: 22px;
   line-height: 1.1;
 }
-.pokcarte {
-  flex: 1;
-  display: flex;
-  gap: 5px;
-}
 .pokcom .cartina {
   flex: 0 1 44px;
 }

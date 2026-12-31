@@ -1186,9 +1186,6 @@ dialog .carta {
   display: grid;
   place-items: center;
 }
-.sw-r {
-  gap: 0.7rem;
-}
 .serve {
   display: block;
   margin-top: 0.6rem;
@@ -2084,7 +2081,6 @@ dialog .carta {
   text-align: left;
 }
 .nomset.solo,
-.lupr,
 .due.pari:has(> :only-child) {
   width: min(100%, 44rem);
 }
