@@ -33,10 +33,10 @@
   grid-area: 1 / 2;
   justify-self: end;
   width: auto;
-  height: 17rem;
-  height: min(17rem, 32vh);
+  height: 13rem;
+  height: min(13rem, 26vh);
   max-width: none;
-  margin: -8.6rem -1.2rem -0.6rem -9rem; /* sta in piedi sul cartello */
+  margin: -10.6rem -1.4rem 0.7rem -9rem; /* sta in piedi sul bordo del cartello e lascia libero il titolo */
 }
 .copertina > img + h2 {
   grid-area: 1 / 1;
@@ -49,7 +49,7 @@
   line-height: 1.3;
 }
 .prima .copertina h2 {
-  font-size: clamp(22px, 2.05rem, 100px);
+  font-size: clamp(22px, 1.95rem, 100px);
 }
 .prima h2 {
   font-size: clamp(22px, 2rem, 90px);

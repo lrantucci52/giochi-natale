@@ -274,7 +274,7 @@ G.bomba = {
   sub: 'Passala prima del botto',
   cerca: 'parole categoria cuscino lettere sillabe passa la bomba',
   ic: 'bomb',
-  c: '#ff453a',
+  c: '#ff6a58',
   tv: 'Di’ una cosa giusta e passa la bomba.',
   ok: {
     scelte: {

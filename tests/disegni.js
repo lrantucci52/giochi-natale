@@ -267,7 +267,19 @@ const icona = () => {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><clipPath id="q"><rect width="180" height="180" rx="40"/></clipPath></defs><g clip-path="url(#q)"><path fill="${A}" d="M0 0h180v180H0z"/>${raggi}${mezzo('oca', ...ICONA)}</g></svg>`;
 };
 const ICONA = [80, 236, 0.46, '#fffaf0'];
-const una = k => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420">${D[k]()}</svg>`;
+// il dorso delle carte da gioco: l'oca a due teste, come le figure, così non c'è un verso; f francesi, n napoletane, p piacentine
+const dorso = (h, c, chiaro, tinta) => {
+  const rombi = Array.from({ length: 60 }, (_, i) => [(i % 6) * 28, ((i / 6) | 0) * 34]).filter(([, y]) => y < h + 34).map(([x, y]) => `M${x} ${y - 17}l14 17l-14 17l-14 -17z`).join('');
+  const testa = `<g clip-path="url(#m)">${m(h < 200 ? 66 : 65, 42 + 447 * (h < 200 ? 0.31 : 0.36), h < 200 ? 0.31 : 0.36, 0, `<g style="--s:${tinta}">${P.busto(P.NOMI.indexOf('oca'))}</g>`)}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 ${h}"><defs><clipPath id="d"><rect x="8" y="8" width="124" height="${h - 16}" rx="9"/></clipPath><clipPath id="m"><rect x="28" y="34" width="84" height="${h / 2 - 34}"/></clipPath></defs><path fill="${N}" d="M0 0h140v${h}H0z"/><g clip-path="url(#d)"><path fill="${c}" d="M0 0h140v${h}H0z"/><path d="${rombi}" fill="${chiaro}"/></g><rect x="8" y="8" width="124" height="${h - 16}" rx="9" fill="none" stroke="${I}" stroke-width="4"/><rect x="28" y="34" width="84" height="${h - 68}" rx="12" fill="${G}"/>${testa}<g transform="rotate(180 70 ${h / 2})">${testa}</g><path d="M28 ${h / 2}H112" stroke="${I}" stroke-width="4"/><rect x="28" y="34" width="84" height="${h - 68}" rx="12" fill="none" stroke="${I}" stroke-width="4"/></svg>`;
+};
+const DORSI = { f: [196, B, '#4a93ff', R], n: [231.5, R, '#ff7a6c', B], p: [253.8, V, '#48c97d', R] };
+// chi esce dal foglio di lato: da dove a dove arriva; il foglio si allarga e i piedi restano in fondo
+const LARGO = { blackjack: [0, 587], briscola: [0, 595], burraco: [-50, 584], cavalli: [0, 564], cinque: [0, 584], completa: [0, 583], dadi: [0, 601], dama: [0, 568], disegna: [0, 566], forza4: [0, 584], frecce: [0, 580], gruppo: [-13, 582], impostore: [-37, 596], intesa: [-33, 590], libero: [-16, 597], meme: [0, 588], navale: [-28, 607], nomi: [0, 599], numero: [0, 572], oca: [0, 570], probabile: [-6, 569], roulette: [0, 584], ruota: [0, 593], santa: [0, 568], sapientoni: [0, 569], scopone: [-28, 592], sintonia: [0, 575], soldi: [0, 565], tombola: [0, 606], tressette: [0, 591], tris: [0, 593], trivia: [0, 585] };
+const una = k => {
+  const [a, b] = LARGO[k] || [0, 560], h = (b - a) * 0.75;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${a} ${f1(420 - h)} ${b - a} ${f1(h)}">${D[k]()}</svg>`;
+};
 const quali = process.argv[2] === 'foglio' || !process.argv[2] ? Object.keys(D) : process.argv[2] === 'oggetti' ? [] : process.argv[2].split(',');
 if (process.argv[2] === 'foglio' || !process.argv[2]) RE.forEach((f, i) => fs.writeFileSync(path.join(QUI, `reazioni/${i}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200">${f()}</svg>`));
 if (!process.argv[2]) fs.writeFileSync(path.join(QUI, 'icone/icona.svg'), icona());
@@ -276,6 +288,8 @@ if (process.argv[2] === 'foglio') {
   fs.mkdirSync(path.join(__dirname, 'out'), { recursive: true });
   fs.writeFileSync(path.join(__dirname, 'out/disegni.html'), `<body style="margin:0;background:#ff9d5c;font:14px sans-serif">${quali.map(k => `<div style="display:inline-block;width:236px"><img src="../../figure/${k}.svg" width="236" height="177" style="background:#0000000d;display:block">${k}</div>`).join('')}`);
 }
+if (!process.argv[2] || process.argv[2] === 'oggetti')
+  for (const [k, v] of Object.entries(DORSI)) fs.writeFileSync(path.join(QUI, `carte/${k}-dietro.svg`), dorso(...v));
 if (!process.argv[2] || process.argv[2] === 'oggetti')
   for (const [k, v] of Object.entries(O)) {
     const [w, h, d] = Array.isArray(v) ? v : [224, 224, v];

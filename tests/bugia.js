@@ -23,7 +23,12 @@ const T = (n, c, x = '') => {
     return false;
   };
   const foto = async (f, n) => {
-    await f.evaluate(() => (document.querySelector('.lampo')?.remove(), document.getAnimations().forEach(a => a.finish?.())));
+    await f.evaluate(
+      () => (
+        document.querySelector('.lampo')?.remove(),
+        document.getAnimations().forEach(a => a.effect?.getTiming().iterations !== Infinity && a.finish())
+      ),
+    );
     await f.screenshot({ path: `${OUT}${n}.png` });
   };
   const m = await J(() => [0, 1, 2].map(v => [4, 5, 10].map(n => bugMazzo(v, n).length)).join('|'));
@@ -663,6 +668,9 @@ const T = (n, c, x = '') => {
         ]
           .filter(x => {
             const r = x.getBoundingClientRect();
+            // chi è seduto sta sul bordo del tavolo: basta che si veda tutto
+            if (x.matches('.piedi'))
+              return r.left < 0 || r.right > innerWidth || r.top < 0 || (innerWidth > 1000 && r.bottom > innerHeight);
             return r.left < t.left - 1 || r.right > t.right + 1 || r.top < t.top - 1 || r.bottom > t.bottom + 1;
           })
           .map(x => x.className + ' ' + x.innerText);

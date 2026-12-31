@@ -84,8 +84,8 @@
   dominant-baseline: central;
 }
 .qago path {
-  fill: #ff453a;
-  stroke: #ff453a;
+  fill: #ff6a58;
+  stroke: #ff6a58;
   stroke-width: 1;
   stroke-linejoin: round;
 }
@@ -95,7 +95,7 @@
   stroke-width: 3;
 }
 .qperno2 {
-  fill: #ff453a;
+  fill: #ff6a58;
 }
 @keyframes qapre {
   from {

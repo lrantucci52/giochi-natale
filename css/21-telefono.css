@@ -558,14 +558,11 @@ main.c > .reaz:last-child {
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 26%,
-    #ffffff,
-    #fbf1dc 46%,
-    #d9c39a 88%,
-    #c3a877
-  );
-  box-shadow: 0 6px 14px #0000004d;
+  background: #fffaf0;
+  box-shadow:
+    inset -5px -5px 0 #f0dfb6,
+    0 0 0 3px var(--ink),
+    0 6px 0 var(--ink);
   color: #17130d;
   font-family: var(--titoli);
   font-size: 44px;
@@ -585,7 +582,7 @@ main.c > .reaz:last-child {
   gap: 3px;
   padding: 9px 9px 14px;
   border-radius: 12px;
-  background: linear-gradient(#fffaf0, #f3e7d0);
+  background: #fffaf0;
   box-shadow:
     0 0 0 3px var(--ink),
     0 7px 0 var(--ink);
@@ -610,18 +607,18 @@ main.c > .reaz:last-child {
 .cartella .ora {
   background: radial-gradient(
       circle at 50% 46%,
-      #d6373d 0 52%,
-      #9c1f25 54% 62%,
+      #ff6a58 0 50%,
+      #1d1545 52% 62%,
       #0000 64%
     )
     #fff;
-  color: #fff;
+  color: #1d1545;
 }
 .cartella .ora {
   background: radial-gradient(
       circle at 50% 46%,
-      #ffc62e 0 52%,
-      #b97d06 54% 62%,
+      #ffc51f 0 50%,
+      #1d1545 52% 62%,
       #0000 64%
     )
     #fff;
@@ -655,7 +652,7 @@ main.c > .reaz:last-child {
 .porto .su {
   z-index: 3;
   cursor: grabbing;
-  filter: drop-shadow(0 8px 10px #0007);
+  filter: drop-shadow(0 8px 0 #1d154566);
 }
 .porto .su svg {
   scale: 1.06;
@@ -668,8 +665,8 @@ main.c > .reaz:last-child {
   box-shadow: inset 0 0 0 2px #fff;
 }
 .posa.no {
-  background: #ff3b3066;
-  box-shadow: inset 0 0 0 2px #ff3b30;
+  background: #ff4b3e66;
+  box-shadow: inset 0 0 0 2px #ff4b3e;
 }
 /* bomba */
 .calda .grande {
@@ -788,24 +785,20 @@ main .parola.insegna {
   z-index: 4;
   box-shadow:
     0 0 0 1px var(--sep),
-    0 12px 60px #000c;
+    0 8px 0 var(--ink);
   animation: su 0.18s;
 }
 .leggi {
   background: var(--card);
-  border-left: 5px solid #6c78ff;
-  border-radius: 6px 16px 16px 6px;
+  border-radius: 16px;
   padding: 13px 16px;
-  font-family: Georgia, "Times New Roman", serif;
   font-size: 20px;
   line-height: 1.32;
 }
 .leggi small {
   display: block;
-  font:
-    600 13px/1.4 system-ui,
-    -apple-system,
-    sans-serif;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--mu);
   margin-bottom: 3px;
 }
@@ -953,10 +946,7 @@ main .parola.insegna {
   border-radius: 50%;
   background: var(--fill);
   color: var(--tx);
-  font:
-    italic 700 1em Georgia,
-    "Times New Roman",
-    serif;
+  font-weight: 800;
 }
 /* Trivia: quattro risposte colorate */
 h1.dom {
@@ -1179,7 +1169,7 @@ main.dis {
   box-shadow: inset 0 0 0 1.5px #ffffff73;
 }
 .frase .qui {
-  background: #ffd60a55;
+  background: #ffc51f55;
 }
 .mano {
   display: grid;
@@ -1234,7 +1224,9 @@ main.dis {
   position: fixed;
   z-index: 5;
   opacity: 1 !important;
-  box-shadow: 0 10px 30px #0009;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 10px 0 #1d154566;
   pointer-events: none;
 }
 .cambiatutte {
@@ -1337,7 +1329,9 @@ body:has(#mis.giu:not([hidden])) main {
   text-align: center;
   overflow-wrap: anywhere;
   touch-action: manipulation;
-  box-shadow: 0 0 0 2px var(--ink), 0 4px 0 var(--ink);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 var(--ink);
 }
 .faccia[hidden] {
   display: none;
@@ -1354,7 +1348,9 @@ body:has(#mis.giu:not([hidden])) main {
   opacity: 0.3;
 }
 .faccia.scelta {
-  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--ink);
   background: var(--pri);
   color: var(--ink);
 }

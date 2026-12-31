@@ -118,14 +118,15 @@ main.mia {
   width: 30px;
 }
 .modi.fitti {
-  gap: 6px;
+  gap: 5px;
+  padding-block: 14px;
 }
 .fitti button {
   gap: 2px;
   padding: 4px;
 }
 .fitti .cartina {
-  width: 23px;
+  width: 21px;
 }
 .avvisom.duer {
   min-height: 42px;

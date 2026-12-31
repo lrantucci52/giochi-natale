@@ -3,7 +3,9 @@
   position: fixed;
   z-index: 0;
   right: 0;
-  bottom: 0.7rem;
+  bottom: calc(
+    0.7rem + var(--giu, 0rem)
+  ); /* --giu: in fondo c’è scritto qualcosa (in prova, o «Altro gioco a caso») */
   left: 0;
   pointer-events: none;
 }
@@ -21,7 +23,7 @@
 .conplatea main {
   position: relative;
   z-index: 1;
-  padding-bottom: calc(var(--pf) * 1.62 + 2.6rem);
+  padding-bottom: calc(var(--pf) * 1.62 + 2.6rem + var(--giu, 0rem));
 }
 #platea .fatto .nastro {
   background: #1fae5a;

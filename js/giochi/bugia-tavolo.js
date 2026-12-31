@@ -170,8 +170,14 @@ const bugNome = (R, i, q, tocca, poco) => {
   return inSedia(R, R.po.length, i, q, {
     tocca,
     k: `${vivo ? '' : 'bugfuori'} ${poco ? 'bugpoco' : ''}`,
-    dopo: (c ? `<i class="pallino" style="--h:${c}"></i>` : '') + (vivo ? `<i class="bugvita">${bugVita(R, i)}</i>` : '<small>Fuori</small>'),
-    o: !vivo ? { posa: 'triste', guarda: undefined } : R.p === 'colpo' && tocca ? { posa: 'paura', bocca: 'urla' } : { posa: tocca ? 'indica' : 'fermo' },
+    dopo:
+      (c ? `<i class="pallino" style="--h:${c}"></i>` : '') +
+      (vivo ? `<i class="bugvita">${bugVita(R, i)}</i>` : '<small>Fuori</small>'),
+    o: !vivo
+      ? { posa: 'triste', guarda: undefined }
+      : R.p === 'colpo' && tocca
+        ? { posa: 'paura', bocca: 'urla' }
+        : { posa: tocca ? 'indica' : 'fermo' },
   });
 };
 // alla fine: chi è rimasto in piedi
@@ -223,7 +229,7 @@ const bugPenaPezzo = (R, t, cx, cy) => {
           : x.b == null || (R.p === 'pena' && x.k !== x.b)
             ? av(R.po[x.k])
             : Bugia.cuori(R.vite[x.b], R.re.pe, R.p === 'colpo', R.re.meno)
-      }<b>${chi}</b><small>${cosa}</small></div>`;
+      }<b style="--n:${largaParola(chi)}">${chi}</b><small>${cosa}</small></div>`;
     };
   return {
     id: 'pena',

@@ -57,6 +57,7 @@ const Platea = (() => {
       if (ora !== quando || (presa === MISURE.length && Date.now() > riprova)) presa = 0;
       quando = ora;
       document.body.classList.add('conplatea');
+      document.body.style.setProperty('--giu', sottoView() ? '3.2rem' : '0rem');
       const largo = Math.min(MISURE[0][0], 82 / (n * 1.25));
       const alta = () => {
         Spazi.metti();

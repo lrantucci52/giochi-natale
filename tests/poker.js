@@ -23,7 +23,12 @@ const T = (n, c, x = '') => {
     return false;
   };
   const foto = async (f, n) => {
-    await f.evaluate(() => (document.querySelector('.lampo')?.remove(), document.getAnimations().forEach(a => a.finish?.())));
+    await f.evaluate(
+      () => (
+        document.querySelector('.lampo')?.remove(),
+        document.getAnimations().forEach(a => a.effect?.getTiming().iterations !== Infinity && a.finish())
+      ),
+    );
     await f.screenshot({ path: `${OUT}${n}.png` });
   };
   await J(() => {

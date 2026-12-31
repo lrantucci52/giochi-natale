@@ -66,12 +66,10 @@
   font-size: 0.8em;
 }
 .bugdice.no span {
-  background: #ff453a;
-  color: #fff;
+  background: #ff6a58;
 }
 .bugdice.si span {
-  background: #30d158;
-  color: #04250f;
+  background: #3fc46a;
 }
 .bugdice.no span,
 .bugdice.si span {
@@ -86,18 +84,18 @@
 }
 .buggiusta .davanti {
   box-shadow:
-    0 0 0 0.25rem #30d158,
-    0 0.5rem 1.6rem #0008;
+    0 0 0 0.26rem #3fc46a,
+    0 0 0 0.42rem #1d1545;
 }
 .bugfalsa .davanti {
   box-shadow:
-    0 0 0 0.25rem #ff453a,
-    0 0.5rem 1.6rem #0008;
+    0 0 0 0.26rem #ff6a58,
+    0 0 0 0.42rem #1d1545;
 }
 .bugspeciale .davanti {
   box-shadow:
-    0 0 0 0.25rem #ffd60a,
-    0 0 3rem 0.4rem #ffb02e;
+    0 0 0 0.26rem #ffc51f,
+    0 0 0 0.42rem #1d1545;
 }
 /* quello che resta a ognuno */
 .tamburo {
@@ -128,10 +126,10 @@
   fill: var(--vuoto, #ffffff45);
 }
 .bugcuori .si {
-  fill: #ff453a;
+  fill: #ff6a58;
 }
 .bugcuori .persa {
-  fill: #ff453a;
+  fill: #ff6a58;
   animation: bugpersa 0.9s 0.3s ease-in forwards;
 }
 @keyframes bugpersa {
@@ -199,8 +197,8 @@
   width: var(--l);
   height: var(--l);
   box-shadow:
-    0 0 0 0.35rem #ffd60a,
-    0 0 4rem #ffb02e80;
+    0 0 0 0.35rem #ffc51f,
+    0 0 0 0.55rem #1d1545;
 }
 .bugpoco .chi .av {
   width: 28px;
@@ -239,7 +237,6 @@
 }
 .bugpena .tamburo {
   width: var(--l);
-  filter: drop-shadow(0 0.5rem 1.2rem #000a);
 }
 .bugpena .bugcuori {
   font-size: var(--v);
@@ -251,6 +248,7 @@
 }
 .bugpena b {
   max-width: 100%;
+  font-size: min(1em, calc(9em / var(--n)));
   overflow-wrap: anywhere;
   margin-top: 0.3rem;
 }
@@ -284,7 +282,7 @@
   border: 0.2rem solid transparent;
 }
 .bugscelte [aria-pressed="true"] {
-  border-color: #ffd60a;
+  border-color: #ffc51f;
   transform: translateY(-0.5rem);
 }
 
@@ -302,7 +300,10 @@
 }
 .bugcuori.cubi .si,
 .bugcuori.cubi .persa {
-  fill: #e8b04b;
+  fill: #fffaf0;
+  stroke: #1d1545;
+  stroke-width: 2.5;
+  overflow: visible;
 }
 .bugmano > div {
   position: absolute;
@@ -318,7 +319,6 @@
 .bugmano span {
   width: var(--d);
   border-radius: 22%;
-  filter: drop-shadow(0 0.15rem 0.25rem #0008);
 }
 .bugmano .bugbicch {
   position: absolute;
@@ -357,14 +357,14 @@
   opacity: 0.38;
 }
 .bugmano .si {
-  box-shadow: 0 0 0 calc(var(--d) * 0.09) #ffd60a;
+  box-shadow: 0 0 0 calc(var(--d) * 0.09) #ffc51f;
 }
 .bugmano.conta .si {
   animation: bugconta 0.42s var(--q) cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
 }
 @keyframes bugconta {
   from {
-    box-shadow: 0 0 0 0 #ffd60a00;
+    box-shadow: 0 0 0 0 #ffc51f00;
   }
   40% {
     transform: scale(1.3);
@@ -397,19 +397,16 @@
   animation: bugarriva 0.4s var(--q) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
 }
 .bugdici.si span {
-  border-color: #b8ffc9;
-  box-shadow:
-    0 0 0.6em #30d158,
-    inset 0 0 0.45em #30d1588c;
+  border-color: #1d1545;
+  background: #3fc46a;
 }
-.bugdici.si b {
-  text-shadow: 0 0 0.45em #30d158;
+.bugdici.si :is(b, small),
+.bugdici.no :is(b, small) {
+  color: #1d1545;
 }
 .bugdici.no span {
-  border-color: #ffb3ad;
-  box-shadow:
-    0 0 0.6em #ff453a,
-    inset 0 0 0.45em #ff453a8c;
+  border-color: #1d1545;
+  background: #ff6a58;
 }
 .bugtv {
   justify-items: start;
@@ -440,7 +437,7 @@
 }
 .bugfacce [aria-pressed="true"] {
   opacity: 1;
-  box-shadow: 0 0 0 0.2rem #ffd60a;
+  box-shadow: 0 0 0 0.2rem #ffc51f;
 }
 
 /* telefono */
@@ -472,10 +469,10 @@
   gap: 3px;
   max-width: 48%;
   padding: 8px 14px 9px;
-  border: 1.5px solid #ffc9a3;
+  border: 3px solid var(--pri);
   border-radius: 12px;
-  background: #1a0508b3;
-  box-shadow: 0 0 10px #ff6a3d99;
+  background: #1d1545;
+  color: #fff;
 }
 .bugdetto small {
   max-width: 100%;
@@ -548,7 +545,7 @@
 .bugtav {
   min-height: 92px;
   justify-content: space-between;
-  background: radial-gradient(ellipse at 50% 40%, #7a2430, #3b1017);
+  --feltro: #3a2f8f;
 }
 .bugtav .s {
   flex: 1;
@@ -558,10 +555,10 @@
   justify-items: center;
   gap: 3px;
   padding: 8px 12px 9px;
-  border: 1.5px solid #ffc9a3;
+  border: 3px solid var(--pri);
   border-radius: 12px;
-  background: #1a0508b3;
-  box-shadow: 0 0 10px #ff6a3d99;
+  background: #1d1545;
+  color: #fff;
 }
 .bugsegna small,
 .bugresta small {
@@ -600,7 +597,7 @@
 }
 .bugrischia .bugcuori .si,
 .bugrischia .bugcuori .persa {
-  fill: #ff453a;
+  fill: #ff6a58;
 }
 .bugmira {
   display: grid;

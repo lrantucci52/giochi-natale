@@ -14,7 +14,7 @@
   --acf: #d92d2a;
   --glass: #4c2360d9;
   --gb: #ffffff1f;
-  --yw: #ffd60a;
+  --yw: #ffc51f;
 }
 .rulsala.rulrossa {
   --bg: #a3131f;
@@ -74,7 +74,7 @@
   font-size: max(34px, 4.2rem);
   line-height: 1;
   letter-spacing: -0.03em;
-  color: #ffd60a;
+  color: #ffc51f;
 }
 .ruldx #clock {
   font-size: max(20px, 1.8rem);

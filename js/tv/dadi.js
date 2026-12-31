@@ -117,7 +117,8 @@ const Dadi = {
         { f: Dadi.f.piano, m: Mat.da([1, 0, 0, 0, 1, 0, 0, 0, 1], [0, 0, 0]), t: 2 },
       ],
       occhio: [0, lontano * 0.82, lontano * 0.57],
-      mira: [0, 0.3, 0.05],
+      mira: [0, 0.3, -0.35],
+      tratto: Dadi.tela.height * 0.012,
       buio: 0.4,
     });
   },

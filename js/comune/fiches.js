@@ -3,23 +3,23 @@ const Fiches = {
   TAGLI: [1000, 500, 100, 50, 10, 5, 1],
   LARGO: 3.2, // un mucchietto (tre colonne) quante volte è più largo di una fiche
   TINTE: {
-    1: ['#8d93a1', '#666c7a'],
-    5: ['#d8342f', '#a01c20'],
-    10: ['#2f6fd0', '#1c4690'],
-    50: ['#23975a', '#12633a'],
-    100: ['#2c2e36', '#0f1014'],
-    500: ['#7b43c9', '#502491'],
-    1000: ['#f2b51d', '#b97f00'],
+    1: ['#fffaf0', '#c9bfe6'],
+    5: ['#ff6a58', '#c92f22'],
+    10: ['#4db8ff', '#1c7fd0'],
+    50: ['#3fc46a', '#1c8a45'],
+    100: ['#3a2f8f', '#1d1545'],
+    500: ['#b48aff', '#7a4fd6'],
+    1000: ['#ffc51f', '#e39a00'],
   },
-  // una fiche vista dall'alto; sotto si vede un filo del bordo, così impilate fanno spessore
+  // una fiche vista dall'alto, col contorno; sotto si vede un filo del bordo, così impilate fanno spessore
   svg(v) {
     const [a, b] = Fiches.TINTE[v],
       t = `${v}`,
       tacche = Array.from(
         { length: 6 },
-        (_, i) => `<path d="M-9.5-48.5A49.5 49.5 0 0 1 9.5-48.5L7-35A36 36 0 0 0-7-35Z" transform="rotate(${i * 60})"/>`,
+        (_, i) => `<path d="M-9-45A46 46 0 0 1 9-45L6.500-31A32 32 0 0 0-6.500-31Z" transform="rotate(${i * 60})"/>`,
       ).join('');
-    return `<svg class="fiche" viewBox="-51 -51 102 109" aria-hidden="true"><circle cy="6" r="49.5" fill="${b}"/><g fill="#ffffffb0" transform="translate(0 6)">${tacche}</g><circle r="49.5" fill="${a}"/><g fill="#fff">${tacche}</g><circle r="35" fill="${b}" fill-opacity=".45"/><circle r="31.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3.6" stroke-opacity=".85"/><circle r="28" fill="${a}"/><text y="${t.length > 3 ? 7.5 : t.length > 2 ? 8.5 : 10}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" letter-spacing="-.04em" font-size="${[0, 30, 28, 24, 20][t.length]}" fill="${v === 1000 ? '#3a2600' : '#fff'}">${t}</text></svg>`;
+    return `<svg class="fiche" viewBox="-51 -51 102 109" aria-hidden="true"><circle cy="7" r="47" fill="${b}" stroke="#1d1545" stroke-width="6"/><circle r="47" fill="${a}" stroke="#1d1545" stroke-width="6"/><g fill="${v === 1 ? '#4db8ff' : '#fffaf0'}">${tacche}</g><circle r="30" fill="${v === 1 ? '#fffaf0' : b}" stroke="#1d1545" stroke-width="4"/><text y="${[0, 13, 11.5, 9.5, 7.5][t.length]}" text-anchor="middle" style="font-family:var(--insegna)" letter-spacing="-.03em" font-size="${[0, 38, 32, 25, 20][t.length]}" fill="${v === 1 || v === 1000 ? '#1d1545' : '#fff'}">${t}</text></svg>`;
   },
   // quante fiches per arrivare alla cifra, dalla più grande
   conta(n) {

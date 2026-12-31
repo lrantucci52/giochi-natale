@@ -161,7 +161,13 @@ const primaView = R => {
       ? `<div class="qrpoco">${qr()}<p><b>${senzaTel ? 'Serve almeno un telefono' : 'Collegate i telefoni'}</b><br><span class="mu">${senzaTel ? `${perche(R)}. Ne basta uno, ve lo passate. ` : ''}Inquadrate il codice. ${codice()}</span></p></div>`
       : ''
   }${
-    senzaTel ? '' : btn('avvia', o.teams ? 'Avanti: le squadre' : o.prep ? o.prepT?.() || 'Avanti' : ico('play') + 'Avvia partita', 'pri grande')
+    senzaTel
+      ? ''
+      : btn(
+          'avvia',
+          o.teams ? 'Avanti: le squadre' : o.prep ? o.prepT?.() || 'Avanti' : ico('play') + 'Avvia partita',
+          'pri grande',
+        )
   }</div></div>`;
 };
 

@@ -206,8 +206,8 @@
 }
 .titoli .giusta {
   box-shadow:
-    0 0 0 0.35rem #e0262c,
-    0 1.4rem 2.6rem #00000059;
+    0 0 0 0.35rem #ff4b3e,
+    0 0 0 0.55rem var(--ink);
 }
 .titoli.ris > div {
   gap: 0.5rem;

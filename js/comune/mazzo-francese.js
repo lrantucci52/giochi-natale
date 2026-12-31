@@ -124,6 +124,6 @@ const Francese = {
             : Francese.POSTI[n].map(([x, y]) => segno(x, y, 0.37, y > 98)).join('');
     return `<svg class="frac" viewBox="0 0 140 196" role="img" aria-label="${Francese.nome(c)}"><rect width="140" height="196" fill="#fffefb"/><g fill="${t}" font-family="Inter,system-ui,sans-serif" font-weight="750">${angolo}<g transform="rotate(180 70 98)">${angolo}</g>${mezzo}</g></svg>`;
   },
-  dietro: '<img src="carte/f-dietro.webp" alt="" draggable="false">',
+  dietro: '<img src="carte/f-dietro.svg" alt="" draggable="false">',
 };
 Mazzo.altri.f = Francese;

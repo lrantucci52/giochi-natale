@@ -259,7 +259,7 @@
   text-align: right;
 }
 .conto.su strong {
-  color: #ffd60a;
+  color: #ffc51f;
 }
 
 /* a destra: chi tocca, la briscola, i punti */
@@ -303,17 +303,17 @@
   flex: 1 1 100%;
 }
 .attorno + .tavlato .tavturno p b {
-  font-size: 2.6rem;
+  font-size: min(2.6rem, calc(26rem / var(--n)));
 }
 .attorno + .tavlato .tavturno.breve .lungo {
-  font-size: 1.7rem;
+  font-size: min(1.7rem, calc(11rem / var(--n)));
 }
 /* sotto ci deve stare il codice per collegare un telefono */
 .attorno + .tavlato .tavturno.breve {
   flex-wrap: nowrap;
 }
 .tavturno.breve .fg {
-  --fw: 5rem;
+  --fw: 4.4rem;
 }
 .attorno + .tavlato .tavturno.breve p {
   flex: 1;
@@ -530,6 +530,10 @@
   }
   .tavlato {
     contain: none;
+  }
+  /* in piedi il bordo dello schermo è vicino: i nomi di lato si accorciano */
+  .lat .piedi .nastro {
+    max-width: 7.4rem;
   }
   .siedono.cop {
     grid-template-columns: minmax(0, 1fr);

@@ -367,11 +367,7 @@ G.oca = {
     else if (R.ord)
       lato = `${mid(`Chi comincia? ${S.oca.o === 'basso' ? 'Il numero più basso' : 'Il numero più alto'}`, 'mu')}<div class="ocaturno">${T(R.t) ? av(R.chi) : av(R.t)}<p>${ocaChi(R)}</p></div>${R.s === 'tira' ? row(btn('ocaL', ico('dices') + 'Tira i dadi', 'pri grande'), btn('ocaU', 'Tira per tutti')) : '<p class="big ocaris">&nbsp;</p>'}${ocaOrdLista(R)}`;
     else if (R.s === 'fine')
-      lato = `${mid('Ha vinto', 'mu')}<p class="big vince" style="--n:${Math.max(
-        ...N(R.t)
-          .split(/\s+/)
-          .map(x => x.length),
-      )}">${N(R.t)}</p>${mid('Dà dieci sorsi, massimo tre a persona')}${ocaCorsa(R)}${again('Altra partita')}`;
+      lato = `${mid('Ha vinto', 'mu')}<p class="big vince" style="--n:${largaParola(N(R.t))}">${N(R.t)}</p>${mid('Dà dieci sorsi, massimo tre a persona')}${ocaCorsa(R)}${again('Altra partita')}`;
     else if (R.s === 'casella') {
       const x = ocaQui(R);
       lato = `${ocaCarta(R)}${

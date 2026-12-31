@@ -212,6 +212,11 @@
   gap: 1rem;
   text-align: center;
 }
+/* sul cartoncino chiaro la scritta è blu notte, senza contorno: si legge da lontano */
+.cartello .big {
+  color: var(--tx);
+  text-shadow: none;
+}
 .cartello .av {
   font-size: 3.1rem;
 }

@@ -26,7 +26,7 @@ css/                   stile, caricato in ordine numerico
   35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
   21 22                solo telefono; 22 le carte in mano
 reazioni/              le faccine da mandare in TV, disegnate da tests/disegni.js
-carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi sono nostri)
+carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi li disegna `tests/disegni.js`)
 tavoliere/             le tavole, i gettoni e i pezzi con la faccia di Forza 4, dama e scacchi e la tavola del Tris, disegnati da tests/disegni-tavoliere.js; -tel è la tavola del telefono, vista più da sopra
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
 figure/                la figura di ogni gioco e la coppa, disegnate da tests/disegni.js coi personaggi del sito (js/comune/personaggi.js)

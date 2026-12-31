@@ -24,7 +24,12 @@ const T = (n, c, x = '') => {
   };
   // senza il lampo «Tocca a te» e con le carte già ferme
   const foto = async (f, n) => {
-    await f.evaluate(() => (document.querySelector('.lampo')?.remove(), document.getAnimations().forEach(a => a.finish?.())));
+    await f.evaluate(
+      () => (
+        document.querySelector('.lampo')?.remove(),
+        document.getAnimations().forEach(a => a.effect?.getTiming().iterations !== Infinity && a.finish())
+      ),
+    );
     await f.screenshot({ path: `${OUT}${n}.png` });
   };
   const m = await J(() => {

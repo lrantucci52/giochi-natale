@@ -45,7 +45,7 @@
 .copre.grande .figura {
   width: min(54vw, 28dvh, 230px);
   transform: none;
-  filter: drop-shadow(0 14px 30px #0008);
+  filter: drop-shadow(0 7px 0 var(--ink));
 }
 .copre:active .figura {
   scale: 0.97;
@@ -97,7 +97,7 @@
   }
 }
 .cartona .davanti {
-  filter: drop-shadow(0 10px 26px #000a);
+  filter: drop-shadow(0 7px 0 var(--ink));
 }
 .squadra {
   color: var(--mu);
@@ -123,8 +123,9 @@
   opacity: 0.75;
 }
 .faccia-w b {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 34px;
+  font-family: var(--insegna);
+  font-weight: 400;
+  font-size: 30px;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }

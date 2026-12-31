@@ -21,7 +21,7 @@ const Mazzo = {
   // il davanti di una carta: solo numeri nostri, mai testo di altri
   faccia: (c, m = 'n') =>
     Mazzo.altri[m]?.faccia(c) || `<img src="${Mazzo.file(c, m)}" alt="${Mazzo.nome(c, m)}" draggable="false">`,
-  dietro: (m = 'n') => Mazzo.altri[m]?.dietro || `<img src="carte/${m}-dietro.webp" alt="" draggable="false">`,
+  dietro: (m = 'n') => Mazzo.altri[m]?.dietro || `<img src="carte/${m}-dietro.svg" alt="" draggable="false">`,
   // il segno di un seme, disegnato: denari, coppe, spade, bastoni
   semino: k =>
     `<svg class="semino" viewBox="0 0 48 48" role="img" aria-label="${Mazzo.SEMI[k]}">${
@@ -35,7 +35,7 @@ const Mazzo = {
   // si scaricano mentre si leggono le regole: quando servono sono già lì
   prendi(m = 'n', n = 40) {
     if (Mazzo['gia' + m] || Mazzo.altri[m]) return;
-    Mazzo['gia' + m] = [`carte/${m}-dietro.webp`, ...Array.from({ length: n }, (_, c) => Mazzo.file(c, m))].map(f => {
+    Mazzo['gia' + m] = [`carte/${m}-dietro.svg`, ...Array.from({ length: n }, (_, c) => Mazzo.file(c, m))].map(f => {
       const i = new Image();
       i.src = f;
       return i;

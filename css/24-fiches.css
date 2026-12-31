@@ -18,7 +18,7 @@
   font-style: normal;
 }
 .colonna i:first-child .fiche {
-  filter: drop-shadow(0 0.25rem 0.3rem #0008);
+  filter: drop-shadow(0 0.2rem 0 #1d154580);
 }
 .fic {
   --fi: clamp(26px, calc(var(--cw) * 0.72), 4.4rem);
@@ -46,7 +46,7 @@
   left: calc(var(--fi) * 0.62);
   transform: translateY(-50%);
   font-size: max(14px, 1.3rem);
-  text-shadow: 0 1px 4px #000a;
+  text-shadow: var(--titS);
 }
 .bjscritta svg {
   position: absolute;
@@ -64,19 +64,18 @@
   color: #000;
   font-size: max(14px, 1.25rem);
   font-weight: 700;
-  box-shadow: 0 0.15rem 0.6rem #0006;
+  box-shadow: 0 0 0 0.16rem var(--ink);
 }
 .bjtot.bene span {
-  background: #ffd60a;
+  background: #ffc51f;
 }
 .bjtot.male span {
-  background: #ff3b30;
-  color: #fff;
+  background: #ff6a58;
 }
 .suoi .davanti {
   box-shadow:
-    0 0 0 0.2rem #ffd60a,
-    0 0.3rem 0.9rem #0007;
+    0 0 0 0.24rem #ffc51f,
+    0 0 0 0.4rem var(--ink);
 }
 .chi.banco {
   padding: 0.5rem 1.1rem;
@@ -144,7 +143,11 @@
   gap: 6px;
   padding: 14px;
   border-radius: var(--r-l);
-  background: radial-gradient(ellipse at 50% 40%, #2b805a, #174f37);
+  background: #1b9a56;
+  box-shadow:
+    inset 0 0 0 3px var(--ink),
+    inset 0 0 0 8px #d9843b,
+    inset 0 0 0 10px var(--ink);
   color: #fff;
 }
 .panno1:not(.bancom) {
@@ -292,7 +295,7 @@
 .pokchi i {
   font-style: normal;
   font-weight: 700;
-  color: #ffd60a;
+  color: #ffc51f;
 }
 .tocca .pokchi i {
   color: #7a5200;
@@ -310,8 +313,8 @@
   font-size: max(13px, 1.05rem);
   font-weight: 800;
   box-shadow:
-    inset 0 0 0 0.14rem #d8cfb4,
-    0 0.2rem 0.5rem #0008;
+    0 0 0 0.16rem var(--ink),
+    0 0.3rem 0 var(--ink);
 }
 .pokfic {
   --fi: clamp(20px, calc(var(--cw) * 0.42), 2.6rem);

@@ -339,9 +339,9 @@ input[type="checkbox"]:not(.sw):checked {
 .mare .ora {
   background: radial-gradient(
     circle,
-    #ff3b30 14%,
+    #ff4b3e 14%,
     #fff0 17% 36%,
-    #ff3b30 38% 46%,
+    #ff4b3e 38% 46%,
     #fff0 49%
   );
 }
@@ -439,7 +439,7 @@ input[type="checkbox"]:not(.sw):checked {
   width: 100%;
   height: 100%;
   fill: none;
-  stroke: var(--s0, #ff453a);
+  stroke: var(--s0, #ff6a58);
   stroke-width: 17;
   stroke-linecap: round;
 }

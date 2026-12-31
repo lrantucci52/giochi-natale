@@ -228,3 +228,42 @@
     transform: scale(0.8);
   }
 }
+/* le schede che non hanno un contorno loro: lo prendono da qui, se no sembrano appoggiate per caso */
+.risp p,
+.risp button,
+.rilanci > div,
+.provini button,
+.parole > button,
+.assenti,
+.rapido,
+.gradu > div,
+.scala > div,
+.riepilogo > div,
+.tabufine button,
+.estrai > div,
+.leggi,
+.giustaE,
+.catego button,
+.salta,
+.schede button:not(.btn),
+.nmno > *,
+.rnscelta button,
+.offerta,
+.posti > *,
+.scomodo,
+.coppie button,
+.sincoppie button,
+.cartello,
+.raflista > div,
+.ovv-duo > div,
+.ovvl > *,
+.sbmie > div,
+.froch,
+.frofac button,
+.tbpunti > div,
+.tbtab > div,
+.tbpista > div {
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 calc(var(--tratto) + 0.15rem) 0 var(--ink);
+}

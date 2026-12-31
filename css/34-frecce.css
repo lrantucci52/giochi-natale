@@ -719,7 +719,7 @@
 .frebordo .fremano {
   top: 86%;
   left: 50%;
-  filter: drop-shadow(0 3px 5px #0006);
+  filter: drop-shadow(0 4px 0 #1d154566);
 }
 .fregioco .freriga {
   left: calc(50% - 1px);

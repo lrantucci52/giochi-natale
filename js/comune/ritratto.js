@@ -231,12 +231,12 @@ const Ritratto = (() => {
     const [cap, col, testa, vest, kv, segno, pelle, barba, vs, occ] = r.split('|'),
       k = kv || '#374151',
       s = PELLE[pelle] || pelle || PELLE.chiara,
-      sf = SFONDI[campo] || '#6b6b75',
+      sf = SFONDI[campo] || SFONDI[(segno || '').charCodeAt(0) % 12 || 0],
       ap = '<svg class="vis" viewBox="0 0 100 100" aria-hidden="true">',
-      emoji = (x, y, n) =>
-        `<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="700">${segno.replace(/[<&]/g, '')}</text>`;
+      emoji = (x, y, n, c = '#fff') =>
+        `<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle" dominant-baseline="central" fill="${c}" font-weight="700">${segno.replace(/[<&]/g, '')}</text>`;
     if (!cap && !vest)
-      return `${ap}<rect width="100" height="100" fill="${sf}"/><circle cx="50" cy="50" r="37" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${emoji(50, 52, 50)}</svg>`;
+      return `${ap}<rect width="100" height="100" fill="${sf}"/><circle cx="50" cy="50" r="37" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>${emoji(50, 52, 50, INK)}</svg>`;
     const h = CHIOMA[col] || (col && col[0] === '#' ? col : CHIOMA.castano),
       V = vs ? vs.split('+') : [],
       ha = x => V.includes(x),
