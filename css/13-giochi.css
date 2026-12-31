@@ -970,7 +970,6 @@
   align-items: center;
   gap: 0.55rem;
 }
-/* prima pagina: giocare o guardare */
 .lista.soft {
   width: min(100%, 58rem);
   border-radius: var(--r-l);
@@ -990,16 +989,16 @@
   font-weight: 400;
   letter-spacing: 0;
 }
-.scelte {
-  width: min(100%, 58rem);
-  gap: 1.2rem;
-}
-.scelte .opt {
+.opt.oro {
+  --tx: var(--supri);
   padding: 1.8rem;
+  border-radius: var(--r-l);
+  background: var(--pri);
+  box-shadow: inset 0 -0.5rem 0 var(--prib);
+  color: #5b3c00;
   font-size: 1.2rem;
-  color: var(--mu);
 }
-.scelte .opt b {
+.opt.oro b {
   font-family: var(--titoli);
   font-weight: 800;
   font-size: 2.2rem;
@@ -1007,70 +1006,103 @@
   line-height: 1.05;
   color: var(--tx);
 }
-.scelte .opt {
-  border-radius: var(--r-l);
-  box-shadow: inset 0 -0.5rem 0 #00000024;
+.opt.oro > img {
+  width: auto;
+  height: 7rem;
 }
-.scelte .opt.oro {
-  --tx: var(--supri);
-  background: var(--pri);
-  box-shadow: inset 0 -0.5rem 0 var(--prib);
-  color: #5b3c00;
+/* LA PRIMA PAGINA: a destra il palco con i giochi veri (figure/prima.webp, disegnato con strumenti-grafica/prima1.py),
+   a sinistra che cosa fare: inquadrare il codice */
+.primascena {
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: #7d0713 url(../figure/prima.webp) 62% 60% / cover no-repeat;
+  animation: accendi 0.9s both;
 }
-/* la prima pagina: il codice da inquadrare subito in vista, grande */
-.scelte.ingresso {
-  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  width: min(100%, 66rem);
+[data-theme="light"] .primascena {
+  background-color: #cdb19a;
+  background-image: url(../figure/prima-chiara.webp);
 }
-.ingresso .opt.oro {
+@keyframes accendi {
+  from {
+    opacity: 0;
+  }
+}
+.benvenuto {
+  display: grid;
+  gap: 1.1rem;
+  width: 33.5rem;
+  margin: 0 auto 0 1.2rem;
+  text-align: left;
+}
+.benvenuto .big {
+  margin-bottom: 0.3rem;
+  font-size: 6.4rem;
+  line-height: 0.88;
+  letter-spacing: -0.022em;
+}
+.benvenuto .opt.oro {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 1.8rem;
+  gap: 1.5rem;
   align-items: center;
+  padding: 1.3rem 1.4rem 1.7rem 1.3rem;
+  font-size: 1.1rem;
+  text-align: left;
 }
-.ingresso .oro .qr {
-  width: min(19rem, 36vh);
+.benvenuto .oro .qr {
+  width: 13rem;
   border-radius: var(--r-s);
 }
-.ingresso .oro b:first-child {
+.benvenuto .oro b:first-child {
   display: block;
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.4rem;
+  font-size: 2rem;
 }
-.ingresso .oro .cod {
-  margin: 0.7rem 0 1.1rem;
+.benvenuto .oro .cod {
+  margin: 0.4rem 0 0.8rem;
   font-size: max(14px, 1rem);
 }
-.ingresso .oro .cod b {
+.benvenuto .oro .cod b {
   display: inline;
   font-family: inherit;
   font-size: 1em;
   letter-spacing: 0.08em;
 }
-.ingresso + .soft {
-  width: min(100%, 66rem);
-}
-@media (max-height: 700px) {
-  .scelte.ingresso .opt {
-    padding: 1.3rem 1.5rem 1.6rem;
-  }
-}
-.ingresso .oro .btn {
+.benvenuto .oro .btn {
   background: #2b16001f;
   color: var(--supri);
 }
-.scelte .icona {
-  width: 4.4rem;
-  height: 4.4rem;
-  margin-bottom: 1.2rem;
+.benvenuto .soft {
+  width: 100%;
+  background: var(--card);
 }
-.scelte .icona .i {
-  width: 2.4rem;
-  height: 2.4rem;
+.benvenuto .soft > div {
+  padding: 0.7rem 1.3rem;
 }
-.scelte .opt > img {
-  height: 11rem;
-  width: auto;
-  margin: -1.2rem 0 0 -1rem;
+.benvenuto .soft .g {
+  font-size: 1.25rem;
+}
+.benvenuto .soft small {
+  font-size: max(14px, 0.98rem);
+}
+.benvenuto > .row {
+  justify-content: flex-start;
+}
+.benvenuto .fascia {
+  margin: 0;
+  flex-wrap: wrap;
+  text-align: left;
+}
+/* una TV bassa, con la barra del browser in vista: il titolo su una riga */
+@media (min-width: 1001px) and (max-height: 700px) {
+  .benvenuto .big {
+    font-size: 4.4rem;
+    white-space: nowrap;
+  }
 }
 /* Lupus: spiegazione dei ruoli, conteggio dei voti */
 .storia {

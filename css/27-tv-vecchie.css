@@ -63,9 +63,6 @@
       bottom: 3.6rem;
     }
   }
-  .scelte .opt > img {
-    margin-right: auto;
-  }
   /* le schede dei giochi si allungano fino in fondo: qui succede solo se la pagina ha un’altezza sua */
   @media (min-width: 1000px) and (min-height: 501px) {
     body.inizio {

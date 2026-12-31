@@ -14,7 +14,8 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #41071a;
+  --bg: #5a020a;
+  --luce: #920713;
   --card: #5f1a2f;
   --c2: #74273d;
   --c3: #984d60;
@@ -41,7 +42,8 @@
 }
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4d5dc;
+  --bg: #f0c8ca;
+  --luce: #fbe3e4;
   --card: #fdf6f8;
   --c2: #f7e3e8;
   --c3: #e3b9c3;
@@ -59,6 +61,7 @@
 .notte {
   color-scheme: dark;
   --bg: #05070f;
+  --luce: transparent;
   --card: #141a2b;
   --c2: #1f2740;
   --c3: #3b4563;

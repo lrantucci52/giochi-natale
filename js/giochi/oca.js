@@ -252,7 +252,7 @@ G.oca = {
   sub: 'Dadi, caselle e sorsi',
   min: 2,
   ic: 'bird',
-  c: '#c07a14',
+  c: '#0a8ca0',
   cerca: 'gioco dell’oca drago alcolico bere dadi tabellone caselle',
   tv: 'Il gioco dell’oca, con le caselle fatte per chi beve.',
   crediti: 'Ispirato al Gioco del Drago di Movimento 5 Litri.',

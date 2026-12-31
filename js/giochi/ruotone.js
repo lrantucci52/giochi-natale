@@ -323,7 +323,7 @@ G.ruotone = {
   sub: 'Numeri, bonus e fiches',
   min: 2,
   ic: 'loader-pinwheel',
-  c: '#c2410c',
+  c: '#b3246b',
   cerca: 'ruota fortuna bonus moltiplicatore scommesse casinò betting fiches puntare pacchi pallina renne slitta game show',
   tv: 'Puntate sui numeri o sui bonus, poi si gira la ruota.',
   how: [

@@ -2,7 +2,7 @@
 // I conti si fanno qui e non con color-mix(): le TV fino al 2022 non lo conoscono.
 // Ogni tinta viene portata alla stessa luminosità, qualunque sia il colore: così le scritte si leggono sempre uguale (tests/tinte.js).
 const Tinte = (() => {
-  const CASA = '#a3123f', // fuori dai giochi: il vino della tovaglia
+  const CASA = '#c0101e', // fuori dai giochi: il rosso del palco della prima pagina
     lineare = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4),
     leggi = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255),
     scrivi = L => `#${L.map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`,
@@ -23,8 +23,23 @@ const Tinte = (() => {
     }
     return scrivi(misto(vivo, verso, a));
   };
-  const SCURO = { '--bg': [0.024, 0.85], '--card': [0.05, 0.75], '--c2': [0.078, 0.7], '--c3': [0.15, 0.6], '--mu': [0.54, 0.45] },
-    CHIARO = { '--bg': [0.78, 0.75], '--card': [0.95, 0.6], '--c2': [0.86, 0.7], '--c3': [0.6, 0.7], '--mu': [0.085, 0.6] };
+  // --luce è il centro della stanza, dove batte il faro; --bg gli angoli (body::before in css/02-comune.css)
+  const SCURO = {
+      '--bg': [0.026, 0.95],
+      '--luce': [0.082, 0.95],
+      '--card': [0.05, 0.85],
+      '--c2': [0.082, 0.8],
+      '--c3': [0.18, 0.65],
+      '--mu': [0.66, 0.4],
+    },
+    CHIARO = {
+      '--bg': [0.74, 0.75],
+      '--luce': [0.88, 0.7],
+      '--card': [0.96, 0.6],
+      '--c2': [0.86, 0.7],
+      '--c3': [0.6, 0.7],
+      '--mu': [0.08, 0.6],
+    };
   const memoria = {};
   const di = (c, chiaro) =>
     (memoria[c + !!chiaro] ||= Object.fromEntries(

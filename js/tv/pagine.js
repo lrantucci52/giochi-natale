@@ -90,7 +90,7 @@ Object.assign(VIEW, {
   entra: () => {
     const n = presenti().length;
     if (primaVolta())
-      return `${tvVecchia() || consiglio()}<div class="stage">${big('Giochi di Natale')}<div class="opts scelte ${S.net ? 'ingresso' : ''}">${giocaQui()}<button class="opt" data-a="go" data-v="home">${figura('guarda')}<b>Dai un’occhiata</b>Apri e prova tutti i giochi, senza punti. I giocatori si aggiungono quando vuoi.</button></div><div class="lista soft">${seraRiga()}</div><div class="row">${guidaTasto('come', 'Come funziona')}${btn('sullaTv', ico('tv') + 'Mettilo sulla TV', 'sm solopiccolo')}</div></div>`;
+      return `<div class="primascena" aria-hidden="true"></div>${tvVecchia()}<div class="stage"><div class="benvenuto">${big('Giochi di Natale')}${consiglio()}${giocaQui()}<div class="lista soft">${seraRiga()}</div><div class="row">${btn('go', 'Dai un’occhiata', '', 'home')}${guidaTasto('come', 'Come funziona')}${btn('sullaTv', ico('tv') + 'Mettilo sulla TV', 'sm solopiccolo')}</div></div></div>`;
     return `<div class="stage"><div class="entra ${n > 14 ? 'folla' : ''}">${S.net ? qr() : ''}<div>${big('Chi gioca stasera?')}${S.net ? `<p class="mid mu" style="margin:.8rem 0 0">Inquadrate il codice con il telefono e scrivete il nome. Non serve installare niente.</p><p class="mu" style="margin-top:.5rem">Codice ${codice()}</p>` : ''}<p class="mu" style="margin-top:.4rem">${telStato()}</p>${addForm()}</div></div>
     <div class="row many" style="max-width:80rem">${presenti()
       .map(p => tag(p.id, p.tel ? ico('smartphone') : ''))

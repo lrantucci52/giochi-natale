@@ -30,7 +30,7 @@ for (const c of colori) {
   for (const chiaro of [0, 1]) {
     const t = Tinte.di(c, chiaro),
       tx = chiaro ? '#000000' : '#ffffff';
-    for (const s of ['--bg', '--card', '--c2']) {
+    for (const s of ['--bg', '--luce', '--card', '--c2']) {
       almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo ${s}`, tx, t[s], 7);
       almeno(`${c} ${chiaro ? 'chiaro' : 'scuro'} testo tenue ${s}`, t['--mu'], t[s], 4.5);
     }

@@ -5,7 +5,7 @@ G.probabile = {
   sub: 'Votate uno di voi',
   cerca: 'propenso più probabile voto classifica',
   ic: 'pointer',
-  c: '#e08600',
+  c: '#5a32b4',
   tv: 'Chi di voi è il più adatto? Votate.',
   telefoni: 1,
   vostre: 'Le frasi',

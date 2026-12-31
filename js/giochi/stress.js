@@ -13,7 +13,7 @@ G.stress = {
   min: 2,
   sub: 'Rispondi sotto pressione',
   ic: 'zap',
-  c: '#e08600',
+  c: '#c7365f',
   tv: 'Cinque domande facili, mentre qualcuno ti disturba.',
   tempi: { s: 'Per rispondere a cinque domande', L: [20, 30, 45], base: 30 },
   how: [

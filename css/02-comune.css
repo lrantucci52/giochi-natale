@@ -19,6 +19,24 @@ body {
   overflow-x: clip;
   transition: background 0.5s;
 }
+/* la stanza: un palco sotto un faro. figure/stanza.webp è solo l’ombra, in trasparenza: il colore è quello del gioco */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--luce) url(../figure/stanza.webp) center / 100% 100% no-repeat;
+}
+[data-theme="light"] body::before {
+  background: radial-gradient(ellipse 80% 85% at 50% 38%, var(--luce), transparent);
+}
+/* la notte e il rogo di Lupus hanno il loro cielo */
+body.notte::before {
+  display: none;
+}
 h1,
 h2,
 h3,

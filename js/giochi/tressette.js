@@ -544,7 +544,7 @@ G.tressette = {
   sub: 'Si risponde al seme',
   cerca: 'carte napoletane piacentine coppie buongioco napoletana busso striscio volo a perdere traversone',
   ic: 'tressette',
-  c: '#8a5a14',
+  c: '#1e6a5a',
   get mazzo() {
     return mazzoIt();
   },

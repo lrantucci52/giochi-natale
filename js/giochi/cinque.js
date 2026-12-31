@@ -6,7 +6,7 @@ G.cinque = {
   min: 2,
   sub: 'Tre risposte al volo',
   ic: 'timer',
-  c: '#f27a1a',
+  c: '#e0521a',
   tv: 'Tre risposte in cinque secondi.',
   tempi: { s: 'Per dire tre cose', L: [5, 7, 10], base: 5 },
   categorie: { nomi: TEMI_CINQUE, su: 1 },

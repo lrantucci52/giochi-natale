@@ -30,7 +30,7 @@ G.bevi = {
   sub: 'La verità o un sorso',
   cerca: 'obbligo o verita domande scomode sorso bere drink segreti',
   ic: 'beer',
-  c: '#c2571a',
+  c: '#2a5bd7',
   tv: 'Una domanda scomoda: rispondi davanti a tutti, oppure bevi.',
   telefoni: 1,
   categorie: {
