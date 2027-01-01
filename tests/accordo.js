@@ -18,6 +18,12 @@ const pulito = t =>
 const accordo = async ({ p, tel, cod, k, note }) => {
   // il podio si scopre in quattro secondi: si confronta quello che resta
   await p.waitForFunction(() => typeof Podio !== 'object' || !Podio.sale(), null, { timeout: 15000 }).catch(() => {});
+  // Indovina la parola: finché l'ultima riga si scopre il telefono dice «Vediamo…», poi la soluzione
+  for (const f of tel)
+    await f
+      .waitForFunction(() => schermo?.v !== 'lettere' || !Tentativo.resta(schermo), null, { timeout: 8000 })
+      .then(() => f.waitForTimeout(100))
+      .catch(() => {});
   const suTV = () =>
       p.evaluate(() => {
         // i secondi che scorrono non contano
