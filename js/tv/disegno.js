@@ -61,7 +61,7 @@ const sali = e => {
   let v = 0;
   const passo = ora => {
     if (!e.isConnected) return;
-    const k = Math.min(1, (ora - t0) / 1500),
+    const k = Math.max(0, Math.min(1, (ora - t0) / 1500)), // il primo fotogramma può essere di un attimo prima
       x = Math.round(n * (1 - (1 - k) ** 3));
     if (x !== v) {
       e.textContent = v = x;
