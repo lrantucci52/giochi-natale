@@ -115,12 +115,26 @@ Object.assign(VIEW, {
     const L = [...S.people].sort((a, b) => b.pts - a.pts),
       m = L[0].pts,
       w = L.filter(x => x.pts === m),
-      testa = !ritocco && m > 0 && w.length < 4 ? w : [], // chi è in testa sta in grande; in tanti alla pari restano nell’elenco
+      // i primi tre posti sul podio, chi è alla pari sullo stesso gradino; se in un posto sono in tanti si resta nell’elenco
+      lv = [...new Set(L.map(x => x.pts))].filter(x => x > 0).slice(0, 3),
+      gradi = !ritocco && w.length < 4 ? lv.map(v => L.filter(x => x.pts === v)) : [],
+      podio = gradi.slice(0, (gradi.findIndex(g => g.length > 3) + 1 || 4) - 1),
+      testa = podio.flat(),
       resto = L.filter(p => !testa.includes(p)),
       squadre = S.teams.length ? righeS() : '';
     return `<div class="punteggi ${resto.length > (ritocco ? 9 : 18) ? 'tanti' : ''}"><div>${
       testa.length
-        ? `<div class="capolista n${testa.length}"><span class="volti">${testa.map((p, i) => `<span class="fg" style="--k:${i}">${Avatar.figura(p.av, { posa: 'esulta' })}</span>`).join('')}</span><span class="pnome">In testa<b>${NN(testa.map(p => p.id))}</b></span><strong>${m}</strong></div>`
+        ? `<div class="podio">${[1, 0, 2]
+            .map(k =>
+              podio[k]
+                ? Podio.gradino(
+                    k,
+                    podio[k].map(p => p.id),
+                    punti(lv[k]),
+                  )
+                : '',
+            )
+            .join('')}</div>`
         : `<h2>${ritocco ? 'Correggi i punti' : m < 1 ? 'Ancora tutto da giocare' : `In ${w.length} in testa con ${punti(m)}`}</h2>`
     }${ritocco ? '<p class="mu">Tocca più o meno, oppure scrivi il numero giusto. Ogni correzione resta in «Ultimi punti» e si può annullare.</p>' : ''}<div class="row l">${ritocco ? btn('ritocca', ico('check') + 'Fatto', 'pri') : btn('ritocca', 'Correggi i punti', 'sm') + btn('fine', ico('crown') + 'Chiudi la serata', 'sm')}</div>${
       squadre ? `<h3>Squadre<small>La somma dei punti di chi ne fa parte</small></h3><div>${squadre}</div>` : ''

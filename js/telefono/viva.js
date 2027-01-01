@@ -159,8 +159,7 @@ const Viva = {
         nome.hidden = !t;
       };
     ferma.innerHTML =
-      GIRA_FERMO +
-      '<svg viewBox="-100 -100 200 200" class="linguetta" aria-hidden="true"><path d="M101 -7C97 -7.4 88 -2 86.5 0C88 2 97 7.4 101 7A7 7 0 0 0 101 -7Z"/><circle cx="101" r="2.4"/></svg>';
+      GIRA_FERMO + `<svg viewBox="-100 -100 200 200" class="linguetta" aria-hidden="true">${GIRA_LINGUETTA}</svg>`;
     disco.style.transform = `rotate(${a}deg)`;
     Viva.r = { k, a, e };
     const x =

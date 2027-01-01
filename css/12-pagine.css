@@ -206,7 +206,12 @@
   align-content: stretch;
   padding: 1.05rem 1.3rem 1.2rem;
   border-radius: var(--r-l);
-  background: repeating-conic-gradient(from 6deg at 62% 74%, var(--cop1) 0 10deg, var(--cop) 10.2deg 19.8deg, var(--cop1) 20deg);
+  background: repeating-conic-gradient(
+    from 6deg at 62% 74%,
+    var(--cop1) 0 10deg,
+    var(--cop) 10.2deg 19.8deg,
+    var(--cop1) 20deg
+  );
   color: #1d1545;
 }
 /* il contorno sta sopra la scena, che arriva fino al bordo */
@@ -487,7 +492,7 @@
   gap: 0.6rem;
   padding: 0.2rem 0;
 }
-/* LA CLASSIFICA: chi è in testa in grande su una targa d’oro, gli altri in fila con il loro posto */
+/* LA CLASSIFICA: i primi tre posti sul podio, gli altri in fila con il loro posto */
 .punteggi {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
@@ -504,61 +509,13 @@
 .punteggi h3 {
   margin: 0.6rem 0 0;
 }
-.capolista {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.7rem 1.2rem;
-  align-items: center;
-  padding: 1.3rem 1.6rem 1.9rem;
-  border-radius: var(--r-l);
-  background: var(--pri);
-  color: var(--supri);
-  box-shadow:
-    inset 0 0 0 var(--tratto) var(--ink),
-    0 calc(var(--spesso) * 1.3) 0 var(--ink);
+.punteggi .gradino > i {
+  display: none;
 }
-.capolista .volti {
-  --fw: 12rem;
-  display: flex;
-  margin: -0.6rem 0 -0.4rem -1.6rem;
-}
-.capolista .fg + .fg {
-  margin-left: -2.4rem;
-}
-.capolista .pnome {
-  grid-row: 2;
-  grid-column: 1 / -1;
-  font-size: max(15px, 1.15rem);
-  font-weight: 600;
-}
-.capolista .pnome b {
-  display: block;
-  font-family: var(--titoli);
-  font-weight: 800;
-  font-size: 3.3rem;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-.capolista strong {
-  color: #fff;
-  font-family: var(--insegna);
-  font-weight: 400;
-  font-size: 6.6rem;
-  line-height: 0.9;
-  text-shadow: var(--titS);
-  --ink: #1d1545;
-}
-.capolista.n2 .volti,
-.capolista.n3 .volti {
-  --fw: 9rem;
-}
-.capolista.n2 .pnome b {
-  font-size: 2.7rem;
-}
-.capolista.n3 .pnome b {
-  font-size: 2.2rem;
+/* il podio della serata: sta nella sua colonna, con chi è in testa in piedi */
+.punteggi .podio {
+  --l: min(12.4rem, 27vh, 29vw);
+  margin-bottom: 0.5rem;
 }
 .righe:not(.in2):not(.in3) .rp {
   min-height: 4rem;
@@ -665,11 +622,8 @@
   .righe.in3 {
     columns: 1;
   }
-  .capolista strong {
-    font-size: 4rem;
-  }
-  .capolista .pnome b {
-    font-size: 2rem;
+  .punteggi .podio {
+    --l: 29vw;
   }
 }
 @media (min-width: 1200px) {
@@ -848,7 +802,6 @@
 }
 .premi .nomep {
   background: none;
-  padding-left: 0;
   font-weight: 600;
 }
 .premi .lista > * {

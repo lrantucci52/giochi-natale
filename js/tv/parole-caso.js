@@ -62,7 +62,7 @@ Object.assign(VIEW, {
       n = p.L.length,
       con = vicini(),
       sullo = !n
-        ? mid(p.n > 1 ? 'Quali parole escono?' : 'Che parola esce?', 'mu')
+        ? figura('parole') + mid(p.n > 1 ? 'Quali parole escono?' : 'Che parola esce?', 'mu')
         : !parNascosta()
           ? p.L.map(t => `<p class="big draw">${esc(t)}</p>`).join('')
           : c

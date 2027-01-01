@@ -51,33 +51,35 @@
   will-change: transform;
 }
 .disco path {
-  stroke: #0003;
-  stroke-width: 0.4;
+  stroke: #1d1545;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 .disco .girspento {
   opacity: 0.32;
 }
 .disco text {
-  fill: #fff;
-  font-weight: 700;
+  fill: #1d1545;
+  font-weight: 800;
   text-anchor: end;
   dominant-baseline: central;
 }
 .disco .chiodo {
-  fill: #e9ebf0;
+  fill: #ffe27a;
 }
 /* la linguetta gira attorno al suo perno, a destra */
 .disco .linguetta {
-  transform-origin: 100.5% 50%;
+  transform-origin: 101.7% 50%;
   will-change: transform;
 }
 .disco .linguetta path {
-  fill: #f4f5f8;
-  stroke: #0006;
-  stroke-width: 0.6;
+  fill: #ffc51f;
+  stroke: #1d1545;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
 }
 .disco .linguetta circle {
-  fill: #8b909c;
+  fill: #1d1545;
 }
 .girella .chip[aria-pressed="true"] {
   background: var(--card);

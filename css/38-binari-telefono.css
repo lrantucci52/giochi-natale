@@ -214,6 +214,7 @@
   padding: 8px 12px;
   border-radius: 14px;
   color: var(--tx);
+  border: 2.5px solid #1d1545;
   background: var(--card);
   text-align: left;
   line-height: 1.25;
