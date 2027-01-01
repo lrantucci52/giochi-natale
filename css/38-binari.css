@@ -172,6 +172,10 @@
   font-style: normal;
 }
 .binlin header i.ok {
+  padding: 0.05rem 0.6rem 0.05rem 0.4rem;
+  border-radius: 9rem;
+  color: var(--ink);
+  background: #fffaf0;
   font-weight: 700;
 }
 .binfacce {
