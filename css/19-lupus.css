@@ -245,6 +245,15 @@ body.notte.fuoco::after {
 .tanti .scheda .tizio {
   gap: 0.45rem;
 }
+/* chi esce, quando la pagina è piena: disegni e carta più bassi */
+#app.fitto .arde {
+  --fw: 9rem;
+  width: 11rem;
+  padding: 0 1rem 1.6rem;
+}
+#app.fitto .fantasma {
+  --fw: 8rem;
+}
 #app.fitto .urna {
   gap: 0.5rem;
 }
