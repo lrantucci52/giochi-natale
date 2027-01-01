@@ -128,7 +128,9 @@
 }
 /* chi è entrato, in fila */
 .gente {
+  position: relative;
   display: flex;
+  margin-top: auto;
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-end;
@@ -181,10 +183,6 @@
 }
 /* chi è già entrato sta sulla pista, coi tasti davanti */
 .stage > .entra {
-  margin-top: auto;
-}
-.gente {
-  position: relative;
   margin-top: auto;
 }
 .gente .pavimento {

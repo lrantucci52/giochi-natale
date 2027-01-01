@@ -34,6 +34,7 @@ css/                   stile, caricato in ordine numerico
 reazioni/              le faccine da mandare in TV, disegnate da tests/disegni.js
 carte/                 le carte da gioco (napoletane e piacentine: Wikimedia Commons, pubblico dominio; licenze in lib/; i dorsi li disegna `tests/disegni.js`)
 tavoliere/             le tavole, i gettoni e i pezzi con la faccia di Forza 4, dama e scacchi e la tavola del Tris, disegnati da tests/disegni-tavoliere.js; -tel è la tavola del telefono, vista più da sopra
+lupus/                 il paese di Lupus di notte, all’alba e coi falò, disegnato da tests/disegni-lupus.js
 parole/                le parole che si possono provare in Indovina la parola, un file per lunghezza; fonti e licenza in LICENZA.txt
 cavalli/ slot/ ruotone/   cavalli, pista e tribuna; simboli della slot; bonus del Ruotone: disegnati da tests/disegni.js
 video/                 un filmato nero che gira in un angolo per non far addormentare la TV

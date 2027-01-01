@@ -11,7 +11,8 @@ body.prateria::after {
   top: calc(100vh - 3.2rem - var(--fw) * 0.75);
   left: -30vw;
   height: 90vh;
-  background: repeating-conic-gradient(#3b2e85 0 25%, #2a1f63 0 50%) 50% 0 / 11rem 11rem;
+  background: repeating-conic-gradient(#3b2e85 0 25%, #2a1f63 0 50%) 50% 0 /
+    11rem 11rem;
   box-shadow:
     0 0 0 0.3rem var(--ink),
     inset 0 0.7rem 0 #6a58c8;
@@ -120,6 +121,37 @@ button.uno:focus-visible .nastro {
   background: var(--pri);
   color: var(--supri);
 }
+/* chi è uscito: la lapide, e dietro il fantasma che va su e giù */
+.lapide text {
+  font: 400 24px var(--insegna);
+  fill: #1d1545;
+}
+.fantasma {
+  --fw: 11rem;
+  position: relative;
+  width: var(--fw);
+}
+.fantasma .fg,
+.fantasma > .av {
+  display: block;
+  opacity: 0.6;
+  animation: fantasma 3s ease-in-out infinite;
+}
+.fantasma .lapide {
+  position: absolute;
+  bottom: -0.2rem;
+  left: 4%;
+  width: 92%;
+}
+@keyframes fantasma {
+  0%,
+  100% {
+    transform: translate(-3%, -12%) rotate(-3deg);
+  }
+  50% {
+    transform: translate(3%, -20%) rotate(3deg);
+  }
+}
 /* la bomba in volo (Folla.ritti la riceve in `sopra`) */
 .volante {
   position: absolute;
@@ -175,7 +207,8 @@ button.uno:focus-visible .nastro {
   --card: #fffaf0;
   --titC: #fff;
   --titS:
-    0.05em 0 #1d1545, -0.05em 0 #1d1545, 0 -0.05em #1d1545, 0.05em 0.05em #1d1545, -0.05em 0.05em #1d1545, 0 0.1em #1d1545,
+    0.05em 0 #1d1545, -0.05em 0 #1d1545, 0 -0.05em #1d1545,
+    0.05em 0.05em #1d1545, -0.05em 0.05em #1d1545, 0 0.1em #1d1545,
     0.05em 0.1em #1d1545, -0.05em 0.1em #1d1545;
   color: var(--tx);
 }
@@ -184,7 +217,8 @@ button.uno:focus-visible .nastro {
   line-height: 1;
 }
 .nuova .insegna.boom span {
-  animation: scoppia 0.4s calc(var(--i) * 0.045s) cubic-bezier(0.1, 0.9, 0.3, 1.5) backwards;
+  animation: scoppia 0.4s calc(var(--i) * 0.045s)
+    cubic-bezier(0.1, 0.9, 0.3, 1.5) backwards;
 }
 .scoppio {
   position: relative;

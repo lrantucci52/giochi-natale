@@ -385,9 +385,9 @@ const nottata = R => {
     }`;
   }
   if (!ora)
-    return `<div class="luna"></div>${big('La notte è finita')}<p class="compito">${pc ? 'Adesso il narratore sveglia tutti.' : 'Occhi chiusi ancora un momento.'}</p>${pc ? leggi('È mattina, aprite tutti gli occhi.') + btn('lupSeg', 'Sono tutti svegli', 'pri') : ''}`;
+    return `${big('La notte è finita')}<p class="compito">${pc ? 'Adesso il narratore sveglia tutti.' : 'Occhi chiusi ancora un momento.'}</p>${pc ? leggi('È mattina, aprite tutti gli occhi.') + btn('lupSeg', 'Sono tutti svegli', 'pri') : ''}`;
   const inizio = !L.fatti.length;
-  return `<div class="luna"></div>${big(`Notte ${L.notte}`)}<p class="compito">Chiudete tutti gli occhi. Apriteli solo quando il narratore chiama il vostro ruolo.</p>${
+  return `${big(`Notte ${L.notte}`)}<p class="compito">Chiudete tutti gli occhi. Apriteli solo quando il narratore chiama il vostro ruolo.</p>${
     pc
       ? `${inizio ? leggi(L.leggi ?? L.frase) : ''}${mid(`${N(S.lup.narr)}, tieni a mente le scelte: qui non si scrive niente di segreto.`, 'mu')}${btn('passoA', primaL(CHIAMATE[ora].b), 'pri', ora)}`
       : `${inizio ? storia(R) : ''}${tuo}`

@@ -55,8 +55,6 @@ ${ruota(82, 268, 44)}${ruota(180, 268, 44)}${ruota(274, 280, 32, '#ffc51f')}${r(
   })(),
   // la leva dello scambio: il braccio va verso il binario scelto
   leva: `<svg class="binleva" viewBox="0 0 200 200" aria-hidden="true"><g class="binbra"><path d="M62 128L150 128" stroke="#1d1545" stroke-width="26" stroke-linecap="round"/><path d="M62 128L150 128" stroke="#d9d6e6" stroke-width="10" stroke-linecap="round"/><circle cx="156" cy="128" r="23" fill="#e2452f" stroke="#1d1545" stroke-width="9"/></g><path d="M22 176Q22 92 62 92T102 176z" fill="#ffc51f" stroke="#1d1545" stroke-width="9" stroke-linejoin="round"/><circle cx="62" cy="130" r="11" fill="#1d1545"/><path d="M8 178H116" stroke="#1d1545" stroke-width="16" stroke-linecap="round"/></svg>`,
-  tomba:
-    '<svg class="bintomba" viewBox="0 0 120 100" aria-hidden="true"><path d="M22 92V44Q22 8 60 8T98 44V92z" fill="#bdb9cd" stroke="#1d1545" stroke-width="6" stroke-linejoin="round"/><path d="M84 88V44Q84 24 70 17Q94 20 94 46V88z" fill="#9691ad"/><text x="58" y="58" text-anchor="middle">RIP</text><path d="M40 70H76" stroke="#1d1545" stroke-width="5" stroke-linecap="round"/><path d="M8 94Q14 74 24 90Q30 78 38 92M84 92Q92 76 98 90Q106 78 112 94" fill="#3fc46a" stroke="#1d1545" stroke-width="5" stroke-linejoin="round"/></svg>',
   suona() {
     beep(620, 0.5, 'square', 0.16);
     beep(780, 0.5, 'square', 0.12);
@@ -77,7 +75,7 @@ const binPosti = (R, a) => {
         su = R.nuovi.includes([a, b].join()),
         testi = [binTesto(R, x.i), ...x.m.map(i => binTesto(R, i))],
         lungo = testi.join('').length + testi.length * 12; // in una carta con due modifiche le scritte si stringono
-      return `<div class="binp ${c.m === 'c' ? 'col' : ''} ${su && nuovo ? 'nuovo' : ''} ${su ? 'fresco' : ''}" style="--b:${b}"><span class="binfig">${Passeggeri.svg(c.d, c.m === 'c')}${R.s === 'ris' && R.via === a ? Treno.tomba : ''}</span><div class="bincart ${lungo > 165 ? 'molto' : lungo > 118 ? 'poco' : ''}"><b>${esc(testi[0])}</b>${testi
+      return `<div class="binp ${c.m === 'c' ? 'col' : ''} ${su && nuovo ? 'nuovo' : ''} ${su ? 'fresco' : ''}" style="--b:${b}"><span class="binfig">${Passeggeri.svg(c.d, c.m === 'c')}${R.s === 'ris' && R.via === a ? Folla.lapide : ''}</span><div class="bincart ${lungo > 165 ? 'molto' : lungo > 118 ? 'poco' : ''}"><b>${esc(testi[0])}</b>${testi
         .slice(1)
         .map(t => `<small>${esc(t)}</small>`)
         .join('')}</div></div>`;

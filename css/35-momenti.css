@@ -57,6 +57,7 @@
   display: block;
 }
 .gradino > i {
+  display: var(--numero, block);
   position: absolute;
   right: 0;
   bottom: -0.16em;

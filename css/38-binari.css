@@ -432,17 +432,13 @@
   }
 }
 /* dopo: di chi è finito sotto restano la lapide e il fantasma, gli altri ballano */
-.bintomba {
+.binfig .lapide {
   position: absolute;
   left: 6%;
   bottom: -0.2rem;
   width: 88%;
   animation: bintomba 0.5s cubic-bezier(0.3, 1.5, 0.5, 1)
     calc(var(--t) + var(--b) * 0.12s) both;
-}
-.bintomba text {
-  font: 400 24px var(--insegna);
-  fill: var(--bk);
 }
 @keyframes bintomba {
   from {

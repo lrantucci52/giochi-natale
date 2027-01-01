@@ -1,19 +1,69 @@
 /* Lupus sulla TV: le carte, il voto alla luce del fuoco, la moneta. */
-.notte.fuoco {
-  --bg: #130a06;
-  --card: #25160e;
-  --c2: #352015;
-  --c3: #5b3a27;
-  --fill: rgba(220, 150, 100, 0.2);
-  --sep: rgba(210, 150, 110, 0.26);
-  --mu: #d3b8a4;
+/* il paese sullo sfondo: di notte, all'alba, e al voto davanti ai falò. I disegni li fa tests/disegni-lupus.js */
+body.notte {
+  background: #17123f url(../lupus/notte.svg) 50% 100% / cover no-repeat fixed;
+}
+body.notte.aurora {
+  background: #2a2064 url(../lupus/alba.svg) 50% 100% / cover no-repeat fixed;
+}
+body.notte.fuoco {
+  --bg: #22123d;
+  --card: #43234f;
+  --c2: #552d60;
+  --c3: #7a4274;
+  --fill: rgba(230, 160, 190, 0.2);
+  --sep: rgba(230, 160, 190, 0.28);
+  --mu: #e3c3d6;
   --ac: #ffb27a;
   --acf: #c2410c;
-  --glass: rgba(44, 26, 17, 0.85);
-  background: radial-gradient(90% 70% at 50% 108%, #7a3110 0 30%, #4a1d0b 30.3% 52%, #2a1208 52.3% 74%, #130a06 74.3%) fixed;
+  --glass: #43234f;
+  background: #22123d url(../lupus/fuoco.svg) 50% 100% / cover no-repeat fixed;
+}
+/* i falò ai lati: la fiamma sale e scende da ferma sulla legna */
+body.notte.fuoco::before,
+body.notte.fuoco::after {
+  content: "";
+  display: block;
+  position: fixed;
+  z-index: -1;
+  top: auto;
+  right: auto;
+  bottom: 1.5vh;
+  left: 1.5vw;
+  width: 20vh;
+  height: 24vh;
+  background: url(../lupus/falo.svg) 50% 100% / contain no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+  transform-origin: 50% 100%;
+  animation: falo 1.1s ease-in-out infinite alternate;
+}
+body.notte.fuoco::after {
+  right: 1.5vw;
+  left: auto;
+  animation-delay: -0.6s;
+}
+@keyframes falo {
+  from {
+    transform: scale(1.04, 0.94);
+  }
+  to {
+    transform: scale(0.96, 1.05);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.notte.fuoco::before,
+  body.notte.fuoco::after {
+    animation: none;
+  }
 }
 .fuoco #app {
   --g: #ff8a3c;
+}
+/* le schede del voto: il contorno come dappertutto */
+.notte .scheda {
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
 .mazzo {
   display: flex;
@@ -385,18 +435,26 @@ button.scheda:hover {
   justify-content: center;
   gap: 3rem;
 }
-.arde .av {
-  font-size: 5rem;
-  box-shadow:
-    0 0 0 0.5rem #ffc51f,
-    0 0 0 1.1rem #ff6a2d;
-  animation: arde 1.5s ease-in-out infinite alternate;
+.arde {
+  --fw: 12.5rem;
+  display: grid;
+  position: relative;
+  width: 15rem;
+  padding: 0 1.25rem 2.2rem;
+}
+.arde img {
+  position: absolute;
+  bottom: -1rem;
+  left: 0;
+  width: 100%;
+  height: auto;
+  transform: scale(1, 0.44);
+  transform-origin: 50% 100%;
+  animation: arde 0.8s ease-in-out infinite alternate;
 }
 @keyframes arde {
   to {
-    box-shadow:
-      0 0 0 0.9rem #ffc51f,
-      0 0 0 1.8rem #ff6a2d;
+    transform: scale(0.96, 0.52);
   }
 }
 .esce {
@@ -452,7 +510,13 @@ button.scheda:hover {
   height: 72vh;
   transform: translateY(-50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--luce) 58%, #0000 58.5% 72%, var(--luce) 72.5% 78%, #0000 78.5%);
+  background: radial-gradient(
+    closest-side,
+    var(--luce) 58%,
+    #0000 58.5% 72%,
+    var(--luce) 72.5% 78%,
+    #0000 78.5%
+  );
   opacity: 0.22;
 }
 .sveglia > div {
@@ -491,16 +555,15 @@ button.scheda:hover {
   font-size: clamp(16px, 1.25rem, 56px);
   line-height: 1.35;
 }
-/* il mattino: il cielo si schiarisce dal basso */
+/* il mattino */
 .notte.aurora {
-  --bg: #171631;
-  --card: #2a2647;
-  --c2: #38325a;
-  --c3: #58507f;
+  --bg: #2a2064;
+  --card: #43297a;
+  --c2: #54368c;
+  --c3: #7a55a8;
   --mu: #d6cde4;
   --ac: #ffc58f;
   --acf: #b4491f;
-  background: linear-gradient(#11122b, #2a2350 45%, #5f3557 78%, #8f4b43) fixed;
 }
 .mattina {
   flex-wrap: wrap;
@@ -513,12 +576,8 @@ button.scheda:hover {
 .mattina .rovescia {
   width: 6.2rem;
 }
-.dorme > .av {
-  font-size: 4rem;
-  filter: grayscale(1) brightness(0.8);
-}
-.mattina:has(> :nth-child(2)) .dorme > .av {
-  font-size: 3rem;
+.mattina:has(> :nth-child(2)) .fantasma {
+  --fw: 8rem;
 }
 .chi-tv {
   max-width: 80rem;
@@ -629,7 +688,7 @@ button.scheda:hover {
   .estrai > div,
   .estrai > .preso,
   .dopoSorte,
-  .arde .av,
+  .arde img,
   .rovescia.on > div {
     animation-duration: 0.01s;
     animation-delay: 0s;
@@ -639,8 +698,26 @@ button.scheda:hover {
 .leggera .estrai > div,
 .leggera .estrai > .preso,
 .leggera .dopoSorte,
-.leggera .arde .av,
+.leggera .arde img,
 .leggera .rovescia.on > div {
   animation-duration: 0.01s;
   animation-delay: 0s;
+}
+/* il ballottaggio: il nome sta tutto su una riga */
+.difese .big {
+  font-size: min(3.4rem, calc(24rem / var(--n)));
+  white-space: nowrap;
+}
+/* chi racconta: uno del gruppo in piedi, oppure il lupo */
+.chilegge {
+  --fw: 9rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 11.4rem;
+  margin-bottom: 0.6rem;
+}
+.chilegge img {
+  width: auto;
+  height: 100%;
 }

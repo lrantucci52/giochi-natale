@@ -509,11 +509,9 @@
 .punteggi h3 {
   margin: 0.6rem 0 0;
 }
-.punteggi .gradino > i {
-  display: none;
-}
 /* il podio della serata: sta nella sua colonna, con chi è in testa in piedi */
 .punteggi .podio {
+  --numero: none; /* i gradini sono bassi: il numero coprirebbe i punti */
   --l: min(12.4rem, 27vh, 29vw);
   margin-bottom: 0.5rem;
 }

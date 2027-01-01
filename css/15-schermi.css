@@ -152,9 +152,6 @@
   .stage {
     gap: 0.9rem;
   }
-  .luna {
-    width: 26vh;
-  }
   .qr {
     width: min(100%, 17rem);
   }

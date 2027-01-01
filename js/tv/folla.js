@@ -58,6 +58,10 @@ const Folla = (() => {
     const f = (p, c) => `<polygon points="${p}" fill="${c}" stroke="#1d1545" stroke-width="9" stroke-linejoin="round"/>`;
     return `<svg class="stella" viewBox="-560 -410 1120 820" aria-hidden="true">${f(giro(400, 235, 13, 0.1), '#ff3d2e')}${f(giro(300, 180, 13, 0.3), '#ffc51f')}</svg>`;
   })();
+  // chi è uscito: la lapide, e dietro il suo fantasma
+  const lapide =
+    '<svg class="lapide" viewBox="0 0 120 100" aria-hidden="true"><path d="M22 92V44Q22 8 60 8T98 44V92z" fill="#bdb9cd" stroke="#1d1545" stroke-width="6" stroke-linejoin="round"/><path d="M84 88V44Q84 24 70 17Q94 20 94 46V88z" fill="#9691ad"/><text x="58" y="58" text-anchor="middle">RIP</text><path d="M40 70H76" stroke="#1d1545" stroke-width="5" stroke-linecap="round"/><path d="M8 94Q14 74 24 90Q30 78 38 92M84 92Q92 76 98 90Q106 78 112 94" fill="#3fc46a" stroke="#1d1545" stroke-width="5" stroke-linejoin="round"/></svg>';
+  const fantasma = id => `<div class="fantasma">${inPiedi(id, 'fermo')}${lapide}</div>`;
   // uno per volta cambia posa; solo dove ci sono figure in piedi, mai mentre si preme
   setInterval(() => {
     if (premendo || document.hidden || calm) return;
@@ -71,7 +75,7 @@ const Folla = (() => {
       'scatto',
     );
   }, 900);
-  return { banda, gente, ritti, verso, stella };
+  return { banda, gente, ritti, verso, stella, lapide, fantasma };
 })();
 // una parola che scoppia in mezzo alla TV e se ne va da sola: «Uno!», «+4». Non tocca la partita e non ferma niente
 const colpo = (t, sotto = '') => {

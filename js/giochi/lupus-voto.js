@@ -258,7 +258,7 @@ const lupVotoView = R => {
     voto = () => (R.cv ? contaView(R) : R.b ? votoLive(R) : ''),
     gufo = L.gufo && vivo(R, L.gufo) ? L.gufo : null,
     facce = c =>
-      `<div class="cast ${c}">${R.sos.map((i, k) => `<div class="${c === 'difese' ? (k < R.d ? 'fatto' : k === R.d ? 'ora' : '') : ''}">${av(i)}<p class="big">${N(i)}</p><p class="mu mid">${[R.ct?.[i] && R.fase === 'v1' ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : '', i === gufo ? 'scelto dal gufo' : ''].filter(Boolean).join(', ')}</p></div>`).join('')}</div>`;
+      `<div class="cast ${c}">${R.sos.map((i, k) => `<div class="${c === 'difese' ? (k < R.d ? 'fatto' : k === R.d ? 'ora' : '') : ''}">${av(i)}<p class="big" style="--n:${largaParola(N(i))}">${N(i)}</p><p class="mu mid">${[R.ct?.[i] && R.fase === 'v1' ? `${R.ct[i]} ${R.ct[i] === 1 ? 'voto' : 'voti'}` : '', i === gufo ? 'scelto dal gufo' : ''].filter(Boolean).join(', ')}</p></div>`).join('')}</div>`;
   if (R.s === 'v1') return `${big('Chi sospettate?', 'l')}${mid('La discussione è chiusa.', 'mu')}${voto()}`;
   if (R.s === 'esito') {
     const chi = Object.keys(R.ct).sort((a, b) => R.ct[b] - R.ct[a]);
