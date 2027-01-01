@@ -84,7 +84,7 @@ const giraGente = () => {
 };
 const giraEsito = () => {
   const e = S.gir.e;
-  if (giro) return `<p class="big l mu">Gira…</p>`;
+  if (giro) return `<p class="big l">Gira…</p>`;
   if (!e) return '';
   return `<div class="giresito" role="status">${e.id ? av(e.id) : ''}<p class="big">${esc(e.t)}</p></div>`;
 };
