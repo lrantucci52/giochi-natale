@@ -602,7 +602,7 @@ const bjLato = R => {
   if (R.p === 'banco') return `${big(bjBanco21(R) ? 'Blackjack del banco!' : `Il banco ha ${bjScrittoBanco(R)}`, 'l')}${mano}`;
   if (R.p === 'paga' || R.p === 'via') {
     const b = bjTot(R.bn).n;
-    return `${big(b > 21 ? 'Il banco sballa!' : bjBanco21(R) ? 'Blackjack del banco' : `Il banco fa ${b}`, 'l')}${bjClassifica(R)}${mano}`;
+    return `${big(b > 21 ? 'Il banco sballa!' : bjBanco21(R) ? 'Blackjack del banco' : `Il banco fa ${b}`, 'l')}${bjClassifica(R)}${mano}${OCCHIO && R.p === 'paga' ? btn('bjN', 'Avanti', 'pri') : ''}`;
   }
   return mano;
 };
@@ -980,6 +980,8 @@ Object.assign(ACT, {
   bjR: () => bjDoppio(S.R),
   bjV: () => bjDividi(S.R),
   bjE: () => bjResa(S.R),
+  // solo nella prova (js/tv/occhio.js), dove niente va avanti da solo
+  bjN: () => S.R.p === 'paga' && G.blackjack.end(S.R),
   // dal telefono: «chi|quanto»
   bjP: v => {
     const [id, n] = v.split('|');

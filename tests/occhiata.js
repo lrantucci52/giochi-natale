@@ -14,6 +14,20 @@ fs.mkdirSync(OUT, { recursive: true });
   await c.route('https://i.imgflip.com/**', r =>
     r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#58a"/></svg>' }),
   );
+  // VELOCE=6: gli orologi della TV e del telefono corrono, per arrivare in fondo alle partite
+  if (+process.env.VELOCE)
+    await c.addInitScript(k => {
+      if (self === top) return;
+      const t0 = Date.now(),
+        p0 = performance.now(),
+        ora = Date.now.bind(Date),
+        perf = performance.now.bind(performance),
+        [st, si] = [setTimeout, setInterval];
+      Date.now = () => t0 + (ora() - t0) * k;
+      performance.now = () => p0 + (perf() - p0) * k;
+      self.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / k, ...a);
+      self.setInterval = (f, ms, ...a) => si(f, Math.max(8, (ms || 0) / k), ...a);
+    }, +process.env.VELOCE);
   const p = await c.newPage();
   L.spia(p, 'OCCHIATA');
   if (process.env.BOT !== '0') await p.addInitScript('if(self!==top&&/t\\.html/.test(location.pathname)){window.__nome="Marco";' + L.BOT + '}');
@@ -34,7 +48,7 @@ fs.mkdirSync(OUT, { recursive: true });
       const R = S.view === 'game' && S.R;
       if (!R || !R.end || R.end - Date.now() > 300 || occhioFermo() || OCCHIO_CORRE.includes(R.g)) return;
       const s = Tel.schermo(occhioIo().tel);
-      if (s.v !== 'attesa') __scaduti.add([R.s, R.p, s.v, Object.keys(s).join(' ')].join('|'));
+      if (s.v !== 'attesa' && !s.lib && !s.my) __scaduti.add([R.s, R.p, s.v, Object.keys(s).join(' ')].join('|'));
     }, 100);
   });
   for (const g of GIOCHI) {
@@ -44,15 +58,19 @@ fs.mkdirSync(OUT, { recursive: true });
     if (process.env.PRIMA) await tv.evaluate(x => { (0, eval)(x); render(); }, process.env.PRIMA);
     const da = Date.now(), mosse = [];
     let prima = '', fermo = 0, passi = 0, foto = 0;
+    let id = await tv.evaluate(() => S.R?.id);
+    const stati = new Set();
     while (Date.now() - da < SEC * 1000) {
       await att(500);
       const s = await tv.evaluate(() => {
         const R = S.R;
         if (S.view !== 'game') return null;
         const f = [R.id, R.s, R.q, R.t, R.mosse, R.b?.k, R.b && Object.keys(R.b.v).length, R.p, R.k, R.pag, __finti.length, app.innerText.length].join('|');
-        return { f, s: R.s, tocca: occhioTocca(), v: Tel.schermo(occhioIo().tel).v, k: Tel.schermo(occhioIo().tel).k, fine: R.end ? Math.round((R.end - Date.now()) / 1000) : 0 };
+        return { f, id: R.id, s: R.s, tocca: occhioTocca(), v: Tel.schermo(occhioIo().tel).v, k: Tel.schermo(occhioIo().tel).k, fine: R.end ? Math.round((R.end - Date.now()) / 1000) : 0 };
       });
-      if (!s) break;
+      if (s && s.id > id && stati.has('prima')) { id = s.id; stati.delete('prima'); } // fatte le squadre la partita prende un altro numero
+      if (!s || s.id > id) { mosse.push('FINITA in ' + Math.round((Date.now() - da) / 1000) + ' s'); break; }
+      stati.add(s.s);
       if (s.f !== prima) { prima = s.f; fermo = 0; if (process.env.FOTO && foto < +process.env.FOTO) await p.screenshot({ path: `${OUT}/${g}_${++foto}.png` }); continue; }
       if (++fermo < LENTO) continue;
       // tutto fermo: chi prova va avanti con il tasto della TV
@@ -79,7 +97,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const R = await tv.evaluate(() => ({ sc: [...__scaduti], f: __finti, s: S.R?.s, vista: S.view, L: S.log.length }));
     const conta = {};
     for (const x of R.f) { const k = x.slice(1, 5).join(' '); conta[k] = (conta[k] || 0) + 1; }
-    console.log(`== ${g} ${R.vista} ${R.s} log ${R.L}\n   finti: ${Object.entries(conta).map(([k, n]) => `${k} ×${n}`).join(', ')}\n   io: ${[...new Set(mosse)].join(', ')}`);
+    console.log(`== ${g} ${R.vista} ${R.s} log ${R.L}\n   finti: ${Object.entries(conta).map(([k, n]) => `${k} ×${n}`).join(', ')}\n   stati: ${[...stati].join(' ')}\n   io: ${[...new Set(mosse)].join(', ')}`);
     if (R.sc.length) console.log('   tempo finito con: ' + R.sc.join('\n      '));
     await p.screenshot({ path: `${OUT}/${g}_fine.png` });
   }

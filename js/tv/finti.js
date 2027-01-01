@@ -47,7 +47,7 @@ const Finti = {
     let f = R && Finti.GIOCO[R.g]?.(s, p, R);
     if (f === undefined || !R) f = Finti.MOSSE[s.v]?.(s, p, R);
     // una schermata fatta apposta per un voto: si sceglie lo stesso
-    if (f === undefined && R?.b?.k === s.k && R.b.type === 'scegli' && !(latoId(p) in R.b.v))
+    if (f === undefined && R?.b && R.b.k === s.k && R.b.type === 'scegli' && !(latoId(p) in R.b.v))
       f = Finti.vota(Finti.caso(opzioni(R.b, latoId(p)))[0]);
     if (!f || f === ATTESA || f === true) return f;
     for (const m of [].concat(f)) {
