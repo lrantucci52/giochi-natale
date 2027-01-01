@@ -118,7 +118,14 @@ const Vassoio = {
         .map(i => (n > i ? Bugia.dado(R.d[i]) : '<i></i>'))
         .concat(n > 2 ? `<b>${SicBo.tot(R.d)}</b>` : '<b class="sbforse">?</b>')
         .join('');
-    if (Vassoio.scritto !== h) p.innerHTML = Vassoio.scritto = h;
+    if (Vassoio.scritto === h) return;
+    p.innerHTML = Vassoio.scritto = h;
+    // senza 3D i dadi cadono nel vassoio uno per volta
+    if (Vassoio.s === null) {
+      const v = Vassoio.box.firstChild;
+      while (v.children.length > n) v.lastChild.remove();
+      for (let i = v.children.length; i < n; i++) v.insertAdjacentHTML('beforeend', `<span>${Bugia.dado(R.d[i])}</span>`);
+    }
   },
   lancia(R) {
     Vassoio.prepara(R.d);

@@ -343,43 +343,109 @@
   position: absolute;
   border-radius: var(--r-s);
   color: var(--ink);
-  padding: 0.3rem 0.5rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem;
   align-items: center;
+  justify-content: center;
   box-shadow: 0 0 0 var(--tratto) var(--ink);
 }
-.ocapiatta .av {
-  width: 1.7rem;
-  height: 1.7rem;
+.ocapiatta b {
+  position: absolute;
+  top: 0.1rem;
+  left: 0.5rem;
+  font-size: clamp(11px, 1.15rem, 60px);
+}
+.ocapiatta > div > .i {
+  width: 46%;
+  height: auto;
+  margin-top: 8%;
+}
+/* chi c’è sopra si vede bene: il disegno della casella si fa da parte */
+.ocapiatta .pieno > .i {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: 24%;
+  margin: 0;
+}
+.ocapiatta .pieno {
+  z-index: 1;
+}
+.ocapiatta span {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+}
+.ocapiatta u {
+  --fw: 100%;
+  position: relative;
+  width: calc(76% / var(--n) + 16%);
+  text-decoration: none;
+}
+/* la basetta, del colore di chi è */
+.ocapiatta u::before {
+  content: "";
+  position: absolute;
+  bottom: -4%;
+  left: 14%;
+  width: 72%;
+  padding-top: 20%;
+  border: var(--tratto) solid var(--ink);
+  border-radius: 50%;
+  background: var(--h);
+}
+.ocapiatta u .fg {
+  display: block;
 }
 .ocapiatta span i {
-  display: inline-block;
-  width: 1.2rem;
-  height: 1.2rem;
+  position: relative;
+  display: block;
+  width: calc(84% / var(--n) + 2%);
+  max-width: 68%;
+  border: var(--tratto) solid var(--ink);
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  background: var(--h);
+}
+.ocapiatta span i::before {
+  content: "";
+  display: block;
+  padding-top: 100%;
+}
+.ocapiatta span .av {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.ocapiatta .via {
+  top: 0.7% !important;
+  height: auto !important;
+  bottom: 0.7%;
+}
+.ocapiatta .via em {
+  position: absolute;
+  top: 2%;
+  font-size: clamp(12px, 1.7rem, 90px);
+}
+.ocapiatta .arrivo img {
+  width: auto;
+  height: 92%;
+}
+.ocapiatta em {
+  font-family: var(--insegna);
+  font-size: clamp(14px, 2.4rem, 120px);
+  font-style: normal;
 }
 @media (max-width: 900px) and (orientation: portrait), (max-width: 620px) {
   .oca {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 46vh auto;
     height: auto;
-  }
-}
-@media (max-width: 620px) {
-  .ocapiatta > div {
-    flex-flow: column nowrap;
-    justify-content: center;
-    gap: 0;
-    padding: 0;
-    font-size: 11px;
-    line-height: 1.15;
-  }
-  .ocapiatta .i {
-    width: 14px;
-    height: 14px;
   }
 }
 /* tantissime parole in un turno: righe più basse */

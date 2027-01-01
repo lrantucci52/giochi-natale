@@ -545,20 +545,30 @@ const Oca = {
   },
 };
 addEventListener('resize', () => S.view === 'game' && S.R?.g === 'oca' && Oca.s && Oca.box?.isConnected && Oca.muovi());
-// la versione piatta: le stesse caselle, viste dall’alto
+// la versione piatta: le stesse caselle, viste dall’alto. La partenza prende tutta la colonna a sinistra, così ci stanno tutti
 const ocaPiatta = R => {
   const [w, h] = OCA_LATI[R.n],
     L = (w + 1) * PASSO[0],
     A = h * PASSO[1],
     dove = q =>
       `left:${((q.x + PASSO[0] / 2 + L / 2 - q.w / 2) / L) * 100}%;top:${((q.z + A / 2 - CASA[1] / 2) / A) * 100}%;width:${(q.w / L) * 100}%;height:${(CASA[1] / A) * 100}%`;
+  // in pochi si sta in piedi sulla casella, in tanti si vedono solo le facce; una squadra è la faccia del capitano. Il colore è quello dell’elenco
+  const pedina = (p, tanti) =>
+    T(p.id) || tanti
+      ? `<i style="--h:${p.c}">${av(T(p.id) ? capo(p.id) : p.id)}</i>`
+      : `<u style="--h:${p.c}">${inPiedi(p.id, 'fianchi')}</u>`;
   Oca.box.innerHTML = `<div class="ocapiatta" style="--l:${(L / A).toFixed(3)}">${ocaPosti(R.n)
     .map((q, k) => {
-      const t = k && TESTI.oca[R.tab[k - 1]];
-      return `<div style="${dove(q)};background:${t ? ocaColore(t) : '#fffaf0'}"><b>${k || ''}</b>${ico(t ? ocaIcona(t) : 'flag')}<span>${R.ped
-        .filter(p => p.pos === k)
-        .map(p => (T(p.id) ? `<i style="background:${p.c}"></i>` : av(p.id)))
-        .join('')}</span></div>`;
+      const t = k && TESTI.oca[R.tab[k - 1]],
+        su = R.ped.filter(p => p.pos === k),
+        n = su.length,
+        centro =
+          k === R.n
+            ? '<img src="figure/oca.svg" alt="" width="560" height="420"><em>Arrivo</em>'
+            : t
+              ? ico(ocaIcona(t))
+              : '<em>Via</em>';
+      return `<div class="${n ? 'pieno' : ''} ${k === R.n ? 'arrivo' : k ? '' : 'via'}" style="${dove(q)};background:${t ? ocaColore(t) : '#fffaf0'}"><b>${k || ''}</b>${centro}${n ? `<span style="--n:${n > 9 ? 4 : n > 4 ? 3 : n > 1 ? 2 : 1}">${su.map(p => pedina(p, n > 2)).join('')}</span>` : ''}</div>`;
     })
     .join('')}</div>`;
 };

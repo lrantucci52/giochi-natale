@@ -1886,6 +1886,13 @@ dialog .carta {
   font-size: clamp(18px, 1.7rem, 90px);
   font-weight: 600;
   line-height: 1.2;
+  padding: 1.3rem 2rem;
+  border-radius: var(--r-m);
+  background: #fffaf0;
+  box-shadow:
+    0 0 0 var(--tratto) var(--ink),
+    0 0.5rem 0 var(--ink);
+  color: #1d1545;
 }
 .nomcat.due2 {
   grid-template-columns: auto auto;

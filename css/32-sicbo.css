@@ -52,6 +52,37 @@
     0 0 0 0.5rem #ffc51f,
     0 0 0 calc(0.5rem + var(--tratto)) var(--ink);
 }
+/* i tre dadi caduti, storti come capita */
+.sbpiatto.piano span {
+  position: absolute;
+  top: 17%;
+  left: 36%;
+  width: 26%;
+  transform: rotate(-14deg);
+}
+.sbpiatto.piano span + span {
+  top: 47%;
+  left: 20%;
+  transform: rotate(22deg);
+}
+.sbpiatto.piano span + span + span {
+  top: 48%;
+  left: 54%;
+  transform: rotate(-38deg);
+}
+.sbpiatto.piano svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22%;
+  box-shadow: 0 0 0 var(--tratto) var(--ink);
+  animation: sbcade 0.45s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+@keyframes sbcade {
+  from {
+    transform: translate(-60%, -120%) rotate(-200deg) scale(1.5);
+  }
+}
 .sbletti {
   display: flex;
   align-items: center;

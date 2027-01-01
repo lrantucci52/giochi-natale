@@ -147,8 +147,13 @@
 }
 /* a fine turno con tante parole, tutto più stretto: «Avanti» deve restare in vista */
 /* tra due colonne di squadre c’è meno posto per il nome di chi vince (css/35-momenti.css) */
-.mimi.piu {
-  --vince: 30vw;
+@media (min-width: 901px) {
+  .mimi:not(.tante) {
+    --vince: 26vw;
+  }
+  .mimi:not(.tante) .facce {
+    --fw: 4rem;
+  }
 }
 .mimc:has(.fitta) {
   gap: 0.8rem;

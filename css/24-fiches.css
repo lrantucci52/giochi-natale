@@ -105,6 +105,18 @@
 .chi.stretta .av {
   display: none;
 }
+/* se c’è posto la faccia sta a cavallo del bordo, di lato */
+.chi.conav {
+  max-width: calc(var(--posto) - 4.6rem);
+  padding-left: 1.9rem;
+}
+.chi.conav .av {
+  position: absolute;
+  top: 50%;
+  left: -2rem;
+  display: block;
+  margin: -1.75rem 0 0;
+}
 .chi.stretta b {
   max-width: 100%;
 }

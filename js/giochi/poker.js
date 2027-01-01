@@ -565,7 +565,7 @@ const pokScena = (R, t) => {
       x: px,
       y: py,
       k: `sedia ${tocca || primo ? 'tocca' : ''} ${ho || R.fi[i] ? '' : 'spento'}`,
-      h: `<span class="chi pokchi ${stretti ? 'stretta' : ''}" style="--posto:${posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? pokNetto(R, i) : R.fi[i] || (ho && dentro && !vince ? 'All in' : 'Fuori')}</i></span>`,
+      h: `<span class="chi pokchi ${stretti ? (posto > 11.5 * rem ? 'stretta conav' : 'stretta') : ''}" style="--posto:${posto}px">${av(id)}<b>${N(id)}</b><i class="cifre">${fine ? pokNetto(R, i) : R.fi[i] || (ho && dentro && !vince ? 'All in' : 'Fuori')}</i></span>`,
       z: 60,
     });
     if (ho)
