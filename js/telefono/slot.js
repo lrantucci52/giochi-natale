@@ -160,7 +160,7 @@ V.slotk = s => {
 V.slotV = s => {
   const [sim, p] = s.gio,
     netto = s.vin - p;
-  m.className = 'slotm';
+  m.className = 'c slotv';
   return [
     el('p', { class: 'usciti' }, figuraT(sim)),
     el(

@@ -2093,7 +2093,7 @@ main:not(.c) > .disegno {
 .tris.mio button {
   box-shadow: inset 0 0 0 2px #ffe1a85c;
 }
-/* il turno che arriva: un lampo del colore del gioco, che lascia passare i tocchi */
+/* il turno che arriva: un sipario del colore del gioco che passa e se ne va, e lascia passare i tocchi */
 .lampo {
   position: fixed;
   inset: 0;
@@ -2107,20 +2107,28 @@ main:not(.c) > .disegno {
   text-align: center;
   text-shadow: var(--titS);
   pointer-events: none;
-  animation: lampo 1s ease-out forwards;
+  box-shadow: 0 0 0 4px var(--ink);
+  animation: lampo 1.05s both;
 }
 /* Sintonia: la lancetta e le due scritte servono subito, il lampo resta in alto */
 .lampo.sopra {
   bottom: auto;
   padding: max(14px, env(safe-area-inset-top)) 16px 14px;
   font-size: 26px;
+  --da: -115%;
 }
 @keyframes lampo {
-  45% {
-    opacity: 1;
+  from {
+    transform: translateY(var(--da, 103%));
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  20%,
+  72% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
   }
   to {
-    opacity: 0;
+    transform: translateY(-115%);
   }
 }
 /* un altro telefono chiede il posto di questa persona: una striscia in alto, sopra a tutto */
