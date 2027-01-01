@@ -108,6 +108,17 @@ iframe {
 .tocca .vetro {
   box-shadow: 0 0 0 5px #ffc51f;
 }
+/* sotto la TV: il mobile, la cassa di birre e la pizza */
+#tele::before {
+  content: "";
+  position: absolute;
+  top: calc(100% - 2.75em);
+  left: 0;
+  width: 100%;
+  height: 0;
+  padding-bottom: 12%;
+  background: url(../figure/stanza.svg) 50% 0 / 100% auto no-repeat;
+}
 /* quello che dicono a voce i giocatori finti */
 #fumetto {
   display: none;
@@ -155,6 +166,7 @@ iframe {
   justify-content: flex-start;
 }
 .inpiedi #stanza::before,
+.inpiedi #tele::before,
 .inpiedi .nome {
   display: none;
 }

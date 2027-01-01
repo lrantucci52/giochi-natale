@@ -641,9 +641,9 @@
   position: absolute;
   z-index: 1;
   bottom: 2px;
-  left: calc((100% - 62px) * var(--x, 0) / 100);
-  width: 70px;
-  height: 61px;
+  left: calc(2px + (100% - 56px) * var(--x, 0) / 100);
+  width: 56px;
+  height: 49px;
   overflow: hidden;
   transition: left 0.42s linear;
 }
