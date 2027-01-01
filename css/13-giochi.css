@@ -928,7 +928,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem 2.6rem;
-  width: min(100%, 114vh, 104rem);
+  width: min(100%, 108vh, 104rem);
 }
 .mari.n3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
