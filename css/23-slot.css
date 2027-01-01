@@ -381,6 +381,7 @@ button.rigasl:hover {
 }
 .rigasl.accesa :is(small, .messi, .preso),
 .accesa .messi,
+.accesa .messi .ora,
 .accesa .preso {
   color: inherit;
 }
