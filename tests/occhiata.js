@@ -28,6 +28,7 @@ fs.mkdirSync(OUT, { recursive: true });
       self.setTimeout = (f, ms, ...a) => st(f, (ms || 0) / k, ...a);
       self.setInterval = (f, ms, ...a) => si(f, Math.max(8, (ms || 0) / k), ...a);
     }, +process.env.VELOCE);
+  if (process.env.VECCHIA) await L.vecchia(c);
   const p = await c.newPage();
   L.spia(p, 'OCCHIATA');
   if (process.env.BOT !== '0') await p.addInitScript('if(self!==top&&/t\\.html/.test(location.pathname)){window.__nome="Marco";' + L.BOT + '}');

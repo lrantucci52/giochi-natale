@@ -147,6 +147,23 @@ const VP = process.env.VP?.split('x').map(Number);
 // TP=320x568 un telefono piccolo, LUCE=1 il tema chiaro ovunque
 const TP = process.env.TP?.split('x').map(Number),
   LUCE = process.env.LUCE;
+const vecchia = c =>
+  c.addInitScript(() => {
+    for (const x of ['at', 'findLast', 'findLastIndex']) delete Array.prototype[x];
+    delete String.prototype.at;
+    delete Element.prototype.replaceChildren;
+    for (const T of [Element, Document, DocumentFragment])
+      for (const x of ['matches', 'closest', 'querySelector', 'querySelectorAll']) {
+        const f = T.prototype[x];
+        if (f)
+          T.prototype[x] = function (s) {
+            if (/:has\(/.test(s)) throw new DOMException(`'${s}' is not a valid selector`, 'SyntaxError');
+            return f.call(this, s);
+          };
+      }
+    const s = CSS.supports.bind(CSS);
+    CSS.supports = (...a) => !/:has/.test(a[0]) && s(...a);
+  });
 const tv = async (b, o = {}) => {
   const c = await b.newContext({
     viewport: o.vp || (VP ? { width: VP[0], height: VP[1] } : { width: 1920, height: 1080 }),
@@ -160,22 +177,7 @@ const tv = async (b, o = {}) => {
     await c.addInitScript(() => (Element.prototype.requestFullscreen = () => Promise.reject(Error('nelle prove no'))));
   // VECCHIA=1: il browser di una TV del 2021, senza :has() e senza le funzioni più nuove
   if (process.env.VECCHIA)
-    await c.addInitScript(() => {
-      for (const x of ['at', 'findLast', 'findLastIndex']) delete Array.prototype[x];
-      delete String.prototype.at;
-      delete Element.prototype.replaceChildren;
-      for (const T of [Element, Document, DocumentFragment])
-        for (const x of ['matches', 'closest', 'querySelector', 'querySelectorAll']) {
-          const f = T.prototype[x];
-          if (f)
-            T.prototype[x] = function (s) {
-              if (/:has\(/.test(s)) throw new DOMException(`'${s}' is not a valid selector`, 'SyntaxError');
-              return f.call(this, s);
-            };
-        }
-      const s = CSS.supports.bind(CSS);
-      CSS.supports = (...a) => !/:has/.test(a[0]) && s(...a);
-    });
+    await vecchia(c);
   // PIATTO=1: un computer senza grafica 3D, si gioca sul tabellone piatto (ed è molto più svelto nelle prove)
   if (process.env.PIATTO)
     await c.addInitScript(() => {
@@ -288,6 +290,7 @@ const premi = async (p, a, v) => {
   throw Error(`il pulsante ${a} ${v ?? ''} non c’è né sulla TV né sui telefoni`);
 };
 module.exports = {
+  vecchia,
   premi,
   chromium,
   CATTIVI,

@@ -15,8 +15,9 @@ Lo stesso comando mette nelle pagine la versione giusta, così nessuno resta con
 ```
 index.html             la TV
 t.html                 il telefono (si apre dal QR code: t.html#CODICE)
+occhiata.html          «Dai un’occhiata»: la TV e un telefono accanto, in due riquadri (?occhio); gli altri cinque giocatori li muove il computer
 pronti/                quello che si scarica davvero: fatto da tests/costruisci.js, non si tocca a mano
-js/elenco.json         i file della TV e del telefono, in ordine
+js/elenco.json         i file della TV, del telefono, di occhiata.html e dei giocatori finti, in ordine
 css/                   stile, caricato in ordine numerico
   01 … 05              comuni a TV e telefono: colori, pulsanti, avatar e punto «i», scritte sui meme, regolamento, carte dei ruoli
   11 … 18              solo TV: struttura, pagine, giochi, pannelli, schermi piccoli, pagina prima del gioco, ruota, dadi e tabellone
@@ -26,6 +27,7 @@ css/                   stile, caricato in ordine numerico
   28 29                solo TV: La più ovvia; reazioni ed errori grandi
   30                   Roulette russa, TV e telefono
   35 36                solo TV: l’inizio di un gioco, il podio e la festa; la prima pagina
+  40                   solo occhiata.html
   06                   il Cartone: insegne, personaggi in piedi, nastro col nome, pista, contorno di schede e pulsanti
   37                   solo TV: chi gioca, in piedi in fondo allo schermo
   21 22                solo telefono; 22 le carte in mano
@@ -38,6 +40,7 @@ video/                 un filmato nero che gira in un angolo per non far addorme
 figure/                la figura di ogni gioco e la coppa, disegnate da tests/disegni.js coi personaggi del sito (js/comune/personaggi.js)
 js/comune/             quello che serve sia alla TV sia al telefono
   visite               conta le visite da una paginetta separata (cartella visite/), mai dalle pagine dei giochi
+  occhio               «Dai un’occhiata»: memoria della scheda al posto di quella vera, messaggi da un riquadro all’altro senza rete
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
   personaggi avatar   i 32 personaggi interi o solo la faccia, coi colori e i cappelli; pezzi-viso ritratto: i disegnini di Indovina chi?
   tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto e lunghezza delle parole
@@ -61,6 +64,9 @@ js/tv/                 la TV
   persone punti squadre estrazioni voto shottino santa
   prova                partite di prova con persone d'esempio, quando si è in meno del minimo
   panno tavolo         i giochi di carte: il tavolo dove le carte volano da sole al loro posto; chi si siede, il computer al posto di chi manca, il tifo
+  occhio               la TV di «Dai un’occhiata»: quando il tempo aspetta chi prova, quali tasti premono da soli i finti
+  finti finti-voci     i giocatori finti, caricati solo lì: che cosa rispondono dal telefono e che cosa dicono a voce (testi in js/testi/finti.js).
+                       Un gioco nuovo si prova da sé se usa i voti normali; se ha una schermata sua, la mossa va in `Finti.GIOCO`
   sfidanti premi festa chi gioca squadra contro squadra, l'unico strumento dei premi, coriandoli
   proposte             i compagni propongono, il capitano legge e decide: in Binario morto le carte con una nota, con «Solo i capitani» le risposte di Trivia, Lingua, Fake news e Numero (js/tv/capitani.js)
   buzzer               chi preme per primo: ordine secondo l'ora del tocco, non della rete; coda, chi non ha il telefono. Lo usano Buzzer, Trivia, Quanto mi conosci?, Jeopardy, La più ovvia, Emoji e lo Stop dell'Intesa
@@ -160,6 +166,8 @@ G=meme node tests/guida.js                   rifà le foto della guida di un gio
 node tests/mostrato.js                       quello che si vede è quello che si riceve: risposte a voce, pari, posto e premio, aiuti delle carte, «Avanti» sul telefono
 node tests/telecomando.js                    la TV con le sole frecce, OK e «Indietro», e con un puntatore impreciso
 node tests/novita.js                         chi si scollega e rientra, gara e svago, difficoltà, shottino, premi, bomba, prova senza persone
+G=uno,mimi SECONDI=40 node tests/occhiata.js «Dai un’occhiata» coi giocatori finti (BOT=0 chi prova non tocca il telefono; VELOCE=8 LENTO=2 fino in fondo
+                                             alla partita; VP=390x844; VECCHIA=1; «FERMO» vuol dire che non c’è più niente da toccare)
 node tests/ruota.js                          la ruota
 node tests/intero.js                         schermo intero: quando parte, quando si esce, come si torna
 node tests/sulla-tv.js                       la prima pagina dal telefono e dalla TV: con la TV, senza, «Mettilo sulla TV»
