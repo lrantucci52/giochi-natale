@@ -396,7 +396,11 @@ G.oca = {
   tavola: (R, id) => {
     if (R.ord || R.s === 'ordine' || !R.ped.length) return null;
     const mappa = [
-      ['pista', R.n, R.ped.map(p => [p.pos, 0, p.c, p.id === R.t ? 1 : 0])],
+      [
+        'pista',
+        R.tab.map(i => ocaSegno(TESTI.oca[i])).join(''),
+        R.ped.map(p => [p.pos, P(p.id) ? Tavola.faccia(p.id) : 0, p.c, p.id === R.t ? 1 : 0]),
+      ],
       [
         'punti',
         [...R.ped]

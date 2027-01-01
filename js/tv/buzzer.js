@@ -188,7 +188,7 @@ const Buzzer = {
   nomi(R) {
     const L = Buzzer.senza(R);
     return L.length && Buzzer.aperto(R)
-      ? `${mid('Chi non ha il telefono alza la mano: toccate il nome', 'mu')}<div class="row ${L.length > 14 ? 'many' : ''}">${L.map(i => chip(i, 'bzT', false)).join('')}</div>`
+      ? `${mid('Chi non ha il telefono alza la mano: toccate il nome', 'mu')}<div class="row bznomi ${L.length > 14 ? 'many' : ''}">${L.map(i => chip(i, 'bzT', false)).join('')}</div>`
       : '';
   },
   // la schermata del telefono. x: quello che ci mette il gioco (t titolo, w domanda, b altri tasti)

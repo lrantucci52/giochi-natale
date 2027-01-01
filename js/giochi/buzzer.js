@@ -8,6 +8,8 @@ const buzGiudice = R => {
     c = R.pres || (!R.capi && here().some(p => p.id === a) && a);
   return c && attivo(P(c)) ? c : null;
 };
+// lo studio: in fondo alla TV ognuno sta al suo leggio (js/tv/platea.js), coi punti scritti davanti
+const buzStudio = () => innerWidth >= 1000 && presenti().length < 15;
 const buzNuova = R => {
   R.q++;
   R.vince = null;
@@ -84,6 +86,23 @@ G.buzzer = {
     here().forEach(p => p.id !== R.pres && segnaP(R, p.id, 0));
     buzNuova(R);
   },
+  // chi ha premuto ha la luce accesa col suo numero, chi ha sbagliato ce l'ha spenta
+  platea: (R, id) => {
+    if (R.s === 'fine') return null;
+    if (id === R.pres) return { posa: 'indica', c: 'ora' };
+    const k = R.bz.L.findIndex(x => x.id === id),
+      x = R.bz.L[k],
+      tocca = Buzzer.ora(R)?.id === id,
+      vinto = R.s === 'ok' && R.vince === id;
+    return {
+      posa: vinto ? 'esulta' : x?.x ? 'triste' : tocca ? 'indica' : 'fermo',
+      bocca: vinto ? 'ride' : x?.x ? 'boh' : undefined,
+      c: vinto ? 'preso ora' : tocca ? 'ora' : '',
+      // chi non ha il telefono alza la mano, e si tocca la sua figura
+      ...(R.s === 'gioca' && Buzzer.aperto(R) && Buzzer.senza(R).includes(id) ? { a: 'bzT' } : {}),
+      davanti: `<span class="leggio ${x && R.bz.st !== 'racc' ? (x.x ? 'no' : 'su') : ''}"><i>${x && R.bz.st !== 'racc' ? k + 1 : ''}</i><b>${R.pt[id] || 0}</b></span>`,
+    };
+  },
   view: R => {
     if (R.s === 'fine') return garaFine(R);
     if (R.cambio) return `${big('Chi fa le domande?', 'l')}${pick(here(), 'buzCc', [R.pres])}${btn('buzC', 'Lascia così', 'sm')}`;
@@ -98,16 +117,16 @@ G.buzzer = {
         btn('buzX', 'Finiamo qui', 'sm'),
       );
     if (R.s === 'ok')
-      return `${big(`Punto a ${N(R.vince)}`, 'l')}${Buzzer.fila(R, 3, true)}${graduatoria(R, 12, { [R.vince]: 1 })}${row(btn('buzN', 'Prossima domanda', 'pri'), piu)}`;
+      return `${big(`Punto a ${N(R.vince)}`, 'l')}${Buzzer.fila(R, 3, true)}${buzStudio() ? '' : graduatoria(R, 12, { [R.vince]: 1 })}${row(btn('buzN', 'Prossima domanda', 'pri'), piu)}`;
     if (x) {
       const poi = Buzzer.coda(R)[0];
-      return `${chi}<div class="bzprimo">${volto(x.id)}${mid(z.i ? 'Adesso tocca a te!' : 'Hai premuto per primo: rispondi!')}</div>${Buzzer.fila(R)}${row(btn('buzG', 'Giusta', 'ok', 1), btn('buzG', poi ? `Sbagliata, tocca a ${N(poi.id)}` : 'Sbagliata', '', 0), piu)}`;
+      return `${chi}<div class="bzprimo">${volto(x.id)}${mid(z.i ? 'Adesso tocca a te!' : 'Hai premuto per primo: rispondi!')}</div>${Buzzer.fila(R, buzStudio() ? 4 : 8, buzStudio())}${row(btn('buzG', 'Giusta', 'ok', 1), btn('buzG', poi ? `Sbagliata, tocca a ${N(poi.id)}` : 'Sbagliata', '', 0), piu)}`;
     }
     return `${chi}${big(z.L.length ? 'Chi la sa? Premete!' : 'Chi la sa preme!')}<div class="bzscena ${z.st === 'racc' ? 'giu' : ''} ${Buzzer.senza(R).length > 7 || z.L.length ? 'bassa' : ''}" aria-hidden="true">${figura('buzzer')}</div>${
       z.L.length
         ? Buzzer.fila(R)
         : R.q === 1
-          ? mid(R.pres ? `${N(R.pres)}, fai una domanda a voce` : 'Fate una domanda a voce', 'mu')
+          ? mid(R.pres ? `${N(R.pres)}, fai una domanda a voce` : 'Fate una domanda a voce', 'mu bzdire')
           : ''
     }${Buzzer.nomi(R)}${row(btn('buzS', 'Nessuno la sa, un’altra', 'sm'), piu)}`;
   },

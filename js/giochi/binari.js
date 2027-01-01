@@ -508,7 +508,12 @@ G.binari = {
     }
   },
   // senza TV i due binari li vede ognuno sul suo telefono
-  tavola: R => (['squadre', 'fine'].includes(R.s) ? null : [['binari', binTr(R), R.s === 'ris' ? R.via : null]]),
+  tavola: R =>
+    R.s === 'fine'
+      ? null
+      : R.s === 'squadre'
+        ? [['lati', [0, 1].map(t => [`Squadra ${Passeggeri.SQ[t].toLowerCase()}`, R.sq[t].map(Tavola.faccia)])]]
+        : [['binari', binTr(R), R.s === 'ris' ? R.via : null]],
   // che cosa si aspetta da chi ha i pulsanti sul telefono
   fa: R => (R.s === 'squadre' ? 'fa partire il treno' : 'tira la leva'),
   uscito: (R, via) => {

@@ -21,7 +21,7 @@
      ['mari', lato, [[nome, colore, 1 se è il bersaglio, caselle, navi, ultima], …]]  le griglie della battaglia navale
      ['tela', turno]            il disegno di Disegna e indovina, dal vivo (js/tv/viva.js)
      ['corsa', [[nome, colore, numero, facce], …]]  la corsa dei cavalli, dal vivo
-     ['pista', caselle, [[posto, faccia o nome, colore, 1 se tocca a lui, nota], …]]  il percorso dell'oca
+     ['pista', caselle (una lettera l'una: js/comune/oca-caselle.js), [[posto, faccia o 0, colore, 1 se tocca a lui], …]]  il percorso dell'oca
      ['binari', i due binari di Binario morto, quello investito o null]
      ['bersaglio', [[x, y], …]] le freccette piantate in questo turno
      ['quadrante', dov'è la lancetta, sinistra, destra, turno, { t, w, ins, vale } il bersaglio, solo quando è scoperto]  Sintonia
@@ -219,7 +219,18 @@ const Tavola = {
         const D = [];
         T.pezzo(e, D);
         if (D.length) L.push(['carta', D]);
-      } else if (c.contains('mano')) L.push(['chi', '', T.visi(e)]);
+      } else if (c.contains('ritti'))
+        // chi sta in piedi sul palco: le facce, che cosa c'è scritto sotto, chi è di turno
+        L.push([
+          'righe',
+          [...e.querySelectorAll('.uno')].map(x => [
+            T.faccia(x.dataset.chi),
+            [...x.querySelectorAll('.nastro > :not(b)')].map(T.testo).join(' '),
+            x.matches('.ora') ? 2 : 0,
+            '',
+          ]),
+        ]);
+      else if (c.contains('mano')) L.push(['chi', '', T.visi(e)]);
       else if (c.contains('big')) di('t', t());
       else if (c.contains('mid') || c.contains('rule') || e.matches('p,li'))
         di(c.contains('mu') || c.contains('rule') ? 'm' : 'p', t());

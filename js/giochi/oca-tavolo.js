@@ -1,27 +1,5 @@
 // Il tabellone dell’oca: caselle, oche, dadi e ripresa. Le regole stanno in js/giochi/oca.js, il disegno di base in js/tv/scena.js.
 // Oca.box resta sempre lo stesso anche se la pagina si ridisegna. Se il computer non ce la fa c’è una versione piatta.
-const OCA_TIPI = {
-  // colore della casella, icona, come si chiama il tipo
-  beve: ['#ffa92e', 'beer', 'Si beve'],
-  scegli: ['#4db8ff', 'megaphone', 'Decidi tu'],
-  sfida: ['#ff6a58', 'swords', 'Sfida'],
-  confessa: ['#c79bff', 'message-circle', 'Confessa'],
-  regola: ['#fffaf0', 'gavel', 'Nuova regola'],
-  muovi: ['#3fd077', 'footprints', 'Ci si muove'],
-  fissa: ['#ff8db4', 'flag', 'Casella speciale'],
-};
-const OCA_FISSE = {
-  oca: 'bird',
-  taxi: 'car',
-  after: 'cloud-moon',
-  fila: 'timer',
-  auto: 'milestone',
-  posto: 'ban',
-  ex: 'smartphone',
-  arrivo: 'house',
-};
-const ocaColore = x => (x.p === 'oca' || x.p === 'arrivo' ? '#ffd84d' : OCA_TIPI[x.k][0]),
-  ocaIcona = x => (x.p ? OCA_FISSE[x.p] : OCA_TIPI[x.k][1]);
 /* DOVE STANNO LE CASELLE: una spirale che parte in basso a sinistra e finisce al centro. L’arrivo occupa tutto il posto che resta. */
 const OCA_LATI = { 50: [9, 6], 30: [8, 4] },
   CASA = [1.36, 1.5], // larghezza e profondità di una casella

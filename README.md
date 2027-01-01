@@ -44,6 +44,7 @@ js/comune/             quello che serve sia alla TV sia al telefono
   posta rete diretto   collegamento MQTT, messaggi cifrati, filo diretto per il disegno
   personaggi avatar   i 32 personaggi interi o solo la faccia, coi colori e i cappelli; pezzi-viso ritratto: i disegnini di Indovina chi?
   tela scritte frasi parole    foglio da disegno, scritte dentro i meme, frasi con i buchi, confronto e lunghezza delle parole
+  oca-caselle          colori, icone e nomi delle caselle dell’oca: il tabellone della TV e il percorso sul telefono senza TV
   flotta botto icone versione   navi, scoppio, icone, «è uscita una versione nuova»
   regolamento          mostra il regolamento di un gioco, prima e durante, sulla TV e sul telefono
   mazzo mazzo-uno mazzo-francese fiches carte-ruolo   carte, fiches, carte dei ruoli di Lupus

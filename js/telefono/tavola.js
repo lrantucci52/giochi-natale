@@ -220,29 +220,37 @@ const Tavola = {
             'div',
             { style: `--h:${c}` },
             el('p', {}, el('span', {}, n), el('span', { class: 'tbmazzo' }, ...F.slice(0, 5).map(x => av(...x)))),
-            el('div', {}, el('i', {}, String(k))),
+            el('div', {}, el('i', {}, el('img', { src: `cavalli/${k - 1}.svg`, alt: '' })), el('b', {}, String(k))),
           ),
         ),
         el('p', { class: 'tbt tbcronaca', role: 'status' }, Viva.c?.t || 'Pronti…'),
       );
     },
-    pista: (n, L) => {
-      const col = 10;
+    pista: (T, L) => {
+      // a serpente, dal basso; l'arrivo occupa tutto il posto che resta nell'ultima fila
+      const n = T.length,
+        col = n > 30 ? 7 : 6,
+        file = Math.ceil(n / col);
       return el(
         'section',
-        { class: 'tbpista' },
-        ...Array.from({ length: n }, (_, i) => {
+        { class: 'tbpista', style: `--col:${col}` },
+        ...[...T].map((c, i) => {
           const r = Math.floor(i / col),
-            qui = L.filter(x => x[0] === i + 1);
-          return el(
-            'div',
-            {
-              style: `grid-row:${r + 1};grid-column:${r % 2 ? col - (i % col) : (i % col) + 1}`,
-              class: i + 1 === n ? 'meta' : '',
-            },
-            qui.length ? null : String(i + 1),
-            ...qui.slice(0, 4).map(x => el('i', { class: x[3] ? 'su' : '', style: `--h:${x[2]}` })),
+            x = ocaDaSegno(c),
+            qui = L.filter(y => y[0] === i + 1),
+            ult = i + 1 === n,
+            da = r % 2 ? col - (i % col) : (i % col) + 1,
+            e = el('div', {
+              style: `--c:${ocaColore(x)};grid-row:${file - r};grid-column:${ult ? (r % 2 ? `1/${da + 1}` : `${da}/-1`) : da}`,
+              class: ult ? 'meta' : '',
+            });
+          e.innerHTML = ico(ocaIcona(x));
+          e.append(
+            el('small', {}, String(i + 1)),
+            ...qui.slice(0, 4).map(y => el('i', { class: y[3] ? 'su' : '', style: `--h:${y[2]}` }, y[1] ? av(...y[1]) : null)),
           );
+          if (qui.length > 1) e.classList.add('tanti');
+          return e;
         }),
       );
     },

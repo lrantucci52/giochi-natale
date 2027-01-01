@@ -151,8 +151,9 @@ const Personaggi = (() => {
       b: [0, -190, 0.94],
       m: 'cattiva',
       t: [4, -392, 60],
-      d: () =>
-        forma('M96 -250Q190 -250 206 -330Q212 -190 112 -160z', '#4f8fd8') +
+      // nel bollo la coda resterebbe fuori a metà: lì non c'è
+      d: (_, bollo) =>
+        (bollo ? '' : forma('M96 -250Q190 -250 206 -330Q212 -190 112 -160z', '#4f8fd8')) +
         forma('M-116 -84Q-146 -280 6 -426Q150 -284 116 -84Q0 -52 -116 -84z', '#6ab0f0') +
         piena('M-96 -86Q-112 -206 0 -212Q112 -206 96 -86Q0 -62 -96 -86z', '#fffaf0') +
         riga('M-122 -196L-102 -190M-122 -172L-102 -168M122 -196L102 -190M122 -172L102 -168', 7),
@@ -1112,7 +1113,7 @@ const Personaggi = (() => {
   // solo il busto, per i bolli: c è il centro e la misura dell'inquadratura
   const busto = (tipo, h) => {
     const C = CORPI[NOMI[tipo % NOMI.length]];
-    return C.d(C.m || 'ride') + testa(C, h) + viso(C, {}) + occhiali(C, h);
+    return C.d(C.m || 'ride', 1) + testa(C, h) + viso(C, {}) + occhiali(C, h);
   };
   const quadro = tipo => CORPI[NOMI[tipo % NOMI.length]].c || [0, -218, 1];
   return { NOMI, CORPI, CAPPELLI, POSE, BOCCHE, intero, busto, quadro, forma, riga, piena, tondo, ov, fuse, curva, I, guanto };

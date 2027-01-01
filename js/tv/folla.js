@@ -31,16 +31,16 @@ const Folla = (() => {
     }).join('')}</div>`;
   };
   // il palco di un gioco: chi gioca, in piedi sulla pista in fondo alla pagina. Per ognuno o(id) può dire:
-  // posa, guarda, bocca, sotto (sotto al nome), c (classe: 'ora' chi è di turno, 'via' chi è fuori), a (il tasto che è lui).
+  // posa, guarda, bocca, sotto (sotto al nome), davanti (quello che ha davanti ai piedi), c (classe: 'ora' chi è di turno, 'via' chi è fuori), a (il tasto che è lui).
   // Chi non cambia non salta a ogni ridisegno: la figura è la stessa
   const ritti = (L, o = () => ({}), sopra = '') => {
     const n = L.length,
       due = n > 16, // su due file
       fw = Math.min(due ? 4.6 : 8.6, 76 / ((due ? Math.ceil(n / 2) : n) * 1.24 + 0.7));
     return `<div class="ritti ${due ? 'file2' : ''}" style="--fw:${fw.toFixed(2)}rem">${sopra}${L.map((id, i) => {
-      const { posa = 'fermo', c = '', sotto = '', a, ...x } = o(id, i),
+      const { posa = 'fermo', c = '', sotto = '', davanti = '', a, ...x } = o(id, i),
         tasto = a ? 'button' : 'div';
-      return `<${tasto} class="uno ${c}"${a ? ` data-a="${a}" data-v="${id}"` : ''} data-chi="${id}">${`<div class="fg" style="--k:${i}">${Avatar.figura(P(id).av, { posa, ...x })}</div>`}<span class="nastro"><b>${N(id)}</b>${sotto}</span></${tasto}>`;
+      return `<${tasto} class="uno ${c}"${a ? ` data-a="${a}" data-v="${id}"` : ''} data-chi="${id}">${`<div class="fg" style="--k:${i}">${Avatar.figura(P(id).av, { posa, ...x })}</div>`}${davanti}<span class="nastro"><b>${N(id)}</b>${sotto}</span></${tasto}>`;
     }).join('')}</div>`;
   };
   // da che parte guardare per vedere chi sta al posto j, stando al posto i

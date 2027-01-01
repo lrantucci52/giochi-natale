@@ -91,9 +91,50 @@
 }
 .binbivio path {
   fill: none;
-  stroke: #8d8aa3;
-  stroke-width: 5;
+  stroke: #7a4a2b;
+  stroke-width: 1.5rem;
+  stroke-dasharray: 0.75rem 1.15rem;
   vector-effect: non-scaling-stroke;
+}
+.binbivio .nero {
+  stroke: var(--bk);
+  stroke-width: 0.72rem;
+  stroke-dasharray: none;
+}
+.binbivio .ferro {
+  stroke: #d9d6e6;
+  stroke-width: 0.32rem;
+  stroke-dasharray: none;
+}
+/* lo scambio: il braccio indica il binario, e quando si decide dondola */
+.binleva {
+  position: absolute;
+  left: 0;
+  bottom: 0.2rem;
+  width: 6.4rem;
+}
+.binbra {
+  transform-origin: 62px 128px;
+  transform: rotate(-60deg);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.via0 .binbra {
+  transform: rotate(-38deg);
+}
+.via1 .binbra {
+  transform: rotate(18deg);
+}
+.s-decidi .binbra {
+  animation: binleva 1.5s ease-in-out infinite;
+}
+@keyframes binleva {
+  0%,
+  100% {
+    transform: rotate(-42deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
 }
 .binlin {
   position: relative;
@@ -109,6 +150,8 @@
   width: fit-content;
   height: 2.4rem;
   padding: 0.25rem 0.9rem;
+  border: 0.19rem solid var(--bk);
+  border-bottom: 0;
   border-radius: 0.8rem 0.8rem 0 0;
   color: #fff;
   background: var(--l0);
@@ -151,25 +194,41 @@
   gap: 0.6rem;
   height: var(--h);
   padding: 0.5rem 0.8rem 0.7rem;
+  border: 0.19rem solid var(--bk);
   border-radius: 0 0.9rem 0.9rem 0.9rem;
-  background: #ffd9cf;
+  background: #ffe0d6;
+  grid-template-rows: 100%;
+}
+.binfondo {
+  border-radius: 0 0.7rem 0 0;
+  position: absolute;
+  left: 0;
+  bottom: 1.5rem;
+  width: 100%;
+  height: calc(100% - 1.5rem);
 }
 .l1 .binposti {
   background: #cfe2ff;
 }
-/* le traversine e le due rotaie, sotto i piedi */
+/* il pietrisco, le traversine e la rotaia, sotto i piedi */
 .binposti::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 1.7rem;
-  border-radius: 0 0 0.9rem 0.9rem;
+  height: 1.6rem;
+  border-radius: 0 0 0.7rem 0.7rem;
+  border-top: 0.16rem solid var(--bk);
   background:
-    linear-gradient(#d9d6e6 40%, #1d1545 0) 0 0.4rem / 100% 0.3rem no-repeat,
-    linear-gradient(#d9d6e6 40%, #1d1545 0) 0 1.05rem / 100% 0.36rem no-repeat,
-    linear-gradient(90deg, #7a4a2b 45%, #0000 0) 0.6rem 0.18rem / 2.2rem 1.36rem repeat-x;
+    linear-gradient(var(--bk) 24%, #e6e3f0 0, #e6e3f0 74%, var(--bk) 0) 0
+      0.28rem / 100% 0.62rem no-repeat,
+    linear-gradient(90deg, #7a4a2b 45%, #0000 0) 0.6rem 0.16rem / 2.2rem 0.95rem
+      repeat-x,
+    #c9a07a;
+}
+.l1 .binposti::before {
+  background-color: #8f93b8;
 }
 .binp {
   position: relative;
@@ -178,6 +237,7 @@
   min-width: 0;
 }
 .binfig {
+  position: relative;
   flex: none;
   display: block;
   height: 100%;
@@ -269,7 +329,9 @@
 .bintreno {
   position: absolute;
   left: 0.2%;
-  bottom: calc((var(--h) + 2.85rem) * 0.93 - 0.35rem); /* le ruote dove comincia il bivio */
+  bottom: calc(
+    (var(--h) + 2.85rem) * 0.93 - 0.35rem
+  ); /* le ruote dove comincia il bivio */
   width: 14.6%;
 }
 .bintreno > svg {
@@ -349,7 +411,8 @@
 }
 .s-treno.via0 .l0 .binfig,
 .s-treno.via1 .l1 .binfig {
-  animation: binvola 1s cubic-bezier(0.2, 0.7, 0.4, 1) calc(var(--t) + 2.45s + var(--b) * 0.42s) both;
+  animation: binvola 1s cubic-bezier(0.2, 0.7, 0.4, 1)
+    calc(var(--t) + 2.45s + var(--b) * 0.42s) both;
 }
 .s-treno.via0 .l0 .bincart,
 .s-treno.via1 .l1 .bincart {
@@ -365,23 +428,53 @@
 }
 @keyframes bincadec {
   to {
-    transform: rotate(5deg) translateY(0.5rem);
-    opacity: 0.45;
+    transform: rotate(-3deg);
   }
 }
-/* dopo: chi è finito sotto non c'è più, gli altri ballano */
-.s-ris.via0 .l0 .binfig,
-.s-ris.via1 .l1 .binfig {
-  visibility: hidden;
+/* dopo: di chi è finito sotto restano la lapide e il fantasma, gli altri ballano */
+.bintomba {
+  position: absolute;
+  left: 6%;
+  bottom: -0.2rem;
+  width: 88%;
+  animation: bintomba 0.5s cubic-bezier(0.3, 1.5, 0.5, 1)
+    calc(var(--t) + var(--b) * 0.12s) both;
+}
+.bintomba text {
+  font: 400 24px var(--insegna);
+  fill: var(--bk);
+}
+@keyframes bintomba {
+  from {
+    transform: translateY(110%);
+  }
+}
+.s-ris.via0 .l0 .binfig .psg,
+.s-ris.via1 .l1 .binfig .psg {
+  opacity: 0.5;
+  transform: translateY(-16%) scale(0.86);
+  animation: binfanta 3s ease-in-out calc(var(--b) * -1s) infinite;
+}
+@keyframes binfanta {
+  0%,
+  100% {
+    transform: translate(-3%, -14%) scale(0.86) rotate(-3deg);
+  }
+  50% {
+    transform: translate(3%, -22%) scale(0.86) rotate(3deg);
+  }
 }
 .s-ris.via0 .l0 .bincart,
 .s-ris.via1 .l1 .bincart {
   transform: rotate(-3deg);
-  opacity: 0.6;
 }
 .s-ris.via0 .l0 .binposti,
 .s-ris.via1 .l1 .binposti {
-  background: #b9b4c9;
+  background: #cfcadf;
+}
+.s-ris.via0 .l0 .binfondo,
+.s-ris.via1 .l1 .binfondo {
+  opacity: 0.35;
 }
 .s-ris .bintreno {
   visibility: hidden;
@@ -451,14 +544,20 @@
   padding: 1rem;
   border-radius: 1rem;
   background: var(--card);
-  border-top: 0.5rem solid #d9352b;
-}
-.binteam.l1 {
-  border-color: #1f62e0;
+  border: 0.19rem solid var(--ink, #1d1545);
+  box-shadow: 0 0.3rem 0 var(--ink, #1d1545);
+  overflow: hidden;
 }
 .binteam h3 {
-  margin: 0 0 0.7rem;
+  margin: -1rem -1rem 0.9rem;
+  padding: 0.45rem;
   text-align: center;
+  color: #fff;
+  background: #d9352b;
+  border-bottom: 0.19rem solid var(--ink, #1d1545);
+}
+.binteam.l1 h3 {
+  background: #1f62e0;
 }
 .binteam .cap {
   margin-left: 0.5rem;
